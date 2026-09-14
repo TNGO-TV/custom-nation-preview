@@ -1,0 +1,14 @@
+node_modules/
+.output/
+.vercel/
+.wrangler/
+worker-configuration.d.ts
+.tanstack/
+.local-data/
+.grok/
+.env*
+.dev.vars*
+*.log
+*.tsbuildinfo
+src/lib/workspace-ledger.json
+src/lib/qbo-tokens.json

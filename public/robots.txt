@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /operations
+Disallow: /api/
+
+Sitemap: https://customnation.co.za/sitemap.xml

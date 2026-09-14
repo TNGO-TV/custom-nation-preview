@@ -1,0 +1,286 @@
+import { useState, type ReactNode } from "react";
+import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
+import { NewsletterSignup } from "@/components/newsletter-signup";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { brands } from "@/lib/catalogue";
+
+type LinkProps = {
+  href?: string;
+  to?: string;
+  className?: string;
+  children?: ReactNode;
+  "aria-label"?: string;
+  onClick?: () => void;
+};
+
+export function Link({ href, to, onClick, ...rest }: LinkProps) {
+  const dest = to || href || "/";
+  const [path, hash] = dest.split("#");
+  const brand = path.match(/^\/brands\/([^/?]+)$/);
+  if (brand) {
+    const slug = brand[1];
+    if (slug === "associated") {
+      return <RouterLink to="/brands/associated" hash={hash || undefined} onClick={onClick} {...rest} />;
+    }
+    const record = brands.find((item) => item.slug === slug);
+    if (record?.relationship === "associated") {
+      return <RouterLink to="/brands/associated" hash={slug} onClick={onClick} {...rest} />;
+    }
+    return <RouterLink to="/brands/$slug" params={{ slug }} onClick={onClick} {...rest} />;
+  }
+  const item = dest.match(/^\/collection\/([^/?#]+)$/);
+  if (item) {
+    return <RouterLink to="/collection/$slug" params={{ slug: item[1] }} onClick={onClick} {...rest} />;
+  }
+  const special = dest.match(/^\/specials\/([^/?#]+)$/);
+  if (special) {
+    return <RouterLink to="/specials/$slug" params={{ slug: special[1] }} onClick={onClick} {...rest} />;
+  }
+  return <RouterLink to={dest as "/"} onClick={onClick} {...rest} />;
+}
+
+const navigation = [
+  { label: "Our Brands", href: "/brands" },
+  { label: "Specials", href: "/specials" },
+  { label: "Build Your Rifle", href: "/customise" },
+  { label: "SA-USA", href: "/usa" },
+  {
+    label: "Connect",
+    href: "/contact",
+    children: [
+      { label: "Our World", href: "/about" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+];
+
+const footerExplore = [
+  { label: "Our Brands", href: "/brands" },
+  { label: "Associated Brands", href: "/brands/associated" },
+  { label: "Specials", href: "/specials" },
+  { label: "Build Your Rifle", href: "/customise" },
+  { label: "SA-USA", href: "/usa" },
+  { label: "Connect", href: "/contact" },
+];
+
+function navActive(path: string, href: string, children?: { href: string }[]) {
+  if (children?.some((child) => path === child.href || path.startsWith(`${child.href}/`))) return true;
+  return path === href || path.startsWith(`${href}/`);
+}
+
+export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const [open, setOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className={`site-header ${overlay ? "header-overlay" : ""}`}>
+        <div className="header-inner wrap">
+          <Link href="/" className="logo-link" aria-label="Custom Nation home">
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation — Precision Rifle Works" width={180} height={87} />
+          </Link>
+          <nav className="desktop-nav" aria-label="Main navigation">
+            {navigation.map((item) =>
+              item.children ? (
+                <div key={item.label} className="nav-dropdown" onMouseLeave={() => setConnectOpen(false)}>
+                  <button
+                    type="button"
+                    className={navActive(path, item.href, item.children) ? "nav-parent active" : "nav-parent"}
+                    aria-haspopup="true"
+                    aria-expanded={connectOpen}
+                    onClick={() => setConnectOpen((value) => !value)}
+                  >
+                    {item.label}
+                  </button>
+                  <div className="nav-sub">
+                    {item.children.map((child) => (
+                      <Link key={child.href} href={child.href} className={navActive(path, child.href) ? "active" : ""}>
+                        {child.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <Link key={item.href} href={item.href} className={navActive(path, item.href) ? "active" : ""}>
+                  {item.label}
+                </Link>
+              ),
+            )}
+          </nav>
+          <div className="header-actions">
+            <Link href="/operations" className="portal-link" aria-label="Staff operations">
+              <span>Operations</span>
+              <ArrowUpRight size={15} />
+            </Link>
+            <Link href="/account" className="portal-link" aria-label="Client portal">
+              <span>Client portal</span>
+              <ArrowUpRight size={15} />
+            </Link>
+            <button aria-label="Open navigation" className="icon-button mobile-menu" type="button" onClick={() => setOpen(true)}>
+              <Menu size={23} />
+            </button>
+          </div>
+        </div>
+      </header>
+      {open ? (
+        <>
+          <button className="nav-sheet-backdrop" aria-label="Close navigation" type="button" onClick={() => setOpen(false)} />
+          <div className="nav-sheet nav-sheet-panel" role="dialog" aria-label="Menu">
+            <div className="nav-sheet-head">
+              <h2>CUSTOM NATION</h2>
+              <button type="button" className="icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}>
+                <X size={22} />
+              </button>
+            </div>
+            <nav aria-label="Mobile navigation">
+              {navigation.map((item) =>
+                item.children ? (
+                  <div key={item.label} className="nav-sheet-group">
+                    <span>{item.label}</span>
+                    {item.children.map((child) => (
+                      <Link key={child.href} href={child.href} onClick={() => setOpen(false)}>
+                        {child.label}
+                        <ArrowUpRight />
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
+                    {item.label}
+                    <ArrowUpRight />
+                  </Link>
+                ),
+              )}
+              <Link href="/operations" onClick={() => setOpen(false)}>
+                Operations
+                <ArrowUpRight />
+              </Link>
+              <Link href="/account" onClick={() => setOpen(false)}>
+                Client portal
+                <ArrowUpRight />
+              </Link>
+            </nav>
+            <p>PRETORIA · SOUTH AFRICA</p>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap footer-grid">
+        <div>
+          <Link href="/" className="logo-link">
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={180} height={87} />
+          </Link>
+          <p>
+            Exclusive partnerships.
+            <br />
+            A South African identity.
+          </p>
+        </div>
+        <div>
+          <span className="eyebrow">EXPLORE</span>
+          {footerExplore.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </div>
+        <div>
+          <span className="eyebrow">YOUR SPACE</span>
+          <Link href="/account">Client portal</Link>
+          <Link href="/news">News</Link>
+          <Link href="/contact">Contact the team</Link>
+        </div>
+        <div>
+          <span className="eyebrow">LET’S CONNECT</span>
+          <a href="mailto:info@customnation.co.za">
+            info@customnation.co.za <ArrowUpRight size={14} />
+          </a>
+          <a href="tel:+27686373249">+27 68 637 3249</a>
+          <a href="https://www.instagram.com/customnationsa/" target="_blank" rel="noreferrer">
+            Instagram <ArrowUpRight size={14} />
+          </a>
+          <NewsletterSignup compact />
+        </div>
+      </div>
+      <div className="wrap footer-bottom">
+        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+        <span>Part of The Tactical Nation, Inc.</span>
+        <div>
+          <Link href="/privacy">Privacy</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function PageIntro({ number, title, description }: { number: string; title: string; description: string }) {
+  return (
+    <div className="page-intro wrap">
+      <div className="eyebrow">
+        <span className="red-line" />
+        {number} / CUSTOM NATION
+      </div>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+export function ComingSoonHeader() {
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header header-overlay coming-soon-header">
+        <div className="header-inner wrap">
+          <Link href="/" className="logo-link" aria-label="Custom Nation home">
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation — Precision Rifle Works" width={180} height={87} />
+          </Link>
+        </div>
+      </header>
+    </>
+  );
+}
+
+export function ComingSoonFooter() {
+  return (
+    <footer className="site-footer coming-soon-footer">
+      <div className="wrap footer-grid coming-soon-footer-grid">
+        <div>
+          <Link href="/" className="logo-link">
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={180} height={87} />
+          </Link>
+          <p>
+            Exclusive partnerships.
+            <br />
+            A South African identity.
+          </p>
+        </div>
+        <div>
+          <span className="eyebrow">LET’S CONNECT</span>
+          <a href="mailto:info@customnation.co.za">
+            info@customnation.co.za <ArrowUpRight size={14} />
+          </a>
+          <a href="tel:+27686373249">+27 68 637 3249</a>
+          <a href="https://www.instagram.com/customnationsa/" target="_blank" rel="noreferrer">
+            Instagram <ArrowUpRight size={14} />
+          </a>
+        </div>
+      </div>
+      <div className="wrap footer-bottom">
+        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+        <span>Part of The Tactical Nation, Inc.</span>
+      </div>
+    </footer>
+  );
+}

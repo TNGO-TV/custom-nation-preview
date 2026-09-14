@@ -1,0 +1,413 @@
+{
+  "american-rifle-company": {
+    "sections": [
+      {
+        "title": "Engineering with a purpose.",
+        "paragraphs": [
+          "American Rifle Company describes its mission in terms of personal liberty and a respect for technical fundamentals. Its engineering philosophy connects those fundamentals with reliability and product quality.",
+          "Custom Nation’s relationship story centres on introducing ARC to more South African sport shooters and building a lasting partnership with the manufacturer. The Coup de Grâce and Xylo are part of that story."
+        ],
+        "source": "https://customnation.co.za/Custom-Nation-Precision-Rifle-Works/"
+      }
+    ],
+    "support": [
+      {
+        "scope": "Coup de Grâce action",
+        "text": "Custom Nation’s ARC page lists a lifetime warranty for the Coup de Grâce action. This statement is specific to that model; eligibility, exclusions and the local service process should be confirmed with the team.",
+        "source": "https://customnation.co.za/Custom-Nation-Precision-Rifle-Works/"
+      }
+    ],
+    "gallery": [],
+    "library": []
+  },
+  "hardy": {
+    "sections": [
+      {
+        "title": "Craft, country and experience.",
+        "paragraphs": [
+          "Hardy Rifle Engineering brings together in-house New Zealand manufacturing, contemporary design and traditional craftsmanship. Its story places as much emphasis on the care behind the work as on the finished rifle.",
+          "The Hardy Hunting Experience is another part of Custom Nation’s relationship with the brand: a hosted experience described around time in the field with the team, accommodation and shared meals. Current dates and arrangements need confirmation."
+        ],
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      }
+    ],
+    "support": [],
+    "featured": {
+      "kind": "image",
+      "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+      "alt": "Hardy Project X Carbon Hunter in the mountains",
+      "caption": "Project X Carbon Hunter.",
+      "title": "In the field.",
+      "width": 1800,
+      "height": 1201
+    },
+    "gallery": [
+      {
+        "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+        "alt": "Close view of a Hardy Hybrid action in the field",
+        "caption": "Hybrid. Open country.",
+        "width": 1600,
+        "height": 1067,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      },
+      {
+        "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "alt": "Hardy Hybrid among ferns",
+        "caption": "Hybrid. Fern country.",
+        "width": 1600,
+        "height": 966,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      },
+      {
+        "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "alt": "Hardy Hybrid photographed in the studio",
+        "caption": "The Hybrid action.",
+        "width": 1600,
+        "height": 1067,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      },
+      {
+        "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "alt": "Hardy Hybrid close detail",
+        "caption": "Carbon, action, Nightforce.",
+        "width": 1600,
+        "height": 1067,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      },
+      {
+        "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "alt": "Hardy Hybrid in New Zealand forest",
+        "caption": "Hybrid.",
+        "width": 1800,
+        "height": 1200,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Hardy-Rifle/"
+      }
+    ],
+    "libraryEyebrow": "FILM",
+    "libraryTitle": "From the factory.",
+    "libraryIntro": "Hardy films from the factory and the field.",
+    "library": [
+      {
+        "title": "Why Hardy Rifle",
+        "description": "The brand story, shared by The Custom Nation.",
+        "url": "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "Hybrid Walkthrough",
+        "description": "Dan Hardy on the Hybrid’s multi-calibre system. From the Hardy Rifle channel.",
+        "url": "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "Project X Unboxing",
+        "description": "A walkthrough of a Project X in 300 PRC. From the Hardy Rifle channel.",
+        "url": "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "A Left Hand Story",
+        "description": "A different perspective from the Hardy series.",
+        "url": "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "type": "VIDEO · YOUTUBE"
+      }
+    ]
+  },
+  "grayboe": {
+    "sections": [
+      {
+        "title": "The People’s Riflestock.",
+        "paragraphs": [
+          "Grayboe is Ryan McMillan’s American company. Four stocks: Flagstaff, Halo, Phoenix 2 and Core. All take the Universal Mini Chassis. Colours and action inlet are confirmed on the quote."
+        ],
+        "source": "https://customnation.co.za/Grayboe/"
+      },
+      {
+        "title": "A shared chapter with IBI.",
+        "paragraphs": [
+          "Custom Nation’s IBI story records a proposed IBI × Grayboe collaboration. It connects two of our exclusive partners; the current status of that project has not been confirmed."
+        ],
+        "source": "https://customnation.co.za/IBI/"
+      }
+    ],
+    "support": [],
+    "featured": {
+      "kind": "image",
+      "src": "/images/brand-photography/grayboe/halo-field.jpg",
+      "alt": "Grayboe Halo in the field",
+      "caption": "Halo.",
+      "title": "In the field.",
+      "width": 1800,
+      "height": 1201
+    },
+    "gallery": [
+      {
+        "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "alt": "Grayboe Phoenix 2 in the forest",
+        "caption": "Phoenix 2.",
+        "width": 999,
+        "height": 665,
+        "kind": "brand",
+        "source": "https://customnation.co.za/Grayboe/"
+      },
+      {
+        "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "alt": "Grayboe Flagstaff stock",
+        "caption": "Flagstaff.",
+        "width": 1400,
+        "height": 875,
+        "kind": "product",
+        "source": "https://customnation.co.za/Grayboe/"
+      },
+      {
+        "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+        "alt": "Grayboe Halo stock",
+        "caption": "Halo. Timber.",
+        "width": 1400,
+        "height": 875,
+        "kind": "product",
+        "source": "https://customnation.co.za/Grayboe/"
+      },
+      {
+        "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+        "alt": "Grayboe Core forged carbon",
+        "caption": "Core. Forged carbon.",
+        "width": 1400,
+        "height": 962,
+        "kind": "product",
+        "source": "https://customnation.co.za/Grayboe/"
+      },
+      {
+        "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "alt": "Grayboe Core Kodiak",
+        "caption": "Core. Kodiak.",
+        "width": 1400,
+        "height": 962,
+        "kind": "product",
+        "source": "https://customnation.co.za/Grayboe/"
+      }
+    ],
+    "libraryEyebrow": "FILM",
+    "libraryTitle": "From the factory.",
+    "libraryIntro": "Films from Grayboe and Custom Nation. Flagstaff, Halo, Phoenix 2 and Core — the four stocks we represent.",
+    "library": [
+      {
+        "title": "The Flagstaff Promo",
+        "description": "Grayboe’s Flagstaff introduction. From the Grayboe channel.",
+        "url": "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "Core Product Video",
+        "description": "The Core, from Grayboe. From the Grayboe channel.",
+        "url": "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "Phoenix 2 rails",
+        "description": "Phoenix 2: M-LOK rail and full-length ARCA. From the Grayboe channel.",
+        "url": "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "type": "VIDEO · YOUTUBE"
+      },
+      {
+        "title": "Grayboe arriving in South Africa",
+        "description": "Custom Nation’s note on Grayboe stocks arriving. From The Custom Nation channel.",
+        "url": "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "type": "VIDEO · YOUTUBE"
+      }
+    ]
+  },
+  "international-barrels": {
+    "sections": [
+      {
+        "title": "From Canadian shooters to South Africa.",
+        "paragraphs": [
+          "IBI Precision Systems is a Canadian company founded by shooters. Custom Nation’s account of meeting the team at SHOT Show 2026 highlights the importance of people with a competitive shooting background in its decision to represent the brand.",
+          "The relationship is part of Custom Nation’s aim to broaden South African customers’ access to specialist manufacturers. IBI’s workshop, people and local representation belong together in that story."
+        ],
+        "source": "https://customnation.co.za/IBI/"
+      }
+    ],
+    "support": [
+      {
+        "scope": "IBI centrefire barrels — workmanship",
+        "text": "Custom Nation’s centrefire-barrel introduction refers to a workmanship guarantee. It does not set out a duration or full terms. Ask the team to confirm coverage for the particular barrel and the South African support process.",
+        "source": "https://customnation.co.za/ibi-precision-barrels/"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+        "alt": "Close view of machinery in the IBI workshop",
+        "caption": "The shop floor.",
+        "width": 804,
+        "height": 804,
+        "kind": "brand",
+        "source": "https://customnation.co.za/IBI/"
+      },
+      {
+        "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+        "alt": "Workbenches and machinery in the IBI workshop",
+        "caption": "Workbenches.",
+        "width": 804,
+        "height": 804,
+        "kind": "brand",
+        "source": "https://customnation.co.za/IBI/"
+      },
+      {
+        "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+        "alt": "Close view of fixtures and machinery at IBI",
+        "caption": "Fixtures.",
+        "width": 804,
+        "height": 804,
+        "kind": "brand",
+        "source": "https://customnation.co.za/IBI/"
+      }
+    ],
+    "library": []
+  },
+  "voere": {
+    "sections": [
+      {
+        "title": "An Austrian manufacturing tradition.",
+        "paragraphs": [
+          "VOERE’s history combines firearms manufacture with precision technology. Custom Nation’s introduction places its hunting, sporting and small-bore heritage alongside a wider tradition of engineering and innovation.",
+          "The Victor 3, M2, X3 and X5 imagery below belongs to the existing VOERE presentation. These are collection introductions; the original dated launch announcement is not a statement of present availability."
+        ],
+        "source": "https://customnation.co.za/"
+      }
+    ],
+    "support": [],
+    "gallery": [
+      {
+        "src": "/images/collection/voere-victor-3-rimfire.png",
+        "alt": "VOERE Victor 3 Rimfire",
+        "caption": "VOERE Victor 3 Rimfire",
+        "width": 500,
+        "height": 200,
+        "kind": "product",
+        "source": "https://customnation.co.za/"
+      },
+      {
+        "src": "/images/collection/voere-victor-3-alpha.png",
+        "alt": "VOERE Victor 3 Alpha",
+        "caption": "VOERE Victor 3 Alpha",
+        "width": 800,
+        "height": 240,
+        "kind": "product",
+        "source": "https://customnation.co.za/"
+      },
+      {
+        "src": "/images/collection/voere-m2.png",
+        "alt": "VOERE M2 Tactical",
+        "caption": "VOERE M2 Tactical",
+        "width": 800,
+        "height": 240,
+        "kind": "product",
+        "source": "https://customnation.co.za/"
+      },
+      {
+        "src": "/images/collection/voere-x3.png",
+        "alt": "VOERE X3",
+        "caption": "VOERE X3",
+        "width": 800,
+        "height": 240,
+        "kind": "product",
+        "source": "https://customnation.co.za/"
+      },
+      {
+        "src": "/images/collection/voere-x5.png",
+        "alt": "VOERE X5",
+        "caption": "VOERE X5",
+        "width": 800,
+        "height": 240,
+        "kind": "product",
+        "source": "https://customnation.co.za/"
+      }
+    ],
+    "library": []
+  },
+  "hst-mechanik": {
+    "sections": [
+      {
+        "title": "A family company in Germany.",
+        "paragraphs": [
+          "HST stands for Hahn Systeme und Technik, the family-owned German precision engineering company introduced on Custom Nation’s original website. The HST mark connects that company story to the A30 family.",
+          "Here the brand retains the HST Mechanik name used in the existing portfolio. Its introduction focuses on the people and engineering background behind the name."
+        ],
+        "source": "https://customnation.co.za/"
+      }
+    ],
+    "support": [],
+    "gallery": [],
+    "library": []
+  },
+  "falcon-optics": {
+    "sections": [
+      {
+        "title": "Why Custom Nation chose Falcon.",
+        "paragraphs": [
+          "Custom Nation’s search for an optics partner focused on the balance between quality, performance and price. That selection story is central to Falcon’s place among our exclusive partners.",
+          "The original Falcon page describes individual testing and quality control in the UK for the S40i+ and Endura S10i+. Those statements belong to the named models, as do the support commitments below."
+        ],
+        "source": "https://customnation.co.za/Optics/"
+      }
+    ],
+    "support": [
+      {
+        "scope": "S40i+",
+        "text": "The original S40i+ listing states a warranty with no charge and no time limit. Confirm the applicable terms and local claim process with Custom Nation.",
+        "source": "https://customnation.co.za/Optics/"
+      },
+      {
+        "scope": "Endura S10i+",
+        "text": "The Endura S10i+ listing states a warranty with no charge and no time limit, together with a service commitment. The source does not establish the same cover for the T50i+.",
+        "source": "https://customnation.co.za/Optics/"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "/images/originals/falcon-s40i-stock.jpg",
+        "alt": "Falcon S40i+",
+        "caption": "S40i+.",
+        "width": 1600,
+        "height": 900,
+        "kind": "product",
+        "source": "https://falconoptics.com"
+      },
+      {
+        "src": "/images/originals/falcon-s40i-kit.jpg",
+        "alt": "Falcon S40i+ kit",
+        "caption": "S40i+ kit.",
+        "width": 1600,
+        "height": 900,
+        "kind": "product",
+        "source": "https://falconoptics.com"
+      },
+      {
+        "src": "/images/originals/falcon-t50i-left.jpg",
+        "alt": "Falcon T50i+",
+        "caption": "T50i+.",
+        "width": 1600,
+        "height": 900,
+        "kind": "product",
+        "source": "https://falconoptics.com"
+      },
+      {
+        "src": "/images/originals/falcon-s10i-leaves.jpg",
+        "alt": "Falcon Endura S10i+ in the field",
+        "caption": "Endura S10i+.",
+        "width": 1600,
+        "height": 900,
+        "kind": "brand",
+        "source": "https://falconoptics.com"
+      }
+    ],
+    "library": []
+  }
+}

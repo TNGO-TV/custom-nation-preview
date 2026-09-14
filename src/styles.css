@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./vendor/shadcn-tailwind-4.13.0.css";
+@import "./styles/globals.css";
+@import "./styles/brand-content.css";
+@import "./styles/workspace.css";
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.nav-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #1a201d33;
+  z-index: 40;
+  border: 0;
+}
+.nav-sheet-panel {
+  position: fixed;
+  top: 72px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  width: min(260px, 78vw);
+  max-width: 260px;
+  height: auto;
+  max-height: min(70vh, calc(100dvh - 88px));
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: auto;
+  box-shadow: 0 18px 50px #09100c66;
+}
+.nav-sheet-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #1b221d;
+  padding-bottom: 8px;
+}
+.nav-sheet-head h2 {
+  font-size: 16px;
+  line-height: 1.1;
+  margin: 0;
+}
+.nav-sheet-group > span {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #c5c8bb;
+  padding: 16px 0 4px;
+}
+.nav-sheet-group a {
+  padding-left: 12px;
+}

@@ -1,0 +1,19 @@
+{
+  "status": "deployed",
+  "url": "https://custom-nation.zenas-capetown.workers.dev",
+  "worker": "custom-nation",
+  "version_id": "6299d2d8-27c1-451a-a9bb-8a55cac5f336",
+  "deployed_commit": "fadee083622caca1f724a8cd20263618f71491fb",
+  "previous_version": "a1132910-3987-4023-bfcc-b41d4266ee23",
+  "public_mode": "Coming Soon",
+  "google_secrets": "existing secrets preserved",
+  "google_callback": "https://custom-nation.zenas-capetown.workers.dev/auth/callback",
+  "database_migrations_run": false,
+  "domain_cutover": false,
+  "full_launch_blockers": [
+    "Durable production CMS/account integration",
+    "Owner acceptance of real Google staff sign-in",
+    "Content approval before removing Coming Soon",
+    "Separate quote/accounting/email integration"
+  ]
+}

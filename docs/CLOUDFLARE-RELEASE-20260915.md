@@ -40,6 +40,16 @@ This release publishes the recovered **Coming Soon page and protected staff entr
 
 The separate quote/accounting/email implementation owner remains responsible for those integrations. Complete content approval, persistent production editing and staff acceptance testing before removing the Coming Soon gate. The existing public `customnation.co.za` domain is not switched by this release.
 
-Deployment receipt and live checks are recorded after publishing; see the companion release receipt.
+## Published result
+
+Published successfully to the existing Worker. Version: `6299d2d8-27c1-451a-a9bb-8a55cac5f336`. Exact deployed source commit: `fadee083622caca1f724a8cd20263618f71491fb`.
+
+Live HTTP verification passed: homepage and privacy 200; staff entry 200; Operations redirects to sign-in; Google authorization uses the existing `/auth/callback`; anonymous content API 401; private files 404; gated brand routes redirect to the homepage. The homepage contains the recovered latest design.
+
+The final complete test suite passed **257 tests**, with four platform-document-only tests skipped and zero failures. All ten focused staff-access tests pass. ESLint has zero errors and 15 inherited warnings. No live email/quote sends or real Google account acceptance test were performed.
+
+The live mobile Chromium check also passed: HTTP 200, no overflow, no broken images and no JavaScript page errors.
+
+Companion receipt: `CLOUDFLARE-RELEASE-20260915.json`. Evidence is saved under `/srv/ammosync/workspaces/custom-nation/outputs/cloudflare-release-20260915/`, including build/test/lint/audit logs, local responsive browser results, live HTTP checks, live mobile screenshot and previous deployment versions.
 
 References: [Nitro Cloudflare deployment](https://nitro.build/deploy/providers/cloudflare), [Cloudflare Worker best practices](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/).

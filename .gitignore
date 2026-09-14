@@ -1,6 +1,8 @@
 node_modules/
 .output/
 .vercel/
+.wrangler/
+worker-configuration.d.ts
 .tanstack/
 .local-data/
 .grok/

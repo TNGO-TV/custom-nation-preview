@@ -7,6 +7,19 @@ const token = (email = 'editor@example.com', exp = Math.floor(Date.now()/1000)+6
 const req = (path, options={}) => new Request('https://preview.example'+path, options);
 const signed = (path, options={}) => req(path,{...options,headers:{cookie:`cn_staff_session=${token()}`,...options.headers}});
 
+test('malformed percent-encoded paths return a bounded client error', async () => {
+  assert.equal((await accessResponse(req('/%ZZ'), { env })).status, 400);
+});
+
+test('the existing Cloudflare Google redirect and bookmarks remain supported', async () => {
+  const existing = { ...env, CUSTOM_NATION_GOOGLE_CALLBACK_PATH: '/auth/callback' };
+  const response = await accessResponse(req('/auth/sign-in'), { env: existing });
+  assert.equal(new URL(response.headers.get('location')).searchParams.get('redirect_uri'), 'https://preview.example/auth/callback');
+  const callback = await accessResponse(req('/auth/callback?code=fake&state=forged'), { env: existing });
+  assert.equal(callback.status, 400);
+  assert.equal((await accessResponse(req('/auth/google'), { env: { ...existing, CUSTOM_NATION_GOOGLE_CALLBACK_PATH: '//attacker.example' } })).status, 503);
+});
+
 test('anonymous query parameters cannot grant staff or expose documents',async()=>{
   for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');

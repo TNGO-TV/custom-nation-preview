@@ -64,7 +64,9 @@ export function privateSourcePath(path) {
 /** One boundary used by both Vite preview and the production server. */
 export async function accessResponse(request, { env = process.env, fetchImpl = fetch } = {}) {
   const url = new URL(request.url);
-  const path = decodeURIComponent(url.pathname).replace(/\/+$/, '') || '/';
+  let path;
+  try { path = decodeURIComponent(url.pathname).replace(/\/+$/, '') || '/'; }
+  catch { return json(400, { error: 'Invalid request path.' }); }
   if (privateSourcePath(path)) return json(404, { error: 'Not found.' });
   const cfg = config(env);
   const user = staffUser(request, env);
@@ -73,12 +75,15 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
     const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Staff access | Custom Nation</title><style>body{margin:0;background:#f9f8f5;color:#1a201d;font:18px/1.6 system-ui}main{max-width:580px;margin:12vh auto;padding:28px}h1{font-size:42px;line-height:1.1}a,button{display:inline-block;background:#ad322c;color:white;padding:12px 22px;border:0;text-decoration:none;font:inherit}.brand{letter-spacing:.15em;font-size:13px}p{margin:24px 0}</style><main><div class="brand">CUSTOM NATION / STAFF</div><h1>Your website workspace.</h1>${configured ? '<p>Sign in with your authorised Google account to manage website content.</p><a href="/auth/google">Continue with Google</a>' : '<p>Staff sign-in is awaiting account configuration. Your website content is preserved.</p><a href="/">Back to Custom Nation</a>'}</main></html>`;
     return new Response(body, { status: configured ? 200 : 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store' } });
   }
-  if (path === '/auth/google' || path === '/auth/google/callback') {
+  if (path === '/auth/google' || path === '/auth/google/callback' || path === '/auth/sign-in' || path === '/auth/callback') {
     if (request.method !== 'GET') return json(405, { error: 'Method not allowed.' });
     if (!cfg || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !cfg.emails.length) return json(503, { error: 'Staff sign-in has not been configured.' });
     if (url.origin !== cfg.origin) return redirect(`${cfg.origin}/auth/staff`);
-    const callback = `${cfg.origin}/auth/google/callback`;
-    if (path === '/auth/google') {
+    // Preserve the existing Worker's registered Google redirect when configured.
+    const callbackPath = env.CUSTOM_NATION_GOOGLE_CALLBACK_PATH || '/auth/google/callback';
+    if (!['/auth/google/callback', '/auth/callback'].includes(callbackPath)) return json(503, { error: 'Staff sign-in has not been configured.' });
+    const callback = `${cfg.origin}${callbackPath}`;
+    if (path === '/auth/google' || path === '/auth/sign-in') {
       const nonce = randomBytes(32).toString('base64url');
       const verifier = randomBytes(48).toString('base64url');
       const { createHash } = await import('node:crypto');

@@ -13,6 +13,8 @@ export default tseslint.config(
       ".output/**",
       ".vercel/**",
       ".nitro/**",
+      ".wrangler/**",
+      "worker-configuration.d.ts",
       "node_modules/**",
       "src/routeTree.gen.ts",
     ],

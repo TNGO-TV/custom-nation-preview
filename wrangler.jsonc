@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "custom-nation",
+  "account_id": "d7000a5708fdeb67be6e21ee40e9105e",
+  "compatibility_date": "2026-09-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "keep_vars": true,
+  "vars": {
+    "CUSTOM_NATION_PUBLIC_ORIGIN": "https://custom-nation.zenas-capetown.workers.dev",
+    "CUSTOM_NATION_GOOGLE_CALLBACK_PATH": "/auth/callback"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "custom-nation-d1",
+    "database_id": "479d4c1b-432b-4491-ac74-c78428e83401"
+  }],
+  "observability": { "enabled": true }
+}

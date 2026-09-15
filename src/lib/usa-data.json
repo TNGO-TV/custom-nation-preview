@@ -2,25 +2,90 @@
   "slug": "usa",
   "name": "SA–USA pipeline",
   "heroEyebrow": "SA → USA",
-  "heroTitle": "AN INTERNATIONAL CONNECTION.",
-  "heroBody": "Custom Nation’s SA–USA initiative is part of its international direction. The service is being prepared, and online ordering is not available here.",
-  "pathEyebrow": "THE BACKGROUND",
-  "pathTitle": "A CONNECTION",
-  "pathSubtitle": "IN DEVELOPMENT.",
-  "pathIntro": "The owner’s vision connects South African customers with international brands. The operating arrangements and launch details still need confirmation.",
-  "steps": [],
-  "quoteEyebrow": "SERVICE STATUS",
-  "quoteTitle": "CLEAR INFORMATION.",
-  "quoteSubtitle": "CONFIRMED FIRST.",
-  "quoteIntro": "No delivery timetable, savings percentage or all-inclusive cost is promised on this page. Service details will be published after they have been confirmed.",
-  "quotes": [],
+  "heroTitle": "SOUTH AFRICA TO THE USA, AND HOME AGAIN.",
+  "heroBody": "Custom Nation builds the rifle with you, places the American order through the proper trade channel, and walks the South African import to collection. This page explains that path. It is not an online shop.",
+  "pathEyebrow": "THE PATH",
+  "pathTitle": "ONE JOURNEY.",
+  "pathSubtitle": "EVERY CHECKPOINT VISIBLE.",
+  "pathIntro": "The same checkpoints staff tick in Operations are the ones you see here. Nothing moves until the previous step is done.",
+  "steps": [
+    {
+      "title": "Build and quote",
+      "body": "You complete Build Your Rifle. Staff review the request. A quote is not an order.",
+      "status": "Starts on this site"
+    },
+    {
+      "title": "Booking confirmed",
+      "body": "You accept the quotation, the invoice is issued, and payment is recorded. That is a confirmed order.",
+      "status": "Staff tick"
+    },
+    {
+      "title": "USA order placed",
+      "body": "The American purchase order goes to the maker. Export paperwork is applied for on that side.",
+      "status": "Journey begun"
+    },
+    {
+      "title": "SAPS import application",
+      "body": "The South African import application is submitted. Identity and competency documents must already be with Custom Nation.",
+      "status": "Required documents"
+    },
+    {
+      "title": "Permits approved",
+      "body": "Export permission on the American side and import permission in South Africa. The rifle does not fly without both.",
+      "status": "Two permits"
+    },
+    {
+      "title": "International delivery",
+      "body": "Air freight is booked and tracked. You see the same update in your client journey.",
+      "status": "In transit"
+    },
+    {
+      "title": "Arrival in South Africa",
+      "body": "Customs and SAPS clearance, then secure transport to the dealership.",
+      "status": "On the ground"
+    },
+    {
+      "title": "Dealership and DFO",
+      "body": "The rifle is at the dealership. Local DFO paperwork is completed there.",
+      "status": "Almost home"
+    },
+    {
+      "title": "Collection",
+      "body": "Licence approved, register completed, you take delivery.",
+      "status": "Done"
+    }
+  ],
+  "quoteEyebrow": "HOW TO START",
+  "quoteTitle": "BUILD THE RIFLE FIRST.",
+  "quoteSubtitle": "THEN THE PIPELINE OPENS.",
+  "quoteIntro": "The SA–USA path starts with a real build. Submit it, wait for the human pass, then staff open the journey.",
+  "quotes": [
+    {
+      "label": "01",
+      "title": "Build Your Rifle",
+      "body": "Choose stock, action, barrel, trigger and accessories. Every field on the last page is required.",
+      "hold": "Open the builder"
+    },
+    {
+      "label": "02",
+      "title": "Staff pass",
+      "body": "Operations reviews the request. Junk is denied. A real build is quoted and can go to QuickBooks.",
+      "hold": "Human check"
+    },
+    {
+      "label": "03",
+      "title": "Journey",
+      "body": "Once payment is recorded, the same checkpoints on this page are ticked in Delivery updates.",
+      "hold": "Visible to you"
+    }
+  ],
   "slotsEyebrow": "",
   "slotsTitle": "",
   "slotsSubtitle": "",
   "slotsIntro": "",
   "slotCount": 0,
-  "contactEyebrow": "STAY IN TOUCH",
-  "contactTitle": "SPEAK TO",
-  "contactSubtitle": "THE TEAM.",
-  "contactIntro": "For general information about Custom Nation and its international plans, contact the Pretoria team."
+  "contactEyebrow": "START",
+  "contactTitle": "THE BUILD",
+  "contactSubtitle": "IS THE FIRST STEP.",
+  "contactIntro": "Use Build Your Rifle. If you only need to speak to the Pretoria team, use the contact details on Coming Soon."
 }

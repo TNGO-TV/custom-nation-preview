@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";
+import { associatedLine } from "@/lib/associated-sales";
 
 export function BrandDirectory({
   relationship = "exclusive",
@@ -98,6 +99,7 @@ function BrandCardInner({
   relationship: "exclusive" | "associated";
   linked: boolean;
 }) {
+  const line = relationship === "associated" ? associatedLine(b.slug, b.description) : b.description;
   return (
     <>
       <div className={`maker-logo ${b.logoDark ? "dark-logo" : ""}`}>
@@ -109,18 +111,20 @@ function BrandCardInner({
         {linked ? <ArrowUpRight size={20} /> : null}
       </div>
       <div className="maker-card-copy">
-        <div className="maker-origin">
-          {b.origin} / {relationship === "exclusive" ? "Exclusive partner" : "Associated brand"}
-        </div>
+        <div className="maker-origin">{b.origin}</div>
         <h2>{b.name}</h2>
-        <p>{b.description}</p>
+        <p>{line}</p>
         <div className="maker-card-foot">
           <span>{b.categories.join(" / ")}</span>
           {linked ? (
             <span>
               Meet {b.shortName} <ArrowUpRight size={14} />
             </span>
-          ) : null}
+          ) : (
+            <Link href="/customise">
+              Fit it in the build <ArrowUpRight size={14} />
+            </Link>
+          )}
         </div>
       </div>
     </>

@@ -67,7 +67,7 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
   return <RouterLink to={dest as "/"} onClick={onClick} {...rest} />;
 }
 
-const navigation = [
+const fullNavigation = [
   { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
@@ -78,19 +78,31 @@ const navigation = [
     children: [
       { label: "Our World", href: "/about" },
       { label: "Contact", href: "/contact" },
-      ...(!COMING_SOON_ONLY ? [{ label: "General enquiries", href: "/enquiries" }] : []),
+      { label: "General enquiries", href: "/enquiries" },
     ],
   },
 ];
 
-const footerExplore = [
-  { label: "Our Brands", href: "/brands" },
-  { label: "Associated Brands", href: "/brands/associated" },
-  { label: "Specials", href: "/specials" },
+const launchNavigation = [
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
-  { label: "Connect", href: "/contact" },
 ];
+
+const navigation = COMING_SOON_ONLY ? launchNavigation : fullNavigation;
+
+const footerExplore = COMING_SOON_ONLY
+  ? [
+      { label: "Build Your Rifle", href: "/customise" },
+      { label: "SA-USA", href: "/usa" },
+    ]
+  : [
+      { label: "Our Brands", href: "/brands" },
+      { label: "Associated Brands", href: "/brands/associated" },
+      { label: "Specials", href: "/specials" },
+      { label: "Build Your Rifle", href: "/customise" },
+      { label: "SA-USA", href: "/usa" },
+      { label: "Connect", href: "/contact" },
+    ];
 
 function navActive(path: string, href: string, children?: { href: string }[]) {
   if (
@@ -123,7 +135,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
             {navigation.map((item) =>
-              item.children ? (
+              "children" in item && item.children ? (
                 <div
                   key={item.label}
                   className="nav-dropdown"
@@ -235,7 +247,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             </div>
             <nav aria-label="Mobile navigation">
               {navigation.map((item) =>
-                item.children ? (
+                "children" in item && item.children ? (
                   <div key={item.label} className="nav-sheet-group">
                     <span>{item.label}</span>
                     {item.children.map((child) => (
@@ -310,8 +322,8 @@ export function SiteFooter() {
         <div>
           <span className="eyebrow">YOUR SPACE</span>
           {!COMING_SOON_ONLY ? <Link href="/account">Client portal</Link> : null}
-          <Link href="/news">News</Link>
-          <Link href="/contact">Contact the team</Link>
+          {!COMING_SOON_ONLY ? <Link href="/news">News</Link> : null}
+          <a href="mailto:info@customnation.co.za">Contact the team</a>
           {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}
         </div>
         <div>
@@ -327,7 +339,7 @@ export function SiteFooter() {
           >
             Instagram <ArrowUpRight size={14} />
           </a>
-          <NewsletterSignup compact />
+          {!COMING_SOON_ONLY ? <NewsletterSignup compact /> : null}
         </div>
       </div>
       <div className="wrap footer-bottom">

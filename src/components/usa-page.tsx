@@ -30,7 +30,7 @@ export function UsaBuyPage() {
             <dl className="usa-stats">
               <div>
                 <dt>Expected saving</dt>
-                <dd>25–40%</dd>
+                <dd>20–30%</dd>
               </div>
               <div>
                 <dt>Usual local wait</dt>

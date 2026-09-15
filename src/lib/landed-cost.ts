@@ -2,36 +2,66 @@ import rates from "./landed-cost-rates.json";
 
 export type LandedCostRates = {
   usdZar: number;
-  freightPercent: number;
-  dutyPercent: number;
+  freightUsdPerUnit: number;
+  clearanceZarPerUnit: number;
+  customsPercent: number;
+  adValoremPercent: number;
+  upliftPercent: number;
   vatPercent: number;
+  lotSize?: number;
   note?: string;
 };
 
-export type LandedCostInput = {
+export type LandedCostBreakdown = {
+  ready: true;
   usd: number;
-  rates?: LandedCostRates;
+  fx: number;
+  fobZar: number;
+  customsZar: number;
+  adValoremZar: number;
+  dutiesZar: number;
+  upliftZar: number;
+  atvZar: number;
+  vatZar: number;
+  freightZar: number;
+  clearanceZar: number;
+  landedZar: number;
 };
 
-export type LandedCostResult =
-  | { ready: false; reason: string }
-  | { ready: true; usd: number; freightUsd: number; dutyUsd: number; subtotalUsd: number; zar: number };
+export type LandedCostResult = { ready: false; reason: string } | LandedCostBreakdown;
 
 export const landedCostRates = rates as LandedCostRates;
 
-export function landedCost({ usd, rates = landedCostRates }: LandedCostInput): LandedCostResult {
+/** SARS import landed cost. Customs 15% and ad valorem 9% are two calculations on FOB, then added. VAT is 15% of ATV. */
+export function landedCost(usd: number, rates: LandedCostRates = landedCostRates): LandedCostResult {
   if (!(usd > 0)) return { ready: false, reason: "Enter the US invoice amount." };
-  if (!(rates.usdZar > 0)) return { ready: false, reason: "Quoted later. Operations has not set the rand rate." };
-  const freightUsd = usd * Math.max(0, rates.freightPercent) / 100;
-  const dutyUsd = (usd + freightUsd) * Math.max(0, rates.dutyPercent) / 100;
-  const subtotalUsd = usd + freightUsd + dutyUsd;
-  const withVat = subtotalUsd * (1 + Math.max(0, rates.vatPercent) / 100);
+  if (!(rates.usdZar > 0)) return { ready: false, reason: "Quoted later. Set the Wise rand rate." };
+
+  const fx = rates.usdZar;
+  const fobZar = usd * fx;
+  const customsZar = fobZar * rates.customsPercent / 100;
+  const adValoremZar = fobZar * rates.adValoremPercent / 100;
+  const dutiesZar = customsZar + adValoremZar;
+  const upliftZar = fobZar * rates.upliftPercent / 100;
+  const atvZar = fobZar + upliftZar + dutiesZar;
+  const vatZar = atvZar * rates.vatPercent / 100;
+  const freightZar = rates.freightUsdPerUnit * fx;
+  const clearanceZar = rates.clearanceZarPerUnit;
+  const landedZar = fobZar + dutiesZar + vatZar + freightZar + clearanceZar;
+
   return {
     ready: true,
     usd,
-    freightUsd,
-    dutyUsd,
-    subtotalUsd,
-    zar: withVat * rates.usdZar,
+    fx,
+    fobZar,
+    customsZar,
+    adValoremZar,
+    dutiesZar,
+    upliftZar,
+    atvZar,
+    vatZar,
+    freightZar,
+    clearanceZar,
+    landedZar,
   };
 }

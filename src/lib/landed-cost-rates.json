@@ -1,7 +1,11 @@
 {
-  "usdZar": 0,
-  "freightPercent": 0,
-  "dutyPercent": 0,
-  "vatPercent": 0,
-  "note": "Rates stay at 0 until Operations sets them. Zero means Quoted later — no dummy price."
+  "usdZar": 16.25,
+  "freightUsdPerUnit": 120,
+  "clearanceZarPerUnit": 140,
+  "customsPercent": 15,
+  "adValoremPercent": 9,
+  "upliftPercent": 10,
+  "vatPercent": 15,
+  "lotSize": 100,
+  "note": "Two separate duty calculations on FOB, then added. Freight is $120 per unit on a 100-unit CIF lot. FX is Wise mid-market. Estimate only."
 }

@@ -67,6 +67,8 @@ const falconModels: Record<string, string> = {
 const voereModels: Record<string, string> = {
   "lbw-hunter": "LBW Hunter",
   "hunter-deluxe": "Hunter Deluxe",
+  "victor-3-rimfire": "Victor 3 Rimfire",
+  "victor-3": "Victor 3",
   alpha: "Alpha",
   m2: "M2",
   x3: "X3",
@@ -151,15 +153,17 @@ export const brandSales: Record<string, BrandSales> = {
   },
   voere: {
     headline: "FAMILY OWNED IN AUSTRIA.",
-    description: "LBW Hunter. Hunter Deluxe. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
+    description: "LBW Hunter. Hunter Deluxe. Victor 3. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
     story: [
       "VOERE is an Austrian family company. The rifles come out of Kufstein \u2014 hunting rifles and sporting rifles from the same house that also cuts parts for work that cannot accept slop.",
-      "LBW Hunter and Hunter Deluxe for the hill. X5 and X3 when the shot is long. M2 when the rifle has to work like a duty gun. Alpha when you want the match rifle.",
+      "LBW Hunter and Hunter Deluxe for the hill. Victor 3 when you want the modular short-action rifle, including rimfire. X5 and X3 when the shot is long. M2 when the rifle has to work like a duty gun. Alpha when you want the match rifle.",
     ],
     collectionTitle: "THE RIFLES.",
     models: [
       { slug: "voere-lbw-hunter", name: "LBW Hunter" },
       { slug: "voere-hunter-deluxe", name: "Hunter Deluxe" },
+      { slug: "voere-victor-3", name: "Victor 3" },
+      { slug: "voere-victor-3-rimfire", name: "Victor 3 Rimfire" },
       { slug: "voere-x5", name: "X5" },
       { slug: "voere-x3", name: "X3" },
       { slug: "voere-m2", name: "M2" },

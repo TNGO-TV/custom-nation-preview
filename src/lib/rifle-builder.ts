@@ -72,6 +72,7 @@ export const HARDY_STOCKS: PhotoCard[] = [
   { id: "hybrid", name: "The Hybrid", image: "/images/configurator/hardy-hybrid.png" },
   { id: "project-x", name: "Project X", image: "/images/configurator/hardy-project-x.png" },
   { id: "project-x-hunter", name: "Project X Hunter", image: "/images/configurator/hardy-project-x-hunter.png" },
+  { id: "project-x-carbon-hunter", name: "Project X Carbon Hunter", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
 ];
 
 export const ACTION_BRANDS: PhotoCard[] = [
@@ -270,6 +271,10 @@ export const emptyBuild = (): RifleBuild => ({
   accessories: [],
   accessoryOther: "",
 });
+
+export function hardyLockedBuild(): RifleBuild {
+  return { ...emptyBuild(), stockFamily: "hardy" };
+}
 
 function named(list: PhotoCard[], id: string) {
   return list.find((item) => item.id === id)?.name || "";

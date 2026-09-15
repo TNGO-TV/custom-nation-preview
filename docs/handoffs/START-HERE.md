@@ -12,6 +12,10 @@ Prepared 15 September 2026. These are three independent work assignments, not a 
 
 Tasks 1 and 2 work in parallel. Task 3 starts its audit immediately and is the only deployment owner. No source recovery, new site registration or redesign restart is needed.
 
+## Current release work
+
+Task 3 progress, acceptance and blockers: `TASK-3-STATUS.md`, `TASK-3-ACCEPTANCE.md` and `QUOTE-INTEGRATION-STATUS.md` on `codex/launch-release`. The verified live version below is still the Coming Soon baseline; a full-launch receipt has not yet been issued.
+
 ## Authoritative source and live state
 
 - Canonical private repository: https://github.com/zenascapetown-code/custom-nation-preview

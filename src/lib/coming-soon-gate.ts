@@ -18,3 +18,12 @@ export function comingSoonShouldRedirect(pathname: string) {
   if (!COMING_SOON_ONLY) return false;
   return !isComingSoonAllowedPath(pathname);
 }
+
+/** Separate integrations remain unavailable even when the informational site opens. */
+export function isUnavailableLaunchPath(pathname: string) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return ["/customise", "/account", "/experience"].includes(path) || path.startsWith("/account/");
+}
+
+/** Enable only after the separate notification owner verifies live signup. */
+export const NEWSLETTER_SIGNUP_AVAILABLE = false;

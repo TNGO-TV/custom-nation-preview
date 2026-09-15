@@ -40,13 +40,13 @@
       "label": "02",
       "title": "Dealers",
       "body": "A licensed South African dealer can use the same line instead of waiting on the ordinary 18-month stack.",
-      "hold": "Talk to Operations"
+      "hold": "Same line"
     },
     {
       "label": "03",
       "title": "Calculator",
-      "body": "Landed-cost calculator opens with the live feed. No dummy prices on launch day.",
-      "hold": "Opening Soon"
+      "body": "Landed cost is on this page. EU origin is duty-free plus 9% luxury. VAT sits on the total and comes back after the claim. We add 35% on the net.",
+      "hold": "Landed cost"
     }
   ],
   "slotsEyebrow": "",
@@ -57,5 +57,5 @@
   "contactEyebrow": "START",
   "contactTitle": "THE BUILD",
   "contactSubtitle": "IS OPEN NOW.",
-  "contactIntro": "The pipeline page is Opening Soon. Build Your Rifle is already live."
+  "contactIntro": "The US catalogue feed is still Opening Soon. Build Your Rifle and the landed-cost calculator are live."
 }

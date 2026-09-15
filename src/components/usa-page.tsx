@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import "@/styles/usa-launch.css";
 import { usaCopy } from "@/lib/usa";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { LandedCostCalculator } from "@/components/landed-cost-calculator";
 
 export function UsaBuyPage() {
   const copy = usaCopy();
@@ -21,6 +22,9 @@ export function UsaBuyPage() {
               <Link className="button red" href="/customise">
                 Build Your Rifle <ArrowUpRight size={18} />
               </Link>
+              <Link className="button ghost" href="/calculator">
+                Landed cost <ArrowUpRight size={18} />
+              </Link>
               <span className="usa-soon-pill">Live catalogue · Opening Soon</span>
             </div>
             <dl className="usa-stats">
@@ -38,6 +42,10 @@ export function UsaBuyPage() {
               </div>
             </dl>
           </div>
+        </section>
+
+        <section className="wrap usa-launch-block">
+          <LandedCostCalculator />
         </section>
 
         <section className="wrap usa-launch-block">

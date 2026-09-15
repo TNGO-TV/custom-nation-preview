@@ -4,9 +4,16 @@ import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { RifleConfigurator } from "@/components/rifle-configurator";
 import type { ClientSession } from "@/components/client-auth";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/customise")({
-  head: () => ({ meta: [{ title: "Build Your Rifle | Custom Nation" }] }),
+  head: () =>
+    pageHead(
+      "Build Your Rifle | Custom Nation",
+      "Build a custom precision rifle. Choose a Hardy, Grayboe, ARC or Warrior stock, then action, barrel and trigger. A quote is not an order.",
+      "/customise",
+      { image: "https://customnation.co.za/images/configurator/hardy-hybrid.png", index: true },
+    ),
   component: CustomisePage,
 });
 

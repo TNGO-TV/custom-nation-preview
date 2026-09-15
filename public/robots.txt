@@ -1,7 +1,15 @@
 User-agent: *
 Allow: /
-Disallow: /account
+Allow: /customise
+Allow: /usa
+Allow: /privacy
+Disallow: /brands
+Disallow: /brands/
 Disallow: /operations
+Disallow: /operations/
+Disallow: /account
+Disallow: /account/
+Disallow: /auth/
 Disallow: /api/
 
 Sitemap: https://customnation.co.za/sitemap.xml

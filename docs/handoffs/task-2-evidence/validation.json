@@ -44,7 +44,7 @@
   ],
   "films": "click-to-load iframe URL verified; provider playback not certified",
   "seed": "All brand, collection, home, USA and article static values match draft and published editorial seed values; existing field shapes preserved.",
-  "sandbox": "Local preview, Chromium and child-process/HTTP fixture tests required execution escalation. No approval rejection. Initial sandbox test failures passed with permitted execution.",
+  "sandbox": "Local preview, Chromium and child-process/HTTP fixture tests required execution escalation. Initial sandbox test failures passed with permitted execution. A later push ownership review is recorded in TASK-2-STATUS.md.",
   "production": "No deployment, DNS, auth/API/data-loader/editor changes; Coming Soon file restored byte-for-byte.",
   "efficiency": {
     "helpers": 0,

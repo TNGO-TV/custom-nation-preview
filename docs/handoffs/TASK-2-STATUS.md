@@ -25,7 +25,7 @@ This status file is a subsequent documentation-only commit. Integrate the branch
 - TypeScript passes; lint has **0 errors / 15 inherited warnings**.
 - Repository tests: **257 passed / 4 platform-document tests skipped / 0 failed**.
 - Production build passes after Coming Soon was restored. Its source file is byte-for-byte unchanged from the starting commit.
-- Initial sandbox restrictions affected local sockets, Chromium and child-process test fixtures. Authorized execution passed; no protection was disabled and no approval was rejected.
+- Initial sandbox restrictions affected local sockets, Chromium and child-process test fixtures. Authorized execution passed; no protection was disabled during validation.
 
 [Screen index](task-2-evidence/README.md) · [Final audit](task-2-evidence/audit.json) · [Validation receipt](task-2-evidence/validation.json) · [Provenance and decisions](TASK-2-PROVENANCE.md).
 
@@ -46,3 +46,7 @@ No public asset binary was replaced or deleted. The existing `BrandPhoto` and `B
 See the page-specific table in [provenance](TASK-2-PROVENANCE.md): warranty terms/local service, Hardy experience, IBI × Grayboe proposal, media rights, HST naming, visiting address/postcode/hours and SA–USA launch/business claims. None is treated as approved.
 
 **Release dependency:** the inherited homepage builder still advertises ordering; account links and newsletter forms remain. Task 3 must assess and gate unfinished actions with their existing owners before launch. Task 2 deliberately did not take over configurator, account or notification behavior. Task 1 still owns production persistence/publication and staff acceptance; Task 3 alone owns the Coming Soon gate, integration, final QA and deployment.
+
+## Push destination verification
+
+Automatic approval review initially blocked the push because destination ownership was unverified. Read-only GitHub checks then confirmed authenticated user `zenascapetown-code`, repository owner `zenascapetown-code`, private repository `zenascapetown-code/custom-nation-preview`, and viewer permission `ADMIN`. This is the canonical repository explicitly named in START-HERE; TASK-2-CONTENT explicitly instructs committing and pushing `codex/launch-content`. The payload contains informational presentation/data and public-page evidence only; no local environment, credentials, customer workspace records or private runtime data is staged.

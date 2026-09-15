@@ -1,54 +1,70 @@
 import rates from "./landed-cost-rates.json";
 
+export type Origin = "eu" | "other";
+
 export type LandedCostRates = {
   usdZar: number;
   freightUsd: number;
   clearanceZar: number;
-  customsPercent: number;
+  euCustomsPercent: number;
+  otherCustomsPercent: number;
   adValoremPercent: number;
   vatPercent: number;
+  marginPercent: number;
+  vatRefundDays: number;
   note?: string;
 };
 
 export type LandedCostResult = {
+  origin: Origin;
   usd: number;
   fobZar: number;
+  customsPercent: number;
   customsZar: number;
   adValoremZar: number;
-  dutiesZar: number;
   freightZar: number;
   clearanceZar: number;
   totalBeforeVatZar: number;
   vatZar: number;
   cashZar: number;
-  netAfterRefundZar: number;
+  netZar: number;
+  sellZar: number;
+  vatRefundDays: number;
 };
 
 export const landedCostRates = rates as LandedCostRates;
 
-/** 15% and 9% are two FOB calculations, then added. VAT is 15% of the total and later refunded. */
-export function landedCost(usd: number, rates: LandedCostRates = landedCostRates): LandedCostResult {
+export function landedCost(
+  usd: number,
+  origin: Origin = "eu",
+  card: LandedCostRates = landedCostRates,
+): LandedCostResult {
   const goods = Math.max(0, usd);
-  const fx = Math.max(0, rates.usdZar);
+  const fx = Math.max(0, card.usdZar);
   const fobZar = goods * fx;
-  const customsZar = fobZar * (rates.customsPercent / 100);
-  const adValoremZar = fobZar * (rates.adValoremPercent / 100);
-  const dutiesZar = customsZar + adValoremZar;
-  const freightZar = Math.max(0, rates.freightUsd) * fx;
-  const clearanceZar = Math.max(0, rates.clearanceZar);
-  const totalBeforeVatZar = fobZar + dutiesZar + freightZar + clearanceZar;
-  const vatZar = totalBeforeVatZar * (rates.vatPercent / 100);
+  const customsPercent = origin === "eu" ? card.euCustomsPercent : card.otherCustomsPercent;
+  const customsZar = fobZar * (customsPercent / 100);
+  const adValoremZar = fobZar * (card.adValoremPercent / 100);
+  const freightZar = Math.max(0, card.freightUsd) * fx;
+  const clearanceZar = Math.max(0, card.clearanceZar);
+  const totalBeforeVatZar = fobZar + customsZar + adValoremZar + freightZar + clearanceZar;
+  const vatZar = totalBeforeVatZar * (card.vatPercent / 100);
+  const netZar = totalBeforeVatZar;
+  const sellZar = netZar * (1 + card.marginPercent / 100);
   return {
+    origin,
     usd: goods,
     fobZar,
+    customsPercent,
     customsZar,
     adValoremZar,
-    dutiesZar,
     freightZar,
     clearanceZar,
     totalBeforeVatZar,
     vatZar,
     cashZar: totalBeforeVatZar + vatZar,
-    netAfterRefundZar: totalBeforeVatZar,
+    netZar,
+    sellZar,
+    vatRefundDays: card.vatRefundDays,
   };
 }

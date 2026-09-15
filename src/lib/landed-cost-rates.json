@@ -2,8 +2,11 @@
   "usdZar": 16.25,
   "freightUsd": 120,
   "clearanceZar": 140,
-  "customsPercent": 15,
+  "euCustomsPercent": 0,
+  "otherCustomsPercent": 15,
   "adValoremPercent": 9,
   "vatPercent": 15,
-  "note": "15% customs and 9% ad valorem are two FOB calculations added together. VAT is 15% of that total and refunded after the claim. Freight $120 per unit at 100 pistols CIF. Clearance R140. FX is Wise. Estimate, not a quote."
+  "marginPercent": 35,
+  "vatRefundDays": 120,
+  "note": "EU/UK origin with papers: 0% customs + 9% luxury. USA/rest: 15% + 9%. VAT 15% of the total, claimed back. Sell = net × 1.35. Freight $120 on a 100-unit lot. Clearance R140. Wise FX. Estimate, not a quote."
 }

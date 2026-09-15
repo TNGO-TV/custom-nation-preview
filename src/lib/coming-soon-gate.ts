@@ -1,4 +1,4 @@
-/** Public homepage stays Coming Soon on purpose. /customise, /usa and staff routes stay reachable. Brand pages stay gated. */
+/** Public homepage stays Coming Soon on purpose. /customise, /usa, /calculator and staff routes stay reachable. Brand pages stay gated. */
 export const COMING_SOON_ONLY = true;
 
 const ALLOWED_EXACT = new Set([
@@ -7,6 +7,7 @@ const ALLOWED_EXACT = new Set([
   "/privacy",
   "/customise",
   "/usa",
+  "/calculator",
   "/favicon.ico",
   "/favicon.svg",
   "/robots.txt",

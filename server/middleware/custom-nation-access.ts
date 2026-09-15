@@ -10,6 +10,7 @@ import {
 } from "../../scripts/cms-store.ts";
 import { editorialSeeds, publishedContent } from "../editorial";
 import { staffEnvironment } from "../staff-env";
+import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -38,7 +39,6 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   const path =
     decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") ||
     "/";
-  // Keep both public transports behind the owner's launch gate; staff can review publication.
   if (COMING_SOON_ONLY &&
       (path === "/api/public/content" || path === "/_serverFn" || path.startsWith("/_serverFn/")) &&
       !staffUser(request, authEnv)) {
@@ -70,10 +70,22 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         ),
       );
     }
+    if (path === "/api/workspace") {
+      const user = staffUser(request, authEnv);
+      if (!user) return json(401, { error: "Staff sign-in required." });
+      if (request.method === "GET") return json(200, await readStaffWorkspace(env.DB, user));
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      try {
+        return json(200, await mutateWorkspace(env.DB, user, await boundedJson(request)));
+      } catch (error) {
+        return json(400, {
+          error: error instanceof Error ? error.message : "Please try again.",
+        });
+      }
+    }
   } catch (error) {
     if (error instanceof CmsError)
       return json(error.status, { error: error.message });
-    // Never fall back after a DB failure: doing so could resurrect unpublished copy.
     console.error(
       "[cms] Editorial storage or publication validation unavailable.",
     );

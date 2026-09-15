@@ -34,6 +34,7 @@ try {
         brokenImages: [...document.images].filter(i => !i.complete || i.naturalWidth === 0).map(i => i.getAttribute('src')),
         missingAlt: [...document.images].filter(i => !i.hasAttribute('alt')).map(i => i.getAttribute('src')),
         links: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
+        homepagePartners: [...document.querySelectorAll('.home-brand-links a')].map(a => ({ href:a.getAttribute('href'), image:a.querySelector('img')?.getAttribute('src') })),
         ids: [...document.querySelectorAll('[id]')].map(el => el.id),
         comingSoon: /coming\s+soon/i.test(document.querySelector('main')?.innerText || ''),
       }));
@@ -41,8 +42,8 @@ try {
         overflow: result.overflow, brokenImages: result.brokenImages, missingAlt: result.missingAlt, errors };
       record.ok = record.status === 200 && record.finalPath === path && !record.overflow && !record.brokenImages.length && !record.missingAlt.length && !errors.length;
       if (mode === 'full' && path === '/') {
-        record.exclusiveLinks = [...new Set(result.links.filter(href => exclusive.some(slug => href === `/brands/${slug}`)))];
-        record.ok &&= exclusive.every(slug => record.exclusiveLinks.includes(`/brands/${slug}`)) && !result.comingSoon;
+        record.exclusiveLinks = result.homepagePartners;
+        record.ok &&= JSON.stringify(result.homepagePartners.map(p => p.href)) === JSON.stringify(exclusive.map(slug => `/brands/${slug}`)) && result.homepagePartners.every(p => p.image) && !result.comingSoon;
       }
       if (mode === 'full' && path === '/brands/associated') {
         record.missingAssociatedAnchors = associated.filter(slug => !result.ids.includes(slug));

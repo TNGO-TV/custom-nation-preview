@@ -1,4 +1,4 @@
-/** Files that must never appear on a brand page. */
+/** Reject overlays and junk frames, not a Custom Nation filename. */
 export function bannedMedia(src: string) {
   const s = src.toLowerCase();
   return (
@@ -7,8 +7,6 @@ export function bannedMedia(src: string) {
     s.includes("125mm") ||
     s.includes("take-6") ||
     s.includes("take 6") ||
-    s.includes("custom-nation") ||
-    s.includes("tactical-nation") ||
     s.includes("falcon-t50i-left") ||
     s.includes("/images/collection/") ||
     s.includes("/images/configurator/") ||

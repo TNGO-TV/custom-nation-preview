@@ -1,7 +1,15 @@
-/** Public site is open on the recovery branch. Flip back to true to re-gate. */
-export const COMING_SOON_ONLY = false;
+/** Public homepage stays Coming Soon. /customise and staff routes stay reachable. */
+export const COMING_SOON_ONLY = true;
 
-const ALLOWED_EXACT = new Set(["/", "/operations", "/privacy", "/favicon.ico", "/favicon.svg", "/robots.txt"]);
+const ALLOWED_EXACT = new Set([
+  "/",
+  "/operations",
+  "/privacy",
+  "/customise",
+  "/favicon.ico",
+  "/favicon.svg",
+  "/robots.txt",
+]);
 const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
 const STATIC_EXT = /\.(?:ico|svg|png|jpe?g|webp|gif|avif|css|js|mjs|map|woff2?|ttf|txt|xml|json|webmanifest|mp4)$/i;
 
@@ -19,10 +27,8 @@ export function comingSoonShouldRedirect(pathname: string) {
   return !isComingSoonAllowedPath(pathname);
 }
 
-/** Launch request restored /customise and /account. Keep this empty until an owner re-blocks a path. */
 export function isUnavailableLaunchPath(_pathname: string) {
   return false;
 }
 
-/** Enable only after the separate notification owner verifies live signup. */
 export const NEWSLETTER_SIGNUP_AVAILABLE = false;

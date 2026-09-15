@@ -9,7 +9,9 @@ export function FullHome() {
   const exclusive = exclusiveBrands;
   const copy = homepage;
   const heroLines = copy.heroBody.split("\n").filter((line) => line.length);
-  const experienceLines = copy.experienceTitle.split("\n").filter((line) => line.length);
+  const experienceLines = copy.experienceTitle
+    .split("\n")
+    .filter((line) => line.length);
   return (
     <>
       <SiteHeader overlay />
@@ -32,7 +34,8 @@ export function FullHome() {
             <h1>
               {copy.heroTitleLine1}
               <br />
-              {copy.heroTitleLine2}<span className="red-dot">■</span>
+              {copy.heroTitleLine2}
+              <span className="red-dot">■</span>
             </h1>
             <p>
               {heroLines.map((line, index) => (
@@ -47,7 +50,7 @@ export function FullHome() {
                 Meet our exclusive partners <ArrowUpRight size={19} />
               </Link>
               <Link className="button red" href="/usa">
-                SA-USA: Order Now <ArrowUpRight size={19} />
+                Explore SA–USA <ArrowUpRight size={19} />
               </Link>
               <Link className="button red" href="/customise">
                 Build your rifle <ArrowUpRight size={19} />
@@ -82,7 +85,9 @@ export function FullHome() {
             {exclusive.map((brand) => (
               <li key={brand.slug}>
                 <Link className="brand-entry" href={`/brands/${brand.slug}`}>
-                  <span className={`home-brand-logo ${brand.logoDark ? "dark-logo" : ""}`}>
+                  <span
+                    className={`home-brand-logo ${brand.logoDark ? "dark-logo" : ""}`}
+                  >
                     {brand.logo ? (
                       <img
                         src={brand.logo}
@@ -93,7 +98,9 @@ export function FullHome() {
                         decoding="async"
                       />
                     ) : (
-                      <strong className="brand-wordmark">{brand.shortName}</strong>
+                      <strong className="brand-wordmark">
+                        {brand.shortName}
+                      </strong>
                     )}
                   </span>
                   <div className="home-brand-caption">
@@ -121,32 +128,16 @@ export function FullHome() {
           </div>
           <ul className="why-choose-grid">
             <li>
-              <strong>1000</strong>
-              <span>Barrels, barrelled actions & rifles approved</span>
+              <strong>7</strong>
+              <span>Exclusive partners, each with its own story</span>
             </li>
             <li>
-              <strong>30</strong>
-              <span>Days for delivery. Aiming for 14 once a steady base of import permits is approved and ready.</span>
+              <strong>9</strong>
+              <span>Associated brands in our wider portfolio</span>
             </li>
             <li>
-              <strong>4</strong>
-              <span>Year US export permit</span>
-            </li>
-            <li>
-              <strong>3</strong>
-              <span>Continents we have established presence</span>
-            </li>
-            <li>
-              <strong>2</strong>
-              <span>Dedicated FFL approved entities</span>
-            </li>
-            <li>
-              <strong>0</strong>
-              <span>
-                Middlemen.
-                <br />
-                You deal direct with us.
-              </span>
+              <strong>SA</strong>
+              <span>A Pretoria team with an international outlook</span>
             </li>
           </ul>
         </section>
@@ -166,21 +157,20 @@ export function FullHome() {
                   </span>
                 ))}
               </h2>
-              <p>
-                {copy.experienceBody1}
-              </p>
-              <p>
-                {copy.experienceBody2}
-              </p>
-              <Link href="/account" className="button white">
-                Sign up via the portal <ArrowUpRight size={19} />
+              <p>{copy.experienceBody1}</p>
+              <p>{copy.experienceBody2}</p>
+              <Link href="/contact" className="button white">
+                Contact the team <ArrowUpRight size={19} />
               </Link>
             </div>
           </div>
         </section>
 
         {specials.length > 0 && (
-          <section className="section wrap specials-home-band" aria-label="Current specials">
+          <section
+            className="section wrap specials-home-band"
+            aria-label="Current specials"
+          >
             <div className="section-heading">
               <div>
                 <div className="eyebrow">
@@ -194,7 +184,7 @@ export function FullHome() {
                 </h2>
               </div>
               <div className="section-intro">
-                <p>Published specials from the Custom Nation catalogue. Prices appear only when staff have set them.</p>
+                <p>Introductions from the Custom Nation catalogue.</p>
                 <Link className="text-link" href="/specials">
                   View all current specials <ArrowUpRight size={18} />
                 </Link>
@@ -202,12 +192,22 @@ export function FullHome() {
             </div>
             <div className="collection-grid specials-grid home-specials-grid">
               {specials.slice(0, 3).map((special, index) => (
-                <Link key={special.slug} className="product-card special-card" href={`/specials/${special.slug}`}>
+                <Link
+                  key={special.slug}
+                  className="product-card special-card"
+                  href={`/specials/${special.slug}`}
+                >
                   <div className="product-visual">
-                    <span className="product-index">{String(index + 1).padStart(2, "0")} / SPECIAL</span>
+                    <span className="product-index">
+                      {String(index + 1).padStart(2, "0")} / SPECIAL
+                    </span>
                     <ArrowUpRight className="product-arrow" size={20} />
                     {special.image ? (
-                      <img src={special.image} alt={special.name} loading="lazy" />
+                      <img
+                        src={special.image}
+                        alt={special.name}
+                        loading="lazy"
+                      />
                     ) : (
                       <strong className="brand-wordmark">CN</strong>
                     )}
@@ -216,7 +216,9 @@ export function FullHome() {
                     <div>
                       <span className="eyebrow">Current special</span>
                       <h3>{special.name}</h3>
-                      <span className="product-brand-name">{special.summary || special.description}</span>
+                      <span className="product-brand-name">
+                        {special.summary || special.description}
+                      </span>
                     </div>
                     <span className="round-arrow">
                       <ArrowRight size={18} />
@@ -230,7 +232,10 @@ export function FullHome() {
 
         <HomeBuilder />
 
-        <section className="section wrap usa-home-cta" aria-label="SA to USA buying">
+        <section
+          className="section wrap usa-home-cta"
+          aria-label="SA to USA initiative"
+        >
           <div className="section-heading">
             <div>
               <div className="eyebrow">
@@ -244,9 +249,7 @@ export function FullHome() {
               </h2>
             </div>
             <div className="section-intro">
-              <p>
-                {copy.usaBody}
-              </p>
+              <p>{copy.usaBody}</p>
               <Link className="button red" href="/usa">
                 Open the SA → USA path <ArrowUpRight size={19} />
               </Link>

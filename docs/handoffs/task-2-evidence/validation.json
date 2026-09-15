@@ -1,0 +1,55 @@
+{
+  "date": "2026-09-15",
+  "branch": "codex/launch-content",
+  "environment": "Node 22.22.1; Chromium 1243; strictly local Vite preview",
+  "typecheck": "passed",
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 15
+  },
+  "tests": {
+    "passed": 257,
+    "skipped": 4,
+    "failed": 0
+  },
+  "build": "passed with Coming Soon restored to true",
+  "responsive": {
+    "routes": 13,
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "cases": 52,
+    "failures": 0
+  },
+  "media": {
+    "decodedImages": 63,
+    "classifiedGalleryAndHeroAssets": 26,
+    "dimensions": "matched natural image dimensions",
+    "largestRequestedImageBytes": 678391
+  },
+  "links": {
+    "checked": 85,
+    "failed": 0
+  },
+  "keyboard": [
+    "mobile open",
+    "focus trap forward and backward",
+    "Escape",
+    "focus restored to trigger",
+    "navigation closes dialog",
+    "desktop Connect open / Tab / Escape"
+  ],
+  "films": "click-to-load iframe URL verified; provider playback not certified",
+  "seed": "All brand, collection, home, USA and article static values match draft and published editorial seed values; existing field shapes preserved.",
+  "sandbox": "Local preview, Chromium and child-process/HTTP fixture tests required execution escalation. No approval rejection. Initial sandbox test failures passed with permitted execution.",
+  "production": "No deployment, DNS, auth/API/data-loader/editor changes; Coming Soon file restored byte-for-byte.",
+  "efficiency": {
+    "helpers": 0,
+    "validation": "One full responsive pass plus media/caption follow-ups; required repository checks; no repeated source recovery.",
+    "rework": "Visual inspection corrected inherited misleading filenames/captions and image dimensions.",
+    "tokenUsage": "Not exposed by this execution environment."
+  }
+}

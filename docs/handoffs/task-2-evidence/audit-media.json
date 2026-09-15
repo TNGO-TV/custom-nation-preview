@@ -1,0 +1,1563 @@
+{
+  "origin": "http://127.0.0.1:8082",
+  "results": [
+    {
+      "path": "/brands/hardy",
+      "viewport": 320,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents — studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 320,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock — field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 390,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents — studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 390,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock — field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 768,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents — studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 768,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock — field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 1440,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents — studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock — studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic — studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 1440,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation — Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock — field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    }
+  ],
+  "linkChecks": [
+    {
+      "href": "/",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/specials",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/usa",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/about",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/contact",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-action.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-studio.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-detail.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-forest.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-hybrid",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x-hunter",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x-carbon-hunter",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-stealth-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-covert-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-compact-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-magnum-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-ultra-mag-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-rimfire-over-barrel",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-rimfire-muzzle-forward",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/associated",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/voere",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/news",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/privacy",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/phoenix-field.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/halo-timber.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/core-carbon.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/core-kodiak.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-flagstaff",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-halo",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-phoenix-2",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-core",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/american-rifle-company",
+      "status": 200,
+      "anchorExists": true
+    }
+  ],
+  "assetChecks": [
+    {
+      "path": "/images/custom-nation-logo.png",
+      "status": 200,
+      "bytes": 31923
+    },
+    {
+      "path": "/images/brand-photography/hardy/carbon-hunter.jpg",
+      "status": 200,
+      "bytes": 363483
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-action.jpg",
+      "status": 200,
+      "bytes": 471612
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+      "status": 200,
+      "bytes": 109314
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-studio.jpg",
+      "status": 200,
+      "bytes": 144471
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-detail.jpg",
+      "status": 200,
+      "bytes": 47338
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-forest.jpg",
+      "status": 200,
+      "bytes": 91510
+    },
+    {
+      "path": "/images/hardy-project-x.png",
+      "status": 200,
+      "bytes": 120272
+    },
+    {
+      "path": "/images/hardy-project-x-hunter.png",
+      "status": 200,
+      "bytes": 141930
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressors-cluster.jpg",
+      "status": 200,
+      "bytes": 93032
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressors-lineup.jpg",
+      "status": 200,
+      "bytes": 117544
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+      "status": 200,
+      "bytes": 22986
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+      "status": 200,
+      "bytes": 18549
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+      "status": 200,
+      "bytes": 13579
+    },
+    {
+      "path": "/images/brand-photography/grayboe/halo-field.jpg",
+      "status": 200,
+      "bytes": 198397
+    },
+    {
+      "path": "/images/brand-photography/grayboe/phoenix-field.jpg",
+      "status": 200,
+      "bytes": 117156
+    },
+    {
+      "path": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+      "status": 200,
+      "bytes": 40218
+    },
+    {
+      "path": "/images/brand-photography/grayboe/halo-timber.jpg",
+      "status": 200,
+      "bytes": 68789
+    },
+    {
+      "path": "/images/brand-photography/grayboe/core-carbon.jpg",
+      "status": 200,
+      "bytes": 60047
+    },
+    {
+      "path": "/images/brand-photography/grayboe/core-kodiak.jpg",
+      "status": 200,
+      "bytes": 77449
+    },
+    {
+      "path": "/images/configurator/phoenix-black.png",
+      "status": 200,
+      "bytes": 231705
+    }
+  ],
+  "keyboard": "passed"
+}

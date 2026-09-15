@@ -230,3 +230,39 @@
   .library-stage{grid-template-columns:minmax(0,1fr)}
   .cms-film-row,.cms-repeat-row{grid-template-columns:1fr}
 }
+
+/* Full-site content review, September 2026. */
+.brand-gallery-item { min-width: 0; }
+.brand-gallery-item > a { display: flex; align-items: center; justify-content: center; background: var(--cream); aspect-ratio: 3 / 2; overflow: hidden; }
+.brand-gallery-item img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.brand-gallery-item.gallery-product > a { padding: 1rem; }
+.brand-gallery-item.gallery-workshop > a { aspect-ratio: 1; }
+.brand-profile-mark.has-photo { flex-direction: column; }
+.brand-profile-mark.has-photo > span { inset: auto; }
+.brand-profile-mark.has-photo img { object-fit: contain; height: auto; }
+.brand-story > *, .brand-background > *, .section-heading > * { min-width: 0; }
+.brand-story p { max-width: 65ch; }
+.why-choose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.contact-details > a { display: flex; width: fit-content; min-height: 44px; overflow-wrap: anywhere; }
+.maker-card-foot { flex-wrap: wrap; }
+.maker-card-foot > span:last-child { white-space: normal; }
+.nav-sub[hidden] { display: none !important; }
+.nav-sub:not([hidden]) { opacity: 1; visibility: visible; pointer-events: auto; }
+:where(a, button, input, select, video):focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+@media (max-width: 800px) {
+  .brand-story { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .brand-profile-mark.has-photo img { height: auto; max-height: none; }
+}
+@media (max-width: 520px) {
+  .brand-profile-copy h1 { overflow-wrap: anywhere; }
+  .why-choose-grid { grid-template-columns: minmax(0, 1fr); }
+  .brand-gallery-item > a { aspect-ratio: auto; }
+  .brand-gallery-item img { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .maker-card { transition: none; }
+}
+.film-load { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; width: 100%; height: 100%; min-height: 160px; background: var(--ink); color: var(--cream); cursor: pointer; }
+.film-load > span:first-child { color: #ff7168; font-size: 2rem; }
+.film-load small { font-size: .8rem; }

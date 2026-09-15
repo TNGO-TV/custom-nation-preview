@@ -12,8 +12,8 @@ const secret = 'local-release-fixture-secret-at-least-32-characters';
 const token = (patch = {}) => seal({ sub: 'release-fixture', email: 'release@example.invalid', name: 'Release Fixture', exp: Math.floor(Date.now() / 1000) + 300, ...patch }, 'staff', secret);
 const checks = [];
 async function check(name, path, expected, options = {}) {
-  // Wrangler's local proxy can reset a reused Node socket after rejecting an unread body.
-  const headers = { connection: 'close', ...(options.headers || { cookie: `cn_staff_session=${token()}` }) };
+  // Exercise connection reuse too: the integrated middleware drains rejected bodies.
+  const headers = options.headers || { cookie: `cn_staff_session=${token()}` };
   const response = await fetch(new URL(path, url), { redirect: 'manual', ...options, headers });
   const body = await response.text();
   const item = { name, status: response.status, expected, ok: response.status === expected };

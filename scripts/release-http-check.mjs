@@ -24,10 +24,17 @@ try {
   for (const path of ['/privacy', '/auth/staff']) await check(path, [200]);
   const operations = await check('/operations', [302, 303, 307]);
   operations.result.ok &&= operations.result.location === '/auth/staff';
-  for (const path of ['/api/content', '/api/staff/session', '/api/auth/me', '/api/workspace', '/api/quote?catalogue=1']) {
+  for (const path of ['/api/content', '/api/staff/session', '/api/auth/me', '/api/workspace', '/api/quote?catalogue=1', '/api/staff/enquiries']) {
     const value = await check(path, [401]);
     value.result.ok &&= /no-store/.test(value.result.cache || '');
   }
+  await check('/enquiries', mode === 'full' ? [200] : [303]);
+  await check('/api/enquiries', mode === 'full' ? [405] : [503]);
+  await check('/api/public/content', mode === 'full' ? [200] : [503]);
+  if (mode === 'coming-soon') {
+    for (const path of ['/account', '/account/documents/local-fixture', '/customise', '/experience']) await check(path, [302, 303, 307]);
+  }
+  await check('/operations/enquiries', [302, 303, 307]);
   const forged = await check('/api/staff/session', [401], { headers: { cookie: 'cn_staff_session=forged.invalid' } });
   forged.result.ok &&= /no-store/.test(forged.result.cache || '');
   for (const path of ['/.env', '/.dev.vars', '/.git/config', '/.local-data/workspace-ledger.json', '/data/cms-seed.json', '/src/lib/qbo-tokens.json', '/%2elocal-data/cms-ledger.json']) await check(path, [404]);

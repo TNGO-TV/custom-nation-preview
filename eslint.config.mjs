@@ -11,6 +11,7 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       ".output/**",
+      ".local-data/**",
       ".vercel/**",
       ".nitro/**",
       ".wrangler/**",

@@ -70,6 +70,7 @@ export function InnerPage({
               <a className="text-link" href="tel:+27686373249">
                 +27 68 637 3249
               </a>
+              <Link className="button red" href="/enquiries">Send a general enquiry</Link>
               <p>Please contact the team to confirm visiting arrangements.</p>
               <a
                 className="text-link"

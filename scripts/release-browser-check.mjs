@@ -36,7 +36,7 @@ try {
         links: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')),
         homepagePartners: [...document.querySelectorAll('.home-brand-links a')].map(a => ({ href:a.getAttribute('href'), image:a.querySelector('img')?.getAttribute('src') })),
         ids: [...document.querySelectorAll('[id]')].map(el => el.id),
-        comingSoon: /coming\s+soon/i.test(document.querySelector('main')?.innerText || ''),
+        comingSoon: Boolean(document.querySelector('main > .coming-soon')),
       }));
       const record = { path, width, status: response?.status(), finalPath: new URL(page.url()).pathname,
         overflow: result.overflow, brokenImages: result.brokenImages, missingAlt: result.missingAlt, errors };

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -16,6 +17,9 @@ type LinkProps = {
 export function Link({ href, to, onClick, ...rest }: LinkProps) {
   const dest = to || href || "/";
   const [path, hash] = dest.split("#");
+  if (path === "/enquiries" || path === "/operations/enquiries") {
+    return <a href={dest} onClick={onClick} {...rest} />;
+  }
   const brand = path.match(/^\/brands\/([^/?]+)$/);
   if (brand) {
     const slug = brand[1];
@@ -74,6 +78,7 @@ const navigation = [
     children: [
       { label: "Our World", href: "/about" },
       { label: "Contact", href: "/contact" },
+      ...(!COMING_SOON_ONLY ? [{ label: "General enquiries", href: "/enquiries" }] : []),
     ],
   },
 ];
@@ -299,6 +304,7 @@ export function SiteFooter() {
           <Link href="/account">Client portal (coming soon)</Link>
           <Link href="/news">News</Link>
           <Link href="/contact">Contact the team</Link>
+          {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}
         </div>
         <div>
           <span className="eyebrow">LET’S CONNECT</span>

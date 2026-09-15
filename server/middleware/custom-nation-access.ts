@@ -1,3 +1,4 @@
+import { COMING_SOON_ONLY } from "../../src/lib/coming-soon-gate";
 import { env } from "cloudflare:workers";
 import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
 import {
@@ -37,6 +38,12 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   const path =
     decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") ||
     "/";
+  // Keep both public transports behind the owner's launch gate; staff can review publication.
+  if (COMING_SOON_ONLY &&
+      (path === "/api/public/content" || path === "/_serverFn" || path.startsWith("/_serverFn/")) &&
+      !staffUser(request, authEnv)) {
+    return json(503, { error: "The full website is not available yet." });
+  }
   try {
     if (path === "/api/public/content") {
       if (request.method !== "GET")

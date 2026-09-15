@@ -1,8 +1,9 @@
-import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, redirect, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, comingSoonShouldRedirect, isUnavailableLaunchPath } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
+import { LaunchUnavailable } from "@/components/launch-unavailable";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Custom Nation";
@@ -28,18 +29,27 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
-  component: () => (
+  component: RootDocument,
+});
+
+function RootDocument() {
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
         <PreviewHostBridge />
-        <AuthProvider>
-          <Outlet />
-        </AuthProvider>
+        {isUnavailableLaunchPath(path) ? (
+          <LaunchUnavailable />
+        ) : (
+          <AuthProvider>
+            <Outlet />
+          </AuthProvider>
+        )}
         <Scripts />
       </body>
     </html>
-  ),
-});
+  );
+}

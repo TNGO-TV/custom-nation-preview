@@ -1,8 +1,8 @@
 /** Public site stays on Coming Soon until this is set to false. */
 export const COMING_SOON_ONLY = true;
 
-const ALLOWED_EXACT = new Set(["/", "/operations", "/account", "/privacy", "/favicon.ico", "/favicon.svg", "/robots.txt"]);
-const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/account/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
+const ALLOWED_EXACT = new Set(["/", "/operations", "/privacy", "/favicon.ico", "/favicon.svg", "/robots.txt"]);
+const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
 const STATIC_EXT = /\.(?:ico|svg|png|jpe?g|webp|gif|avif|css|js|mjs|map|woff2?|ttf|txt|xml|json|webmanifest|mp4)$/i;
 
 export function isComingSoonAllowedPath(pathname: string) {

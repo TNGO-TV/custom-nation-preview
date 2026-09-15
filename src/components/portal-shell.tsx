@@ -66,6 +66,7 @@ export function PortalShell({
               {tab === id && <span />}
             </button>
           ))}
+          {staff && <a href="/operations/enquiries"><MessagesSquare size={19} />General enquiries</a>}
         </nav>
         <div className="sidebar-concierge">
           <span className="eyebrow light">YOUR CUSTOM NATION TEAM</span>
@@ -106,6 +107,7 @@ export function PortalShell({
               {label}
             </button>
           ))}
+          {staff && <a href="/operations/enquiries">General enquiries</a>}
         </nav>
         <main id="main" className="portal-main">
           {children}

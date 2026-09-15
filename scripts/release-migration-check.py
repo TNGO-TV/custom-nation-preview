@@ -6,18 +6,23 @@ from pathlib import Path
 import sqlite3
 import sys
 
-schema_path, migration_path, output_path = map(Path, sys.argv[1:])
+schema_path = Path(sys.argv[1])
+migration_paths = list(map(Path, sys.argv[2:-1]))
+output_path = Path(sys.argv[-1])
 snapshot = json.loads(schema_path.read_text())
 schema = [row for result in snapshot for row in result.get('results', [])]
 db = sqlite3.connect(':memory:')
 for row in schema:
     db.execute(row['sql'])
 original = dict(db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'"))
-migration = migration_path.read_text()
-db.executescript(migration)
+for migration_path in migration_paths:
+    db.executescript(migration_path.read_text())
 after = dict(db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'"))
 assert all(after.get(name) == sql for name, sql in original.items()), 'Legacy table changed'
-assert set(after) - set(original) == {'cn_editorial_records', 'cn_editorial_events'}, 'Unexpected tables'
+expected = {'cn_editorial_records', 'cn_editorial_events'}
+if len(migration_paths) > 1:
+    expected |= {'cn_general_enquiries', 'cn_general_enquiry_events', 'cn_general_enquiry_limits'}
+assert set(after) - set(original) == expected, 'Unexpected tables'
 # Isolated synthetic row validates database-level revision/audit atomicity.
 db.execute("INSERT INTO cn_editorial_records VALUES ('page','release-fixture',1,'{}',NULL,'2026-09-15','fixture@example.invalid','save')")
 assert db.execute('SELECT count(*) FROM cn_editorial_events').fetchone()[0] == 1
@@ -33,8 +38,7 @@ db.execute("UPDATE cn_editorial_records SET revision=2,published_json=draft_json
 assert db.execute('SELECT count(*) FROM cn_editorial_events').fetchone()[0] == 2
 report = {
     'ok': True,
-    'migration': str(migration_path),
-    'migrationSha256': hashlib.sha256(migration.encode()).hexdigest(),
+    'migrations': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in migration_paths},
     'schemaSnapshotSha256': hashlib.sha256(schema_path.read_bytes()).hexdigest(),
     'legacyTablesPreserved': sorted(original),
     'addedTables': sorted(set(after) - set(original)),

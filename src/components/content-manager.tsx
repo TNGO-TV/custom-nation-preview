@@ -1,3 +1,5 @@
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { safeMedia } from "@/lib/cms-media";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowUpRight, Check, FileText, Globe, Plus, RefreshCw, Search, Save, EyeOff } from "lucide-react";
 import type { Brand, CollectionItem } from "@/lib/catalogue";
@@ -215,6 +217,14 @@ function recordImage(record: ContentRecord) {
   return "";
 }
 
+function MediaPreview({src,alt}: {src:string;alt:string}) {
+  const [failed,setFailed] = useState("");
+  if (!src) return null;
+  if (!safeMedia(src)) return <small role="alert">Use an /images/ path or a complete HTTPS image URL.</small>;
+  if (failed === src) return <small role="alert">Image could not load. Check the address and access permissions.</small>;
+  return <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(src)} />;
+}
+
 export function ContentManager() {
   const [data, setData] = useState<ContentWorkspace | null>(null);
   const [error, setError] = useState("");
@@ -278,6 +288,7 @@ export function ContentManager() {
 
   return (
     <section className="content-manager">
+      {COMING_SOON_ONLY && <p className="field-help">Publishing updates the saved page content. The public website remains on Coming Soon until launch.</p>}
       <div className="cms-overview">
         <div>
           <strong>{exclusive}</strong>
@@ -288,8 +299,8 @@ export function ContentManager() {
           <span>Associated brands</span>
         </div>
         <div>
-          <strong>{data.records.filter((r) => r.kind === "special").length}</strong>
-          <span>Specials</span>
+          <strong>{data.records.filter((r) => r.kind === "article" && r.visible).length}</strong>
+          <span>Published articles</span>
         </div>
         <div>
           <strong>{data.records.filter((r) => r.hasDraft).length}</strong>
@@ -298,7 +309,7 @@ export function ContentManager() {
       </div>
       <div className="cms-toolbar">
         <div className="cms-tabs" role="tablist">
-          {(["page", "brand", "collection", "special", "article", "configurator"] as Section[]).map((id) => (
+          {(["page", "brand", "collection", "article"] as Section[]).map((id) => (
             <button
               key={id}
               type="button"
@@ -374,7 +385,7 @@ export function ContentManager() {
       )}
       {section === "collection" && (
         <p className="field-help cms-specials-note">
-          Brand products and the incoming US catalogue. US ingest creates drafts here — publish to put them on the site.
+          Informational collection entries. Save a draft, then publish it to update the website. Catalogue feeds and purchasing are not connected.
         </p>
       )}
       {section === "special" && (
@@ -407,7 +418,7 @@ export function ContentManager() {
           const image = recordImage(record);
           return (
             <button key={`${record.kind}:${record.slug}`} className="cms-record" type="button" onClick={() => setEditor(record)}>
-              <span className="cms-record-image">{image ? <img src={image} alt="" loading="lazy" /> : <FileText size={24} />}</span>
+              <span className="cms-record-image">{image ? <MediaPreview src={image} alt="" /> : <FileText size={24} />}</span>
               <span className="cms-record-copy">
                 <strong>{recordName(record)}</strong>
                 <small>{recordMeta(record)}</small>
@@ -899,7 +910,8 @@ function ContentEditor({
                   <label className="field full">
                     Hero photograph
                     <input value={brand.heroImage || ""} onChange={(e) => patch({ heroImage: e.target.value })} maxLength={1500} />
-                    <small className="field-help">Leave empty to keep the hero placeholder.</small>
+                    <small className="field-help">Use an existing /images/ path or a complete HTTPS URL. Leave empty to omit the photo.</small>
+                    <MediaPreview src={brand.heroImage || ""} alt={brand.heroAlt || "Hero preview"} />
                   </label>
                   <label className="field">
                     Hero caption
@@ -936,6 +948,7 @@ function ContentEditor({
                             placeholder="Caption"
                             maxLength={160}
                           />
+                          <MediaPreview src={photo.src} alt={photo.caption || "Gallery preview"} />
                         </div>
                       );
                     })}
@@ -1033,20 +1046,15 @@ function ContentEditor({
                     onChange={(e) => patch({ [isBrand ? "logo" : "image"]: e.target.value })}
                     maxLength={1500}
                   />
+                  <small className="field-help">Use an existing /images/ path or a complete HTTPS image URL. Uploads are not connected.</small>
                 </label>
               )}
             </div>
             <aside className="cms-preview">
               <div className="eyebrow">DRAFT PREVIEW</div>
+              {record.updatedBy && <p className="field-help">Revision {record.revision} · Last saved by {record.updatedBy} at {record.updatedAt}</p>}
               <div className={`cms-preview-image ${isBrand && brand.logoDark ? "dark-logo" : ""}`}>
-                {(isBrand ? brand.logo : isCollection ? item.image : isSpecial ? special.image : isOption ? option.image : "") ? (
-                  <img
-                    src={isBrand ? brand.logo : isCollection ? item.image : isSpecial ? special.image : option.image}
-                    alt={draft.name}
-                  />
-                ) : (
-                  <strong>{isBrand ? brand.shortName || "Brand name" : draft.name || "Catalogue entry"}</strong>
-                )}
+                {recordImage({...record,draft}) ? <MediaPreview src={recordImage({...record,draft})} alt={draft.name} /> : <strong>{draft.name || "Content preview"}</strong>}
               </div>
               <small>{recordMeta({ ...record, draft })}</small>
               <h3>{draft.name || "Your title"}</h3>

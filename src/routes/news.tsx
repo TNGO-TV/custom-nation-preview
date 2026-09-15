@@ -1,8 +1,9 @@
+import { usePublishedContent } from "@/lib/use-published-content";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { NewsletterSignup } from "@/components/newsletter-signup";
-import { articleDate, articles } from "@/lib/news";
+import { articleDate } from "@/lib/news";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/news")({
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/news")({
 });
 
 function NewsIndex() {
+  const { articles } = usePublishedContent();
   return (
     <>
       <SiteHeader />

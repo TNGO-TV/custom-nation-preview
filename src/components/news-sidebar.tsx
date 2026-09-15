@@ -1,9 +1,11 @@
+import { usePublishedContent } from "@/lib/use-published-content";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
-import { articleDate, articles } from "@/lib/news";
+import { articleDate } from "@/lib/news";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export function NewsSidebar() {
+  const { articles } = usePublishedContent();
   const latest = articles.slice(0, 4);
   return (
     <aside className="news-sidebar" aria-labelledby="news-sidebar-title">

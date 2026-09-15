@@ -1,13 +1,15 @@
+import { usePublishedContent } from "@/lib/use-published-content";
 import { useState } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
-import { associatedBrands, brandPath, exclusiveBrands, normalizeSearch, type Brand } from "@/lib/catalogue";
+import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";
 
 export function BrandDirectory({
   relationship = "exclusive",
 }: {
   relationship?: "exclusive" | "associated";
 }) {
+  const { exclusiveBrands, associatedBrands } = usePublishedContent();
   const brands = relationship === "exclusive" ? exclusiveBrands : associatedBrands;
   const categories = ["all", ...[...new Set(brands.flatMap((b) => b.categories))]];
   const [query, setQuery] = useState("");

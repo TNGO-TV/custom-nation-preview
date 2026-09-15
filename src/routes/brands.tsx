@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
-import { exclusiveBrands } from "@/lib/catalogue";
+import { usePublishedContent } from "@/lib/use-published-content";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/brands")({
@@ -16,6 +16,7 @@ export const Route = createFileRoute("/brands")({
 });
 
 function BrandsPage() {
+  const { exclusiveBrands } = usePublishedContent();
   return (
     <>
       <SiteHeader />

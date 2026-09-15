@@ -1,0 +1,25 @@
+{
+  "runtime": "Built Nitro cloudflare_module under local Wrangler/workerd",
+  "buildHash": "fa761ea17b9164d1bbc58243d677bd482ecf4625dd0173f189050e9671de34cd",
+  "checks": [
+    "anonymous staff/operations/private paths denied; public projection readable",
+    "real signed staff identity; expired/non-allowlisted sessions rejected",
+    "anonymous, missing-origin, cross-origin writes and malformed payloads rejected",
+    "authorised save is private and uses the existing response contract",
+    "restart reopens the saved draft with revision and staff attribution",
+    "publish is visible without rebuild; newer drafts remain private",
+    "public route server-function transport reads the same published snapshot",
+    "simultaneous HTTP edits return one success and one conflict",
+    "unpublish removes content while retaining the staff draft",
+    "unpublished source-backed home and brand never reveal seed fallback",
+    "staff can edit informational collection and USA page; unconnected APIs fail explicitly",
+    "unpublication persists across another Worker restart",
+    "built Operations browser opens real staff editor and completes save/publish/unpublish",
+    "each successful mutation has an audit event; failed writes have none",
+    "D1 failure returns 503 rather than resurrecting unpublished content"
+  ],
+  "passed": 15,
+  "productionWrites": 0,
+  "comingSoonFlagChanged": false,
+  "at": "2026-09-15T00:32:15.681Z"
+}

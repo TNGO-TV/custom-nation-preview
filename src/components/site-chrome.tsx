@@ -3,7 +3,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { brands } from "@/lib/catalogue";
 
 type LinkProps = {
   href?: string;
@@ -25,17 +24,6 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
         <RouterLink
           to="/brands/associated"
           hash={hash || undefined}
-          onClick={onClick}
-          {...rest}
-        />
-      );
-    }
-    const record = brands.find((item) => item.slug === slug);
-    if (record?.relationship === "associated") {
-      return (
-        <RouterLink
-          to="/brands/associated"
-          hash={slug}
           onClick={onClick}
           {...rest}
         />

@@ -95,6 +95,7 @@ export type ContentRecord = {
   visible: boolean;
   hasDraft: boolean;
   updatedAt: string;
+  updatedBy?: string;
 };
 export type ContentWorkspace = { records: ContentRecord[]; user: { name: string; email: string } };
 

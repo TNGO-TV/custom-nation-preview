@@ -1,14 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import {
-  Link,
-  PageIntro,
-  SiteFooter,
-  SiteHeader,
-} from "@/components/site-chrome";
-import { usa } from "@/lib/usa";
+import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 export function UsaBuyPage() {
-  const copy = usa;
+  const { usa: copy } = usePublishedContent();
+  if (!copy) return <><SiteHeader /><main id="main" className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
   return (
     <>
       <SiteHeader />

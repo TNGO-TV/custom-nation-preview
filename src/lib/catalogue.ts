@@ -71,8 +71,6 @@ export const associatedBrands = brands
 export const allBrands = [...exclusiveBrands, ...associatedBrands];
 export function brandPath(slug: string) {
   if (slug === "associated") return "/brands/associated";
-  const brand = brands.find((item) => item.slug === slug);
-  if (brand?.relationship === "associated") return `/brands/associated#${slug}`;
   return `/brands/${slug}`;
 }
 export const specials = ((data as { specials?: SpecialPublic[] }).specials ?? []).filter((s) => s.active !== false);

@@ -2,12 +2,12 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { NewsletterSignup } from "@/components/newsletter-signup";
-import { articleBySlug, articleDate, articleParagraphs } from "@/lib/news";
+import { articleDate, articleParagraphs } from "@/lib/news";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/news_/$slug")({
-  loader: ({ params }) => {
-    const article = articleBySlug(params.slug);
+  loader: ({ params, context }) => {
+    const article = context.publishedContent?.articles.find(article => article.slug === params.slug);
     if (!article) throw notFound();
     return { article };
   },

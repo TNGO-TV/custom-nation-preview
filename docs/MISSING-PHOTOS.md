@@ -1,35 +1,31 @@
 # Photos we still need
 
-Drop these onto the VPS checkout. Do not put Take 6, wheel, Custom Nation or Tactical Nation files on the pages.
-Keep vibrance. No catalogue cutouts.
+Rule: Custom Nation in the filename is fine. Do not use a photo if Custom Nation, Tactical Nation, Take 6 or a wheel is IN the frame. No catalogue cutouts.
 
-## Mapped from the new Drive folder (copy on VPS, not Git)
+## Hardy — complete from official folders
 
-- ARC Coup de Grâce → `public/images/brand-photography/american-rifle-company/coup-de-grace.jpg`
-- ARC Xylo → `public/images/brand-photography/american-rifle-company/xylo.jpg`
-- IBI rimfire → `public/images/brand-photography/international-barrels/rimfire.jpg`
-- IBI HMB action → `public/images/brand-photography/international-barrels/hmb-action.jpg`
-- VOERE X5 → `public/images/brand-photography/voere/x5.jpg`
-- Lone Peak Fuzion → `public/images/brand-photography/associated/lone-peak-fuzion.jpg`
-- Terminus Zeus → `public/images/brand-photography/associated/terminus-zeus.jpg`
+- Hybrid → studio `2Q7A9538.jpg`
+- Project X → `20241014-DSC_5789.jpg`
+- Project X Hunter → `hardy-rifle-project-x-hunter-custom-nation.jpg` (filename OK)
+- Project X Carbon Hunter → `HardyRifle_CarbonHunter_TimsStag-16.jpg`
+- Ban: every `*take-6*` file in the Project X and Carbon Hunter folders
 
-Skipped every file with Custom Nation / Tactical Nation in the name.
+## Mapped from the new Drive drop
+
+- ARC Coup de Grâce, Xylo
+- IBI rimfire + HMB
+- VOERE M2 + X5 (Custom Nation in the filename is OK)
+- Lone Peak Fuzion, Terminus Zeus / Apollo Lite, TriggerTech Diamond
 
 ## Still missing
 
-### Hardy Rifle
-- Project X
-- Project X Hunter (Drive file already listed)
-
 ### VOERE
-Folder only had M2 and X5 (most M2 files named Custom Nation — skipped).
-Need field or shop shots, not cutouts:
+Need field or shop shots for:
 - LBW Hunter
 - Hunter Deluxe
 - Victor 3
 - Victor 3 Rimfire
 - X3
-- M2 (clean file, no Custom Nation in the name)
 - Alpha
 
 ### HST Mechanik
@@ -38,7 +34,6 @@ Need field or shop shots, not cutouts:
 ### Associated (optional)
 - Faxon FX7
 - Warrior G7 Comp
-- TriggerTech Diamond (the files in Drive have Custom Nation in the name)
 - Borden
 - Proof Research product shot
 - CRB

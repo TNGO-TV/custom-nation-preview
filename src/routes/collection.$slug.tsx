@@ -1,11 +1,13 @@
+import { usePublishedContent } from "@/lib/use-published-content";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductCard } from "@/components/product-card";
-import { brandPath, brands, collection } from "@/lib/catalogue";
+import { brandPath } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/collection/$slug")({
-  loader: ({ params }) => {
+  loader: ({ params, context }) => {
+    const { brands = [], collection = [] } = context.publishedContent ?? {};
     const item = collection.find((entry) => entry.slug === params.slug);
     if (!item) throw notFound();
     const brand = brands.find((entry) => entry.slug === item.brandSlug);
@@ -24,6 +26,7 @@ export const Route = createFileRoute("/collection/$slug")({
 
 function CollectionItemPage() {
   const { item, brand } = Route.useLoaderData();
+  const { collection } = usePublishedContent();
   const related = collection.filter((p) => p.brandSlug === item.brandSlug && p.slug !== item.slug).slice(0, 3);
   return (
     <>

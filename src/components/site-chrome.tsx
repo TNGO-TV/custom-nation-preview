@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { brands } from "@/lib/catalogue";
 
 type LinkProps = {
   href?: string;
@@ -21,10 +20,6 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
     const slug = brand[1];
     if (slug === "associated") {
       return <RouterLink to="/brands/associated" hash={hash || undefined} onClick={onClick} {...rest} />;
-    }
-    const record = brands.find((item) => item.slug === slug);
-    if (record?.relationship === "associated") {
-      return <RouterLink to="/brands/associated" hash={slug} onClick={onClick} {...rest} />;
     }
     return <RouterLink to="/brands/$slug" params={{ slug }} onClick={onClick} {...rest} />;
   }

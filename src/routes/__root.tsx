@@ -1,16 +1,18 @@
 import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
+import { loadPublishedContent } from "@/lib/published-content-loader";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Custom Nation";
 
 export const Route = createRootRoute({
-  beforeLoad: ({ location }) => {
+  beforeLoad: async ({ location }) => {
     if (comingSoonShouldRedirect(location.pathname)) {
       throw redirect({ to: "/" });
     }
+    return { publishedContent: COMING_SOON_ONLY || location.pathname.startsWith("/operations") || location.pathname.startsWith("/account") ? null : await loadPublishedContent() };
   },
   head: () => ({
     meta: [

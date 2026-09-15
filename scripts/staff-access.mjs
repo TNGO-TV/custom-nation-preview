@@ -122,6 +122,8 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   }
   if (path === '/api/staff/session') return user ? json(200, { user }) : json(401, { error: 'Staff sign-in required.' });
   if (path === '/operations' || path.startsWith('/operations/')) return user ? null : redirect('/auth/staff');
+  // Only the explicit published projection is anonymous. No generic /api/public bypass.
+  if (path === '/api/public/content' && request.method === 'GET') return null;
   if (path.startsWith('/api/')) {
     // The imported OTP/client and financial preview handlers are not production authentication.
     // Restrict them to authorised staff until their separate implementation is connected.

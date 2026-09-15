@@ -1,13 +1,13 @@
 import { Link, SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { exclusiveBrands, specials } from "@/lib/catalogue";
-import { homepage } from "@/lib/homepage";
+import { specials } from "@/lib/catalogue";
+import { usePublishedContent } from "@/lib/use-published-content";
 import { HomeBuilder } from "@/components/home-builder";
 import { NewsSidebar } from "@/components/news-sidebar";
 
 export function FullHome() {
-  const exclusive = exclusiveBrands;
-  const copy = homepage;
+  const { exclusiveBrands: exclusive, homepage: copy } = usePublishedContent();
+  if (!copy) return <><SiteHeader /><main className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
   const heroLines = copy.heroBody.split("\n").filter((line) => line.length);
   const experienceLines = copy.experienceTitle.split("\n").filter((line) => line.length);
   return (

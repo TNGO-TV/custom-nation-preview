@@ -1,12 +1,14 @@
+import { usePublishedContent } from "@/lib/use-published-content";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandMedia } from "@/components/brand-editorial";
 import { ProductCard } from "@/components/product-card";
-import { brandPath, brands, collection, exclusiveBrands } from "@/lib/catalogue";
+import { brandPath } from "@/lib/catalogue";
 
 export const Route = createFileRoute("/brands_/$slug")({
-  loader: ({ params }) => {
+  loader: ({ params, context }) => {
+    const brands = context.publishedContent?.brands ?? [];
     const brand = brands.find((item) => item.slug === params.slug);
     if (!brand) throw notFound();
     if (brand.relationship === "associated") {
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/brands_/$slug")({
 
 function BrandPage() {
   const { brand } = Route.useLoaderData();
+  const { collection, exclusiveBrands } = usePublishedContent();
   const items = collection.filter((item) => item.brandSlug === brand.slug);
   const gallery = brand.gallery ?? [];
   const films = brand.films ?? [];

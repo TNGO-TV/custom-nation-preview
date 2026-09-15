@@ -93,7 +93,7 @@ export function PortalShell({
           <div>
             <span className="secure-label">
               <ShieldCheck size={15} />
-              {staff ? "Staff preview" : "Private workspace"}
+              {staff ? "Authorised staff" : "Private workspace"}
             </span>
             <Link href="/">
               Back to the website <ArrowUpRight size={14} />

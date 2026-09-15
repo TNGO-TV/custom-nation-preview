@@ -1,11 +1,89 @@
-import { accessResponse } from '../../scripts/staff-access.mjs';
+import { env } from "cloudflare:workers";
+import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
+import {
+  boundedJson,
+  discardRequestBody,
+  CmsError,
+  mutateContent,
+  readWorkspace,
+} from "../../scripts/cms-store.ts";
+import { editorialSeeds, publishedContent } from "../editorial";
+import { staffEnvironment } from "../staff-env";
 
-export default async function customNationAccess(event: { req: Request }, next: () => unknown) {
-  const response = await accessResponse(event.req);
-  if (response) return response;
-  // The imported CMS is a development filesystem editor. Never claim it saved in a serverless build.
-  if (new URL(event.req.url).pathname.startsWith('/api/')) {
-    return Response.json({ error: 'The production data service is not connected. Use the secured content preview.' }, { status: 503 });
+const json = (status: number, body: unknown) =>
+  Response.json(body, {
+    status,
+    headers: {
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+export default async function customNationAccess(
+  event: { req: Request },
+  next: () => unknown,
+) {
+  try {
+    return await handleRequest(event, next);
+  } finally {
+    await discardRequestBody(event.req);
   }
-  return next();
+}
+
+async function handleRequest(event: { req: Request }, next: () => unknown) {
+  const request = event.req;
+  const authEnv = staffEnvironment();
+  const response = await accessResponse(request, { env: authEnv });
+  if (response) return response;
+  const path =
+    decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") ||
+    "/";
+  try {
+    if (path === "/api/public/content") {
+      if (request.method !== "GET")
+        return json(405, { error: "Method not allowed." });
+      return json(200, await publishedContent(env.DB));
+    }
+    if (path === "/api/content") {
+      const user = staffUser(request, authEnv);
+      if (!user) return json(401, { error: "Staff sign-in required." });
+      if (request.method === "GET")
+        return json(200, {
+          records: await readWorkspace(env.DB, editorialSeeds()),
+          user,
+        });
+      if (request.method !== "POST")
+        return json(405, { error: "Method not allowed." });
+      return json(
+        200,
+        await mutateContent(
+          env.DB,
+          editorialSeeds(),
+          await boundedJson(request),
+          user.email,
+        ),
+      );
+    }
+  } catch (error) {
+    if (error instanceof CmsError)
+      return json(error.status, { error: error.message });
+    // Never fall back after a DB failure: doing so could resurrect unpublished copy.
+    console.error(
+      "[cms] Editorial storage or publication validation unavailable.",
+    );
+    return json(503, {
+      error: "Website content is temporarily unavailable. Please try again.",
+    });
+  }
+  if (path.startsWith("/api/"))
+    return json(503, {
+      error: "This account or integration service is not connected.",
+    });
+  const result = await next();
+  if (
+    result instanceof Response &&
+    (path.startsWith("/operations") || request.method === "GET")
+  ) {
+    result.headers.set("cache-control", "private, no-store");
+  }
+  return result;
 }

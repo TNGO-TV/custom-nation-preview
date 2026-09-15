@@ -156,6 +156,8 @@ export default defineConfig(({ command, isPreview }) => ({
     strictPort: true,
   },
   resolve: { tsconfigPaths: true },
+  // D1-backed server functions execute in the Cloudflare runtime.
+  build: { rolldownOptions: { external: ["cloudflare:workers"] } },
   plugins: [
     staffAccessPlugin(),
     pgliteBootstrapPlugin(),

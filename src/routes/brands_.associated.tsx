@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
 import { ProductCard } from "@/components/product-card";
-import { associatedBrands, collection } from "@/lib/catalogue";
+import { usePublishedContent } from "@/lib/use-published-content";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/brands_/associated")({
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/brands_/associated")({
 });
 
 function AssociatedBrandsPage() {
+  const { associatedBrands, collection } = usePublishedContent();
   const hash = useRouterState({ select: (s) => s.location.hash });
   useEffect(() => {
     const id = hash.replace(/^#/, "");

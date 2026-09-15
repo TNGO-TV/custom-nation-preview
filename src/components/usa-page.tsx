@@ -1,6 +1,6 @@
 import { ArrowUpRight, CreditCard, Landmark, MessageSquare, Ship, Warehouse } from "lucide-react";
 import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { usa } from "@/lib/usa";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 const ICONS = [MessageSquare, Warehouse, Ship, Landmark, CreditCard];
 
@@ -21,7 +21,8 @@ function displayTitle(title: string, subtitle: string, fallback: string) {
 }
 
 export function UsaBuyPage() {
-  const copy = usa;
+  const { usa: copy } = usePublishedContent();
+  if (!copy) return <><SiteHeader /><main className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
   const steps = copy.steps.length ? copy.steps : [{ title: "", body: "", status: "" }];
   const quotes = copy.quotes.length ? copy.quotes : [];
   const slots = Math.max(0, copy.slotCount);

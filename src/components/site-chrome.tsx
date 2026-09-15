@@ -78,7 +78,7 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
 const navigation = [
   { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
-  { label: "Build Your Rifle", href: "/customise" },
+  { label: "Custom-build service", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
   {
     label: "Connect",
@@ -94,7 +94,7 @@ const footerExplore = [
   { label: "Our Brands", href: "/brands" },
   { label: "Associated Brands", href: "/brands/associated" },
   { label: "Specials", href: "/specials" },
-  { label: "Build Your Rifle", href: "/customise" },
+  { label: "Custom-build service", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
   { label: "Connect", href: "/contact" },
 ];
@@ -198,9 +198,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link
               href="/account"
               className="portal-link"
-              aria-label="Client portal"
+              aria-label="Client portal (coming soon)"
             >
-              <span>Client portal</span>
+              <span>Client portal (coming soon)</span>
               <ArrowUpRight size={15} />
             </Link>
             <Dialog.Trigger asChild>
@@ -268,7 +268,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <ArrowUpRight />
               </Link>
               <Link href="/account" onClick={() => setOpen(false)}>
-                Client portal
+                Client portal (coming soon)
                 <ArrowUpRight />
               </Link>
             </nav>
@@ -308,7 +308,7 @@ export function SiteFooter() {
         </div>
         <div>
           <span className="eyebrow">YOUR SPACE</span>
-          <Link href="/account">Client portal</Link>
+          <Link href="/account">Client portal (coming soon)</Link>
           <Link href="/news">News</Link>
           <Link href="/contact">Contact the team</Link>
         </div>

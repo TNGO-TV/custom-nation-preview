@@ -53,7 +53,7 @@ export function FullHome() {
                 Explore SA–USA <ArrowUpRight size={19} />
               </Link>
               <Link className="button red" href="/customise">
-                Build your rifle <ArrowUpRight size={19} />
+                Custom-build service <ArrowUpRight size={19} />
               </Link>
             </div>
           </div>

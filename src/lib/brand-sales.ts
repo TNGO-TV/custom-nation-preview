@@ -22,13 +22,14 @@ function modelCaption(map: Record<string, string>, src: string, fallback = "") {
   for (const [needle, label] of Object.entries(map)) {
     if (file.includes(needle) || src.includes(needle)) return label;
   }
-  return fallback.replace(/\s[-–—]\s.*$/, "").replace(/\s*—\s.*$/, "").trim();
+  return fallback.replace(/\s[-\u2013\u2014]\s.*$/, "").replace(/\s*\u2014\s.*$/, "").trim();
 }
 
 function noOutsideBrand(title: string, description = "") {
   const text = `${title} ${description}`.toLowerCase();
   if (text.includes("take 6") || text.includes("take-6")) return false;
   if (text.includes("custom nation") || text.includes("tactical nation")) return false;
+  if (text.includes("wheel") || text.includes("f125") || text.includes("125mm")) return false;
   return true;
 }
 
@@ -71,7 +72,7 @@ const voereModels: Record<string, string> = {
 };
 
 const arcModels: Record<string, string> = {
-  "coup-de-grace": "Coup de Grâce",
+  "coup-de-grace": "Coup de Gr\u00e2ce",
   xylo: "Xylo",
 };
 
@@ -96,7 +97,7 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   grayboe: {
-    headline: "THE PEOPLE’S RIFLESTOCK.",
+    headline: "THE PEOPLE\u2019S RIFLESTOCK.",
     description: "Flagstaff. Halo. Phoenix 2. Core. Four American stocks. Pick the stock. We build the rifle.",
     story: [
       "Ryan McMillan grew up in the McMillan stock shop. In 2014 he set out to make a stock more people could actually get on a rifle. Grayboe launched in 2016.",
@@ -117,7 +118,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "CUT IN CHILLIWACK.",
     description: "Stainless. Carbon. Rimfire. Barrelled actions. IBI designs, makes and tests them in British Columbia.",
     story: [
-      "International Barrels — IBI Precision Systems — builds match barrels and actions in Chilliwack. The steel stays in the same building from blank to test.",
+      "International Barrels \u2014 IBI Precision Systems \u2014 builds match barrels and actions in Chilliwack. The steel stays in the same building from blank to test.",
       "Stainless for the working barrel. Carbon when weight matters. Rimfire when the job is small-bore. Or an action already barrelled.",
     ],
     collectionTitle: "THE BARRELS.",
@@ -133,14 +134,14 @@ export const brandSales: Record<string, BrandSales> = {
   },
   "american-rifle-company": {
     headline: "ENGINEERING WITH ITS OWN IDEAS.",
-    description: "The Coup de Grâce action and the Xylo chassis. American Rifle Company, built the way they think a rifle should be built.",
+    description: "The Coup de Gr\u00e2ce action and the Xylo chassis. American Rifle Company, built the way they think a rifle should be built.",
     story: [
-      "American Rifle Company starts from the mechanism, not from a catalogue page. The Coup de Grâce is the action. Xylo is the chassis.",
+      "American Rifle Company starts from the mechanism, not from a catalogue page. The Coup de Gr\u00e2ce is the action. Xylo is the chassis.",
       "If the rifle in your head needs an ARC action or an ARC chassis, start the build with those two parts.",
     ],
     collectionTitle: "THE ACTION AND THE CHASSIS.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Grâce", image: "/images/configurator/arc-coup-de-grace.png" },
+      { slug: "arc-coup-de-grace", name: "Coup de Gr\u00e2ce", image: "/images/configurator/arc-coup-de-grace.png" },
       { slug: "arc-xylo", name: "Xylo", image: "/images/configurator/arc-xylo.png" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
@@ -151,7 +152,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "FAMILY OWNED IN AUSTRIA.",
     description: "LBW Hunter. Hunter Deluxe. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
     story: [
-      "VOERE is an Austrian family company. The rifles come out of Kufstein — hunting rifles and sporting rifles from the same house that also cuts parts for work that cannot accept slop.",
+      "VOERE is an Austrian family company. The rifles come out of Kufstein \u2014 hunting rifles and sporting rifles from the same house that also cuts parts for work that cannot accept slop.",
       "LBW Hunter and Hunter Deluxe for the hill. X5 and X3 when the shot is long. M2 when the rifle has to work like a duty gun. Alpha when you want the match rifle.",
     ],
     collectionTitle: "THE RIFLES.",
@@ -168,7 +169,7 @@ export const brandSales: Record<string, BrandSales> = {
   },
   "hst-mechanik": {
     headline: "HAHN. GERMAN ENGINEERING.",
-    description: "The A30 action. Hahn Systeme und Technik — a family machine shop that built a rifle action because they already knew how to cut steel.",
+    description: "The A30 action. Hahn Systeme und Technik \u2014 a family machine shop that built a rifle action because they already knew how to cut steel.",
     story: [
       "HST is Hahn Systeme und Technik. The Hahn family ran precision work for other industries before Wolfgang Hahn put that shop onto a bolt action.",
       "The A30 is the action. Name the bolt face when you build.",
@@ -181,16 +182,16 @@ export const brandSales: Record<string, BrandSales> = {
   },
   "falcon-optics": {
     headline: "BRITISH GLASS. BUILT TO COMPETE.",
-    description: "S40i+. T50i+. Endura S10i+. Falcon Optical Systems — scopes you put on a rifle you intend to shoot hard.",
+    description: "S40i+. T50i+. Endura S10i+. Falcon Optical Systems \u2014 scopes you put on a rifle you intend to shoot hard.",
     story: [
       "Falcon is a British optics house. Three scopes on this page: S40i+, T50i+ and Endura S10i+.",
       "S40i+ for the working precision rifle. T50i+ when you want more scope. Endura S10i+ when the rifle has to stay light.",
     ],
     collectionTitle: "THE SCOPES.",
     models: [
-      { slug: "falcon-s40i", name: "S40i+" },
-      { slug: "falcon-t50i", name: "T50i+" },
-      { slug: "falcon-endura-s10i", name: "Endura S10i+" },
+      { slug: "falcon-s40i", name: "S40i+", image: "/images/originals/falcon-s40i-stock.jpg" },
+      { slug: "falcon-t50i", name: "T50i+", image: "/images/originals/falcon-t50i-right.jpg" },
+      { slug: "falcon-endura-s10i", name: "Endura S10i+", image: "/images/originals/falcon-s10i-leaves.jpg" },
     ],
     cta: { label: "Add a Falcon to the build", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(falconModels, src, fallback || "Falcon"),

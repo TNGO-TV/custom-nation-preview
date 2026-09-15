@@ -21,8 +21,8 @@
     },
     {
       "title": "Save money",
-      "body": "When the live catalogue is on, expected savings sit between 25% and 40% against the usual imported price. Not a live checkout yet.",
-      "status": "25–40%"
+      "body": "When the live catalogue is on, expected savings sit between 20% and 30% against the usual imported price. Not a live checkout yet.",
+      "status": "20–30%"
     }
   ],
   "quoteEyebrow": "THE FEED",
@@ -44,9 +44,9 @@
     },
     {
       "label": "03",
-      "title": "Calculator",
-      "body": "Landed cost is on this page. EU origin is duty-free plus 9% luxury. VAT sits on the total and comes back after the claim. We add 35% on the net.",
-      "hold": "Landed cost"
+      "title": "Estimate",
+      "body": "Put the invoice in. Choose USA or EU. You get one South African total. The working stays on the SA-USA desk.",
+      "hold": "One number"
     }
   ],
   "slotsEyebrow": "",
@@ -57,5 +57,5 @@
   "contactEyebrow": "START",
   "contactTitle": "THE BUILD",
   "contactSubtitle": "IS OPEN NOW.",
-  "contactIntro": "The US catalogue feed is still Opening Soon. Build Your Rifle and the landed-cost calculator are live."
+  "contactIntro": "The US catalogue feed is still Opening Soon. Build Your Rifle and the estimate are live."
 }

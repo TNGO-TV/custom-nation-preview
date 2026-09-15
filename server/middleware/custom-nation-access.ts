@@ -11,6 +11,7 @@ import {
 import { editorialSeeds, publishedContent } from "../editorial";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
+import { handleQuoteApi } from "../quote-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -82,6 +83,9 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
           error: error instanceof Error ? error.message : "Please try again.",
         });
       }
+    }
+    if (path === "/api/quote") {
+      return handleQuoteApi(env.DB, request, staffUser(request, authEnv));
     }
   } catch (error) {
     if (error instanceof CmsError)

@@ -1,9 +1,9 @@
 export type PhotoCard = { id: string; name: string; copy?: string; image: string; logo?: boolean };
 
 export const BUILDER_STEPS = [
-  { id: "stock", title: "Stock or chassis", copy: "Choose the foundation. Each option has a photo. MDT PRS chassis come later." },
+  { id: "stock", title: "Stock or chassis", copy: "Choose the family, then the model, then the colour. Continue opens after the colour." },
   { id: "action", title: "Choose action", copy: "Pick the action, then length, hand and bolt face where the manufacturer lists them." },
-  { id: "barrel", title: "Choose barrel", copy: "IBI opens length, contour, calibre and thread. Other manufacturers: tell us the spec if you know it." },
+  { id: "barrel", title: "Choose barrel", copy: "IBI, Hardy, Lothar Walther or PROOF Research. Length, contour, calibre and thread are required." },
   { id: "trigger", title: "Choose trigger", copy: "TriggerTech Diamond with a flat or round lever, or name another trigger." },
   { id: "accessories", title: "Add accessories", copy: "Optional. Skip if you only want the rifle." },
   { id: "review", title: "Review your build", copy: "Check every line. Nothing is ordered until staff send a quote and you accept." },
@@ -116,11 +116,9 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
 
 export const BARREL_BRANDS: PhotoCard[] = [
   { id: "ibi", name: "IBI Precision Systems", image: "/images/configurator/ibi-stainless-barrels.png" },
+  { id: "hardy", name: "Hardy Rifle", image: "/images/brands/hardy.png", logo: true },
   { id: "lothar-walther", name: "Lothar Walther", image: "/images/brands/lothar-walther.png", logo: true },
   { id: "proof", name: "PROOF Research", image: "/images/brands/proof-research.png", logo: true },
-  { id: "bartlein", name: "Bartlein", image: "", logo: true },
-  { id: "krieger", name: "Krieger", image: "", logo: true },
-  { id: "crb", name: "CRB", image: "/images/brands/custom-rifle-barrels.png", logo: true },
 ];
 
 export const IBI_FAMILIES: PhotoCard[] = [
@@ -166,6 +164,48 @@ export const IBI_CALIBRES = [
 
 export const IBI_THREADS = ["5/8-24", "1/2-28", "11° target crown (no thread)"];
 export const IBI_FLUTING = ["None", "Spiral", "Straight"];
+
+export const HARDY_BARREL_FAMILIES = ["Stainless 416R", "Carbon wrapped", "Fluted"];
+export const HARDY_BARREL_CONTOURS = ["Medium Palma", "M24/M40", "MTU", "Viking MTU"];
+export const HARDY_BARREL_LENGTHS = ["22\"", "24\"", "26\""];
+export const HARDY_BARREL_CALIBRES = [
+  "22 Creedmoor",
+  "6.5 Creedmoor",
+  "6.5 PRC",
+  "308 Winchester",
+  "30-06",
+  "7 PRC",
+  "300 Win Mag",
+  "300 PRC",
+];
+export const HARDY_BARREL_THREADS = ["5/8-24"];
+
+export const PROOF_CONTOURS = ["Sendero Light", "Sendero", "Bull"];
+export const PROOF_LENGTHS = ["16.5\"", "18\"", "20\"", "22\"", "24\"", "26\""];
+export const PROOF_CALIBRES = [
+  "223 Rem",
+  "6mm Creedmoor",
+  "6.5 Creedmoor",
+  "6.5 PRC",
+  "7 PRC",
+  "308 Winchester",
+  "30-06",
+  "300 Win Mag",
+  "300 PRC",
+];
+export const PROOF_THREADS = ["5/8-24"];
+
+export const LW_CONTOURS = [
+  "#1100 Feather Weight Sporter",
+  "#1200 Light Weight Sporter",
+  "#1300 Standard Sporter",
+  "#1400 Heavy Weight Sporter",
+  "#2520 MTU",
+  "#3250 Heavy Bull Target",
+];
+export const LW_LENGTHS = ["22\"", "24\"", "26\"", "28\""];
+export const LW_CALIBRES = IBI_CALIBRES.filter((item) => item !== "22 LR");
+export const LW_THREADS = ["5/8-24", "1/2-28", "11° target crown (no thread)"];
 
 export const TRIGGER_LEVERS: PhotoCard[] = [
   { id: "flat", name: "Diamond — Flat lever", image: "/images/configurator/triggertech-diamond.png" },
@@ -263,12 +303,9 @@ export function actionLabel(b: RifleBuild) {
 export function barrelLabel(b: RifleBuild) {
   if (!b.barrelBrand) return "";
   const brand = named(BARREL_BRANDS, b.barrelBrand);
-  if (b.barrelBrand === "ibi") {
-    return [brand, named(IBI_FAMILIES, b.barrelFamily), b.barrelContour, b.barrelLength, b.barrelCalibre, b.barrelThread, b.barrelFluting]
-      .filter(Boolean)
-      .join(" · ");
-  }
-  return [brand, b.barrelNotes].filter(Boolean).join(" · ");
+  return [brand, named(IBI_FAMILIES, b.barrelFamily) || b.barrelFamily, b.barrelContour, b.barrelLength, b.barrelCalibre, b.barrelThread, b.barrelFluting]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 export function triggerLabel(b: RifleBuild) {
@@ -300,7 +337,7 @@ export function barrelReady(b: RifleBuild) {
   if (b.barrelBrand === "ibi") {
     return Boolean(b.barrelFamily && b.barrelContour && b.barrelLength && b.barrelCalibre && b.barrelThread);
   }
-  return true;
+  return Boolean(b.barrelFamily && b.barrelContour && b.barrelLength && b.barrelCalibre && b.barrelThread);
 }
 
 export function triggerReady(b: RifleBuild) {

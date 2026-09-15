@@ -106,7 +106,7 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE STOCKS.",
     models: [
-      { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-black.jpg" },
+      { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
       { slug: "grayboe-halo", name: "Halo", image: "/images/brand-photography/grayboe/halo-field.jpg" },
       { slug: "grayboe-phoenix-2", name: "Phoenix 2", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
       { slug: "grayboe-core", name: "Core", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
@@ -165,6 +165,7 @@ export const brandSales: Record<string, BrandSales> = {
       { slug: "voere-m2", name: "M2" },
       { slug: "voere-alpha", name: "Alpha" },
     ],
+    cta: { label: "Talk to us about a VOERE", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
     allowFilm: noOutsideBrand,
   },

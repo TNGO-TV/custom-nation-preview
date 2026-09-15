@@ -11,6 +11,7 @@ import {
   Crosshair,
   MessagesSquare,
   FolderUp,
+  Globe,
 } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 
@@ -18,6 +19,7 @@ export const staffTabs = [
   { id: "overview", label: "Overview", Icon: LayoutDashboard },
   { id: "content", label: "Website content", Icon: Newspaper },
   { id: "quotes", label: "Quote requests", Icon: Crosshair },
+  { id: "sa-usa", label: "SA-USA", Icon: Globe },
   { id: "deliveries", label: "Delivery updates", Icon: Truck },
   { id: "documents", label: "Documents", Icon: FileText },
   { id: "clients", label: "Clients & messages", Icon: Users },

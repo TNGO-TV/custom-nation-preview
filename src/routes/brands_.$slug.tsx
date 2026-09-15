@@ -97,6 +97,7 @@ function BrandPage() {
                   <div className="product-description">
                     <div>
                       <h3>{model.name}</h3>
+                      {model.line ? <p>{model.line}</p> : null}
                     </div>
                   </div>
                 </article>

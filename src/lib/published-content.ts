@@ -1,7 +1,9 @@
-import type { Brand, CollectionItem } from "./catalogue";
+import type { Brand, CollectionItem, SpecialPublic } from "./catalogue";
 import type { HomepageCopy } from "./homepage";
 import type { UsaPage } from "./usa";
 import type { Article } from "./news";
+import type { SalesPageLayout } from "./sales-page";
+
 export type PublishedContent = {
   brands: Brand[];
   exclusiveBrands: Brand[];
@@ -10,4 +12,6 @@ export type PublishedContent = {
   articles: Article[];
   homepage: HomepageCopy | null;
   usa: UsaPage | null;
+  specials: SpecialPublic[];
+  sales?: SalesPageLayout;
 };

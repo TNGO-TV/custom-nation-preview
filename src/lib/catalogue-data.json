@@ -12,42 +12,32 @@
       "description": "Coup de Grâce and the Xylo chassis. Independent engineering from American Rifle Company — one of Custom Nation’s exclusive partners.",
       "headline": "ENGINEERING WITH ITS OWN IDEAS.",
       "story": [
-        "American Rifle Company builds around technical fundamentals: reliability, geometry and a refusal to copy the usual action. The Coup de Grâce bolt action and the Xylo chassis are the two names we open with in South Africa.",
-        "The Coup de Grâce is the action. The Xylo is the chassis — wood grip, distinct silhouette. Together they are the start of a longer partnership, not a one-line catalogue entry."
+        "American Rifle Company is an independent American manufacturer whose stated philosophy starts with technical fundamentals, reliability and product quality. Its Coup de Grâce action and Xylo chassis are the two introductions in this collection.",
+        "Custom Nation’s relationship with ARC centres on introducing the manufacturer to more South African sport shooters and developing a lasting partnership. The original introduction sets out that ambition; it does not establish a current manufacturing launch date.",
+        "Support for the Coup de Grâce: Custom Nation’s source page lists a lifetime warranty for this action. Full eligibility, exclusions and the South African service process still need confirmation. This is not a warranty statement for the entire ARC range."
       ],
       "logo": "/images/brands/american-rifle-company.png",
       "logoDark": false,
       "sources": [
         "https://customnation.co.za/AMERICAN-RIFLE-CO/",
-        "https://customnation.co.za/Precision-Actions/"
+        "https://customnation.co.za/Precision-Actions/",
+        "https://customnation.co.za/Custom-Nation-Precision-Rifle-Works/"
       ],
       "logoWidth": 200,
       "logoHeight": 100,
       "relationship": "exclusive",
       "sortOrder": 0,
-      "heroImage": "",
-      "heroAlt": "",
-      "heroFit": "cover",
+      "heroImage": "/images/brands/american-rifle-company.png",
+      "heroAlt": "American Rifle Company logo",
+      "heroFit": "contain",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "caption": "ARC Coup de Grâce"
         },
         {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/arc-xylo.png",
+          "caption": "ARC Xylo chassis"
         }
       ],
       "films": []
@@ -63,44 +53,67 @@
       "description": "New Zealand rifles, made in Palmerston North. The Hybrid, Project X, Project X Hunter and Project X Carbon Hunter, plus Hardy’s suppressor range.",
       "headline": "FROM NEW ZEALAND, WITH CONVICTION.",
       "story": [
-        "Hardy Rifle was founded in 2008 by Dan Hardy, a weapons engineer who had served in the New Zealand Army. After leaving the military he built the company around rifles made with as much intention as they are carried. Every product is designed and manufactured at the Manawatu facility in Palmerston North.",
-        "The range we represent is The Hybrid, Project X, Project X Hunter and Project X Carbon Hunter, with Hardy’s own suppressor family. Carbon-fibre stocks, switch-barrel Hybrid kits and factory films sit behind the same New Zealand workshop."
+        "Hardy Rifle traces its beginnings to Dan Hardy, a former New Zealand Army weapons engineer. The manufacturer’s current account dates the company to 2008 and describes a team of engineers, gunsmiths and machinists working in Palmerston North.",
+        "Hardy describes its products as designed and manufactured at its Manawatu facility. The workshop and the people behind it are an important part of the brand’s New Zealand identity, alongside its field photography and factory films.",
+        "Custom Nation’s earlier introduction also describes the Hardy Hunting Experience: time in the field with the team, accommodation and shared meals. Current arrangements and dates are not confirmed here."
       ],
       "logo": "/images/brands/hardy.png",
       "logoDark": false,
       "sources": [
-        "https://customnation.co.za/Hardy-Rifle/"
+        "https://customnation.co.za/Hardy-Rifle/",
+        "https://www.hardyrifle.com/about-us"
       ],
       "logoWidth": 200,
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 1,
-      "heroImage": "",
-      "heroAlt": "",
+      "heroImage": "/images/brand-photography/hardy/carbon-hunter.jpg",
+      "heroAlt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph.",
       "heroFit": "cover",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "caption": "Hardy Hybrid in open country beside a rock face."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "caption": "Hardy Hybrid presentation case and contents — studio photograph."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "caption": "Hardy Hybrid action and mounted optic — studio detail."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "caption": "Hardy rifle with mounted optic and bipod — studio side view."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "caption": "Hardy rifle with patterned stock — studio side view."
         }
       ],
-      "films": []
+      "films": [
+        {
+          "title": "Why Hardy Rifle",
+          "description": "The brand story, shared by The Custom Nation.",
+          "url": "https://www.youtube.com/watch?v=JatbLcw97Ac"
+        },
+        {
+          "title": "Hybrid Walkthrough",
+          "description": "Dan Hardy on the Hybrid’s multi-calibre system. From the Hardy Rifle channel.",
+          "url": "https://www.youtube.com/watch?v=RjjRXvW_jSs"
+        },
+        {
+          "title": "Project X Unboxing",
+          "description": "A walkthrough of a Project X in 300 PRC. From the Hardy Rifle channel.",
+          "url": "https://www.youtube.com/watch?v=esRQcCh5T3M"
+        },
+        {
+          "title": "A Left Hand Story",
+          "description": "A different perspective from the Hardy series.",
+          "url": "https://www.youtube.com/watch?v=7UYeQ0t2gww"
+        }
+      ]
     },
     {
       "slug": "grayboe",
@@ -110,47 +123,71 @@
       "categories": [
         "Stocks & chassis"
       ],
-      "description": "The People’s Riflestock. Four stocks from Ryan McMillan: Flagstaff, Halo, Phoenix 2 and Core. Made in America, built around the Universal Mini Chassis.",
+      "description": "American stock-making from Ryan McMillan. Explore Grayboe’s background and the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s portfolio.",
       "headline": "THE PEOPLE’S RIFLESTOCK.",
       "story": [
-        "Grayboe was founded by Ryan McMillan, grandson of Gale McMillan — the man who invented the fiberglass rifle stock in the late 1960s. Ryan, a former U.S. Navy SEAL, left the old hand-laid process behind and launched Grayboe in 2016 to make stocks that were available, affordable and better made.",
-        "The line we represent is Flagstaff, Halo, Phoenix 2, Core and the Universal Mini Chassis. American manufacturing, working people, and a stock you can actually get."
+        "Grayboe founder Ryan McMillan comes from the McMillan stock-making family. After working in the family business, he set out in 2014 to develop a different manufacturing approach; Grayboe launched its first stock publicly in 2016.",
+        "The company describes its purpose around making stocks more accessible through repeatable manufacturing and scale. That background gives context to the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s introduction.",
+        "Custom Nation’s earlier IBI story refers to a proposed collaboration between IBI and Grayboe. Its current status is unconfirmed, so this page does not present it as a launched joint product."
       ],
       "logo": "/images/brands/grayboe.png",
       "logoDark": false,
       "sources": [
-        "https://customnation.co.za/Grayboe/"
+        "https://customnation.co.za/Grayboe/",
+        "https://www.grayboe.com/pages/the-company",
+        "https://www.grayboe.com/pages/about-us"
       ],
       "logoWidth": 200,
       "logoHeight": 100,
       "relationship": "exclusive",
       "sortOrder": 2,
-      "heroImage": "",
-      "heroAlt": "",
+      "heroImage": "/images/brand-photography/grayboe/halo-field.jpg",
+      "heroAlt": "Grayboe Halo stock detail with a mounted optic.",
       "heroFit": "cover",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "caption": "Shooter with a Grayboe Phoenix 2 stock — field photograph."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "caption": "Grayboe Flagstaff stock"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "caption": "Grayboe Halo stock"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "caption": "Grayboe Core forged carbon"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "caption": "Grayboe Core Kodiak"
         }
       ],
-      "films": []
+      "films": [
+        {
+          "title": "The Flagstaff Promo",
+          "description": "Grayboe’s Flagstaff introduction. From the Grayboe channel.",
+          "url": "https://www.youtube.com/watch?v=erb2nUCVGmo"
+        },
+        {
+          "title": "Core Product Video",
+          "description": "The Core, from Grayboe. From the Grayboe channel.",
+          "url": "https://www.youtube.com/watch?v=ptymm-dW6Ls"
+        },
+        {
+          "title": "Phoenix 2 rails",
+          "description": "Phoenix 2: M-LOK rail and full-length ARCA. From the Grayboe channel.",
+          "url": "https://www.youtube.com/watch?v=heabYpKh-Qs"
+        },
+        {
+          "title": "Grayboe arriving in South Africa",
+          "description": "Custom Nation’s note on Grayboe stocks arriving. From The Custom Nation channel.",
+          "url": "https://www.youtube.com/watch?v=9XEH0-QmfWo"
+        }
+      ]
     },
     {
       "slug": "international-barrels",
@@ -164,43 +201,37 @@
       "description": "International Barrels — IBI. Match-grade barrels and bolt-action rifle actions from Chilliwack, British Columbia. Stainless, carbon, rimfire, and barrelled actions.",
       "headline": "INSIDE THE CANADIAN WORKSHOP.",
       "story": [
-        "International Barrels Inc. is a Canadian company in Chilliwack, British Columbia. Founded by shooters, it designs, engineers and manufactures match-grade barrels and bolt-action rifle actions in-house.",
-        "Each barrel starts as high-grade 416R stainless steel, then honed, hand-lapped, double stress-relieved and CNC machined. Carbon and rimfire barrels sit alongside stainless. Barrelled actions come from the same shop, so the barrel and action can be specified together."
+        "IBI Precision Systems, also known as International Barrels, is based in Chilliwack, British Columbia. Its current manufacturer website describes in-house Canadian design, manufacture and testing of barrels and actions.",
+        "Custom Nation’s earlier account describes meeting the team at SHOT Show 2026 and highlights their shooting background as part of the decision to represent IBI in South Africa. The workshop photographs show that manufacturing setting, rather than exact finished product variants.",
+        "Support for centrefire barrels: the earlier Custom Nation introduction refers to a workmanship guarantee without complete terms or a stated duration. Coverage and the local service process remain to be confirmed."
       ],
       "logo": "/images/brands/international-barrels.png",
       "logoDark": false,
       "sources": [
         "https://customnation.co.za/IBI/",
         "https://customnation.co.za/ibi-precision-barrels/",
-        "https://customnation.co.za/Barrelled-Actions/"
+        "https://customnation.co.za/Barrelled-Actions/",
+        "https://ibiprecision.com/"
       ],
       "logoWidth": 160,
       "logoHeight": 160,
       "relationship": "exclusive",
       "sortOrder": 3,
-      "heroImage": "",
-      "heroAlt": "",
-      "heroFit": "cover",
+      "heroImage": "/images/brands/international-barrels.png",
+      "heroAlt": "IBI Precision Systems logo",
+      "heroFit": "contain",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+          "caption": "Close view of machinery in the IBI workshop — workshop photograph, not a finished product variant."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+          "caption": "Workbenches and machinery in the IBI workshop — workshop photograph, not a finished product variant."
         },
         {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
+          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+          "caption": "Close view of fixtures and machinery at IBI — workshop photograph, not a finished product variant."
         }
       ],
       "films": []
@@ -213,44 +244,45 @@
       "categories": [
         "Rifles"
       ],
-      "description": "Precision from Kufstein. Victor 3, M2, X3 and X5 — Austrian hunting and long-range rifles since the Voere name was formed in 1955.",
+      "description": "An Austrian manufacturing story from Kufstein. VOERE brings hunting and sporting heritage to Custom Nation’s exclusive portfolio.",
       "headline": "PRECISION FROM KUFSTEIN.",
       "story": [
-        "VOERE began in 1948 when Erich Voetter and Paul Restle opened a metalworks in the Black Forest. The name itself — VOetter and REstle — was coined in 1955. In 1965 the company moved to Kufstein in the Austrian Tyrol, where hunting and precision rifles are still made.",
-        "The families we show here are Victor 3 Rimfire, Victor 3 Alpha, M2 Tactical, X3 and X5. Modular barrels, Austrian manufacturing, and a workshop that also makes industrial precision parts."
+        "VOERE is the Austrian manufacturer in Custom Nation’s exclusive portfolio. Its Kufstein identity brings together a history of hunting and sporting firearms with precision engineering for other industries.",
+        "The existing presentation introduces Victor 3, M2, X3 and X5 through product imagery. These photographs document the range presented by Custom Nation; earlier dated launch announcements are not evidence of current availability."
       ],
       "logo": "/images/brands/voere.png",
       "logoDark": false,
       "sources": [
-        "https://customnation.co.za/"
+        "https://customnation.co.za/",
+        "https://voere.com/"
       ],
       "logoWidth": 500,
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 4,
-      "heroImage": "",
-      "heroAlt": "",
-      "heroFit": "cover",
+      "heroImage": "/images/brands/voere.png",
+      "heroAlt": "VOERE logo",
+      "heroFit": "contain",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "caption": "VOERE Victor 3 Rimfire"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "caption": "VOERE Victor 3 Alpha"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/collection/voere-m2.png",
+          "caption": "VOERE M2 Tactical"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/collection/voere-x3.png",
+          "caption": "VOERE X3"
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/collection/voere-x5.png",
+          "caption": "VOERE X5"
         }
       ],
       "films": []
@@ -263,46 +295,32 @@
       "categories": [
         "Actions"
       ],
-      "description": "Hahn Systeme und Technik. A family engineering shop in Germany, and the A30 — a Remington 700-footprint custom action machined from the solid.",
+      "description": "Hahn Systeme und Technik: a German family engineering story, introduced by Custom Nation under the HST Mechanik name.",
       "headline": "A FAMILY NAME IN GERMAN ENGINEERING.",
       "story": [
-        "HST is Hahn Systeme und Technik, a family-owned German engineering company. The A30 is their first custom rifle action, built as a Remington 700-footprint short action with an integral recoil lug and 20 MOA Picatinny rail.",
-        "It is the German chapter among our exclusive partners: plasma-nitrided surfaces, wire-EDM raceways, AICS magazines. The A30 is the name. Everything else is confirmed with the team."
+        "HST stands for Hahn Systeme und Technik. The manufacturer connects the name to the Hahn family and Hahn Mechanik, a German precision engineering business serving a variety of industries.",
+        "HST’s own account describes how Wolfgang Hahn’s interest in shooting sports led to a dedicated range. The family’s work spans design and manufacturing, giving the brand a broader engineering background than a single product introduction.",
+        "Custom Nation retains HST Mechanik as the name in its approved exclusive portfolio. The A30 image below belongs to that existing introduction; no current delivery or service commitment is implied."
       ],
       "logo": "/images/brands/hst-mechanik.png",
       "logoDark": false,
       "sources": [
         "https://customnation.co.za/",
         "https://customnation.co.za/About-us/",
-        "https://www.hst-systeme.com/en"
+        "https://www.hst-systeme.com/en",
+        "https://www.hst-systeme.com/en/hst-das-team"
       ],
       "logoWidth": 468,
       "logoHeight": 130,
       "relationship": "exclusive",
       "sortOrder": 5,
-      "heroImage": "",
-      "heroAlt": "",
-      "heroFit": "cover",
+      "heroImage": "/images/brands/hst-mechanik.png",
+      "heroAlt": "HST Mechanik logo",
+      "heroFit": "contain",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/hst-a30.png",
+          "caption": "HST A30 family"
         }
       ],
       "films": []
@@ -318,8 +336,9 @@
       "description": "British competition glass. Falcon Optical Systems: S40i+, T50i+ and the compact Endura S10i+.",
       "headline": "BUILT TO COMPETE.",
       "story": [
-        "Falcon Optical Systems is a British optics house from Staffordshire. Nick Watts started making scopes in 2005 with a simple brief: honest glass, solid mechanics, no gimmicks. Quality control stays in the UK.",
-        "At Custom Nation the three names are S40i+, T50i+ and Endura S10i+. Competition and field-target DNA, written for shooters who would rather have a clean turret than a marketing slogan."
+        "Falcon Optical Systems is the British optics brand in Custom Nation’s exclusive portfolio. Custom Nation’s selection story focuses on balancing quality, performance and price.",
+        "The original Custom Nation optics page describes UK testing and quality control for the S40i+ and Endura S10i+. These statements are attached to those models rather than extended to every Falcon product.",
+        "Support for S40i+ and Endura S10i+: the source lists cover without a time limit or charge, and a service commitment for the Endura. Full terms and the local claims process need confirmation. That source does not establish the same cover for T50i+."
       ],
       "logo": "/images/brands/falcon-optics-cream.png",
       "logoDark": false,
@@ -330,29 +349,21 @@
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 6,
-      "heroImage": "",
-      "heroAlt": "",
-      "heroFit": "cover",
+      "heroImage": "/images/brands/falcon-optics-cream.png",
+      "heroAlt": "Falcon Optical Systems logo",
+      "heroFit": "contain",
       "gallery": [
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/falcon-s40i.png",
+          "caption": "Falcon S40i+ — product photograph."
         },
         {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/falcon-t50i.png",
+          "caption": "Falcon T50i+ — product photograph."
         },
         {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
-        },
-        {
-          "src": "",
-          "caption": ""
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "caption": "Falcon Endura S10i+ — product photograph."
         }
       ],
       "films": []
@@ -594,10 +605,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Hardy The Hybrid",
-      "image": "/images/originals/hardy-hybrid-studio.jpg",
-      "width": 893,
-      "height": 128
+      "imageAlt": "Hardy Hybrid action and mounted optic — studio detail.",
+      "image": "/images/brand-photography/hardy/hybrid-studio.jpg",
+      "width": 1600,
+      "height": 1067
     },
     {
       "slug": "arc-coup-de-grace",
@@ -611,8 +622,8 @@
       "imageDark": false,
       "imageAlt": "ARC Coup de Grâce",
       "image": "/images/configurator/arc-coup-de-grace.png",
-      "width": 1920,
-      "height": 1080
+      "width": 1116,
+      "height": 608
     },
     {
       "slug": "grayboe-flagstaff",
@@ -625,9 +636,9 @@
       "imageKind": "product",
       "imageDark": false,
       "imageAlt": "Grayboe Flagstaff stock",
-      "image": "/images/originals/grayboe-flagstaff-black.png",
-      "width": 800,
-      "height": 400
+      "image": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+      "width": 1400,
+      "height": 875
     },
     {
       "slug": "falcon-s40i",
@@ -639,10 +650,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Falcon S40i+",
-      "image": "/images/originals/falcon-s40i-left.jpg",
-      "width": 1300,
-      "height": 1300
+      "imageAlt": "Falcon S40i+ — product photograph.",
+      "image": "/images/configurator/falcon-s40i.png",
+      "width": 1046,
+      "height": 617
     },
     {
       "slug": "ibi-rimfire-barrels",
@@ -686,8 +697,8 @@
       "imageDark": false,
       "imageAlt": "HST A30 family",
       "image": "/images/configurator/hst-a30.png",
-      "width": 1512,
-      "height": 613
+      "width": 1200,
+      "height": 486
     },
     {
       "slug": "lone-peak-fuzion-razor",
@@ -776,8 +787,8 @@
       "imageDark": true,
       "imageAlt": "Original Custom Nation presentation featuring a Warrior G7 Comp chassis",
       "image": "/images/configurator/warrior-g7-comp.png",
-      "width": 1000,
-      "height": 300
+      "width": 946,
+      "height": 296
     },
     {
       "slug": "faxon-fx7",
@@ -821,8 +832,8 @@
       "imageDark": false,
       "imageAlt": "TriggerTech Diamond",
       "image": "/images/configurator/triggertech-diamond.png",
-      "width": 300,
-      "height": 300
+      "width": 126,
+      "height": 202
     },
     {
       "slug": "hardy-project-x",
@@ -866,8 +877,8 @@
       "imageDark": false,
       "imageAlt": "ARC Xylo chassis",
       "image": "/images/configurator/arc-xylo.png",
-      "width": 599,
-      "height": 312
+      "width": 583,
+      "height": 136
     },
     {
       "slug": "grayboe-halo",
@@ -880,9 +891,9 @@
       "imageKind": "product",
       "imageDark": false,
       "imageAlt": "Grayboe Halo stock",
-      "image": "/images/originals/grayboe-halo-timber.png",
-      "width": 800,
-      "height": 400
+      "image": "/images/brand-photography/grayboe/halo-timber.jpg",
+      "width": 1400,
+      "height": 875
     },
     {
       "slug": "grayboe-phoenix-2",
@@ -896,8 +907,8 @@
       "imageDark": false,
       "imageAlt": "Grayboe Phoenix 2 stock",
       "image": "/images/configurator/phoenix-black.png",
-      "width": 800,
-      "height": 400
+      "width": 1200,
+      "height": 501
     },
     {
       "slug": "grayboe-core",
@@ -909,10 +920,10 @@
       "editorial": "Core is the carbon chapter of the four-stock range. Finish is confirmed with the team.",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Grayboe Core stock",
-      "image": "/images/originals/grayboe-core-kodiak.png",
-      "width": 800,
-      "height": 400
+      "imageAlt": "Grayboe Core Kodiak",
+      "image": "/images/brand-photography/grayboe/core-kodiak.jpg",
+      "width": 1400,
+      "height": 962
     },
     {
       "slug": "falcon-t50i",
@@ -924,10 +935,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Falcon T50i+",
-      "image": "/images/originals/falcon-t50i-left.jpg",
-      "width": 3072,
-      "height": 3072
+      "imageAlt": "Falcon T50i+ — product photograph.",
+      "image": "/images/configurator/falcon-t50i.png",
+      "width": 1200,
+      "height": 940
     },
     {
       "slug": "falcon-endura-s10i",
@@ -939,10 +950,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Falcon Endura S10i+",
-      "image": "/images/originals/falcon-s10i-leaves.jpg",
-      "width": 3072,
-      "height": 3072
+      "imageAlt": "Falcon Endura S10i+ — product photograph.",
+      "image": "/images/configurator/falcon-endura-s10i.png",
+      "width": 484,
+      "height": 1200
     },
     {
       "slug": "ibi-stainless-barrels",
@@ -956,8 +967,8 @@
       "imageDark": false,
       "imageAlt": "IBI stainless steel barrels",
       "image": "/images/configurator/ibi-stainless-barrels.png",
-      "width": 160,
-      "height": 160
+      "width": 593,
+      "height": 706
     },
     {
       "slug": "ibi-carbon-barrels",
@@ -971,8 +982,8 @@
       "imageDark": false,
       "imageAlt": "IBI carbon barrels",
       "image": "/images/configurator/ibi-carbon-barrels.png",
-      "width": 160,
-      "height": 160
+      "width": 804,
+      "height": 756
     },
     {
       "slug": "ibi-barrelled-actions",
@@ -986,8 +997,8 @@
       "imageDark": false,
       "imageAlt": "IBI International Barrels brand mark; model photograph not supplied",
       "image": "/images/configurator/ibi-barrelled-actions.png",
-      "width": 160,
-      "height": 160
+      "width": 804,
+      "height": 804
     },
     {
       "slug": "voere-victor-3-alpha",
@@ -1070,7 +1081,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy Stealth — maximum sound reduction. .22–.243 / .25–.284 / .30 cal, 150mm muzzle forward, 150mm over barrel, 420g, 32–38 dB.",
+      "description": "Stealth suppressor — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy Stealth, Covert, Compact and Magnum suppressors",
@@ -1084,7 +1095,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy Covert — Stealth-level reduction in a shorter can. 150mm muzzle forward, 50mm over barrel, 365g, 28–32 dB.",
+      "description": "Covert suppressor — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy Covert suppressor",
@@ -1098,7 +1109,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy Compact — shortest centrefire option for bush hunters. 80mm muzzle forward, 120mm over barrel, 290g, 22–28 dB.",
+      "description": "Compact suppressor — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy Compact suppressor",
@@ -1112,7 +1123,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy Magnum — .270–.284 / .30 cal. 80mm muzzle forward, 220mm over barrel, 400g, 22–28 dB.",
+      "description": "Magnum suppressor — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy Magnum suppressor",
@@ -1126,7 +1137,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy Ultra Magnum — Stealth technology for large or short-barrel magnum calibres. .25–.28 / .30 / .338, 50.8mm diameter.",
+      "description": "Ultra Mag suppressor — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy Ultra Magnum suppressor",
@@ -1140,7 +1151,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy rimfire over-barrel suppressor. 80mm muzzle forward, 80mm over barrel, 35mm, 150g, .17HMR–.22LR.",
+      "description": "Rimfire over barrel — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy rimfire over-barrel suppressor",
@@ -1154,7 +1165,7 @@
       "brand": "Hardy",
       "brandSlug": "hardy",
       "category": "Suppressors",
-      "description": "Hardy rimfire muzzle-forward suppressor. 100mm muzzle forward, 32mm, 100g, .17HMR–.22LR.",
+      "description": "Rimfire muzzle forward — part of Hardy’s existing range presentation.",
       "imageKind": "product",
       "imageDark": true,
       "imageAlt": "Hardy rimfire muzzle-forward suppressor",
@@ -1174,8 +1185,8 @@
       "imageDark": false,
       "imageAlt": "Lone Peak Arms Fuzion",
       "image": "/images/configurator/lone-peak-fuzion-razor.png",
-      "width": 2500,
-      "height": 1042
+      "width": 1200,
+      "height": 793
     },
     {
       "slug": "lone-peak-razor",
@@ -1189,8 +1200,8 @@
       "imageDark": false,
       "imageAlt": "Lone Peak Arms Razor",
       "image": "/images/configurator/lone-peak-fuzion-razor.png",
-      "width": 2500,
-      "height": 1042
+      "width": 1200,
+      "height": 793
     },
     {
       "slug": "terminus-zeus",
@@ -1204,8 +1215,8 @@
       "imageDark": false,
       "imageAlt": "Terminus Zeus",
       "image": "/images/configurator/terminus-zeus-apollo.png",
-      "width": 2000,
-      "height": 1333
+      "width": 1200,
+      "height": 555
     },
     {
       "slug": "terminus-apollo-lite",
@@ -1219,8 +1230,8 @@
       "imageDark": false,
       "imageAlt": "Terminus Apollo Lite",
       "image": "/images/configurator/terminus-zeus-apollo.png",
-      "width": 2000,
-      "height": 1333
+      "width": 1200,
+      "height": 555
     }
   ],
   "specials": [],

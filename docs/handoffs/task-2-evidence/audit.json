@@ -1,0 +1,6451 @@
+{
+  "origin": "http://127.0.0.1:8082",
+  "results": [
+    {
+      "path": "/",
+      "viewport": 320,
+      "status": 200,
+      "title": "BUILD ONELITE FOUNDATIONS.\u25a0",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/veld-dawn.webp",
+          "width": 1672,
+          "height": 941,
+          "alt": "Dawn light across a South African inspired mountain landscape"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/usa",
+        "/customise",
+        "/brands",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/contact",
+        "/customise",
+        "/usa",
+        "/news/sa-usa-pipeline",
+        "/news/grayboe-four-stocks",
+        "/news",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands",
+      "viewport": 320,
+      "status": 200,
+      "title": "OUR BRANDS.",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/american-rifle-company",
+      "viewport": 320,
+      "status": 200,
+      "title": "AMERICAN RIFLE COMPANY",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/arc-coup-de-grace.png",
+        "/images/configurator/arc-xylo.png",
+        "/collection/arc-coup-de-grace",
+        "/collection/arc-xylo",
+        "/specials",
+        "/brands/associated",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/international-barrels",
+      "viewport": 320,
+      "status": 200,
+      "title": "IBI PRECISION SYSTEMS",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Workbenches and machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of fixtures and machinery at IBI \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/collection/ibi-rimfire-barrels.png",
+          "width": 500,
+          "height": 200,
+          "alt": "IBI Rimfire barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-stainless-barrels.png",
+          "width": 593,
+          "height": 706,
+          "alt": "IBI stainless steel barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-carbon-barrels.png",
+          "width": 804,
+          "height": 756,
+          "alt": "IBI carbon barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-barrelled-actions.png",
+          "width": 804,
+          "height": 804,
+          "alt": "IBI International Barrels brand mark; model photograph not supplied"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/brand-photography/international-barrels/workshop-detail.jpg",
+        "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+        "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+        "/collection/ibi-rimfire-barrels",
+        "/collection/ibi-stainless-barrels",
+        "/collection/ibi-carbon-barrels",
+        "/collection/ibi-barrelled-actions",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/voere",
+      "viewport": 320,
+      "status": 200,
+      "title": "VOERE",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/collection/voere-victor-3-rimfire.png",
+        "/images/collection/voere-victor-3-alpha.png",
+        "/images/collection/voere-m2.png",
+        "/images/collection/voere-x3.png",
+        "/images/collection/voere-x5.png",
+        "/collection/voere-victor-3-rimfire",
+        "/collection/voere-victor-3-alpha",
+        "/collection/voere-m2",
+        "/collection/voere-x3",
+        "/collection/voere-x5",
+        "/specials",
+        "/brands/associated",
+        "/brands/hardy",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hst-mechanik",
+      "viewport": 320,
+      "status": 200,
+      "title": "HST MECHANIK",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/hst-a30.png",
+        "/collection/hst-a30",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/international-barrels",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/falcon-optics",
+      "viewport": 320,
+      "status": 200,
+      "title": "FALCON OPTICAL SYSTEMS",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/falcon-s40i.png",
+        "/images/configurator/falcon-t50i.png",
+        "/images/configurator/falcon-endura-s10i.png",
+        "/collection/falcon-s40i",
+        "/collection/falcon-t50i",
+        "/collection/falcon-endura-s10i",
+        "/specials",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/associated",
+      "viewport": 320,
+      "status": 200,
+      "title": "ASSOCIATED BRANDS.",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy logo"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB \u2014 Custom Rifle Barrels logo"
+        },
+        {
+          "src": "/images/brands/faxon.png",
+          "width": 300,
+          "height": 304,
+          "alt": "Faxon Firearms logo"
+        },
+        {
+          "src": "/images/brands/lone-peak-arms.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Lone Peak Arms logo"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther logo"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research logo"
+        },
+        {
+          "src": "/images/brands/terminus.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Terminus Actions logo"
+        },
+        {
+          "src": "/images/brands/triggertech.png",
+          "width": 800,
+          "height": 136,
+          "alt": "TriggerTech logo"
+        },
+        {
+          "src": "/images/brands/warrior.png",
+          "width": 200,
+          "height": 80,
+          "alt": "Warrior logo"
+        },
+        {
+          "src": "/images/collection/lone-peak-fuzion-razor.jpg",
+          "width": 2500,
+          "height": 1042,
+          "alt": "Lone Peak Arms Fuzion, photographed for the manufacturer\u2019s own collection"
+        },
+        {
+          "src": "/images/collection/terminus-zeus-apollo.png",
+          "width": 2000,
+          "height": 1333,
+          "alt": "Terminus Zeus & Apollo Lite"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy brand mark"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research brand mark"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB Custom Rifle Barrels brand mark"
+        },
+        {
+          "src": "/images/configurator/warrior-g7-comp.png",
+          "width": 946,
+          "height": 296,
+          "alt": "Original Custom Nation presentation featuring a Warrior G7 Comp chassis"
+        },
+        {
+          "src": "/images/collection/faxon-fx7.jpg",
+          "width": 1280,
+          "height": 1280,
+          "alt": "Faxon FX7"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther brand mark"
+        },
+        {
+          "src": "/images/configurator/triggertech-diamond.png",
+          "width": 126,
+          "height": 202,
+          "alt": "TriggerTech Diamond"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Fuzion"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Razor"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Zeus"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Apollo Lite"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/collection/lone-peak-fuzion-razor",
+        "/collection/terminus-zeus-apollo",
+        "/collection/borden-actions",
+        "/collection/proof-barrels",
+        "/collection/crb-barrels",
+        "/collection/warrior-g7-comp",
+        "/collection/faxon-fx7",
+        "/collection/lothar-walther-barrels",
+        "/collection/triggertech-diamond",
+        "/collection/lone-peak-fuzion",
+        "/collection/lone-peak-razor",
+        "/collection/terminus-zeus",
+        "/collection/terminus-apollo-lite",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/about",
+      "viewport": 320,
+      "status": 200,
+      "title": "PRETORIA ROOTS. GLOBAL PARTNERS.",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/contact",
+      "viewport": 320,
+      "status": 200,
+      "title": "LET\u2019S TALK.",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/usa",
+      "viewport": 320,
+      "status": 200,
+      "title": "AN INTERNATIONAL CONNECTION.",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/",
+      "viewport": 390,
+      "status": 200,
+      "title": "BUILD ONELITE FOUNDATIONS.\u25a0",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/veld-dawn.webp",
+          "width": 1672,
+          "height": 941,
+          "alt": "Dawn light across a South African inspired mountain landscape"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/usa",
+        "/customise",
+        "/brands",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/contact",
+        "/customise",
+        "/usa",
+        "/news/sa-usa-pipeline",
+        "/news/grayboe-four-stocks",
+        "/news",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands",
+      "viewport": 390,
+      "status": 200,
+      "title": "OUR BRANDS.",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/american-rifle-company",
+      "viewport": 390,
+      "status": 200,
+      "title": "AMERICAN RIFLE COMPANY",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/arc-coup-de-grace.png",
+        "/images/configurator/arc-xylo.png",
+        "/collection/arc-coup-de-grace",
+        "/collection/arc-xylo",
+        "/specials",
+        "/brands/associated",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/international-barrels",
+      "viewport": 390,
+      "status": 200,
+      "title": "IBI PRECISION SYSTEMS",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Workbenches and machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of fixtures and machinery at IBI \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/collection/ibi-rimfire-barrels.png",
+          "width": 500,
+          "height": 200,
+          "alt": "IBI Rimfire barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-stainless-barrels.png",
+          "width": 593,
+          "height": 706,
+          "alt": "IBI stainless steel barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-carbon-barrels.png",
+          "width": 804,
+          "height": 756,
+          "alt": "IBI carbon barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-barrelled-actions.png",
+          "width": 804,
+          "height": 804,
+          "alt": "IBI International Barrels brand mark; model photograph not supplied"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/brand-photography/international-barrels/workshop-detail.jpg",
+        "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+        "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+        "/collection/ibi-rimfire-barrels",
+        "/collection/ibi-stainless-barrels",
+        "/collection/ibi-carbon-barrels",
+        "/collection/ibi-barrelled-actions",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/voere",
+      "viewport": 390,
+      "status": 200,
+      "title": "VOERE",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/collection/voere-victor-3-rimfire.png",
+        "/images/collection/voere-victor-3-alpha.png",
+        "/images/collection/voere-m2.png",
+        "/images/collection/voere-x3.png",
+        "/images/collection/voere-x5.png",
+        "/collection/voere-victor-3-rimfire",
+        "/collection/voere-victor-3-alpha",
+        "/collection/voere-m2",
+        "/collection/voere-x3",
+        "/collection/voere-x5",
+        "/specials",
+        "/brands/associated",
+        "/brands/hardy",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hst-mechanik",
+      "viewport": 390,
+      "status": 200,
+      "title": "HST MECHANIK",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/hst-a30.png",
+        "/collection/hst-a30",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/international-barrels",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/falcon-optics",
+      "viewport": 390,
+      "status": 200,
+      "title": "FALCON OPTICAL SYSTEMS",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/falcon-s40i.png",
+        "/images/configurator/falcon-t50i.png",
+        "/images/configurator/falcon-endura-s10i.png",
+        "/collection/falcon-s40i",
+        "/collection/falcon-t50i",
+        "/collection/falcon-endura-s10i",
+        "/specials",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/associated",
+      "viewport": 390,
+      "status": 200,
+      "title": "ASSOCIATED BRANDS.",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy logo"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB \u2014 Custom Rifle Barrels logo"
+        },
+        {
+          "src": "/images/brands/faxon.png",
+          "width": 300,
+          "height": 304,
+          "alt": "Faxon Firearms logo"
+        },
+        {
+          "src": "/images/brands/lone-peak-arms.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Lone Peak Arms logo"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther logo"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research logo"
+        },
+        {
+          "src": "/images/brands/terminus.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Terminus Actions logo"
+        },
+        {
+          "src": "/images/brands/triggertech.png",
+          "width": 800,
+          "height": 136,
+          "alt": "TriggerTech logo"
+        },
+        {
+          "src": "/images/brands/warrior.png",
+          "width": 200,
+          "height": 80,
+          "alt": "Warrior logo"
+        },
+        {
+          "src": "/images/collection/lone-peak-fuzion-razor.jpg",
+          "width": 2500,
+          "height": 1042,
+          "alt": "Lone Peak Arms Fuzion, photographed for the manufacturer\u2019s own collection"
+        },
+        {
+          "src": "/images/collection/terminus-zeus-apollo.png",
+          "width": 2000,
+          "height": 1333,
+          "alt": "Terminus Zeus & Apollo Lite"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy brand mark"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research brand mark"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB Custom Rifle Barrels brand mark"
+        },
+        {
+          "src": "/images/configurator/warrior-g7-comp.png",
+          "width": 946,
+          "height": 296,
+          "alt": "Original Custom Nation presentation featuring a Warrior G7 Comp chassis"
+        },
+        {
+          "src": "/images/collection/faxon-fx7.jpg",
+          "width": 1280,
+          "height": 1280,
+          "alt": "Faxon FX7"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther brand mark"
+        },
+        {
+          "src": "/images/configurator/triggertech-diamond.png",
+          "width": 126,
+          "height": 202,
+          "alt": "TriggerTech Diamond"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Fuzion"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Razor"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Zeus"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Apollo Lite"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/collection/lone-peak-fuzion-razor",
+        "/collection/terminus-zeus-apollo",
+        "/collection/borden-actions",
+        "/collection/proof-barrels",
+        "/collection/crb-barrels",
+        "/collection/warrior-g7-comp",
+        "/collection/faxon-fx7",
+        "/collection/lothar-walther-barrels",
+        "/collection/triggertech-diamond",
+        "/collection/lone-peak-fuzion",
+        "/collection/lone-peak-razor",
+        "/collection/terminus-zeus",
+        "/collection/terminus-apollo-lite",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/about",
+      "viewport": 390,
+      "status": 200,
+      "title": "PRETORIA ROOTS. GLOBAL PARTNERS.",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/contact",
+      "viewport": 390,
+      "status": 200,
+      "title": "LET\u2019S TALK.",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/usa",
+      "viewport": 390,
+      "status": 200,
+      "title": "AN INTERNATIONAL CONNECTION.",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/",
+      "viewport": 768,
+      "status": 200,
+      "title": "BUILD ONELITE FOUNDATIONS.\u25a0",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/veld-dawn.webp",
+          "width": 1672,
+          "height": 941,
+          "alt": "Dawn light across a South African inspired mountain landscape"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/usa",
+        "/customise",
+        "/brands",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/contact",
+        "/customise",
+        "/usa",
+        "/news/sa-usa-pipeline",
+        "/news/grayboe-four-stocks",
+        "/news",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands",
+      "viewport": 768,
+      "status": 200,
+      "title": "OUR BRANDS.",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/american-rifle-company",
+      "viewport": 768,
+      "status": 200,
+      "title": "AMERICAN RIFLE COMPANY",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/arc-coup-de-grace.png",
+        "/images/configurator/arc-xylo.png",
+        "/collection/arc-coup-de-grace",
+        "/collection/arc-xylo",
+        "/specials",
+        "/brands/associated",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/international-barrels",
+      "viewport": 768,
+      "status": 200,
+      "title": "IBI PRECISION SYSTEMS",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Workbenches and machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of fixtures and machinery at IBI \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/collection/ibi-rimfire-barrels.png",
+          "width": 500,
+          "height": 200,
+          "alt": "IBI Rimfire barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-stainless-barrels.png",
+          "width": 593,
+          "height": 706,
+          "alt": "IBI stainless steel barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-carbon-barrels.png",
+          "width": 804,
+          "height": 756,
+          "alt": "IBI carbon barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-barrelled-actions.png",
+          "width": 804,
+          "height": 804,
+          "alt": "IBI International Barrels brand mark; model photograph not supplied"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/brand-photography/international-barrels/workshop-detail.jpg",
+        "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+        "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+        "/collection/ibi-rimfire-barrels",
+        "/collection/ibi-stainless-barrels",
+        "/collection/ibi-carbon-barrels",
+        "/collection/ibi-barrelled-actions",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/voere",
+      "viewport": 768,
+      "status": 200,
+      "title": "VOERE",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/collection/voere-victor-3-rimfire.png",
+        "/images/collection/voere-victor-3-alpha.png",
+        "/images/collection/voere-m2.png",
+        "/images/collection/voere-x3.png",
+        "/images/collection/voere-x5.png",
+        "/collection/voere-victor-3-rimfire",
+        "/collection/voere-victor-3-alpha",
+        "/collection/voere-m2",
+        "/collection/voere-x3",
+        "/collection/voere-x5",
+        "/specials",
+        "/brands/associated",
+        "/brands/hardy",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hst-mechanik",
+      "viewport": 768,
+      "status": 200,
+      "title": "HST MECHANIK",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/hst-a30.png",
+        "/collection/hst-a30",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/international-barrels",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/falcon-optics",
+      "viewport": 768,
+      "status": 200,
+      "title": "FALCON OPTICAL SYSTEMS",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/falcon-s40i.png",
+        "/images/configurator/falcon-t50i.png",
+        "/images/configurator/falcon-endura-s10i.png",
+        "/collection/falcon-s40i",
+        "/collection/falcon-t50i",
+        "/collection/falcon-endura-s10i",
+        "/specials",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/associated",
+      "viewport": 768,
+      "status": 200,
+      "title": "ASSOCIATED BRANDS.",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy logo"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB \u2014 Custom Rifle Barrels logo"
+        },
+        {
+          "src": "/images/brands/faxon.png",
+          "width": 300,
+          "height": 304,
+          "alt": "Faxon Firearms logo"
+        },
+        {
+          "src": "/images/brands/lone-peak-arms.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Lone Peak Arms logo"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther logo"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research logo"
+        },
+        {
+          "src": "/images/brands/terminus.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Terminus Actions logo"
+        },
+        {
+          "src": "/images/brands/triggertech.png",
+          "width": 800,
+          "height": 136,
+          "alt": "TriggerTech logo"
+        },
+        {
+          "src": "/images/brands/warrior.png",
+          "width": 200,
+          "height": 80,
+          "alt": "Warrior logo"
+        },
+        {
+          "src": "/images/collection/lone-peak-fuzion-razor.jpg",
+          "width": 2500,
+          "height": 1042,
+          "alt": "Lone Peak Arms Fuzion, photographed for the manufacturer\u2019s own collection"
+        },
+        {
+          "src": "/images/collection/terminus-zeus-apollo.png",
+          "width": 2000,
+          "height": 1333,
+          "alt": "Terminus Zeus & Apollo Lite"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy brand mark"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research brand mark"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB Custom Rifle Barrels brand mark"
+        },
+        {
+          "src": "/images/configurator/warrior-g7-comp.png",
+          "width": 946,
+          "height": 296,
+          "alt": "Original Custom Nation presentation featuring a Warrior G7 Comp chassis"
+        },
+        {
+          "src": "/images/collection/faxon-fx7.jpg",
+          "width": 1280,
+          "height": 1280,
+          "alt": "Faxon FX7"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther brand mark"
+        },
+        {
+          "src": "/images/configurator/triggertech-diamond.png",
+          "width": 126,
+          "height": 202,
+          "alt": "TriggerTech Diamond"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Fuzion"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Razor"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Zeus"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Apollo Lite"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/collection/lone-peak-fuzion-razor",
+        "/collection/terminus-zeus-apollo",
+        "/collection/borden-actions",
+        "/collection/proof-barrels",
+        "/collection/crb-barrels",
+        "/collection/warrior-g7-comp",
+        "/collection/faxon-fx7",
+        "/collection/lothar-walther-barrels",
+        "/collection/triggertech-diamond",
+        "/collection/lone-peak-fuzion",
+        "/collection/lone-peak-razor",
+        "/collection/terminus-zeus",
+        "/collection/terminus-apollo-lite",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/about",
+      "viewport": 768,
+      "status": 200,
+      "title": "PRETORIA ROOTS. GLOBAL PARTNERS.",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/contact",
+      "viewport": 768,
+      "status": 200,
+      "title": "LET\u2019S TALK.",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/usa",
+      "viewport": 768,
+      "status": 200,
+      "title": "AN INTERNATIONAL CONNECTION.",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/",
+      "viewport": 1440,
+      "status": 200,
+      "title": "BUILD ONELITE FOUNDATIONS.\u25a0",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/veld-dawn.webp",
+          "width": 1672,
+          "height": 941,
+          "alt": "Dawn light across a South African inspired mountain landscape"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/usa",
+        "/customise",
+        "/brands",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/contact",
+        "/customise",
+        "/usa",
+        "/news/sa-usa-pipeline",
+        "/news/grayboe-four-stocks",
+        "/news",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands",
+      "viewport": 1440,
+      "status": 200,
+      "title": "OUR BRANDS.",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/brands/hardy.png",
+          "width": 200,
+          "height": 200,
+          "alt": "Hardy Rifle logo"
+        },
+        {
+          "src": "/images/brands/grayboe.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Grayboe logo"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hardy",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/voere",
+        "/brands/hst-mechanik",
+        "/brands/falcon-optics",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/american-rifle-company",
+      "viewport": 1440,
+      "status": 200,
+      "title": "AMERICAN RIFLE COMPANY",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/american-rifle-company.png",
+          "width": 200,
+          "height": 100,
+          "alt": "American Rifle Company logo"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/configurator/arc-coup-de-grace.png",
+          "width": 1116,
+          "height": 608,
+          "alt": "ARC Coup de Gr\u00e2ce"
+        },
+        {
+          "src": "/images/configurator/arc-xylo.png",
+          "width": 583,
+          "height": 136,
+          "alt": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/arc-coup-de-grace.png",
+        "/images/configurator/arc-xylo.png",
+        "/collection/arc-coup-de-grace",
+        "/collection/arc-xylo",
+        "/specials",
+        "/brands/associated",
+        "/brands/grayboe",
+        "/brands/international-barrels",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/international-barrels",
+      "viewport": 1440,
+      "status": 200,
+      "title": "IBI PRECISION SYSTEMS",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/international-barrels.png",
+          "width": 160,
+          "height": 160,
+          "alt": "IBI Precision Systems logo"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Workbenches and machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+          "width": 804,
+          "height": 804,
+          "alt": "Close view of fixtures and machinery at IBI \u2014 workshop photograph, not a finished product variant."
+        },
+        {
+          "src": "/images/collection/ibi-rimfire-barrels.png",
+          "width": 500,
+          "height": 200,
+          "alt": "IBI Rimfire barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-stainless-barrels.png",
+          "width": 593,
+          "height": 706,
+          "alt": "IBI stainless steel barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-carbon-barrels.png",
+          "width": 804,
+          "height": 756,
+          "alt": "IBI carbon barrels"
+        },
+        {
+          "src": "/images/configurator/ibi-barrelled-actions.png",
+          "width": 804,
+          "height": 804,
+          "alt": "IBI International Barrels brand mark; model photograph not supplied"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/brand-photography/international-barrels/workshop-detail.jpg",
+        "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+        "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+        "/collection/ibi-rimfire-barrels",
+        "/collection/ibi-stainless-barrels",
+        "/collection/ibi-carbon-barrels",
+        "/collection/ibi-barrelled-actions",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/hst-mechanik",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/voere",
+      "viewport": 1440,
+      "status": 200,
+      "title": "VOERE",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/voere.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE logo"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-rimfire.png",
+          "width": 500,
+          "height": 200,
+          "alt": "VOERE Victor 3 Rimfire"
+        },
+        {
+          "src": "/images/collection/voere-victor-3-alpha.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE Victor 3 Alpha"
+        },
+        {
+          "src": "/images/collection/voere-m2.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE M2 Tactical"
+        },
+        {
+          "src": "/images/collection/voere-x3.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X3"
+        },
+        {
+          "src": "/images/collection/voere-x5.png",
+          "width": 800,
+          "height": 240,
+          "alt": "VOERE X5"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/collection/voere-victor-3-rimfire.png",
+        "/images/collection/voere-victor-3-alpha.png",
+        "/images/collection/voere-m2.png",
+        "/images/collection/voere-x3.png",
+        "/images/collection/voere-x5.png",
+        "/collection/voere-victor-3-rimfire",
+        "/collection/voere-victor-3-alpha",
+        "/collection/voere-m2",
+        "/collection/voere-x3",
+        "/collection/voere-x5",
+        "/specials",
+        "/brands/associated",
+        "/brands/hardy",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hst-mechanik",
+      "viewport": 1440,
+      "status": 200,
+      "title": "HST MECHANIK",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/hst-mechanik.png",
+          "width": 468,
+          "height": 130,
+          "alt": "HST Mechanik logo"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/configurator/hst-a30.png",
+          "width": 1200,
+          "height": 486,
+          "alt": "HST A30 family"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/hst-a30.png",
+        "/collection/hst-a30",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands/international-barrels",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/falcon-optics",
+      "viewport": 1440,
+      "status": 200,
+      "title": "FALCON OPTICAL SYSTEMS",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/falcon-optics-cream.png",
+          "width": 400,
+          "height": 200,
+          "alt": "Falcon Optical Systems logo"
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-s40i.png",
+          "width": 1046,
+          "height": 617,
+          "alt": "Falcon S40i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-t50i.png",
+          "width": 1200,
+          "height": 940,
+          "alt": "Falcon T50i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/configurator/falcon-endura-s10i.png",
+          "width": 484,
+          "height": 1200,
+          "alt": "Falcon Endura S10i+ \u2014 product photograph."
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "/images/configurator/falcon-s40i.png",
+        "/images/configurator/falcon-t50i.png",
+        "/images/configurator/falcon-endura-s10i.png",
+        "/collection/falcon-s40i",
+        "/collection/falcon-t50i",
+        "/collection/falcon-endura-s10i",
+        "/specials",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/associated",
+      "viewport": 1440,
+      "status": 200,
+      "title": "ASSOCIATED BRANDS.",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy logo"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB \u2014 Custom Rifle Barrels logo"
+        },
+        {
+          "src": "/images/brands/faxon.png",
+          "width": 300,
+          "height": 304,
+          "alt": "Faxon Firearms logo"
+        },
+        {
+          "src": "/images/brands/lone-peak-arms.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Lone Peak Arms logo"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther logo"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research logo"
+        },
+        {
+          "src": "/images/brands/terminus.png",
+          "width": 200,
+          "height": 100,
+          "alt": "Terminus Actions logo"
+        },
+        {
+          "src": "/images/brands/triggertech.png",
+          "width": 800,
+          "height": 136,
+          "alt": "TriggerTech logo"
+        },
+        {
+          "src": "/images/brands/warrior.png",
+          "width": 200,
+          "height": 80,
+          "alt": "Warrior logo"
+        },
+        {
+          "src": "/images/collection/lone-peak-fuzion-razor.jpg",
+          "width": 2500,
+          "height": 1042,
+          "alt": "Lone Peak Arms Fuzion, photographed for the manufacturer\u2019s own collection"
+        },
+        {
+          "src": "/images/collection/terminus-zeus-apollo.png",
+          "width": 2000,
+          "height": 1333,
+          "alt": "Terminus Zeus & Apollo Lite"
+        },
+        {
+          "src": "/images/brands/borden.png",
+          "width": 200,
+          "height": 160,
+          "alt": "Borden Accuracy brand mark"
+        },
+        {
+          "src": "/images/brands/proof-research.png",
+          "width": 200,
+          "height": 100,
+          "alt": "PROOF Research brand mark"
+        },
+        {
+          "src": "/images/brands/custom-rifle-barrels.png",
+          "width": 200,
+          "height": 100,
+          "alt": "CRB Custom Rifle Barrels brand mark"
+        },
+        {
+          "src": "/images/configurator/warrior-g7-comp.png",
+          "width": 946,
+          "height": 296,
+          "alt": "Original Custom Nation presentation featuring a Warrior G7 Comp chassis"
+        },
+        {
+          "src": "/images/collection/faxon-fx7.jpg",
+          "width": 1280,
+          "height": 1280,
+          "alt": "Faxon FX7"
+        },
+        {
+          "src": "/images/brands/lothar-walther.png",
+          "width": 389,
+          "height": 40,
+          "alt": "Lothar Walther brand mark"
+        },
+        {
+          "src": "/images/configurator/triggertech-diamond.png",
+          "width": 126,
+          "height": 202,
+          "alt": "TriggerTech Diamond"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Fuzion"
+        },
+        {
+          "src": "/images/configurator/lone-peak-fuzion-razor.png",
+          "width": 1200,
+          "height": 793,
+          "alt": "Lone Peak Arms Razor"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Zeus"
+        },
+        {
+          "src": "/images/configurator/terminus-zeus-apollo.png",
+          "width": 1200,
+          "height": 555,
+          "alt": "Terminus Apollo Lite"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/collection/lone-peak-fuzion-razor",
+        "/collection/terminus-zeus-apollo",
+        "/collection/borden-actions",
+        "/collection/proof-barrels",
+        "/collection/crb-barrels",
+        "/collection/warrior-g7-comp",
+        "/collection/faxon-fx7",
+        "/collection/lothar-walther-barrels",
+        "/collection/triggertech-diamond",
+        "/collection/lone-peak-fuzion",
+        "/collection/lone-peak-razor",
+        "/collection/terminus-zeus",
+        "/collection/terminus-apollo-lite",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/about",
+      "viewport": 1440,
+      "status": 200,
+      "title": "PRETORIA ROOTS. GLOBAL PARTNERS.",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/contact",
+      "viewport": 1440,
+      "status": 200,
+      "title": "LET\u2019S TALK.",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/usa",
+      "viewport": 1440,
+      "status": 200,
+      "title": "AN INTERNATIONAL CONNECTION.",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/contact",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 320,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain \u2014 Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents \u2014 studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 320,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 320,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock \u2014 field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 390,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain \u2014 Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents \u2014 studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 390,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 390,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock \u2014 field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 768,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain \u2014 Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents \u2014 studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 768,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 768,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock \u2014 field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/hardy",
+      "viewport": 1440,
+      "status": 200,
+      "title": "HARDY RIFLE",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/hardy/carbon-hunter.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Hikers carrying rifles through mountain terrain \u2014 Hardy brand photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-action.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid in open country beside a rock face."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+          "width": 1600,
+          "height": 966,
+          "alt": "Hardy Hybrid presentation case and contents \u2014 studio photograph."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-detail.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy rifle with mounted optic and bipod \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-forest.jpg",
+          "width": 1800,
+          "height": 1200,
+          "alt": "Hardy rifle with patterned stock \u2014 studio side view."
+        },
+        {
+          "src": "/images/brand-photography/hardy/hybrid-studio.jpg",
+          "width": 1600,
+          "height": 1067,
+          "alt": "Hardy Hybrid action and mounted optic \u2014 studio detail."
+        },
+        {
+          "src": "/images/hardy-project-x.png",
+          "width": 900,
+          "height": 130,
+          "alt": "Hardy Project X"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Hunter"
+        },
+        {
+          "src": "/images/hardy-project-x-hunter.png",
+          "width": 896,
+          "height": 146,
+          "alt": "Hardy Project X Carbon Hunter"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-cluster.jpg",
+          "width": 660,
+          "height": 1300,
+          "alt": "Hardy Stealth, Covert, Compact and Magnum suppressors"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Covert suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Compact suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressors-lineup.jpg",
+          "width": 1800,
+          "height": 1033,
+          "alt": "Hardy Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+          "width": 240,
+          "height": 580,
+          "alt": "Hardy Ultra Magnum suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+          "width": 240,
+          "height": 500,
+          "alt": "Hardy rimfire over-barrel suppressor"
+        },
+        {
+          "src": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+          "width": 280,
+          "height": 520,
+          "alt": "Hardy rimfire muzzle-forward suppressor"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/hardy/hybrid-action.jpg",
+        "/images/brand-photography/hardy/hybrid-ferns.jpg",
+        "/images/brand-photography/hardy/hybrid-studio.jpg",
+        "/images/brand-photography/hardy/hybrid-detail.jpg",
+        "/images/brand-photography/hardy/hybrid-forest.jpg",
+        "https://www.youtube.com/watch?v=JatbLcw97Ac",
+        "https://www.youtube.com/watch?v=RjjRXvW_jSs",
+        "https://www.youtube.com/watch?v=esRQcCh5T3M",
+        "https://www.youtube.com/watch?v=7UYeQ0t2gww",
+        "/collection/hardy-hybrid",
+        "/collection/hardy-project-x",
+        "/collection/hardy-project-x-hunter",
+        "/collection/hardy-project-x-carbon-hunter",
+        "/collection/hardy-stealth-suppressor",
+        "/collection/hardy-covert-suppressor",
+        "/collection/hardy-compact-suppressor",
+        "/collection/hardy-magnum-suppressor",
+        "/collection/hardy-ultra-mag-suppressor",
+        "/collection/hardy-rimfire-over-barrel",
+        "/collection/hardy-rimfire-muzzle-forward",
+        "/specials",
+        "/brands/associated",
+        "/brands/voere",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    },
+    {
+      "path": "/brands/grayboe",
+      "viewport": 1440,
+      "status": 200,
+      "title": "GRAYBOE",
+      "width": 1440,
+      "brokenImages": [],
+      "images": [
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation \u2014 Precision Rifle Works"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-field.jpg",
+          "width": 1800,
+          "height": 1201,
+          "alt": "Grayboe Halo stock detail with a mounted optic."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/phoenix-field.jpg",
+          "width": 999,
+          "height": 665,
+          "alt": "Shooter with a Grayboe Phoenix 2 stock \u2014 field photograph."
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-carbon.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core forged carbon"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Flagstaff stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/halo-timber.jpg",
+          "width": 1400,
+          "height": 875,
+          "alt": "Grayboe Halo stock"
+        },
+        {
+          "src": "/images/configurator/phoenix-black.png",
+          "width": 1200,
+          "height": 501,
+          "alt": "Grayboe Phoenix 2 stock"
+        },
+        {
+          "src": "/images/brand-photography/grayboe/core-kodiak.jpg",
+          "width": 1400,
+          "height": 962,
+          "alt": "Grayboe Core Kodiak"
+        },
+        {
+          "src": "/images/custom-nation-logo.png",
+          "width": 360,
+          "height": 173,
+          "alt": "Custom Nation"
+        }
+      ],
+      "links": [
+        "#main",
+        "/",
+        "/brands",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/about",
+        "/contact",
+        "/operations",
+        "/account",
+        "/brands",
+        "#brand-collection",
+        "#brand-story",
+        "#brand-gallery",
+        "#brand-collection",
+        "#brand-library",
+        "/images/brand-photography/grayboe/phoenix-field.jpg",
+        "/images/brand-photography/grayboe/flagstaff-black.jpg",
+        "/images/brand-photography/grayboe/halo-timber.jpg",
+        "/images/brand-photography/grayboe/core-carbon.jpg",
+        "/images/brand-photography/grayboe/core-kodiak.jpg",
+        "https://www.youtube.com/watch?v=erb2nUCVGmo",
+        "https://www.youtube.com/watch?v=ptymm-dW6Ls",
+        "https://www.youtube.com/watch?v=heabYpKh-Qs",
+        "https://www.youtube.com/watch?v=9XEH0-QmfWo",
+        "/collection/grayboe-flagstaff",
+        "/collection/grayboe-halo",
+        "/collection/grayboe-phoenix-2",
+        "/collection/grayboe-core",
+        "/specials",
+        "/brands/associated",
+        "/brands/american-rifle-company",
+        "/brands",
+        "/",
+        "/brands",
+        "/brands/associated",
+        "/specials",
+        "/customise",
+        "/usa",
+        "/contact",
+        "/account",
+        "/news",
+        "/contact",
+        "mailto:info@customnation.co.za",
+        "tel:+27686373249",
+        "https://www.instagram.com/customnationsa/",
+        "/privacy"
+      ],
+      "missingAnchors": [],
+      "placeholders": false,
+      "errors": []
+    }
+  ],
+  "linkChecks": [
+    {
+      "href": "/",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/specials",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/usa",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/about",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/contact",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/american-rifle-company",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/hardy",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/grayboe",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/international-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/voere",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/hst-mechanik",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/falcon-optics",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/news/sa-usa-pipeline",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/news/grayboe-four-stocks",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/news",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/brands/associated",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/privacy",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/arc-coup-de-grace.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/arc-xylo.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/arc-coup-de-grace",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/arc-xylo",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-action.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-studio.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-detail.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/hardy/hybrid-forest.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-hybrid",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x-hunter",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-project-x-carbon-hunter",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-stealth-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-covert-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-compact-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-magnum-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-ultra-mag-suppressor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-rimfire-over-barrel",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hardy-rimfire-muzzle-forward",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/phoenix-field.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/halo-timber.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/core-carbon.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/grayboe/core-kodiak.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-flagstaff",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-halo",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-phoenix-2",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/grayboe-core",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/ibi-rimfire-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/ibi-stainless-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/ibi-carbon-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/ibi-barrelled-actions",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/collection/voere-victor-3-rimfire.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/collection/voere-victor-3-alpha.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/collection/voere-m2.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/collection/voere-x3.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/collection/voere-x5.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/voere-victor-3-rimfire",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/voere-victor-3-alpha",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/voere-m2",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/voere-x3",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/voere-x5",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/hst-a30.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/hst-a30",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/falcon-s40i.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/falcon-t50i.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/images/configurator/falcon-endura-s10i.png",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/falcon-s40i",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/falcon-t50i",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/falcon-endura-s10i",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/lone-peak-fuzion-razor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/terminus-zeus-apollo",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/borden-actions",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/proof-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/crb-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/warrior-g7-comp",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/faxon-fx7",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/lothar-walther-barrels",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/triggertech-diamond",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/lone-peak-fuzion",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/lone-peak-razor",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/terminus-zeus",
+      "status": 200,
+      "anchorExists": true
+    },
+    {
+      "href": "/collection/terminus-apollo-lite",
+      "status": 200,
+      "anchorExists": true
+    }
+  ],
+  "assetChecks": [
+    {
+      "path": "/images/custom-nation-logo.png",
+      "status": 200,
+      "bytes": 31923
+    },
+    {
+      "path": "/images/veld-dawn.webp",
+      "status": 200,
+      "bytes": 135570
+    },
+    {
+      "path": "/images/brands/american-rifle-company.png",
+      "status": 200,
+      "bytes": 8138
+    },
+    {
+      "path": "/images/brands/hardy.png",
+      "status": 200,
+      "bytes": 10415
+    },
+    {
+      "path": "/images/brands/grayboe.png",
+      "status": 200,
+      "bytes": 3470
+    },
+    {
+      "path": "/images/brands/international-barrels.png",
+      "status": 200,
+      "bytes": 22485
+    },
+    {
+      "path": "/images/brands/voere.png",
+      "status": 200,
+      "bytes": 22627
+    },
+    {
+      "path": "/images/brands/hst-mechanik.png",
+      "status": 200,
+      "bytes": 6184
+    },
+    {
+      "path": "/images/brands/falcon-optics-cream.png",
+      "status": 200,
+      "bytes": 12267
+    },
+    {
+      "path": "/images/configurator/arc-coup-de-grace.png",
+      "status": 200,
+      "bytes": 167671
+    },
+    {
+      "path": "/images/configurator/arc-xylo.png",
+      "status": 200,
+      "bytes": 61046
+    },
+    {
+      "path": "/images/brand-photography/hardy/carbon-hunter.jpg",
+      "status": 200,
+      "bytes": 363483
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-action.jpg",
+      "status": 200,
+      "bytes": 471612
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-ferns.jpg",
+      "status": 200,
+      "bytes": 109314
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-studio.jpg",
+      "status": 200,
+      "bytes": 144471
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-detail.jpg",
+      "status": 200,
+      "bytes": 47338
+    },
+    {
+      "path": "/images/brand-photography/hardy/hybrid-forest.jpg",
+      "status": 200,
+      "bytes": 91510
+    },
+    {
+      "path": "/images/hardy-project-x.png",
+      "status": 200,
+      "bytes": 120272
+    },
+    {
+      "path": "/images/hardy-project-x-hunter.png",
+      "status": 200,
+      "bytes": 141930
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressors-cluster.jpg",
+      "status": 200,
+      "bytes": 93032
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressors-lineup.jpg",
+      "status": 200,
+      "bytes": 117544
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-ultra-mag.jpg",
+      "status": 200,
+      "bytes": 22986
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-rimfire-over.jpg",
+      "status": 200,
+      "bytes": 18549
+    },
+    {
+      "path": "/images/hardy-catalogue/suppressor-rimfire-forward.jpg",
+      "status": 200,
+      "bytes": 13579
+    },
+    {
+      "path": "/images/brand-photography/grayboe/halo-field.jpg",
+      "status": 200,
+      "bytes": 198397
+    },
+    {
+      "path": "/images/brand-photography/grayboe/phoenix-field.jpg",
+      "status": 200,
+      "bytes": 117156
+    },
+    {
+      "path": "/images/brand-photography/grayboe/flagstaff-black.jpg",
+      "status": 200,
+      "bytes": 40218
+    },
+    {
+      "path": "/images/brand-photography/grayboe/halo-timber.jpg",
+      "status": 200,
+      "bytes": 68789
+    },
+    {
+      "path": "/images/brand-photography/grayboe/core-carbon.jpg",
+      "status": 200,
+      "bytes": 60047
+    },
+    {
+      "path": "/images/brand-photography/grayboe/core-kodiak.jpg",
+      "status": 200,
+      "bytes": 77449
+    },
+    {
+      "path": "/images/configurator/phoenix-black.png",
+      "status": 200,
+      "bytes": 231705
+    },
+    {
+      "path": "/images/brand-photography/international-barrels/workshop-detail.jpg",
+      "status": 200,
+      "bytes": 56608
+    },
+    {
+      "path": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+      "status": 200,
+      "bytes": 105089
+    },
+    {
+      "path": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+      "status": 200,
+      "bytes": 104262
+    },
+    {
+      "path": "/images/collection/ibi-rimfire-barrels.png",
+      "status": 200,
+      "bytes": 45954
+    },
+    {
+      "path": "/images/configurator/ibi-stainless-barrels.png",
+      "status": 200,
+      "bytes": 236314
+    },
+    {
+      "path": "/images/configurator/ibi-carbon-barrels.png",
+      "status": 200,
+      "bytes": 529358
+    },
+    {
+      "path": "/images/configurator/ibi-barrelled-actions.png",
+      "status": 200,
+      "bytes": 207485
+    },
+    {
+      "path": "/images/collection/voere-victor-3-rimfire.png",
+      "status": 200,
+      "bytes": 50080
+    },
+    {
+      "path": "/images/collection/voere-victor-3-alpha.png",
+      "status": 200,
+      "bytes": 70630
+    },
+    {
+      "path": "/images/collection/voere-m2.png",
+      "status": 200,
+      "bytes": 68978
+    },
+    {
+      "path": "/images/collection/voere-x3.png",
+      "status": 200,
+      "bytes": 54154
+    },
+    {
+      "path": "/images/collection/voere-x5.png",
+      "status": 200,
+      "bytes": 83350
+    },
+    {
+      "path": "/images/configurator/hst-a30.png",
+      "status": 200,
+      "bytes": 186616
+    },
+    {
+      "path": "/images/configurator/falcon-s40i.png",
+      "status": 200,
+      "bytes": 230478
+    },
+    {
+      "path": "/images/configurator/falcon-t50i.png",
+      "status": 200,
+      "bytes": 371956
+    },
+    {
+      "path": "/images/configurator/falcon-endura-s10i.png",
+      "status": 200,
+      "bytes": 333222
+    },
+    {
+      "path": "/images/brands/borden.png",
+      "status": 200,
+      "bytes": 6144
+    },
+    {
+      "path": "/images/brands/custom-rifle-barrels.png",
+      "status": 200,
+      "bytes": 3876
+    },
+    {
+      "path": "/images/brands/faxon.png",
+      "status": 200,
+      "bytes": 75002
+    },
+    {
+      "path": "/images/brands/lone-peak-arms.png",
+      "status": 200,
+      "bytes": 2318
+    },
+    {
+      "path": "/images/brands/lothar-walther.png",
+      "status": 200,
+      "bytes": 4750
+    },
+    {
+      "path": "/images/brands/proof-research.png",
+      "status": 200,
+      "bytes": 3035
+    },
+    {
+      "path": "/images/brands/terminus.png",
+      "status": 200,
+      "bytes": 9007
+    },
+    {
+      "path": "/images/brands/triggertech.png",
+      "status": 200,
+      "bytes": 14516
+    },
+    {
+      "path": "/images/brands/warrior.png",
+      "status": 200,
+      "bytes": 4164
+    },
+    {
+      "path": "/images/collection/lone-peak-fuzion-razor.jpg",
+      "status": 200,
+      "bytes": 543196
+    },
+    {
+      "path": "/images/collection/terminus-zeus-apollo.png",
+      "status": 200,
+      "bytes": 678391
+    },
+    {
+      "path": "/images/configurator/warrior-g7-comp.png",
+      "status": 200,
+      "bytes": 169463
+    },
+    {
+      "path": "/images/collection/faxon-fx7.jpg",
+      "status": 200,
+      "bytes": 104508
+    },
+    {
+      "path": "/images/configurator/triggertech-diamond.png",
+      "status": 200,
+      "bytes": 19435
+    },
+    {
+      "path": "/images/configurator/lone-peak-fuzion-razor.png",
+      "status": 200,
+      "bytes": 467712
+    },
+    {
+      "path": "/images/configurator/terminus-zeus-apollo.png",
+      "status": 200,
+      "bytes": 404472
+    }
+  ],
+  "keyboard": "passed",
+  "mediaRefresh": "Hardy and Grayboe rechecked at all four widths after final captions and reduced image selection; see audit-media.json."
+}

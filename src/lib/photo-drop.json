@@ -1,0 +1,42 @@
+{
+  "copy": [
+    {
+      "id": "1CHC5tzkziSO71suvtwzKybYes_in6vB_",
+      "name": "T50i+ Stock.jpg",
+      "dest": "public/images/brand-photography/falcon/t50i-stock.jpg",
+      "model": "T50i+"
+    },
+    {
+      "id": "1pnnrvMUN5_URucRWnNbkQzAoI5iBSGtE",
+      "name": "Stock.jpg",
+      "dest": "public/images/brand-photography/falcon/endura-stock.jpg",
+      "model": "Endura S10i+"
+    },
+    {
+      "id": "14qZHB_6s8hR5O17_yCZ35y05Xd1Mwpxc",
+      "name": "20241014-DSC_5789.jpg",
+      "dest": "public/images/brand-photography/hardy/project-x.jpg",
+      "model": "Project X"
+    },
+    {
+      "id": "19ubYWB4l0kez6CwV16oOc-XS17WxHHNJ",
+      "name": "CamHenderson_GohuntNZ_2025-283.jpg",
+      "dest": "public/images/brand-photography/hardy/project-x-hunter.jpg",
+      "model": "Project X Hunter"
+    }
+  ],
+  "ban": [
+    "take 6",
+    "take-6",
+    "custom nation",
+    "tactical nation",
+    "wheel",
+    "f125",
+    "125mm"
+  ],
+  "resize": {
+    "maxEdge": 2400,
+    "quality": 90,
+    "keepIcc": true
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "usdZar": 0,
+  "freightPercent": 0,
+  "dutyPercent": 0,
+  "vatPercent": 0,
+  "note": "Rates stay at 0 until Operations sets them. Zero means Quoted later — no dummy price."
+}

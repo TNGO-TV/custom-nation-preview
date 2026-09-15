@@ -29,7 +29,7 @@ function BrandPage() {
   const { brand } = Route.useLoaderData();
   const { collection } = usePublishedContent();
   const sales = salesFor(brand.slug);
-  const items = collection.filter((item) => item.brandSlug === brand.slug);
+  const catalogueItems = collection.filter((item) => item.brandSlug === brand.slug);
   const gallery = (brand.gallery ?? []).map((photo) => ({
     ...photo,
     caption: sales?.captionFor(photo.src, photo.caption) || photo.caption,
@@ -38,9 +38,10 @@ function BrandPage() {
   const headline = sales?.headline ?? brand.headline;
   const description = sales?.description ?? brand.description;
   const story = sales?.story ?? brand.story;
-  const collectionTitle = sales?.collectionTitle ?? "THE COLLECTION.";
+  const collectionTitle = sales?.collectionTitle ?? brand.shortName;
   const heroCover = Boolean(brand.heroImage) && brand.heroFit === "cover";
-  const heroAlt = brand.heroImage && sales ? sales.captionFor(brand.heroImage, brand.heroAlt) : brand.heroAlt || brand.name;
+  const heroAlt =
+    brand.heroImage && sales ? sales.captionFor(brand.heroImage, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (
     <>
@@ -74,21 +75,48 @@ function BrandPage() {
 
         <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
 
-        {items.length ? (
+        {sales?.models.length ? (
           <section id="brand-collection" className="brand-range-section">
             <h2>{collectionTitle}</h2>
             <div className="collection-grid">
-              {items.map((item, index) => (
-                <ProductCard item={item} index={index} key={item.slug} />
+              {sales.models.map((model, index) => (
+                <article
+                  key={model.slug}
+                  className="product-card range-product-image"
+                >
+                  <div className="product-visual">
+                    {model.image ? (
+                      <img src={model.image} alt={model.name} loading="lazy" />
+                    ) : (
+                      <strong className="brand-wordmark">{model.name}</strong>
+                    )}
+                  </div>
+                  <div className="product-description">
+                    <div>
+                      <h3>{model.name}</h3>
+                      <span className="product-brand-name">{brand.name}</span>
+                    </div>
+                    <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                </article>
               ))}
             </div>
-            {sales?.cta ? (
+            {sales.cta ? (
               <div className="actions" style={{ marginTop: 32 }}>
                 <Link className="button red" href={sales.cta.href}>
                   {sales.cta.label} <ArrowUpRight size={19} />
                 </Link>
               </div>
             ) : null}
+          </section>
+        ) : catalogueItems.length ? (
+          <section id="brand-collection" className="brand-range-section">
+            <h2>{collectionTitle}</h2>
+            <div className="collection-grid">
+              {catalogueItems.map((item, index) => (
+                <ProductCard item={item} index={index} key={item.slug} />
+              ))}
+            </div>
           </section>
         ) : null}
       </main>

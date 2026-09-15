@@ -1,10 +1,17 @@
 /** Brand-first sales copy for exclusive pages. Captions are model names only. */
 
+export type BrandSalesModel = {
+  slug: string;
+  name: string;
+  image?: string;
+};
+
 export type BrandSales = {
   headline: string;
   description: string;
   story: string[];
   collectionTitle: string;
+  models: BrandSalesModel[];
   cta?: { label: string; href: string };
   captionFor: (src: string, fallback?: string) => string;
   allowFilm: (title: string, description?: string) => boolean;
@@ -15,7 +22,7 @@ function modelCaption(map: Record<string, string>, src: string, fallback = "") {
   for (const [needle, label] of Object.entries(map)) {
     if (file.includes(needle) || src.includes(needle)) return label;
   }
-  return fallback.replace(/\s[—–-]\s.*$/, "").replace(/\s*—\s.*$/, "").trim();
+  return fallback.replace(/\s[-–—]\s.*$/, "").replace(/\s*—\s.*$/, "").trim();
 }
 
 function noOutsideBrand(title: string, description = "") {
@@ -55,8 +62,9 @@ const falconModels: Record<string, string> = {
 };
 
 const voereModels: Record<string, string> = {
-  "victor-3-rimfire": "Victor 3 Rimfire",
-  "victor-3": "Victor 3 Alpha",
+  "lbw-hunter": "LBW Hunter",
+  "hunter-deluxe": "Hunter Deluxe",
+  alpha: "Alpha",
   m2: "M2",
   x3: "X3",
   x5: "X5",
@@ -70,12 +78,19 @@ const arcModels: Record<string, string> = {
 export const brandSales: Record<string, BrandSales> = {
   hardy: {
     headline: "BUILT IN PALMERSTON NORTH.",
-    description: "The Hybrid. Project X. Project X Hunter. Project X Carbon Hunter. Designed and made in New Zealand.",
+    description:
+      "The Hybrid. Project X. Project X Hunter. Project X Carbon Hunter. Designed and made in New Zealand.",
     story: [
       "Dan Hardy started as a New Zealand Army weapons engineer. In Palmerston North his team still designs, machines and builds the rifles that carry his name.",
-      "Four platforms. One workshop. If you want a Hardy, start with the rifle — Hybrid for a switch-barrel hunting gun, Project X when you want the long-range carbon rifle, Hunter and Carbon Hunter when the country gets steep.",
+      "Four platforms. One workshop. Hybrid for a switch-barrel hunting gun. Project X when you want the long-range carbon rifle. Hunter and Carbon Hunter when the country gets steep.",
     ],
     collectionTitle: "THE RIFLES.",
+    models: [
+      { slug: "hardy-hybrid", name: "The Hybrid", image: "/images/brand-photography/hardy/hybrid-action.jpg" },
+      { slug: "hardy-project-x", name: "Project X" },
+      { slug: "hardy-project-x-hunter", name: "Project X Hunter" },
+      { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
+    ],
     cta: { label: "Build a Hardy rifle", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(hardyModels, src, fallback || "Hardy Rifle"),
     allowFilm: noOutsideBrand,
@@ -85,9 +100,15 @@ export const brandSales: Record<string, BrandSales> = {
     description: "Flagstaff. Halo. Phoenix 2. Core. Four American stocks. Pick the stock. We build the rifle.",
     story: [
       "Ryan McMillan grew up in the McMillan stock shop. In 2014 he set out to make a stock more people could actually get on a rifle. Grayboe launched in 2016.",
-      "Flagstaff for the hunting rifle. Halo when you want more adjustability. Phoenix 2 for a chassis that still looks like a stock. Core when you want forged carbon or fiberglass in the hand. Colour comes next.",
+      "Flagstaff for the hunting rifle. Halo when you want more adjustability. Phoenix 2 for a chassis that still looks like a stock. Core when you want forged carbon or fiberglass in the hand.",
     ],
     collectionTitle: "THE STOCKS.",
+    models: [
+      { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-black.jpg" },
+      { slug: "grayboe-halo", name: "Halo", image: "/images/brand-photography/grayboe/halo-field.jpg" },
+      { slug: "grayboe-phoenix-2", name: "Phoenix 2", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
+      { slug: "grayboe-core", name: "Core", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
+    ],
     cta: { label: "Build on a Grayboe", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
     allowFilm: noOutsideBrand,
@@ -97,9 +118,15 @@ export const brandSales: Record<string, BrandSales> = {
     description: "Stainless. Carbon. Rimfire. Barrelled actions. IBI designs, makes and tests them in British Columbia.",
     story: [
       "International Barrels — IBI Precision Systems — builds match barrels and actions in Chilliwack. The steel stays in the same building from blank to test.",
-      "Choose a contour, a length, a calibre and a thread. Stainless for the working barrel, carbon when weight matters, rimfire when the job is small-bore, or an HMB action already barrelled.",
+      "Stainless for the working barrel. Carbon when weight matters. Rimfire when the job is small-bore. Or an action already barrelled.",
     ],
     collectionTitle: "THE BARRELS.",
+    models: [
+      { slug: "ibi-stainless-barrels", name: "Stainless barrels", image: "/images/brand-photography/international-barrels/workshop-detail.jpg" },
+      { slug: "ibi-carbon-barrels", name: "Carbon barrels", image: "/images/brand-photography/international-barrels/workshop-equipment.jpg" },
+      { slug: "ibi-rimfire-barrels", name: "Rimfire barrels" },
+      { slug: "ibi-barrelled-actions", name: "Barrelled actions", image: "/images/brand-photography/international-barrels/workshop-machinery.jpg" },
+    ],
     cta: { label: "Build with an IBI barrel", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(ibiModels, src, fallback || "IBI"),
     allowFilm: noOutsideBrand,
@@ -109,21 +136,33 @@ export const brandSales: Record<string, BrandSales> = {
     description: "The Coup de Grâce action and the Xylo chassis. American Rifle Company, built the way they think a rifle should be built.",
     story: [
       "American Rifle Company starts from the mechanism, not from a catalogue page. The Coup de Grâce is the action. Xylo is the chassis.",
-      "If the rifle in your head needs an ARC action or an ARC chassis, say so in the build. We will quote the parts that belong together.",
+      "If the rifle in your head needs an ARC action or an ARC chassis, start the build with those two parts.",
     ],
     collectionTitle: "THE ACTION AND THE CHASSIS.",
+    models: [
+      { slug: "arc-coup-de-grace", name: "Coup de Grâce", image: "/images/configurator/arc-coup-de-grace.png" },
+      { slug: "arc-xylo", name: "Xylo", image: "/images/configurator/arc-xylo.png" },
+    ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
     allowFilm: noOutsideBrand,
   },
   voere: {
-    headline: "FROM KUFSTEIN.",
-    description: "Victor 3. M2. X3. X5. Austrian rifles from a workshop that also builds for other industries that cannot accept slop.",
+    headline: "FAMILY OWNED IN AUSTRIA.",
+    description: "LBW Hunter. Hunter Deluxe. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
     story: [
-      "VOERE makes hunting and sporting rifles in Kufstein. The same factory works to tolerances that have nothing to do with a showroom.",
-      "Victor 3 if you want the modular hunting rifle. M2 when the job is tactical. X3 and X5 when the rifle has to stay compact without giving up the shot.",
+      "VOERE is an Austrian family company. The rifles come out of Kufstein — hunting rifles and sporting rifles from the same house that also cuts parts for work that cannot accept slop.",
+      "LBW Hunter and Hunter Deluxe for the hill. X5 and X3 when the shot is long. M2 when the rifle has to work like a duty gun. Alpha when you want the match rifle.",
     ],
     collectionTitle: "THE RIFLES.",
+    models: [
+      { slug: "voere-lbw-hunter", name: "LBW Hunter" },
+      { slug: "voere-hunter-deluxe", name: "Hunter Deluxe" },
+      { slug: "voere-x5", name: "X5", image: "/images/collection/voere-x5.png" },
+      { slug: "voere-x3", name: "X3", image: "/images/collection/voere-x3.png" },
+      { slug: "voere-m2", name: "M2", image: "/images/collection/voere-m2.png" },
+      { slug: "voere-alpha", name: "Alpha", image: "/images/collection/voere-victor-3-alpha.png" },
+    ],
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
     allowFilm: noOutsideBrand,
   },
@@ -132,21 +171,27 @@ export const brandSales: Record<string, BrandSales> = {
     description: "The A30 action. Hahn Systeme und Technik — a family machine shop that built a rifle action because they already knew how to cut steel.",
     story: [
       "HST is Hahn Systeme und Technik. The Hahn family ran precision work for other industries before Wolfgang Hahn put that shop onto a bolt action.",
-      "The A30 is the action in this collection. Short action. Name the bolt face when you build.",
+      "The A30 is the action. Name the bolt face when you build.",
     ],
     collectionTitle: "THE A30.",
+    models: [{ slug: "hst-a30", name: "A30", image: "/images/configurator/hst-a30.png" }],
     cta: { label: "Build with an HST action", href: "/customise" },
     captionFor: (src) => (src.includes("a30") ? "A30" : "HST Mechanik"),
     allowFilm: noOutsideBrand,
   },
   "falcon-optics": {
     headline: "BRITISH GLASS. BUILT TO COMPETE.",
-    description: "S40i+. T50i+. Endura S10i+. Falcon Optical Systems — scopes you can put on a rifle you intend to shoot hard.",
+    description: "S40i+. T50i+. Endura S10i+. Falcon Optical Systems — scopes you put on a rifle you intend to shoot hard.",
     story: [
-      "Falcon is a British optics house. The glass in this collection is the S40i+ and Endura S10i+ they test in the UK, and the T50i+ beside them.",
-      "S40i+ for the working precision rifle. T50i+ when you want more scope. Endura S10i+ when the rifle has to stay light. Fit the optic in the build.",
+      "Falcon is a British optics house. Three scopes on this page: S40i+, T50i+ and Endura S10i+.",
+      "S40i+ for the working precision rifle. T50i+ when you want more scope. Endura S10i+ when the rifle has to stay light.",
     ],
     collectionTitle: "THE SCOPES.",
+    models: [
+      { slug: "falcon-s40i", name: "S40i+" },
+      { slug: "falcon-t50i", name: "T50i+" },
+      { slug: "falcon-endura-s10i", name: "Endura S10i+" },
+    ],
     cta: { label: "Add a Falcon to the build", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(falconModels, src, fallback || "Falcon"),
     allowFilm: noOutsideBrand,

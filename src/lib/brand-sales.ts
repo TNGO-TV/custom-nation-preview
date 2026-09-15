@@ -5,6 +5,7 @@ import { bannedMedia } from "./banned-media";
 export type BrandSalesModel = {
   slug: string;
   name: string;
+  line?: string;
   image?: string;
 };
 
@@ -90,10 +91,10 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE RIFLES.",
     models: [
-      { slug: "hardy-hybrid", name: "The Hybrid", image: "/images/brand-photography/hardy/hybrid-action.jpg" },
-      { slug: "hardy-project-x", name: "Project X" },
-      { slug: "hardy-project-x-hunter", name: "Project X Hunter" },
-      { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
+      { slug: "hardy-hybrid", name: "The Hybrid", line: "A switch-barrel hunting rifle from the same shop that machines it.", image: "/images/brand-photography/hardy/hybrid-action.jpg" },
+      { slug: "hardy-project-x", name: "Project X", line: "The long-range carbon rifle.", image: "/images/brand-photography/hardy/project-x.jpg" },
+      { slug: "hardy-project-x-hunter", name: "Project X Hunter", line: "Project X, cut for steep country.", image: "/images/brand-photography/hardy/project-x-hunter.jpg" },
+      { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", line: "Light enough for the hill. Still a Project X.", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
     ],
     cta: { label: "Build a Hardy rifle", href: "/customise?lock=hardy" },
     captionFor: (src, fallback) => modelCaption(hardyModels, src, fallback || "Hardy Rifle"),
@@ -108,10 +109,10 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE STOCKS.",
     models: [
-      { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
-      { slug: "grayboe-halo", name: "Halo", image: "/images/brand-photography/grayboe/halo-field.jpg" },
-      { slug: "grayboe-phoenix-2", name: "Phoenix 2", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
-      { slug: "grayboe-core", name: "Core", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
+      { slug: "grayboe-flagstaff", name: "Flagstaff", line: "The hunting stock.", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
+      { slug: "grayboe-halo", name: "Halo", line: "More adjustability when the rifle has to fit the shooter.", image: "/images/brand-photography/grayboe/halo-field.jpg" },
+      { slug: "grayboe-phoenix-2", name: "Phoenix 2", line: "A chassis that still looks like a stock.", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
+      { slug: "grayboe-core", name: "Core", line: "Forged carbon or fiberglass in the hand.", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
     ],
     cta: { label: "Build on a Grayboe", href: "/customise?lock=grayboe" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
@@ -126,10 +127,10 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE BARRELS.",
     models: [
-      { slug: "ibi-stainless-barrels", name: "Stainless barrels", image: "/images/brand-photography/international-barrels/workshop-detail.jpg" },
-      { slug: "ibi-carbon-barrels", name: "Carbon barrels", image: "/images/brand-photography/international-barrels/workshop-equipment.jpg" },
-      { slug: "ibi-rimfire-barrels", name: "Rimfire barrels" },
-      { slug: "ibi-barrelled-actions", name: "Barrelled actions", image: "/images/brand-photography/international-barrels/workshop-machinery.jpg" },
+      { slug: "ibi-stainless-barrels", name: "Stainless barrels", line: "The working tube. Cut and tested in the same building.", image: "/images/brand-photography/international-barrels/workshop-detail.jpg" },
+      { slug: "ibi-carbon-barrels", name: "Carbon barrels", line: "When the rifle has to stay light.", image: "/images/brand-photography/international-barrels/workshop-equipment.jpg" },
+      { slug: "ibi-rimfire-barrels", name: "Rimfire barrels", line: "Small-bore from the same shop.", image: "/images/brand-photography/international-barrels/rimfire.jpg" },
+      { slug: "ibi-barrelled-actions", name: "Barrelled actions", line: "Action and barrel already together.", image: "/images/brand-photography/international-barrels/workshop-machinery.jpg" },
     ],
     cta: { label: "Build with an IBI barrel", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(ibiModels, src, fallback || "IBI"),
@@ -144,8 +145,8 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE ACTION AND THE CHASSIS.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Gr\u00e2ce" },
-      { slug: "arc-xylo", name: "Xylo" },
+      { slug: "arc-coup-de-grace", name: "Coup de Gr\u00e2ce", line: "The action. Name the bolt face when you build.", image: "/images/brand-photography/american-rifle-company/coup-de-grace.jpg" },
+      { slug: "arc-xylo", name: "Xylo", line: "The chassis that holds it.", image: "/images/brand-photography/american-rifle-company/xylo.jpg" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
@@ -153,21 +154,21 @@ export const brandSales: Record<string, BrandSales> = {
   },
   voere: {
     headline: "FAMILY OWNED IN AUSTRIA.",
-    description: "LBW Hunter. Hunter Deluxe. Victor 3. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
+    description: "LBW Hunter. Hunter Deluxe. Victor 3. Victor 3 Rimfire. X5. X3. M2. Alpha. VOERE rifles from a family workshop in Kufstein.",
     story: [
       "VOERE is an Austrian family company. The rifles come out of Kufstein \u2014 hunting rifles and sporting rifles from the same house that also cuts parts for work that cannot accept slop.",
       "LBW Hunter and Hunter Deluxe for the hill. Victor 3 when you want the modular short-action rifle, including rimfire. X5 and X3 when the shot is long. M2 when the rifle has to work like a duty gun. Alpha when you want the match rifle.",
     ],
     collectionTitle: "THE RIFLES.",
     models: [
-      { slug: "voere-lbw-hunter", name: "LBW Hunter" },
-      { slug: "voere-hunter-deluxe", name: "Hunter Deluxe" },
-      { slug: "voere-victor-3", name: "Victor 3" },
-      { slug: "voere-victor-3-rimfire", name: "Victor 3 Rimfire" },
-      { slug: "voere-x5", name: "X5" },
-      { slug: "voere-x3", name: "X3" },
-      { slug: "voere-m2", name: "M2" },
-      { slug: "voere-alpha", name: "Alpha" },
+      { slug: "voere-lbw-hunter", name: "LBW Hunter", line: "The hunting rifle from Kufstein.", image: "/images/brand-photography/voere/lbw-hunter.jpg" },
+      { slug: "voere-hunter-deluxe", name: "Hunter Deluxe", line: "The same line, finished for the hill.", image: "/images/brand-photography/voere/hunter-deluxe.jpg" },
+      { slug: "voere-victor-3", name: "Victor 3", line: "The modular short-action rifle.", image: "/images/brand-photography/voere/victor-3.jpg" },
+      { slug: "voere-victor-3-rimfire", name: "Victor 3 Rimfire", line: "Victor 3 when the job is .22.", image: "/images/brand-photography/voere/victor-3-rimfire.jpg" },
+      { slug: "voere-x5", name: "X5", line: "When the shot is long.", image: "/images/brand-photography/voere/x5.jpg" },
+      { slug: "voere-x3", name: "X3", line: "Long-range from the same house.", image: "/images/brand-photography/voere/x3.jpg" },
+      { slug: "voere-m2", name: "M2", line: "A rifle that has to work like a duty gun.", image: "/images/brand-photography/voere/m2.jpg" },
+      { slug: "voere-alpha", name: "Alpha", line: "The match rifle.", image: "/images/brand-photography/voere/alpha.jpg" },
     ],
     cta: { label: "Talk to us about a VOERE", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
@@ -181,7 +182,7 @@ export const brandSales: Record<string, BrandSales> = {
       "The A30 is the action. Name the bolt face when you build.",
     ],
     collectionTitle: "THE A30.",
-    models: [{ slug: "hst-a30", name: "A30" }],
+    models: [{ slug: "hst-a30", name: "A30", line: "The Hahn action. Name the bolt face when you build.", image: "/images/brand-photography/hst-mechanik/a30.jpg" }],
     cta: { label: "Build with an HST action", href: "/customise" },
     captionFor: (src) => (src.includes("a30") ? "A30" : "HST Mechanik"),
     allowFilm: noOutsideBrand,
@@ -195,9 +196,9 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE SCOPES.",
     models: [
-      { slug: "falcon-s40i", name: "S40i+", image: "/images/originals/falcon-s40i-stock.jpg" },
-      { slug: "falcon-t50i", name: "T50i+", image: "/images/originals/falcon-t50i-right.jpg" },
-      { slug: "falcon-endura-s10i", name: "Endura S10i+", image: "/images/originals/falcon-s10i-leaves.jpg" },
+      { slug: "falcon-s40i", name: "S40i+", line: "The working precision scope.", image: "/images/originals/falcon-s40i-stock.jpg" },
+      { slug: "falcon-t50i", name: "T50i+", line: "When you want more scope.", image: "/images/originals/falcon-t50i-right.jpg" },
+      { slug: "falcon-endura-s10i", name: "Endura S10i+", line: "When the rifle has to stay light.", image: "/images/originals/falcon-s10i-leaves.jpg" },
     ],
     cta: { label: "Add a Falcon to the build", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(falconModels, src, fallback || "Falcon"),

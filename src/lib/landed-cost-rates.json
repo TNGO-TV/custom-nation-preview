@@ -1,11 +1,9 @@
 {
   "usdZar": 16.25,
-  "freightUsdPerUnit": 120,
-  "clearanceZarPerUnit": 140,
+  "freightUsd": 120,
+  "clearanceZar": 140,
   "customsPercent": 15,
   "adValoremPercent": 9,
-  "upliftPercent": 10,
   "vatPercent": 15,
-  "lotSize": 100,
-  "note": "Two separate duty calculations on FOB, then added. Freight is $120 per unit on a 100-unit CIF lot. FX is Wise mid-market. Estimate only."
+  "note": "15% customs and 9% ad valorem are two FOB calculations added together. VAT is 15% of that total and refunded after the claim. Freight $120 per unit at 100 pistols CIF. Clearance R140. FX is Wise. Estimate, not a quote."
 }

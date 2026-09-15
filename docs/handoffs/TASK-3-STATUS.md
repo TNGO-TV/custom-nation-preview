@@ -34,14 +34,16 @@ An initial browser assertion confused the service's “Coming soon” text with 
 
 ## Recovery and release boundaries
 
-Current verified live baseline: Worker `custom-nation`, version `6299d2d8-27c1-451a-a9bb-8a55cac5f336`, 100% traffic, still Coming Soon. Refresh before deployment.
+**Deployed successfully at 2026-09-15 00:53:43 UTC.** Worker `custom-nation`, version `4cb79994-1c7e-475c-a028-2f9fd45de24e`, receives 100% traffic. Exact application source: `1aee238875aa42b94dcd2285e9e4b8b7d6408c82`, pushed on `codex/launch-release`. Coming Soon remains enabled.
 
-**No production migration or new deployment has run yet.** Cloudflare-hosted D1 recovery was verified with a bookmark and matching database metadata; refresh it before applying schemas. See `TASK-3-RECOVERY.md`. A full local SQL export was rejected by automatic approval review and never ran. No private payload is copied; the earlier export question is no longer required for the Cloudflare-hosted recovery path.
+Both production migrations applied successfully: two CMS tables and three enquiry tables, with audit triggers/indexes. All 14 existing table definitions remain unchanged. No customer imports, seeds or live synthetic submissions ran. Cloudflare-hosted recovery bookmark was captured before migration; see `TASK-3-RECOVERY.md`.
+
+Post-deployment verification passed **42 read-only live HTTP checks and 24 live browser checks**. Deployment listing confirms the version at 100% traffic. Receipt: `../CLOUDFLARE-GATED-RELEASE-20260915.md`. No full public launch is claimed.
 
 Keep the existing D1, Google callback, secrets and dashboard variables. Use only schema migrations, no seeds/customer imports. Retain old Worker version and all additive tables on rollback. No DNS cutover, external emails, live quote transactions or live synthetic enquiry submissions.
 
 ## Owner direction and future acceptance
 
-The owner approved publishing only with Coming Soon retained. No instruction to open the full website was given. Real allowed/denied Google account acceptance and production editor save/publish/unpublish remain outstanding and are not claimed by synthetic local tests. After the protected CMS release, use `TASK-1-MIGRATION.md`'s acceptance procedure; passwords, cookies and codes stay out of chat. Clearly distinguish the protected-services release from the later full informational launch.
+The owner approved publishing only with Coming Soon retained. No instruction to open the full website was given. Real allowed/denied Google account acceptance and production editor save/publish/unpublish remain outstanding and are not claimed by synthetic local tests. Use `STAFF-ACCEPTANCE-GATED.md` for the real-account acceptance procedure; passwords, cookies and codes stay out of chat. Clearly distinguish the protected-services release from the later full informational launch.
 
 Workflow: zero helpers; reused both worktrees' completed commits and original source. Exact model/cache token totals are unavailable and were not estimated. Revalidation followed integration changes, new enquiry scope or diagnosed test failures only.

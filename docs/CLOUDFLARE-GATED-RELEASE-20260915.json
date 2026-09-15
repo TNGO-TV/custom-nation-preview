@@ -1,0 +1,26 @@
+{
+  "released_at": "2026-09-15T00:53:43.518519Z",
+  "url": "https://custom-nation.zenas-capetown.workers.dev",
+  "worker": "custom-nation",
+  "version": "4cb79994-1c7e-475c-a028-2f9fd45de24e",
+  "traffic_percent": 100,
+  "source_commit": "1aee238875aa42b94dcd2285e9e4b8b7d6408c82",
+  "branch": "codex/launch-release",
+  "coming_soon": true,
+  "owner_instruction": "Publish but keep everything behind the coming soon",
+  "rollback_version": "6299d2d8-27c1-451a-a9bb-8a55cac5f336",
+  "d1_id": "479d4c1b-432b-4491-ac74-c78428e83401",
+  "premigration_bookmark": "00000155-00000000-000050e7-7a431a582244fb8d7470cde8e1ad7e4b",
+  "migrations_applied": [
+    "migrations/cms/0001_editorial.sql",
+    "migrations/enquiries/0001_general_enquiries.sql"
+  ],
+  "tests": {
+    "passed": 278,
+    "skipped": 4,
+    "live_http_passed": 42,
+    "live_browser_passed": 24
+  },
+  "real_staff_acceptance": "outstanding",
+  "full_public_launch": false
+}

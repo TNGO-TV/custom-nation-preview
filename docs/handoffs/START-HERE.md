@@ -14,7 +14,7 @@ Tasks 1 and 2 work in parallel. Task 3 starts its audit immediately and is the o
 
 ## Current release work
 
-Task 3 progress, acceptance and blockers: `TASK-3-STATUS.md`, `TASK-3-ACCEPTANCE.md` and `QUOTE-INTEGRATION-STATUS.md` on `codex/launch-release`. The verified live version below is still the Coming Soon baseline; a full-launch receipt has not yet been issued.
+Task 3 progress, acceptance and blockers: `TASK-3-STATUS.md`, `TASK-3-ACCEPTANCE.md` and `QUOTE-INTEGRATION-STATUS.md` on `codex/launch-release`. The integrated CMS/content/enquiry build is deployed with Coming Soon retained by owner instruction. Current receipt: `../CLOUDFLARE-GATED-RELEASE-20260915.md`. Real staff acceptance remains outstanding; use `STAFF-ACCEPTANCE-GATED.md`.
 
 ## Authoritative source and live state
 
@@ -24,10 +24,10 @@ Task 3 progress, acceptance and blockers: `TASK-3-STATUS.md`, `TASK-3-ACCEPTANCE
 - Live website: https://custom-nation.zenas-capetown.workers.dev
 - Live staff entry: https://custom-nation.zenas-capetown.workers.dev/auth/staff
 - Worker `custom-nation`, account `d7000a5708fdeb67be6e21ee40e9105e`.
-- Live version `6299d2d8-27c1-451a-a9bb-8a55cac5f336`, deployed application commit `fadee083622caca1f724a8cd20263618f71491fb`.
+- Live version `4cb79994-1c7e-475c-a028-2f9fd45de24e`, deployed application commit `1aee238875aa42b94dcd2285e9e4b8b7d6408c82`.
 - Existing D1: binding `DB`, name `custom-nation-d1`, ID `479d4c1b-432b-4491-ac74-c78428e83401`.
-- Earlier rollback version `a1132910-3987-4023-bfcc-b41d4266ee23`. Recheck the current active version before each subsequent deployment.
-- The current page is **Coming Soon**, not the completed public brand site. Operations is protected, but the production CMS/account data service is not connected. Authenticated unsupported data APIs return 503. Do not mistake safe denial for a working editor.
+- Immediate rollback version `6299d2d8-27c1-451a-a9bb-8a55cac5f336`. Recheck the current active version before each subsequent deployment.
+- The current page is **Coming Soon**, not the completed public brand site. The production CMS and general enquiry inbox are deployed with their D1 tables and protected staff navigation. Public pages, anonymous publication transports and public enquiry submission remain closed. Client/accounting integrations remain unavailable; real staff account acceptance is pending.
 
 The owner selected the latest preview design and then explicitly selected the existing Cloudflare website as its destination. Older App Builder/Sites publishing instructions are superseded. The older repository at `/srv/ammosync/workspaces/custom-nation` is a read-only source reference for these tasks; never switch its branch or overwrite its application.
 
@@ -46,7 +46,7 @@ Cloudflare login was renewed in this task; recheck with `wrangler whoami` when n
 
 Preserve Google callback `https://custom-nation.zenas-capetown.workers.dev/auth/callback`, configured through `CUSTOM_NATION_GOOGLE_CALLBACK_PATH=/auth/callback`. Automated callback tests and live redirect pass; a real allowed/denied staff account test remains outstanding.
 
-The recovered editor is `scripts/cms-api-plugin.mjs`, a **Vite development-only filesystem API**. Private imported records are only in the original repair checkout's ignored `.local-data` and unchanged backup. New worktrees must use synthetic fixtures, not copy customer records. `data/cms-seed.json` contains editorial seed records; `data/workspace-seed.json` contains empty customer arrays. Public content currently imports source JSON; persistence alone will not make Publish update the website.
+The original recovered editor was `scripts/cms-api-plugin.mjs`, a Vite development-only filesystem API; Task 1’s durable D1 CMS is now deployed. Private imported records are only in the original repair checkout's ignored `.local-data` and unchanged backup. New worktrees must use synthetic fixtures, not copy customer records. `data/cms-seed.json` contains editorial seed records; `data/workspace-seed.json` contains empty customer arrays. Published content now uses the durable publication projection, with source fallbacks suppressed for explicitly unpublished records. Anonymous publication access is blocked while Coming Soon is enabled.
 
 ## Parallel ownership contract
 
@@ -65,13 +65,14 @@ Full informational launch requires persistent staff editing that updates publish
 
 ## Evidence and backups
 
-- `docs/CLOUDFLARE-RELEASE-20260915.md` and companion JSON in this repository.
+- Current: `docs/CLOUDFLARE-GATED-RELEASE-20260915.md` and companion JSON; evidence `.local-data/release-evidence/`.
+- Historical baseline: `docs/CLOUDFLARE-RELEASE-20260915.md` and companion JSON.
 - Evidence: `/srv/ammosync/workspaces/custom-nation/outputs/cloudflare-release-20260915/`.
 - Source restoration: `docs/REPAIR-20260915.md`; historical instructions: `HANDOFF.md`, `docs/imported-handoff/APP-BUILDER-AGENTS.md`.
 - Earlier reviewed content: `/srv/ammosync/workspaces/custom-nation/docs/BRAND-CONTENT-GAPS-20260910.md`, `docs/WEBSITE-COMPLETION-20260910.md`, `docs/brand-inventory.md` and `docs/asset-provenance.json` where present. Inspect before relying on stale claims.
 - Drive folder: https://drive.google.com/drive/folders/1kBI4Xn33lliQFEm8QUPXr27s9HCT8P_U
-- Current release report: https://drive.google.com/file/d/17qy3WiDMA5YNSeAxjEw6OTaWyGCitFV3/view
+- Historical baseline release report: https://drive.google.com/file/d/17qy3WiDMA5YNSeAxjEw6OTaWyGCitFV3/view
 - Original handoff note: https://docs.google.com/document/d/1NHQNCId3p_BAewT4zHI_HhO6BS4RTLnTWEqXt72ec-0/edit
 - Unchanged original archive: https://drive.google.com/file/d/1fakLZTMt9QZ8X3BTdZVkOr8XN0fWspSj/view
 - That file is tar.gz, not ZIP: SHA-256 `44d8bf83bb6ae6152a0ec52d0f2c3343255780b26be1d6cf193a0e13309e57bb`. Local copy: `/srv/ammosync/workspaces/custom-nation/outputs/preview-repair-20260915/original-handoff-20260915.tar.gz`. Do not download/recover it again.
-- Current source ZIP: `/srv/ammosync/workspaces/custom-nation/outputs/cloudflare-release-20260915/Custom-Nation-Cloudflare-Source-20260915.zip`; checksum beside it in `SHA256SUMS`. Full source/media also exist in the canonical repository.
+- Historical baseline source ZIP: `/srv/ammosync/workspaces/custom-nation/outputs/cloudflare-release-20260915/Custom-Nation-Cloudflare-Source-20260915.zip`; checksum beside it in `SHA256SUMS`. Full source/media also exist in the canonical repository.

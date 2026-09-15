@@ -1,8 +1,9 @@
-/** Public homepage stays Coming Soon until the owner flips COMING_SOON_ONLY.
- *  Operations and Client portal stay off the public header even after that flip.
+/** Flip COMING_SOON_ONLY to false when photos are in and the owner says go.
+ *  Client portal stays in the header. Operations lives only in the footer bottom.
  */
 export const COMING_SOON_ONLY = true;
-export const PUBLIC_PORTAL_LINKS = false;
+export const PUBLIC_CLIENT_LOGIN = true;
+export const PUBLIC_OPERATIONS_IN_HEADER = false;
 
 const ALLOWED_EXACT = new Set([
   "/",

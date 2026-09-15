@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandMedia } from "@/components/brand-editorial";
 import { ProductCard } from "@/components/product-card";
+import { salesFor } from "@/lib/brand-sales";
 
 export const Route = createFileRoute("/brands_/$slug")({
   loader: ({ params, context }) => {
@@ -27,10 +28,19 @@ export const Route = createFileRoute("/brands_/$slug")({
 function BrandPage() {
   const { brand } = Route.useLoaderData();
   const { collection } = usePublishedContent();
+  const sales = salesFor(brand.slug);
   const items = collection.filter((item) => item.brandSlug === brand.slug);
-  const gallery = brand.gallery ?? [];
+  const gallery = (brand.gallery ?? []).map((photo) => ({
+    ...photo,
+    caption: sales?.captionFor(photo.src, photo.caption) || photo.caption,
+  }));
   const films = brand.films ?? [];
+  const headline = sales?.headline ?? brand.headline;
+  const description = sales?.description ?? brand.description;
+  const story = sales?.story ?? brand.story;
+  const collectionTitle = sales?.collectionTitle ?? "THE COLLECTION.";
   const heroCover = Boolean(brand.heroImage) && brand.heroFit === "cover";
+  const heroAlt = brand.heroImage && sales ? sales.captionFor(brand.heroImage, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (
     <>
@@ -39,42 +49,46 @@ function BrandPage() {
         <section className="brand-profile-hero">
           <div className="brand-profile-copy">
             <h1>{brand.name.toUpperCase()}</h1>
-            {brand.headline ? <p className="brand-introduction">{brand.headline}</p> : null}
-            <p className="brand-introduction">{brand.description}</p>
-            <Link className="button red" href="/customise">
-              Build Your Rifle <ArrowUpRight size={18} />
-            </Link>
-          </div>
-          <div className={`brand-profile-mark${brand.logoDark ? " dark-logo" : ""}${heroCover ? " has-photo" : ""}`}>
-            {brand.heroImage ? (
-              <img
-                className="brand-mark-photo"
-                src={brand.heroImage}
-                alt={brand.heroAlt || brand.name}
-              />
+            <p className="brand-introduction">{description}</p>
+            {sales?.cta ? (
+              <Link className="button dark" href={sales.cta.href}>
+                {sales.cta.label} <ArrowUpRight size={18} />
+              </Link>
             ) : null}
+          </div>
+          {brand.heroImage ? (
+            <div className={`brand-profile-mark${brand.logoDark ? " dark-logo" : ""}${heroCover ? " has-photo" : ""}`}>
+              <img className="brand-mark-photo" src={brand.heroImage} alt={heroAlt} />
+            </div>
+          ) : null}
+        </section>
+
+        <section id="brand-story" className="brand-story">
+          <h2>{headline}</h2>
+          <div>
+            {story.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </div>
         </section>
 
-        {brand.story.length ? (
-          <section id="brand-story" className="brand-story">
-            <div>
-              {brand.story.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <BrandMedia gallery={gallery} films={films} />
+        <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
 
         {items.length ? (
           <section id="brand-collection" className="brand-range-section">
+            <h2>{collectionTitle}</h2>
             <div className="collection-grid">
               {items.map((item, index) => (
                 <ProductCard item={item} index={index} key={item.slug} />
               ))}
             </div>
+            {sales?.cta ? (
+              <div className="actions" style={{ marginTop: 32 }}>
+                <Link className="button red" href={sales.cta.href}>
+                  {sales.cta.label} <ArrowUpRight size={19} />
+                </Link>
+              </div>
+            ) : null}
           </section>
         ) : null}
       </main>

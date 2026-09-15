@@ -2,6 +2,7 @@ import { useState } from "react";
 import { youtubeId } from "@/lib/brand-editorial";
 import type { BrandFilm, BrandPhoto } from "@/lib/catalogue";
 import mediaData from "./brand-media-data.json";
+import { salesFor } from "@/lib/brand-sales";
 
 export const PHOTO_SLOTS = 5;
 const media: Record<
@@ -18,114 +19,77 @@ function FilmPlayer({ item }: { item: BrandFilm }) {
     <article className="library-film">
       <div className="library-player">
         {localVideo ? (
-          <video
-            src={item.url}
-            controls
-            preload="none"
-            aria-label={item.title || "Brand film"}
-          />
+          <video src={item.url} controls preload="none" aria-label={item.title || "Film"} />
         ) : !loaded ? (
-          <button
-            type="button"
-            className="film-load"
-            onClick={() => setLoaded(true)}
-            aria-label={`Load film: ${item.title || "Brand film"}`}
-          >
+          <button type="button" className="film-load" onClick={() => setLoaded(true)} aria-label={item.title || "Load film"}>
             <span aria-hidden="true">▶</span>
-            <span>Load film</span>
-            <small>Plays on YouTube</small>
+            <span>{item.title || "Play"}</span>
           </button>
         ) : (
           <iframe
             src={`https://www.youtube-nocookie.com/embed/${yt}`}
-            title={item.title || "Brand film"}
+            title={item.title || "Film"}
             allow="encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
             loading="lazy"
           />
         )}
       </div>
-      <div className="library-player-copy">
-        {item.title ? <h3>{item.title}</h3> : null}
-        {item.description ? <p>{item.description}</p> : null}
-        <a className="source-link" href={item.url}>
-          Open film
-        </a>
-      </div>
+      {item.title ? (
+        <div className="library-player-copy">
+          <h3>{item.title}</h3>
+        </div>
+      ) : null}
     </article>
   );
 }
 
 export function BrandMedia({
+  slug,
   gallery,
   films,
 }: {
+  slug?: string;
   gallery: BrandPhoto[];
   films: BrandFilm[];
 }) {
+  const sales = slug ? salesFor(slug) : undefined;
   const photos = gallery.filter((photo) => photo.src);
-  const clips = films.filter(
-    (film) => youtubeId(film.url) || /^\/videos\/[^?#]+\.mp4$/i.test(film.url),
-  );
+  const clips = films.filter((film) => {
+    const playable = youtubeId(film.url) || /^\/videos\/[^?#]+\.mp4$/i.test(film.url);
+    if (!playable) return false;
+    if (sales && !sales.allowFilm(film.title || "", film.description)) return false;
+    return true;
+  });
+
   return (
     <>
-      <section
-        id="brand-gallery"
-        className="brand-media-section"
-        aria-labelledby="gallery-title"
-      >
-        <div className="eyebrow">
-          <span className="red-line" />
-          PHOTOGRAPHY
-        </div>
-        <h2 id="gallery-title">A closer look.</h2>
-        {photos.length ? (
+      {photos.length ? (
+        <section id="brand-gallery" className="brand-media-section">
           <div className="brand-gallery">
             {photos.map((photo) => {
               const detail = media[photo.src];
+              const caption = sales?.captionFor(photo.src, photo.caption) || photo.caption || "";
               return (
-                <figure
-                  className={`brand-gallery-item gallery-${detail?.kind || "uncategorised"}`}
-                  key={photo.src}
-                >
-                  <a
-                    href={photo.src}
-                    aria-label={`Open image: ${photo.caption || detail?.alt || "Brand photograph"}`}
-                  >
-                    <img
-                      src={photo.src}
-                      alt={photo.caption || detail?.alt || "Brand photograph"}
-                      width={detail?.width}
-                      height={detail?.height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </a>
-                  <figcaption>
-                    {photo.caption || detail?.alt || "Brand photograph"}
-                  </figcaption>
+                <figure className={`brand-gallery-item gallery-${detail?.kind || "photo"}`} key={photo.src}>
+                  <img
+                    src={photo.src}
+                    alt={caption}
+                    width={detail?.width}
+                    height={detail?.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {caption ? <figcaption>{caption}</figcaption> : null}
                 </figure>
               );
             })}
           </div>
-        ) : (
-          <p>Brand photography will be added when it is available.</p>
-        )}
-      </section>
+        </section>
+      ) : null}
       {clips.length ? (
-        <section
-          id="brand-library"
-          className="brand-library"
-          aria-labelledby="library-title"
-        >
-          <div className="eyebrow">
-            <span className="red-line" />
-            FILM
-          </div>
-          <h2 id="library-title">From the brand.</h2>
-          <div
-            className={`library-stage${clips.length === 1 ? " library-stage-one" : ""}`}
-          >
+        <section id="brand-library" className="brand-library">
+          <div className={`library-stage${clips.length === 1 ? " library-stage-one" : ""}`}>
             {clips.map((film) => (
               <FilmPlayer item={film} key={film.url} />
             ))}

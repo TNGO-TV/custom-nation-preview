@@ -16,10 +16,10 @@ export function LandedCostCalculator() {
 
   return (
     <form className="usa-calculator" onSubmit={(event) => event.preventDefault()}>
-      <p className="usa-kicker">LANDED COST</p>
+      <p className="usa-kicker">THE LINE</p>
       <h3>ESTIMATE.</h3>
       <p className="usa-lead">
-        Typical imported price from this line sits about 20–30% under the usual South African shelf. Not a quote. Staff set the rate card in Operations.
+        Typical imported price from this line sits about 20–30% under the usual South African shelf. Not a quote.
       </p>
       <label className="field">
         Invoice · USD

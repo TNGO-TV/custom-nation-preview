@@ -10,9 +10,9 @@ export function bannedMedia(src: string) {
     s.includes("custom-nation") ||
     s.includes("tactical-nation") ||
     s.includes("falcon-t50i-left") ||
-    s.includes("/images/collection/voere-") ||
-    s.includes("/images/configurator/arc-") ||
-    s.includes("/images/configurator/hst-") ||
-    s.includes("/images/configurator/voere-")
+    s.includes("/images/collection/") ||
+    s.includes("/images/configurator/") ||
+    s.includes("cutout") ||
+    s.includes("catalogue")
   );
 }

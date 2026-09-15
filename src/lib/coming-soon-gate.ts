@@ -4,6 +4,7 @@ export const COMING_SOON_ONLY = true;
 const ALLOWED_EXACT = new Set([
   "/",
   "/operations",
+  "/account",
   "/privacy",
   "/customise",
   "/usa",
@@ -12,14 +13,14 @@ const ALLOWED_EXACT = new Set([
   "/favicon.svg",
   "/robots.txt",
 ]);
-const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
+const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/account/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
 const STATIC_EXT = /\.(?:ico|svg|png|jpe?g|webp|gif|avif|css|js|mjs|map|woff2?|ttf|txt|xml|json|webmanifest|mp4)$/i;
 
 export function isComingSoonAllowedPath(pathname: string) {
   if (!pathname || pathname === "/") return true;
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   if (ALLOWED_EXACT.has(path)) return true;
-  if (ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) return true;
+  if (ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix)) return true;
   if (STATIC_EXT.test(path)) return true;
   return false;
 }

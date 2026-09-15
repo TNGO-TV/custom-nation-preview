@@ -1,4 +1,4 @@
-/** Public homepage stays Coming Soon. /customise, /usa, exclusive brands and staff routes stay reachable. */
+/** Public homepage stays Coming Soon on purpose. /customise, /usa and staff routes stay reachable. Brand pages stay gated. */
 export const COMING_SOON_ONLY = true;
 
 const ALLOWED_EXACT = new Set([
@@ -7,15 +7,6 @@ const ALLOWED_EXACT = new Set([
   "/privacy",
   "/customise",
   "/usa",
-  "/brands",
-  "/brands/associated",
-  "/brands/american-rifle-company",
-  "/brands/hardy",
-  "/brands/grayboe",
-  "/brands/international-barrels",
-  "/brands/voere",
-  "/brands/hst-mechanik",
-  "/brands/falcon-optics",
   "/favicon.ico",
   "/favicon.svg",
   "/robots.txt",

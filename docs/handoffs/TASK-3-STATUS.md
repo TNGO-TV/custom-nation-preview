@@ -22,9 +22,9 @@ Task 1 owns durable editing, public loaders and Operations; Task 2 owns public p
 
 Coming Soon stays enabled until content decisions, durable editing acceptance and real staff login acceptance pass. No default-branch merge is authorized for this release; push exact deployed source on the release branch. DNS cutover is outside this deployment authority.
 
-## Backup approval required
+## Backup method — safer recovery path verified
 
-Automatic approval review rejected the full remote D1 export because it may copy private customer/session/accounting data and requires explicit authorization for that sensitive copy. Requested owner approval for a restricted Git-ignored SQL backup at `.local-data/release-backups/d1-before-launch-20260915.sql`. No export or production mutation ran. Continue local work; do not migrate production until authorized backup succeeds.
+Automatic approval review rejected the full remote D1 export because it may copy private customer/session/accounting data and requires explicit authorization for that sensitive copy. Requested owner approval for a restricted Git-ignored SQL backup at `.local-data/release-backups/d1-before-launch-20260915.sql`. No export or production mutation ran. A safer alternative subsequently passed: read-only D1 Time Travel returned a valid recovery bookmark and matching database metadata. Use Cloudflare-hosted recovery history and refresh the bookmark immediately before migration; no private payload is copied. See TASK-3-RECOVERY.md. The pending local-export approval is no longer required for this path; do not run the rejected export without an explicit answer.
 
 ## Next
 

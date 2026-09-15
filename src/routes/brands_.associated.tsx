@@ -1,24 +1,24 @@
 import { useEffect } from "react";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
-import { ProductCard } from "@/components/product-card";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { pageHead } from "@/lib/seo";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
 export const Route = createFileRoute("/brands_/associated")({
   head: () =>
     pageHead(
       "Associated Brands | Custom Nation",
-      "Beyond our exclusive partnerships, the story continues: American specialists, German manufacturing history and South African design. Meet our associated brands.",
+      "Lone Peak, Terminus, Faxon, Warrior, TriggerTech, Borden, PROOF Research, Lothar Walther and the rest of the associated bench.",
       "/brands/associated",
+      { index: !COMING_SOON_ONLY },
     ),
   component: AssociatedBrandsPage,
 });
 
 function AssociatedBrandsPage() {
-  const { associatedBrands, collection } = usePublishedContent();
+  const { associatedBrands } = usePublishedContent();
   const hash = useRouterState({ select: (s) => s.location.hash });
   useEffect(() => {
     const id = hash.replace(/^#/, "");
@@ -26,38 +26,18 @@ function AssociatedBrandsPage() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [hash]);
 
-  const items = collection.filter((item) => associatedBrands.some((brand) => brand.slug === item.brandSlug));
-
   return (
     <>
       <SiteHeader />
       <main id="main" className="directory-page">
-        <PageIntro
-          number="THE WIDER PORTFOLIO"
-          title="ASSOCIATED BRANDS."
-          description="Beyond our exclusive partnerships, the story continues: American specialists, German manufacturing history and South African design. Meet our associated brands."
-        />
-        <div className="wrap brand-group-navigation">
+        <section className="wrap" style={{ paddingTop: 48 }}>
+          <h1>ASSOCIATED BRANDS.</h1>
+          <p>{associatedBrands.length} manufacturers we build with that sit beside the exclusive pages.</p>
           <Link className="text-link" href="/brands">
-            Meet our exclusive partners <ArrowUpRight size={17} />
+            Exclusive brands
           </Link>
-        </div>
+        </section>
         <BrandDirectory relationship="associated" />
-        {items.length ? (
-          <section className="wrap associated-collection">
-            <div className="directory-heading">
-              <div>
-                <div className="eyebrow">THE COLLECTION</div>
-                <h2>FROM THESE MANUFACTURERS.</h2>
-              </div>
-            </div>
-            <div className="collection-grid">
-              {items.map((item, index) => (
-                <ProductCard item={item} index={index} key={item.slug} />
-              ))}
-            </div>
-          </section>
-        ) : null}
       </main>
       <SiteFooter />
     </>

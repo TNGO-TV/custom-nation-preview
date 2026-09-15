@@ -3,8 +3,10 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandMedia } from "@/components/brand-editorial";
-import { ProductCard } from "@/components/product-card";
 import { salesFor } from "@/lib/brand-sales";
+import { bannedMedia } from "@/lib/banned-media";
+import { pageHead } from "@/lib/seo";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
 export const Route = createFileRoute("/brands_/$slug")({
   loader: ({ params, context }) => {
@@ -16,32 +18,36 @@ export const Route = createFileRoute("/brands_/$slug")({
     }
     return { brand };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.brand.name ?? "Brand"} | Custom Nation` },
-      { name: "description", content: loaderData?.brand.description ?? "" },
-    ],
-  }),
+  head: ({ loaderData }) => {
+    const brand = loaderData?.brand;
+    const sales = brand ? salesFor(brand.slug) : undefined;
+    return pageHead(
+      `${brand?.name ?? "Brand"} | Custom Nation`,
+      sales?.description ?? brand?.description ?? "",
+      `/brands/${brand?.slug ?? ""}`,
+      { index: !COMING_SOON_ONLY },
+    );
+  },
   component: BrandPage,
 });
 
 function BrandPage() {
   const { brand } = Route.useLoaderData();
-  const { collection } = usePublishedContent();
   const sales = salesFor(brand.slug);
-  const catalogueItems = collection.filter((item) => item.brandSlug === brand.slug);
-  const gallery = (brand.gallery ?? []).map((photo) => ({
-    ...photo,
-    caption: sales?.captionFor(photo.src, photo.caption) || photo.caption,
-  }));
+  const gallery = (brand.gallery ?? [])
+    .filter((photo) => photo.src && !bannedMedia(photo.src))
+    .map((photo) => ({
+      ...photo,
+      caption: sales?.captionFor(photo.src, photo.caption) || photo.caption,
+    }));
   const films = brand.films ?? [];
   const headline = sales?.headline ?? brand.headline;
   const description = sales?.description ?? brand.description;
   const story = sales?.story ?? brand.story;
-  const collectionTitle = sales?.collectionTitle ?? brand.shortName;
-  const heroCover = Boolean(brand.heroImage) && brand.heroFit === "cover";
-  const heroAlt =
-    brand.heroImage && sales ? sales.captionFor(brand.heroImage, brand.heroAlt) : brand.heroAlt || brand.name;
+  const collectionTitle = sales?.collectionTitle ?? "";
+  const heroSrc = brand.heroImage && !bannedMedia(brand.heroImage) ? brand.heroImage : undefined;
+  const heroCover = Boolean(heroSrc) && brand.heroFit === "cover";
+  const heroAlt = heroSrc && sales ? sales.captionFor(heroSrc, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (
     <>
@@ -57,9 +63,9 @@ function BrandPage() {
               </Link>
             ) : null}
           </div>
-          {brand.heroImage ? (
+          {heroSrc ? (
             <div className={`brand-profile-mark${brand.logoDark ? " dark-logo" : ""}${heroCover ? " has-photo" : ""}`}>
-              <img className="brand-mark-photo" src={brand.heroImage} alt={heroAlt} />
+              <img className="brand-mark-photo" src={heroSrc} alt={heroAlt} />
             </div>
           ) : null}
         </section>
@@ -79,14 +85,11 @@ function BrandPage() {
           <section id="brand-collection" className="brand-range-section">
             <h2>{collectionTitle}</h2>
             <div className="collection-grid">
-              {sales.models.map((model, index) => (
-                <article
-                  key={model.slug}
-                  className="product-card range-product-image"
-                >
+              {sales.models.map((model) => (
+                <article key={model.slug} className="product-card range-product-image">
                   <div className="product-visual">
-                    {model.image ? (
-                      <img src={model.image} alt={model.name} loading="lazy" />
+                    {model.image && !bannedMedia(model.image) ? (
+                      <img src={model.image} alt={model.name} loading="lazy" decoding="async" />
                     ) : (
                       <strong className="brand-wordmark">{model.name}</strong>
                     )}
@@ -94,9 +97,7 @@ function BrandPage() {
                   <div className="product-description">
                     <div>
                       <h3>{model.name}</h3>
-                      <span className="product-brand-name">{brand.name}</span>
                     </div>
-                    <span className="product-index">{String(index + 1).padStart(2, "0")}</span>
                   </div>
                 </article>
               ))}
@@ -108,15 +109,6 @@ function BrandPage() {
                 </Link>
               </div>
             ) : null}
-          </section>
-        ) : catalogueItems.length ? (
-          <section id="brand-collection" className="brand-range-section">
-            <h2>{collectionTitle}</h2>
-            <div className="collection-grid">
-              {catalogueItems.map((item, index) => (
-                <ProductCard item={item} index={index} key={item.slug} />
-              ))}
-            </div>
           </section>
         ) : null}
       </main>

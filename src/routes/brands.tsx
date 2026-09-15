@@ -1,16 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { pageHead } from "@/lib/seo";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
 export const Route = createFileRoute("/brands")({
   head: () =>
     pageHead(
-      "Our brands | Custom Nation",
-      "Hardy Rifle, Grayboe, IBI Precision Systems, American Rifle Company, Falcon, VOERE, HST Mechanik — exclusive partners.",
+      "Brands | Custom Nation",
+      "Hardy Rifle, Grayboe, IBI, American Rifle Company, Falcon, VOERE and HST.",
       "/brands",
+      { index: !COMING_SOON_ONLY },
     ),
   component: BrandsPage,
 });
@@ -21,16 +22,13 @@ function BrandsPage() {
     <>
       <SiteHeader />
       <main id="main" className="directory-page">
-        <PageIntro
-          number="THE MANUFACTURERS"
-          title="OUR BRANDS."
-          description={`${exclusiveBrands.length} exclusive partners. Meet the manufacturers behind our partnerships.`}
-        />
-        <div className="wrap brand-group-navigation">
+        <section className="wrap" style={{ paddingTop: 48 }}>
+          <h1>OUR BRANDS.</h1>
+          <p>{exclusiveBrands.length} exclusive manufacturers.</p>
           <Link className="text-link" href="/brands/associated">
-            Explore Associated Brands <ArrowUpRight size={17} />
+            Associated brands
           </Link>
-        </div>
+        </section>
         <BrandDirectory relationship="exclusive" />
       </main>
       <SiteFooter />

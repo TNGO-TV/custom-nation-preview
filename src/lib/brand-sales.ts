@@ -1,5 +1,7 @@
 /** Brand-first sales copy for exclusive pages. Captions are model names only. */
 
+import { bannedMedia } from "./banned-media";
+
 export type BrandSalesModel = {
   slug: string;
   name: string;
@@ -26,10 +28,10 @@ function modelCaption(map: Record<string, string>, src: string, fallback = "") {
 }
 
 function noOutsideBrand(title: string, description = "") {
-  const text = `${title} ${description}`.toLowerCase();
-  if (text.includes("take 6") || text.includes("take-6")) return false;
-  if (text.includes("custom nation") || text.includes("tactical nation")) return false;
-  if (text.includes("wheel") || text.includes("f125") || text.includes("125mm")) return false;
+  const text = `${title} ${description}`;
+  if (bannedMedia(text)) return false;
+  const lower = text.toLowerCase();
+  if (lower.includes("custom nation") || lower.includes("tactical nation")) return false;
   return true;
 }
 
@@ -79,8 +81,7 @@ const arcModels: Record<string, string> = {
 export const brandSales: Record<string, BrandSales> = {
   hardy: {
     headline: "BUILT IN PALMERSTON NORTH.",
-    description:
-      "The Hybrid. Project X. Project X Hunter. Project X Carbon Hunter. Designed and made in New Zealand.",
+    description: "The Hybrid. Project X. Project X Hunter. Project X Carbon Hunter. Designed and made in New Zealand.",
     story: [
       "Dan Hardy started as a New Zealand Army weapons engineer. In Palmerston North his team still designs, machines and builds the rifles that carry his name.",
       "Four platforms. One workshop. Hybrid for a switch-barrel hunting gun. Project X when you want the long-range carbon rifle. Hunter and Carbon Hunter when the country gets steep.",
@@ -92,7 +93,7 @@ export const brandSales: Record<string, BrandSales> = {
       { slug: "hardy-project-x-hunter", name: "Project X Hunter" },
       { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
     ],
-    cta: { label: "Build a Hardy rifle", href: "/customise" },
+    cta: { label: "Build a Hardy rifle", href: "/customise?lock=hardy" },
     captionFor: (src, fallback) => modelCaption(hardyModels, src, fallback || "Hardy Rifle"),
     allowFilm: noOutsideBrand,
   },
@@ -110,7 +111,7 @@ export const brandSales: Record<string, BrandSales> = {
       { slug: "grayboe-phoenix-2", name: "Phoenix 2", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
       { slug: "grayboe-core", name: "Core", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
     ],
-    cta: { label: "Build on a Grayboe", href: "/customise" },
+    cta: { label: "Build on a Grayboe", href: "/customise?lock=grayboe" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
     allowFilm: noOutsideBrand,
   },
@@ -141,8 +142,8 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "THE ACTION AND THE CHASSIS.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Gr\u00e2ce", image: "/images/configurator/arc-coup-de-grace.png" },
-      { slug: "arc-xylo", name: "Xylo", image: "/images/configurator/arc-xylo.png" },
+      { slug: "arc-coup-de-grace", name: "Coup de Gr\u00e2ce" },
+      { slug: "arc-xylo", name: "Xylo" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
@@ -159,10 +160,10 @@ export const brandSales: Record<string, BrandSales> = {
     models: [
       { slug: "voere-lbw-hunter", name: "LBW Hunter" },
       { slug: "voere-hunter-deluxe", name: "Hunter Deluxe" },
-      { slug: "voere-x5", name: "X5", image: "/images/collection/voere-x5.png" },
-      { slug: "voere-x3", name: "X3", image: "/images/collection/voere-x3.png" },
-      { slug: "voere-m2", name: "M2", image: "/images/collection/voere-m2.png" },
-      { slug: "voere-alpha", name: "Alpha", image: "/images/collection/voere-victor-3-alpha.png" },
+      { slug: "voere-x5", name: "X5" },
+      { slug: "voere-x3", name: "X3" },
+      { slug: "voere-m2", name: "M2" },
+      { slug: "voere-alpha", name: "Alpha" },
     ],
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
     allowFilm: noOutsideBrand,
@@ -175,7 +176,7 @@ export const brandSales: Record<string, BrandSales> = {
       "The A30 is the action. Name the bolt face when you build.",
     ],
     collectionTitle: "THE A30.",
-    models: [{ slug: "hst-a30", name: "A30", image: "/images/configurator/hst-a30.png" }],
+    models: [{ slug: "hst-a30", name: "A30" }],
     cta: { label: "Build with an HST action", href: "/customise" },
     captionFor: (src) => (src.includes("a30") ? "A30" : "HST Mechanik"),
     allowFilm: noOutsideBrand,

@@ -20,7 +20,7 @@ export function isComingSoonAllowedPath(pathname: string) {
   if (!pathname || pathname === "/") return true;
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   if (ALLOWED_EXACT.has(path)) return true;
-  if (ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix)) return true;
+  if (ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) return true;
   if (STATIC_EXT.test(path)) return true;
   return false;
 }

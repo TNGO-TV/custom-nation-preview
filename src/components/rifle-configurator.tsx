@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
@@ -19,7 +19,20 @@ import {
   IBI_FAMILIES,
   IBI_FLUTING,
   IBI_LENGTHS,
+  HARDY_BARREL_CALIBRES,
+  HARDY_BARREL_CONTOURS,
+  HARDY_BARREL_FAMILIES,
+  HARDY_BARREL_LENGTHS,
+  HARDY_BARREL_THREADS,
   IBI_THREADS,
+  LW_CALIBRES,
+  LW_CONTOURS,
+  LW_LENGTHS,
+  LW_THREADS,
+  PROOF_CALIBRES,
+  PROOF_CONTOURS,
+  PROOF_LENGTHS,
+  PROOF_THREADS,
   STOCK_FAMILIES,
   TRIGGER_LEVERS,
   accessoryLabels,
@@ -47,6 +60,10 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [fullName, setFullName] = useState(client.name || "");
+  const [email, setEmail] = useState(client.email || "");
+  const [phone, setPhone] = useState(client.phone || "");
+  const [city, setCity] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string } | null>(null);
@@ -67,7 +84,7 @@ export function RifleConfigurator({ terms, client }: Props) {
     if (current.id === "barrel") return barrelReady(build);
     if (current.id === "trigger") return triggerReady(build);
     if (current.id === "accessories" || current.id === "review") return true;
-    if (current.id === "submit") return acceptTerms;
+    if (current.id === "submit") return acceptTerms && !!fullName.trim() && !!email.trim() && !!phone.trim() && !!city.trim();
     return false;
   }
 
@@ -82,9 +99,10 @@ export function RifleConfigurator({ terms, client }: Props) {
           build,
           lines,
           specFamily: specFamilyFromBuild(build),
-          fullName: client.name,
-          email: client.email,
-          phone: client.phone,
+          fullName,
+          email,
+          phone,
+          city,
           message,
           website,
           startedAt,
@@ -179,8 +197,11 @@ export function RifleConfigurator({ terms, client }: Props) {
                 type="button"
                 className={step === i ? "current" : i < step ? "done" : ""}
                 aria-current={step === i ? "step" : undefined}
-                disabled={busy}
-                onClick={() => setStep(i)}
+                disabled={busy || (i > step + 1) || (i === step + 1 && !canContinue())}
+                onClick={() => {
+                  if (i <= step) setStep(i);
+                  else if (i === step + 1 && canContinue()) setStep(i);
+                }}
               >
                 <span>{i < step ? <Check size={12} /> : String(i + 1)}</span>
                 {s.title}
@@ -196,18 +217,33 @@ export function RifleConfigurator({ terms, client }: Props) {
           {current.id === "stock" && (
             <>
               <CardGrid
-                items={STOCK_FAMILIES}
+                items={build.stockFamily ? STOCK_FAMILIES.filter((item) => item.id === build.stockFamily) : STOCK_FAMILIES}
                 value={build.stockFamily}
                 onChange={(id) => patch({ stockFamily: id, stockModel: "", stockColour: "" })}
               />
+              {build.stockFamily ? (
+                <button type="button" className="text-link" onClick={() => patch({ stockFamily: "", stockModel: "", stockColour: "" })}>
+                  Change stock family
+                </button>
+              ) : null}
               {build.stockFamily === "grayboe" && (
                 <>
                   <div className="field-label">GRAYBOE — FOUR STOCKS</div>
                   <CardGrid
-                    items={GRAYBOE_MODELS}
+                    items={build.stockModel ? GRAYBOE_MODELS.filter((item) => item.id === build.stockModel) : GRAYBOE_MODELS}
                     value={build.stockModel}
                     onChange={(id) => patch({ stockModel: id, stockColour: "" })}
                   />
+                  {build.stockModel ? (
+                    <>
+                      <button type="button" className="text-link" onClick={() => patch({ stockModel: "", stockColour: "" })}>
+                        Change model
+                      </button>
+                      <div className="field-label" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <ArrowDown size={18} /> COLOUR
+                      </div>
+                    </>
+                  ) : null}
                 </>
               )}
               {build.stockFamily === "grayboe" && grayboe && (
@@ -285,16 +321,32 @@ export function RifleConfigurator({ terms, client }: Props) {
                   <ChipRow label="Fluting" items={IBI_FLUTING} value={build.barrelFluting} onChange={(id) => patch({ barrelFluting: id })} />
                 </>
               )}
-              {build.barrelBrand && build.barrelBrand !== "ibi" && (
-                <label className="field" style={{ marginTop: 24 }}>
-                  Length, contour, calibre, thread if you know them
-                  <textarea
-                    value={build.barrelNotes}
-                    onChange={(e) => patch({ barrelNotes: e.target.value })}
-                    maxLength={800}
-                    placeholder="Optional. We’ll confirm with the manufacturer."
-                  />
-                </label>
+              {build.barrelBrand === "hardy" && (
+                <>
+                  <ChipRow label="Family" items={HARDY_BARREL_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+                  <ChipRow label="Contour" items={HARDY_BARREL_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+                  <ChipRow label="Length" items={HARDY_BARREL_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+                  <ChipRow label="Calibre" items={HARDY_BARREL_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+                  <ChipRow label="Thread" items={HARDY_BARREL_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+                </>
+              )}
+              {build.barrelBrand === "proof" && (
+                <>
+                  <ChipRow label="Family" items={["Carbon fiber"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+                  <ChipRow label="Contour" items={PROOF_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+                  <ChipRow label="Length" items={PROOF_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+                  <ChipRow label="Calibre" items={PROOF_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+                  <ChipRow label="Thread" items={PROOF_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+                </>
+              )}
+              {build.barrelBrand === "lothar-walther" && (
+                <>
+                  <ChipRow label="Family" items={["Match steel", "Stainless"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+                  <ChipRow label="Contour" items={LW_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+                  <ChipRow label="Length" items={LW_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+                  <ChipRow label="Calibre" items={LW_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+                  <ChipRow label="Thread" items={LW_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+                </>
               )}
             </>
           )}
@@ -371,20 +423,27 @@ export function RifleConfigurator({ terms, client }: Props) {
 
           {current.id === "submit" && (
             <div className="studio-fields">
+              <p className="field-help" style={{ marginBottom: 16 }}>
+                All fields on this page must be completed. Submit stays locked until name, email, mobile, city and the terms tick are filled.
+              </p>
               <label className="field">
                 Full name
-                <input value={client.name} readOnly />
+                <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
               </label>
               <div className="brief-field-pair">
                 <label className="field">
                   Email
-                  <input type="email" value={client.email} readOnly />
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                 </label>
                 <label className="field">
                   Contact number
-                  <input value={client.phone} readOnly />
+                  <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
                 </label>
               </div>
+              <label className="field">
+                City
+                <input value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" />
+              </label>
               <label className="field">
                 Message <span className="field-help">(optional)</span>
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} placeholder="Anything the team should know…" />

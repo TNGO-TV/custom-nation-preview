@@ -62,16 +62,22 @@ function OperationsPage() {
 
   if (!user) {
     return (
-      <main className="wrap">
-        <h1>Staff workspace</h1>
-        {sessionError ? (
-          <p role="alert">
-            {sessionError} <a href="/auth/staff">Sign in again</a>
-          </p>
-        ) : (
-          <p>Checking your staff session…</p>
-        )}
-      </main>
+      <PortalShell staff tab="content" onTab={() => {}} name="Staff" email="">
+        <div className="workspace-title">
+          <div>
+            <div className="eyebrow">
+              <span className="red-line" />
+              CUSTOM NATION / OPERATIONS
+            </div>
+            <h1>YOUR WEBSITE CONTENT.</h1>
+            {sessionError ? (
+              <p role="alert">{sessionError} <a href="/auth/staff">Sign in again</a></p>
+            ) : (
+              <p>Checking your staff session…</p>
+            )}
+          </div>
+        </div>
+      </PortalShell>
     );
   }
 
@@ -204,7 +210,7 @@ function QuoteRow({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       await reload();
-      setNotice(status === "quoted" ? "Quotation sent to the client portal." : "Quote status updated.");
+      setNotice(status === "quoted" ? "Marked quoted in Operations. QuickBooks is a separate button." : "Quote status updated.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -241,6 +247,40 @@ function QuoteRow({
         {quote.status === "new" || quote.status === "reviewing" ? (
           <button className="button red small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
             Send quotation
+          </button>
+        ) : null}
+        {quote.status !== "closed" && quote.status !== "sent-qb" ? (
+          <button className="button outline small" type="button" disabled={busy} onClick={() => void setStatus("closed")}>
+            Deny
+          </button>
+        ) : null}
+        {quote.status === "quoted" || quote.status === "accepted" ? (
+          <button className="button dark small" type="button" disabled={busy} onClick={() => void setStatus("accepted")}>
+            Accept and open journey
+          </button>
+        ) : null}
+        {quote.status !== "closed" && quote.status !== "sent-qb" ? (
+          <button className="button outline small" type="button" disabled={busy} onClick={() => {
+            void (async () => {
+              setBusy(true);
+              try {
+                const response = await fetch("/api/quote", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "send-to-quickbooks", id: quote.id }),
+                });
+                const body = await response.json();
+                if (!response.ok) throw new Error(body.error);
+                await reload();
+                setNotice("Sent to QuickBooks as an estimate.");
+              } catch (err) {
+                setError((err as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}>
+            Send to QuickBooks
           </button>
         ) : null}
       </div>
@@ -463,6 +503,7 @@ function SettingsTab({ error }: { error: string }) {
     <section className="settings-panel">
       <h2>Connections</h2>
       <p>Google staff sign-in and the editorial CMS are connected on this host.</p>
+      <p><a className="button red small" href="/auth/quickbooks">Connect QuickBooks</a></p>
       <p>QuickBooks, email outbox and live quote/workspace storage still need the workspace API on the production Worker. {error || "Local development serves those routes through the existing CMS plugin."}</p>
     </section>
   );

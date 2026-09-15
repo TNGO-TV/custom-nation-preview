@@ -309,7 +309,7 @@ export function ContentManager() {
       </div>
       <div className="cms-toolbar">
         <div className="cms-tabs" role="tablist">
-          {(["page", "brand", "collection", "article"] as Section[]).map((id) => (
+          {(["page", "brand", "collection", "special", "article", "configurator"] as Section[]).map((id) => (
             <button
               key={id}
               type="button"

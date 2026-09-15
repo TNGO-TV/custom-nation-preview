@@ -15,6 +15,8 @@ export function editorialSeeds(): SeedRecord[] {
   const groups: [EditorialKind, unknown[]][] = [
     ["brand", catalogue.brands],
     ["collection", catalogue.collection],
+    ["configurator-group", (catalogue as { configuratorGroups?: unknown[] }).configuratorGroups ?? []],
+    ["configurator-option", (catalogue as { configuratorOptions?: unknown[] }).configuratorOptions ?? []],
     ["article", news.articles],
     [
       "page",

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { RifleConfigurator } from "@/components/rifle-configurator";
-import { ClientAuthGate, type ClientSession } from "@/components/client-auth";
+import type { ClientSession } from "@/components/client-auth";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
 
 export const Route = createFileRoute("/customise")({
@@ -10,14 +10,24 @@ export const Route = createFileRoute("/customise")({
   component: CustomisePage,
 });
 
+const guestClient: ClientSession = {
+  id: "guest",
+  name: "",
+  email: "",
+  phone: "",
+  city: "",
+  phone_verified: false,
+};
+
 function CustomisePage() {
   const [terms, setTerms] = useState(DEFAULT_CONFIGURATOR_TERMS);
-  const [client, setClient] = useState<ClientSession | null>(null);
+  const [client, setClient] = useState<ClientSession>(guestClient);
   useEffect(() => {
     fetch("/api/quote?catalogue=1")
       .then((r) => r.json())
       .then((data) => {
         if (data?.terms) setTerms(data.terms);
+        if (data?.user) setClient(data.user);
       })
       .catch(() => undefined);
   }, []);
@@ -26,11 +36,11 @@ function CustomisePage() {
       <SiteHeader />
       <main id="main">
         <PageIntro
-          number="CUSTOMISE"
+          number="BUILD YOUR RIFLE"
           title="BUILD YOUR RIFLE."
-          description="Seven steps. Photos of each option. Verified clients only. A quote is not an order."
+          description="Seven steps. Photos of each option. A quote is not an order."
         />
-        <ClientAuthGate onReady={setClient}>{client ? <RifleConfigurator terms={terms} client={client} /> : null}</ClientAuthGate>
+        <RifleConfigurator terms={terms} client={client} />
       </main>
       <SiteFooter />
     </>

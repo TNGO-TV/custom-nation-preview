@@ -7,7 +7,7 @@
   "workers_dev": true,
   "keep_vars": true,
   "vars": {
-    "CUSTOM_NATION_PUBLIC_ORIGIN": "https://custom-nation.zenas-capetown.workers.dev",
+    "CUSTOM_NATION_PUBLIC_ORIGIN": "https://customnation.co.za",
     "CUSTOM_NATION_GOOGLE_CALLBACK_PATH": "/auth/callback"
   },
   "d1_databases": [{

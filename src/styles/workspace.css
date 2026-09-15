@@ -27,3 +27,9 @@
 .upload-link{color:#ad322c;text-decoration:underline;cursor:pointer;font-size:13px}.upload-link input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 
 .portal-sidebar nav a,.portal-mobile-nav a{text-decoration:none}
+
+.configurator-steps button, .studio-steps button {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

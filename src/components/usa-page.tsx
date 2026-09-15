@@ -1,102 +1,107 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link, PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { usePublishedContent } from "@/lib/use-published-content";
+import "@/styles/usa-launch.css";
+import copy from "@/lib/usa-data.json";
+import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
+
 
 export function UsaBuyPage() {
-  const { usa: copy } = usePublishedContent();
-  if (!copy) return <><SiteHeader /><main id="main" className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
+  const copy = requireCopy();
+  if (!copy) {
+    return (
+      <>
+        <SiteHeader />
+        <main id="main" className="wrap">
+          <h1>Page unavailable</h1>
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
   return (
     <>
       <SiteHeader />
-      <main id="main" className="directory-page usa-page">
-        <PageIntro
-          number={copy.heroEyebrow}
-          title={copy.heroTitle}
-          description={copy.heroBody}
-        />
-        <section
-          className="wrap section usa-flow-section"
-          aria-label="SA–USA background"
-        >
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">{copy.pathEyebrow}</div>
-              <h2>
-                {copy.pathTitle}
-                <br />
-                <span className="muted-heading">{copy.pathSubtitle}</span>
-              </h2>
+      <main id="main" className="usa-launch">
+        <section className="usa-launch-hero">
+          <div className="wrap usa-launch-hero-inner">
+            <p className="usa-kicker">{copy.heroEyebrow}</p>
+            <h1>
+              {copy.heroTitle}
+              <span>South Africa to the United States.</span>
+            </h1>
+            <p className="usa-lead">{copy.heroBody}</p>
+            <div className="usa-hero-actions">
+              <Link className="button red" href="/customise">
+                Build Your Rifle <ArrowUpRight size={18} />
+              </Link>
+              <span className="usa-soon-pill">Live catalogue · Opening Soon</span>
             </div>
-            <div className="section-intro">
-              <p>{copy.pathIntro}</p>
-            </div>
+            <dl className="usa-stats">
+              <div>
+                <dt>Expected saving</dt>
+                <dd>25–40%</dd>
+              </div>
+              <div>
+                <dt>Usual local wait</dt>
+                <dd>18 months</dd>
+              </div>
+              <div>
+                <dt>Catalogue feed</dt>
+                <dd>Opening Soon</dd>
+              </div>
+            </dl>
           </div>
-          {copy.steps.length > 0 && (
-            <ol className="usa-flow">
-              {copy.steps.map((step, index) => (
-                <li className="usa-flow-step" key={`${index}-${step.title}`}>
-                  <div className="usa-flow-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </div>
-                  <div className="usa-flow-copy">
-                    <div>
-                      <h3>{step.title}</h3>
-                      <p>{step.body}</p>
-                      {step.status && <span>{step.status}</span>}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
         </section>
-        <section className="wrap section" aria-label="Service status">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">{copy.quoteEyebrow}</div>
-              <h2>
-                {copy.quoteTitle}
-                <br />
-                <span className="muted-heading">{copy.quoteSubtitle}</span>
-              </h2>
+
+        <section className="wrap usa-launch-block">
+          <p className="usa-kicker">{copy.pathEyebrow}</p>
+          <h2>
+            {copy.pathTitle} <em>{copy.pathSubtitle}</em>
+          </h2>
+          <p className="usa-lead">{copy.pathIntro}</p>
+          <ol className="usa-launch-grid">
+            {copy.steps.map((step, index) => (
+              <li key={step.title}>
+                <small>{String(index + 1).padStart(2, "0")} · {step.status}</small>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="usa-feed-band">
+          <div className="wrap">
+            <p className="usa-kicker">{copy.quoteEyebrow}</p>
+            <h2>
+              {copy.quoteTitle} <em>{copy.quoteSubtitle}</em>
+            </h2>
+            <p className="usa-lead">{copy.quoteIntro}</p>
+            <div className="usa-feed-frame" aria-hidden="true">
+              <div className="usa-feed-scan" />
+              <p>US distributor feed</p>
+              <strong>Opening Soon</strong>
             </div>
-            <div className="section-intro">
-              <p>{copy.quoteIntro}</p>
-            </div>
-          </div>
-          {copy.quotes.length > 0 && (
-            <div className="usa-quote-grid">
-              {copy.quotes.map((card, index) => (
-                <article
-                  className="usa-quote-card"
-                  key={`${index}-${card.title}`}
-                >
-                  <small>{card.label}</small>
+            <div className="usa-launch-grid">
+              {copy.quotes.map((card) => (
+                <article key={card.title}>
+                  <small>{card.label} · {card.hold}</small>
                   <h3>{card.title}</h3>
                   <p>{card.body}</p>
-                  {card.hold && <strong>{card.hold}</strong>}
                 </article>
               ))}
             </div>
-          )}
-        </section>
-        <section className="wrap section" aria-label="Contact the team">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">{copy.contactEyebrow}</div>
-              <h2>
-                {copy.contactTitle}
-                <br />
-                <span className="muted-heading">{copy.contactSubtitle}</span>
-              </h2>
-            </div>
-            <div className="section-intro">
-              <p>{copy.contactIntro}</p>
-              <Link className="button red" href="/contact">
-                Contact Custom Nation <ArrowUpRight size={19} />
-              </Link>
-            </div>
           </div>
+        </section>
+
+        <section className="wrap usa-launch-close">
+          <p className="usa-kicker">{copy.contactEyebrow}</p>
+          <h2>
+            {copy.contactTitle} <em>{copy.contactSubtitle}</em>
+          </h2>
+          <p className="usa-lead">{copy.contactIntro}</p>
+          <Link className="button red" href="/customise">
+            Build Your Rifle <ArrowUpRight size={18} />
+          </Link>
         </section>
       </main>
       <SiteFooter />

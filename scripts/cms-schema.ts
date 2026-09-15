@@ -150,13 +150,58 @@ const usa = z
     contactIntro: text,
   })
   .strict();
+
+const special = z.object({
+  slug: slugSchema,
+  name: short.min(1),
+  description: text,
+  summary: text,
+  priceCents: z.number().int().min(0),
+  currency: z.literal("ZAR"),
+  active: z.boolean(),
+  sortOrder: z.number().int().min(0).max(100000),
+  sku: short,
+  image: media.optional().or(z.literal("")),
+  highlights: z.array(text).max(50),
+  terms: text,
+}).strict();
+const stepKey = z.enum(["stock","barrel-brand","stainless-spec","carbon-addon","trigger","case"]);
+const configuratorGroup = z.object({
+  slug: slugSchema,
+  name: short.min(1),
+  description: text,
+  stepKey,
+  selection: z.enum(["single","optional"]),
+  sortOrder: z.number().int().min(0).max(100000),
+  active: z.boolean(),
+  helpText: text,
+}).strict();
+const configuratorOption = z.object({
+  slug: slugSchema,
+  name: short.min(1),
+  description: text,
+  groupSlug: slugSchema,
+  parentSlug: short,
+  stepKey,
+  priceCents: z.number().int().min(0),
+  currency: z.literal("ZAR"),
+  active: z.boolean(),
+  sortOrder: z.number().int().min(0).max(100000),
+  sku: short,
+  specFamily: z.enum(["","rimfire","centrefire"]),
+  clearsContour: z.boolean(),
+  image: media.optional().or(z.literal("")),
+}).strict();
 export const schemas = {
   brand,
   collection,
   article,
   page: z.discriminatedUnion("slug", [home, usa]),
+  special,
+  "configurator-group": configuratorGroup,
+  "configurator-option": configuratorOption,
 };
-export const kindSchema = z.enum(["brand", "collection", "article", "page"]);
+export const kindSchema = z.enum(["brand", "collection", "article", "page", "special", "configurator-group", "configurator-option"]);
 export type EditorialKind = z.infer<typeof kindSchema>;
 export type EditorialContent = z.infer<(typeof schemas)[EditorialKind]>;
 export const actionSchema = z

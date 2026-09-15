@@ -1,5 +1,8 @@
-/** Public homepage stays Coming Soon on purpose. /customise, /usa, /calculator and staff routes stay reachable. Brand pages stay gated. */
+/** Public homepage stays Coming Soon until the owner flips COMING_SOON_ONLY.
+ *  Operations and Client portal stay off the public header even after that flip.
+ */
 export const COMING_SOON_ONLY = true;
+export const PUBLIC_PORTAL_LINKS = false;
 
 const ALLOWED_EXACT = new Set([
   "/",

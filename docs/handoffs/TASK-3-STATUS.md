@@ -14,6 +14,8 @@ Updated 2026-09-15. **In progress; no new deployment or production migration.**
 
 ## Coordination / launch blockers
 
+**Task 1 runtime finding:** `node scripts/release-session-check.mjs` on the baseline built Worker (loopback 18973, synthetic staff) passes 10/11 cases, but cross-origin POST `/api/content` with JSON body returns Wrangler ProxyWorker 500 `Network connection lost` instead of 403, repeated twice. Missing-origin POST and cross-origin bodyless logout return 403. Recheck on integrated middleware; investigate unread request-body rejection if still present. Evidence `.local-data/release-evidence/local-session.json` and `local-worker.log`. Follow-up isolates this to reused Node sockets through Wrangler after early body rejection: each request with `Connection: close` returns the correct 403/503. The local harness now uses independent connections and all 11 cases pass; original failure evidence retained as `local-session-proxy-failure.json`. Production/live browser origin acceptance remains required. No application auth policy was loosened.
+
 Task 1 owns durable editing, public loaders and Operations; Task 2 owns public presentation. Neither implementation is taken over here.
 
 **Public UI contract needed:** `/customise` currently advertises a rifle configuration/quote flow and `/account` presents an unconnected client login. Full informational launch must clearly render unavailable states and prevent fake submissions. Task 2 should own the public unavailable presentation; Task 1 should keep unsupported APIs closed. This request is limited to launch availability messaging, not implementing these integrations. Review `/experience` and customer document routes too.
@@ -27,3 +29,5 @@ Complete independent runtime/security audit and acceptance harness, then integra
 ## Shared integration details
 
 Task 1 interface read: `migrations/cms/0001_editorial.sql` adds `cn_editorial_records` and `cn_editorial_events`; old `content_entries` remains. Published endpoint `/api/public/content` intentionally permits anonymous safe reads; the release security harness must treat it separately from private APIs. Keep Task 1 hooks/imports when integrating Task 2 markup. Local release test ports: 18973/18974.
+
+Task 2 flags the inherited ordering UI for release handling. Proposed Task 3 integration change: render a static, clearly unavailable page for `/customise`, `/account`, `/account/documents/*` and `/experience` before those components mount; disable customer calls without changing quote/configurator logic. Apply only after owners finish overlapping route/root work, preserving their loaders and markup.

@@ -9,7 +9,7 @@ Updated 2026-09-15. **In progress; no new deployment or production migration.**
 - Both remote implementation branches currently at `3abfe846059044837fadda84ef6b5fe1e1994e36`; Tasks 1 and 2 are actively implementing. Integrate only their completed exact SHAs.
 - Current checkout starts at `3abfe846059044837fadda84ef6b5fe1e1994e36` (handoff documentation on top of main).
 - Locked clean installation passed. Current production dependency audit: zero vulnerabilities. Baseline typecheck and lint pass (15 inherited warnings); 257 tests pass, 4 skip; Cloudflare build and generated-config dry run pass. Tests required process access outside the sandbox. Live HTTP: 33 checks pass. Live browser: 12 route/viewport cases plus 12 links pass at 320/390/768/1440; these are Coming Soon checks only.
-- Read-only Cloudflare audit confirms active version `6299d2d8-27c1-451a-a9bb-8a55cac5f336` at 100%. Existing D1 has 15 tables including legacy `content_entries`; schema-only evidence saved. No rows read or written.
+- Read-only Cloudflare audit confirms active version `6299d2d8-27c1-451a-a9bb-8a55cac5f336` at 100%. Existing D1 has 14 tables including legacy `content_entries`; schema-only evidence saved. No rows read or written.
 - Evidence directory (ignored): `.local-data/release-evidence/`.
 
 ## Coordination / launch blockers
@@ -22,6 +22,10 @@ Task 1 owns durable editing, public loaders and Operations; Task 2 owns public p
 
 Coming Soon stays enabled until content decisions, durable editing acceptance and real staff login acceptance pass. No default-branch merge is authorized for this release; push exact deployed source on the release branch. DNS cutover is outside this deployment authority.
 
+## Backup approval required
+
+Automatic approval review rejected the full remote D1 export because it may copy private customer/session/accounting data and requires explicit authorization for that sensitive copy. Requested owner approval for a restricted Git-ignored SQL backup at `.local-data/release-backups/d1-before-launch-20260915.sql`. No export or production mutation ran. Continue local work; do not migrate production until authorized backup succeeds.
+
 ## Next
 
 Complete independent runtime/security audit and acceptance harness, then integrate completed owners' commits; compare migrations with live schema; back up before any production changes. Record actual local/live results separately. Real Google allowed/denied account and live editor acceptance requires owner interaction, never passwords or secrets in chat.
@@ -31,3 +35,5 @@ Complete independent runtime/security audit and acceptance harness, then integra
 Task 1 interface read: `migrations/cms/0001_editorial.sql` adds `cn_editorial_records` and `cn_editorial_events`; old `content_entries` remains. Published endpoint `/api/public/content` intentionally permits anonymous safe reads; the release security harness must treat it separately from private APIs. Keep Task 1 hooks/imports when integrating Task 2 markup. Local release test ports: 18973/18974.
 
 Task 2 flags the inherited ordering UI for release handling. Proposed Task 3 integration change: render a static, clearly unavailable page for `/customise`, `/account`, `/account/documents/*` and `/experience` before those components mount; disable customer calls without changing quote/configurator logic. Apply only after owners finish overlapping route/root work, preserving their loaders and markup.
+
+Migration compatibility: proposed CMS schema SHA-256 `fbd20efaa81ca8f326ae3da95128f43602f116d6dba8b5a742be3342304b35a7` passes schema-only in-memory SQLite validation against all 14 existing table definitions. Only two CMS tables added; audit trigger failure rolls back parent mutation. This is not a real D1 persistence check. Evidence: `.local-data/release-evidence/migration-compatibility.json`.

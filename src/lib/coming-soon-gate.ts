@@ -1,5 +1,5 @@
-/** Public site stays on Coming Soon until this is set to false. */
-export const COMING_SOON_ONLY = true;
+/** Public site is open on the recovery branch. Flip back to true to re-gate. */
+export const COMING_SOON_ONLY = false;
 
 const ALLOWED_EXACT = new Set(["/", "/operations", "/privacy", "/favicon.ico", "/favicon.svg", "/robots.txt"]);
 const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
@@ -19,10 +19,9 @@ export function comingSoonShouldRedirect(pathname: string) {
   return !isComingSoonAllowedPath(pathname);
 }
 
-/** Separate integrations remain unavailable even when the informational site opens. */
-export function isUnavailableLaunchPath(pathname: string) {
-  const path = pathname.replace(/\/+$/, "") || "/";
-  return ["/customise", "/account", "/experience"].includes(path) || path.startsWith("/account/");
+/** Launch request restored /customise and /account. Keep this empty until an owner re-blocks a path. */
+export function isUnavailableLaunchPath(_pathname: string) {
+  return false;
 }
 
 /** Enable only after the separate notification owner verifies live signup. */

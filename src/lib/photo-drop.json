@@ -23,6 +23,54 @@
       "name": "Project X Hunter_05.png",
       "dest": "public/images/brand-photography/hardy/project-x-hunter.jpg",
       "model": "Project X Hunter"
+    },
+    {
+      "id": "176Tn7Al6J6HC0V7DFeIOA-mYoiUElHdL",
+      "name": "coupe-de-grace-bolt-action-american-rifle-company.png",
+      "dest": "public/images/brand-photography/american-rifle-company/coup-de-grace.jpg",
+      "model": "Coup de Gr\u00e2ce"
+    },
+    {
+      "id": "1wZoyw778SRUou6kl7vGN7Y22cbt4xVMl",
+      "name": "American Rifle Company Xylo Rifle.png",
+      "dest": "public/images/brand-photography/american-rifle-company/xylo.jpg",
+      "model": "Xylo"
+    },
+    {
+      "id": "1fiuhLVwo8M0StxYOfvvwWDYiFRMNx-Q7",
+      "name": "Rimfire-Prefit-1-1.jpg",
+      "dest": "public/images/brand-photography/international-barrels/rimfire.jpg",
+      "model": "IBI rimfire"
+    },
+    {
+      "id": "1ChOTQ6g7EwFtxzIMjGCQltaJWkNzi56z",
+      "name": "IBI-ULTIMATUM-HMB-ACTION-SS.png",
+      "dest": "public/images/brand-photography/international-barrels/hmb-action.jpg",
+      "model": "IBI HMB"
+    },
+    {
+      "id": "1bD-XFjMhmkSYLt_xgGF4yQeohzapZpO2",
+      "name": "VOERE-X5-50-BMG.png",
+      "dest": "public/images/brand-photography/voere/x5.jpg",
+      "model": "X5"
+    },
+    {
+      "id": "104594MbsOkJ9PimJo9a9CYYWYamSz8Tp",
+      "name": "lone-peak-arms-fuzion-nitride-338-action-alpine-cut-2_4.png",
+      "dest": "public/images/brand-photography/associated/lone-peak-fuzion.jpg",
+      "model": "Lone Peak Fuzion"
+    },
+    {
+      "id": "14CV6Us93UESxhBp1L3o4b3FXsJayMDgd",
+      "name": "TerminusActions-Zeus.png",
+      "dest": "public/images/brand-photography/associated/terminus-zeus.jpg",
+      "model": "Terminus Zeus"
+    },
+    {
+      "id": "1HflrpYVWdYZOHI60n6K8dWjpT8wO0T1c",
+      "name": "TerminusActions-Apollolite.png",
+      "dest": "public/images/brand-photography/associated/terminus-apollo-lite.jpg",
+      "model": "Terminus Apollo Lite"
     }
   ],
   "ban": [

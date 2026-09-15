@@ -3,46 +3,43 @@
 Drop these onto the VPS checkout. Do not put Take 6, wheel, Custom Nation or Tactical Nation files on the pages.
 Keep vibrance. No catalogue cutouts.
 
-## Hardy Rifle
-Have: Hybrid action, Carbon Hunter.
-Need:
-- Project X — full rifle, not a cutout
-- Project X Hunter — Drive file `The Project X Hunter_05.png` (id `1eb0B_s22Osy6Kb0AsJ8EP1C3xjyyF9rg`) → `public/images/brand-photography/hardy/project-x-hunter.jpg`
+## Mapped from the new Drive folder (copy on VPS, not Git)
 
-## Grayboe
-Have: Flagstaff, Halo, Phoenix 2, Core field photos.
-Need: nothing unless you want Eagle (not on the page).
+- ARC Coup de Grâce → `public/images/brand-photography/american-rifle-company/coup-de-grace.jpg`
+- ARC Xylo → `public/images/brand-photography/american-rifle-company/xylo.jpg`
+- IBI rimfire → `public/images/brand-photography/international-barrels/rimfire.jpg`
+- IBI HMB action → `public/images/brand-photography/international-barrels/hmb-action.jpg`
+- VOERE X5 → `public/images/brand-photography/voere/x5.jpg`
+- Lone Peak Fuzion → `public/images/brand-photography/associated/lone-peak-fuzion.jpg`
+- Terminus Zeus → `public/images/brand-photography/associated/terminus-zeus.jpg`
 
-## Falcon Optical Systems
-Have: S40i+ stock, T50i+ right (no wheel), Endura S10i+ leaves.
-Need: nothing required.
+Skipped every file with Custom Nation / Tactical Nation in the name.
 
-## International Barrels
-Have: workshop shots on stainless, carbon, barrelled actions.
-Need:
-- Rimfire barrel — one real shop or product photo, not a configurator cutout
+## Still missing
 
-## VOERE
-Have: none. Cards are wordmarks. Take them off voere.com / voere-shop.com.
-Need one photo each:
+### Hardy Rifle
+- Project X
+- Project X Hunter (Drive file already listed)
+
+### VOERE
+Folder only had M2 and X5 (most M2 files named Custom Nation — skipped).
+Need field or shop shots, not cutouts:
 - LBW Hunter
 - Hunter Deluxe
 - Victor 3
 - Victor 3 Rimfire
-- X5
 - X3
-- M2
+- M2 (clean file, no Custom Nation in the name)
 - Alpha
-No black-background catalogue cutouts. Field or shop shots only.
 
-## American Rifle Company
-Need:
-- Coup de Grâce action
-- Xylo chassis
-
-## HST Mechanik
-Need:
+### HST Mechanik
 - A30 action
 
-## Associated
-Shell is named. Photos optional later: Lone Peak, Terminus, Faxon, Warrior, TriggerTech, Borden, Proof Research, Custom Rifle Barrels, Lothar Walther.
+### Associated (optional)
+- Faxon FX7
+- Warrior G7 Comp
+- TriggerTech Diamond (the files in Drive have Custom Nation in the name)
+- Borden
+- Proof Research product shot
+- CRB
+- Lothar Walther

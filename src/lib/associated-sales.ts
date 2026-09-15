@@ -1,13 +1,18 @@
 /** Associated makers. Short, brand-first. Fit them in the build. */
 
-export const associatedSales: Record<string, { line: string; models: string }> = {
+export const associatedSales: Record<
+  string,
+  { line: string; models: string; image?: string }
+> = {
   "lone-peak-arms": {
     line: "Fuzion and Razor. American actions built to run hard and stay simple.",
     models: "Fuzion / Razor",
+    image: "/images/brand-photography/associated/lone-peak-fuzion.jpg",
   },
   terminus: {
     line: "Zeus and Apollo Lite. Actions for a rifle you intend to shoot a lot.",
     models: "Zeus / Apollo Lite",
+    image: "/images/brand-photography/associated/terminus-zeus.jpg",
   },
   faxon: {
     line: "The FX7. Faxon’s bolt action on a Remington 700 footprint.",
@@ -41,4 +46,8 @@ export const associatedSales: Record<string, { line: string; models: string }> =
 
 export function associatedLine(slug: string, fallback: string) {
   return associatedSales[slug]?.line || fallback;
+}
+
+export function associatedImage(slug: string) {
+  return associatedSales[slug]?.image;
 }

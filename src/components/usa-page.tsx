@@ -1,22 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import "@/styles/usa-launch.css";
-import copy from "@/lib/usa-data.json";
+import { usaCopy } from "@/lib/usa";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 
-
 export function UsaBuyPage() {
-  const copy = requireCopy();
-  if (!copy) {
-    return (
-      <>
-        <SiteHeader />
-        <main id="main" className="wrap">
-          <h1>Page unavailable</h1>
-        </main>
-        <SiteFooter />
-      </>
-    );
-  }
+  const copy = usaCopy();
   return (
     <>
       <SiteHeader />

@@ -1,7 +1,7 @@
 import { useRouteContext } from "@tanstack/react-router";
+import { staticPublishedContent } from "./static-published-content";
+
 export function usePublishedContent() {
   const { publishedContent } = useRouteContext({ from: "__root__" });
-  if (!publishedContent)
-    throw new Error("Published website content is unavailable.");
-  return publishedContent;
+  return publishedContent ?? staticPublishedContent();
 }

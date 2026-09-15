@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect, isUnavailableLaunchPath } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
+import { staticPublishedContent } from "@/lib/static-published-content";
 import { LaunchUnavailable } from "@/components/launch-unavailable";
 import appCss from "../styles.css?url";
 
@@ -13,7 +14,13 @@ export const Route = createRootRoute({
     if (comingSoonShouldRedirect(location.pathname)) {
       throw redirect({ to: "/" });
     }
-    return { publishedContent: COMING_SOON_ONLY || location.pathname.startsWith("/operations") || location.pathname.startsWith("/account") ? null : await loadPublishedContent() };
+    if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
+      return { publishedContent: null };
+    }
+    if (COMING_SOON_ONLY) {
+      return { publishedContent: staticPublishedContent() };
+    }
+    return { publishedContent: await loadPublishedContent() };
   },
   head: () => ({
     meta: [

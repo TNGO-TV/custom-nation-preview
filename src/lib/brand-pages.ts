@@ -17,10 +17,11 @@ export type BrandPage = {
 export const brandPages: Record<string, BrandPage> = {
   "american-rifle-company": {
     hero: {
-      src: "/images/configurator/arc-xylo.png",
-      alt: "American Rifle Company Xylo chassis",
-      width: 599,
-      height: 312,
+      src: "/images/brands/american-rifle-company.png",
+      alt: "American Rifle Company logo",
+      width: 800,
+      height: 400,
+      fit: "contain",
     },
     groups: [
       {
@@ -35,8 +36,8 @@ export const brandPages: Record<string, BrandPage> = {
   },
   hardy: {
     hero: {
-      src: "/images/brand-photography/hardy/hybrid-alpine.jpg",
-      alt: "Hardy Hybrid in the Southern Alps",
+      src: "/images/brand-photography/hardy/carbon-hunter.jpg",
+      alt: "Hikers carrying rifles through mountain terrain",
       width: 1800,
       height: 1200,
       fit: "cover",
@@ -53,10 +54,11 @@ export const brandPages: Record<string, BrandPage> = {
   },
   "international-barrels": {
     hero: {
-      src: "/images/configurator/ibi-stainless-barrels.png",
-      alt: "IBI Precision Systems stainless barrels",
-      width: 800,
-      height: 400,
+      src: "/images/brand-photography/international-barrels/workshop-equipment.jpg",
+      alt: "IBI Precision Systems workshop",
+      width: 1600,
+      height: 1067,
+      fit: "cover",
     },
     groups: [
       {
@@ -76,8 +78,8 @@ export const brandPages: Record<string, BrandPage> = {
   },
   grayboe: {
     hero: {
-      src: "/images/brand-photography/grayboe/flagstaff-field.jpg",
-      alt: "Grayboe Flagstaff in the field",
+      src: "/images/brand-photography/grayboe/halo-field.jpg",
+      alt: "Grayboe Halo stock detail with a mounted optic",
       width: 1800,
       height: 1201,
       fit: "cover",
@@ -94,10 +96,11 @@ export const brandPages: Record<string, BrandPage> = {
   },
   "falcon-optics": {
     hero: {
-      src: "/images/originals/falcon-s40i-stock.jpg",
-      alt: "Falcon Optical Systems S40i+",
-      width: 1600,
-      height: 900,
+      src: "/images/brands/falcon-optics.png",
+      alt: "Falcon Optical Systems logo",
+      width: 800,
+      height: 400,
+      fit: "contain",
     },
     groups: [
       {
@@ -111,10 +114,11 @@ export const brandPages: Record<string, BrandPage> = {
   },
   voere: {
     hero: {
-      src: "/images/collection/voere-x3.png",
-      alt: "VOERE X3 precision rifle",
+      src: "/images/brands/voere.png",
+      alt: "VOERE logo",
       width: 800,
-      height: 240,
+      height: 400,
+      fit: "contain",
     },
     groups: [
       {
@@ -128,21 +132,16 @@ export const brandPages: Record<string, BrandPage> = {
   },
   "hst-mechanik": {
     hero: {
-      src: "/images/configurator/hst-a30.png",
-      alt: "HST Mechanik A30 action",
+      src: "/images/brands/hst-mechanik.png",
+      alt: "HST Mechanik logo",
       width: 800,
       height: 400,
+      fit: "contain",
     },
     groups: [{ id: "brand-collection", eyebrow: "HST MECHANIK", title: "THE A30.", slugs: ["hst-a30"] }],
     specials: true,
   },
   "lone-peak-arms": {
-    hero: {
-      src: "/images/configurator/lone-peak-fuzion-razor.png",
-      alt: "Lone Peak Arms Fuzion and Razor actions",
-      width: 800,
-      height: 400,
-    },
     groups: [
       {
         id: "brand-collection",
@@ -153,12 +152,6 @@ export const brandPages: Record<string, BrandPage> = {
     ],
   },
   terminus: {
-    hero: {
-      src: "/images/configurator/terminus-zeus-apollo.png",
-      alt: "Terminus Zeus and Apollo actions",
-      width: 800,
-      height: 400,
-    },
     groups: [
       {
         id: "brand-collection",
@@ -172,21 +165,9 @@ export const brandPages: Record<string, BrandPage> = {
     groups: [{ id: "brand-collection", eyebrow: "FAXON FIREARMS", title: "THE FX7.", slugs: ["faxon-fx7"] }],
   },
   warrior: {
-    hero: {
-      src: "/images/configurator/warrior-g7-comp.png",
-      alt: "Warrior Gen 7 Comp chassis",
-      width: 800,
-      height: 400,
-    },
     groups: [{ id: "brand-collection", eyebrow: "WARRIOR", title: "THE G7 COMP.", slugs: ["warrior-g7-comp"] }],
   },
   triggertech: {
-    hero: {
-      src: "/images/configurator/triggertech-diamond.png",
-      alt: "TriggerTech Diamond trigger",
-      width: 800,
-      height: 400,
-    },
     groups: [{ id: "brand-collection", eyebrow: "TRIGGERTECH", title: "DIAMOND.", slugs: ["triggertech-diamond"] }],
   },
   borden: {

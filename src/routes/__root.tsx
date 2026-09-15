@@ -27,13 +27,14 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: APP_NAME },
-      { name: "theme-color", content: "#f9f8f5" },
+      { name: "theme-color", content: "#0a0a0a" },
+      { name: "application-name", content: APP_NAME },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "icon", type: "image/png", href: "/images/custom-nation-logo.png" },
+      { rel: "apple-touch-icon", href: "/images/custom-nation-logo.png" },
       { rel: "stylesheet", href: appCss.includes("?") ? `${appCss}&direct` : `${appCss}?direct` },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],
   }),
   component: RootDocument,
@@ -42,7 +43,7 @@ export const Route = createRootRoute({
 function RootDocument() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-ZA" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

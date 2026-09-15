@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
-import { SiteFooter, SiteHeader, PageIntro } from "@/components/site-chrome";
+import { ArrowUpRight } from "lucide-react";
+import { Link, SiteFooter, SiteHeader, PageIntro } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
@@ -29,10 +30,16 @@ function AssociatedBrandsPage() {
       <SiteHeader />
       <main id="main" className="directory-page">
         <PageIntro
-          title="ASSOCIATED BRANDS."
+          number="ASSOCIATED"
+          title="THE REST OF THE RIFLE."
           description="Lone Peak. Terminus. Faxon. Warrior. TriggerTech. Borden. Proof Research. Custom Rifle Barrels. Lothar Walther. Fit them in the build."
         />
         <BrandDirectory relationship="associated" />
+        <section className="wrap" style={{ paddingBottom: 72 }}>
+          <Link className="button red" href="/customise">
+            Build Your Rifle <ArrowUpRight size={19} />
+          </Link>
+        </section>
       </main>
       <SiteFooter />
     </>

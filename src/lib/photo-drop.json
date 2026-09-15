@@ -1,76 +1,76 @@
 {
-  "note": "Custom Nation in a filename is fine. Ban only Take 6, wheel shots, and photos that have CN/Tactical Nation branding in the frame.",
+  "note": "No branding in the pixels. Source names may say Take 6 or Custom Nation. Dest names are SEO: brand-model, no take-6/custom-nation/tactical-nation.",
   "copy": [
     {
       "id": "1CHC5tzkziSO71suvtwzKybYes_in6vB_",
       "name": "T50i+ Stock.jpg",
-      "dest": "public/images/brand-photography/falcon/t50i-stock.jpg",
+      "dest": "public/images/brand-photography/falcon/falcon-t50i-plus.jpg",
       "model": "T50i+"
     },
     {
       "id": "1pnnrvMUN5_URucRWnNbkQzAoI5iBSGtE",
       "name": "Stock.jpg",
-      "dest": "public/images/brand-photography/falcon/endura-stock.jpg",
+      "dest": "public/images/brand-photography/falcon/falcon-endura-s10i-plus.jpg",
       "model": "Endura S10i+"
     },
     {
       "id": "19_yozNCI8XJZM4TkgEj2cwXt3o6nV69X",
       "name": "2Q7A9538.jpg",
-      "dest": "public/images/brand-photography/hardy/hybrid.jpg",
+      "dest": "public/images/brand-photography/hardy/hardy-rifle-hybrid.jpg",
       "model": "Hybrid"
     },
     {
-      "id": "14qZHB_6s8hR5O17_yCZ35y05Xd1Mwpxc",
-      "name": "20241014-DSC_5789.jpg",
-      "dest": "public/images/brand-photography/hardy/project-x.jpg",
+      "id": "1UANpHuhiDIS5Ul4nFGoXkVmMiWpcg-WQ",
+      "name": "PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg",
+      "dest": "public/images/brand-photography/hardy/hardy-rifle-project-x.jpg",
       "model": "Project X"
     },
     {
       "id": "1gTayQdmmCNd1tayJW4AvthDIg8Y9hq5O",
       "name": "hardy-rifle-project-x-hunter-custom-nation.jpg",
-      "dest": "public/images/brand-photography/hardy/project-x-hunter.jpg",
+      "dest": "public/images/brand-photography/hardy/hardy-rifle-project-x-hunter.jpg",
       "model": "Project X Hunter"
     },
     {
-      "id": "11POQsPu0erR-aKPsqGfJN0Lh-OEOqa-N",
-      "name": "HardyRifle_CarbonHunter_TimsStag-16.jpg",
-      "dest": "public/images/brand-photography/hardy/carbon-hunter.jpg",
+      "id": "1E4K_l9kHPyCZ59C11bcU_fwSjg6o4MSe",
+      "name": "project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg",
+      "dest": "public/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter.jpg",
       "model": "Project X Carbon Hunter"
     },
     {
       "id": "176Tn7Al6J6HC0V7DFeIOA-mYoiUElHdL",
       "name": "coupe-de-grace-bolt-action-american-rifle-company.png",
-      "dest": "public/images/brand-photography/american-rifle-company/coup-de-grace.jpg",
-      "model": "Coup de Gr\u00e2ce"
+      "dest": "public/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace.jpg",
+      "model": "Coup de Grâce"
     },
     {
       "id": "1wZoyw778SRUou6kl7vGN7Y22cbt4xVMl",
       "name": "American Rifle Company Xylo Rifle.png",
-      "dest": "public/images/brand-photography/american-rifle-company/xylo.jpg",
+      "dest": "public/images/brand-photography/american-rifle-company/american-rifle-company-xylo.jpg",
       "model": "Xylo"
     },
     {
       "id": "1fiuhLVwo8M0StxYOfvvwWDYiFRMNx-Q7",
       "name": "Rimfire-Prefit-1-1.jpg",
-      "dest": "public/images/brand-photography/international-barrels/rimfire.jpg",
+      "dest": "public/images/brand-photography/international-barrels/ibi-rimfire-prefit.jpg",
       "model": "IBI rimfire"
     },
     {
       "id": "1ChOTQ6g7EwFtxzIMjGCQltaJWkNzi56z",
       "name": "IBI-ULTIMATUM-HMB-ACTION-SS.png",
-      "dest": "public/images/brand-photography/international-barrels/hmb-action.jpg",
+      "dest": "public/images/brand-photography/international-barrels/ibi-hmb-action.jpg",
       "model": "IBI HMB"
     },
     {
       "id": "1LnkkdsTG52oGPtLmdti4ob6rJqIWgc3R",
       "name": "Voere-M2-Tactical-rifle-The-Custom-Nation.jpg",
-      "dest": "public/images/brand-photography/voere/m2.jpg",
+      "dest": "public/images/brand-photography/voere/voere-m2.jpg",
       "model": "M2"
     },
     {
       "id": "1bD-XFjMhmkSYLt_xgGF4yQeohzapZpO2",
       "name": "VOERE-X5-50-BMG.png",
-      "dest": "public/images/brand-photography/voere/x5.jpg",
+      "dest": "public/images/brand-photography/voere/voere-x5.jpg",
       "model": "X5"
     },
     {
@@ -98,7 +98,7 @@
       "model": "TriggerTech Diamond"
     }
   ],
-  "ban": ["take 6", "take-6", "wheel", "f125", "125mm"],
+  "ban": ["wheel", "f125", "125mm"],
   "resize": {
     "maxEdge": 2400,
     "quality": 90,

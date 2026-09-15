@@ -180,22 +180,26 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
-            <Link
-              href="/operations"
-              className="portal-link"
-              aria-label="Staff operations"
-            >
-              <span>Operations</span>
-              <ArrowUpRight size={15} />
-            </Link>
-            <Link
-              href="/account"
-              className="portal-link"
-              aria-label="Client portal"
-            >
-              <span>Client portal</span>
-              <ArrowUpRight size={15} />
-            </Link>
+            {!COMING_SOON_ONLY ? (
+              <>
+                <Link
+                  href="/operations"
+                  className="portal-link"
+                  aria-label="Staff operations"
+                >
+                  <span>Operations</span>
+                  <ArrowUpRight size={15} />
+                </Link>
+                <Link
+                  href="/account"
+                  className="portal-link"
+                  aria-label="Client portal"
+                >
+                  <span>Client portal</span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              </>
+            ) : null}
             <Dialog.Trigger asChild>
               <button
                 aria-label="Open navigation"
@@ -256,14 +260,18 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   </Link>
                 ),
               )}
-              <Link href="/operations" onClick={() => setOpen(false)}>
-                Operations
-                <ArrowUpRight />
-              </Link>
-              <Link href="/account" onClick={() => setOpen(false)}>
-                Client portal
-                <ArrowUpRight />
-              </Link>
+              {!COMING_SOON_ONLY ? (
+                <>
+                  <Link href="/operations" onClick={() => setOpen(false)}>
+                    Operations
+                    <ArrowUpRight />
+                  </Link>
+                  <Link href="/account" onClick={() => setOpen(false)}>
+                    Client portal
+                    <ArrowUpRight />
+                  </Link>
+                </>
+              ) : null}
             </nav>
             <p>PRETORIA · SOUTH AFRICA</p>
           </Dialog.Content>
@@ -301,7 +309,7 @@ export function SiteFooter() {
         </div>
         <div>
           <span className="eyebrow">YOUR SPACE</span>
-          <Link href="/account">Client portal</Link>
+          {!COMING_SOON_ONLY ? <Link href="/account">Client portal</Link> : null}
           <Link href="/news">News</Link>
           <Link href="/contact">Contact the team</Link>
           {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}

@@ -369,18 +369,18 @@
   font-size: clamp(2.25rem, 5vw, 4rem);
   max-width: 18ch;
   line-height: 1.02;
-  color: var(--ink);
+  color: var(--cream);
 }
 .house-hero p,
 .house-hero .eyebrow,
 .house-hero .eyebrow.light {
-  color: var(--ink);
+  color: var(--cream);
 }
 .house-hero .hero-shade,
 .coming-soon.house-hero .coming-soon-shade {
   background:
-    linear-gradient(180deg, #1a201d55 0%, transparent 28%),
-    linear-gradient(0deg, var(--cream) 0%, #f9f8f5f2 20%, #f9f8f500 52%);
+    linear-gradient(180deg, #111814c4 0%, #11181466 24%, transparent 44%),
+    linear-gradient(0deg, #111814f0 0%, #111814b8 34%, transparent 70%);
 }
 .house-stats {
   background: var(--cream);
@@ -685,6 +685,12 @@
 .coming-soon-bottom {
   color: var(--ink);
 }
+.coming-soon.house-hero h1,
+.coming-soon.house-hero .coming-soon-kicker,
+.coming-soon.house-hero .coming-soon-lead,
+.coming-soon.house-hero .coming-soon-contact {
+  color: var(--cream);
+}
 .coming-soon-kicker {
   text-transform: none;
   letter-spacing: 0.04em;
@@ -988,8 +994,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, #1a201d44 0%, transparent 28%),
-    linear-gradient(0deg, var(--cream) 0%, #f9f8f5f0 18%, transparent 52%);
+    linear-gradient(180deg, #111814c4 0%, #11181455 24%, transparent 42%),
+    linear-gradient(0deg, #111814ee 0%, #111814b0 36%, transparent 68%);
 }
 .brand-cinematic-copy {
   position: relative;
@@ -1001,11 +1007,11 @@
   margin: 10px 0 14px;
   font-size: clamp(2.4rem, 5vw, 4rem);
   line-height: 1.05;
-  color: var(--ink);
+  color: var(--cream);
 }
 .brand-cinematic-copy p {
   max-width: 42ch;
-  color: var(--ink);
+  color: var(--cream);
 }
 .brand-house-body {
   padding-bottom: 72px;

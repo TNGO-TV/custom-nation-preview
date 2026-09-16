@@ -3,11 +3,11 @@ import { Link } from "@/components/site-chrome";
 
 export function HomeBuilder() {
   return (
-    <section className="home-builder" aria-label="Rifle builder">
+    <section className="home-builder home-builder-spaced" aria-label="Rifle builder">
       <div className="wrap home-builder-explainer">
         <p className="home-builder-kicker">BUILD YOUR RIFLE</p>
         <h2>
-          ORDER THE RIFLE.
+          BUILD YOUR RIFLE.
           <br />
           SEVEN STEPS.
         </h2>

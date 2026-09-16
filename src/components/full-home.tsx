@@ -9,9 +9,6 @@ export function FullHome() {
   const { exclusiveBrands: exclusive, homepage: copy } = usePublishedContent();
   if (!copy) return <><SiteHeader /><main className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
   const heroLines = copy.heroBody.split("\n").filter((line) => line.length);
-  const experienceLines = copy.experienceTitle
-    .split("\n")
-    .filter((line) => line.length);
   return (
     <>
       <SiteHeader overlay />
@@ -121,49 +118,56 @@ export function FullHome() {
             <div>
               <div className="eyebrow">
                 <span className="red-line" />
-                THE FACTS
+                TOP REASONS
               </div>
               <h2>WHY CHOOSE US?</h2>
             </div>
           </div>
-          <ul className="why-choose-grid">
+          <ul className="why-choose-grid why-choose-reasons">
             <li>
-              <strong>7</strong>
-              <span>Exclusive partners, each with its own story</span>
+              <strong>THE LATEST TRENDS</strong>
+              <span>Innovation in precision shooting. New brands when they earn a place on the rifle.</span>
             </li>
             <li>
-              <strong>9</strong>
-              <span>Associated brands in our wider portfolio</span>
+              <strong>PREMIUM QUALITY</strong>
+              <span>Brands, gunsmiths and relationships that hold the work to the highest standard.</span>
             </li>
             <li>
-              <strong>SA</strong>
-              <span>A Pretoria team with an international outlook</span>
+              <strong>NO PRICE WAR</strong>
+              <span>Against exorbitant pricing. Fair value and transparency. Zero compromise.</span>
             </li>
           </ul>
+          <p className="why-choose-line">
+            Why Custom Nation? You get it cheaper. You get premium products. You get better delivery times.
+          </p>
         </section>
 
-        <section className="studio-feature">
-          <div className="studio-feature-inner wrap">
-            <div className="studio-feature-copy">
-              <div className="eyebrow light">
-                <span className="red-line" />
-                {copy.experienceEyebrow}
-              </div>
-              <h2>
-                {experienceLines.map((line, index) => (
-                  <span key={`${index}-${line.slice(0, 12)}`}>
-                    {index > 0 ? <br /> : null}
-                    {line}
-                  </span>
-                ))}
-              </h2>
-              <p>{copy.experienceBody1}</p>
-              <p>{copy.experienceBody2}</p>
-              <Link href="/contact" className="button white">
-                Contact the team <ArrowUpRight size={19} />
-              </Link>
+        <section className="section wrap stand-board" aria-label="Know where you stand">
+          <div className="stand-copy">
+            <div className="eyebrow">
+              <span className="red-line" />
+              THE TRADE
             </div>
+            <h2>KNOW WHERE YOU STAND.</h2>
+            <p>
+              Eighteen months in a queue, or a licensed US FFL and a licensed South African company.
+              Direct access. No extra dealer stack.
+            </p>
           </div>
+          <dl className="stand-contrast">
+            <div>
+              <dt>The old habit</dt>
+              <dd>18-month wait</dd>
+              <dd>Dealer on dealer</dd>
+              <dd>Shelf price as gospel</dd>
+            </div>
+            <div>
+              <dt>This line</dt>
+              <dd>You deal with the source</dd>
+              <dd>One SA company on this side</dd>
+              <dd>20–30% under the usual shelf</dd>
+            </div>
+          </dl>
         </section>
 
         {specials.length > 0 && (
@@ -232,24 +236,24 @@ export function FullHome() {
 
         <HomeBuilder />
 
-        <section
-          className="section wrap usa-home-cta"
-          aria-label="SA to USA initiative"
-        >
+        <section className="section wrap usa-home-cta" aria-label="SA to USA">
           <div className="section-heading">
             <div>
               <div className="eyebrow">
                 <span className="red-line" />
-                {copy.usaEyebrow}
+                SA → USA
               </div>
               <h2>
-                {copy.usaTitle}
+                THE RULEBOOK
                 <br />
-                <span className="muted-heading">{copy.usaSubtitle}</span>
+                <span className="muted-heading">IS OPEN.</span>
               </h2>
             </div>
             <div className="section-intro">
-              <p>{copy.usaBody}</p>
+              <p>
+                South African customers buying straight from a licensed US FFL.
+                A licensed South African company on this side. Direct access. No extra dealer stack.
+              </p>
               <Link className="button red" href="/usa">
                 Open the SA → USA path <ArrowUpRight size={19} />
               </Link>

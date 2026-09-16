@@ -1,6 +1,5 @@
-/** Flip COMING_SOON_ONLY to false when photos are in and the owner says go.
- *  Client portal stays in the header. Operations lives only in the footer bottom.
- */
+/** Flip COMING_SOON_ONLY to false when the owner says the whole site goes public.
+ *  Homepage stays Coming Soon. Brand pages are reviewable now. */
 export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
@@ -17,7 +16,19 @@ const ALLOWED_EXACT = new Set([
   "/favicon.svg",
   "/robots.txt",
 ]);
-const ALLOWED_PREFIXES = ["/auth/", "/api/", "/operations/", "/account/", "/images/", "/fonts/", "/videos/", "/__grok/", "/src/", "/@"];
+const ALLOWED_PREFIXES = [
+  "/auth/",
+  "/api/",
+  "/operations/",
+  "/account/",
+  "/brands",
+  "/images/",
+  "/fonts/",
+  "/videos/",
+  "/__grok/",
+  "/src/",
+  "/@",
+];
 const STATIC_EXT = /\.(?:ico|svg|png|jpe?g|webp|gif|avif|css|js|mjs|map|woff2?|ttf|txt|xml|json|webmanifest|mp4)$/i;
 
 export function isComingSoonAllowedPath(pathname: string) {

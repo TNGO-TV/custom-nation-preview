@@ -9,11 +9,24 @@ const lead: Record<string, string> = {
   grayboe: "/images/brand-photography/grayboe/flagstaff-field.jpg",
   "international-barrels":
     "/images/brand-photography/international-barrels/workshop-detail.jpg",
-  "american-rifle-company": "/images/collection/arc-coup-de-grace.png",
-  voere: "/images/collection/voere-m2.png",
-  "hst-mechanik": "/images/collection/hst-a30.png",
+  "american-rifle-company":
+    "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg",
+  voere: "/images/brand-photography/voere/voere-lbw-hunter-custom-nation.jpg",
+  "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
 };
+
+const fieldShot = new Set([
+  "hardy",
+  "grayboe",
+  "international-barrels",
+  "hst-mechanik",
+  "falcon-optics",
+]);
+
+export function brandHouseFit(slug: string): "cover" | "contain" {
+  return fieldShot.has(slug) ? "cover" : "contain";
+}
 
 const models: Record<string, string> = {
   "hardy-hybrid": "/images/hardy-hybrid.png",

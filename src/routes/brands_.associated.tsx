@@ -51,7 +51,7 @@ function AssociatedBrandsPage() {
                 <article className="brand-strip" id={brand.slug} key={brand.slug}>
                   {visual ? (
                     site ? (
-                      <a className="brand-strip-photo" href={site} target="_blank" rel="noreferrer">
+                      <a className={`brand-strip-photo ${photo ? "fit-contain" : ""}`} href={site} target="_blank" rel="noreferrer">
                         <img
                           className={photo ? "" : "brand-strip-photo-logo"}
                           src={visual}

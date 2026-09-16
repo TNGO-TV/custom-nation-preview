@@ -32,8 +32,8 @@ export function UsaBuyPage() {
                 <dd>20–30%</dd>
               </div>
               <div>
-                <dt>Usual local wait</dt>
-                <dd>18 months</dd>
+                <dt>Licensed FFL</dt>
+                <dd>United States</dd>
               </div>
               <div>
                 <dt>This side</dt>

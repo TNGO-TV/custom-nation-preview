@@ -2,7 +2,7 @@ import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tansta
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
-import { staticPublishedContent } from "@/lib/static-published-content";
+import { loadPublishedContent } from "@/lib/published-content-loader";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Custom Nation";
@@ -15,7 +15,7 @@ export const Route = createRootRoute({
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
       return { publishedContent: null };
     }
-    return { publishedContent: staticPublishedContent() };
+    return { publishedContent: await loadPublishedContent() };
   },
   head: () => ({
     meta: [

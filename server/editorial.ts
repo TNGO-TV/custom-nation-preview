@@ -5,7 +5,7 @@ import news from "../src/lib/news-data.json";
 import { parseContent, type EditorialKind } from "../scripts/cms-schema.ts";
 import { type SeedRecord } from "../scripts/cms-store.ts";
 
-/** File seeds for Operations. Public pages do not read D1. */
+/** File seeds for Operations. Public news overlays from published D1 articles. */
 export function editorialSeeds(): SeedRecord[] {
   const groups: [EditorialKind, unknown[]][] = [
     ["brand", catalogue.brands],

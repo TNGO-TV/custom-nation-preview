@@ -9,7 +9,7 @@ import {
   readWorkspace,
 } from "../../scripts/cms-store.ts";
 import { editorialSeeds } from "../editorial";
-import { staticPublishedContent } from "../../src/lib/static-published-content";
+import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
@@ -61,7 +61,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (path === "/api/public/content") {
       if (request.method !== "GET")
         return json(405, { error: "Method not allowed." });
-      return json(200, staticPublishedContent());
+      return json(200, await publicPublishedContent());
     }
     if (path === "/api/content") {
       const user = staffUser(request, authEnv);

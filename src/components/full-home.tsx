@@ -116,15 +116,15 @@ export function FullHome() {
             </div>
             <dl className="usa-home-split">
               <div>
-                <dt>The old habit</dt>
-                <dd>Eighteen months in a queue</dd>
-                <dd>Dealer on dealer</dd>
-                <dd>Shelf price as gospel</dd>
+                <dt>The line</dt>
+                <dd>Licensed US FFL</dd>
+                <dd>Licensed South African company</dd>
+                <dd>You deal with the source</dd>
               </div>
               <div>
-                <dt>This line</dt>
-                <dd>You deal with the source</dd>
-                <dd>One South African company on this side</dd>
+                <dt>What you get</dt>
+                <dd>Direct access</dd>
+                <dd>No extra dealer stack</dd>
                 <dd>20–30% under the usual shelf</dd>
               </div>
             </dl>

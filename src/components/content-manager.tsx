@@ -395,7 +395,7 @@ export function ContentManager() {
       )}
       {section === "article" && (
         <p className="field-help cms-specials-note">
-          Published articles appear in the news sidebar, on /news, and in search titles. Drafts stay off the public site.
+          Published articles appear on the homepage after SA–USA, on /news, and in search titles. Drafts stay off the public site.
         </p>
       )}
       {section === "configurator" && (

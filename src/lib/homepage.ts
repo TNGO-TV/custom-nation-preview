@@ -18,12 +18,12 @@ const defaults: HomepageCopy = {
   experienceBody1:
     "A licensed US FFL and a licensed South African company. Direct access. No extra dealer stack.",
   experienceBody2:
-    "The old habit is an 18-month wait, dealer on dealer, shelf price as gospel. This line: one SA company on this side, 20–30% under the usual shelf.",
+    "Direct access. One South African company on this side. Expected 20–30% under the usual shelf.",
   usaEyebrow: "SA → USA",
-  usaTitle: "The 18-month wait is optional.",
+  usaTitle: "Direct from the United States.",
   usaSubtitle: "",
   usaBody:
-    "South African shooters buying straight from a licensed US FFL. A licensed South African company on this side. Direct access. Expected 20–30% under the usual shelf.",
+    "A licensed US FFL. A licensed South African company. You deal with the source. Expected 20–30% under the usual shelf.",
   closingEyebrow: "Custom Nation.",
 };
 

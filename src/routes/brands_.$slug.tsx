@@ -1,4 +1,3 @@
-import { usePublishedContent } from "@/lib/use-published-content";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -45,8 +44,9 @@ function BrandPage() {
   const description = sales?.description ?? brand.description;
   const story = sales?.story ?? brand.story;
   const collectionTitle = sales?.collectionTitle ?? "";
-  const heroSrc = brand.heroImage && !bannedMedia(brand.heroImage) ? brand.heroImage : undefined;
-  const heroCover = Boolean(heroSrc) && brand.heroFit === "cover";
+  const firstModelPhoto = sales?.models.find((model) => model.image && !bannedMedia(model.image))?.image;
+  const cmsHero = brand.heroImage && !bannedMedia(brand.heroImage) ? brand.heroImage : undefined;
+  const heroSrc = cmsHero || firstModelPhoto;
   const heroAlt = heroSrc && sales ? sales.captionFor(heroSrc, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (
@@ -64,7 +64,7 @@ function BrandPage() {
             ) : null}
           </div>
           {heroSrc ? (
-            <div className={`brand-profile-mark${brand.logoDark ? " dark-logo" : ""}${heroCover ? " has-photo" : ""}`}>
+            <div className="brand-profile-mark has-photo">
               <img className="brand-mark-photo" src={heroSrc} alt={heroAlt} />
             </div>
           ) : null}
@@ -99,6 +99,11 @@ function BrandPage() {
                       <h3>{model.name}</h3>
                       {model.line ? <p>{model.line}</p> : null}
                     </div>
+                    {sales.cta ? (
+                      <Link className="text-link" href={sales.cta.href}>
+                        {sales.cta.label} <ArrowUpRight size={16} />
+                      </Link>
+                    ) : null}
                   </div>
                 </article>
               ))}

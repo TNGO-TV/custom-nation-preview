@@ -1,5 +1,5 @@
-/** Public house is open. Operations stays out of the header. */
-export const COMING_SOON_ONLY = false;
+/** Public house stays on Coming Soon until launch. */
+export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

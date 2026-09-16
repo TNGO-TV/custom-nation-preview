@@ -87,32 +87,23 @@ function BrandPage() {
           {sales?.models.length ? (
             <section id="brand-collection" className="brand-range-section">
               <h2>{collectionTitle}</h2>
-              <div className="collection-grid">
+              <div className="brand-range">
                 {sales.models.map((model) => {
-                  const image = modelHousePhoto(model.slug, model.image);
+                  const image = model.image || modelHousePhoto(model.slug);
                   return (
-                    <article key={model.slug} className="product-card range-product-image">
-                      <div className="product-visual">
-                        {image && !bannedMedia(image) ? (
+                    <article key={model.slug} className="brand-range-card">
+                      <div className="brand-range-photo">
+                        {image ? (
                           <img src={image} alt={model.name} loading="lazy" decoding="async" />
-                        ) : (
-                          <strong className="brand-wordmark">{model.name}</strong>
-                        )}
+                        ) : null}
                       </div>
-                      <div className="product-description">
-                        <div>
-                          <h3>{model.name}</h3>
-                          {model.line ? <p>{model.line}</p> : null}
-                        </div>
-                        <Link className="text-link" href={cta.href}>
-                          Add to a build <ArrowUpRight size={16} />
-                        </Link>
-                      </div>
+                      <h3>{model.name}</h3>
+                      {model.line ? <p>{model.line}</p> : null}
                     </article>
                   );
                 })}
               </div>
-              <div className="actions" style={{ marginTop: 32 }}>
+              <div className="brand-range-cta">
                 <Link className="button red" href={cta.href}>
                   {cta.label} <ArrowUpRight size={19} />
                 </Link>

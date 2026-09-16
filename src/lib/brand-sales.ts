@@ -139,6 +139,13 @@ export const brandSales: Record<string, BrandSales> = {
     cta: { label: "Build on a Grayboe", href: "/customise?lock=grayboe" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/brand-photography/grayboe/halo-field.jpg", caption: "Halo in the field" },
+      { src: "/images/brand-photography/grayboe/flagstaff-field.jpg", caption: "Flagstaff" },
+      { src: "/images/brand-photography/grayboe/phoenix-field.jpg", caption: "Phoenix 2" },
+      { src: "/images/brand-photography/grayboe/core-carbon.jpg", caption: "Core" },
+      { src: "/images/brand-photography/grayboe/halo-timber.jpg", caption: "Halo timber" },
+    ],
   },
   "international-barrels": {
     headline: "When winning matters.",
@@ -157,6 +164,12 @@ export const brandSales: Record<string, BrandSales> = {
     cta: { label: "Build with IBI", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(ibiModels, src, fallback || "IBI"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/brand-photography/international-barrels/workshop-detail.jpg", caption: "Chilliwack" },
+      { src: "/images/brand-photography/international-barrels/workshop-equipment.jpg", caption: "The shop" },
+      { src: "/images/brand-photography/international-barrels/workshop-machinery.jpg", caption: "On the machines" },
+      { src: "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg", caption: "HMB" },
+    ],
   },
   "american-rifle-company": {
     headline: "Dispatching the competition.",
@@ -167,12 +180,16 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "The action and the chassis.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Grâce", line: "Strip the bolt in the field. No tools. Name the bolt face when you build.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg" },
+      { slug: "arc-coup-de-grace", name: "Coup de Grâce", line: "Strip the bolt in the field. No tools. Name the bolt face when you build.", image: "/images/collection/arc-coup-de-grace.png" },
       { slug: "arc-xylo", name: "Xylo", line: "A chassis that still looks like a rifle. Walnut grip. Comb and length of pull move.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/collection/arc-coup-de-grace.png", caption: "Coup de Grâce" },
+      { src: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg", caption: "Xylo" },
+    ],
   },
   voere: {
     headline: "Tradition, technology, future.",
@@ -195,6 +212,12 @@ export const brandSales: Record<string, BrandSales> = {
     cta: { label: "Talk to us about a VOERE", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg", caption: "Action Days" },
+      { src: "/images/brand-photography/voere/voere-lbw-hunter-custom-nation.jpg", caption: "LBW Hunter" },
+      { src: "/images/brand-photography/voere/voere-victor-3-custom-nation.jpg", caption: "Victor 3" },
+      { src: "/images/brand-photography/voere/voere-m2-custom-nation.jpg", caption: "M2" },
+    ],
   },
   "hst-mechanik": {
     headline: "We don’t just talk about precision — we deliver it.",
@@ -229,13 +252,19 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "The scopes.",
     models: [
-      { slug: "falcon-s40i", name: "S40i+", line: "First focal plane. The competition scope we put on a working rifle.", image: "/images/configurator/falcon-s40i.png" },
+      { slug: "falcon-s40i", name: "S40i+", line: "First focal plane. The competition scope we put on a working rifle.", image: "/images/falcon-s40i.jpg" },
       { slug: "falcon-t50i", name: "T50i+", line: "More magnification. Aluminium flip covers. A stop that does not fight you.", image: "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg" },
       { slug: "falcon-endura-s10i", name: "Endura S10i+", line: "When the rifle has to stay light and the glass still has to work.", image: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg" },
     ],
     cta: { label: "Add a Falcon to the build", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(falconModels, src, fallback || "Falcon"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/originals/falcon-s10i-leaves.jpg", caption: "In country" },
+      { src: "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg", caption: "T50i+" },
+      { src: "/images/falcon-s40i.jpg", caption: "S40i+" },
+      { src: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg", caption: "Endura S10i+" },
+    ],
   },
 };
 

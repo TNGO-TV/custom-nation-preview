@@ -33,7 +33,7 @@ export const Route = createFileRoute("/brands_/$slug")({
 function BrandPage() {
   const { brand } = Route.useLoaderData();
   const sales = salesFor(brand.slug);
-  const gallery = (brand.gallery ?? [])
+  const gallery = (sales?.gallery?.length ? sales.gallery : brand.gallery ?? [])
     .filter((photo) => photo.src && !bannedMedia(photo.src))
     .map((photo) => ({
       ...photo,
@@ -48,7 +48,7 @@ function BrandPage() {
   const cmsHero = brand.heroImage && !bannedMedia(brand.heroImage) && !brand.heroImage.startsWith("/images/brands/")
     ? brand.heroImage
     : undefined;
-  const heroSrc = (sales && firstModelPhoto) || cmsHero || firstModelPhoto;
+  const heroSrc = sales?.heroImage || (sales && firstModelPhoto) || cmsHero || firstModelPhoto;
   const heroAlt = heroSrc && sales ? sales.captionFor(heroSrc, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (

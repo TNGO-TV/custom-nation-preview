@@ -54,6 +54,8 @@ export async function publishedContent(
         headline: sales.headline,
         description: sales.description,
         story: sales.story,
+        heroImage: sales.heroImage || brand.heroImage,
+        gallery: sales.gallery?.length ? sales.gallery : brand.gallery,
       };
     })
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));

@@ -15,6 +15,8 @@ export type BrandSales = {
   story: string[];
   collectionTitle: string;
   models: BrandSalesModel[];
+  heroImage?: string;
+  gallery?: { src: string; caption?: string }[];
   cta?: { label: string; href: string };
   captionFor: (src: string, fallback?: string) => string;
   allowFilm: (title: string, description?: string) => boolean;
@@ -64,6 +66,14 @@ const falconModels: Record<string, string> = {
   t50: "T50i+",
   endura: "Endura S10i+",
   s10: "Endura S10i+",
+};
+
+const hstModels: Record<string, string> = {
+  "a30s-hand": "A30S",
+  a30s: "A30S",
+  "a30-rail": "A30",
+  "field-hero": "HST in the field",
+  a30: "A30",
 };
 
 const voereModels: Record<string, string> = {
@@ -176,15 +186,26 @@ export const brandSales: Record<string, BrandSales> = {
   },
   "hst-mechanik": {
     headline: "FIRST TIME IN SOUTH AFRICA.",
-    description: "Welcome to HST. The A30 short action — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
+    description: "Welcome to HST. The A30 and A30S short actions — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
     story: [
       "HST is in South Africa for the first time. The A30 is a Remington 700-footprint short action: 60\u00b0 throw, 880 grams, integral recoil lug and 20 MOA Picatinny. Plasma-nitrided receiver. DLC on the sliding surfaces.",
-      "Wire-EDM raceways. Headspace held to \u00b10.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop.",
+      "Wire-EDM raceways. Headspace held to \u00b10.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop. The A30S sits in the same family with the gold bolt.",
     ],
-    collectionTitle: "THE A30.",
-    models: [{ slug: "hst-a30", name: "A30", line: "700 footprint. 60\u00b0 throw. Integral lug and 20 MOA rail. 880 g. Name the bolt face when you build.", image: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg" }],
+    heroImage: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+    gallery: [
+      { src: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", caption: "HST in the field" },
+      { src: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg", caption: "A30" },
+      { src: "/images/brand-photography/hst-mechanik/hst-a30-rail-custom-nation.jpg", caption: "A30" },
+      { src: "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg", caption: "A30S" },
+      { src: "/images/brand-photography/hst-mechanik/hst-a30s-hand-custom-nation.jpg", caption: "A30S" },
+    ],
+    collectionTitle: "THE ACTIONS.",
+    models: [
+      { slug: "hst-a30", name: "A30", line: "700 footprint. 60\u00b0 throw. Integral lug and 20 MOA rail. 880 g. Name the bolt face when you build.", image: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg" },
+      { slug: "hst-a30s", name: "A30S", line: "The same Sachsenheim short action, gold bolt.", image: "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg" },
+    ],
     cta: { label: "Build with an HST action", href: "/customise" },
-    captionFor: (src) => (src.includes("a30") ? "A30" : "HST Mechanik"),
+    captionFor: (src, fallback) => modelCaption(hstModels, src, fallback || "HST Mechanik"),
     allowFilm: noOutsideBrand,
   },
   "falcon-optics": {

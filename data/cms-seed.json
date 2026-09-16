@@ -830,11 +830,11 @@
         "categories": [
           "Actions"
         ],
-        "description": "Welcome to HST. The A30 short action — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
+        "description": "Welcome to HST. The A30 and A30S short actions — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
         "headline": "FIRST TIME IN SOUTH AFRICA.",
         "story": [
           "HST is in South Africa for the first time. The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral recoil lug and 20 MOA Picatinny. Plasma-nitrided receiver. DLC on the sliding surfaces.",
-          "Wire-EDM raceways. Headspace held to ±0.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop."
+          "Wire-EDM raceways. Headspace held to ±0.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop. The A30S sits in the same family with the gold bolt."
         ],
         "logo": "/images/brands/hst-mechanik.png",
         "logoDark": false,
@@ -848,13 +848,29 @@
         "logoHeight": 130,
         "relationship": "exclusive",
         "sortOrder": 5,
-        "heroImage": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
-        "heroAlt": "HST A30 short action",
-        "heroFit": "contain",
+        "heroImage": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+        "heroAlt": "HST rifle in the field",
+        "heroFit": "cover",
         "gallery": [
           {
+            "src": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+            "caption": "HST in the field"
+          },
+          {
             "src": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
-            "caption": "HST A30"
+            "caption": "A30"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30-rail-custom-nation.jpg",
+            "caption": "A30"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg",
+            "caption": "A30S"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30s-hand-custom-nation.jpg",
+            "caption": "A30S"
           }
         ],
         "films": []
@@ -867,11 +883,11 @@
         "categories": [
           "Actions"
         ],
-        "description": "Welcome to HST. The A30 short action — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
+        "description": "Welcome to HST. The A30 and A30S short actions — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
         "headline": "FIRST TIME IN SOUTH AFRICA.",
         "story": [
           "HST is in South Africa for the first time. The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral recoil lug and 20 MOA Picatinny. Plasma-nitrided receiver. DLC on the sliding surfaces.",
-          "Wire-EDM raceways. Headspace held to ±0.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop."
+          "Wire-EDM raceways. Headspace held to ±0.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop. The A30S sits in the same family with the gold bolt."
         ],
         "logo": "/images/brands/hst-mechanik.png",
         "logoDark": false,
@@ -885,13 +901,29 @@
         "logoHeight": 130,
         "relationship": "exclusive",
         "sortOrder": 5,
-        "heroImage": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
-        "heroAlt": "HST A30 short action",
-        "heroFit": "contain",
+        "heroImage": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+        "heroAlt": "HST rifle in the field",
+        "heroFit": "cover",
         "gallery": [
           {
+            "src": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+            "caption": "HST in the field"
+          },
+          {
             "src": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
-            "caption": "HST A30"
+            "caption": "A30"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30-rail-custom-nation.jpg",
+            "caption": "A30"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg",
+            "caption": "A30S"
+          },
+          {
+            "src": "/images/brand-photography/hst-mechanik/hst-a30s-hand-custom-nation.jpg",
+            "caption": "A30S"
           }
         ],
         "films": []

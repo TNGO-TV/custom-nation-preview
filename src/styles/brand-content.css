@@ -367,7 +367,7 @@
 }
 .house-hero h1 {
   font-size: clamp(2.25rem, 5vw, 4rem);
-  max-width: 12ch;
+  max-width: 18ch;
   line-height: 1.02;
   color: var(--ink);
 }

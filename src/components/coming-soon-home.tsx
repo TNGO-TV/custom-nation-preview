@@ -24,9 +24,9 @@ export function ComingSoonHome() {
             </div>
             <p className="coming-soon-kicker">The new Custom Nation site</p>
             <h1>
-              Custom precision.
+              Custom Nation.
               <br />
-              New home, shortly.
+              Built on excellence.
             </h1>
             <p className="coming-soon-lead">
               Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon.

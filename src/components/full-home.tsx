@@ -38,7 +38,15 @@ export function FullHome() {
               <span className="red-line" />
               {copy.heroEyebrow}
             </div>
-            <h1>{copy.heroTitleLine1}</h1>
+            <h1>
+              {copy.heroTitleLine1}
+              {copy.heroTitleLine2 ? (
+                <>
+                  <br />
+                  {copy.heroTitleLine2}
+                </>
+              ) : null}
+            </h1>
             {heroLines.length ? (
               <p>
                 {heroLines.map((line, index) => (

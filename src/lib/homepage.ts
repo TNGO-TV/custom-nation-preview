@@ -6,7 +6,7 @@ export type HomepageCopy = Omit<SitePage, "slug" | "name">;
 const defaults: HomepageCopy = {
   heroEyebrow: "South Africa",
   heroTitleLine1: "Custom Nation.",
-  heroTitleLine2: "",
+  heroTitleLine2: "Built on excellence.",
   heroBody:
     "Exclusive manufacturers in this country. Actions, barrels, stocks, chassis and glass. We quote the rifle.",
   brandsEyebrow: "The family",

@@ -9,10 +9,10 @@ export const Route = createFileRoute("/")({
     pageHead(
       COMING_SOON_ONLY
         ? "Coming soon | Custom Nation"
-        : "Custom Nation — Exclusive manufacturers. Precision rifles.",
+        : "Custom Nation — Built on excellence.",
       COMING_SOON_ONLY
         ? "Custom Nation is moving customnation.co.za onto a new home. Reach the team by email or phone."
-        : "Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon. Exclusive South African representation. Build a rifle.",
+        : "Custom Nation. Built on excellence. Exclusive manufacturers in South Africa. Build a rifle.",
       "/",
     ),
   component: Home,

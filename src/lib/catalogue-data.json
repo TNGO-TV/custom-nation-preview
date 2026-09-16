@@ -123,12 +123,11 @@
       "categories": [
         "Stocks & chassis"
       ],
-      "description": "American stock-making from Ryan McMillan. Explore Grayboe’s background and the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s portfolio.",
+      "description": "Flagstaff. Halo. Phoenix 2. Core. Four American stocks. Pick the stock. We build the rifle.",
       "headline": "THE PEOPLE’S RIFLESTOCK.",
       "story": [
-        "Grayboe founder Ryan McMillan comes from the McMillan stock-making family. After working in the family business, he set out in 2014 to develop a different manufacturing approach; Grayboe launched its first stock publicly in 2016.",
-        "The company describes its purpose around making stocks more accessible through repeatable manufacturing and scale. That background gives context to the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s introduction.",
-        "Custom Nation’s earlier IBI story refers to a proposed collaboration between IBI and Grayboe. Its current status is unconfirmed, so this page does not present it as a launched joint product."
+        "It is more than a rifle stock. Flagstaff is the hunting stock: impact-resistant polymer, trail-tested, season after season. Halo is the precision stock with an adjustable fit.",
+        "Phoenix 2 is the chassis that still looks like a stock — cheek and length of pull move. Core is forged carbon or forged fiberglass, the rigid stock for a long-range rifle."
       ],
       "logo": "/images/brands/grayboe.png",
       "logoDark": false,
@@ -295,12 +294,11 @@
       "categories": [
         "Actions"
       ],
-      "description": "Hahn Systeme und Technik: a German family engineering story, introduced by Custom Nation under the HST Mechanik name.",
-      "headline": "A FAMILY NAME IN GERMAN ENGINEERING.",
+      "description": "Welcome to HST. The A30 short action — Hahn Systeme und Technik, Sachsenheim — represented here for the first time.",
+      "headline": "FIRST TIME IN SOUTH AFRICA.",
       "story": [
-        "HST stands for Hahn Systeme und Technik. The manufacturer connects the name to the Hahn family and Hahn Mechanik, a German precision engineering business serving a variety of industries.",
-        "HST’s own account describes how Wolfgang Hahn’s interest in shooting sports led to a dedicated range. The family’s work spans design and manufacturing, giving the brand a broader engineering background than a single product introduction.",
-        "Custom Nation retains HST Mechanik as the name in its approved exclusive portfolio. The A30 image below belongs to that existing introduction; no current delivery or service commitment is implied."
+        "HST is in South Africa for the first time. The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral recoil lug and 20 MOA Picatinny. Plasma-nitrided receiver. DLC on the sliding surfaces.",
+        "Wire-EDM raceways. Headspace held to ±0.025 mm. Lock time 1.6 ms. AICS magazines. Everything in the action is made in the same German shop."
       ],
       "logo": "/images/brands/hst-mechanik.png",
       "logoDark": false,
@@ -314,13 +312,13 @@
       "logoHeight": 130,
       "relationship": "exclusive",
       "sortOrder": 5,
-      "heroImage": "/images/brands/hst-mechanik.png",
-      "heroAlt": "HST Mechanik logo",
+      "heroImage": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
+      "heroAlt": "HST A30 short action",
       "heroFit": "contain",
       "gallery": [
         {
-          "src": "/images/configurator/hst-a30.png",
-          "caption": "HST A30 family"
+          "src": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
+          "caption": "HST A30"
         }
       ],
       "films": []

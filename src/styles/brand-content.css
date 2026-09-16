@@ -266,3 +266,84 @@
 .film-load { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; width: 100%; height: 100%; min-height: 160px; background: var(--ink); color: var(--cream); cursor: pointer; }
 .film-load > span:first-child { color: #ff7168; font-size: 2rem; }
 .film-load small { font-size: .8rem; }
+
+/* Equal-height cards: laptop / tablet / phone. */
+.collection-grid,
+.home-brand-links,
+.builder-cards {
+  align-items: stretch;
+}
+.collection-grid .product-card,
+.collection-grid .range-product-image {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.collection-grid .product-visual {
+  aspect-ratio: 4 / 3;
+  height: auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--cream);
+}
+.collection-grid .product-visual img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+.collection-grid .product-description {
+  flex: 1;
+  min-width: 0;
+}
+.stand-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+.stand-contrast {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin: 0;
+}
+.stand-contrast > div {
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 2px solid var(--red);
+}
+.builder-cards > button {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.builder-card-photo {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.builder-card-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@media (max-width: 1100px) and (min-width: 801px) {
+  .collection-grid,
+  .home-brand-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why-choose-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .stand-board { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .stand-contrast { grid-template-columns: minmax(0, 1fr); }
+}
+

@@ -13,17 +13,17 @@ const defaults: HomepageCopy = {
   brandsTitle: "MEET THE BRANDS.",
   brandsSubtitle: "EXPLORE THEIR STORIES.",
   brandsIntro: "Get to know our {count} exclusive partners. Choose a brand to explore its story and collection.",
-  experienceEyebrow: "02 / THE CLIENT EXPERIENCE",
-  experienceTitle: "KNOW WHERE\nTHINGS STAND.",
+  experienceEyebrow: "THE TRADE",
+  experienceTitle: "KNOW WHERE YOU STAND.",
   experienceBody1:
-    "The Custom Nation has fought the battles and continues that fight to create the first ever direct pipeline from the USA and Europe. Every order will now feature an end-to-end tracking system detailing as much information from the time of order to the final delivery. Included in every purchase is all local paperwork, motivation letters and submissions.",
+    "Eighteen months in a queue, or a licensed US FFL and a licensed South African company. Direct access. No extra dealer stack.",
   experienceBody2:
-    "Sign up via the portal here. All paperwork and required documentation will be uploaded in your own client portal which is secured by the latest in cyber security.",
+    "The old habit is an 18-month wait, dealer on dealer, shelf price as gospel. This line: you deal with the source, one SA company on this side, 20–30% under the usual shelf.",
   usaEyebrow: "SA → USA",
-  usaTitle: "BUY USA PRODUCTS",
-  usaSubtitle: "FROM SOURCE.",
+  usaTitle: "THE RULEBOOK",
+  usaSubtitle: "IS OPEN.",
   usaBody:
-    "A Pipeline to new products. For the first time ever, customers can order the latest firearms and accessories directly. We have the first API connection from all major distributors and custom manufacturers cutting out at least 30% of the normal costs charged from middlemen. Our API is supplied directly by our group-owned dealership with FFL Type 01, 07, 08 and 10. Every effort is made to ensure we respect current agreements so certain brands are unfortunately not able to be included and you will have to speak to your local dealership.",
+    "South African customers buying straight from a licensed US FFL. A licensed South African company on this side. Direct access. No extra dealer stack.",
   closingEyebrow: "AFRICAN ROOTS. AN INTERNATIONAL CONVERSATION.",
 };
 

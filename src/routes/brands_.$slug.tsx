@@ -45,8 +45,10 @@ function BrandPage() {
   const story = sales?.story ?? brand.story;
   const collectionTitle = sales?.collectionTitle ?? "";
   const firstModelPhoto = sales?.models.find((model) => model.image && !bannedMedia(model.image))?.image;
-  const cmsHero = brand.heroImage && !bannedMedia(brand.heroImage) ? brand.heroImage : undefined;
-  const heroSrc = cmsHero || firstModelPhoto;
+  const cmsHero = brand.heroImage && !bannedMedia(brand.heroImage) && !brand.heroImage.startsWith("/images/brands/")
+    ? brand.heroImage
+    : undefined;
+  const heroSrc = (sales && firstModelPhoto) || cmsHero || firstModelPhoto;
   const heroAlt = heroSrc && sales ? sales.captionFor(heroSrc, brand.heroAlt) : brand.heroAlt || brand.name;
 
   return (

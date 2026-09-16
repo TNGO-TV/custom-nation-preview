@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AssociatedBrandsRouteImport } from './routes/associated-brands'
 import { Route as BrandsRouteImport } from './routes/brands'
+import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CustomiseRouteImport } from './routes/customise'
 import { Route as ExperienceRouteImport } from './routes/experience'
@@ -26,6 +27,7 @@ import { Route as BrandsSlugRouteImport } from './routes/brands_.$slug'
 import { Route as BrandsAssociatedRouteImport } from './routes/brands_.associated'
 import { Route as CollectionSlugRouteImport } from './routes/collection.$slug'
 import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
+import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
 import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
 import { Route as AccountDocumentsIdRouteImport } from './routes/account_.documents.$id'
 
@@ -52,6 +54,11 @@ const AssociatedBrandsRoute = AssociatedBrandsRouteImport.update({
 const BrandsRoute = BrandsRouteImport.update({
   id: '/brands',
   path: '/brands',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalculatorRoute = CalculatorRouteImport.update({
+  id: '/calculator',
+  path: '/calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -114,6 +121,11 @@ const NewsSlugRoute = NewsSlugRouteImport.update({
   path: '/news/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OperationsSaUsaRoute = OperationsSaUsaRouteImport.update({
+  id: '/operations_/sa-usa',
+  path: '/operations/sa-usa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecialsSlugRoute = SpecialsSlugRouteImport.update({
   id: '/specials_/$slug',
   path: '/specials/$slug',
@@ -131,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
+  '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
@@ -143,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/brands/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
 }
@@ -152,6 +166,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
+  '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
@@ -164,6 +179,7 @@ export interface FileRoutesByTo {
   '/brands/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news/$slug': typeof NewsSlugRoute
+  '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
 }
@@ -174,6 +190,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
+  '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
@@ -186,6 +203,7 @@ export interface FileRoutesById {
   '/brands_/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news_/$slug': typeof NewsSlugRoute
+  '/operations_/sa-usa': typeof OperationsSaUsaRoute
   '/specials_/$slug': typeof SpecialsSlugRoute
   '/account_/documents/$id': typeof AccountDocumentsIdRoute
 }
@@ -197,6 +215,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/associated-brands'
     | '/brands'
+    | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
@@ -209,6 +228,7 @@ export interface FileRouteTypes {
     | '/brands/associated'
     | '/collection/$slug'
     | '/news/$slug'
+    | '/operations/sa-usa'
     | '/specials/$slug'
     | '/account/documents/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -218,6 +238,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/associated-brands'
     | '/brands'
+    | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
@@ -230,6 +251,7 @@ export interface FileRouteTypes {
     | '/brands/associated'
     | '/collection/$slug'
     | '/news/$slug'
+    | '/operations/sa-usa'
     | '/specials/$slug'
     | '/account/documents/$id'
   id:
@@ -239,6 +261,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/associated-brands'
     | '/brands'
+    | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
@@ -251,6 +274,7 @@ export interface FileRouteTypes {
     | '/brands_/associated'
     | '/collection/$slug'
     | '/news_/$slug'
+    | '/operations_/sa-usa'
     | '/specials_/$slug'
     | '/account_/documents/$id'
   fileRoutesById: FileRoutesById
@@ -261,6 +285,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AssociatedBrandsRoute: typeof AssociatedBrandsRoute
   BrandsRoute: typeof BrandsRoute
+  CalculatorRoute: typeof CalculatorRoute
   ContactRoute: typeof ContactRoute
   CustomiseRoute: typeof CustomiseRoute
   ExperienceRoute: typeof ExperienceRoute
@@ -273,6 +298,7 @@ export interface RootRouteChildren {
   BrandsAssociatedRoute: typeof BrandsAssociatedRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
   NewsSlugRoute: typeof NewsSlugRoute
+  OperationsSaUsaRoute: typeof OperationsSaUsaRoute
   SpecialsSlugRoute: typeof SpecialsSlugRoute
   AccountDocumentsIdRoute: typeof AccountDocumentsIdRoute
 }
@@ -312,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/brands'
       fullPath: '/brands'
       preLoaderRoute: typeof BrandsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calculator': {
+      id: '/calculator'
+      path: '/calculator'
+      fullPath: '/calculator'
+      preLoaderRoute: typeof CalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -398,6 +431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/operations_/sa-usa': {
+      id: '/operations_/sa-usa'
+      path: '/operations/sa-usa'
+      fullPath: '/operations/sa-usa'
+      preLoaderRoute: typeof OperationsSaUsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/specials_/$slug': {
       id: '/specials_/$slug'
       path: '/specials/$slug'
@@ -421,6 +461,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AssociatedBrandsRoute: AssociatedBrandsRoute,
   BrandsRoute: BrandsRoute,
+  CalculatorRoute: CalculatorRoute,
   ContactRoute: ContactRoute,
   CustomiseRoute: CustomiseRoute,
   ExperienceRoute: ExperienceRoute,
@@ -433,6 +474,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrandsAssociatedRoute: BrandsAssociatedRoute,
   CollectionSlugRoute: CollectionSlugRoute,
   NewsSlugRoute: NewsSlugRoute,
+  OperationsSaUsaRoute: OperationsSaUsaRoute,
   SpecialsSlugRoute: SpecialsSlugRoute,
   AccountDocumentsIdRoute: AccountDocumentsIdRoute,
 }

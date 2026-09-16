@@ -6,9 +6,11 @@ import { parseContent, type EditorialKind } from "../scripts/cms-schema.ts";
 import { readPublished, type SeedRecord } from "../scripts/cms-store.ts";
 import type { PublishedContent } from "../src/lib/published-content";
 import type { Brand, CollectionItem } from "../src/lib/catalogue";
-import type { Article } from "../src/lib/news";
-import type { SitePage } from "../src/lib/content-types";
-import type { UsaPage } from "../src/lib/usa";
+import { specials as fileSpecials } from "../src/lib/catalogue";
+import { homepage as fileHomepage } from "../src/lib/homepage";
+import { usa as fileUsa } from "../src/lib/usa";
+import { articles as fileArticles } from "../src/lib/news";
+import { salesFor } from "../src/lib/brand-sales";
 
 /** Source fallback follows the merged editorial copy. No customer ledgers or draft seed are bundled. */
 export function editorialSeeds(): SeedRecord[] {
@@ -43,12 +45,18 @@ export async function publishedContent(
   const records = await readPublished(db, editorialSeeds());
   const brands = records
     .filter((r) => r.kind === "brand")
-    .map((r) => r.content as Brand)
+    .map((r) => {
+      const brand = r.content as Brand;
+      const sales = salesFor(brand.slug);
+      if (!sales) return brand;
+      return {
+        ...brand,
+        headline: sales.headline,
+        description: sales.description,
+        story: sales.story,
+      };
+    })
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
-  const home = records.find((r) => r.kind === "page" && r.slug === "home")
-    ?.content as SitePage | undefined;
-  const usa = records.find((r) => r.kind === "page" && r.slug === "usa")
-    ?.content as UsaPage | undefined;
   return {
     brands,
     exclusiveBrands: brands.filter((b) => b.relationship === "exclusive"),
@@ -57,11 +65,9 @@ export async function publishedContent(
       .filter((r) => r.kind === "collection")
       .map((r) => r.content as CollectionItem)
       .filter((c) => brands.some((b) => b.slug === c.brandSlug)),
-    articles: records
-      .filter((r) => r.kind === "article")
-      .map((r) => r.content as Article)
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
-    homepage: home ?? null,
-    usa: usa ?? null,
+    articles: fileArticles,
+    homepage: fileHomepage,
+    usa: fileUsa,
+    specials: fileSpecials,
   };
 }

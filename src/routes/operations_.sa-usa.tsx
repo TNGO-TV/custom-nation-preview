@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PortalShell } from "@/components/portal-shell";
 import { StaffLandedCost } from "@/components/staff-landed-cost";
 
-export const Route = createFileRoute("/operations/sa-usa")({
+export const Route = createFileRoute("/operations_/sa-usa")({
   head: () => ({
     meta: [
       { title: "SA-USA | Custom Nation Operations" },

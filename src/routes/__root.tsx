@@ -1,8 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, redirect, Scripts, useRouterState } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { COMING_SOON_ONLY, comingSoonShouldRedirect, isUnavailableLaunchPath } from "@/lib/coming-soon-gate";
-import { loadPublishedContent } from "@/lib/published-content-loader";
+import { comingSoonShouldRedirect, isUnavailableLaunchPath } from "@/lib/coming-soon-gate";
 import { staticPublishedContent } from "@/lib/static-published-content";
 import { LaunchUnavailable } from "@/components/launch-unavailable";
 import appCss from "../styles.css?url";
@@ -17,10 +16,8 @@ export const Route = createRootRoute({
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
       return { publishedContent: null };
     }
-    if (COMING_SOON_ONLY) {
-      return { publishedContent: staticPublishedContent() };
-    }
-    return { publishedContent: await loadPublishedContent() };
+    // File copy wins on public pages. D1 leftovers (Ryan, machine-shop HST, 7/9/SA Why Choose Us) stay off origin.
+    return { publishedContent: staticPublishedContent() };
   },
   head: () => ({
     meta: [

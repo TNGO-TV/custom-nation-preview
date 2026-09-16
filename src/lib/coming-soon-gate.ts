@@ -1,5 +1,5 @@
-/** Site is live. Do not put Coming Soon back on unless the owner says so. */
-export const COMING_SOON_ONLY = false;
+/** Homepage Coming Soon stays up. Brand pages stay reviewable. */
+export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

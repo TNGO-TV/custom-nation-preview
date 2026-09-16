@@ -111,6 +111,14 @@ export const brandSales: Record<string, BrandSales> = {
     cta: { label: "Build a Hardy rifle", href: "/customise?lock=hardy" },
     captionFor: (src, fallback) => modelCaption(hardyModels, src, fallback || "Hardy Rifle"),
     allowFilm: noOutsideBrand,
+    gallery: [
+      { src: "/images/hardy-media/hardy-hero.jpg", caption: "Hardy in the field" },
+      { src: "/images/brand-photography/hardy/hybrid-forest.jpg", caption: "In country" },
+      { src: "/images/brand-photography/hardy/hybrid-alpine.jpg", caption: "Alpine country" },
+      { src: "/images/brand-photography/hardy/hybrid-action.jpg", caption: "The action" },
+      { src: "/images/brand-photography/hardy/carbon-hunter.jpg", caption: "Carbon Hunter" },
+      { src: "/images/brand-photography/hardy/hybrid-ferns.jpg", caption: "New Zealand bush" },
+    ],
   },
   grayboe: {
     headline: "The people’s riflestock.",

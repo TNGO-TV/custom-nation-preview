@@ -94,24 +94,34 @@
       ],
       "films": [
         {
-          "title": "Why Hardy Rifle",
-          "description": "The brand story, shared by The Custom Nation.",
-          "url": "https://www.youtube.com/watch?v=JatbLcw97Ac"
+          "title": "Built for your hunt",
+          "description": "Hardy rifles in the country they were made for.",
+          "url": "https://www.youtube.com/watch?v=zMDGQXGSSGk"
         },
         {
-          "title": "Hybrid Walkthrough",
-          "description": "Dan Hardy on the Hybrid’s multi-calibre system. From the Hardy Rifle channel.",
+          "title": "The Hybrid Hunt, South Island",
+          "description": "The Hybrid on a New Zealand hunt.",
+          "url": "https://www.youtube.com/watch?v=zbXqn_h_7UE"
+        },
+        {
+          "title": "From CAD to finished rifle",
+          "description": "How a Hardy is designed and built in Palmerston North.",
+          "url": "https://www.youtube.com/watch?v=u6SYz10buv0"
+        },
+        {
+          "title": "Assembling the Project X Carbon Hunter",
+          "description": "Factory assembly of Hardy’s lightest rifle.",
+          "url": "https://www.youtube.com/watch?v=xLmQxa2EOck"
+        },
+        {
+          "title": "Gauging a Hardy bolt head",
+          "description": "The shop standard, on the bench.",
+          "url": "https://www.youtube.com/watch?v=DSQniEPrPi0"
+        },
+        {
+          "title": "Hybrid walkthrough",
+          "description": "Dan Hardy on the switch-barrel rifle.",
           "url": "https://www.youtube.com/watch?v=RjjRXvW_jSs"
-        },
-        {
-          "title": "Project X Unboxing",
-          "description": "A walkthrough of a Project X in 300 PRC. From the Hardy Rifle channel.",
-          "url": "https://www.youtube.com/watch?v=esRQcCh5T3M"
-        },
-        {
-          "title": "A Left Hand Story",
-          "description": "A different perspective from the Hardy series.",
-          "url": "https://www.youtube.com/watch?v=7UYeQ0t2gww"
         }
       ]
     },

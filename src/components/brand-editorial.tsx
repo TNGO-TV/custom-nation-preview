@@ -66,6 +66,7 @@ export function BrandMedia({
     <>
       {photos.length ? (
         <section id="brand-gallery" className="brand-media-section">
+          <h2>In the field.</h2>
           <div className="brand-gallery">
             {photos.map((photo) => {
               const detail = media[photo.src];
@@ -89,6 +90,7 @@ export function BrandMedia({
       ) : null}
       {clips.length ? (
         <section id="brand-library" className="brand-library">
+          <h2>From the shop.</h2>
           <div className={`library-stage${clips.length === 1 ? " library-stage-one" : ""}`}>
             {clips.map((film) => (
               <FilmPlayer item={film} key={film.url} />

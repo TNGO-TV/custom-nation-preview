@@ -46,79 +46,80 @@ function BrandPage() {
   const description = sales?.description ?? brand.description;
   const story = sales?.story ?? brand.story;
   const collectionTitle = sales?.collectionTitle ?? "";
-  const heroSrc = brandHousePhoto(brand.slug);
+  const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
   const heroAlt = brand.heroAlt || brand.name;
   const cta = sales?.cta ?? { label: "Build this rifle", href: "/customise" };
 
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="brand-profile wrap">
-        <section className="brand-profile-hero">
-          <div className="brand-profile-copy">
+      <SiteHeader overlay />
+      <main id="main" className="brand-house">
+        <section className="brand-cinematic">
+          {heroSrc ? (
+            <img className="brand-cinematic-image" src={heroSrc} alt={heroAlt} fetchPriority="high" />
+          ) : null}
+          <div className="brand-cinematic-shade" />
+          <div className="wrap brand-cinematic-copy">
             <p className="eyebrow">
               <span className="red-line" />
               {brand.origin}
             </p>
             <h1>{brand.name}</h1>
-            <p className="brand-introduction">{description}</p>
+            <p>{description}</p>
             <Link className="button red" href={cta.href}>
               {cta.label} <ArrowUpRight size={18} />
             </Link>
           </div>
-          {heroSrc ? (
-            <div className="brand-profile-mark has-photo">
-              <img className="brand-mark-photo" src={heroSrc} alt={heroAlt} />
-            </div>
-          ) : null}
         </section>
 
-        <section id="brand-story" className="brand-story">
-          <h2>{headline}</h2>
-          <div>
-            {story.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-
-        <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
-
-        {sales?.models.length ? (
-          <section id="brand-collection" className="brand-range-section">
-            <h2>{collectionTitle}</h2>
-            <div className="collection-grid">
-              {sales.models.map((model) => {
-                const image = modelHousePhoto(model.slug, model.image);
-                return (
-                  <article key={model.slug} className="product-card range-product-image">
-                    <div className="product-visual">
-                      {image && !bannedMedia(image) ? (
-                        <img src={image} alt={model.name} loading="lazy" decoding="async" />
-                      ) : (
-                        <strong className="brand-wordmark">{model.name}</strong>
-                      )}
-                    </div>
-                    <div className="product-description">
-                      <div>
-                        <h3>{model.name}</h3>
-                        {model.line ? <p>{model.line}</p> : null}
-                      </div>
-                      <Link className="text-link" href={cta.href}>
-                        Add to a build <ArrowUpRight size={16} />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            <div className="actions" style={{ marginTop: 32 }}>
-              <Link className="button red" href={cta.href}>
-                {cta.label} <ArrowUpRight size={19} />
-              </Link>
+        <div className="wrap brand-house-body">
+          <section id="brand-story" className="brand-story">
+            <h2>{headline}</h2>
+            <div>
+              {story.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
           </section>
-        ) : null}
+
+          <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
+
+          {sales?.models.length ? (
+            <section id="brand-collection" className="brand-range-section">
+              <h2>{collectionTitle}</h2>
+              <div className="collection-grid">
+                {sales.models.map((model) => {
+                  const image = modelHousePhoto(model.slug, model.image);
+                  return (
+                    <article key={model.slug} className="product-card range-product-image">
+                      <div className="product-visual">
+                        {image && !bannedMedia(image) ? (
+                          <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                        ) : (
+                          <strong className="brand-wordmark">{model.name}</strong>
+                        )}
+                      </div>
+                      <div className="product-description">
+                        <div>
+                          <h3>{model.name}</h3>
+                          {model.line ? <p>{model.line}</p> : null}
+                        </div>
+                        <Link className="text-link" href={cta.href}>
+                          Add to a build <ArrowUpRight size={16} />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="actions" style={{ marginTop: 32 }}>
+                <Link className="button red" href={cta.href}>
+                  {cta.label} <ArrowUpRight size={19} />
+                </Link>
+              </div>
+            </section>
+          ) : null}
+        </div>
       </main>
       <SiteFooter />
     </>

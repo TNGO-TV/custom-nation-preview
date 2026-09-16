@@ -543,16 +543,16 @@
 .brand-strips-inner {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
+  gap: 24px 40px;
 }
 .brand-strip {
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 14px 18px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 16px 20px;
   align-items: center;
   min-width: 0;
   min-height: 0;
-  padding: 16px 0;
+  padding: 20px 0;
   border-bottom: 1px solid #d8dfce;
 }
 .brand-strip-id {
@@ -568,8 +568,8 @@
 .brand-strip-logo {
   width: auto;
   height: auto;
-  max-width: 132px;
-  max-height: 36px;
+  max-width: min(100%, 148px);
+  max-height: 40px;
   object-fit: contain;
   object-position: left center;
 }
@@ -597,20 +597,20 @@
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 4 / 3;
-  max-height: 140px;
   background: #eeede7;
   overflow: hidden;
 }
 .brand-strip-photo img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-}
-.brand-strip-photo.fit-contain img {
   object-fit: contain;
-  padding: 8px;
-  background: #eeede7;
+  object-position: center;
+}
+.brand-strip-photo.fit-cover img {
+  object-fit: cover;
 }
 .usa-home {
   background: var(--cream);
@@ -659,19 +659,22 @@
   color: var(--ink);
 }
 @media (max-width: 900px) {
-  .usa-home-inner,
+  .usa-home-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .brand-strips-inner {
     grid-template-columns: minmax(0, 1fr);
   }
-  .brand-strip {
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: 12px 16px;
-  }
-  .brand-strip-photo {
-    max-height: 96px;
-  }
   .usa-home-split {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .brand-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brand-strip-photo {
+    aspect-ratio: 16 / 10;
   }
 }
 .coming-soon {
@@ -751,6 +754,16 @@
 }
 .news-feature-photo {
   display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #eeede7;
+}
+.news-index-photo {
+  display: block;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #eeede7;
@@ -762,6 +775,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 .news-feature-copy,
 .news-desk-list a,

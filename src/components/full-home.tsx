@@ -74,7 +74,7 @@ export function FullHome() {
               return (
                 <article className="brand-strip" key={brand.slug}>
                   <Link
-                    className={`brand-strip-photo fit-${fit}`}
+                    className={`brand-strip-photo${fit === "cover" ? " fit-cover" : ""}`}
                     href={`/brands/${brand.slug}`}
                     tabIndex={-1}
                   >

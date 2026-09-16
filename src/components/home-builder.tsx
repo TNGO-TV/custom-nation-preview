@@ -5,30 +5,15 @@ export function HomeBuilder() {
   return (
     <section className="home-builder" aria-label="Rifle builder">
       <div className="wrap home-builder-explainer">
-        <div className="eyebrow">
-          <span className="red-line" />
-          03 / BUILD YOUR RIFLE
-        </div>
+        <p className="home-builder-kicker">BUILD YOUR RIFLE</p>
         <h2>
-          ORDER YOUR DREAM RIFLE
+          ORDER THE RIFLE.
           <br />
-          IN 7 STEPS!
+          SEVEN STEPS.
         </h2>
         <p className="home-builder-lead">
-          The best in precision components <em>DELIVERED!</em>
+          Pick the action, the barrel, the stock and the glass. Pretoria quotes the build.
         </p>
-        <div className="home-builder-video">
-          <video
-            src="/videos/builder-explainer.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls
-            preload="metadata"
-            aria-label="Seven-step dream rifle explainer"
-          />
-        </div>
         <Link className="button red" href="/customise">
           Open the builder <ArrowUpRight size={19} />
         </Link>

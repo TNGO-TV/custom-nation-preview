@@ -1,52 +1,52 @@
 {
   "slug": "usa",
   "name": "SA–USA pipeline",
-  "heroEyebrow": "OPENING SOON",
-  "heroTitle": "THE AMERICAN LINE.",
-  "heroBody": "The first integrated pipeline from a licensed US FFL (Types 01, 07, 08 and 10) to a licensed South African entity. Consumers and dealers cut the middlemen and deal with a US entity.",
-  "pathEyebrow": "WHY IT EXISTS",
+  "heroEyebrow": "SA → USA",
+  "heroTitle": "THE RULEBOOK IS OPEN.",
+  "heroBody": "South African customers buying straight from a licensed US FFL — Types 01, 07, 08 and 10 — with a licensed South African company on this side. No extra dealer stack. Direct access.",
+  "pathEyebrow": "WHY THIS LINE EXISTS",
   "pathTitle": "EIGHTEEN MONTHS",
-  "pathSubtitle": "OR THIS LINE.",
-  "pathIntro": "Some of the rifles and parts people want in South Africa sit in an 18-month queue. This line is how those products are ordered in the United States and brought home properly.",
+  "pathSubtitle": "OR YOU GO YOURSELF.",
+  "pathIntro": "The ordinary import queue for these rifles and parts is about 18 months. This line tears that wait up. The order sits with a US entity and comes home through Pretoria.",
   "steps": [
     {
-      "title": "Direct to a US entity",
-      "body": "No extra dealer stack. The order sits with a licensed American FFL and a licensed South African company.",
-      "status": "The point"
+      "title": "You deal with the source",
+      "body": "A licensed American FFL and a licensed South African company. The middlemen are out of the price.",
+      "status": "Direct"
     },
     {
-      "title": "Save time",
-      "body": "The ordinary local wait for these products is about 18 months. This line exists to shorten that wait.",
+      "title": "Time is the other tax",
+      "body": "Eighteen months is the local habit. This line exists so that wait is no longer the only option.",
       "status": "Time"
     },
     {
-      "title": "Save money",
-      "body": "When the live catalogue is on, expected savings sit between 20% and 30% against the usual imported price. Not a live checkout yet.",
-      "status": "20–30%"
+      "title": "Twenty to thirty percent",
+      "body": "When the live catalogue is on, expected saving sits 20–30% under the usual South African shelf. Not a checkout. An estimate.",
+      "status": "Money"
     }
   ],
-  "quoteEyebrow": "THE FEED",
-  "quoteTitle": "LIVE US CATALOGUE.",
-  "quoteSubtitle": "OPENING SOON.",
-  "quoteIntro": "Distributor stock will land on this page when the feed is connected. Until then this is the launch, not a shop.",
+  "quoteEyebrow": "WHO USES IT",
+  "quoteTitle": "CUSTOMERS AND DEALERS.",
+  "quoteSubtitle": "SAME LINE.",
+  "quoteIntro": "Consumers build here. Licensed South African dealers use the same pipe instead of sitting in the 18-month stack.",
   "quotes": [
     {
       "label": "01",
-      "title": "Consumers",
-      "body": "Build the rifle here. Staff pass the request. If it uses this line, the quote says so.",
+      "title": "Customers",
+      "body": "Build the rifle. If the parts ride this line, the quote says so. You are not buying a story. You are buying a path.",
       "hold": "Build Your Rifle"
     },
     {
       "label": "02",
       "title": "Dealers",
-      "body": "A licensed South African dealer can use the same line instead of waiting on the ordinary 18-month stack.",
+      "body": "A licensed South African dealer can use the same US entity instead of waiting on the ordinary stack.",
       "hold": "Same line"
     },
     {
       "label": "03",
-      "title": "Estimate",
+      "title": "One number",
       "body": "Put the invoice in. Choose USA or EU. You get one South African total. The working stays on the SA-USA desk.",
-      "hold": "One number"
+      "hold": "Estimate"
     }
   ],
   "slotsEyebrow": "",
@@ -56,6 +56,6 @@
   "slotCount": 0,
   "contactEyebrow": "START",
   "contactTitle": "THE BUILD",
-  "contactSubtitle": "IS OPEN NOW.",
-  "contactIntro": "The US catalogue feed is still Opening Soon. Build Your Rifle and the estimate are live."
+  "contactSubtitle": "IS OPEN.",
+  "contactIntro": "The US catalogue feed is still being wired. Build Your Rifle and the landed-cost estimate are live."
 }

@@ -1,22 +1,31 @@
 {
   "articles": [
     {
-      "slug": "sa-usa-pipeline",
-      "name": "SA–USA: an initiative in development",
-      "description": "Custom Nation’s SA–USA initiative is part of its international direction. The service is being prepared, and online ordering is not available here.",
-      "body": "The owner’s vision connects South African customers with international brands. The operating arrangements and launch details still need confirmation.\n\nNo delivery timetable, savings percentage or all-inclusive cost is promised on this page. Service details will be published after they have been confirmed.",
-      "publishedAt": "2026-09-14",
-      "seoTitle": "SA–USA initiative | Custom Nation",
-      "seoDescription": "Custom Nation’s SA–USA initiative is part of its international direction. The service is being prepared, and online ordering is not available here."
+      "slug": "hst-lands-in-south-africa",
+      "name": "HST Mechanik arrives in South Africa",
+      "description": "The A30 short action — first time this German house is represented here.",
+      "body": "HST — Hahn Systeme und Technik — is in South Africa for the first time. The A30 is a Remington 700-footprint short action cut in Sachsenheim: 60° throw, 880 grams, integral lug and 20 MOA rail.\n\nCustom Nation is the door. Build the action into a rifle on Build Your Rifle, or talk to Pretoria about a barreled action.",
+      "publishedAt": "2026-09-16",
+      "seoTitle": "HST Mechanik arrives in South Africa | Custom Nation",
+      "seoDescription": "HST A30 short action available in South Africa for the first time through Custom Nation."
     },
     {
-      "slug": "grayboe-four-stocks",
-      "name": "Grayboe: Flagstaff, Halo, Phoenix 2 and Core",
-      "description": "A look at the Grayboe names in Custom Nation’s portfolio.",
-      "body": "Grayboe founder Ryan McMillan comes from the McMillan stock-making family. After working in the family business, he set out in 2014 to develop a different manufacturing approach; Grayboe launched its first stock publicly in 2016.\n\nThe company describes its purpose around making stocks more accessible through repeatable manufacturing and scale. That background gives context to the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s introduction.",
-      "publishedAt": "2026-09-13",
-      "seoTitle": "Grayboe Flagstaff, Halo, Phoenix 2 and Core | Custom Nation",
-      "seoDescription": "Grayboe’s background and the Flagstaff, Halo, Phoenix 2 and Core imagery in Custom Nation’s portfolio."
+      "slug": "sa-usa-direct-line",
+      "name": "SA–USA: buy from the source",
+      "description": "A licensed US FFL and a licensed South African company. Customers go straight at the line.",
+      "body": "The ordinary wait for these American rifles and parts is about 18 months. Custom Nation opened a line from a licensed US FFL (Types 01, 07, 08 and 10) to a licensed South African entity.\n\nCustomers and dealers use the same pipe. Expected saving 20–30% against the usual shelf once the live catalogue is on. Build Your Rifle is open now.",
+      "publishedAt": "2026-09-16",
+      "seoTitle": "SA–USA direct line | Custom Nation",
+      "seoDescription": "South African customers buying from a licensed US FFL through Custom Nation. 20–30% under the usual shelf."
+    },
+    {
+      "slug": "hardy-four-rifles",
+      "name": "Hardy: four rifles from Palmerston North",
+      "description": "The Hybrid, Project X, Project X Hunter and Project X Carbon Hunter — designed and manufactured in New Zealand.",
+      "body": "Dan Hardy’s shop in Palmerston North still designs and machines the rifles that carry his name. The Hybrid is the switch-barrel rifle. Project X locks that engineering to one calibre. Hunter and Carbon Hunter cut the weight for steep country.\n\nCustom Nation builds those four platforms here. Open Build Your Rifle and lock Hardy.",
+      "publishedAt": "2026-09-15",
+      "seoTitle": "Hardy four rifles | Custom Nation",
+      "seoDescription": "Hybrid, Project X, Project X Hunter and Project X Carbon Hunter through Custom Nation."
     }
   ]
 }

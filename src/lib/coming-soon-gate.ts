@@ -1,5 +1,5 @@
-/** Public site is open. Operations stays out of the header. */
-export const COMING_SOON_ONLY = false;
+/** Homepage is Coming Soon. Work pages stay open. */
+export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

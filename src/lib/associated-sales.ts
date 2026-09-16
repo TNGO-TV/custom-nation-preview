@@ -1,45 +1,46 @@
-/** Associated makers. Short, brand-first. Fit them in the build. */
+/** Associated makers. Written from each maker, not as a leftover list. */
 
 export const associatedSales: Record<
   string,
   { line: string; models: string; image?: string }
 > = {
   "lone-peak-arms": {
-    line: "Fuzion and Razor. American actions built to run hard and stay simple.",
+    line: "Fuzion and Razor. 416R stainless, Remington 700 footprint, EDM raceways, integral lug. Fuzion carries the 20 MOA rail in the receiver. Razor is the lighter-priced action with a pinned rail.",
     models: "Fuzion / Razor",
-    image: "/images/brand-photography/associated/lone-peak-fuzion.jpg",
+    image: "/images/brand-photography/associated/lone-peak-fuzion-custom-nation.jpg",
   },
   terminus: {
-    line: "Zeus and Apollo Lite. Actions for a rifle you intend to shoot a lot.",
+    line: "Zeus is the 3-lug, 60° DLC action with an integral lug and 20 MOA rail. Apollo Lite is the same family cut light for a hunting rifle — 27 oz short action.",
     models: "Zeus / Apollo Lite",
-    image: "/images/brand-photography/associated/terminus-zeus.jpg",
+    image: "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg",
   },
   faxon: {
-    line: "The FX7. Faxon’s bolt action on a Remington 700 footprint.",
+    line: "The FX7. Faxon’s bolt action on a Remington 700 footprint, from the same Ohio shop that cuts their barrels.",
     models: "FX7",
   },
   warrior: {
-    line: "G7 Comp. A South African chassis for a competition rifle.",
+    line: "G7 Comp. A South African competition chassis. Built here for a rifle that has to run a match.",
     models: "G7 Comp",
   },
   triggertech: {
-    line: "Diamond. A trigger you set once and stop thinking about.",
+    line: "Diamond. Zero Creep. Pull from under 4 oz to 32 oz. 440C internals. The trigger you set once and stop thinking about.",
     models: "Diamond",
+    image: "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg",
   },
   borden: {
-    line: "Borden Accuracy actions. Cut for people who already know what they want.",
+    line: "Borden Accuracy actions. Cut in Pennsylvania for people who already know the action they want on the rifle.",
     models: "Actions",
   },
   "proof-research": {
-    line: "Carbon barrels from Proof Research. When the rifle has to stay light and still shoot.",
+    line: "Proof Research carbon barrels. Carbon-fiber wrapped stainless so the rifle stays light and still groups.",
     models: "Barrels",
   },
   "custom-rifle-barrels": {
-    line: "CRB barrels. Cut for the build, not for a catalogue page.",
+    line: "Custom Rifle Barrels. Contour, twist and chamber cut for the build — not a bin of leftover tubes.",
     models: "Barrels",
   },
   "lothar-walther": {
-    line: "Lothar Walther barrels. German tubes for a rifle that has to group.",
+    line: "Lothar Walther. German match barrels from Königsbronn. The tube a rifle is built around when the group has to hold.",
     models: "Barrels",
   },
 };

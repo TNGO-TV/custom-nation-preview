@@ -6,7 +6,9 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export function NewsSidebar() {
   const { articles } = usePublishedContent();
-  const [featured, ...rest] = articles;
+  const shown = articles.slice(0, 3);
+  const [featured, ...rest] = shown;
+  const more = articles.length > 3;
   return (
     <aside className="news-desk" aria-labelledby="news-desk-title">
       <header className="news-desk-head">
@@ -50,7 +52,7 @@ export function NewsSidebar() {
       )}
       <div className="news-desk-foot">
         <Link className="text-link" href="/news">
-          All news <ArrowUpRight size={16} />
+          {more ? "All news" : "News"} <ArrowUpRight size={16} />
         </Link>
         <NewsletterSignup compact />
       </div>

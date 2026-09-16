@@ -25,7 +25,7 @@ function NewsIndex() {
         <PageIntro
           number="News"
           title="From the desk."
-          description="Published notes only. Drafts stay in operations until staff hit publish."
+          description="Everything published from Operations → News. Write it there, hit publish, it lands here."
         />
         <section className="wrap news-index">
           {articles.length ? (

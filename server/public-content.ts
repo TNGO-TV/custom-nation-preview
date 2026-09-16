@@ -16,7 +16,7 @@ export async function publicPublishedContent(): Promise<PublishedContent> {
       .sort((a, b) =>
         String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")),
       );
-    return { ...files, articles };
+    return { ...files, articles: articles.length ? articles : files.articles };
   } catch {
     return files;
   }

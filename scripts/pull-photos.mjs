@@ -1,7 +1,6 @@
 #!/usr/bin/env node
-/** Pull Drive files listed in src/lib/photo-drop.json onto SEO dest paths.
- *  Owner already uploaded. This is the only photo step on the VPS. */
-import { mkdir, readFile } from "node:fs/promises";
+/** Pull Drive files from src/lib/photo-drop.json onto dest paths and into .output/public. */
+import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -10,37 +9,66 @@ const drop = JSON.parse(await readFile(resolve(root, "src/lib/photo-drop.json"),
 const maxEdge = drop.resize?.maxEdge || 2400;
 const quality = drop.resize?.quality || 90;
 
+function run(cmd, args) {
+  return spawnSync(cmd, args, { encoding: "utf8" });
+}
+
 function download(id, dest) {
-  const url = `https://drive.google.com/uc?export=download&id=${id}`;
   const tmp = `${dest}.part`;
-  const curl = spawnSync(
-    "curl",
-    ["-fsSL", "-L", "--retry", "3", "-o", tmp, url],
-    { stdio: "inherit" },
-  );
-  if (curl.status !== 0) throw new Error(`download failed ${id}`);
-  const magick = spawnSync("which", ["magick"]);
+  const gdown = run("which", ["gdown"]);
+  let ok = false;
+  if (gdown.status === 0) {
+    const pull = run("gdown", ["--fuzzy", `https://drive.google.com/uc?id=${id}`, "-O", tmp]);
+    ok = pull.status === 0;
+  }
+  if (!ok) {
+    const cookie = `${tmp}.cookie`;
+    run("curl", ["-sSL", "-c", cookie, "-o", `${tmp}.html`, `https://drive.google.com/uc?export=download&id=${id}`]);
+    const html = run("cat", [`${tmp}.html`]).stdout || "";
+    const confirm = html.match(/confirm=([0-9A-Za-z_-]+)/)?.[1];
+    const args = ["-sSL", "-b", cookie, "-c", cookie, "-L", "-o", tmp];
+    if (confirm) {
+      args.push(`https://drive.google.com/uc?export=download&id=${id}&confirm=${confirm}`);
+    } else {
+      args.push(`https://drive.google.com/uc?export=download&id=${id}`);
+    }
+    const curl = run("curl", args);
+    ok = curl.status === 0;
+    run("rm", ["-f", cookie, `${tmp}.html`]);
+  }
+  if (!ok) throw new Error(`download failed ${id}`);
+  const head = run("file", ["-b", tmp]).stdout || "";
+  if (/HTML|ASCII text/i.test(head)) throw new Error(`got HTML not an image ${id}`);
+  const magick = run("which", ["magick"]);
   if (magick.status === 0) {
-    const out = spawnSync(
-      "magick",
-      [tmp, "-auto-orient", "-resize", `${maxEdge}x${maxEdge}>`, "-quality", String(quality), dest],
-      { stdio: "inherit" },
-    );
+    const out = run("magick", [tmp, "-auto-orient", "-resize", `${maxEdge}x${maxEdge}>`, "-quality", String(quality), dest]);
     if (out.status !== 0) throw new Error(`magick failed ${dest}`);
-    spawnSync("rm", ["-f", tmp]);
+    run("rm", ["-f", tmp]);
   } else {
-    spawnSync("mv", [tmp, dest]);
+    run("mv", [tmp, dest]);
   }
 }
 
+let ok = 0;
+let fail = 0;
 for (const item of drop.copy) {
   const dest = resolve(root, item.dest);
   await mkdir(dirname(dest), { recursive: true });
-  console.log(item.model, "→", item.dest);
   try {
-    download(item.id, dest);
+    const existing = await stat(dest).catch(() => null);
+    if (!existing || existing.size < 8000) {
+      download(item.id, dest);
+    }
+    const info = await stat(dest);
+    const outDest = resolve(root, item.dest.replace(/^public\//, ".output/public/"));
+    await mkdir(dirname(outDest), { recursive: true });
+    await copyFile(dest, outDest);
+    console.log("ok", item.model, info.size);
+    ok += 1;
   } catch (err) {
-    console.error("skip", item.name, err.message);
+    console.error("fail", item.name, err.message);
+    fail += 1;
   }
 }
-console.log("done");
+console.log(`done ok=${ok} fail=${fail}`);
+process.exit(fail && !ok ? 1 : 0);

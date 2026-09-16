@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/** Pull Drive files from src/lib/photo-drop.json onto dest paths and into .output/public. */
+/** Pull Drive files from src/lib/photo-drop.json onto dest paths and into .output/public.
+ *  Uses CUSTOM_NATION_GOOGLE_TOKEN from the environment when present. Never commit that token. */
 import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -8,6 +9,7 @@ const root = resolve(new URL("..", import.meta.url).pathname);
 const drop = JSON.parse(await readFile(resolve(root, "src/lib/photo-drop.json"), "utf8"));
 const maxEdge = drop.resize?.maxEdge || 2400;
 const quality = drop.resize?.quality || 90;
+const token = process.env.CUSTOM_NATION_GOOGLE_TOKEN || process.env.GOOGLE_ACCESS_TOKEN || "";
 
 function run(cmd, args) {
   return spawnSync(cmd, args, { encoding: "utf8" });
@@ -15,11 +17,25 @@ function run(cmd, args) {
 
 function download(id, dest) {
   const tmp = `${dest}.part`;
-  const gdown = run("which", ["gdown"]);
   let ok = false;
-  if (gdown.status === 0) {
-    const pull = run("gdown", ["--fuzzy", `https://drive.google.com/uc?id=${id}`, "-O", tmp]);
+  if (token) {
+    const pull = run("curl", [
+      "-sSL",
+      "-H",
+      `Authorization: Bearer ${token}`,
+      "-L",
+      "-o",
+      tmp,
+      `https://www.googleapis.com/drive/v3/files/${id}?alt=media`,
+    ]);
     ok = pull.status === 0;
+  }
+  if (!ok) {
+    const gdown = run("which", ["gdown"]);
+    if (gdown.status === 0) {
+      const pull = run("gdown", ["--fuzzy", `https://drive.google.com/uc?id=${id}`, "-O", tmp]);
+      ok = pull.status === 0;
+    }
   }
   if (!ok) {
     const cookie = `${tmp}.cookie`;
@@ -51,6 +67,9 @@ function download(id, dest) {
 
 let ok = 0;
 let fail = 0;
+console.log("worker", drop.worker || "custom-nation");
+console.log("origin", drop.origin || "https://customnation.co.za");
+console.log("driveFolder", drop.driveFolder || "");
 for (const item of drop.copy) {
   const dest = resolve(root, item.dest);
   await mkdir(dirname(dest), { recursive: true });

@@ -4,27 +4,28 @@ import data from "./homepage-data.json";
 export type HomepageCopy = Omit<SitePage, "slug" | "name">;
 
 const defaults: HomepageCopy = {
-  heroEyebrow: "CUSTOM NATION · SOUTH AFRICA",
-  heroTitleLine1: "BUILD ON",
-  heroTitleLine2: "ELITE FOUNDATIONS.",
+  heroEyebrow: "Exclusive in South Africa",
+  heroTitleLine1: "Custom precision.",
+  heroTitleLine2: "Built for this country.",
   heroBody:
-    "From Hardy in New Zealand to VOERE in Austria.\nExclusive partnerships. A South African identity.",
-  brandsEyebrow: "01 / OUR BRANDS",
-  brandsTitle: "MEET THE BRANDS.",
-  brandsSubtitle: "EXPLORE THEIR STORIES.",
-  brandsIntro: "Get to know our {count} exclusive partners. Choose a brand to explore its story and collection.",
-  experienceEyebrow: "THE TRADE",
-  experienceTitle: "KNOW WHERE YOU STAND.",
+    "Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon Optical Systems. Quoted from Pretoria.",
+  brandsEyebrow: "Exclusive manufacturers",
+  brandsTitle: "Seven houses.",
+  brandsSubtitle: "One South African company.",
+  brandsIntro:
+    "{count} exclusive partners. Actions, barrels, stocks, chassis and glass — chosen for the rifle, not the shelf.",
+  experienceEyebrow: "The trade",
+  experienceTitle: "You deal with the source.",
   experienceBody1:
-    "Eighteen months in a queue, or a licensed US FFL and a licensed South African company. Direct access. No extra dealer stack.",
+    "A licensed US FFL and a licensed South African company. Direct access. No extra dealer stack.",
   experienceBody2:
-    "The old habit is an 18-month wait, dealer on dealer, shelf price as gospel. This line: you deal with the source, one SA company on this side, 20–30% under the usual shelf.",
+    "The old habit is an 18-month wait, dealer on dealer, shelf price as gospel. This line: one SA company on this side, 20–30% under the usual shelf.",
   usaEyebrow: "SA → USA",
-  usaTitle: "THE RULEBOOK",
-  usaSubtitle: "IS OPEN.",
+  usaTitle: "South Africa.",
+  usaSubtitle: "An international pipeline.",
   usaBody:
-    "South African customers buying straight from a licensed US FFL. A licensed South African company on this side. Direct access. No extra dealer stack.",
-  closingEyebrow: "AFRICAN ROOTS. AN INTERNATIONAL CONVERSATION.",
+    "South African customers buying straight from a licensed US FFL. A licensed South African company on this side.",
+  closingEyebrow: "Pretoria. The rifle starts here.",
 };
 
 const copyKeys = [

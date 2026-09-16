@@ -23,8 +23,8 @@ function BrandsPage() {
       <SiteHeader />
       <main id="main" className="directory-page">
         <section className="wrap" style={{ paddingTop: 48 }}>
-          <h1>OUR BRANDS.</h1>
-          <p>{exclusiveBrands.length} exclusive manufacturers.</p>
+          <h1>Exclusive manufacturers.</h1>
+          <p>{exclusiveBrands.length} houses. One South African company.</p>
           <Link className="text-link" href="/brands/associated">
             Associated brands
           </Link>

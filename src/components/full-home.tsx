@@ -4,23 +4,60 @@ import { specials } from "@/lib/catalogue";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { HomeBuilder } from "@/components/home-builder";
 import { NewsSidebar } from "@/components/news-sidebar";
+import { brandHousePhoto, HOUSE_HERO } from "@/lib/brand-house";
+
+const houseReasons = [
+  {
+    title: "Global brands",
+    body: "Built in the USA, Europe and New Zealand. Exclusive representation in South Africa.",
+  },
+  {
+    title: "Expert gunsmiths",
+    body: "The standard is excellence without compromise. Pretoria quotes the rifle.",
+  },
+  {
+    title: "Fair pricing",
+    body: "Direct from the source. No extra dealer stack. Zero compromise on the parts.",
+  },
+  {
+    title: "Delivered",
+    body: "Global partnerships and a licensed South African company on this side.",
+  },
+  {
+    title: "Performance",
+    body: "Load development, range data and the rifle set up to shoot.",
+  },
+  {
+    title: "Training local",
+    body: "Work that stays with South African gunsmiths — not a catalogue drop-ship.",
+  },
+];
 
 export function FullHome() {
   const { exclusiveBrands: exclusive, homepage: copy } = usePublishedContent();
-  if (!copy) return <><SiteHeader /><main className="wrap"><h1>Page unavailable</h1></main><SiteFooter /></>;
+  if (!copy)
+    return (
+      <>
+        <SiteHeader />
+        <main className="wrap">
+          <h1>Page unavailable</h1>
+        </main>
+        <SiteFooter />
+      </>
+    );
   const heroLines = copy.heroBody.split("\n").filter((line) => line.length);
   return (
     <>
       <SiteHeader overlay />
       <main id="main">
-        <section className="hero">
+        <section className="hero house-hero">
           <img
             className="hero-image"
-            src="/images/veld-dawn.webp"
-            alt="Dawn light across a South African inspired mountain landscape"
+            src={HOUSE_HERO}
+            alt="Hardy rifle in the field"
             fetchPriority="high"
-            width="1672"
-            height="941"
+            width="1600"
+            height="1067"
           />
           <div className="hero-shade" />
           <div className="hero-content wrap">
@@ -32,7 +69,6 @@ export function FullHome() {
               {copy.heroTitleLine1}
               <br />
               {copy.heroTitleLine2}
-              <span className="red-dot">■</span>
             </h1>
             <p>
               {heroLines.map((line, index) => (
@@ -43,20 +79,17 @@ export function FullHome() {
               ))}
             </p>
             <div className="actions">
-              <Link className="button red" href="/brands">
-                Meet our exclusive partners <ArrowUpRight size={19} />
-              </Link>
-              <Link className="button red" href="/usa">
-                Explore SA–USA <ArrowUpRight size={19} />
-              </Link>
               <Link className="button red" href="/customise">
-                Custom-build service <ArrowUpRight size={19} />
+                Build a rifle <ArrowUpRight size={18} />
+              </Link>
+              <Link className="button white" href="/brands">
+                Exclusive brands <ArrowUpRight size={18} />
               </Link>
             </div>
           </div>
         </section>
 
-        <section id="collection" className="section wrap home-brand-directory">
+        <section id="collection" className="section wrap house-brands">
           <div className="section-heading">
             <div>
               <div className="eyebrow">
@@ -70,76 +103,57 @@ export function FullHome() {
               </h2>
             </div>
             <div className="section-intro">
-              <p>
-                {copy.brandsIntro.replace("{count}", String(exclusive.length))}
-              </p>
+              <p>{copy.brandsIntro.replace("{count}", String(exclusive.length))}</p>
               <Link className="text-link" href="/brands">
-                Our exclusive partners <ArrowUpRight size={18} />
+                All exclusive partners <ArrowUpRight size={18} />
               </Link>
             </div>
           </div>
-          <ul className="brand-grid home-brand-links">
-            {exclusive.map((brand) => (
-              <li key={brand.slug}>
-                <Link className="brand-entry" href={`/brands/${brand.slug}`}>
-                  <span
-                    className={`home-brand-logo ${brand.logoDark ? "dark-logo" : ""}`}
-                  >
-                    {brand.logo ? (
+          <ul className="house-brand-grid">
+            {exclusive.map((brand) => {
+              const photo = brandHousePhoto(brand.slug, brand.logo);
+              return (
+                <li key={brand.slug}>
+                  <Link className="house-brand-card" href={`/brands/${brand.slug}`}>
+                    <span className="house-brand-photo">
                       <img
-                        src={brand.logo}
-                        alt={`${brand.name} logo`}
-                        width={brand.logoWidth}
-                        height={brand.logoHeight}
+                        src={photo}
+                        alt=""
+                        width={640}
+                        height={420}
                         loading="lazy"
                         decoding="async"
                       />
-                    ) : (
-                      <strong className="brand-wordmark">
-                        {brand.shortName}
-                      </strong>
-                    )}
-                  </span>
-                  <div className="home-brand-caption">
-                    <div>
+                    </span>
+                    <span className="house-brand-copy">
                       <small>{brand.origin}</small>
-                      <h3>{brand.name}</h3>
-                    </div>
-                    <ArrowUpRight size={20} aria-hidden="true" />
-                  </div>
-                </Link>
-              </li>
-            ))}
+                      <strong>{brand.name}</strong>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </section>
 
-        <section className="section wrap why-choose" aria-label="Why choose us">
+        <section className="section wrap why-choose house-reasons" aria-label="Why Custom Nation">
           <div className="directory-heading">
             <div>
               <div className="eyebrow">
                 <span className="red-line" />
-                TOP REASONS
+                The house
               </div>
-              <h2>WHY CHOOSE US?</h2>
+              <h2>Why this line.</h2>
             </div>
           </div>
           <ul className="why-choose-grid why-choose-reasons">
-            <li>
-              <strong>THE LATEST TRENDS</strong>
-              <span>Innovation in precision shooting. New brands when they earn a place on the rifle.</span>
-            </li>
-            <li>
-              <strong>PREMIUM QUALITY</strong>
-              <span>Brands, gunsmiths and relationships that hold the work to the highest standard.</span>
-            </li>
-            <li>
-              <strong>NO PRICE WAR</strong>
-              <span>Against exorbitant pricing. Fair value and transparency. Zero compromise.</span>
-            </li>
+            {houseReasons.map((reason) => (
+              <li key={reason.title}>
+                <strong>{reason.title}</strong>
+                <span>{reason.body}</span>
+              </li>
+            ))}
           </ul>
-          <p className="why-choose-line">
-            Why Custom Nation? You get it cheaper. You get premium products. You get better delivery times.
-          </p>
         </section>
 
         <section className="section wrap stand-board" aria-label="Know where you stand">
@@ -168,26 +182,23 @@ export function FullHome() {
         </section>
 
         {specials.length > 0 && (
-          <section
-            className="section wrap specials-home-band"
-            aria-label="Current specials"
-          >
+          <section className="section wrap specials-home-band" aria-label="Current specials">
             <div className="section-heading">
               <div>
                 <div className="eyebrow">
                   <span className="red-line" />
-                  CURRENT SPECIALS
+                  Current specials
                 </div>
                 <h2>
-                  LIMITED
+                  Limited
                   <br />
-                  <span className="muted-heading">PACKAGES.</span>
+                  <span className="muted-heading">packages.</span>
                 </h2>
               </div>
               <div className="section-intro">
                 <p>Introductions from the Custom Nation catalogue.</p>
                 <Link className="text-link" href="/specials">
-                  View all current specials <ArrowUpRight size={18} />
+                  View current specials <ArrowUpRight size={18} />
                 </Link>
               </div>
             </div>
@@ -204,11 +215,7 @@ export function FullHome() {
                     </span>
                     <ArrowUpRight className="product-arrow" size={20} />
                     {special.image ? (
-                      <img
-                        src={special.image}
-                        alt={special.name}
-                        loading="lazy"
-                      />
+                      <img src={special.image} alt={special.name} loading="lazy" />
                     ) : (
                       <strong className="brand-wordmark">CN</strong>
                     )}
@@ -263,7 +270,7 @@ export function FullHome() {
           <div className="wrap closing-inner">
             <div className="eyebrow light">{copy.closingEyebrow}</div>
             <Link href="/contact">
-              <h2>LET’S TALK.</h2>
+              <h2>Let’s talk.</h2>
               <ArrowUpRight strokeWidth={1} />
             </Link>
           </div>

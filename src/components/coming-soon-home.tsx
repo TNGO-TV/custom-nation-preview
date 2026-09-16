@@ -1,36 +1,45 @@
 import { Mail, Phone, ArrowUpRight } from "lucide-react";
-import { ComingSoonFooter, ComingSoonHeader } from "@/components/site-chrome";
+import { ComingSoonFooter, ComingSoonHeader, Link } from "@/components/site-chrome";
+import { HOUSE_HERO } from "@/lib/brand-house";
 
 export function ComingSoonHome() {
   return (
     <>
       <ComingSoonHeader />
       <main id="main">
-        <section className="coming-soon" aria-label="Coming soon">
+        <section className="coming-soon house-hero" aria-label="Coming soon">
           <img
             className="coming-soon-image"
-            src="/images/veld-dawn.webp"
-            alt="Dawn light across a South African inspired mountain landscape"
+            src={HOUSE_HERO}
+            alt="Hardy rifle in the field"
             fetchPriority="high"
-            width={1672}
-            height={941}
+            width={1600}
+            height={1067}
           />
           <div className="coming-soon-shade" />
           <div className="coming-soon-content wrap">
             <div className="eyebrow light">
               <span className="red-line" />
-              CUSTOM NATION · SOUTH AFRICA
+              Exclusive in South Africa
             </div>
-            <p className="coming-soon-kicker">New website on the way</p>
+            <p className="coming-soon-kicker">The new Custom Nation site</p>
             <h1>
-              COMING
+              Custom precision.
               <br />
-              SOON<span className="red-dot">■</span>
+              New home, shortly.
             </h1>
             <p className="coming-soon-lead">
-              We are moving customnation.co.za onto a new home. The full brand site will be back shortly.
-              In the meantime you can still reach the team by email or phone.
+              Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon.
+              Quoted from Pretoria. Reach the team while the public pages finish.
             </p>
+            <div className="coming-soon-actions">
+              <Link className="button red" href="/customise">
+                Build a rifle <ArrowUpRight size={18} />
+              </Link>
+              <Link className="button white" href="/usa">
+                SA → USA <ArrowUpRight size={18} />
+              </Link>
+            </div>
             <div className="coming-soon-contact">
               <a href="mailto:info@customnation.co.za">
                 <Mail size={16} aria-hidden="true" />
@@ -40,14 +49,19 @@ export function ComingSoonHome() {
                 <Phone size={16} aria-hidden="true" />
                 +27 68 637 3249
               </a>
-              <a href="https://www.instagram.com/customnationsa/" target="_blank" rel="noreferrer" className="coming-soon-portal">
+              <a
+                href="https://www.instagram.com/customnationsa/"
+                target="_blank"
+                rel="noreferrer"
+                className="coming-soon-portal"
+              >
                 Instagram <ArrowUpRight size={15} />
               </a>
             </div>
           </div>
           <div className="coming-soon-bottom wrap">
-            <span>PRECISION RIFLE WORKS</span>
-            <span>PRETORIA, SOUTH AFRICA</span>
+            <span>Precision rifle works</span>
+            <span>Pretoria, South Africa</span>
           </div>
         </section>
       </main>

@@ -4,6 +4,7 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";
 import { associatedLine } from "@/lib/associated-sales";
+import { brandHousePhoto } from "@/lib/brand-house";
 
 export function BrandDirectory({
   relationship = "exclusive",
@@ -56,10 +57,10 @@ export function BrandDirectory({
           {visible.length} of {brands.length} brands
         </span>
       </div>
-      <div className="makers-grid">
+      <div className={`makers-grid ${relationship === "exclusive" ? "house-makers" : ""}`}>
         {visible.map((brand) =>
           relationship === "exclusive" ? (
-            <Link key={brand.slug} href={brandPath(brand.slug)} className="maker-card">
+            <Link key={brand.slug} href={brandPath(brand.slug)} className="maker-card house-maker">
               <BrandCardInner brand={brand} relationship={relationship} linked />
             </Link>
           ) : (
@@ -100,10 +101,13 @@ function BrandCardInner({
   linked: boolean;
 }) {
   const line = relationship === "associated" ? associatedLine(b.slug, b.description) : b.description;
+  const photo = relationship === "exclusive" ? brandHousePhoto(b.slug) : "";
   return (
     <>
-      <div className={`maker-logo ${b.logoDark ? "dark-logo" : ""}`}>
-        {b.logo ? (
+      <div className={photo ? "maker-photo" : `maker-logo ${b.logoDark ? "dark-logo" : ""}`}>
+        {photo ? (
+          <img src={photo} alt="" loading="lazy" width={640} height={420} />
+        ) : b.logo ? (
           <img src={b.logo} alt={`${b.name} logo`} loading="lazy" width={b.logoWidth} height={b.logoHeight} />
         ) : (
           <strong className="brand-wordmark">{b.shortName}</strong>

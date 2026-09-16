@@ -4,7 +4,7 @@ import { specials } from "@/lib/catalogue";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { HomeBuilder } from "@/components/home-builder";
 import { NewsSidebar } from "@/components/news-sidebar";
-import { brandHousePhoto, brandHouseFit, HOUSE_HERO } from "@/lib/brand-house";
+import { brandHousePhoto, HOUSE_HERO } from "@/lib/brand-house";
 
 export function FullHome() {
   const { exclusiveBrands: exclusive, homepage: copy } = usePublishedContent();
@@ -70,11 +70,10 @@ export function FullHome() {
             {exclusive.map((brand) => {
               const photo = brandHousePhoto(brand.slug, brand.logo);
               const brief = brand.description.split(/(?<=\.)\s/)[0];
-              const fit = brandHouseFit(brand.slug);
               return (
                 <article className="brand-strip" key={brand.slug}>
                   <Link
-                    className={`brand-strip-photo${fit === "cover" ? " fit-cover" : ""}`}
+                    className="brand-strip-photo"
                     href={`/brands/${brand.slug}`}
                     tabIndex={-1}
                   >

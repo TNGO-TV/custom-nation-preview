@@ -1,10 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { staticPublishedContent } from "./static-published-content";
 
 export const loadPublishedContent = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const { env } = await import("cloudflare:workers");
-    const { publishedContent } = await import("../../server/editorial");
-    // The same allowlisted projection backs SSR and the anonymous JSON endpoint.
-    return publishedContent(env.DB);
-  },
+  async () => staticPublishedContent(),
 );

@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SalesOfferDetail } from "@/components/sales-template";
-import { usePublishedContent } from "@/lib/use-published-content";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
@@ -23,8 +22,6 @@ export const Route = createFileRoute("/specials_/$slug")({
 
 function SpecialPage() {
   const { special } = Route.useLoaderData();
-  const published = usePublishedContent();
-  const offer = special ?? published.specials.find((item) => item.slug === special?.slug);
 
   if (!special) {
     return (
@@ -51,7 +48,7 @@ function SpecialPage() {
   return (
     <>
       <SiteHeader />
-      <SalesOfferDetail offer={offer ?? special} />
+      <SalesOfferDetail offer={special} />
       <SiteFooter />
     </>
   );

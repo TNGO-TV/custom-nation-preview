@@ -1,5 +1,6 @@
 import data from "./catalogue-data.json";
 import { money } from "./money";
+import { applySalesToBrand } from "./brand-sales";
 
 export type BrandPhoto = { src: string; caption: string };
 export type BrandFilm = { title: string; url: string; description: string };
@@ -60,7 +61,7 @@ export type SpecialPublic = {
   sortOrder?: number;
 };
 
-export const brands = data.brands as Brand[];
+export const brands = (data.brands as Brand[]).map(applySalesToBrand);
 export const collection = (data as { collection?: CollectionItem[] }).collection ?? [];
 export const exclusiveBrands = brands
   .filter((brand) => brand.relationship === "exclusive")

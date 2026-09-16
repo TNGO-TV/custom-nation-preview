@@ -1,9 +1,8 @@
-import { createRootRoute, HeadContent, Outlet, redirect, Scripts, useRouterState } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { comingSoonShouldRedirect, isUnavailableLaunchPath } from "@/lib/coming-soon-gate";
+import { comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
 import { staticPublishedContent } from "@/lib/static-published-content";
-import { LaunchUnavailable } from "@/components/launch-unavailable";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Custom Nation";
@@ -16,7 +15,6 @@ export const Route = createRootRoute({
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
       return { publishedContent: null };
     }
-    // File copy wins on public pages. D1 leftovers (Ryan, machine-shop HST, 7/9/SA Why Choose Us) stay off origin.
     return { publishedContent: staticPublishedContent() };
   },
   head: () => ({
@@ -38,7 +36,6 @@ export const Route = createRootRoute({
 });
 
 function RootDocument() {
-  const path = useRouterState({ select: (state) => state.location.pathname });
   return (
     <html lang="en-ZA" suppressHydrationWarning>
       <head>
@@ -46,13 +43,9 @@ function RootDocument() {
       </head>
       <body>
         <PreviewHostBridge />
-        {isUnavailableLaunchPath(path) ? (
-          <LaunchUnavailable />
-        ) : (
-          <AuthProvider>
-            <Outlet />
-          </AuthProvider>
-        )}
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
         <Scripts />
       </body>
     </html>

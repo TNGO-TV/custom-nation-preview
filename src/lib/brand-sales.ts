@@ -230,3 +230,25 @@ export const brandSales: Record<string, BrandSales> = {
 export function salesFor(slug: string): BrandSales | undefined {
   return brandSales[slug];
 }
+
+export function applySalesToBrand<T extends {
+  slug: string;
+  headline: string;
+  description: string;
+  story: string[];
+  heroImage?: string;
+  gallery?: { src: string; caption?: string }[];
+}>(brand: T): T {
+  const sales = salesFor(brand.slug);
+  if (!sales) return brand;
+  return {
+    ...brand,
+    headline: sales.headline,
+    description: sales.description,
+    story: sales.story,
+    heroImage: sales.heroImage || brand.heroImage,
+    gallery: sales.gallery?.length
+      ? sales.gallery.map((photo) => ({ src: photo.src, caption: photo.caption || "" }))
+      : brand.gallery,
+  };
+}

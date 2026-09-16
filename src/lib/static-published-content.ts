@@ -5,7 +5,7 @@ import type { PublishedContent } from "./published-content";
 import { salesPage } from "./sales-page";
 import { usa } from "./usa";
 
-/** File-backed public copy. Use this while Coming Soon is on so pages do not call D1. */
+/** Public pages read files only. D1 stays on Operations. */
 export function staticPublishedContent(): PublishedContent {
   return {
     brands,

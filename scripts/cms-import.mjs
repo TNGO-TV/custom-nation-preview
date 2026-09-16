@@ -17,7 +17,7 @@ const statements = [
 const seen = new Set();
 let skipped = 0;
 for (const row of rows) {
-  if (!kindSchema.safeParse(row.kind).success) {
+  if (!kindSchema.safeParse(row.kind).success || !row.slug || row.draft == null) {
     skipped++;
     continue;
   }

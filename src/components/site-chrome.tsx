@@ -67,7 +67,9 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
   return <RouterLink to={dest as "/"} onClick={onClick} {...rest} />;
 }
 
-const fullNavigation = [
+type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+
+const fullNavigation: NavItem[] = [
   { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
@@ -83,7 +85,7 @@ const fullNavigation = [
   },
 ];
 
-const launchNavigation = [
+const launchNavigation: NavItem[] = [
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
 ];

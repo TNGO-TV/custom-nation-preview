@@ -9,7 +9,7 @@ export function HomeBuilder() {
         <h2>
           BUILD YOUR RIFLE.
           <br />
-          SEVEN STEPS.
+          PRETORIA QUOTES.
         </h2>
         <p className="home-builder-lead">
           Pick the action, the barrel, the stock and the glass. Pretoria quotes the build.

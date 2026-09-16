@@ -44,8 +44,4 @@ export function comingSoonShouldRedirect(pathname: string) {
   return !isComingSoonAllowedPath(pathname);
 }
 
-export function isUnavailableLaunchPath(_pathname: string) {
-  return false;
-}
-
 export const NEWSLETTER_SIGNUP_AVAILABLE = false;

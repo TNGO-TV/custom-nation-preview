@@ -146,13 +146,10 @@ export function FullHome() {
           <div className="stand-copy">
             <div className="eyebrow">
               <span className="red-line" />
-              THE TRADE
+              {copy.experienceEyebrow}
             </div>
-            <h2>KNOW WHERE YOU STAND.</h2>
-            <p>
-              Eighteen months in a queue, or a licensed US FFL and a licensed South African company.
-              Direct access. No extra dealer stack.
-            </p>
+            <h2>{copy.experienceTitle}</h2>
+            <p>{copy.experienceBody1}</p>
           </div>
           <dl className="stand-contrast">
             <div>
@@ -241,19 +238,16 @@ export function FullHome() {
             <div>
               <div className="eyebrow">
                 <span className="red-line" />
-                SA → USA
+                {copy.usaEyebrow}
               </div>
               <h2>
-                THE RULEBOOK
+                {copy.usaTitle}
                 <br />
-                <span className="muted-heading">IS OPEN.</span>
+                <span className="muted-heading">{copy.usaSubtitle}</span>
               </h2>
             </div>
             <div className="section-intro">
-              <p>
-                South African customers buying straight from a licensed US FFL.
-                A licensed South African company on this side. Direct access. No extra dealer stack.
-              </p>
+              <p>{copy.usaBody}</p>
               <Link className="button red" href="/usa">
                 Open the SA → USA path <ArrowUpRight size={19} />
               </Link>

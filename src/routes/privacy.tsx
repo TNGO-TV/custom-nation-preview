@@ -10,6 +10,6 @@ export const Route = createFileRoute("/privacy")({
       "/privacy",
     ),
   component: () => (
-    <InnerPage title="PRIVACY." description="Custom Nation (Pty) Ltd. Pretoria, South Africa." />
+    <InnerPage number="LEGAL" title="PRIVACY." description="Custom Nation (Pty) Ltd. Pretoria, South Africa." />
   ),
 });

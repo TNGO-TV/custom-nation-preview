@@ -37,7 +37,7 @@ function BrandPage() {
     .filter((photo) => photo.src && !bannedMedia(photo.src))
     .map((photo) => ({
       ...photo,
-      caption: sales?.captionFor(photo.src, photo.caption) || photo.caption,
+      caption: sales?.captionFor(photo.src, photo.caption) || photo.caption || "",
     }));
   const films = brand.films ?? [];
   const headline = sales?.headline ?? brand.headline;

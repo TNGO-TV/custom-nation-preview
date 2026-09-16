@@ -58,53 +58,123 @@
         "slug": "usa",
         "name": "SA–USA pipeline",
         "heroEyebrow": "SA → USA",
-        "heroTitle": "AN INTERNATIONAL CONNECTION.",
-        "heroBody": "Custom Nation’s SA–USA initiative is part of its international direction. The service is being prepared, and online ordering is not available here.",
-        "pathEyebrow": "THE BACKGROUND",
-        "pathTitle": "A CONNECTION",
-        "pathSubtitle": "IN DEVELOPMENT.",
-        "pathIntro": "The owner’s vision connects South African customers with international brands. The operating arrangements and launch details still need confirmation.",
-        "steps": [],
-        "quoteEyebrow": "SERVICE STATUS",
-        "quoteTitle": "CLEAR INFORMATION.",
-        "quoteSubtitle": "CONFIRMED FIRST.",
-        "quoteIntro": "No delivery timetable, savings percentage or all-inclusive cost is promised on this page. Service details will be published after they have been confirmed.",
-        "quotes": [],
+        "heroTitle": "THE RULEBOOK IS OPEN.",
+        "heroBody": "South African customers buying straight from a licensed US FFL — Types 01, 07, 08 and 10 — with a licensed South African company on this side. No extra dealer stack. Direct access.",
+        "pathEyebrow": "WHY THIS LINE EXISTS",
+        "pathTitle": "EIGHTEEN MONTHS",
+        "pathSubtitle": "OR YOU GO YOURSELF.",
+        "pathIntro": "The ordinary import queue for these rifles and parts is about 18 months. This line tears that wait up. The order sits with a US entity and comes home through Pretoria.",
+        "steps": [
+          {
+            "title": "You deal with the source",
+            "body": "A licensed American FFL and a licensed South African company. The middlemen are out of the price.",
+            "status": "Direct"
+          },
+          {
+            "title": "Time is the other tax",
+            "body": "Eighteen months is the local habit. This line exists so that wait is no longer the only option.",
+            "status": "Time"
+          },
+          {
+            "title": "Twenty to thirty percent",
+            "body": "When the live catalogue is on, expected saving sits 20–30% under the usual South African shelf. Not a checkout. An estimate.",
+            "status": "Money"
+          }
+        ],
+        "quoteEyebrow": "WHO USES IT",
+        "quoteTitle": "CUSTOMERS AND DEALERS.",
+        "quoteSubtitle": "SAME LINE.",
+        "quoteIntro": "Consumers build here. Licensed South African dealers use the same pipe instead of sitting in the 18-month stack.",
+        "quotes": [
+          {
+            "label": "01",
+            "title": "Customers",
+            "body": "Build the rifle. If the parts ride this line, the quote says so. You are not buying a story. You are buying a path.",
+            "hold": "Build Your Rifle"
+          },
+          {
+            "label": "02",
+            "title": "Dealers",
+            "body": "A licensed South African dealer can use the same US entity instead of waiting on the ordinary stack.",
+            "hold": "Same line"
+          },
+          {
+            "label": "03",
+            "title": "One number",
+            "body": "Put the invoice in. Choose USA or EU. You get one South African total. The working stays on the SA-USA desk.",
+            "hold": "Estimate"
+          }
+        ],
         "slotsEyebrow": "",
         "slotsTitle": "",
         "slotsSubtitle": "",
         "slotsIntro": "",
         "slotCount": 0,
-        "contactEyebrow": "STAY IN TOUCH",
-        "contactTitle": "SPEAK TO",
-        "contactSubtitle": "THE TEAM.",
-        "contactIntro": "For general information about Custom Nation and its international plans, contact the Pretoria team."
+        "contactEyebrow": "START",
+        "contactTitle": "THE BUILD",
+        "contactSubtitle": "IS OPEN.",
+        "contactIntro": "The US catalogue feed is still being wired. Build Your Rifle and the landed-cost estimate are live."
       },
       "published": {
         "slug": "usa",
         "name": "SA–USA pipeline",
         "heroEyebrow": "SA → USA",
-        "heroTitle": "AN INTERNATIONAL CONNECTION.",
-        "heroBody": "Custom Nation’s SA–USA initiative is part of its international direction. The service is being prepared, and online ordering is not available here.",
-        "pathEyebrow": "THE BACKGROUND",
-        "pathTitle": "A CONNECTION",
-        "pathSubtitle": "IN DEVELOPMENT.",
-        "pathIntro": "The owner’s vision connects South African customers with international brands. The operating arrangements and launch details still need confirmation.",
-        "steps": [],
-        "quoteEyebrow": "SERVICE STATUS",
-        "quoteTitle": "CLEAR INFORMATION.",
-        "quoteSubtitle": "CONFIRMED FIRST.",
-        "quoteIntro": "No delivery timetable, savings percentage or all-inclusive cost is promised on this page. Service details will be published after they have been confirmed.",
-        "quotes": [],
+        "heroTitle": "THE RULEBOOK IS OPEN.",
+        "heroBody": "South African customers buying straight from a licensed US FFL — Types 01, 07, 08 and 10 — with a licensed South African company on this side. No extra dealer stack. Direct access.",
+        "pathEyebrow": "WHY THIS LINE EXISTS",
+        "pathTitle": "EIGHTEEN MONTHS",
+        "pathSubtitle": "OR YOU GO YOURSELF.",
+        "pathIntro": "The ordinary import queue for these rifles and parts is about 18 months. This line tears that wait up. The order sits with a US entity and comes home through Pretoria.",
+        "steps": [
+          {
+            "title": "You deal with the source",
+            "body": "A licensed American FFL and a licensed South African company. The middlemen are out of the price.",
+            "status": "Direct"
+          },
+          {
+            "title": "Time is the other tax",
+            "body": "Eighteen months is the local habit. This line exists so that wait is no longer the only option.",
+            "status": "Time"
+          },
+          {
+            "title": "Twenty to thirty percent",
+            "body": "When the live catalogue is on, expected saving sits 20–30% under the usual South African shelf. Not a checkout. An estimate.",
+            "status": "Money"
+          }
+        ],
+        "quoteEyebrow": "WHO USES IT",
+        "quoteTitle": "CUSTOMERS AND DEALERS.",
+        "quoteSubtitle": "SAME LINE.",
+        "quoteIntro": "Consumers build here. Licensed South African dealers use the same pipe instead of sitting in the 18-month stack.",
+        "quotes": [
+          {
+            "label": "01",
+            "title": "Customers",
+            "body": "Build the rifle. If the parts ride this line, the quote says so. You are not buying a story. You are buying a path.",
+            "hold": "Build Your Rifle"
+          },
+          {
+            "label": "02",
+            "title": "Dealers",
+            "body": "A licensed South African dealer can use the same US entity instead of waiting on the ordinary stack.",
+            "hold": "Same line"
+          },
+          {
+            "label": "03",
+            "title": "One number",
+            "body": "Put the invoice in. Choose USA or EU. You get one South African total. The working stays on the SA-USA desk.",
+            "hold": "Estimate"
+          }
+        ],
         "slotsEyebrow": "",
         "slotsTitle": "",
         "slotsSubtitle": "",
         "slotsIntro": "",
         "slotCount": 0,
-        "contactEyebrow": "STAY IN TOUCH",
-        "contactTitle": "SPEAK TO",
-        "contactSubtitle": "THE TEAM.",
-        "contactIntro": "For general information about Custom Nation and its international plans, contact the Pretoria team."
+        "contactEyebrow": "START",
+        "contactTitle": "THE BUILD",
+        "contactSubtitle": "IS OPEN.",
+        "contactIntro": "The US catalogue feed is still being wired. Build Your Rifle and the landed-cost estimate are live."
       },
       "updated_at": "2026-09-14T20:50:00.000Z"
     },

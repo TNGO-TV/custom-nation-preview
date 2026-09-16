@@ -93,11 +93,11 @@ const arcModels: Record<string, string> = {
 
 export const brandSales: Record<string, BrandSales> = {
   hardy: {
-    headline: "Built to outperform. Engineered to endure.",
-    description: "The Hybrid. Project X. Project X Hunter. Project X Carbon Hunter. Designed and manufactured at Hardy\u2019s Manawatu facility in Palmerston North.",
+    headline: "Precision-crafted hunting rifles.",
+    description: "Designed for marksmen. Trusted by hunters worldwide. Four rifles from Palmerston North, built entirely in-house.",
     story: [
-      "Every bolt system and carbon stock still leaves 21 Armstrong Street. The Hybrid is the switch-barrel rifle: buttress-thread primary extraction, carbon-fibre strength, calibre changes from .223 Rem to .338 Lapua.",
-      "Project X locks that engineering to one calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country \u2014 Carbon Hunter is the lightest rifle they make.",
+      "In a quiet corner of New Zealand, Hardy Rifle was born from a belief that rifles should be made with as much intention as they’re carried. Dan Hardy, a New Zealand Army weapons engineer, founded the shop in 2008. Every bolt system and carbon stock still leaves 21 Armstrong Street.",
+      "The Hybrid is the switch-barrel rifle. Project X takes that engineering into a single calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country — Carbon Hunter is the lightest rifle they make. Driven by purpose. Built with precision.",
     ],
     collectionTitle: "The rifles.",
     models: [

@@ -58,42 +58,44 @@ export function FullHome() {
         </section>
 
         <section id="collection" className="brand-strips" aria-label="Our brands">
-          {exclusive.map((brand) => {
-            const photo = brandHousePhoto(brand.slug, brand.logo);
-            return (
-              <article className="brand-strip" key={brand.slug}>
-                <div className="brand-strip-id">
-                  {brand.logo ? (
+          <div className="wrap brand-strips-inner">
+            {exclusive.map((brand) => {
+              const photo = brandHousePhoto(brand.slug, brand.logo);
+              const brief = brand.description.split(/(?<=\.)\s/)[0];
+              return (
+                <article className="brand-strip" key={brand.slug}>
+                  <Link className="brand-strip-photo" href={`/brands/${brand.slug}`} tabIndex={-1}>
                     <img
-                      className="brand-strip-logo"
-                      src={brand.logo}
+                      src={photo}
                       alt=""
-                      width={brand.logoWidth || 200}
-                      height={brand.logoHeight || 80}
+                      width={640}
+                      height={400}
+                      loading="lazy"
+                      decoding="async"
                     />
-                  ) : (
-                    <strong className="brand-wordmark">{brand.shortName}</strong>
-                  )}
-                  <small>{brand.origin}</small>
-                  <h2>{brand.name}</h2>
-                  <p>{brand.description}</p>
-                  <Link className="button red" href={`/brands/${brand.slug}`}>
-                    Meet {brand.shortName} <ArrowUpRight size={18} />
                   </Link>
-                </div>
-                <Link className="brand-strip-photo" href={`/brands/${brand.slug}`} tabIndex={-1}>
-                  <img
-                    src={photo}
-                    alt=""
-                    width={1400}
-                    height={900}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </Link>
-              </article>
-            );
-          })}
+                  <div className="brand-strip-id">
+                    <small>{brand.origin}</small>
+                    <p>{brief}</p>
+                    {brand.logo ? (
+                      <img
+                        className="brand-strip-logo"
+                        src={brand.logo}
+                        alt={brand.name}
+                        width={brand.logoWidth || 200}
+                        height={brand.logoHeight || 80}
+                      />
+                    ) : (
+                      <strong className="brand-wordmark">{brand.shortName}</strong>
+                    )}
+                    <Link className="button red" href={`/brands/${brand.slug}`}>
+                      Meet {brand.shortName} <ArrowUpRight size={18} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
 
         <section className="usa-home" aria-label="SA to USA pipeline">

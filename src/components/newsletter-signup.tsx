@@ -2,13 +2,8 @@ import { useState, type FormEvent } from "react";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 
 export function NewsletterSignup({ compact = false }: { compact?: boolean }) {
-  if (NEWSLETTER_SIGNUP_AVAILABLE) return <ConnectedNewsletterSignup compact={compact} />;
-  return (
-    <div className={`newsletter-signup${compact ? " compact" : ""}`}>
-      {compact ? <strong>Newsletter</strong> : <h2>NEWSLETTER.</h2>}
-      <p>Newsletter signup is not available yet.</p>
-    </div>
-  );
+  if (!NEWSLETTER_SIGNUP_AVAILABLE) return null;
+  return <ConnectedNewsletterSignup compact={compact} />;
 }
 
 function ConnectedNewsletterSignup({ compact = false }: { compact?: boolean }) {

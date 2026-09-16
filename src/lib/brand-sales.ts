@@ -1,4 +1,4 @@
-/** Brand-first sales copy. Images only from files that are real JPEGs on the VPS. */
+/** Exclusive brand copy. Public pages read this file. Paste replacements here. */
 
 import { bannedMedia } from "./banned-media";
 

@@ -9,7 +9,7 @@
         "Actions",
         "Stocks & chassis"
       ],
-      "description": "Independent American engineering. An action you can strip in the field.",
+      "description": "Dispatching the competition. The Coup de Grâce and the Xylo.",
       "headline": "ENGINEERING WITH ITS OWN IDEAS.",
       "story": [
         "American Rifle Company is an independent American manufacturer whose stated philosophy starts with technical fundamentals, reliability and product quality. Its Coup de Grâce action and Xylo chassis are the two introductions in this collection.",
@@ -50,12 +50,12 @@
       "categories": [
         "Rifles"
       ],
-      "description": "New Zealand rifles from Palmerston North. Custom Nation is Hardy in this country.",
-      "headline": "Four rifles. One New Zealand shop.",
+      "description": "Precision-crafted hunting rifles. Designed for marksmen, trusted by hunters worldwide.",
+      "headline": "Precision-crafted hunting rifles.",
       "story": [
-        "Dan Hardy was a New Zealand Army weapons engineer. He opened the shop in 2008. The rifles still leave 21 Armstrong Street, Palmerston North.",
-        "Four rifles sit in the line. The Hybrid changes barrels. Project X is one calibre. Hunter and Carbon Hunter cut the weight — Carbon Hunter is the lightest of the four.",
-        "Custom Nation is Hardy in South Africa."
+        "In a quiet corner of New Zealand, Hardy Rifle was born from a belief that rifles should be made with as much intention as they’re carried. Dan Hardy, a New Zealand Army weapons engineer, founded the shop in 2008. Every bolt system and carbon stock still leaves 21 Armstrong Street, Palmerston North.",
+        "Four rifles sit in the line. The Hybrid is the switch-barrel rifle. Project X takes that engineering into a single calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country — Carbon Hunter is the lightest rifle they make.",
+        "Driven by purpose. Built with precision. Custom Nation is Hardy in South Africa."
       ],
       "logo": "/images/brands/hardy.png",
       "logoDark": false,
@@ -133,11 +133,11 @@
       "categories": [
         "Stocks & chassis"
       ],
-      "description": "American stocks. Six lines. We build the rifle around the one you pick.",
-      "headline": "Six stocks. One American shop.",
+      "description": "The people’s riflestock. It’s more than a rifle stock.",
+      "headline": "The people’s riflestock.",
       "story": [
-        "Grayboe makes stocks in the United States. Halo, Core, Flagstaff, Eagle, Phoenix 2 and Trekker cover the hill, the range and the backcountry.",
-        "The Universal Mini Chassis lets one stock take more than one rifle. Pick the stock. Custom Nation quotes the rest."
+        "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. It’s more than a rifle stock. It’s the people’s riflestock.",
+        "Six lines: Halo, Core, Flagstaff, Eagle, Phoenix 2 and Trekker. The Universal Mini Chassis lets one stock take more than one rifle."
       ],
       "logo": "/images/brands/grayboe.png",
       "logoDark": false,
@@ -207,7 +207,7 @@
         "Barrels",
         "Actions"
       ],
-      "description": "Canadian barrels and actions. Cut and tested in Chilliwack.",
+      "description": "When winning matters. Match barrels and actions from Chilliwack.",
       "headline": "INSIDE THE CANADIAN WORKSHOP.",
       "story": [
         "IBI Precision Systems, also known as International Barrels, is based in Chilliwack, British Columbia. Its current manufacturer website describes in-house Canadian design, manufacture and testing of barrels and actions.",
@@ -253,7 +253,7 @@
       "categories": [
         "Rifles"
       ],
-      "description": "Austrian hunting and precision rifles. Family owned in Kufstein since 1948.",
+      "description": "Tradition, technology, future. Precision from Kufstein.",
       "headline": "PRECISION FROM KUFSTEIN.",
       "story": [
         "VOERE is the Austrian manufacturer in Custom Nation’s exclusive portfolio. Its Kufstein identity brings together a history of hunting and sporting firearms with precision engineering for other industries.",
@@ -304,7 +304,7 @@
       "categories": [
         "Actions"
       ],
-      "description": "German short actions. First time in this country.",
+      "description": "We don’t just talk about precision — we deliver it.",
       "headline": "FIRST TIME IN SOUTH AFRICA.",
       "story": [
         "HST is in South Africa for the first time. The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral recoil lug and 20 MOA Picatinny. Plasma-nitrided receiver. DLC on the sliding surfaces.",
@@ -357,8 +357,8 @@
       "categories": [
         "Optics"
       ],
-      "description": "British glass, hand tested in the UK. On a Custom Nation rifle.",
-      "headline": "British glass, on this rifle.",
+      "description": "Built to compete. British glass, hand tested in the UK.",
+      "headline": "Built to compete.",
       "story": [
         "Falcon Optical Systems is the British optics brand in Custom Nation’s exclusive portfolio. Custom Nation’s selection story focuses on balancing quality, performance and price.",
         "The original Custom Nation optics page describes UK testing and quality control for the S40i+ and Endura S10i+. These statements are attached to those models rather than extended to every Falcon product.",

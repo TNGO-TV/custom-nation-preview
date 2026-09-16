@@ -95,11 +95,11 @@ const arcModels: Record<string, string> = {
 
 export const brandSales: Record<string, BrandSales> = {
   hardy: {
-    headline: "Four rifles. One New Zealand shop.",
-    description: "Palmerston North. Custom Nation is Hardy in this country.",
+    headline: "Precision-crafted hunting rifles.",
+    description: "Designed for marksmen. Trusted by hunters worldwide.",
     story: [
-      "Dan Hardy was a New Zealand Army weapons engineer. He opened the shop in 2008. The rifles still leave 21 Armstrong Street — bolt, stock and barrel from the same floor.",
-      "The Hybrid lets you change barrels when the country changes. Project X locks that work to one calibre. Hunter and Carbon Hunter cut the weight for steep hills. Carbon Hunter is the lightest of the four.",
+      "In a quiet corner of New Zealand, Hardy Rifle was born from a belief that rifles should be made with as much intention as they’re carried. Dan Hardy, a New Zealand Army weapons engineer, founded the shop in 2008. Every bolt system and carbon stock still leaves 21 Armstrong Street.",
+      "The Hybrid is the switch-barrel rifle. Project X locks that engineering to one calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country — Carbon Hunter is the lightest rifle they make. Driven by purpose. Built with precision.",
     ],
     collectionTitle: "The rifles.",
     models: [
@@ -121,11 +121,11 @@ export const brandSales: Record<string, BrandSales> = {
     ],
   },
   grayboe: {
-    headline: "Six stocks. One American shop.",
-    description: "Pick the stock. Custom Nation quotes the rifle around it.",
+    headline: "The people’s riflestock.",
+    description: "It’s more than a rifle stock.",
     story: [
-      "Grayboe makes stocks in the United States. Halo, Core, Flagstaff, Eagle, Phoenix 2 and Trekker. That is the line we sell.",
-      "The Universal Mini Chassis means one stock can take more than one action. You choose the stock. We quote the barrel, the action and the glass.",
+      "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. Why? Because they represent the American dream. It’s more than just a rifle stock. It’s the people’s riflestock.",
+      "Six lines: Halo, Core, Flagstaff, Eagle, Phoenix 2 and Trekker. The Universal Mini Chassis lets one stock take more than one rifle. Pick the stock. We build the rest.",
     ],
     collectionTitle: "The stocks.",
     models: [
@@ -141,11 +141,11 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   "international-barrels": {
-    headline: "Barrels and actions from one Canadian shop.",
-    description: "Chilliwack. Cut and tested in the same building.",
+    headline: "When winning matters.",
+    description: "Hand-crafted precision. Made in Canada.",
     story: [
-      "IBI makes stainless barrels, carbon barrels and rimfire prefits in Chilliwack. The blank and the test live in the same shop.",
-      "HMB is their 700-footprint action — tactical, hunter, left-hand, single shot. Deuce 2.0 is the repeating .22. Custom Nation quotes the tube and the action together.",
+      "IBI Precision Systems: barrel manufacturing where the old ways meet new. North American design, made and tested in Chilliwack, BC. 416R stainless. Carbon when the rifle has to stay light. Rimfire when the job is a .22.",
+      "Then the actions that hold those barrels: HMB on a 700 footprint, Deuce 2.0 when it is a repeating rimfire.",
     ],
     collectionTitle: "Barrels and actions.",
     models: [
@@ -159,11 +159,11 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   "american-rifle-company": {
-    headline: "Engineering with its own ideas.",
-    description: "An independent American shop. They start from first principles, then machine the part.",
+    headline: "Dispatching the competition.",
+    description: "The Coup de Grâce. Maximum shootability from the Xylo.",
     story: [
-      "American Rifle Company does not copy the usual footprint and call it done. The Coup de Grâce bolt strips in the field without tools. Sixteen parts. Seventy-degree throw. Integral lug and a 20 MOA rail.",
-      "Xylo is the chassis that still looks like a rifle: one-piece 7075, walnut grip, comb and length of pull that move. Drop-in for the Coup de Grâce. Also takes a 700 clone.",
+      "American Rifle Company seeks truth about technical fundamentals, then engineers high performance and reliable quality from that. The Coup de Grâce bolt strips in the field without tools. Sixteen parts. Seventy-degree throw. Integral lug and a 20 MOA rail.",
+      "Xylo: maximum shootability from superior ergonomics and rapid adjustability. One-piece 7075. Walnut grip. Comb and length of pull move. Drop-in for the Coup de Grâce. Also takes a 700 clone.",
     ],
     collectionTitle: "The action and the chassis.",
     models: [
@@ -175,8 +175,8 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   voere: {
-    headline: "Family owned in Kufstein since 1948.",
-    description: "Austrian hunting rifles and precision rifles. Cold-hammer-forged barrels from the same works.",
+    headline: "Tradition, technology, future.",
+    description: "Precision weapons and precision engineering from Austria.",
     story: [
       "VOERE has been a family company in Tyrol since 1948. The hill rifle and the match rifle leave the same factory.",
       "Hunt with LBW. Shoot Victor 3 on a 700 short-action footprint. Go long with X5 and X3. M2 when the rifle has to work like a duty gun. Alpha when the job is a match.",
@@ -197,8 +197,8 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   "hst-mechanik": {
-    headline: "German short actions. First time here.",
-    description: "Hahn Systeme und Technik, Sachsenheim. The A30 family lands in South Africa.",
+    headline: "We don’t just talk about precision — we deliver it.",
+    description: "Hahn Systems and Technology. Uncompromising quality in hunting and shooting sports.",
     story: [
       "HST machines the whole action in one German shop. Wire-EDM raceways. Plasma-nitrided receiver. DLC on the sliding surfaces. Headspace held to ±0.025 mm.",
       "The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral lug and a 20 MOA rail. A30S is the same action with the gold bolt. Lock time 1.6 ms. AICS magazines.",
@@ -221,8 +221,8 @@ export const brandSales: Record<string, BrandSales> = {
     allowFilm: noOutsideBrand,
   },
   "falcon-optics": {
-    headline: "British glass, on this rifle.",
-    description: "Hand tested in the UK. Custom Nation puts it on the build.",
+    headline: "Built to compete.",
+    description: "British glass. Hand tested in the UK.",
     story: [
       "Falcon Optical Systems is a British optics house. Every scope is hand tested in the UK. Recoil-tested through .338 Lapua and .50 BMG. The warranty does not run out because a year ended.",
       "S40i+ is the competition scope we know. T50i+ is the later, higher-magnification tube. Endura S10i+ when the rifle cannot carry a heavy optic.",

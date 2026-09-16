@@ -1,5 +1,5 @@
-/** Homepage Coming Soon stays up. Brand pages stay reviewable. */
-export const COMING_SOON_ONLY = true;
+/** Public site is open. Operations stays out of the header. */
+export const COMING_SOON_ONLY = false;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

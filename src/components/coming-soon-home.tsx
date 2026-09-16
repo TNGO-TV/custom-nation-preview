@@ -11,14 +11,14 @@ export function ComingSoonHome() {
           <img
             className="coming-soon-image"
             src={HOUSE_HERO}
-            alt="Hardy rifle in the field"
+            alt="Rifle in country"
             fetchPriority="high"
             width={1600}
             height={1067}
           />
           <div className="coming-soon-shade" />
           <div className="coming-soon-content wrap">
-            <div className="eyebrow light">
+            <div className="eyebrow">
               <span className="red-line" />
               Exclusive in South Africa
             </div>

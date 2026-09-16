@@ -347,49 +347,59 @@
   .stand-contrast { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* House: product photography, manufacturer type, not a poster. */
+/* House: cream / ink / red. Lifestyle photo, not a black site. */
 .house-hero.hero {
-  height: 100svh;
-  min-height: 680px;
+  height: 88svh;
+  min-height: 640px;
   padding-bottom: 0;
+  background: var(--cream);
 }
 .house-hero .hero-image,
 .coming-soon.house-hero .coming-soon-image {
-  object-position: 62% 28%;
+  object-position: 35% 40%;
 }
 .house-hero .hero-content {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 48px;
-  padding-top: 0;
+  bottom: 0;
+  padding: 0 0 36px;
 }
 .house-hero h1 {
   font-size: clamp(2.25rem, 5vw, 4rem);
   max-width: 12ch;
   line-height: 1.02;
+  color: var(--ink);
+}
+.house-hero p,
+.house-hero .eyebrow,
+.house-hero .eyebrow.light {
+  color: var(--ink);
 }
 .house-hero .hero-shade,
 .coming-soon.house-hero .coming-soon-shade {
   background:
-    linear-gradient(90deg, #0f1714c4 0%, #121c1866 38%, transparent 70%),
-    linear-gradient(0deg, #101714f0 0%, transparent 48%);
+    linear-gradient(180deg, #1a201d55 0%, transparent 28%),
+    linear-gradient(0deg, var(--cream) 0%, #f9f8f5f2 20%, #f9f8f500 52%);
 }
 .house-stats {
-  background: var(--ink);
-  color: #f4f3ed;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 1px solid #d8dfce;
+  border-bottom: 1px solid #d8dfce;
 }
 .house-stats-inner {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  padding: 18px 0;
+  padding: 22px 0;
 }
 .house-stats-inner strong {
   display: block;
   font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   letter-spacing: -0.03em;
   line-height: 1.1;
+  color: var(--ink);
 }
 .house-stats-inner span {
   display: block;
@@ -397,88 +407,66 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #c5c8bb;
+  color: #6c7c5d;
 }
 .house-still-band {
-  padding: 8px;
-  background: #101714;
+  padding: 28px 24px 72px;
+  background: var(--cream);
 }
 .house-brand-grid {
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
+  width: min(1360px, 100%);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.house-brand-grid li:first-child {
-  grid-column: 1 / -1;
-}
-.house-brand-grid li:first-child .house-brand-photo {
-  aspect-ratio: 21 / 9;
-  min-height: 280px;
+  gap: 20px 24px;
 }
 .house-brand-card {
   position: relative;
   display: block;
-  background: #1b221d;
+  background: var(--cream);
   border: 0;
 }
 .house-brand-card:hover {
   transform: none;
-  border-color: transparent;
 }
 .house-brand-photo {
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #101714;
+  background: #eeede7;
+}
+.house-brand-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .house-brand-copy {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: static;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 22px 24px;
-  background: linear-gradient(transparent, #101714e8);
+  padding: 14px 0 0;
+  background: none;
 }
-.house-brand-copy small,
+.house-brand-copy small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6c7c5d;
+}
 .house-brand-copy strong {
-  color: #f4f3ed;
+  font-size: clamp(1.15rem, 2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
-.house-brand-copy strong {
-  font-size: clamp(1.15rem, 2vw, 1.6rem);
-}
-.home-builder-layout {
-  min-height: 72vh;
-}
-@media (max-width: 800px) {
-  .house-hero.hero {
-    height: 100svh;
-    min-height: 560px;
-  }
-  .house-stats-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .house-brand-grid li:first-child .house-brand-photo {
-    aspect-ratio: 16 / 10;
-    min-height: 0;
-  }
-}
-@media (max-width: 520px) {
-  .house-stats-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .maker-photo {
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: #1b221d;
+  background: #eeede7;
 }
 .maker-photo img {
   width: 100%;
@@ -490,21 +478,22 @@
   position: absolute;
   right: 16px;
   top: 16px;
-  color: #f4f3ed;
+  color: var(--ink);
 }
 .home-builder {
-  background: var(--ink);
-  color: #f4f3ed;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 1px solid #d8dfce;
 }
 .home-builder-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  min-height: 72vh;
+  min-height: 560px;
 }
 .home-builder-photo {
   min-height: 420px;
   overflow: hidden;
-  background: #101714;
+  background: #eeede7;
 }
 .home-builder-photo img {
   width: 100%;
@@ -523,15 +512,15 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #c5c8bb;
+  color: #6c7c5d;
   margin: 0 0 16px;
 }
 .home-builder h2 {
-  color: #f4f3ed;
+  color: var(--ink);
   margin: 0;
 }
 .home-builder-lead {
-  color: #afb9a9;
+  color: #4d5848;
   font-size: 17px;
   line-height: 1.7;
   margin: 22px 0 28px;
@@ -545,11 +534,21 @@
   padding: 28px 24px 8px 0;
   border-top: 0;
 }
+.coming-soon {
+  background: var(--cream);
+  color: var(--ink);
+}
+.coming-soon h1,
+.coming-soon-kicker,
+.coming-soon-lead,
+.coming-soon-contact,
+.coming-soon-bottom {
+  color: var(--ink);
+}
 .coming-soon-kicker {
   text-transform: none;
   letter-spacing: 0.04em;
   font-size: 15px;
-  color: #d4d9d4;
 }
 @media (max-width: 1000px) {
   .house-brand-grid {
@@ -564,7 +563,17 @@
     max-height: 380px;
   }
 }
+@media (max-width: 800px) {
+  .house-hero.hero {
+    height: 78svh;
+    min-height: 520px;
+  }
+  .house-stats-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 520px) {
+  .house-stats-inner,
   .house-brand-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -604,7 +613,7 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #1b221d;
+  background: #eeede7;
 }
 .news-feature-photo img,
 .news-index-photo img,
@@ -708,7 +717,7 @@
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #1b221d;
+  background: #eeede7;
 }
 .news-article-page {
   padding-bottom: 72px;
@@ -733,7 +742,7 @@
 }
 .news-article-photo {
   margin: 8px 0 28px;
-  background: #1b221d;
+  background: #eeede7;
 }
 .news-article-photo img {
   height: auto;

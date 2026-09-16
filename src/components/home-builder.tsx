@@ -9,7 +9,7 @@ export function HomeBuilder() {
         <div className="home-builder-photo">
           <img
             src={HOUSE_BUILDER}
-            alt="Hardy Hybrid in the field"
+            alt="Rifle in the field"
             width={1200}
             height={800}
             loading="lazy"

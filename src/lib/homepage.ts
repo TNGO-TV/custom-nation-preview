@@ -4,14 +4,14 @@ import data from "./homepage-data.json";
 export type HomepageCopy = Omit<SitePage, "slug" | "name">;
 
 const defaults: HomepageCopy = {
-  heroEyebrow: "Custom Nation · South Africa",
-  heroTitleLine1: "The Hybrid.",
+  heroEyebrow: "South Africa",
+  heroTitleLine1: "Custom Nation.",
   heroTitleLine2: "",
-  heroBody: "Exclusive in South Africa.",
-  brandsEyebrow: "The houses",
+  heroBody: "The exclusive family in this country.",
+  brandsEyebrow: "The family",
   brandsTitle: "Look around.",
   brandsSubtitle: "",
-  brandsIntro: "Hardy. Grayboe. IBI. ARC. VOERE. HST. Falcon.",
+  brandsIntro: "Exclusive manufacturers. Associated names sit on the same build.",
   experienceEyebrow: "The trade",
   experienceTitle: "You deal with the source.",
   experienceBody1:

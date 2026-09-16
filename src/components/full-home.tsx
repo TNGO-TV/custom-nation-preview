@@ -27,14 +27,14 @@ export function FullHome() {
           <img
             className="hero-image"
             src={HOUSE_HERO}
-            alt="Hardy rifle in the field"
+            alt="Rifle in country"
             fetchPriority="high"
             width="1600"
             height="1067"
           />
           <div className="hero-shade" />
           <div className="hero-content wrap">
-            <div className="eyebrow light">
+            <div className="eyebrow">
               <span className="red-line" />
               {copy.heroEyebrow}
             </div>
@@ -59,7 +59,7 @@ export function FullHome() {
             ) : null}
             <div className="actions">
               <Link className="button red" href="/customise">
-                Build this rifle <ArrowUpRight size={18} />
+                Build a rifle <ArrowUpRight size={18} />
               </Link>
             </div>
           </div>
@@ -174,9 +174,9 @@ export function FullHome() {
 
         <section className="closing">
           <div className="wrap closing-inner">
-            <div className="eyebrow light">{copy.closingEyebrow}</div>
+            <div className="eyebrow">{copy.closingEyebrow}</div>
             <Link href="/customise">
-              <h2>Build this rifle.</h2>
+              <h2>Build a rifle.</h2>
               <ArrowUpRight strokeWidth={1} />
             </Link>
           </div>

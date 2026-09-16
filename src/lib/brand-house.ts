@@ -1,8 +1,8 @@
 /** Committed product photography for public pages. Dest JPEGs stay off Git. */
 
-export const HOUSE_HERO = "/images/hardy-media/hardy-hero.jpg";
-export const HOUSE_BUILDER = "/images/brand-photography/hardy/hybrid-forest.jpg";
-export const HOUSE_RIFLE = "/images/hardy-hybrid.png";
+export const HOUSE_HERO = "/images/brand-photography/grayboe/halo-field.jpg";
+export const HOUSE_BUILDER = "/images/brand-photography/grayboe/flagstaff-field.jpg";
+export const HOUSE_RIFLE = "/images/custom-nation-logo.png";
 
 const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hybrid-forest.jpg",

@@ -1,6 +1,5 @@
-/** Flip COMING_SOON_ONLY to false when the owner says the whole site goes public.
- *  Homepage stays Coming Soon. Brand pages are reviewable now. */
-export const COMING_SOON_ONLY = true;
+/** Site is live. Do not put Coming Soon back on unless the owner says so. */
+export const COMING_SOON_ONLY = false;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

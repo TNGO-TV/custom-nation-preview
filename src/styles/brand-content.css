@@ -925,8 +925,34 @@
   }
 }
 
-.brand-house {
-  background: var(--cream);
+.associated-intro {
+  padding: 56px 0 12px;
+}
+.associated-intro h1 {
+  margin: 10px 0 14px;
+  max-width: 14ch;
+}
+.associated-intro p {
+  max-width: 48ch;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #4d5848;
+}
+.associated-strips {
+  border-top: 0;
+  padding-top: 8px;
+}
+.brand-strip-photo-logo {
+  width: auto;
+  height: auto;
+  max-width: 70%;
+  max-height: 72px;
+  object-fit: contain;
+  margin: auto;
+  display: block;
+}
+.associated-close {
+  padding: 8px 0 72px;
 }
 .brand-cinematic {
   position: relative;

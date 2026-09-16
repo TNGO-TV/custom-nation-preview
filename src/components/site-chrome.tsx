@@ -193,24 +193,14 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           </nav>
           <div className="header-actions">
             {!COMING_SOON_ONLY ? (
-              <>
-                <Link
-                  href="/operations"
-                  className="portal-link"
-                  aria-label="Staff operations"
-                >
-                  <span>Operations</span>
-                  <ArrowUpRight size={15} />
-                </Link>
-                <Link
-                  href="/account"
-                  className="portal-link"
-                  aria-label="Client portal"
-                >
-                  <span>Client portal</span>
-                  <ArrowUpRight size={15} />
-                </Link>
-              </>
+              <Link
+                href="/account"
+                className="portal-link"
+                aria-label="Client login"
+              >
+                <span>Client Login</span>
+                <ArrowUpRight size={15} />
+              </Link>
             ) : null}
             <Dialog.Trigger asChild>
               <button
@@ -273,16 +263,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 ),
               )}
               {!COMING_SOON_ONLY ? (
-                <>
-                  <Link href="/operations" onClick={() => setOpen(false)}>
-                    Operations
-                    <ArrowUpRight />
-                  </Link>
-                  <Link href="/account" onClick={() => setOpen(false)}>
-                    Client portal
-                    <ArrowUpRight />
-                  </Link>
-                </>
+                <Link href="/account" onClick={() => setOpen(false)}>
+                  Client Login
+                  <ArrowUpRight />
+                </Link>
               ) : null}
             </nav>
             <p>PRETORIA · SOUTH AFRICA</p>
@@ -321,10 +305,11 @@ export function SiteFooter() {
         </div>
         <div>
           <span className="eyebrow">YOUR SPACE</span>
-          {!COMING_SOON_ONLY ? <Link href="/account">Client portal</Link> : null}
+          {!COMING_SOON_ONLY ? <Link href="/account">Client Login</Link> : null}
           {!COMING_SOON_ONLY ? <Link href="/news">News</Link> : null}
           <a href="mailto:info@customnation.co.za">Contact the team</a>
           {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}
+          {!COMING_SOON_ONLY ? <Link href="/operations">Staff login</Link> : null}
         </div>
         <div>
           <span className="eyebrow">LET’S CONNECT</span>

@@ -15,7 +15,6 @@ export function UsaBuyPage() {
             <p className="usa-kicker">{copy.heroEyebrow}</p>
             <h1>
               {copy.heroTitle}
-              <span>South Africa to the United States.</span>
             </h1>
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
@@ -28,16 +27,16 @@ export function UsaBuyPage() {
             </div>
             <dl className="usa-stats">
               <div>
-                <dt>Expected saving</dt>
-                <dd>20–30%</dd>
+                <dt>Feeds</dt>
+                <dd>Live from the USA</dd>
               </div>
               <div>
-                <dt>Licensed FFL</dt>
-                <dd>United States</dd>
+                <dt>Price</dt>
+                <dd>Fair</dd>
               </div>
               <div>
-                <dt>This side</dt>
-                <dd>South Africa</dd>
+                <dt>The line</dt>
+                <dd>SA → USA direct</dd>
               </div>
             </dl>
           </div>

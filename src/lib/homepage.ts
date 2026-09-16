@@ -20,10 +20,10 @@ const defaults: HomepageCopy = {
   experienceBody2:
     "Direct access. One South African company on this side. Expected 20–30% under the usual shelf.",
   usaEyebrow: "SA → USA",
-  usaTitle: "Direct from the United States.",
+  usaTitle: "Our product feeds are live from the USA.",
   usaSubtitle: "",
   usaBody:
-    "A licensed US FFL. A licensed South African company. You deal with the source. Expected 20–30% under the usual shelf.",
+    "Fair priced, less wait time, and the only direct sales pipeline between South Africa and the USA.",
   closingEyebrow: "Custom Nation.",
 };
 

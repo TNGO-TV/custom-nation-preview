@@ -30,9 +30,9 @@ function AssociatedBrandsPage() {
       <SiteHeader />
       <main id="main" className="directory-page">
         <PageIntro
-          number="ASSOCIATED"
-          title="THE REST OF THE RIFLE."
-          description="Lone Peak. Terminus. Faxon. Warrior. TriggerTech. Borden. Proof Research. Custom Rifle Barrels. Lothar Walther. Fit them in the build."
+          number="Associated"
+          title="The rest of the rifle."
+          description="Lone Peak. Terminus. Faxon. Warrior. TriggerTech. Borden. Proof Research. Custom Rifle Barrels. Lothar Walther."
         />
         <BrandDirectory relationship="associated" />
         <section className="wrap" style={{ paddingBottom: 72 }}>

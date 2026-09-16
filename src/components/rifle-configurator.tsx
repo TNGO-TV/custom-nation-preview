@@ -160,7 +160,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             <span className="red-line" />
             YOUR BUILD
           </div>
-          <h2>THE RIFLE.</h2>
+          <h2>This rifle.</h2>
           <div className="configurator-hero">
             {hero ? <img src={hero} alt="" /> : null}
           </div>

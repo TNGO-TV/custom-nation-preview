@@ -22,33 +22,30 @@ export function InnerPage({
         {number === "OUR WORLD" && (
           <section className="wrap section brand-background">
             <div>
-              <div className="eyebrow">OUR STORY</div>
+              <div className="eyebrow">The house</div>
               <h2>
-                LOCAL ROOTS.
+                Branches across
                 <br />
-                WIDER PERSPECTIVES.
+                South Africa.
               </h2>
             </div>
             <div>
               <p>
-                Custom Nation introduces international brands to South African
-                customers from its home in Pretoria. Our portfolio brings
-                together manufacturers from North America, Europe and New
-                Zealand, alongside South African names.
+                Custom Nation is the South African house for exclusive manufacturers.
+                Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and
+                Falcon Optical Systems sit here now. The line grows.
               </p>
               <p>
-                Seven exclusive partners sit at the heart of that portfolio.
-                Their stories reflect different people, workshops and
-                manufacturing traditions. Nine associated brands form the wider
-                collection.
+                You deal with the source. A licensed US FFL and a licensed South African
+                company. We quote the rifle. A quote is not an order.
               </p>
               <p>
-                This website is a place to explore those backgrounds and see the
-                media behind the names. For current information about Custom
-                Nation, speak to our team.
+                Associated names — Lone Peak, Terminus, Faxon, Warrior, TriggerTech,
+                Borden, Proof Research, Custom Rifle Barrels, Lothar Walther — sit on
+                the same build.
               </p>
-              <Link className="text-link" href="/brands">
-                Meet our exclusive partners
+              <Link className="button red" href="/customise">
+                Build this rifle
               </Link>
             </div>
           </section>
@@ -56,13 +53,12 @@ export function InnerPage({
         {number === "CONNECT" && (
           <section className="wrap section brand-background">
             <div>
-              <div className="eyebrow">PRETORIA · SOUTH AFRICA</div>
-              <h2>CONTACT THE TEAM.</h2>
+              <div className="eyebrow">South Africa</div>
+              <h2>Start the buy.</h2>
             </div>
             <div className="contact-details">
               <p>
-                For general questions about Custom Nation, our brands or the new
-                website, get in touch directly.
+                Write or call. Or open the builder and send the rifle you want quoted.
               </p>
               <a className="text-link" href="mailto:info@customnation.co.za">
                 info@customnation.co.za
@@ -70,8 +66,8 @@ export function InnerPage({
               <a className="text-link" href="tel:+27686373249">
                 +27 68 637 3249
               </a>
-              <Link className="button red" href="/enquiries">Send a general enquiry</Link>
-              <p>Please contact the team to confirm visiting arrangements.</p>
+              <Link className="button red" href="/customise">Build this rifle</Link>
+              <Link className="button dark" href="/enquiries">Send a general enquiry</Link>
               <a
                 className="text-link"
                 href="https://www.instagram.com/customnationsa/"

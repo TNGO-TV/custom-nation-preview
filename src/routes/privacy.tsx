@@ -6,10 +6,10 @@ export const Route = createFileRoute("/privacy")({
   head: () =>
     pageHead(
       "Privacy | Custom Nation",
-      "Privacy policy for Custom Nation (Pty) Ltd, Pretoria, South Africa.",
+      "Privacy policy for Custom Nation (Pty) Ltd, South Africa.",
       "/privacy",
     ),
   component: () => (
-    <InnerPage number="LEGAL" title="PRIVACY." description="Custom Nation (Pty) Ltd. Pretoria, South Africa." />
+    <InnerPage number="Legal" title="Privacy." description="Custom Nation (Pty) Ltd. South Africa." />
   ),
 });

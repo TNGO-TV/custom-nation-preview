@@ -6,8 +6,8 @@ export const Route = createFileRoute("/contact")({
   component: () => (
     <InnerPage
       number="CONNECT"
-      title="LET’S TALK."
-      description="Write to the Pretoria team. Email info@customnation.co.za or call +27 68 637 3249."
+      title="Talk to the house."
+      description="Email info@customnation.co.za or call +27 68 637 3249."
     />
   ),
 });

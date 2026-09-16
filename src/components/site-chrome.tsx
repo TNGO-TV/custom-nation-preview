@@ -271,7 +271,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 </Link>
               ) : null}
             </nav>
-            <p>PRETORIA · SOUTH AFRICA</p>
+            <p>SOUTH AFRICA</p>
           </Dialog.Content>
         </Dialog.Portal>
       ) : null}
@@ -353,7 +353,7 @@ export function PageIntro({
     <div className="page-intro wrap">
       <div className="eyebrow">
         <span className="red-line" />
-        {number} / CUSTOM NATION
+        {number}
       </div>
       <h1>{title}</h1>
       <p>{description}</p>

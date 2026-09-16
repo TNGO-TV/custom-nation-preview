@@ -4,6 +4,7 @@ import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandMedia } from "@/components/brand-editorial";
 import { salesFor } from "@/lib/brand-sales";
 import { bannedMedia } from "@/lib/banned-media";
+import { brandHousePhoto, modelHousePhoto } from "@/lib/brand-house";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
@@ -37,6 +38,7 @@ function BrandPage() {
     .filter((photo) => photo.src && !bannedMedia(photo.src))
     .map((photo) => ({
       ...photo,
+      src: modelHousePhoto(photo.src, photo.src),
       caption: sales?.captionFor(photo.src, photo.caption) || photo.caption || "",
     }));
   const films = brand.films ?? [];
@@ -44,12 +46,9 @@ function BrandPage() {
   const description = sales?.description ?? brand.description;
   const story = sales?.story ?? brand.story;
   const collectionTitle = sales?.collectionTitle ?? "";
-  const firstModelPhoto = sales?.models.find((model) => model.image && !bannedMedia(model.image))?.image;
-  const cmsHero = brand.heroImage && !bannedMedia(brand.heroImage) && !brand.heroImage.startsWith("/images/brands/")
-    ? brand.heroImage
-    : undefined;
-  const heroSrc = sales?.heroImage || (sales && firstModelPhoto) || cmsHero || firstModelPhoto;
-  const heroAlt = heroSrc && sales ? sales.captionFor(heroSrc, brand.heroAlt) : brand.heroAlt || brand.name;
+  const heroSrc = brandHousePhoto(brand.slug);
+  const heroAlt = brand.heroAlt || brand.name;
+  const cta = sales?.cta ?? { label: "Build this rifle", href: "/customise" };
 
   return (
     <>
@@ -57,13 +56,15 @@ function BrandPage() {
       <main id="main" className="brand-profile wrap">
         <section className="brand-profile-hero">
           <div className="brand-profile-copy">
-            <h1>{brand.name.toUpperCase()}</h1>
+            <p className="eyebrow">
+              <span className="red-line" />
+              {brand.origin}
+            </p>
+            <h1>{brand.name}</h1>
             <p className="brand-introduction">{description}</p>
-            {sales?.cta ? (
-              <Link className="button dark" href={sales.cta.href}>
-                {sales.cta.label} <ArrowUpRight size={18} />
-              </Link>
-            ) : null}
+            <Link className="button red" href={cta.href}>
+              {cta.label} <ArrowUpRight size={18} />
+            </Link>
           </div>
           {heroSrc ? (
             <div className="brand-profile-mark has-photo">
@@ -87,36 +88,35 @@ function BrandPage() {
           <section id="brand-collection" className="brand-range-section">
             <h2>{collectionTitle}</h2>
             <div className="collection-grid">
-              {sales.models.map((model) => (
-                <article key={model.slug} className="product-card range-product-image">
-                  <div className="product-visual">
-                    {model.image && !bannedMedia(model.image) ? (
-                      <img src={model.image} alt={model.name} loading="lazy" decoding="async" />
-                    ) : (
-                      <strong className="brand-wordmark">{model.name}</strong>
-                    )}
-                  </div>
-                  <div className="product-description">
-                    <div>
-                      <h3>{model.name}</h3>
-                      {model.line ? <p>{model.line}</p> : null}
+              {sales.models.map((model) => {
+                const image = modelHousePhoto(model.slug, model.image);
+                return (
+                  <article key={model.slug} className="product-card range-product-image">
+                    <div className="product-visual">
+                      {image && !bannedMedia(image) ? (
+                        <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                      ) : (
+                        <strong className="brand-wordmark">{model.name}</strong>
+                      )}
                     </div>
-                    {sales.cta ? (
-                      <Link className="text-link" href={sales.cta.href}>
-                        {sales.cta.label} <ArrowUpRight size={16} />
+                    <div className="product-description">
+                      <div>
+                        <h3>{model.name}</h3>
+                        {model.line ? <p>{model.line}</p> : null}
+                      </div>
+                      <Link className="text-link" href={cta.href}>
+                        Add to a build <ArrowUpRight size={16} />
                       </Link>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-            {sales.cta ? (
-              <div className="actions" style={{ marginTop: 32 }}>
-                <Link className="button red" href={sales.cta.href}>
-                  {sales.cta.label} <ArrowUpRight size={19} />
-                </Link>
-              </div>
-            ) : null}
+            <div className="actions" style={{ marginTop: 32 }}>
+              <Link className="button red" href={cta.href}>
+                {cta.label} <ArrowUpRight size={19} />
+              </Link>
+            </div>
           </section>
         ) : null}
       </main>

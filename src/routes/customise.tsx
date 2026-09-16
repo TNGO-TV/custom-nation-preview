@@ -43,9 +43,9 @@ function CustomisePage() {
       <SiteHeader />
       <main id="main">
         <PageIntro
-          number="BUILD YOUR RIFLE"
-          title="BUILD YOUR RIFLE."
-          description="Seven steps. Photos of each option. A quote is not an order."
+          number="Build"
+          title="Build this rifle."
+          description="Stock, action, barrel, trigger, glass. We quote. A quote is not an order."
         />
         <RifleConfigurator terms={terms} client={client} />
       </main>

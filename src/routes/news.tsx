@@ -10,7 +10,7 @@ export const Route = createFileRoute("/news")({
   head: () =>
     pageHead(
       "News | Custom Nation",
-      "Factory notes, SA–USA pipeline updates and published range news from Custom Nation, Pretoria.",
+      "Factory notes, SA–USA pipeline updates and published range news from Custom Nation.",
       "/news",
     ),
   component: NewsIndex,

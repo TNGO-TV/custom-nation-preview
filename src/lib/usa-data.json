@@ -2,12 +2,12 @@
   "slug": "usa",
   "name": "SA–USA pipeline",
   "heroEyebrow": "SA → USA",
-  "heroTitle": "THE RULEBOOK IS OPEN.",
-  "heroBody": "South African customers buying straight from a licensed US FFL — Types 01, 07, 08 and 10 — with a licensed South African company on this side. No extra dealer stack. Direct access.",
-  "pathEyebrow": "WHY THIS LINE EXISTS",
-  "pathTitle": "EIGHTEEN MONTHS",
-  "pathSubtitle": "OR YOU GO YOURSELF.",
-  "pathIntro": "The ordinary import queue for these rifles and parts is about 18 months. This line tears that wait up. The order sits with a US entity and comes home through Pretoria.",
+  "heroTitle": "Buy from the source.",
+  "heroBody": "A licensed US FFL and a licensed South African company. Direct access. No extra dealer stack. Expected 20–30% under the usual shelf.",
+  "pathEyebrow": "Why this line exists",
+  "pathTitle": "Eighteen months,",
+  "pathSubtitle": "or you go yourself.",
+  "pathIntro": "The ordinary import queue for these rifles and parts is about 18 months. This line puts the order with a US entity and brings it home through Custom Nation.",
   "steps": [
     {
       "title": "You deal with the source",
@@ -21,20 +21,20 @@
     },
     {
       "title": "Twenty to thirty percent",
-      "body": "When the live catalogue is on, expected saving sits 20–30% under the usual South African shelf. Not a checkout. An estimate.",
+      "body": "Expected saving sits 20–30% under the usual South African shelf. An estimate, not a checkout.",
       "status": "Money"
     }
   ],
-  "quoteEyebrow": "WHO USES IT",
-  "quoteTitle": "CUSTOMERS AND DEALERS.",
-  "quoteSubtitle": "SAME LINE.",
+  "quoteEyebrow": "Who uses it",
+  "quoteTitle": "Customers and dealers.",
+  "quoteSubtitle": "Same line.",
   "quoteIntro": "Consumers build here. Licensed South African dealers use the same pipe instead of sitting in the 18-month stack.",
   "quotes": [
     {
       "label": "01",
       "title": "Customers",
-      "body": "Build the rifle. If the parts ride this line, the quote says so. You are not buying a story. You are buying a path.",
-      "hold": "Build Your Rifle"
+      "body": "Build the rifle. If the parts ride this line, the quote says so.",
+      "hold": "Build a rifle"
     },
     {
       "label": "02",
@@ -45,7 +45,7 @@
     {
       "label": "03",
       "title": "One number",
-      "body": "Put the invoice in. Choose USA or EU. You get one South African total. The working stays on the SA-USA desk.",
+      "body": "Put the invoice in. Choose USA or EU. You get one South African total.",
       "hold": "Estimate"
     }
   ],
@@ -54,8 +54,8 @@
   "slotsSubtitle": "",
   "slotsIntro": "",
   "slotCount": 0,
-  "contactEyebrow": "START",
-  "contactTitle": "THE BUILD",
-  "contactSubtitle": "IS OPEN.",
-  "contactIntro": "The US catalogue feed is still being wired. Build Your Rifle and the landed-cost estimate are live."
+  "contactEyebrow": "Start",
+  "contactTitle": "Build the rifle.",
+  "contactSubtitle": "We quote.",
+  "contactIntro": "Pick the parts. Custom Nation sends the quote. A quote is not an order."
 }

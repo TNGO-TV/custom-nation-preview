@@ -1,11 +1,11 @@
 {
   "slug": "sales",
   "template": "offer-grid",
-  "title": "CURRENT SPECIALS.",
+  "title": "Current specials.",
   "description": "Packages the desk has published. Prices only appear when staff set them.",
-  "emptyBody": "Nothing is listed until the desk publishes a package. Build a rifle or speak to Operations.",
-  "ctaLabel": "Build Your Rifle",
+  "emptyBody": "Nothing is listed until the desk publishes a package. Build a rifle or speak to the house.",
+  "ctaLabel": "Build this rifle",
   "ctaHref": "/customise",
-  "secondaryLabel": "Speak to the desk",
-  "secondaryHref": "/operations"
+  "secondaryLabel": "Contact the house",
+  "secondaryHref": "/contact"
 }

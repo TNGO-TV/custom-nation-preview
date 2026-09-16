@@ -20,12 +20,11 @@ export function UsaBuyPage() {
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
               <Link className="button red" href="/customise">
-                Build Your Rifle <ArrowUpRight size={18} />
+                Build this rifle <ArrowUpRight size={18} />
               </Link>
               <Link className="button ghost" href="/calculator">
                 Landed cost <ArrowUpRight size={18} />
               </Link>
-              <span className="usa-soon-pill">Live catalogue · Opening Soon</span>
             </div>
             <dl className="usa-stats">
               <div>
@@ -37,8 +36,8 @@ export function UsaBuyPage() {
                 <dd>18 months</dd>
               </div>
               <div>
-                <dt>Catalogue feed</dt>
-                <dd>Opening Soon</dd>
+                <dt>This side</dt>
+                <dd>South Africa</dd>
               </div>
             </dl>
           </div>
@@ -72,11 +71,6 @@ export function UsaBuyPage() {
               {copy.quoteTitle} <em>{copy.quoteSubtitle}</em>
             </h2>
             <p className="usa-lead">{copy.quoteIntro}</p>
-            <div className="usa-feed-frame" aria-hidden="true">
-              <div className="usa-feed-scan" />
-              <p>US distributor feed</p>
-              <strong>Opening Soon</strong>
-            </div>
             <div className="usa-launch-grid">
               {copy.quotes.map((card) => (
                 <article key={card.title}>
@@ -96,7 +90,7 @@ export function UsaBuyPage() {
           </h2>
           <p className="usa-lead">{copy.contactIntro}</p>
           <Link className="button red" href="/customise">
-            Build Your Rifle <ArrowUpRight size={18} />
+            Build this rifle <ArrowUpRight size={18} />
           </Link>
         </section>
       </main>

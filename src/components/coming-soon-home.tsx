@@ -30,7 +30,7 @@ export function ComingSoonHome() {
             </h1>
             <p className="coming-soon-lead">
               Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon.
-              Quoted from Pretoria. Reach the team while the public pages finish.
+              Quoted from Custom Nation. Reach the team while the public pages finish.
             </p>
             <div className="coming-soon-actions">
               <Link className="button red" href="/customise">
@@ -61,7 +61,7 @@ export function ComingSoonHome() {
           </div>
           <div className="coming-soon-bottom wrap">
             <span>Precision rifle works</span>
-            <span>Pretoria, South Africa</span>
+            <span>South Africa</span>
           </div>
         </section>
       </main>

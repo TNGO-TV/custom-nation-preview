@@ -24,7 +24,7 @@ export function HomeBuilder() {
             stock and glass.
           </h2>
           <p className="home-builder-lead">
-            Pick the parts. Pretoria quotes the build. A quote is not an order.
+            Pick the parts. We quote the build. A quote is not an order.
           </p>
           <Link className="button red" href="/customise">
             Open the builder <ArrowUpRight size={19} />

@@ -6,8 +6,8 @@ export const Route = createFileRoute("/about")({
   component: () => (
     <InnerPage
       number="OUR WORLD"
-      title="PRETORIA ROOTS. GLOBAL PARTNERS."
-      description="From our home in Pretoria to the workshops behind the names. This is Custom Nation."
+      title="South Africa. Exclusive houses."
+      description="Custom Nation has branches across the country. The rifles come from the workshops behind the names."
     />
   ),
 });

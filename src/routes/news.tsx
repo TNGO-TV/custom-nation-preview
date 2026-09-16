@@ -23,9 +23,9 @@ function NewsIndex() {
       <SiteHeader />
       <main id="main" className="directory-page">
         <PageIntro
-          number="NEWS"
-          title="FROM THE DESK."
-          description="Published notes only. Drafts stay in the operations CMS until staff hit publish."
+          number="News"
+          title="From the desk."
+          description="Published notes only. Drafts stay in operations until staff hit publish."
         />
         <section className="wrap news-index">
           {articles.length ? (
@@ -33,11 +33,18 @@ function NewsIndex() {
               {articles.map((article) => (
                 <li key={article.slug}>
                   <Link href={`/news/${article.slug}`}>
-                    <small>{articleDate(article.publishedAt)}</small>
-                    <h2>{article.name}</h2>
-                    <p>{article.description}</p>
-                    <span className="text-link">
-                      Read <ArrowUpRight size={16} />
+                    {article.image ? (
+                      <span className="news-index-photo">
+                        <img src={article.image} alt="" width={640} height={400} loading="lazy" />
+                      </span>
+                    ) : null}
+                    <span className="news-index-copy">
+                      <small>{articleDate(article.publishedAt)}</small>
+                      <h2>{article.name}</h2>
+                      <p>{article.description}</p>
+                      <span className="text-link">
+                        Read <ArrowUpRight size={16} />
+                      </span>
                     </span>
                   </Link>
                 </li>

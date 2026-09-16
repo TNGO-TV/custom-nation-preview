@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/news_/$slug")({
   loader: ({ params, context }) => {
-    const article = context.publishedContent?.articles.find(article => article.slug === params.slug);
+    const article = context.publishedContent?.articles.find((item) => item.slug === params.slug);
     if (!article) throw notFound();
     return { article };
   },
@@ -25,28 +25,35 @@ function NewsArticle() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="wrap news-article">
-        <div className="breadcrumb">
-          <Link href="/news">News</Link>
-          <span>/</span>
-          {article.name}
-        </div>
-        <article>
-          <div className="eyebrow">
-            <span className="red-line" />
-            {articleDate(article.publishedAt)}
+      <main id="main" className="news-article-page">
+        <div className="wrap news-article">
+          <div className="breadcrumb">
+            <Link href="/news">News</Link>
+            <span>/</span>
+            {article.name}
           </div>
-          <h1>{article.name.toUpperCase()}</h1>
-          <p className="news-lead">{article.description}</p>
-          {articleParagraphs(article).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </article>
-        <NewsletterSignup />
-        <Link className="text-link brand-back" href="/news">
-          <ArrowLeft size={17} />
-          All news
-        </Link>
+          <article>
+            <div className="eyebrow">
+              <span className="red-line" />
+              {articleDate(article.publishedAt)}
+            </div>
+            <h1>{article.name}</h1>
+            <p className="news-lead">{article.description}</p>
+            {article.image ? (
+              <figure className="news-article-photo">
+                <img src={article.image} alt="" width={1400} height={875} />
+              </figure>
+            ) : null}
+            {articleParagraphs(article).map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </article>
+          <NewsletterSignup />
+          <Link className="text-link brand-back" href="/news">
+            <ArrowLeft size={17} />
+            All news
+          </Link>
+        </div>
       </main>
       <SiteFooter />
     </>

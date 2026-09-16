@@ -6,33 +6,54 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export function NewsSidebar() {
   const { articles } = usePublishedContent();
-  const latest = articles.slice(0, 4);
+  const [featured, ...rest] = articles;
   return (
-    <aside className="news-sidebar" aria-labelledby="news-sidebar-title">
-      <div className="eyebrow">
-        <span className="red-line" />
-        NEWS
-      </div>
-      <h2 id="news-sidebar-title">FROM THE DESK.</h2>
-      {latest.length ? (
-        <ul>
-          {latest.map((article) => (
-            <li key={article.slug}>
-              <Link href={`/news/${article.slug}`}>
-                <small>{articleDate(article.publishedAt)}</small>
-                <strong>{article.name}</strong>
-                <span>{article.description}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <aside className="news-desk" aria-labelledby="news-desk-title">
+      <header className="news-desk-head">
+        <div className="eyebrow">
+          <span className="red-line" />
+          From the desk
+        </div>
+        <h2 id="news-desk-title">Notes from the house.</h2>
+      </header>
+      {featured ? (
+        <div className="news-desk-grid">
+          <Link className="news-feature" href={`/news/${featured.slug}`}>
+            {featured.image ? (
+              <span className="news-feature-photo">
+                <img src={featured.image} alt="" width={1200} height={750} loading="lazy" />
+              </span>
+            ) : null}
+            <span className="news-feature-copy">
+              <small>{articleDate(featured.publishedAt)}</small>
+              <strong>{featured.name}</strong>
+              <span>{featured.description}</span>
+              <em>
+                Read <ArrowUpRight size={16} />
+              </em>
+            </span>
+          </Link>
+          <ul className="news-desk-list">
+            {rest.map((article) => (
+              <li key={article.slug}>
+                <Link href={`/news/${article.slug}`}>
+                  <small>{articleDate(article.publishedAt)}</small>
+                  <strong>{article.name}</strong>
+                  <span>{article.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
-        <p>No articles published yet. Staff add them in Operations → Content → News.</p>
+        <p className="news-empty">No articles published yet.</p>
       )}
-      <Link className="text-link" href="/news">
-        All news <ArrowUpRight size={16} />
-      </Link>
-      <NewsletterSignup compact />
+      <div className="news-desk-foot">
+        <Link className="text-link" href="/news">
+          All news <ArrowUpRight size={16} />
+        </Link>
+        <NewsletterSignup compact />
+      </div>
     </aside>
   );
 }

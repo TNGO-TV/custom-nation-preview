@@ -38,15 +38,7 @@ export function FullHome() {
               <span className="red-line" />
               {copy.heroEyebrow}
             </div>
-            <h1>
-              {copy.heroTitleLine1}
-              {copy.heroTitleLine2 ? (
-                <>
-                  <br />
-                  {copy.heroTitleLine2}
-                </>
-              ) : null}
-            </h1>
+            <h1>{copy.heroTitleLine1}</h1>
             {heroLines.length ? (
               <p>
                 {heroLines.map((line, index) => (
@@ -65,53 +57,78 @@ export function FullHome() {
           </div>
         </section>
 
-        <div className="house-stats">
-          <div className="wrap house-stats-inner">
-            <div>
-              <strong>{exclusive.length}</strong>
-              <span>Exclusive brands</span>
-            </div>
-            <div>
-              <strong>20–30%</strong>
-              <span>Under the usual shelf</span>
-            </div>
-            <div>
-              <strong>18 mo</strong>
-              <span>The wait this line cuts</span>
-            </div>
-            <div>
-              <strong>The house</strong>
-              <span>Quotes the build</span>
-            </div>
-          </div>
-        </div>
-
-        <section id="collection" className="house-still-band">
-          <ul className="house-brand-grid">
-            {exclusive.map((brand) => {
-              const photo = brandHousePhoto(brand.slug, brand.logo);
-              return (
-                <li key={brand.slug}>
-                  <Link className="house-brand-card" href={`/brands/${brand.slug}`}>
-                    <span className="house-brand-photo">
-                      <img
-                        src={photo}
-                        alt=""
-                        width={1200}
-                        height={800}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="house-brand-copy">
-                      <small>{brand.origin}</small>
-                      <strong>{brand.name}</strong>
-                    </span>
+        <section id="collection" className="brand-strips" aria-label="Our brands">
+          {exclusive.map((brand) => {
+            const photo = brandHousePhoto(brand.slug, brand.logo);
+            return (
+              <article className="brand-strip" key={brand.slug}>
+                <div className="brand-strip-id">
+                  {brand.logo ? (
+                    <img
+                      className="brand-strip-logo"
+                      src={brand.logo}
+                      alt=""
+                      width={brand.logoWidth || 200}
+                      height={brand.logoHeight || 80}
+                    />
+                  ) : (
+                    <strong className="brand-wordmark">{brand.shortName}</strong>
+                  )}
+                  <small>{brand.origin}</small>
+                  <h2>{brand.name}</h2>
+                  <p>{brand.description}</p>
+                  <Link className="button red" href={`/brands/${brand.slug}`}>
+                    Meet {brand.shortName} <ArrowUpRight size={18} />
                   </Link>
-                </li>
-              );
-            })}
-          </ul>
+                </div>
+                <Link className="brand-strip-photo" href={`/brands/${brand.slug}`} tabIndex={-1}>
+                  <img
+                    src={photo}
+                    alt=""
+                    width={1400}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </Link>
+              </article>
+            );
+          })}
+        </section>
+
+        <section className="usa-home" aria-label="SA to USA pipeline">
+          <div className="wrap usa-home-inner">
+            <div className="usa-home-copy">
+              <div className="eyebrow">
+                <span className="red-line" />
+                {copy.usaEyebrow}
+              </div>
+              <h2>{copy.usaTitle}</h2>
+              <p>{copy.usaBody}</p>
+              <div className="actions">
+                <Link className="button red" href="/usa">
+                  Open the pipeline <ArrowUpRight size={18} />
+                </Link>
+                <Link className="button dark" href="/customise">
+                  Build a rifle <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </div>
+            <dl className="usa-home-split">
+              <div>
+                <dt>The old habit</dt>
+                <dd>Eighteen months in a queue</dd>
+                <dd>Dealer on dealer</dd>
+                <dd>Shelf price as gospel</dd>
+              </div>
+              <div>
+                <dt>This line</dt>
+                <dd>You deal with the source</dd>
+                <dd>One South African company on this side</dd>
+                <dd>20–30% under the usual shelf</dd>
+              </div>
+            </dl>
+          </div>
         </section>
 
         {specials.length > 0 && (
@@ -149,24 +166,6 @@ export function FullHome() {
         )}
 
         <HomeBuilder />
-
-        <section className="section wrap usa-home-cta" aria-label="SA to USA">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">
-                <span className="red-line" />
-                {copy.usaEyebrow}
-              </div>
-              <h2>{copy.usaTitle}</h2>
-            </div>
-            <div className="section-intro">
-              <p>{copy.usaBody}</p>
-              <Link className="text-link" href="/usa">
-                The SA → USA path <ArrowUpRight size={18} />
-              </Link>
-            </div>
-          </div>
-        </section>
 
         <section className="section wrap news-home">
           <NewsSidebar />

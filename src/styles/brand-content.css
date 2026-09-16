@@ -534,6 +534,126 @@
   padding: 28px 24px 8px 0;
   border-top: 0;
 }
+
+.brand-strips {
+  background: var(--cream);
+  border-top: 1px solid #d8dfce;
+}
+.brand-strip {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.42fr) minmax(0, 1fr);
+  min-height: 340px;
+  border-bottom: 1px solid #d8dfce;
+}
+.brand-strip-id {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  min-width: 0;
+  background: var(--cream);
+}
+.brand-strip-logo {
+  width: auto;
+  height: auto;
+  max-width: 180px;
+  max-height: 64px;
+  object-fit: contain;
+  object-position: left center;
+}
+.brand-strip-id small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6c7c5d;
+}
+.brand-strip-id h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.15;
+}
+.brand-strip-id p {
+  margin: 0 0 8px;
+  max-width: 42ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #4d5848;
+}
+.brand-strip-id .button {
+  align-self: flex-start;
+}
+.brand-strip-photo {
+  display: block;
+  min-height: 280px;
+  background: #eeede7;
+  overflow: hidden;
+}
+.brand-strip-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.usa-home {
+  background: var(--cream);
+  border-top: 1px solid #d8dfce;
+  padding: 72px 0;
+}
+.usa-home-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.usa-home-copy h2 {
+  margin: 12px 0 18px;
+  max-width: 14ch;
+}
+.usa-home-copy p {
+  max-width: 52ch;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #4d5848;
+}
+.usa-home-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 0;
+}
+.usa-home-split > div {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 2px solid var(--red);
+}
+.usa-home-split dt {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6c7c5d;
+  margin-bottom: 12px;
+}
+.usa-home-split dd {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .brand-strip,
+  .usa-home-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brand-strip-photo {
+    min-height: 220px;
+    max-height: 320px;
+    order: -1;
+  }
+  .usa-home-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .coming-soon {
   background: var(--cream);
   color: var(--ink);

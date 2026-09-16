@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /** Pull Drive files from src/lib/photo-drop.json onto dest paths.
- *  Always uses confirm=t. Rejects HTML. Converts AVIF to JPEG.
+ *  Always uses confirm=t. Rejects HTML. Converts leftover AVIF dests.
  *  Token stays in env, never in GitHub. */
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -23,6 +23,32 @@ function sniff(path) {
       `sys.stdout.write('jpeg' if p.startswith(b'\\xff\\xd8\\xff') else 'png' if p.startswith(b'\\x89PNG') else 'avif' if p[4:8]==b'ftyp' else 'html' if p[:9].lower().startswith(b'<!doctype') or p[:5].lower()==b'<html' else 'bin')`,
   ]).stdout.trim();
   return head || "bin";
+}
+
+function finishImage(work, dest) {
+  const magick = run("which", ["magick"]);
+  if (magick.status === 0) {
+    const out = run("magick", [work, "-auto-orient", "-resize", `${maxEdge}x${maxEdge}>`, "-quality", String(quality), dest]);
+    if (work !== dest) run("rm", ["-f", work]);
+    if (out.status !== 0) throw new Error(`magick failed ${dest}`);
+    return;
+  }
+  const py = run("python3", [
+    "-c",
+    `from PIL import Image; im=Image.open(${JSON.stringify(work)}); im=im.convert('RGB') if im.mode not in ('RGB','L') else im; w,h=im.size; m=max(w,h); scale=${maxEdge}/m if m>${maxEdge} else 1; im=im.resize((max(1,int(w*scale)), max(1,int(h*scale))), Image.LANCZOS) if scale<1 else im; im.save(${JSON.stringify(dest)}, 'JPEG', quality=${quality}, optimize=True)`,
+  ]);
+  if (work !== dest) run("rm", ["-f", work]);
+  if (py.status !== 0) throw new Error(`resize failed ${dest}: ${py.stderr}`);
+}
+
+function convertAvif(src, dest) {
+  const work = `${dest}.from-avif.jpg`;
+  const conv = run("ffmpeg", ["-y", "-i", src, "-q:v", "3", work]);
+  if (conv.status !== 0) {
+    run("rm", ["-f", work]);
+    throw new Error(`avif convert failed ${src}: ${conv.stderr || conv.stdout || "ffmpeg missing"}`);
+  }
+  finishImage(work, dest);
 }
 
 function download(id, dest) {
@@ -61,25 +87,17 @@ function download(id, dest) {
     run("rm", ["-f", tmp]);
     throw new Error(`got ${kind} not an image ${id}`);
   }
-  const work = kind === "avif" ? `${tmp}.jpg` : tmp;
   if (kind === "avif") {
-    const conv = run("ffmpeg", ["-y", "-i", tmp, "-q:v", "3", work]);
+    convertAvif(tmp, dest);
     run("rm", ["-f", tmp]);
-    if (conv.status !== 0) throw new Error(`avif convert failed ${id}`);
+    return;
   }
-  const magick = run("which", ["magick"]);
-  if (magick.status === 0) {
-    const out = run("magick", [work, "-auto-orient", "-resize", `${maxEdge}x${maxEdge}>`, "-quality", String(quality), dest]);
-    run("rm", ["-f", work]);
-    if (out.status !== 0) throw new Error(`magick failed ${dest}`);
-  } else {
-    const py = run("python3", [
-      "-c",
-      `from PIL import Image; im=Image.open(${JSON.stringify(work)}); im=im.convert('RGB') if im.mode not in ('RGB','L') else im; w,h=im.size; m=max(w,h); scale=${maxEdge}/m if m>${maxEdge} else 1; im=im.resize((max(1,int(w*scale)), max(1,int(h*scale))), Image.LANCZOS) if scale<1 else im; im.save(${JSON.stringify(dest)}, 'JPEG', quality=${quality}, optimize=True)`,
-    ]);
-    run("rm", ["-f", work]);
-    if (py.status !== 0) throw new Error(`resize failed ${dest}: ${py.stderr}`);
+  if (kind === "png" || kind === "jpeg") {
+    finishImage(tmp, dest);
+    return;
   }
+  run("rm", ["-f", tmp]);
+  throw new Error(`unsupported image ${kind} ${id}`);
 }
 
 let ok = 0;
@@ -94,9 +112,17 @@ for (const item of drop.copy) {
     const existing = await stat(dest).catch(() => null);
     const existingKind = existing ? sniff(dest) : "";
     const tooSmall = !existing || existing.size < 8000;
-    const notImage = existingKind === "html" || existingKind === "bin" || existingKind === "";
-    if (tooSmall || notImage) {
-      download(item.id, dest);
+    const dirty = existingKind === "html" || existingKind === "bin" || existingKind === "" || existingKind === "avif";
+    if (tooSmall || dirty) {
+      if (existingKind === "avif") {
+        try {
+          convertAvif(dest, dest);
+        } catch {
+          download(item.id, dest);
+        }
+      } else {
+        download(item.id, dest);
+      }
     }
     const info = await stat(dest);
     const proved = sniff(dest);
@@ -109,4 +135,4 @@ for (const item of drop.copy) {
   }
 }
 console.log(`done ok=${ok} fail=${fail}`);
-process.exit(fail && !ok ? 1 : 0);
+process.exit(fail ? 1 : 0);

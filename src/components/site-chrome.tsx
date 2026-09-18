@@ -11,6 +11,7 @@ type LinkProps = {
   className?: string;
   children?: ReactNode;
   "aria-label"?: string;
+  tabIndex?: number;
   onClick?: () => void;
 };
 

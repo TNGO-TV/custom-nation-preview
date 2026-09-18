@@ -78,7 +78,7 @@ export const HARDY_STOCKS: PhotoCard[] = [
 export const ACTION_BRANDS: PhotoCard[] = [
   { id: "arc", name: "ARC Coup de Grâce", image: "/images/configurator/arc-coup-de-grace.png" },
   { id: "ibi-hmb", name: "IBI HMB Tactical", image: "/images/configurator/ibi-barrelled-actions.png" },
-  { id: "hst", name: "HST Technik A30", image: "/images/configurator/hst-a30.png" },
+  { id: "hst", name: "HST Mechanik A30", image: "/images/configurator/hst-a30.png" },
   { id: "lone-peak", name: "Lone Peak Arms", image: "/images/configurator/lone-peak-fuzion-razor.png" },
   { id: "terminus", name: "Terminus", image: "/images/configurator/terminus-zeus-apollo.png" },
 ];

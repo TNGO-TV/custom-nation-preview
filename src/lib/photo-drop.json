@@ -1,5 +1,5 @@
 {
-  "note": "Drive folder 1ev343B05v7z38kTaOKoIeB0qotF0KFxo is the drop. Dest names include custom-nation. Associated product shots live under brand-photography/associated. No secrets in this file.",
+  "note": "Drive folder 1ev343B05v7z38kTaOKoIeB0qotF0KFxo is the drop. Dest names include custom-nation. Associated product shots live under brand-photography/associated. Faxon FX7 and Warrior G7 use committed collection files. Borden, CRB, Proof and Lothar still need product shots. Grayboe Eagle field is 0G7A2880 from GRAYBOE/Eagle lifestyle photos. Trekker still needs a Drive still. No secrets in this file.",
   "worker": "custom-nation",
   "origin": "https://customnation.co.za",
   "driveFolder": "1ev343B05v7z38kTaOKoIeB0qotF0KFxo",
@@ -30,7 +30,9 @@
     {"id": "104594MbsOkJ9PimJo9a9CYYWYamSz8Tp", "name": "lone-peak-fuzion.png", "dest": "public/images/brand-photography/associated/lone-peak-fuzion-custom-nation.jpg", "model": "Lone Peak Fuzion"},
     {"id": "14CV6Us93UESxhBp1L3o4b3FXsJayMDgd", "name": "TerminusActions-Zeus.png", "dest": "public/images/brand-photography/associated/terminus-zeus-custom-nation.jpg", "model": "Terminus Zeus"},
     {"id": "1HflrpYVWdYZOHI60n6K8dWjpT8wO0T1c", "name": "TerminusActions-Apollolite.png", "dest": "public/images/brand-photography/associated/terminus-apollo-lite-custom-nation.jpg", "model": "Terminus Apollo Lite"},
-    {"id": "1UZxg-MHOSw-Ii0IFmHM1wX3z0aeZrUyH", "name": "triggertech-diamond.png", "dest": "public/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg", "model": "TriggerTech Diamond"}
+    {"id": "1UZxg-MHOSw-Ii0IFmHM1wX3z0aeZrUyH", "name": "triggertech-diamond.png", "dest": "public/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg", "model": "TriggerTech Diamond"},
+    {"id": "1XGf_yHi67pDZsQ64_vMleaCyIhi9yHvN", "name": "0G7A2880.jpg", "dest": "public/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg", "model": "Grayboe Eagle field"},
+    {"id": "1fpjsqCE9cJxz0s_l74h7Ba-93XiOq-f2", "name": "My project-5.png", "dest": "public/images/brand-photography/grayboe/grayboe-eagle-studio-custom-nation.jpg", "model": "Grayboe Eagle"}
   ],
   "ban": ["wheel", "f125", "125mm"],
   "resize": {"maxEdge": 2400, "quality": 90, "keepIcc": true}

@@ -76,7 +76,7 @@ async function saveState(db: D1Database, state: Record<string, unknown>) {
 function ensureClient(state: Awaited<ReturnType<typeof loadState>>, quote: QuoteRow) {
   const email = quote.email.toLowerCase();
   if (!email) return null;
-  const existing = state.clients.find((client) => client.email.toLowerCase() === email);
+  const existing = state.clients.find((client: ClientRow) => client.email.toLowerCase() === email);
   if (existing) return existing;
   const client = {
     id: crypto.randomUUID(),
@@ -107,7 +107,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
 
   if (action === "update-status" || action === "deny" || action === "send-to-quickbooks" || action === "accept") {
     if (!staff) return json(401, { error: "Staff sign-in required." });
-    const quote = state.quoteRequests.find((row) => row.id === String(body.id || ""));
+    const quote = state.quoteRequests.find((row: QuoteRow) => row.id === String(body.id || ""));
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
@@ -130,7 +130,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     } else if (action === "accept") {
       quote.status = "accepted";
       const client = ensureClient(state, quote);
-      if (client && !state.journeys.some((journey) => journey.client_id === client.id && journey.title.includes(quote.id.slice(0, 8)))) {
+      if (client && !state.journeys.some((journey: JourneyRow) => journey.client_id === client.id && journey.title.includes(quote.id.slice(0, 8)))) {
         state.journeys.unshift({
           id: crypto.randomUUID(),
           client_id: client.id,

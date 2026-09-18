@@ -17,10 +17,12 @@ export const associatedSales: Record<
   faxon: {
     line: "Ohio machining. A bolt action from the same shop that cuts their barrels.",
     url: "https://faxonfirearms.com/",
+    image: "/images/collection/faxon-fx7.jpg",
   },
   warrior: {
     line: "A South African competition chassis. Built here. Ready for a match.",
     url: "https://www.gunwarrior.co.za/",
+    image: "/images/collection/warrior-g7-comp.png",
   },
   triggertech: {
     line: "Zero Creep, from Canada. The trigger you set once and stop thinking about.",

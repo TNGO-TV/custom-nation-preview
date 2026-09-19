@@ -2206,3 +2206,58 @@
   background: #111814 !important;
   color: var(--cream) !important;
 }
+
+
+/* CN media 2026-09-19: photography-first catalogue wells (Coming Soon ON).
+   Field JPEGs under brand-photography → ink well + cover + no multiply.
+   Logo / colour-chip PNG+SVG marks stay contain (cream or existing dark). */
+.product-visual:has(img[src*="brand-photography"]),
+.product-detail-visual:has(img[src*="brand-photography"]),
+.collection-grid .product-visual:has(img[src*="brand-photography"]),
+.catalogue-page .product-visual:has(img[src*="brand-photography"]),
+.specials-home-band .product-visual:has(img[src*="brand-photography"]),
+.range-editorial-image .product-visual:has(img[src*="brand-photography"]) {
+  background: #111814;
+  padding: 0;
+}
+
+.product-visual:has(img[src*="brand-photography"]) img,
+.product-detail-visual:has(img[src*="brand-photography"]) img,
+.collection-grid .product-visual:has(img[src*="brand-photography"]) img,
+.catalogue-page .product-visual:has(img[src*="brand-photography"]) img,
+.specials-home-band .product-visual:has(img[src*="brand-photography"]) img,
+.range-editorial-image .product-visual:has(img[src*="brand-photography"]) img,
+.product-visual img[src*="brand-photography"],
+.product-detail-visual img[src*="brand-photography"] {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+  mix-blend-mode: normal;
+  padding: 0;
+}
+
+/* Marks and colour chips remain contained even if a parent well is dark. */
+.product-visual img[src$=".png"],
+.product-visual img[src$=".svg"],
+.product-visual img[src*=".png?"],
+.product-visual img[src*=".svg?"],
+.product-detail-visual img[src$=".png"],
+.product-detail-visual img[src$=".svg"] {
+  object-fit: contain;
+  max-height: 150px;
+  mix-blend-mode: multiply;
+}
+
+.product-image-dark .product-visual img[src$=".png"],
+.product-image-dark .product-visual img[src$=".svg"],
+.product-image-dark .product-visual img[src*=".png?"],
+.product-image-dark .product-visual img[src*=".svg?"] {
+  mix-blend-mode: normal;
+}
+
+.product-visual:has(img[src*="brand-photography"]) .product-index,
+.product-visual:has(img[src*="brand-photography"]) .product-arrow {
+  color: #c2ccb7;
+}

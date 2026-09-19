@@ -1,11 +1,14 @@
 .usa-launch {
   background: var(--cream);
   color: var(--ink);
+  overflow-x: clip;
 }
 .usa-launch h1,
 .usa-launch h2,
 .usa-launch h3 {
   color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .usa-kicker {
   display: inline-block;
@@ -25,10 +28,13 @@
   padding: 120px 0 56px;
   background: var(--cream);
 }
+.usa-launch-hero-inner {
+  min-width: 0;
+}
 .usa-launch-hero-inner h1 {
-  max-width: 14ch;
-  font-size: clamp(2.4rem, 5vw, 4rem);
-  line-height: 1.05;
+  max-width: min(18ch, 100%);
+  font-size: clamp(2.1rem, 6vw, 3.75rem);
+  line-height: 1.06;
   margin: 0 0 22px;
 }
 .usa-launch-hero-inner h1 span {
@@ -52,6 +58,9 @@
   align-items: center;
   margin: 28px 0 40px;
 }
+.usa-hero-actions .button {
+  min-width: 0;
+}
 .usa-soon-pill {
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -65,6 +74,7 @@
   margin: 0;
 }
 .usa-stats div {
+  min-width: 0;
   padding: 18px 0 0;
   border-top: 2px solid var(--red);
 }
@@ -76,9 +86,10 @@
 }
 .usa-stats dd {
   margin: 8px 0 0;
-  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-size: clamp(1.25rem, 2.6vw, 2.1rem);
   font-weight: 700;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .usa-launch-block,
 .usa-launch-close {
@@ -86,7 +97,8 @@
   border-top: 1px solid #d8dfce;
 }
 .usa-launch h2 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  max-width: min(22ch, 100%);
+  font-size: clamp(1.85rem, 4vw, 3.1rem);
   line-height: 1.08;
   margin: 0 0 18px;
 }
@@ -105,6 +117,7 @@
 }
 .usa-launch-grid li,
 .usa-launch-grid article {
+  min-width: 0;
   padding: 24px;
   border: 1px solid #d8dfce;
   background: #fff;
@@ -191,6 +204,7 @@
   list-style: none;
 }
 .usa-buy-flow li {
+  min-width: 0;
   padding: 24px;
   border: 1px solid #d8dfce;
   background: #fff;
@@ -206,6 +220,12 @@
   border: 1px dashed #8a9480;
   background: #eeede7;
 }
+@media (max-width: 1100px) {
+  .usa-launch-grid,
+  .usa-buy-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 800px) {
   .usa-stats,
   .usa-launch-grid,
@@ -214,5 +234,33 @@
   }
   .usa-launch-hero {
     padding: 108px 0 40px;
+  }
+  .usa-launch-hero-inner h1,
+  .usa-launch h2 {
+    max-width: none;
+  }
+  .usa-launch-hero-inner h1 {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+  .usa-launch h2 {
+    font-size: clamp(1.7rem, 8vw, 2.5rem);
+  }
+  .usa-stats dd {
+    font-size: clamp(1.2rem, 6vw, 1.75rem);
+  }
+}
+@media (max-width: 520px) {
+  .usa-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .usa-hero-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .usa-launch-block,
+  .usa-launch-close,
+  .usa-feed-band {
+    padding: 56px 0;
   }
 }

@@ -2,44 +2,44 @@
   "slug": "usa",
   "name": "SA–USA pipeline",
   "heroEyebrow": "SA → USA / EU",
-  "heroTitle": "Found something not on this site.",
-  "heroBody": "South Africans can ask Custom Nation to source selected products in the United States or Europe — including items not listed here — and land them in South Africa. This preview maps the path: request, quote, ship, customs, pay. Talk to Custom Nation. It is a conversation, not a checkout.",
-  "pathEyebrow": "Not on the site",
-  "pathTitle": "Ask Custom Nation.",
-  "pathSubtitle": "We will source it if we can.",
-  "pathIntro": "This page is for off-catalogue requests and, later, USA product feeds with landed quotes. Ask Custom Nation; do not treat this as a catalogue checkout.",
+  "heroTitle": "Custom Nation sources the line.",
+  "heroBody": "Name the rifle or the part. Custom Nation confirms whether it can buy it in the United States or Europe and land it in South Africa. One South African figure. Freight, customs and payment sit on that quote — not on a public rate card.",
+  "pathEyebrow": "Off catalogue",
+  "pathTitle": "Not listed here.",
+  "pathSubtitle": "Still a Custom Nation request.",
+  "pathIntro": "Use this page for items we do not stock on the site, and later for USA product feeds with landed quotes. Custom Nation confirms the line. There is no public checkout.",
   "steps": [
     {
-      "title": "Not on this website",
-      "body": "You found a USA or Europe product we do not list here. Ask Custom Nation before you try to buy it yourself. That is what this page is for.",
-      "status": "Off-catalogue"
+      "title": "Name the item",
+      "body": "Maker, model or category. If it is not on this website, this is the path. Custom Nation decides whether the line can carry it.",
+      "status": "Request"
     },
     {
-      "title": "Talk to Custom Nation",
-      "body": "Name the maker, model or category. We confirm whether we can source it, then we quote you in rand. No self-serve checkout.",
-      "status": "Conversation first"
+      "title": "The desk confirms",
+      "body": "We say whether we can source it. If we cannot, we say so. No invented stock and no self-serve checkout.",
+      "status": "Confirm"
     },
     {
-      "title": "A landed quote",
-      "body": "When we can help, you get one South African landed figure for that request. Custom Nation confirms the quote with you.",
-      "status": "We will confirm"
+      "title": "One landed figure",
+      "body": "When we can help, you get one South African total for that request. Custom Nation confirms the quote with you. The working stays off this page.",
+      "status": "Quote"
     }
   ],
   "quoteEyebrow": "USA and Europe",
-  "quoteTitle": "Same path.",
-  "quoteSubtitle": "One team.",
-  "quoteIntro": "Whether the product is made in the United States or Europe, you still start with Custom Nation. We confirm sourcing, then we quote.",
+  "quoteTitle": "Same desk.",
+  "quoteSubtitle": "Same path.",
+  "quoteIntro": "United States or Europe — the request still starts at Custom Nation. We confirm sourcing. Then we quote.",
   "quotes": [
     {
       "label": "01",
       "title": "Customers",
-      "body": "Build the rifle or name the part. If we can source it on this line, the quote says so — one South African figure.",
+      "body": "Build the rifle or name the part. If this line can carry it, the quote says so — one South African figure.",
       "hold": "Build a rifle"
     },
     {
       "label": "02",
       "title": "Dealers",
-      "body": "A licensed South African dealer can use the same US entity instead of waiting on the ordinary stack.",
+      "body": "A licensed South African dealer uses the same US entity. Same desk. Same quote.",
       "hold": "Same line"
     },
     {
@@ -54,8 +54,8 @@
   "slotsSubtitle": "",
   "slotsIntro": "",
   "slotCount": 0,
-  "contactEyebrow": "Start",
+  "contactEyebrow": "Next",
   "contactTitle": "Build the rifle.",
-  "contactSubtitle": "We quote.",
-  "contactIntro": "Pick the parts or name what is missing from the catalogue. Custom Nation sends the quote. A quote is not an order."
+  "contactSubtitle": "Or name what is missing.",
+  "contactIntro": "Pick the parts on the configurator, or send the item that is not on the catalogue. Custom Nation returns the quote. A quote is not an order."
 }

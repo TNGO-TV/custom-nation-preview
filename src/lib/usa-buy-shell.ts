@@ -15,24 +15,24 @@ export type UsaBuyStage = {
 
 export const usaBuyPreviewNote = {
   kicker: "Preview · Coming Soon",
-  title: "Staff and preview path.",
-  body: "Coming Soon stays on for the public house. This page maps the SA → USA request path so the team can walk it. It is not a live checkout. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
+  title: "Staff walk. Not a checkout.",
+  body: "Coming Soon stays on for the public house. This page maps the SA → USA request path so the team can walk it. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
 };
 
 export const usaBuyFlowIntro = {
   eyebrow: "The path",
   title: "South Africa to the United States.",
-  subtitle: "Then Custom Nation quotes.",
-  body: "A request starts in South Africa. Custom Nation sources on the USA or Europe line when it can. You get one South African figure. Freight, customs and payment are confirmed on that quote — not published as a rate card here.",
+  subtitle: "Custom Nation quotes the landing.",
+  body: "The request starts in South Africa. Custom Nation sources on the USA or Europe line when it can. You receive one South African figure. Freight, customs and payment are confirmed on the quote — not listed as rates here.",
 };
 
 export const usaBuyFlow: UsaBuyStage[] = [
   {
     id: "ask",
-    title: "Ask from South Africa",
+    title: "Request from South Africa",
     hold: "Request",
     placeholder: false,
-    body: "Name the maker, model or category. Off-catalogue items belong here. This is a conversation with Custom Nation, not a cart.",
+    body: "Name the maker, model or category. Off-catalogue items belong here. Custom Nation takes the request. There is no public checkout.",
   },
   {
     id: "source",

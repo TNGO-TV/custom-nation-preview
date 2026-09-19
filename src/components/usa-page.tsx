@@ -21,7 +21,7 @@ export function UsaBuyPage() {
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
               <a className="button red" href="#sa-usa-path">
-                See the SA → USA path <ArrowUpRight size={18} />
+                See the path <ArrowUpRight size={18} />
               </a>
               <Link className="button outline" href="/customise">
                 Build this rifle <ArrowUpRight size={18} />
@@ -37,8 +37,8 @@ export function UsaBuyPage() {
                 <dd>USA / EU</dd>
               </div>
               <div>
-                <dt>Then</dt>
-                <dd>Custom Nation quotes</dd>
+                <dt>Quote</dt>
+                <dd>The desk</dd>
               </div>
             </dl>
           </div>

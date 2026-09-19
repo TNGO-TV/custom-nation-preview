@@ -43,6 +43,7 @@ const hardyModels: Record<string, string> = {
   "project-x-hunter": "Project X Hunter",
   "project-x": "Project X",
   hybrid: "The Hybrid",
+  "hybrid-hero": "The Hybrid",
 };
 
 const grayboeModels: Record<string, string> = {
@@ -79,6 +80,7 @@ const hstModels: Record<string, string> = {
 };
 
 const voereModels: Record<string, string> = {
+  "victor-3-rimfire": "Victor 3 Rimfire",
   "lbw-hunter": "LBW Hunter",
   "hunter-deluxe": "Hunter Deluxe",
   "victor-3": "Victor 3",
@@ -86,6 +88,11 @@ const voereModels: Record<string, string> = {
   m2: "M2",
   x3: "X3",
   x5: "X5",
+};
+
+const mdtModels: Record<string, string> = {
+  deuce: "IBI Deuce 2.0 in an MDT chassis",
+  mdt: "MDT",
 };
 
 const arcModels: Record<string, string> = {
@@ -98,15 +105,16 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "Precision-crafted hunting rifles.",
     description: "Designed for marksmen. Trusted by hunters worldwide.",
     story: [
-      "In a quiet corner of New Zealand, Hardy Rifle was born from a belief that rifles should be made with as much intention as they’re carried. Dan Hardy, a New Zealand Army weapons engineer, founded the shop in 2008. Every bolt system and carbon stock still leaves 21 Armstrong Street.",
-      "The Hybrid is the switch-barrel rifle. Project X locks that engineering to one calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country — Carbon Hunter is the lightest rifle they make. Driven by purpose. Built with precision.",
+      "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
+      "The Hybrid is the ultimate switch-barrel rifle. Project X locks that engineering to one calibre. Project X Hunter and Project X Carbon Hunter cut the weight for steep country.",
     ],
     collectionTitle: "The rifles.",
+    heroImage: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
     models: [
-      { slug: "hardy-hybrid", name: "The Hybrid", line: "Change the barrel when the country changes. One rifle, more than one job.", image: "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg" },
-      { slug: "hardy-project-x", name: "Project X", line: "The same shop, locked to one calibre.", image: "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg" },
-      { slug: "hardy-project-x-hunter", name: "Project X Hunter", line: "A hunting rifle for long days and steep ground.", image: "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg" },
-      { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", line: "The lightest of the four. Carbon where the hill asks for it.", image: "/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter-custom-nation.jpg" },
+      { slug: "hardy-hybrid", name: "The Hybrid", line: "The ultimate switch barrel rifle.", image: "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg" },
+      { slug: "hardy-project-x", name: "Project X", line: "Hybrid technology, without the interchangeable barrel.", image: "/images/hardy-project-x.png" },
+      { slug: "hardy-project-x-hunter", name: "Project X Hunter", line: "The lightest rifle they produce. Long days, steep ground.", image: "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg" },
+      { slug: "hardy-project-x-carbon-hunter", name: "Project X Carbon Hunter", line: "The same shop, purpose-built for traditional hunting country.", image: "/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter-custom-nation.jpg" },
     ],
     cta: { label: "Build a Hardy rifle", href: "/customise?lock=hardy" },
     captionFor: (src, fallback) => modelCaption(hardyModels, src, fallback || "Hardy Rifle"),
@@ -125,16 +133,14 @@ export const brandSales: Record<string, BrandSales> = {
     description: "It’s more than a rifle stock.",
     story: [
       "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. Why? Because they represent the American dream. It’s more than just a rifle stock. It’s the people’s riflestock.",
-      "Six lines: Halo, Core, Flagstaff, Eagle, Phoenix 2 and Trekker. The Universal Mini Chassis lets one stock take more than one rifle. Pick the stock. We build the rest.",
+      "Flagstaff, Phoenix 2, Halo and The Core. The Universal Mini Chassis lets one stock take more than one rifle. Pick the stock. We build the rest.",
     ],
     collectionTitle: "The stocks.",
     models: [
-      { slug: "grayboe-halo", name: "Halo", line: "A long-range hunting stock with a fit you can live behind.", image: "/images/brand-photography/grayboe/halo-field.jpg" },
-      { slug: "grayboe-core", name: "Core", line: "Forged carbon or forged fiberglass. For a rifle that has to stay rigid.", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
       { slug: "grayboe-flagstaff", name: "Flagstaff", line: "A hunting stock for weather and miles. Modular chassis underneath.", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
-      { slug: "grayboe-eagle", name: "Eagle", line: "The hunting stock for a straightforward rifle.", image: "/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg" },
       { slug: "grayboe-phoenix-2", name: "Phoenix 2", line: "Cheek and length of pull move. Light enough to carry.", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
-      { slug: "grayboe-trekker", name: "Trekker", line: "The light hunting stock for country you walk.", image: "/images/brand-photography/grayboe/flagstaff-black.jpg" },
+      { slug: "grayboe-halo", name: "Halo", line: "A long-range hunting stock with a fit you can live behind.", image: "/images/brand-photography/grayboe/halo-field.jpg" },
+      { slug: "grayboe-core", name: "The Core", line: "Forged carbon or forged fiberglass. For a rifle that has to stay rigid.", image: "/images/brand-photography/grayboe/core-carbon.jpg" },
     ],
     cta: { label: "Build on a Grayboe", href: "/customise?lock=grayboe" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
@@ -144,32 +150,31 @@ export const brandSales: Record<string, BrandSales> = {
       { src: "/images/brand-photography/grayboe/flagstaff-field.jpg", caption: "Flagstaff" },
       { src: "/images/brand-photography/grayboe/phoenix-field.jpg", caption: "Phoenix 2" },
       { src: "/images/brand-photography/grayboe/core-carbon.jpg", caption: "Core" },
-      { src: "/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg", caption: "Eagle" },
-      { src: "/images/brand-photography/grayboe/halo-timber.jpg", caption: "Halo timber" },
     ],
   },
   "international-barrels": {
     headline: "When winning matters.",
-    description: "Hand-crafted precision. Made in Canada.",
+    description: "Precision is not just a standard. It’s a mindset.",
     story: [
-      "IBI Precision Systems: barrel manufacturing where the old ways meet new. North American design, made and tested in Chilliwack, BC. 416R stainless. Carbon when the rifle has to stay light. Rimfire when the job is a .22.",
-      "Then the actions that hold those barrels: HMB on a 700 footprint, Deuce 2.0 when it is a repeating rimfire.",
+      "Founded by shooters, for shooters, IBI is a Canadian company that designs, engineers and produces precision barrels and bolt actions driven by a relentless pursuit of excellence.",
+      "Stainless 416R, carbon bonded to that same core, rimfire prefits, the Deuce 2.0 and the HMB Tactical. When winning matters, compromise isn’t an option.",
     ],
+    heroImage: "/images/ibi/deuce-hero.jpg",
     collectionTitle: "Barrels and actions.",
     models: [
-      { slug: "ibi-stainless-barrels", name: "Stainless barrels", line: "Cut, lapped and tested in Chilliwack.", image: "/images/brand-photography/international-barrels/workshop-detail.jpg" },
-      { slug: "ibi-carbon-barrels", name: "Carbon barrels", line: "The same shop, less weight on the shoulder.", image: "/images/brand-photography/international-barrels/workshop-equipment.jpg" },
-      { slug: "ibi-rimfire-barrels", name: "Rimfire prefits", line: "Drop-in tubes from the same floor as the centrefire work.", image: "/images/brand-photography/international-barrels/ibi-rimfire-prefit-custom-nation.jpg" },
-      { slug: "ibi-hmb", name: "HMB action", line: "A 700-footprint action. Tactical, hunter, left-hand, single shot.", image: "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg" },
+      { slug: "ibi-stainless-barrels", name: "Stainless barrels", line: "German 416R. Double stress relieved. Hand lapped.", image: "/images/configurator/ibi-stainless-barrels.png" },
+      { slug: "ibi-carbon-barrels", name: "Carbon barrels", line: "The same core. Carbon bonded for a more rigid, lighter tube.", image: "/images/configurator/ibi-carbon-barrels.png" },
+      { slug: "ibi-rimfire-barrels", name: "Rimfire prefits", line: "Drop-ins and prefits trusted on the line.", image: "/images/collection/ibi-rimfire-barrels.png" },
+      { slug: "ibi-deuce", name: "Deuce 2.0", line: "The rimfire action. Smooth, robust, built for the line.", image: "/images/ibi/deuce-nitride.png" },
+      { slug: "ibi-hmb", name: "HMB Tactical", line: "Ultimatum, re-engineered. Wire-EDM raceways. 90° throw.", image: "/images/ibi/hmb-nitride.png" },
     ],
     cta: { label: "Build with IBI", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(ibiModels, src, fallback || "IBI"),
     allowFilm: noOutsideBrand,
     gallery: [
-      { src: "/images/brand-photography/international-barrels/workshop-detail.jpg", caption: "Chilliwack" },
-      { src: "/images/brand-photography/international-barrels/workshop-equipment.jpg", caption: "The shop" },
-      { src: "/images/brand-photography/international-barrels/workshop-machinery.jpg", caption: "On the machines" },
-      { src: "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg", caption: "HMB" },
+      { src: "/images/ibi/workshop-actions.jpg", caption: "Deuce and HMB on the bench" },
+      { src: "/images/ibi/deuce-nitride.png", caption: "Deuce 2.0" },
+      { src: "/images/ibi/hmb-nitride.png", caption: "HMB Tactical" },
     ],
   },
   "american-rifle-company": {
@@ -179,6 +184,7 @@ export const brandSales: Record<string, BrandSales> = {
       "American Rifle Company seeks truth about technical fundamentals, then engineers high performance and reliable quality from that. The Coup de Grâce bolt strips in the field without tools. Sixteen parts. Seventy-degree throw. Integral lug and a 20 MOA rail.",
       "Xylo: maximum shootability from superior ergonomics and rapid adjustability. One-piece 7075. Walnut grip. Comb and length of pull move. Drop-in for the Coup de Grâce. Also takes a 700 clone.",
     ],
+    heroImage: "/images/arc/xylo-full-build.jpg",
     collectionTitle: "The action and the chassis.",
     models: [
       { slug: "arc-coup-de-grace", name: "Coup de Grâce", line: "Strip the bolt in the field. No tools. Name the bolt face when you build.", image: "/images/collection/arc-coup-de-grace.png" },
@@ -188,8 +194,8 @@ export const brandSales: Record<string, BrandSales> = {
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
     allowFilm: noOutsideBrand,
     gallery: [
+      { src: "/images/arc/xylo-full-build.jpg", caption: "Xylo" },
       { src: "/images/collection/arc-coup-de-grace.png", caption: "Coup de Grâce" },
-      { src: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg", caption: "Xylo" },
     ],
   },
   voere: {
@@ -201,23 +207,25 @@ export const brandSales: Record<string, BrandSales> = {
     ],
     collectionTitle: "The rifles.",
     models: [
-      { slug: "voere-lbw-hunter", name: "LBW Hunter", line: "The Kufstein hunting rifle. Switch what the hill asks for.", image: "/images/brand-photography/voere/voere-lbw-hunter-custom-nation.jpg" },
-      { slug: "voere-hunter-deluxe", name: "Hunter Deluxe", line: "The same hunting line, finished as it should be.", image: "/images/brand-photography/voere/voere-hunter-deluxe-custom-nation.jpg" },
-      { slug: "voere-victor-3", name: "Victor 3", line: "Compact. 700 short-action footprint. PRS and hunting in one rifle.", image: "/images/brand-photography/voere/voere-victor-3-custom-nation.jpg" },
-      { slug: "voere-victor-3-rimfire", name: "Victor 3 Rimfire", line: "Victor 3 when the cartridge is .22.", image: "/images/brand-photography/voere/voere-alpha-custom-nation.jpg" },
-      { slug: "voere-x5", name: "X5", line: "Long-action VOERE when the cartridge is large.", image: "/images/brand-photography/voere/voere-x5-custom-nation.jpg" },
-      { slug: "voere-x3", name: "X3", line: "Long-range from the same Kufstein family.", image: "/images/brand-photography/voere/voere-x3-custom-nation.jpg" },
-      { slug: "voere-m2", name: "M2", line: "Built to work like a duty gun.", image: "/images/brand-photography/voere/voere-m2-custom-nation.jpg" },
-      { slug: "voere-alpha", name: "Alpha", line: "The match rifle from the same house.", image: "/images/brand-photography/voere/voere-alpha-custom-nation.jpg" },
+      { slug: "voere-lbw-hunter", name: "LBW Hunter", line: "The Kufstein hunting rifle. Switch what the hill asks for.", image: "/images/voere/lbw-hunter.png" },
+      { slug: "voere-hunter-deluxe", name: "Hunter Deluxe", line: "The same hunting line, finished as it should be.", image: "/images/voere/hunter-deluxe.png" },
+      { slug: "voere-victor-3", name: "Victor 3", line: "Compact. 700 short-action footprint. PRS and hunting in one rifle.", image: "/images/voere/victor-3.png" },
+      { slug: "voere-victor-3-rimfire", name: "Victor 3 Rimfire", line: "Victor 3 when the cartridge is .22.", image: "/images/voere/victor-3-rimfire.png" },
+      { slug: "voere-x5", name: "X5", line: "Long-action VOERE when the cartridge is large.", image: "/images/voere/x5.png" },
+      { slug: "voere-x3", name: "X3", line: "Long-range from the same Kufstein family.", image: "/images/voere/x3.png" },
+      { slug: "voere-m2", name: "M2", line: "Built to work like a duty gun.", image: "/images/voere/m2.png" },
+      { slug: "voere-alpha", name: "Alpha", line: "The match rifle from the same house.", image: "/images/voere/alpha.png" },
     ],
     cta: { label: "Talk to us about a VOERE", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(voereModels, src, fallback || "VOERE"),
     allowFilm: noOutsideBrand,
     gallery: [
       { src: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg", caption: "Action Days" },
-      { src: "/images/brand-photography/voere/voere-lbw-hunter-custom-nation.jpg", caption: "LBW Hunter" },
-      { src: "/images/brand-photography/voere/voere-victor-3-custom-nation.jpg", caption: "Victor 3" },
-      { src: "/images/brand-photography/voere/voere-m2-custom-nation.jpg", caption: "M2" },
+      { src: "/images/voere/lbw-hunter.png", caption: "LBW Hunter" },
+      { src: "/images/voere/hunter-deluxe.png", caption: "Hunter Deluxe" },
+      { src: "/images/voere/victor-3.png", caption: "Victor 3" },
+      { src: "/images/voere/m2.png", caption: "M2" },
+      { src: "/images/voere/x5.png", caption: "X5" },
     ],
   },
   "hst-mechanik": {
@@ -266,6 +274,29 @@ export const brandSales: Record<string, BrandSales> = {
       { src: "/images/falcon-s40i.jpg", caption: "S40i+" },
       { src: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg", caption: "Endura S10i+" },
     ],
+  },
+  mdt: {
+    headline: "Modular to the core.",
+    description: "Chassis, stocks and the parts around them. Custom Nation prices MDT properly in South Africa.",
+    story: [
+      "MDT — Modular Driven Technologies — machines chassis systems in Pitt Meadows, British Columbia. Drop the barreled action in. Tighten the screws. No bedding, no gunsmithing.",
+      "Custom Nation holds the line because the chassis is popular and the dealer book is strong. South African selling prices are quoted here. We do not publish the dealer sheet.",
+    ],
+    collectionTitle: "The chassis.",
+    models: [
+      { slug: "mdt-lss-gen3", name: "LSS GEN3", line: "The modular chassis. Interface, stock, grip and forend around one centre section." },
+      { slug: "mdt-acc-elite", name: "ACC Elite", line: "Competition chassis. Remington 700 and Tikka kits." },
+      { slug: "mdt-premier-gen2", name: "ACC Premier Gen 2", line: "The later Premier system." },
+      { slug: "mdt-hnt26", name: "HNT26", line: "Lightweight hunting chassis." },
+      { slug: "mdt-xrs", name: "XRS", line: "A wide inlet book for working rifles." },
+      { slug: "mdt-ess", name: "ESS", line: "ESS chassis and kits." },
+      { slug: "mdt-oryx", name: "ORYX", line: "Sportsman chassis and the Field Stock." },
+      { slug: "mdt-crbn", name: "CRBN", line: "Carbon rifle stock. Hunter and Precision kits." },
+    ],
+    cta: { label: "Talk to us about MDT", href: "/customise" },
+    captionFor: (src, fallback) => modelCaption(mdtModels, src, fallback || "MDT"),
+    allowFilm: noOutsideBrand,
+    gallery: [{ src: "/images/ibi/deuce-hero.jpg", caption: "IBI Deuce 2.0 in an MDT chassis" }],
   },
 };
 

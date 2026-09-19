@@ -5,14 +5,14 @@ export const HOUSE_BUILDER = "/images/brand-photography/grayboe/flagstaff-field.
 export const HOUSE_RIFLE = "/images/custom-nation-logo.png";
 
 const lead: Record<string, string> = {
-  hardy: "/images/hardy-media/hardy-hero.jpg",
+  hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
   grayboe: "/images/brand-photography/grayboe/flagstaff-field.jpg",
-  "international-barrels":
-    "/images/brand-photography/international-barrels/workshop-detail.jpg",
-  "american-rifle-company": "/images/collection/arc-coup-de-grace.png",
+  "international-barrels": "/images/ibi/deuce-hero.jpg",
+  "american-rifle-company": "/images/arc/xylo-full-build.jpg",
   voere: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
+  mdt: "/images/brands/mdt.svg",
 };
 
 const fieldShot = new Set([
@@ -41,17 +41,18 @@ const models: Record<string, string> = {
   "ibi-stainless-barrels": "/images/collection/ibi-stainless-barrels.jpg",
   "ibi-carbon-barrels": "/images/collection/ibi-carbon-barrels.jpg",
   "ibi-rimfire-barrels": "/images/collection/ibi-rimfire-barrels.png",
-  "ibi-hmb": "/images/collection/ibi-barrelled-actions.jpg",
+  "ibi-deuce": "/images/ibi/deuce-nitride.png",
+  "ibi-hmb": "/images/ibi/hmb-nitride.png",
   "arc-coup-de-grace": "/images/collection/arc-coup-de-grace.png",
   "arc-xylo": "/images/collection/arc-xylo.png",
-  "voere-lbw-hunter": "/images/collection/voere-m2.png",
-  "voere-hunter-deluxe": "/images/collection/voere-m2.png",
-  "voere-victor-3": "/images/collection/voere-victor-3-alpha.png",
-  "voere-victor-3-rimfire": "/images/collection/voere-victor-3-rimfire.png",
-  "voere-x5": "/images/collection/voere-x5.png",
-  "voere-x3": "/images/collection/voere-x3.png",
-  "voere-m2": "/images/collection/voere-m2.png",
-  "voere-alpha": "/images/collection/voere-victor-3-alpha.png",
+  "voere-lbw-hunter": "/images/voere/lbw-hunter.png",
+  "voere-hunter-deluxe": "/images/voere/hunter-deluxe.png",
+  "voere-victor-3": "/images/voere/victor-3.png",
+  "voere-victor-3-rimfire": "/images/voere/victor-3-rimfire.png",
+  "voere-x5": "/images/voere/x5.png",
+  "voere-x3": "/images/voere/x3.png",
+  "voere-m2": "/images/voere/m2.png",
+  "voere-alpha": "/images/voere/alpha.png",
   "hst-a30": "/images/collection/hst-a30.png",
   "hst-a30s": "/images/collection/hst-a30.png",
   "falcon-s40i": "/images/falcon-s40i.jpg",

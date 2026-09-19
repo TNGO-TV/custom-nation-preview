@@ -83,3 +83,14 @@
 .nav-sheet-group>span{font-size:12px;letter-spacing:.14em;font-weight:700;color:#9dab96;padding:8px 0}
 .large-copy a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
 .large-copy a:hover{color:var(--red)}
+
+@media (max-width: 900px) {
+  .site-header.header-overlay {
+    position: relative;
+    inset: auto;
+    background: var(--ink);
+  }
+  .site-header.header-overlay .header-inner {
+    border-bottom-color: #e1e6dc24;
+  }
+}

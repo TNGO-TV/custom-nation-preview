@@ -2,6 +2,10 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandMedia } from "@/components/brand-editorial";
+import { GrayboeHouse } from "@/components/grayboe-house";
+import { HardyHouse } from "@/components/hardy-house";
+import { IbiHouse } from "@/components/ibi-house";
+import { MdtHouse } from "@/components/mdt-house";
 import { salesFor } from "@/lib/brand-sales";
 import { bannedMedia } from "@/lib/banned-media";
 import { brandHousePhoto, modelHousePhoto } from "@/lib/brand-house";
@@ -52,66 +56,76 @@ function BrandPage() {
 
   return (
     <>
-      <SiteHeader overlay />
-      <main id="main" className="brand-house">
-        <section className="brand-cinematic">
-          {heroSrc ? (
-            <img className="brand-cinematic-image" src={heroSrc} alt={heroAlt} fetchPriority="high" />
-          ) : null}
-          <div className="brand-cinematic-shade" />
-          <div className="wrap brand-cinematic-copy">
-            <p className="eyebrow">
-              <span className="red-line" />
-              {brand.origin}
-            </p>
-            <h1>{brand.name}</h1>
-            <p>{description}</p>
-            <Link className="button red" href={cta.href}>
-              {cta.label} <ArrowUpRight size={18} />
-            </Link>
-          </div>
-        </section>
-
-        <div className="wrap brand-house-body">
-          <section id="brand-story" className="brand-story">
-            <h2>{headline}</h2>
-            <div>
-              {story.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+      <SiteHeader overlay={brand.slug !== "mdt"} />
+      {brand.slug === "international-barrels" ? (
+        <IbiHouse brand={brand} />
+      ) : brand.slug === "grayboe" ? (
+        <GrayboeHouse brand={brand} />
+      ) : brand.slug === "hardy" ? (
+        <HardyHouse brand={brand} />
+      ) : brand.slug === "mdt" ? (
+        <MdtHouse brand={brand} />
+      ) : (
+        <main id="main" className={`brand-house house-${brand.slug}`}>
+          <section className="brand-cinematic">
+            {heroSrc ? (
+              <img className="brand-cinematic-image" src={heroSrc} alt={heroAlt} fetchPriority="high" />
+            ) : null}
+            <div className="brand-cinematic-shade" />
+            <div className="wrap brand-cinematic-copy">
+              <p className="eyebrow">
+                <span className="red-line" />
+                {brand.origin}
+              </p>
+              <h1>{brand.name}</h1>
+              <p>{description}</p>
+              <Link className="button red" href={cta.href}>
+                {cta.label} <ArrowUpRight size={18} />
+              </Link>
             </div>
           </section>
 
-          <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
-
-          {sales?.models.length ? (
-            <section id="brand-collection" className="brand-range-section">
-              <h2>{collectionTitle}</h2>
-              <div className="brand-range">
-                {sales.models.map((model) => {
-                  const image = model.image || modelHousePhoto(model.slug);
-                  return (
-                    <article key={model.slug} className="brand-range-card">
-                      <div className="brand-range-photo">
-                        {image ? (
-                          <img src={image} alt={model.name} loading="lazy" decoding="async" />
-                        ) : null}
-                      </div>
-                      <h3>{model.name}</h3>
-                      {model.line ? <p>{model.line}</p> : null}
-                    </article>
-                  );
-                })}
-              </div>
-              <div className="brand-range-cta">
-                <Link className="button red" href={cta.href}>
-                  {cta.label} <ArrowUpRight size={19} />
-                </Link>
+          <div className="wrap brand-house-body">
+            <section id="brand-story" className="brand-story">
+              <h2>{headline}</h2>
+              <div>
+                {story.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
             </section>
-          ) : null}
-        </div>
-      </main>
+
+            <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
+
+            {sales?.models.length ? (
+              <section id="brand-collection" className="brand-range-section">
+                <h2>{collectionTitle}</h2>
+                <div className="brand-range">
+                  {sales.models.map((model) => {
+                    const image = model.image || modelHousePhoto(model.slug);
+                    return (
+                      <article key={model.slug} className="brand-range-card">
+                        <div className="brand-range-photo">
+                          {image ? (
+                            <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                          ) : null}
+                        </div>
+                        <h3>{model.name}</h3>
+                        {model.line ? <p>{model.line}</p> : null}
+                      </article>
+                    );
+                  })}
+                </div>
+                <div className="brand-range-cta">
+                  <Link className="button red" href={cta.href}>
+                    {cta.label} <ArrowUpRight size={19} />
+                  </Link>
+                </div>
+              </section>
+            ) : null}
+          </div>
+        </main>
+      )}
       <SiteFooter />
     </>
   );

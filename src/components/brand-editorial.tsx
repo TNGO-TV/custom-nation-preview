@@ -10,7 +10,7 @@ const media: Record<
   { kind: string; alt: string; width: number; height: number }
 > = mediaData;
 
-function FilmPlayer({ item }: { item: BrandFilm }) {
+export function FilmPlayer({ item }: { item: BrandFilm }) {
   const [loaded, setLoaded] = useState(false);
   const yt = youtubeId(item.url);
   const localVideo = /^\/videos\/[^?#]+\.mp4$/i.test(item.url);

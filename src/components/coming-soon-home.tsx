@@ -29,15 +29,15 @@ export function ComingSoonHome() {
               Built on excellence.
             </h1>
             <p className="coming-soon-lead">
-              Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik and Falcon.
+              Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik, Falcon and MDT.
               Quoted from Custom Nation. Reach the team while the public pages finish.
             </p>
             <div className="coming-soon-actions">
-              <Link className="button red" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+              <Link className="button red" href="/brands">
+                The brands <ArrowUpRight size={18} />
               </Link>
-              <Link className="button white" href="/usa">
-                SA → USA <ArrowUpRight size={18} />
+              <Link className="button white" href="/customise">
+                Build a rifle <ArrowUpRight size={18} />
               </Link>
             </div>
             <div className="coming-soon-contact">

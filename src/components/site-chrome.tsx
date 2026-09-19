@@ -87,6 +87,7 @@ const fullNavigation: NavItem[] = [
 ];
 
 const launchNavigation: NavItem[] = [
+  { label: "Our Brands", href: "/brands" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
 ];
@@ -95,6 +96,7 @@ const navigation = COMING_SOON_ONLY ? launchNavigation : fullNavigation;
 
 const footerExplore = COMING_SOON_ONLY
   ? [
+      { label: "Our Brands", href: "/brands" },
       { label: "Build Your Rifle", href: "/customise" },
       { label: "SA-USA", href: "/usa" },
     ]
@@ -378,6 +380,12 @@ export function ComingSoonHeader() {
               height={87}
             />
           </Link>
+          <nav className="desktop-nav" aria-label="Preview navigation">
+            <Link href="/brands">Our Brands</Link>
+            <Link href="/customise">Build Your Rifle</Link>
+            <Link href="/usa">SA-USA</Link>
+            <Link href="/account">Client login</Link>
+          </nav>
         </div>
       </header>
     </>

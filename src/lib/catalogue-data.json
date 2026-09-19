@@ -67,8 +67,8 @@
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 1,
-      "heroImage": "/images/brand-photography/hardy/carbon-hunter.jpg",
-      "heroAlt": "Hikers carrying rifles through mountain terrain — Hardy brand photograph.",
+      "heroImage": "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
+      "heroAlt": "Hardy Hybrid on a rock in New Zealand ferns.",
       "heroFit": "cover",
       "gallery": [
         {
@@ -390,6 +390,36 @@
           "caption": "Falcon Endura S10i+ — product photograph."
         }
       ],
+      "films": []
+    },
+    {
+      "slug": "mdt",
+      "name": "MDT",
+      "shortName": "MDT",
+      "origin": "Canada",
+      "categories": [
+        "Stocks & chassis"
+      ],
+      "description": "Chassis systems, stocks and the parts around them. Custom Nation prices MDT properly in South Africa.",
+      "headline": "MODULAR TO THE CORE.",
+      "story": [
+        "MDT machines chassis systems in Pitt Meadows, British Columbia. Drop the barreled action in. No bedding.",
+        "Custom Nation holds the line because the chassis is popular and the dealer book is strong. South African selling prices are quoted here."
+      ],
+      "logo": "/images/brands/mdt.svg",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/",
+        "https://mdttac.com/"
+      ],
+      "logoWidth": 220,
+      "logoHeight": 64,
+      "relationship": "exclusive",
+      "sortOrder": 7,
+      "heroImage": "/images/brands/mdt.svg",
+      "heroAlt": "MDT",
+      "heroFit": "contain",
+      "gallery": [],
       "films": []
     },
     {

@@ -9,11 +9,16 @@ import {
   usaBuyShellPublicText,
 } from "./usa-buy-shell.ts";
 
+function readSrc(rel: string) {
+  return readFileSync(new URL(rel, import.meta.url), "utf8");
+}
+
 function cmsUsaCopy() {
-  return JSON.parse(readFileSync(new URL("./usa-data.json", import.meta.url), "utf8")) as {
+  return JSON.parse(readSrc("./usa-data.json")) as {
     heroEyebrow: string;
     heroTitle: string;
     heroBody: string;
+    pathTitle: string;
     pathIntro: string;
     steps: { title: string; body: string; status: string }[];
     quoteIntro: string;
@@ -21,6 +26,29 @@ function cmsUsaCopy() {
     contactIntro: string;
   };
 }
+
+/** Pretoria as brand / team voice. Address lines (Parktown Estates) stay allowed. */
+const PRETORIA_BRAND_MISUSE =
+  /\b(?:ask|talk to|tell)\s+pretoria\b|\bpretoria\s+(?:quotes|team|confirms|desk)\b|\b(?:from|with|until|through|start with)\s+pretoria\b|\bthen\s+pretoria\b/i;
+
+/** Do not invent or list branch cities. Johannesburg in Africa/Johannesburg is timezone only. */
+const INVENTED_BRANCH_CITIES =
+  /branches across|branches in|four cities|4 cities|cape town|durban|bloemfontein|sandton|centurion/i;
+
+const UI_COPY_FILES = [
+  "./usa-buy-shell.ts",
+  "./usa-data.json",
+  "./homepage-data.json",
+  "./coming-soon-gate.ts",
+  "../components/usa-page.tsx",
+  "../components/landed-cost-calculator.tsx",
+  "../components/coming-soon-home.tsx",
+  "../components/full-home.tsx",
+  "../components/site-chrome.tsx",
+  "../routes/about.tsx",
+  "../routes/contact.tsx",
+  "../../data/cms-seed.json",
+];
 
 describe("Coming Soon gate (M10 lock)", () => {
   it("stays on", () => {
@@ -67,6 +95,7 @@ describe("SA → USA buy shell", () => {
       copy.heroEyebrow,
       copy.heroTitle,
       copy.heroBody,
+      copy.pathTitle,
       copy.pathIntro,
       ...copy.steps.flatMap((step) => [step.title, step.body, step.status]),
       copy.quoteIntro,
@@ -74,5 +103,66 @@ describe("SA → USA buy shell", () => {
       copy.contactIntro,
     ].join("\n");
     assert.equal(publicUsaTextHasFormula(text), false);
+  });
+});
+
+describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
+  it("keeps Coming Soon on", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  });
+
+  it("removes Pretoria-as-brand phrases from public and staff UI copy", () => {
+    const shell = usaBuyShellPublicText();
+    assert.doesNotMatch(shell, PRETORIA_BRAND_MISUSE);
+    assert.match(shell, /Custom Nation confirms a quote/);
+    assert.match(shell, /Then Custom Nation quotes/);
+    assert.match(shell, /conversation with Custom Nation/);
+
+    const copy = cmsUsaCopy();
+    const cmsText = [
+      copy.heroBody,
+      copy.pathTitle,
+      copy.pathIntro,
+      ...copy.steps.flatMap((step) => [step.title, step.body]),
+      copy.quoteIntro,
+    ].join("\n");
+    assert.doesNotMatch(cmsText, PRETORIA_BRAND_MISUSE);
+    assert.match(copy.pathTitle, /Ask Custom Nation/);
+    assert.match(copy.steps[1].title, /Talk to Custom Nation/);
+
+    for (const rel of UI_COPY_FILES) {
+      const source = readSrc(rel);
+      const lines = source.split("\n");
+      for (const [index, line] of lines.entries()) {
+        if (PRETORIA_BRAND_MISUSE.test(line)) {
+          assert.fail(`${rel}:${index + 1} uses Pretoria as brand voice: ${line.trim()}`);
+        }
+      }
+    }
+  });
+
+  it("leaves Africa/Johannesburg timezone and allows address-only Pretoria", () => {
+    assert.match(readSrc("./workspace.ts"), /timeZone: "Africa\/Johannesburg"/);
+    assert.match(readSrc("./news.ts"), /timeZone: "Africa\/Johannesburg"/);
+    const addressOk = /71 Louis Trichardt Street|Parktown Estates,\s*Pretoria/i;
+    for (const rel of UI_COPY_FILES) {
+      const source = readSrc(rel);
+      if (/\bPretoria\b/.test(source) && !addressOk.test(source)) {
+        assert.fail(`${rel} still names Pretoria outside an address line`);
+      }
+    }
+  });
+
+  it("does not list or invent branch cities — this site is central command", () => {
+    const about = readSrc("../routes/about.tsx");
+    assert.match(about, /Custom Nation central command/);
+    assert.doesNotMatch(about, /branches across the country/);
+    for (const rel of UI_COPY_FILES) {
+      const source = readSrc(rel);
+      if (INVENTED_BRANCH_CITIES.test(source)) {
+        assert.fail(`${rel} lists or invents branch cities`);
+      }
+    }
   });
 });

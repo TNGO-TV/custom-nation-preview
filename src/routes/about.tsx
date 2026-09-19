@@ -7,7 +7,7 @@ export const Route = createFileRoute("/about")({
     <InnerPage
       number="OUR WORLD"
       title="South Africa. Exclusive houses."
-      description="Custom Nation has branches across the country. The rifles come from the workshops behind the names."
+      description="This site is Custom Nation central command. The rifles come from the workshops behind the names."
     />
   ),
 });

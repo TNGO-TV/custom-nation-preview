@@ -16,13 +16,13 @@ export type UsaBuyStage = {
 export const usaBuyPreviewNote = {
   kicker: "Preview · Coming Soon",
   title: "Staff and preview path.",
-  body: "Coming Soon stays on for the public house. This page maps the SA → USA request path so the team can walk it. It is not a live checkout. Shipping, customs and payment stay placeholders until Pretoria confirms a quote.",
+  body: "Coming Soon stays on for the public house. This page maps the SA → USA request path so the team can walk it. It is not a live checkout. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
 };
 
 export const usaBuyFlowIntro = {
   eyebrow: "The path",
   title: "South Africa to the United States.",
-  subtitle: "Then Pretoria quotes.",
+  subtitle: "Then Custom Nation quotes.",
   body: "A request starts in South Africa. Custom Nation sources on the USA or Europe line when it can. You get one South African figure. Freight, customs and payment are confirmed on that quote — not published as a rate card here.",
 };
 
@@ -32,21 +32,21 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Ask from South Africa",
     hold: "Request",
     placeholder: false,
-    body: "Name the maker, model or category. Off-catalogue items belong here. This is a conversation with Pretoria, not a cart.",
+    body: "Name the maker, model or category. Off-catalogue items belong here. This is a conversation with Custom Nation, not a cart.",
   },
   {
     id: "source",
     title: "Source in the USA or Europe",
     hold: "If we can",
     placeholder: false,
-    body: "Pretoria confirms whether Custom Nation can buy it on this line. If we cannot source it, we say so. No invented stock or lead times.",
+    body: "Custom Nation confirms whether it can buy it on this line. If we cannot source it, we say so. No invented stock or lead times.",
   },
   {
     id: "quote",
     title: "One South African figure",
     hold: "We confirm",
     placeholder: false,
-    body: "When we can help, you get one landed figure in rand. Pretoria confirms it. That number is the quote — not a walkthrough of how it was built.",
+    body: "When we can help, you get one landed figure in rand. Custom Nation confirms it. That number is the quote — not a walkthrough of how it was built.",
   },
   {
     id: "ship",

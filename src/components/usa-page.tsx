@@ -23,7 +23,7 @@ export function UsaBuyPage() {
               <a className="button red" href="#sa-usa-path">
                 See the SA → USA path <ArrowUpRight size={18} />
               </a>
-              <Link className="button ghost" href="/customise">
+              <Link className="button outline" href="/customise">
                 Build this rifle <ArrowUpRight size={18} />
               </Link>
             </div>

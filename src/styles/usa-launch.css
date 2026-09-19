@@ -146,14 +146,10 @@
 .usa-calc-public {
   max-width: 42rem;
 }
-.usa-launch .button.ghost {
-  border: 1px solid #d8dfce;
-  background: transparent;
-  color: var(--ink);
-}
 .usa-preview-note {
   margin: 0 0 8px;
-  padding: 28px 0 8px;
+  padding: 36px 0 8px;
+  border-top: 1px solid #d8dfce;
 }
 .usa-preview-note h2 {
   font-size: clamp(1.6rem, 3vw, 2.2rem);
@@ -206,9 +202,9 @@
   text-transform: uppercase;
   color: #6c7c5d;
 }
-.usa-buy-stage-placeholder {
-  border-style: dashed;
-  background: #f9f8f5;
+.usa-buy-flow li.usa-buy-stage-placeholder {
+  border: 1px dashed #8a9480;
+  background: #eeede7;
 }
 @media (max-width: 800px) {
   .usa-stats,

@@ -1,6 +1,7 @@
 import { usePublishedContent } from "@/lib/use-published-content";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
+import { HomeFrame } from "@/components/home-frame";
 import { articleDate } from "@/lib/news";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 
@@ -22,26 +23,42 @@ export function NewsSidebar() {
         <div className="news-desk-grid">
           <Link className="news-feature" href={`/news/${featured.slug}`}>
             {featured.image ? (
-              <span className="news-feature-photo">
-                <img src={featured.image} alt="" width={1200} height={750} loading="lazy" />
-              </span>
-            ) : null}
+              <HomeFrame
+                className="news-feature-photo"
+                src={featured.image}
+                alt=""
+                width={1600}
+                height={900}
+              />
+            ) : (
+              <span className="home-frame news-feature-photo" />
+            )}
+            <span className="news-feature-shade" aria-hidden="true" />
             <span className="news-feature-copy">
               <small>{articleDate(featured.publishedAt)}</small>
               <strong>{featured.name}</strong>
               <span>{featured.description}</span>
-              <em>
-                Read <ArrowUpRight size={16} />
-              </em>
             </span>
           </Link>
           <ul className="news-desk-list">
             {rest.map((article) => (
               <li key={article.slug}>
                 <Link href={`/news/${article.slug}`}>
-                  <small>{articleDate(article.publishedAt)}</small>
-                  <strong>{article.name}</strong>
-                  <span>{article.description}</span>
+                  {article.image ? (
+                    <HomeFrame
+                      className="news-list-photo"
+                      src={article.image}
+                      alt=""
+                      width={800}
+                      height={500}
+                    />
+                  ) : (
+                    <span className="home-frame news-list-photo" />
+                  )}
+                  <span className="news-list-copy">
+                    <small>{articleDate(article.publishedAt)}</small>
+                    <strong>{article.name}</strong>
+                  </span>
                 </Link>
               </li>
             ))}

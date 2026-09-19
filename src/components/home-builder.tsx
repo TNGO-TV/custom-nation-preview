@@ -6,7 +6,7 @@ export function HomeBuilder() {
   return (
     <section className="home-builder" aria-label="Rifle builder">
       <div className="home-builder-layout">
-        <div className="home-builder-photo">
+        <div className="home-builder-photo home-frame home-frame-cover">
           <img
             src={HOUSE_BUILDER}
             alt="Rifle in the field"

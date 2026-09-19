@@ -15,59 +15,59 @@ export type UsaBuyStage = {
 
 export const usaBuyPreviewNote = {
   kicker: "Preview · Coming Soon",
-  title: "Staff walk. Not a checkout.",
-  body: "Coming Soon stays on for the public house. This page maps the SA → USA request path so the team can walk it. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
+  title: "Staff path. Public house gated.",
+  body: "Coming Soon stays on. This is the SA → USA path for the team to walk. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
 };
 
 export const usaBuyFlowIntro = {
   eyebrow: "The path",
-  title: "South Africa to the United States.",
-  subtitle: "Custom Nation quotes the landing.",
-  body: "The request starts in South Africa. Custom Nation sources on the USA or Europe line when it can. You receive one South African figure. Freight, customs and payment are confirmed on the quote — not listed as rates here.",
+  title: "Request. Source. Quote.",
+  subtitle: "Then the landing.",
+  body: "South Africa starts the request. Custom Nation sources in the USA or Europe when it can. One South African figure. Freight, customs and payment are confirmed on the quote.",
 };
 
 export const usaBuyFlow: UsaBuyStage[] = [
   {
     id: "ask",
-    title: "Request from South Africa",
-    hold: "Request",
+    title: "Request",
+    hold: "South Africa",
     placeholder: false,
-    body: "Name the maker, model or category. Off-catalogue items belong here. Custom Nation takes the request. There is no public checkout.",
+    body: "Maker, model or category. Off-catalogue belongs here. Custom Nation takes the request. No public checkout.",
   },
   {
     id: "source",
-    title: "Source in the USA or Europe",
-    hold: "If we can",
+    title: "Source",
+    hold: "USA / EU",
     placeholder: false,
-    body: "Custom Nation confirms whether it can buy it on this line. If we cannot source it, we say so. No invented stock or lead times.",
+    body: "Custom Nation confirms the buy on this line. If we cannot source it, we say so. No invented stock.",
   },
   {
     id: "quote",
-    title: "One South African figure",
-    hold: "We confirm",
+    title: "Quote",
+    hold: "One figure",
     placeholder: false,
-    body: "When we can help, you get one landed figure in rand. Custom Nation confirms it. That number is the quote — not a walkthrough of how it was built.",
+    body: "One landed figure in rand. Custom Nation confirms it. That number is the quote — not a walkthrough of how it was built.",
   },
   {
     id: "ship",
     title: "Shipping",
     hold: "Quoted per request",
     placeholder: true,
-    body: "Freight is not a published rate on this page. The quote says how the item moves. Until then this step stays a placeholder.",
+    body: "Freight is not a published rate. The quote says how the item moves.",
   },
   {
     id: "customs",
     title: "Customs",
     hold: "Confirmed on the quote",
     placeholder: true,
-    body: "Paperwork and statutory charges are confirmed with the quote. This page does not list duty, tax or clearance figures.",
+    body: "Paperwork and statutory charges are confirmed with the quote. This page does not list those figures.",
   },
   {
     id: "pay",
     title: "Payment",
     hold: "After the quote",
     placeholder: true,
-    body: "Payment is arranged once the quote is accepted. There is no public checkout and no invented fee or method on this shell.",
+    body: "Payment follows an accepted quote. There is no public checkout and no invented fee on this shell.",
   },
 ];
 

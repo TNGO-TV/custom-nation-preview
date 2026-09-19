@@ -8,34 +8,47 @@
 .usa-launch h3 {
   color: var(--ink);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: none;
 }
 .usa-kicker {
-  display: inline-block;
-  margin: 0 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
   padding: 0;
   border: 0;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   color: #6c7c5d;
 }
+.usa-kicker::before {
+  content: "";
+  width: 26px;
+  height: 2px;
+  background: var(--red);
+  flex-shrink: 0;
+}
 .usa-launch-hero {
   min-height: 0;
   display: flex;
-  align-items: flex-end;
-  padding: 120px 0 56px;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 136px 0 0;
   background: var(--cream);
 }
 .usa-launch-hero-inner {
   min-width: 0;
+  padding-bottom: 56px;
 }
 .usa-launch-hero-inner h1 {
-  max-width: min(18ch, 100%);
-  font-size: clamp(2.1rem, 6vw, 3.75rem);
-  line-height: 1.06;
-  margin: 0 0 22px;
+  max-width: min(11ch, 100%);
+  font-size: clamp(2.75rem, 8vw, 5.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  margin: 0 0 28px;
 }
 .usa-launch-hero-inner h1 span {
   display: block;
@@ -46,17 +59,17 @@
   color: #6c7c5d;
 }
 .usa-lead {
-  max-width: 42rem;
-  font-size: 1.15rem;
-  line-height: 1.6;
+  max-width: 38rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
   color: #4d5848;
 }
 .usa-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
   align-items: center;
-  margin: 28px 0 40px;
+  margin: 36px 0 0;
 }
 .usa-hero-actions .button {
   min-width: 0;
@@ -70,67 +83,88 @@
 .usa-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin: 0;
+  gap: 0;
+  margin: 0 auto;
+  padding: 0;
+  border-top: 1px solid #d8dfce;
 }
 .usa-stats div {
   min-width: 0;
-  padding: 18px 0 0;
-  border-top: 2px solid var(--red);
+  padding: 22px 28px 22px 0;
+  border-top: 0;
+  border-right: 1px solid #d8dfce;
+}
+.usa-stats div:last-child {
+  border-right: 0;
+  padding-right: 0;
 }
 .usa-stats dt {
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6c7c5d;
 }
 .usa-stats dd {
-  margin: 8px 0 0;
-  font-size: clamp(1.25rem, 2.6vw, 2.1rem);
+  margin: 10px 0 0;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .usa-launch-block,
 .usa-launch-close {
-  padding: 72px 0;
+  padding: 88px 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-launch h2 {
-  max-width: min(22ch, 100%);
-  font-size: clamp(1.85rem, 4vw, 3.1rem);
-  line-height: 1.08;
-  margin: 0 0 18px;
+  max-width: min(16ch, 100%);
+  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin: 0 0 20px;
 }
 .usa-launch h2 em {
   display: block;
   font-style: normal;
   color: #6c7c5d;
 }
+.usa-launch h3 {
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
 .usa-launch-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 0 48px;
   padding: 0;
-  margin: 40px 0 0;
+  margin: 48px 0 0;
   list-style: none;
 }
 .usa-launch-grid li,
 .usa-launch-grid article {
   min-width: 0;
-  padding: 24px;
-  border: 1px solid #d8dfce;
-  background: #fff;
+  padding: 22px 0 8px;
+  border: 0;
+  border-top: 2px solid var(--red);
+  background: transparent;
 }
 .usa-launch-grid small {
   display: block;
-  margin-bottom: 12px;
-  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6c7c5d;
 }
+.usa-launch-grid p,
+.usa-buy-flow p {
+  margin-top: 12px;
+  line-height: 1.65;
+  color: #4d5848;
+}
 .usa-feed-band {
-  padding: 72px 0;
+  padding: 88px 0;
   background: #eeede7;
 }
 .usa-feed-frame {
@@ -138,9 +172,10 @@
 }
 .usa-calculator {
   max-width: 42rem;
-  padding: 28px;
-  border: 1px solid #d8dfce;
-  background: #fff;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 2px solid var(--red);
+  background: transparent;
 }
 .usa-calculator h3 {
   margin: 0 0 12px;
@@ -153,34 +188,38 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-calc-public {
   max-width: 42rem;
 }
 .usa-preview-note {
-  margin: 0 0 8px;
-  padding: 36px 0 8px;
+  margin: 0;
+  padding: 40px 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-preview-note h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  max-width: none;
+  font-size: clamp(1.5rem, 3vw, 2rem);
 }
 .usa-buy-rail {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 8px 22px;
   list-style: none;
-  padding: 0;
-  margin: 32px 0 0;
+  padding: 28px 0 0;
+  margin: 36px 0 0;
+  border-top: 1px solid #d8dfce;
 }
 .usa-buy-rail li {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--ink);
 }
 .usa-buy-rail span {
@@ -190,40 +229,47 @@
   min-width: 28px;
   height: 28px;
   padding: 0 8px;
-  border: 1px solid var(--red);
-  color: var(--red);
+  border: 0;
+  background: var(--red);
+  color: #fff;
   font-size: 11px;
   letter-spacing: 0.08em;
 }
 .usa-buy-flow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 0 48px;
   padding: 0;
-  margin: 28px 0 0;
+  margin: 36px 0 0;
   list-style: none;
 }
 .usa-buy-flow li {
   min-width: 0;
-  padding: 24px;
-  border: 1px solid #d8dfce;
-  background: #fff;
+  padding: 22px 0 28px;
+  border: 0;
+  border-top: 2px solid var(--red);
+  background: transparent;
 }
 .usa-buy-flow small {
   display: block;
-  margin-bottom: 12px;
-  letter-spacing: 0.14em;
+  margin-bottom: 14px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6c7c5d;
 }
 .usa-buy-flow li.usa-buy-stage-placeholder {
-  border: 1px dashed #8a9480;
-  background: #eeede7;
+  border-top: 2px dashed #8a9480;
+  background: transparent;
+}
+.usa-buy-flow li.usa-buy-stage-placeholder h3,
+.usa-buy-flow li.usa-buy-stage-placeholder p {
+  color: #5c6756;
 }
 @media (max-width: 1100px) {
   .usa-launch-grid,
   .usa-buy-flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
   }
 }
 @media (max-width: 800px) {
@@ -232,24 +278,40 @@
   .usa-buy-flow {
     grid-template-columns: minmax(0, 1fr);
   }
-  .usa-launch-hero {
-    padding: 108px 0 40px;
+  .usa-stats div {
+    padding: 18px 0;
+    border-right: 0;
+    border-top: 2px solid var(--red);
   }
+  .usa-stats {
+    border-top: 0;
+    gap: 0;
+  }
+  .usa-launch-hero {
+    padding: 112px 0 0;
+  }
+  .usa-launch-hero-inner {
+    padding-bottom: 40px;
+  }
+  .usa-launch-hero-inner h1,
+  .usa-launch h2 {
+    max-width: 12ch;
+  }
+  .usa-launch-hero-inner h1 {
+    font-size: clamp(2.4rem, 12vw, 3.6rem);
+  }
+  .usa-launch h2 {
+    font-size: clamp(1.9rem, 9vw, 2.7rem);
+  }
+  .usa-stats dd {
+    font-size: clamp(1.35rem, 6vw, 1.75rem);
+  }
+}
+@media (max-width: 520px) {
   .usa-launch-hero-inner h1,
   .usa-launch h2 {
     max-width: none;
   }
-  .usa-launch-hero-inner h1 {
-    font-size: clamp(2rem, 9vw, 3rem);
-  }
-  .usa-launch h2 {
-    font-size: clamp(1.7rem, 8vw, 2.5rem);
-  }
-  .usa-stats dd {
-    font-size: clamp(1.2rem, 6vw, 1.75rem);
-  }
-}
-@media (max-width: 520px) {
   .usa-hero-actions {
     flex-direction: column;
     align-items: stretch;
@@ -261,6 +323,6 @@
   .usa-launch-block,
   .usa-launch-close,
   .usa-feed-band {
-    padding: 56px 0;
+    padding: 64px 0;
   }
 }

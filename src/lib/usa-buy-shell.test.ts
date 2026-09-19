@@ -132,8 +132,8 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
     const shell = usaBuyShellPublicText();
     assert.doesNotMatch(shell, PRETORIA_BRAND_MISUSE);
     assert.match(shell, /Custom Nation confirms a quote/);
-    assert.match(shell, /Custom Nation quotes the landing/);
     assert.match(shell, /Custom Nation takes the request/);
+    assert.match(shell, /Request\. Source\. Quote/);
 
     const copy = cmsUsaCopy();
     const cmsText = [
@@ -144,9 +144,9 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
       copy.quoteIntro,
     ].join("\n");
     assert.doesNotMatch(cmsText, PRETORIA_BRAND_MISUSE);
-    assert.match(copy.heroTitle, /Custom Nation sources the line/);
-    assert.match(copy.pathTitle, /Not listed here/);
-    assert.match(copy.steps[1].title, /The desk confirms/);
+    assert.match(copy.heroTitle, /The SA–USA path/);
+    assert.match(copy.pathTitle, /Off the catalogue/);
+    assert.match(copy.steps[1].title, /The confirmation/);
 
     for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
@@ -215,8 +215,10 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     assert.doesNotMatch(page, ASK_SLOGAN);
     assert.doesNotMatch(cmsText, /found something not on this site/i);
     assert.doesNotMatch(cmsText, /that is what this page is for/i);
+    assert.doesNotMatch(cmsText, /ask custom nation|talk to custom nation|ask pretoria/i);
+    assert.match(copy.heroTitle, /The SA–USA path/);
     assert.match(copy.heroBody, /One South African figure/);
-    assert.match(copy.pathIntro, /no public checkout/);
+    assert.match(copy.pathIntro, /No public checkout/);
     assert.match(shell, /no public checkout/);
     assert.equal(publicUsaTextHasFormula(cmsText), false);
     assert.equal(publicUsaTextHasFormula(shell), false);

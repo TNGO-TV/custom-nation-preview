@@ -2,50 +2,50 @@
   "slug": "usa",
   "name": "SA–USA pipeline",
   "heroEyebrow": "SA → USA / EU",
-  "heroTitle": "Custom Nation sources the line.",
-  "heroBody": "Name the rifle or the part. Custom Nation confirms whether it can buy it in the United States or Europe and land it in South Africa. One South African figure. Freight, customs and payment sit on that quote — not on a public rate card.",
+  "heroTitle": "The SA–USA path.",
+  "heroBody": "Custom Nation sources the United States and Europe. One South African figure. Freight, customs and payment sit on the quote.",
   "pathEyebrow": "Off catalogue",
-  "pathTitle": "Not listed here.",
-  "pathSubtitle": "Still a Custom Nation request.",
-  "pathIntro": "Use this page for items we do not stock on the site, and later for USA product feeds with landed quotes. Custom Nation confirms the line. There is no public checkout.",
+  "pathTitle": "Off the catalogue.",
+  "pathSubtitle": "Still Custom Nation.",
+  "pathIntro": "Name the maker and model. Custom Nation confirms the line and quotes the landing. No public checkout.",
   "steps": [
     {
-      "title": "Name the item",
-      "body": "Maker, model or category. If it is not on this website, this is the path. Custom Nation decides whether the line can carry it.",
+      "title": "The request",
+      "body": "Maker, model or category. If it is not on this website, it starts here.",
       "status": "Request"
     },
     {
-      "title": "The desk confirms",
-      "body": "We say whether we can source it. If we cannot, we say so. No invented stock and no self-serve checkout.",
+      "title": "The confirmation",
+      "body": "Custom Nation says whether the line can carry it. If it cannot, we say so.",
       "status": "Confirm"
     },
     {
-      "title": "One landed figure",
-      "body": "When we can help, you get one South African total for that request. Custom Nation confirms the quote with you. The working stays off this page.",
+      "title": "The quote",
+      "body": "One South African figure. Custom Nation confirms it. The working is not published here.",
       "status": "Quote"
     }
   ],
   "quoteEyebrow": "USA and Europe",
-  "quoteTitle": "Same desk.",
-  "quoteSubtitle": "Same path.",
-  "quoteIntro": "United States or Europe — the request still starts at Custom Nation. We confirm sourcing. Then we quote.",
+  "quoteTitle": "Same path.",
+  "quoteSubtitle": "Same quote.",
+  "quoteIntro": "Origin does not change the path. Custom Nation sources. Custom Nation quotes.",
   "quotes": [
     {
       "label": "01",
       "title": "Customers",
-      "body": "Build the rifle or name the part. If this line can carry it, the quote says so — one South African figure.",
+      "body": "Build the rifle or name the part. If this line can carry it, the quote is one South African figure.",
       "hold": "Build a rifle"
     },
     {
       "label": "02",
       "title": "Dealers",
-      "body": "A licensed South African dealer uses the same US entity. Same desk. Same quote.",
+      "body": "A licensed South African dealer uses the same United States entity. Same path. Same quote.",
       "hold": "Same line"
     },
     {
       "label": "03",
       "title": "One number",
-      "body": "Put an invoice amount in the estimate. Choose USA or EU. You get one South African total — not a rate walkthrough.",
+      "body": "Enter an invoice amount. Choose USA or EU. One South African total — not a rate walkthrough.",
       "hold": "Estimate"
     }
   ],
@@ -54,8 +54,8 @@
   "slotsSubtitle": "",
   "slotsIntro": "",
   "slotCount": 0,
-  "contactEyebrow": "Next",
+  "contactEyebrow": "Start",
   "contactTitle": "Build the rifle.",
-  "contactSubtitle": "Or name what is missing.",
-  "contactIntro": "Pick the parts on the configurator, or send the item that is not on the catalogue. Custom Nation returns the quote. A quote is not an order."
+  "contactSubtitle": "Or name the part.",
+  "contactIntro": "Use the configurator, or send what is missing from the catalogue. Custom Nation returns the quote. A quote is not an order."
 }

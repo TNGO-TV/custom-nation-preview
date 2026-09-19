@@ -16,7 +16,7 @@ This is the working storefront for customnation.co.za. Finish copy and photograp
 
 Coming Soon landing only.
 
-- `/` → Coming Soon (logo, Pretoria contact, Instagram)
+- `/` → Coming Soon (logo, Custom Nation contact, Instagram)
 - `/brands`, `/usa`, `/specials`, `/customise`, `/news` → 307 to `/`
 - `/operations` stays open so you can finish the CMS
 - `/account` stays open for the client portal

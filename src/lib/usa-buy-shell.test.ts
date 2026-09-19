@@ -29,7 +29,13 @@ function cmsUsaCopy() {
 
 /** Pretoria as brand / team voice. Address lines (Parktown Estates) stay allowed. */
 const PRETORIA_BRAND_MISUSE =
-  /\b(?:ask|talk to|tell)\s+pretoria\b|\bpretoria\s+(?:quotes|team|confirms|desk)\b|\b(?:from|with|until|through|start with)\s+pretoria\b|\bthen\s+pretoria\b/i;
+  /\b(?:ask|talk to|tell)\s+pretoria\b|\bpretoria\s+(?:quotes|team|confirms|desk|roots|contact)\b|\b(?:from|with|until|through|start with)\s+pretoria\b|\bthen\s+pretoria\b|\bpretoria\s*\/\s*international|\bpretoria roots\b/i;
+
+/** Rule notes that forbid Pretoria-as-brand are not themselves brand voice. */
+const PRETORIA_RULE_NOTE = /no pretoria-town positioning/i;
+
+/** Street / legal letterhead only. */
+const PRETORIA_ADDRESS_OK = /71 Louis Trichardt Street|Parktown Estates,\s*Pretoria/i;
 
 /** Do not invent or list branch cities. Johannesburg in Africa/Johannesburg is timezone only. */
 const INVENTED_BRANCH_CITIES =
@@ -49,6 +55,16 @@ const UI_COPY_FILES = [
   "../routes/contact.tsx",
   "../../data/cms-seed.json",
 ];
+
+const ARCHIVED_COPY_FILES = [
+  "../../HANDOFF.md",
+  "../../HANDOFF-20260918-EVENING.md",
+  "../../HANDOFF-20260919-MORNING.md",
+  "../../docs/handoffs/TASK-2-PROVENANCE.md",
+  "../../docs/handoffs/task-2-evidence/audit.json",
+];
+
+const TREE_COPY_FILES = [...UI_COPY_FILES, ...ARCHIVED_COPY_FILES];
 
 describe("Coming Soon gate (M10 lock)", () => {
   it("stays on", () => {
@@ -131,7 +147,7 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
     assert.match(copy.pathTitle, /Ask Custom Nation/);
     assert.match(copy.steps[1].title, /Talk to Custom Nation/);
 
-    for (const rel of UI_COPY_FILES) {
+    for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
       const lines = source.split("\n");
       for (const [index, line] of lines.entries()) {
@@ -145,11 +161,13 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
   it("leaves Africa/Johannesburg timezone and allows address-only Pretoria", () => {
     assert.match(readSrc("./workspace.ts"), /timeZone: "Africa\/Johannesburg"/);
     assert.match(readSrc("./news.ts"), /timeZone: "Africa\/Johannesburg"/);
-    const addressOk = /71 Louis Trichardt Street|Parktown Estates,\s*Pretoria/i;
-    for (const rel of UI_COPY_FILES) {
+    for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
-      if (/\bPretoria\b/.test(source) && !addressOk.test(source)) {
-        assert.fail(`${rel} still names Pretoria outside an address line`);
+      const lines = source.split("\n");
+      for (const [index, line] of lines.entries()) {
+        if (!/\bPretoria\b/i.test(line)) continue;
+        if (PRETORIA_ADDRESS_OK.test(line) || PRETORIA_RULE_NOTE.test(line)) continue;
+        assert.fail(`${rel}:${index + 1} names Pretoria outside an address or rule note: ${line.trim()}`);
       }
     }
   });

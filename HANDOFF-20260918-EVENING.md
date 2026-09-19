@@ -114,7 +114,7 @@ Key files:
 - **Do not skim or crop manufacturer websites for images.** Drive folder is the artwork drop.
 - Grayboe is **six lines** (Halo, Core, Flagstaff, Eagle, Phoenix 2, Trekker), not Flagstaff only.
 - Hardy is **four rifles**, not Hybrid only.
-- No Pretoria-town positioning. Custom Nation has multiple branches.
+- No Pretoria-town positioning. This site is Custom Nation central command. Branches come later.
 - No 18-month / negativity headlines.
 - Cream / ink / red. Not a black site. Hero type on a dark still is **cream or white**.
 

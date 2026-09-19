@@ -349,3 +349,51 @@
     gap: 28px;
   }
 }
+
+
+/* Finish polish 2026-09-19: news band impact + dark wells */
+.news-home {
+  background: #111814;
+  color: var(--cream);
+  padding-block: 72px;
+}
+.news-home .news-desk-head h2 {
+  color: var(--cream);
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  max-width: 16ch;
+  line-height: 1.05;
+}
+.news-home .news-desk-head .eyebrow {
+  color: var(--cream);
+}
+.news-home .news-feature {
+  border: 0;
+  background: #0c100e;
+}
+.news-home .news-feature-copy strong {
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+}
+.news-home .news-list-copy strong {
+  color: var(--cream);
+}
+.news-home .news-list-copy small,
+.news-home .news-feature-copy small,
+.news-home .news-feature-copy span {
+  color: rgba(245, 240, 230, 0.72);
+}
+.news-home .news-desk-list a {
+  background: #161c18;
+  border: 1px solid rgba(245, 240, 230, 0.08);
+}
+.news-home .news-desk-list a:hover {
+  border-color: var(--red);
+}
+.news-home .news-desk-foot .text-link {
+  color: var(--cream);
+}
+.news-home .news-empty {
+  color: rgba(245, 240, 230, 0.7);
+}
+.home-frame {
+  background: #111814;
+}

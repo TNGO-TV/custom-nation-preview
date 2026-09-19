@@ -2192,3 +2192,17 @@
     padding: 16px 16px 18px;
   }
 }
+
+
+/* Finish polish 2026-09-19: dark video frames (no white-wall players) */
+.library-player,
+.library-stage .library-player,
+.house-films .library-player {
+  background: #111814 !important;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.film-load {
+  background: #111814 !important;
+  color: var(--cream) !important;
+}

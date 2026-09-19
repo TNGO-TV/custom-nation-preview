@@ -11,9 +11,9 @@ export const BUILDER_STEPS = [
 ] as const;
 
 export const STOCK_FAMILIES: PhotoCard[] = [
-  { id: "grayboe", name: "Grayboe", copy: "Four stocks. Colour next.", image: "/images/configurator/flagstaff-black.png" },
-  { id: "hardy", name: "Hardy Rifle carbon", copy: "New Zealand carbon platforms.", image: "/images/configurator/hardy-hybrid.png" },
-  { id: "xylo", name: "American Rifle Company Xylo", copy: "ARC chassis.", image: "/images/configurator/arc-xylo.png" },
+  { id: "grayboe", name: "Grayboe", copy: "Four stocks. Colour next.", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
+  { id: "hardy", name: "Hardy Rifle carbon", copy: "New Zealand carbon platforms.", image: "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg" },
+  { id: "xylo", name: "American Rifle Company Xylo", copy: "ARC chassis.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
   { id: "warrior", name: "Warrior G7 Comp", copy: "South African chassis.", image: "/images/configurator/warrior-g7-comp.png" },
 ];
 
@@ -21,9 +21,9 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: PhotoCard[] })[] = [
   {
     id: "flagstaff",
     name: "Flagstaff",
-    image: "/images/configurator/flagstaff-black.png",
+    image: "/images/brand-photography/grayboe/flagstaff-field.jpg",
     colours: [
-      { id: "black", name: "Black", image: "/images/configurator/flagstaff-black.png" },
+      { id: "black", name: "Black", image: "/images/brand-photography/grayboe/flagstaff-field.jpg" },
       { id: "timber", name: "Timber Camo", image: "/images/configurator/flagstaff-timber.png" },
       { id: "sonoran", name: "Sonoran Camo", image: "/images/configurator/flagstaff-sonoran.png" },
       { id: "alpine", name: "Alpine Camo", image: "/images/configurator/flagstaff-alpine.png" },
@@ -33,10 +33,10 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: PhotoCard[] })[] = [
   {
     id: "halo",
     name: "Halo",
-    image: "/images/configurator/halo-black.png",
+    image: "/images/brand-photography/grayboe/halo-field.jpg",
     colours: [
-      { id: "black", name: "Black", image: "/images/configurator/halo-black.png" },
-      { id: "timber", name: "Timber Camo", image: "/images/configurator/halo-timber.png" },
+      { id: "black", name: "Black", image: "/images/brand-photography/grayboe/halo-field.jpg" },
+      { id: "timber", name: "Timber Camo", image: "/images/brand-photography/grayboe/halo-timber.jpg" },
       { id: "sonoran", name: "Sonoran Camo", image: "/images/configurator/halo-sonoran.png" },
       { id: "alpine", name: "Alpine Camo", image: "/images/configurator/halo-alpine.png" },
     ],
@@ -44,9 +44,9 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: PhotoCard[] })[] = [
   {
     id: "phoenix-2",
     name: "Phoenix 2",
-    image: "/images/configurator/phoenix-black.png",
+    image: "/images/brand-photography/grayboe/phoenix-field.jpg",
     colours: [
-      { id: "black-web", name: "Black w/ Gray Web", image: "/images/configurator/phoenix-black.png" },
+      { id: "black-web", name: "Black w/ Gray Web", image: "/images/brand-photography/grayboe/phoenix-field.jpg" },
       { id: "olive-web", name: "Olive w/ Black Web", image: "/images/configurator/phoenix-olive.png" },
       { id: "tan-web", name: "Tan w/ Black Web", image: "/images/configurator/phoenix-tan.png" },
       { id: "woodland", name: "Woodland Camo", image: "/images/configurator/phoenix-woodland.png" },
@@ -56,44 +56,44 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: PhotoCard[] })[] = [
   {
     id: "core",
     name: "Core",
-    image: "/images/configurator/grayboe-core.png",
+    image: "/images/brand-photography/grayboe/core-carbon.jpg",
     colours: [
       { id: "dune", name: "Forged Carbon Dune", image: "/images/configurator/core-dune.png" },
       { id: "gap", name: "Forged Carbon GAP camo", image: "/images/configurator/core-gap.png" },
       { id: "orange", name: "Forged Carbon Hunter Orange Camo", image: "/images/configurator/core-orange.png" },
       { id: "ranger", name: "Ranger Green Forged Fiberglass", image: "/images/configurator/core-ranger.png" },
-      { id: "kodiak", name: "Kodiak Brown Forged Fiberglass", image: "/images/configurator/core-kodiak.png" },
+      { id: "kodiak", name: "Kodiak Brown Forged Fiberglass", image: "/images/brand-photography/grayboe/core-kodiak.jpg" },
       { id: "gunner", name: "Gunner Gray Forged Fiberglass", image: "/images/configurator/core-gunner.png" },
     ],
   },
 ];
 
 export const HARDY_STOCKS: PhotoCard[] = [
-  { id: "hybrid", name: "The Hybrid", image: "/images/configurator/hardy-hybrid.png" },
-  { id: "project-x", name: "Project X", image: "/images/configurator/hardy-project-x.png" },
-  { id: "project-x-hunter", name: "Project X Hunter", image: "/images/configurator/hardy-project-x-hunter.png" },
+  { id: "hybrid", name: "The Hybrid", image: "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg" },
+  { id: "project-x", name: "Project X", image: "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg" },
+  { id: "project-x-hunter", name: "Project X Hunter", image: "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg" },
   { id: "project-x-carbon-hunter", name: "Project X Carbon Hunter", image: "/images/brand-photography/hardy/carbon-hunter.jpg" },
 ];
 
 export const ACTION_BRANDS: PhotoCard[] = [
-  { id: "arc", name: "ARC Coup de Grâce", image: "/images/configurator/arc-coup-de-grace.png" },
-  { id: "ibi-hmb", name: "IBI HMB Tactical", image: "/images/configurator/ibi-barrelled-actions.png" },
-  { id: "hst", name: "HST Mechanik A30", image: "/images/configurator/hst-a30.png" },
-  { id: "lone-peak", name: "Lone Peak Arms", image: "/images/configurator/lone-peak-fuzion-razor.png" },
-  { id: "terminus", name: "Terminus", image: "/images/configurator/terminus-zeus-apollo.png" },
+  { id: "arc", name: "ARC Coup de Grâce", image: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg" },
+  { id: "ibi-hmb", name: "IBI HMB Tactical", image: "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg" },
+  { id: "hst", name: "HST Mechanik A30", image: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg" },
+  { id: "lone-peak", name: "Lone Peak Arms", image: "/images/brand-photography/associated/lone-peak-fuzion-custom-nation.jpg" },
+  { id: "terminus", name: "Terminus", image: "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg" },
 ];
 
 export const ACTION_MODELS: Record<string, PhotoCard[]> = {
-  arc: [{ id: "cdg", name: "Coup de Grâce", image: "/images/configurator/arc-coup-de-grace.png" }],
-  "ibi-hmb": [{ id: "hmb-tactical", name: "HMB Tactical", image: "/images/configurator/ibi-barrelled-actions.png" }],
-  hst: [{ id: "a30", name: "A30", image: "/images/configurator/hst-a30.png" }],
+  arc: [{ id: "cdg", name: "Coup de Grâce", image: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg" }],
+  "ibi-hmb": [{ id: "hmb-tactical", name: "HMB Tactical", image: "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg" }],
+  hst: [{ id: "a30", name: "A30", image: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg" }],
   "lone-peak": [
-    { id: "fuzion", name: "Fuzion", image: "/images/configurator/lone-peak-fuzion-razor.png" },
-    { id: "razor", name: "Razor", image: "/images/configurator/lone-peak-fuzion-razor.png" },
+    { id: "fuzion", name: "Fuzion", image: "/images/brand-photography/associated/lone-peak-fuzion-custom-nation.jpg" },
+    { id: "razor", name: "Razor", image: "/images/brand-photography/associated/lone-peak-fuzion-custom-nation.jpg" },
   ],
   terminus: [
-    { id: "zeus", name: "Zeus", image: "/images/configurator/terminus-zeus-apollo.png" },
-    { id: "apollo-lite", name: "Apollo Lite", image: "/images/configurator/terminus-zeus-apollo.png" },
+    { id: "zeus", name: "Zeus", image: "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg" },
+    { id: "apollo-lite", name: "Apollo Lite", image: "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg" },
   ],
 };
 
@@ -116,16 +116,16 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
 };
 
 export const BARREL_BRANDS: PhotoCard[] = [
-  { id: "ibi", name: "IBI Precision Systems", image: "/images/configurator/ibi-stainless-barrels.png" },
+  { id: "ibi", name: "IBI Precision Systems", image: "/images/collection/ibi-stainless-barrels.jpg" },
   { id: "hardy", name: "Hardy Rifle", image: "/images/brands/hardy.png", logo: true },
   { id: "lothar-walther", name: "Lothar Walther", image: "/images/brands/lothar-walther.png", logo: true },
   { id: "proof", name: "PROOF Research", image: "/images/brands/proof-research.png", logo: true },
 ];
 
 export const IBI_FAMILIES: PhotoCard[] = [
-  { id: "stainless", name: "Stainless 416R", image: "/images/configurator/ibi-stainless-barrels.png" },
-  { id: "carbon", name: "Carbon", image: "/images/configurator/ibi-carbon-barrels.png" },
-  { id: "rimfire", name: "Rimfire", image: "/images/configurator/ibi-rimfire-barrels.png" },
+  { id: "stainless", name: "Stainless 416R", image: "/images/collection/ibi-stainless-barrels.jpg" },
+  { id: "carbon", name: "Carbon", image: "/images/collection/ibi-carbon-barrels.jpg" },
+  { id: "rimfire", name: "Rimfire", image: "/images/brand-photography/international-barrels/ibi-rimfire-prefit-custom-nation.jpg" },
 ];
 
 export const IBI_CONTOURS = [
@@ -209,16 +209,16 @@ export const LW_CALIBRES = IBI_CALIBRES.filter((item) => item !== "22 LR");
 export const LW_THREADS = ["5/8-24", "1/2-28", "11° target crown (no thread)"];
 
 export const TRIGGER_LEVERS: PhotoCard[] = [
-  { id: "flat", name: "Diamond — Flat lever", image: "/images/configurator/triggertech-diamond.png" },
-  { id: "round", name: "Diamond — Round lever", image: "/images/configurator/triggertech-diamond.png" },
+  { id: "flat", name: "Diamond — Flat lever", image: "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg" },
+  { id: "round", name: "Diamond — Round lever", image: "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg" },
 ];
 
 export const ACCESSORIES: PhotoCard[] = [
   { id: "pof", name: "POF suppressor", copy: "We’ll confirm the model with you.", image: "" },
   { id: "hardy-can", name: "Hardy Rifle suppressor", image: "/images/brands/hardy.png", logo: true },
-  { id: "falcon-s40", name: "Falcon S40i+", image: "/images/configurator/falcon-s40i.png" },
-  { id: "falcon-t50", name: "Falcon T50i+", image: "/images/configurator/falcon-t50i.png" },
-  { id: "falcon-endura", name: "Falcon Endura S10i+", image: "/images/configurator/falcon-endura-s10i.png" },
+  { id: "falcon-s40", name: "Falcon S40i+", image: "/images/falcon-s40i.jpg" },
+  { id: "falcon-t50", name: "Falcon T50i+", image: "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg" },
+  { id: "falcon-endura", name: "Falcon Endura S10i+", image: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg" },
   { id: "mft-bag", name: "Mission First Tactical rifle bag", image: "" },
 ];
 
@@ -372,13 +372,13 @@ export function buildHero(b: RifleBuild, step: number) {
     if (b.stockFamily === "grayboe" && b.stockModel) {
       const model = GRAYBOE_MODELS.find((m) => m.id === b.stockModel);
       const colour = model?.colours.find((c) => c.id === b.stockColour);
-      return colour?.image || model?.image || "/images/configurator/flagstaff-black.png";
+      return colour?.image || model?.image || "/images/brand-photography/grayboe/flagstaff-field.jpg";
     }
-    return STOCK_FAMILIES.find((f) => f.id === b.stockFamily)?.image || "/images/configurator/flagstaff-black.png";
+    return STOCK_FAMILIES.find((f) => f.id === b.stockFamily)?.image || "/images/brand-photography/grayboe/flagstaff-field.jpg";
   }
-  if (step === 1) return ACTION_BRANDS.find((f) => f.id === b.actionBrand)?.image || "/images/configurator/arc-coup-de-grace.png";
-  if (step === 2) return BARREL_BRANDS.find((f) => f.id === b.barrelBrand)?.image || "/images/configurator/ibi-stainless-barrels.png";
-  if (step === 3) return "/images/configurator/triggertech-diamond.png";
-  if (step === 4) return "/images/configurator/falcon-s40i.png";
-  return "/images/configurator/flagstaff-black.png";
+  if (step === 1) return ACTION_BRANDS.find((f) => f.id === b.actionBrand)?.image || "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg";
+  if (step === 2) return BARREL_BRANDS.find((f) => f.id === b.barrelBrand)?.image || "/images/collection/ibi-stainless-barrels.jpg";
+  if (step === 3) return "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg";
+  if (step === 4) return "/images/falcon-s40i.jpg";
+  return "/images/brand-photography/grayboe/flagstaff-field.jpg";
 }

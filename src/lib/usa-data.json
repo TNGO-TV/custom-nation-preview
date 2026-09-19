@@ -3,32 +3,32 @@
   "name": "SA–USA pipeline",
   "heroEyebrow": "SA → USA / EU",
   "heroTitle": "Found something not on this site.",
-  "heroBody": "South Africans can ask Custom Nation to source selected products in the United States or Europe — including items not listed here — and land them in South Africa. This preview maps the path: request, quote, ship, customs, pay. Talk to Pretoria. It is a conversation, not a checkout.",
+  "heroBody": "South Africans can ask Custom Nation to source selected products in the United States or Europe — including items not listed here — and land them in South Africa. This preview maps the path: request, quote, ship, customs, pay. Talk to Custom Nation. It is a conversation, not a checkout.",
   "pathEyebrow": "Not on the site",
-  "pathTitle": "Ask Pretoria.",
+  "pathTitle": "Ask Custom Nation.",
   "pathSubtitle": "We will source it if we can.",
-  "pathIntro": "This page is for off-catalogue requests and, later, USA product feeds with landed quotes. Ask Pretoria; do not treat this as a catalogue checkout.",
+  "pathIntro": "This page is for off-catalogue requests and, later, USA product feeds with landed quotes. Ask Custom Nation; do not treat this as a catalogue checkout.",
   "steps": [
     {
       "title": "Not on this website",
-      "body": "You found a USA or Europe product we do not list here. Ask Pretoria before you try to buy it yourself. That is what this page is for.",
+      "body": "You found a USA or Europe product we do not list here. Ask Custom Nation before you try to buy it yourself. That is what this page is for.",
       "status": "Off-catalogue"
     },
     {
-      "title": "Talk to Pretoria",
+      "title": "Talk to Custom Nation",
       "body": "Name the maker, model or category. We confirm whether we can source it, then we quote you in rand. No self-serve checkout.",
       "status": "Conversation first"
     },
     {
       "title": "A landed quote",
-      "body": "When we can help, you get one South African landed figure for that request. Pretoria confirms the quote with you.",
+      "body": "When we can help, you get one South African landed figure for that request. Custom Nation confirms the quote with you.",
       "status": "We will confirm"
     }
   ],
   "quoteEyebrow": "USA and Europe",
   "quoteTitle": "Same path.",
   "quoteSubtitle": "One team.",
-  "quoteIntro": "Whether the product is made in the United States or Europe, you still start with Pretoria. We confirm sourcing, then we quote.",
+  "quoteIntro": "Whether the product is made in the United States or Europe, you still start with Custom Nation. We confirm sourcing, then we quote.",
   "quotes": [
     {
       "label": "01",

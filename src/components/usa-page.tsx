@@ -38,7 +38,7 @@ export function UsaBuyPage() {
               </div>
               <div>
                 <dt>Then</dt>
-                <dd>Pretoria quotes</dd>
+                <dd>Custom Nation quotes</dd>
               </div>
             </dl>
           </div>

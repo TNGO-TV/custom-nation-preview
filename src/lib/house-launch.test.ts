@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
+
+function readSrc(rel: string) {
+  return readFileSync(new URL(rel, import.meta.url), "utf8");
+}
+
+const houseSweep = [
+  readSrc("../components/full-home.tsx"),
+  readSrc("../components/coming-soon-home.tsx"),
+  readSrc("../components/home-builder.tsx"),
+  readSrc("../components/news-sidebar.tsx"),
+  readSrc("../components/site-chrome.tsx"),
+  readSrc("./homepage.ts"),
+  readSrc("./homepage-data.json"),
+  readSrc("../routeTree.gen.ts"),
+];
+
+describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
+  it("leaves COMING_SOON_ONLY true — FullHome stays covered", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+    assert.match(
+      readSrc("./coming-soon-gate.ts"),
+      /To reveal FullHome publicly: flip COMING_SOON_ONLY to false/,
+    );
+    const index = readSrc("../routes/index.tsx");
+    assert.match(index, /COMING_SOON_ONLY \? <ComingSoonHome \/> : <FullHome \/>/);
+  });
+
+  it("keeps the 63feb49 FullHome structure: hero, brand strips, SA–USA, specials, builder, news", () => {
+    const home = readSrc("../components/full-home.tsx");
+    assert.match(home, /className="hero house-hero"/);
+    assert.match(home, /className="brand-strips"/);
+    assert.match(home, /className="usa-home"/);
+    assert.match(home, /specials-home-band/);
+    assert.match(home, /<HomeBuilder \/>/);
+    assert.match(home, /<NewsSidebar \/>/);
+    assert.match(home, /Build a rifle/);
+    assert.doesNotMatch(home, /Why Choose Us|THE LATEST TRENDS|paint matching/i);
+  });
+
+  it("wires the FullHome news desk to published Ops articles for launch day", () => {
+    const desk = readSrc("../components/news-sidebar.tsx");
+    const loader = readSrc("../../server/public-content.ts");
+    assert.match(desk, /usePublishedContent/);
+    assert.match(desk, /articles\.slice\(0, 3\)/);
+    assert.match(desk, /href=\{`\/news\/\$\{featured\.slug\}`\}/);
+    assert.match(loader, /Published news comes from Operations/);
+    assert.match(loader, /row\.kind === "article"/);
+    assert.match(loader, /articles: articles\.length \? articles : files\.articles/);
+  });
+
+  it("does not allowlist public /news while Coming Soon is on", () => {
+    assert.equal(comingSoonShouldRedirect("/news"), true);
+    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), true);
+    assert.equal(comingSoonShouldRedirect("/"), false);
+    const gate = readSrc("./coming-soon-gate.ts");
+    assert.doesNotMatch(gate, /"\/news"/);
+  });
+
+  it("keeps paint matching studio gone — no route or house CTA", () => {
+    for (const source of houseSweep) {
+      assert.doesNotMatch(source, /paint matching studio|matching studio|\/paint-matching/i);
+    }
+  });
+});

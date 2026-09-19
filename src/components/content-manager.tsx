@@ -395,7 +395,7 @@ export function ContentManager() {
       )}
       {section === "article" && (
         <p className="field-help cms-specials-note">
-          Published articles appear on /news. The homepage shows the latest three, with a link through to the rest. Drafts stay off the public site.
+          Operations → News still saves, drafts and publishes. While Coming Soon is on, public /news stays closed. After launch the homepage shows the latest three and /news shows the rest. Drafts stay off the public site.
         </p>
       )}
       {section === "configurator" && (

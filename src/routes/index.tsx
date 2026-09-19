@@ -8,11 +8,11 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
       COMING_SOON_ONLY
-        ? "Coming soon | Custom Nation"
+        ? "Coming Soon | Custom Nation"
         : "Custom Nation — Built on excellence.",
       COMING_SOON_ONLY
-        ? "Custom Nation is moving customnation.co.za onto a new home. Reach the team by email or phone."
-        : "Custom Nation. Built on excellence. Exclusive manufacturers in South Africa. Build a rifle.",
+        ? "Custom Nation is a precision rifle house in South Africa. Exclusive manufacturers. Quoted from Custom Nation."
+        : "Custom Nation. Built on excellence. Exclusive manufacturers in South Africa. Customise a rifle.",
       "/",
     ),
   component: Home,

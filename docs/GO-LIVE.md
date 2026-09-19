@@ -40,4 +40,15 @@ Max edge 2400. Vibrance. No catalogue cutouts.
 3. Allow `/brands` in `robots.txt`
 4. Deploy
 
+## /news at launch
+
+Operations → News already works while Coming Soon is on. Public `/news` and `/news/:slug` are **not** on the Coming Soon allow-list. They redirect to `/` until launch. That is intended.
+
+When Jonathan says the house is open:
+
+1. Flip `COMING_SOON_ONLY` to `false` in `src/lib/coming-soon-gate.ts`. That opens the full house **and** `/news`. Do not add `/news` to the allow-list as a half-open preview unless he asks for news only.
+2. If he ever wants `/news` public while Coming Soon stays on: add `/news` to `ALLOWED_EXACT` and `/news` to `ALLOWED_PREFIXES` in the same file. Do not do that now.
+3. After the gate is off, check a published article on `/news`, its detail route, and the homepage latest-three band (`NewsSidebar`). Footer and homepage already link to `/news` when the gate is off.
+4. Leave Ops article CMS as-is. Do not seed or wipe brand houses to “fix” news.
+
 Do not put secrets or D1 in GitHub.

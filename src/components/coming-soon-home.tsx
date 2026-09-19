@@ -1,6 +1,7 @@
 import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { ComingSoonFooter, ComingSoonHeader, Link } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
+import { comingSoonCopy } from "@/lib/house-launch";
 
 export function ComingSoonHome() {
   return (
@@ -20,24 +21,21 @@ export function ComingSoonHome() {
           <div className="coming-soon-content wrap">
             <div className="eyebrow">
               <span className="red-line" />
-              Exclusive in South Africa
+              {comingSoonCopy.eyebrow}
             </div>
-            <p className="coming-soon-kicker">The new Custom Nation site</p>
+            <p className="coming-soon-kicker">{comingSoonCopy.kicker}</p>
             <h1>
-              Custom Nation.
+              {comingSoonCopy.titleLine1}
               <br />
-              Built on excellence.
+              {comingSoonCopy.titleLine2}
             </h1>
-            <p className="coming-soon-lead">
-              Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik, Falcon and MDT.
-              Quoted from Custom Nation. Reach the team while the public pages finish.
-            </p>
+            <p className="coming-soon-lead">{comingSoonCopy.lead}</p>
             <div className="coming-soon-actions">
               <Link className="button red" href="/brands">
-                The brands <ArrowUpRight size={18} />
+                {comingSoonCopy.primaryCta} <ArrowUpRight size={18} />
               </Link>
               <Link className="button white" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                {comingSoonCopy.secondaryCta} <ArrowUpRight size={18} />
               </Link>
             </div>
             <div className="coming-soon-contact">
@@ -60,8 +58,8 @@ export function ComingSoonHome() {
             </div>
           </div>
           <div className="coming-soon-bottom wrap">
-            <span>Precision rifle works</span>
-            <span>South Africa</span>
+            <span>{comingSoonCopy.bottomLeft}</span>
+            <span>{comingSoonCopy.bottomRight}</span>
           </div>
         </section>
       </main>

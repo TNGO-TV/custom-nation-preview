@@ -1,4 +1,4 @@
-/** Public house stays on Coming Soon until launch. Do not flip this for M10 preview work. */
+/** Public house stays on Coming Soon until Jonathan says release. Do not flip this for homepage or preview work. */
 export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;

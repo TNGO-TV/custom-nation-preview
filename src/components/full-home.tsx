@@ -59,7 +59,7 @@ export function FullHome() {
             ) : null}
             <div className="actions">
               <Link className="button red" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                Customise <ArrowUpRight size={18} />
               </Link>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function FullHome() {
                   Open the pipeline <ArrowUpRight size={18} />
                 </Link>
                 <Link className="button dark" href="/customise">
-                  Build a rifle <ArrowUpRight size={18} />
+                  Customise <ArrowUpRight size={18} />
                 </Link>
               </div>
             </div>

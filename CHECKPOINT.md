@@ -1,22 +1,25 @@
-# Checkpoint — public formula strip + locked agent rules
+# Checkpoint — CN M10: deepen SA→USA buy shell
 
-Updated 19 September 2026 (PT).
+Updated 19 September 2026.
 
 ## LIVE pointer
 
-- Repo: `custom-nation-preview`
-- Branch: `recover/launch-now-20260915-evening`
-- VPS: `/srv/ammosync/workspaces/custom-nation/work/launch-now`
-- See **AGENTS.md** for locked rules (Coming Soon ON; no public formula %; brands intact; deploy only from here).
+- Repo: `zenascapetown-code/custom-nation-preview`
+- Branch for this work: `cursor/cn-m10-usa-buy-shell-cee9` → `recover/launch-now-20260915-evening`
+- VPS (CoS deploys later): `/srv/ammosync/workspaces/custom-nation/work/launch-now`
+- Domain: customnation.co.za
+- See **AGENTS.md** for locked rules.
 
-## This milestone
+## This milestone (M10)
 
-- Ported vinext PR #19 **intent** (cannot cherry-pick paths): public `/usa` is a sourcing / purpose path with one indicative landed figure.
-- Removed public duty / ad valorem / VAT / margin walkthrough copy and “20–30%” formula-style steps.
-- Staff landed-cost desk unchanged (rates stay staff-side).
-- `COMING_SOON_ONLY = true` unchanged.
+- Deepened `/usa` as a staff/preview buy shell **behind Coming Soon**.
+- Clearer SA → USA path: ask → source → one SA figure → shipping → customs → payment.
+- Shipping, customs and payment are **honest placeholders** (quoted / confirmed on the quote). No invented rates, taxes, fees or checkout.
+- Public formula strip stays off (no duty / ad valorem / VAT / margin walkthrough on `/usa`).
+- `COMING_SOON_ONLY = true` unchanged. Anonymous `/` stays Coming Soon. `/usa` remains a gated work page; noindex while the gate is on.
 - Brand houses (IBI / Hardy / Grayboe / VOERE / ARC / MDT) not touched.
+- No deploy. Draft PR for CoS only.
 
 ## STOP
 
-One milestone done. Do not start parallel agents on the same job. Wait for Jonathan before Turning Coming Soon off or deploying from any other tree.
+One milestone done. Do not merge, deploy, or start the next milestone until Jonathan (or CoS) says so.

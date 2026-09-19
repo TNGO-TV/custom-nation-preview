@@ -1,6 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import "@/styles/usa-launch.css";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { usaCopy } from "@/lib/usa";
+import { usaBuyFlow, usaBuyFlowIntro, usaBuyPreviewNote } from "@/lib/usa-buy-shell";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { LandedCostCalculator } from "@/components/landed-cost-calculator";
 
@@ -18,28 +20,67 @@ export function UsaBuyPage() {
             </h1>
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
-              <Link className="button red" href="/customise">
+              <a className="button red" href="#sa-usa-path">
+                See the SA → USA path <ArrowUpRight size={18} />
+              </a>
+              <Link className="button ghost" href="/customise">
                 Build this rifle <ArrowUpRight size={18} />
               </Link>
-              <a className="button ghost" href="#not-on-site">
-                Found something not on the site <ArrowUpRight size={18} />
-              </a>
             </div>
             <dl className="usa-stats">
               <div>
-                <dt>Scope</dt>
-                <dd>Off-catalogue + USA feeds</dd>
+                <dt>From</dt>
+                <dd>South Africa</dd>
               </div>
               <div>
-                <dt>Path</dt>
-                <dd>Talk to Pretoria</dd>
+                <dt>Source</dt>
+                <dd>USA / EU</dd>
               </div>
               <div>
-                <dt>The line</dt>
-                <dd>SA → USA / EU</dd>
+                <dt>Then</dt>
+                <dd>Pretoria quotes</dd>
               </div>
             </dl>
           </div>
+        </section>
+
+        {COMING_SOON_ONLY ? (
+          <section className="wrap usa-preview-note" aria-label="Preview notice">
+            <p className="usa-kicker">{usaBuyPreviewNote.kicker}</p>
+            <h2>{usaBuyPreviewNote.title}</h2>
+            <p className="usa-lead">{usaBuyPreviewNote.body}</p>
+          </section>
+        ) : null}
+
+        <section id="sa-usa-path" className="wrap usa-launch-block">
+          <p className="usa-kicker">{usaBuyFlowIntro.eyebrow}</p>
+          <h2>
+            {usaBuyFlowIntro.title} <em>{usaBuyFlowIntro.subtitle}</em>
+          </h2>
+          <p className="usa-lead">{usaBuyFlowIntro.body}</p>
+          <ol className="usa-buy-rail" aria-label="SA to USA stages">
+            {usaBuyFlow.map((stage, index) => (
+              <li key={stage.id}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                {stage.title}
+              </li>
+            ))}
+          </ol>
+          <ol className="usa-buy-flow">
+            {usaBuyFlow.map((stage, index) => (
+              <li
+                key={stage.id}
+                id={`usa-stage-${stage.id}`}
+                className={stage.placeholder ? "usa-buy-stage-placeholder" : undefined}
+              >
+                <small>
+                  {String(index + 1).padStart(2, "0")} · {stage.hold}
+                </small>
+                <h3>{stage.title}</h3>
+                <p>{stage.body}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section id="not-on-site" className="wrap usa-launch-block">

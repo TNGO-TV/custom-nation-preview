@@ -1,9 +1,53 @@
-# Custom Nation preview
+# Custom Nation — LIVE launch-now (agents)
 
-This is the owner-selected frontend, restored from the 15 September Drive handoff. Work on `codex/` branches. Keep the cream/ink/red design, seven exclusive partners, associated brands on one page, public prices hidden and Coming Soon enabled until copy is approved.
+Locked rules for every future agent. Do not weaken these without Jonathan saying so in writing.
 
-Use the package lockfile. Staff access must be checked on the server for Operations and all private API paths; never enable the old anonymous staff preview. Private customer/session/QuickBooks records live in `.local-data/` or `CUSTOM_NATION_DATA_DIR`, never in source or Git. The original complete archive remains separate and unchanged.
+## 1. LIVE site = this tree only
 
-On 15 September the owner explicitly selected the existing Cloudflare website as the deployment destination for this design. Reuse Worker `custom-nation`, account `d7000a5708fdeb67be6e21ee40e9105e` and its existing D1 binding. Do not create another Sites project or modify the older source checkout. Build with Nitro's Cloudflare preset and deploy the generated `.output/server/wrangler.json`; preserve runtime secrets and existing database contents. The imported CMS is a development filesystem editor, not a connected production data service. Preserve the separate rifle configurator/quote implementation owner.
+- **Repo:** `zenascapetown-code/custom-nation-preview` (this checkout)
+- **Branch:** `recover/launch-now-20260915-evening`
+- **VPS path:** `/srv/ammosync/workspaces/custom-nation/work/launch-now`
+- **Deploy ONLY from here** unless Jonathan says otherwise.
+- Cloudflare Worker: `custom-nation`. Build with Nitro Cloudflare preset; deploy `.output/server/wrangler.json` with `--keep-vars`.
 
-Original platform-specific instructions are retained as historical documentation in `docs/imported-handoff/APP-BUILDER-AGENTS.md`; their Grok sandbox assumptions do not describe this VPS checkout.
+## 2. vinext `custom-nation` is NOT live
+
+- `zenascapetown-code/custom-nation` (vinext / App Router) is **not** the live Worker.
+- Do **not** merge, cherry-pick path-for-path, or deploy that repo over this TanStack/src tree.
+- Reference intent from vinext PRs is fine; port by hand into `src/routes`, `src/components`, `src/styles`.
+
+## 3. Coming Soon stays ON
+
+- `COMING_SOON_ONLY` in `src/lib/coming-soon-gate.ts` stays `true` until Jonathan explicitly says release / turn the gate off.
+- Do not set Coming Soon off for demos, previews, or “just this deploy”.
+
+## 4. No public formula strip
+
+- Never show public shoppers: duty %, ad valorem %, VAT %, margin multiplier, or a step-by-step “how the price is built” walkthrough.
+- Public `/usa` and public pricing cards: purpose / sourcing copy + optional **single** indicative total only.
+- Calculator intent: off-catalogue + USA feeds path — not a rate card for shoppers.
+- Math may stay server-side / in staff CMS (`StaffLandedCost`, rate JSON). Staff desk may show locked rates; public must not.
+
+## 5. Brand houses must survive every deploy
+
+- Do not wipe IBI, Hardy, Grayboe, VOERE, ARC, or MDT cutouts / house photography in a deploy.
+- Preserve brand routes, house components, and `public/images` assets already on this tree.
+
+## 6. One milestone → checkpoint → STOP
+
+- One milestone, write `CHECKPOINT.md`, then STOP.
+- No parallel Cloud Agents on the same job.
+- Do not start the next milestone until Jonathan (or the owning agent handoff) says so.
+
+## 7. Never print secrets
+
+- No API tokens, wrangler OAuth, Cloudflare keys, `.env`, session cookies, or private keys in logs, commits, PR bodies, or chat.
+- Prefer box `CLOUDFLARE_API_TOKEN` for deploy when VPS wrangler OAuth is expired; never echo the value.
+
+## Structure note
+
+This is TanStack Router + `src/` (`src/routes/usa.tsx`, `src/components/usa-page.tsx`, `src/styles/usa-launch.css`), not the vinext App Router layout.
+
+## Historical
+
+Earlier handoff notes and the cream/ink/red design brief still apply. Original platform-specific docs may live under `docs/imported-handoff/`; their sandbox assumptions do not override the locked rules above.

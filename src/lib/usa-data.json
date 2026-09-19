@@ -1,39 +1,39 @@
 {
   "slug": "usa",
   "name": "SA–USA pipeline",
-  "heroEyebrow": "SA → USA",
-  "heroTitle": "Our product feeds are live from the USA.",
-  "heroBody": "Fair priced, less wait time, and the only direct sales pipeline between South Africa and the USA.",
-  "pathEyebrow": "The line",
-  "pathTitle": "Right here on the site.",
-  "pathSubtitle": "",
-  "pathIntro": "USA product feeds, live. Fair priced. Less wait. The only direct sales pipeline between South Africa and the USA.",
+  "heroEyebrow": "SA → USA / EU",
+  "heroTitle": "Found something not on this site.",
+  "heroBody": "South Africans can ask Custom Nation to source selected products in the United States or Europe — including items not listed here — and land them in South Africa. Talk to Pretoria for a quote. This is a conversation, not a checkout.",
+  "pathEyebrow": "Not on the site",
+  "pathTitle": "Ask Pretoria.",
+  "pathSubtitle": "We will source it if we can.",
+  "pathIntro": "This page is for off-catalogue requests and, later, USA product feeds with landed quotes. Ask Pretoria; do not treat this as a catalogue checkout.",
   "steps": [
     {
-      "title": "You deal with the source",
-      "body": "A licensed American FFL and a licensed South African company. Direct access. The middlemen are out of the price.",
-      "status": "Direct"
+      "title": "Not on this website",
+      "body": "You found a USA or Europe product we do not list here. Ask Pretoria before you try to buy it yourself. That is what this page is for.",
+      "status": "Off-catalogue"
     },
     {
-      "title": "One company on this side",
-      "body": "Custom Nation is the South African house on the line. Customers and dealers use the same pipe.",
-      "status": "House"
+      "title": "Talk to Pretoria",
+      "body": "Name the maker, model or category. We confirm whether we can source it, then we quote you in rand. No self-serve checkout.",
+      "status": "Conversation first"
     },
     {
-      "title": "Twenty to thirty percent",
-      "body": "Expected saving sits 20–30% under the usual South African shelf. An estimate, not a checkout.",
-      "status": "Money"
+      "title": "A landed quote",
+      "body": "When we can help, you get one South African landed figure for that request. Pretoria confirms the quote with you.",
+      "status": "We will confirm"
     }
   ],
-  "quoteEyebrow": "Who uses it",
-  "quoteTitle": "Customers and dealers.",
-  "quoteSubtitle": "Same line.",
-  "quoteIntro": "Consumers build here. Licensed South African dealers use the same pipe.",
+  "quoteEyebrow": "USA and Europe",
+  "quoteTitle": "Same path.",
+  "quoteSubtitle": "One team.",
+  "quoteIntro": "Whether the product is made in the United States or Europe, you still start with Pretoria. We confirm sourcing, then we quote.",
   "quotes": [
     {
       "label": "01",
       "title": "Customers",
-      "body": "Build the rifle. If the parts ride this line, the quote says so.",
+      "body": "Build the rifle or name the part. If we can source it on this line, the quote says so — one South African figure.",
       "hold": "Build a rifle"
     },
     {
@@ -45,7 +45,7 @@
     {
       "label": "03",
       "title": "One number",
-      "body": "Put the invoice in. Choose USA or EU. You get one South African total.",
+      "body": "Put an invoice amount in the estimate. Choose USA or EU. You get one South African total — not a rate walkthrough.",
       "hold": "Estimate"
     }
   ],
@@ -57,5 +57,5 @@
   "contactEyebrow": "Start",
   "contactTitle": "Build the rifle.",
   "contactSubtitle": "We quote.",
-  "contactIntro": "Pick the parts. Custom Nation sends the quote. A quote is not an order."
+  "contactIntro": "Pick the parts or name what is missing from the catalogue. Custom Nation sends the quote. A quote is not an order."
 }

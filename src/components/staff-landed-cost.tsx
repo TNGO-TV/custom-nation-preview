@@ -5,7 +5,7 @@ function moneyZar(value: number) {
   return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(value);
 }
 
-/** Staff-only desk. FX and freight are adjustable. Duty and VAT stay locked. */
+/** Staff-only desk. FX and freight are adjustable. Duty and VAT stay locked.\n * Do not mount on public PricingCard, specials, configurator, or /usa — public shows one indicative total only. */
 export function StaffLandedCost() {
   const [usd, setUsd] = useState("500");
   const [origin, setOrigin] = useState<Origin>("other");

@@ -5,6 +5,7 @@ function moneyZar(value: number) {
   return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(value);
 }
 
+/** Public indicative total only. Never mount duty / ad valorem / VAT / margin lines here — staff desk owns that. */
 export function LandedCostCalculator() {
   const [usd, setUsd] = useState("500");
   const [origin, setOrigin] = useState<Origin>("other");
@@ -16,10 +17,10 @@ export function LandedCostCalculator() {
 
   return (
     <form className="usa-calculator" onSubmit={(event) => event.preventDefault()}>
-      <p className="usa-kicker">THE LINE</p>
-      <h3>ESTIMATE.</h3>
+      <p className="usa-kicker">INDICATIVE</p>
+      <h3>ONE SOUTH AFRICAN FIGURE.</h3>
       <p className="usa-lead">
-        Typical imported price from this line sits about 20–30% under the usual South African shelf. Not a quote.
+        Sample estimate for a USA or EU invoice on this line. Not a quote. Pretoria confirms the real landed figure for your request.
       </p>
       <label className="field">
         Invoice · USD
@@ -34,11 +35,11 @@ export function LandedCostCalculator() {
       </label>
       <dl className="usa-calc-lines usa-calc-public">
         <div>
-          <dt>Estimated South African price</dt>
+          <dt>Sample indicative landed · ZAR</dt>
           <dd>{moneyZar(result.sellZar)}</dd>
         </div>
       </dl>
-      <p className="field-help">Build the rifle for a firm quote. This number is an estimate only.</p>
+      <p className="field-help">Build the rifle or talk to Pretoria for a firm quote. This number is an estimate only.</p>
     </form>
   );
 }

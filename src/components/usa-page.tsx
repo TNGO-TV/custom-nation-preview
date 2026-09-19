@@ -21,32 +21,28 @@ export function UsaBuyPage() {
               <Link className="button red" href="/customise">
                 Build this rifle <ArrowUpRight size={18} />
               </Link>
-              <Link className="button ghost" href="/calculator">
-                Landed cost <ArrowUpRight size={18} />
-              </Link>
+              <a className="button ghost" href="#not-on-site">
+                Found something not on the site <ArrowUpRight size={18} />
+              </a>
             </div>
             <dl className="usa-stats">
               <div>
-                <dt>Feeds</dt>
-                <dd>Live from the USA</dd>
+                <dt>Scope</dt>
+                <dd>Off-catalogue + USA feeds</dd>
               </div>
               <div>
-                <dt>Price</dt>
-                <dd>Fair</dd>
+                <dt>Path</dt>
+                <dd>Talk to Pretoria</dd>
               </div>
               <div>
                 <dt>The line</dt>
-                <dd>SA → USA direct</dd>
+                <dd>SA → USA / EU</dd>
               </div>
             </dl>
           </div>
         </section>
 
-        <section className="wrap usa-launch-block">
-          <LandedCostCalculator />
-        </section>
-
-        <section className="wrap usa-launch-block">
+        <section id="not-on-site" className="wrap usa-launch-block">
           <p className="usa-kicker">{copy.pathEyebrow}</p>
           <h2>
             {copy.pathTitle} <em>{copy.pathSubtitle}</em>
@@ -61,6 +57,10 @@ export function UsaBuyPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="wrap usa-launch-block" aria-label="Indicative landed estimate">
+          <LandedCostCalculator />
         </section>
 
         <section className="usa-feed-band">

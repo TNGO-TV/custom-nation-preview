@@ -8,5 +8,5 @@
   "vatPercent": 15,
   "marginPercent": 35,
   "vatRefundDays": 120,
-  "note": "EU/UK origin with papers: 0% customs + 9% luxury. USA/rest: 15% + 9%. VAT 15% of the total, claimed back. Sell = net × 1.35. Freight $120 on a 100-unit lot. Clearance R140. Wise FX. Estimate, not a quote."
+  "note": "Staff rate card for landed estimates. Public UI shows only a single indicative sell figure. Not a quote."
 }

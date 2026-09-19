@@ -4,7 +4,7 @@ import { ArrowUpRight, Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";
 import { associatedLine } from "@/lib/associated-sales";
-import { brandHousePhoto } from "@/lib/brand-house";
+import { listingHousePhoto, photoHouseFit } from "@/lib/brand-house";
 
 export function BrandDirectory({
   relationship = "exclusive",
@@ -25,8 +25,8 @@ export function BrandDirectory({
   );
 
   return (
-    <section className="wrap makers-directory">
-      <div className="range-controls">
+    <section className="wrap makers-directory brand-index-roll">
+      <div className="range-controls brand-index-controls">
         <label className="range-search">
           <Search size={19} />
           <input
@@ -57,21 +57,21 @@ export function BrandDirectory({
           {visible.length} of {brands.length} brands
         </span>
       </div>
-      <div className={`makers-grid ${relationship === "exclusive" ? "house-makers" : ""}`}>
+      <div className={`makers-grid house-makers${relationship === "associated" ? " associated-makers" : ""}`}>
         {visible.map((brand) =>
           relationship === "exclusive" ? (
             <Link key={brand.slug} href={brandPath(brand.slug)} className="maker-card house-maker">
               <BrandCardInner brand={brand} relationship={relationship} linked />
             </Link>
           ) : (
-            <article id={brand.slug} className="maker-card" key={brand.slug}>
+            <article id={brand.slug} className="maker-card house-maker" key={brand.slug}>
               <BrandCardInner brand={brand} relationship={relationship} linked={false} />
             </article>
           ),
         )}
       </div>
       {!visible.length && (
-        <div className="empty-state">
+        <div className="empty-state brand-index-empty">
           <Search />
           <h3>No brands match your search.</h3>
           <p>Try another name or browse all categories.</p>
@@ -100,37 +100,39 @@ function BrandCardInner({
   relationship: "exclusive" | "associated";
   linked: boolean;
 }) {
-  const line = relationship === "associated" ? associatedLine(b.slug, b.description) : b.description;
-  const photo = relationship === "exclusive" ? brandHousePhoto(b.slug) : "";
+  const line = relationship === "associated" ? associatedLine(b.slug, b.description) : b.description.split(/(?<=\.)\s/)[0];
+  const photo = relationship === "exclusive" ? listingHousePhoto(b.slug) : "";
+  const visual = photo || b.logo;
+  const fit = visual ? photoHouseFit(visual) : "contain";
   return (
-    <>
-      <div className={photo ? "maker-photo" : `maker-logo ${b.logoDark ? "dark-logo" : ""}`}>
-        {photo ? (
-          <img src={photo} alt="" loading="lazy" width={640} height={420} />
-        ) : b.logo ? (
-          <img src={b.logo} alt={`${b.name} logo`} loading="lazy" width={b.logoWidth} height={b.logoHeight} />
-        ) : (
-          <strong className="brand-wordmark">{b.shortName}</strong>
-        )}
-        {linked ? <ArrowUpRight size={20} /> : null}
-      </div>
-      <div className="maker-card-copy">
-        <div className="maker-origin">{b.origin}</div>
+    <div className={`house-maker-frame fit-${fit}`}>
+      {visual ? (
+        <img
+          src={visual}
+          alt=""
+          loading="lazy"
+          width={640}
+          height={400}
+          decoding="async"
+        />
+      ) : (
+        <strong className="brand-wordmark">{b.shortName}</strong>
+      )}
+      <div className="house-maker-shade" />
+      <div className="house-maker-copy">
+        <small>{b.origin}</small>
         <h2>{b.name}</h2>
         <p>{line}</p>
-        <div className="maker-card-foot">
-          <span>{b.categories.join(" / ")}</span>
-          {linked ? (
-            <span>
-              Meet {b.shortName} <ArrowUpRight size={14} />
-            </span>
-          ) : (
-            <Link href="/customise">
-              Fit it in the build <ArrowUpRight size={14} />
-            </Link>
-          )}
-        </div>
+        {linked ? (
+          <span>
+            Meet {b.shortName} <ArrowUpRight size={14} />
+          </span>
+        ) : (
+          <Link href="/customise">
+            Fit it in the build <ArrowUpRight size={14} />
+          </Link>
+        )}
       </div>
-    </>
+    </div>
   );
 }

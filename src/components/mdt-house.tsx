@@ -1,11 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
+import { BrandHouseClose } from "@/components/brand-editorial";
 import { Link } from "@/components/site-chrome";
 import { mdtFounded, mdtGen3, mdtLines, mdtMindset } from "@/lib/mdt-house";
 import type { Brand } from "@/lib/catalogue";
 
 export function MdtHouse({ brand }: { brand: Brand }) {
   return (
-    <main id="main" className="brand-house house-mdt">
+    <main id="main" className="brand-house house-mdt fit-contain">
       <section className="house-open">
         <div className="wrap house-open-grid">
           <div>
@@ -99,6 +100,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
           </figure>
         </section>
       </div>
+      <BrandHouseClose href="/customise" />
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
-import { FilmPlayer } from "@/components/brand-editorial";
+import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { Link } from "@/components/site-chrome";
-import { brandHousePhoto } from "@/lib/brand-house";
+import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
 import {
   hardyClassFilms,
@@ -18,7 +18,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
   const cta = sales?.cta ?? { label: "Build a Hardy rifle", href: "/customise?lock=hardy" };
 
   return (
-    <main id="main" className="brand-house house-hardy">
+    <main id="main" className={`brand-house house-hardy fit-${brandHouseFit(brand.slug)}`}>
       <section className="brand-cinematic">
         {heroSrc ? (
           <img className="brand-cinematic-image" src={heroSrc} alt={brand.heroAlt || brand.name} fetchPriority="high" />
@@ -88,7 +88,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
               id={model.id}
               className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}
             >
-              <figure className="house-still">
+              <figure className={`house-still house-frame fit-${photoHouseFit(model.image)}`}>
                 <img src={model.image} alt={model.name} />
               </figure>
               <div>
@@ -134,6 +134,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
       </div>
+      <BrandHouseClose href={cta.href} />
     </main>
   );
 }

@@ -1,14 +1,14 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { BrandMedia } from "@/components/brand-editorial";
+import { BrandHouseClose, BrandMedia } from "@/components/brand-editorial";
 import { GrayboeHouse } from "@/components/grayboe-house";
 import { HardyHouse } from "@/components/hardy-house";
 import { IbiHouse } from "@/components/ibi-house";
 import { MdtHouse } from "@/components/mdt-house";
 import { salesFor } from "@/lib/brand-sales";
 import { bannedMedia } from "@/lib/banned-media";
-import { brandHousePhoto, modelHousePhoto } from "@/lib/brand-house";
+import { brandHouseFit, brandHousePhoto, modelHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
@@ -66,7 +66,7 @@ function BrandPage() {
       ) : brand.slug === "mdt" ? (
         <MdtHouse brand={brand} />
       ) : (
-        <main id="main" className={`brand-house house-${brand.slug}`}>
+        <main id="main" className={`brand-house house-${brand.slug} fit-${brandHouseFit(brand.slug)}`}>
           <section className="brand-cinematic">
             {heroSrc ? (
               <img className="brand-cinematic-image" src={heroSrc} alt={heroAlt} fetchPriority="high" />
@@ -105,7 +105,7 @@ function BrandPage() {
                     const image = model.image || modelHousePhoto(model.slug);
                     return (
                       <article key={model.slug} className="brand-range-card">
-                        <div className="brand-range-photo">
+                        <div className={`brand-range-photo house-frame fit-${image ? photoHouseFit(image) : "contain"}`}>
                           {image ? (
                             <img src={image} alt={model.name} loading="lazy" decoding="async" />
                           ) : null}
@@ -124,6 +124,7 @@ function BrandPage() {
               </section>
             ) : null}
           </div>
+          <BrandHouseClose href={cta.href} />
         </main>
       )}
       <SiteFooter />

@@ -1765,3 +1765,430 @@
     font-size: clamp(2rem, 10vw, 2.8rem);
   }
 }
+
+/* CN M15 — brand house. BKFC-level photography, CN cream/ink/red. Not a CMS tile grid. */
+.brand-house {
+  overflow-x: hidden;
+  max-width: 100%;
+  background: var(--cream);
+  color: var(--ink);
+}
+.brand-house .wrap {
+  width: min(1360px, calc(100% - 48px));
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.brand-house .brand-cinematic,
+.brand-house .brand-index-hero.house-hero {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #111814;
+  height: min(88svh, 820px);
+  min-height: 560px;
+}
+.brand-house .brand-cinematic-image,
+.brand-house .brand-index-hero .hero-image {
+  position: absolute !important;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 38% !important;
+}
+.brand-house.fit-contain .brand-cinematic-image {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: #111814;
+}
+.brand-house .brand-cinematic-shade,
+.brand-house .brand-index-hero .hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #111814c4 0%, #11181440 28%, transparent 46%),
+    linear-gradient(0deg, #111814f2 0%, #111814b0 38%, transparent 72%);
+}
+.brand-house .brand-cinematic-copy,
+.brand-house .brand-index-hero .hero-content {
+  position: absolute;
+  z-index: 2;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0;
+  top: auto;
+  width: min(1360px, calc(100% - 48px)) !important;
+  max-width: min(42rem, calc(100% - 48px)) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 0 0 40px !important;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  justify-self: auto !important;
+}
+.brand-house .brand-cinematic-copy .eyebrow,
+.brand-house .brand-cinematic-copy .eyebrow.light,
+.brand-house .brand-index-hero .eyebrow,
+.brand-house .brand-index-hero .eyebrow.light {
+  color: var(--cream);
+  max-width: 100%;
+}
+.brand-house .brand-cinematic-copy h1,
+.brand-house .brand-index-hero h1 {
+  margin: 12px 0 14px;
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.04;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.brand-house .brand-cinematic-copy p,
+.brand-house .brand-index-hero .hero-content > p {
+  max-width: 38ch;
+  color: #e8ebe4;
+  overflow-wrap: anywhere;
+}
+.brand-house .brand-cinematic-copy .button,
+.brand-house .brand-index-hero .actions {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.brand-house .brand-index-hero .light-link {
+  color: var(--cream);
+}
+
+.brand-house .makers-directory,
+.brand-house .associated-house-roll {
+  padding: 36px 0 72px;
+}
+.brand-house .brand-index-controls.range-controls {
+  margin-bottom: 22px;
+}
+.brand-house .range-search,
+.brand-house .range-select {
+  background: var(--cream);
+  border: 1px solid #c5cdbb;
+  color: var(--ink);
+}
+.brand-house .makers-grid.house-makers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.brand-house .makers-grid.house-makers .house-maker:first-child {
+  grid-column: 1 / -1;
+}
+.brand-house .maker-card.house-maker,
+.brand-house a.house-maker {
+  display: block;
+  border: 0;
+  background: #111814;
+  min-width: 0;
+  max-width: 100%;
+  transform: none;
+}
+.brand-house .maker-card.house-maker:hover,
+.brand-house a.house-maker:hover {
+  transform: none;
+  border: 0;
+}
+.brand-house .house-maker-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111814;
+  min-width: 0;
+}
+.brand-house .house-maker-frame > a {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.brand-house .house-maker-frame img,
+.brand-house .house-maker-frame > a img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.brand-house .house-maker-frame.fit-contain img,
+.brand-house .house-maker-frame.fit-contain > a img {
+  object-fit: contain;
+  object-position: center;
+  padding: 10%;
+  box-sizing: border-box;
+}
+.brand-house .house-maker-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #11181433 0%, transparent 34%, #111814f0 100%);
+}
+.brand-house .house-maker-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 20px 22px 22px;
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--cream);
+}
+.brand-house .house-maker-copy small {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #d4d9d4;
+}
+.brand-house .house-maker-copy h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+  line-height: 1.12;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+  max-width: 18ch;
+}
+.brand-house .house-maker-copy p {
+  margin: 0;
+  max-width: 42ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #e8ebe4;
+  overflow-wrap: anywhere;
+}
+.brand-house .house-maker-copy .button,
+.brand-house .house-maker-copy span,
+.brand-house .house-maker-copy > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--cream);
+  font-weight: 600;
+}
+.brand-house .brand-index-empty {
+  background: var(--cream);
+  border: 1px solid #d8dfce;
+}
+
+.brand-house .brand-house-body {
+  background: var(--cream);
+  padding-bottom: 72px;
+}
+.brand-house .brand-story h2 {
+  color: var(--ink);
+}
+.brand-house .brand-gallery {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.brand-house .brand-gallery-item {
+  margin: 0;
+  min-width: 0;
+}
+.brand-house .brand-gallery-item > a,
+.brand-house .house-frame {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111814;
+}
+.brand-house .brand-gallery-item img,
+.brand-house .house-frame img,
+.brand-house .brand-range-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+  background: #111814;
+}
+.brand-house .fit-contain img,
+.brand-house .house-frame.fit-contain img,
+.brand-house .brand-range-photo.fit-contain img {
+  object-fit: contain;
+  padding: 8%;
+  box-sizing: border-box;
+}
+.brand-house .brand-gallery-item figcaption {
+  padding: 10px 2px 0;
+  color: #4d5848;
+}
+.brand-house .brand-range-photo,
+.brand-house .house-still,
+.brand-house .house-open-photo,
+.brand-house .house-rifle-row figure,
+.brand-house .house-life figure,
+.brand-house .house-hybrid-photos figure {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111814;
+  padding: 0;
+  min-height: 0;
+}
+.brand-house .house-still img,
+.brand-house .house-open-photo img,
+.brand-house .house-rifle-row img,
+.brand-house .house-life img,
+.brand-house .house-hybrid-photos img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+.brand-house .house-still.fit-contain img,
+.brand-house .house-voere .brand-range-photo img,
+.brand-house .house-voere .brand-gallery-item img {
+  object-fit: contain;
+  padding: 7% 6%;
+  box-sizing: border-box;
+  background: #111814;
+}
+.brand-house .house-voere .brand-gallery-item:first-child img {
+  object-fit: cover;
+  padding: 0;
+}
+.brand-house .house-colours,
+.brand-house .house-partners,
+.brand-house .house-open-mark {
+  aspect-ratio: auto;
+}
+.brand-house .house-open-mark {
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  background: var(--cream);
+}
+.brand-house .library-player,
+.brand-house .library-stage .library-player {
+  aspect-ratio: 16 / 9;
+  background: #111814;
+}
+.brand-house .film-load {
+  background: #111814;
+  color: var(--cream);
+}
+
+.brand-house .house-hardy .brand-cinematic-copy,
+.brand-house.house-hardy .brand-cinematic-copy {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+  max-width: min(42rem, calc(100% - 48px));
+}
+.brand-house.house-hardy .brand-cinematic-image,
+.brand-house.house-ibi .brand-cinematic-image,
+.brand-house.house-american-rifle-company .brand-cinematic-image {
+  object-fit: cover;
+  height: 100%;
+  max-height: none;
+}
+
+@media (max-width: 900px) {
+  .brand-house .wrap {
+    width: min(1360px, calc(100% - 40px));
+  }
+  .brand-house .brand-cinematic,
+  .brand-house .brand-index-hero.house-hero {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-house .brand-cinematic-image,
+  .brand-house .brand-index-hero .hero-image,
+  .brand-house.house-hardy .brand-cinematic-image,
+  .brand-house.house-ibi .brand-cinematic-image,
+  .brand-house.house-american-rifle-company .brand-cinematic-image {
+    position: relative !important;
+    inset: auto;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: 50% 38% !important;
+  }
+  .brand-house.fit-contain .brand-cinematic-image {
+    object-fit: contain !important;
+    background: #111814;
+  }
+  .brand-house .brand-cinematic-shade,
+  .brand-house .brand-index-hero .hero-shade {
+    display: none;
+  }
+  .brand-house .brand-cinematic-copy,
+  .brand-house .brand-index-hero .hero-content,
+  .brand-house.house-hardy .brand-cinematic-copy {
+    position: relative;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto;
+    width: min(1360px, calc(100% - 40px)) !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 28px 0 36px !important;
+    background: transparent;
+  }
+  .brand-house .brand-cinematic,
+  .brand-house .brand-index-hero.house-hero {
+    background: #111814;
+  }
+  .brand-house .makers-grid.house-makers,
+  .brand-house .brand-gallery,
+  .brand-house .brand-range,
+  .brand-house .library-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brand-house .makers-grid.house-makers .house-maker:first-child {
+    grid-column: auto;
+  }
+  .brand-house .house-maker-copy {
+    padding: 18px 18px 20px;
+  }
+  .brand-house .house-maker-copy h2 {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-house .wrap,
+  .brand-house .brand-cinematic-copy,
+  .brand-house .brand-index-hero .hero-content,
+  .brand-house.house-hardy .brand-cinematic-copy {
+    width: min(1360px, calc(100% - 32px)) !important;
+    max-width: calc(100% - 32px) !important;
+  }
+  .brand-house .brand-cinematic-copy h1,
+  .brand-house .brand-index-hero h1 {
+    font-size: clamp(2rem, 10vw, 2.8rem);
+    max-width: 100%;
+  }
+  .brand-house .house-maker-copy {
+    padding: 16px 16px 18px;
+  }
+}

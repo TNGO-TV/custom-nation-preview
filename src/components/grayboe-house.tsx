@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
-import { FilmPlayer } from "@/components/brand-editorial";
+import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { Link } from "@/components/site-chrome";
-import { brandHousePhoto } from "@/lib/brand-house";
+import { brandHouseFit, brandHousePhoto } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
 import {
   grayboeColours,
@@ -19,7 +19,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
   const cta = sales?.cta ?? { label: "Build on a Grayboe", href: "/customise?lock=grayboe" };
 
   return (
-    <main id="main" className="brand-house house-grayboe">
+    <main id="main" className={`brand-house house-grayboe fit-${brandHouseFit(brand.slug)}`}>
       <section className="brand-cinematic">
         {heroSrc ? (
           <img className="brand-cinematic-image" src={heroSrc} alt={brand.heroAlt || brand.name} fetchPriority="high" />
@@ -144,6 +144,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
       </div>
+      <BrandHouseClose href={cta.href} />
     </main>
   );
 }

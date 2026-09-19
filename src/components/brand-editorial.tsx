@@ -1,10 +1,33 @@
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { youtubeId } from "@/lib/brand-editorial";
 import type { BrandFilm, BrandPhoto } from "@/lib/catalogue";
+import { Link } from "@/components/site-chrome";
+import { photoHouseFit } from "@/lib/brand-house";
 import mediaData from "./brand-media-data.json";
 import { salesFor } from "@/lib/brand-sales";
 
 export const PHOTO_SLOTS = 5;
+
+export function BrandHouseClose({
+  href = "/customise",
+  label = "Build a rifle.",
+}: {
+  href?: string;
+  label?: string;
+}) {
+  return (
+    <section className="closing">
+      <div className="wrap closing-inner">
+        <div className="eyebrow">Custom Nation.</div>
+        <Link href={href}>
+          <h2>{label}</h2>
+          <ArrowUpRight strokeWidth={1} />
+        </Link>
+      </div>
+    </section>
+  );
+}
 const media: Record<
   string,
   { kind: string; alt: string; width: number; height: number }
@@ -72,7 +95,10 @@ export function BrandMedia({
               const detail = media[photo.src];
               const caption = sales?.captionFor(photo.src, photo.caption) || photo.caption || "";
               return (
-                <figure className={`brand-gallery-item gallery-${detail?.kind || "photo"}`} key={photo.src}>
+                <figure
+                  className={`brand-gallery-item gallery-${detail?.kind || "photo"} house-frame fit-${photoHouseFit(photo.src)}`}
+                  key={photo.src}
+                >
                   <img
                     src={photo.src}
                     alt={caption}

@@ -29,6 +29,17 @@ export function brandHouseFit(slug: string): "cover" | "contain" {
   return fieldShot.has(slug) ? "cover" : "contain";
 }
 
+/** Cutouts (png/svg) sit contained on ink. Field JPEGs fill the frame. */
+export function photoHouseFit(src: string): "cover" | "contain" {
+  return /\.(?:png|svg)(?:\?|#|$)/i.test(src) ? "contain" : "cover";
+}
+
+/** Listing/associated cards prefer photography. MDT has no kit still — use the Deuce pairing already on its house. */
+export function listingHousePhoto(slug: string, fallback = "") {
+  if (slug === "mdt") return "/images/ibi/deuce-hero.jpg";
+  return brandHousePhoto(slug, fallback);
+}
+
 const models: Record<string, string> = {
   "hardy-hybrid": "/images/hardy-hybrid.png",
   "hardy-project-x": "/images/hardy-project-x.png",

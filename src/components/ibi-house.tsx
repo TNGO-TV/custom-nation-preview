@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { BrandHouseClose } from "@/components/brand-editorial";
 import { Link } from "@/components/site-chrome";
 import {
   ibiCentrefire,
@@ -49,7 +50,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
   }
 
   return (
-    <main id="main" className="brand-house house-ibi">
+    <main id="main" className="brand-house house-ibi fit-cover">
       <section className="brand-cinematic">
         <img
           className="brand-cinematic-image"
@@ -258,6 +259,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           ) : null}
         </section>
       </div>
+      <BrandHouseClose href="/customise" />
     </main>
   );
 }

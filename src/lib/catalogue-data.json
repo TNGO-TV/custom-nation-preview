@@ -382,11 +382,11 @@
           "caption": "Falcon S40i+ — product photograph."
         },
         {
-          "src": "/images/configurator/falcon-t50i.png",
+          "src": "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
           "caption": "Falcon T50i+ — product photograph."
         },
         {
-          "src": "/images/configurator/falcon-endura-s10i.png",
+          "src": "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
           "caption": "Falcon Endura S10i+ — product photograph."
         }
       ],
@@ -990,7 +990,7 @@
       "imageKind": "product",
       "imageDark": false,
       "imageAlt": "Falcon T50i+ — product photograph.",
-      "image": "/images/configurator/falcon-t50i.png",
+      "image": "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
       "width": 1200,
       "height": 940
     },
@@ -1005,7 +1005,7 @@
       "imageKind": "product",
       "imageDark": false,
       "imageAlt": "Falcon Endura S10i+ — product photograph.",
-      "image": "/images/configurator/falcon-endura-s10i.png",
+      "image": "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
       "width": 484,
       "height": 1200
     },

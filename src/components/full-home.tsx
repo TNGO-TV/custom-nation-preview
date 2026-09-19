@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { specials } from "@/lib/catalogue";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { HomeBuilder } from "@/components/home-builder";
+import { HomeFrame } from "@/components/home-frame";
 import { NewsSidebar } from "@/components/news-sidebar";
 import { brandHousePhoto, HOUSE_HERO } from "@/lib/brand-house";
 
@@ -65,48 +66,37 @@ export function FullHome() {
           </div>
         </section>
 
-        <section id="collection" className="brand-strips" aria-label="Our brands">
-          <div className="wrap brand-strips-inner">
-            {exclusive.map((brand) => {
-              const photo = brandHousePhoto(brand.slug, brand.logo);
-              const brief = brand.description.split(/(?<=\.)\s/)[0];
-              return (
-                <article className="brand-strip" key={brand.slug}>
-                  <Link
-                    className="brand-strip-photo"
-                    href={`/brands/${brand.slug}`}
-                    tabIndex={-1}
-                  >
-                    <img
-                      src={photo}
-                      alt=""
-                      width={640}
-                      height={400}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </Link>
-                  <div className="brand-strip-id">
-                    <small>{brand.origin}</small>
-                    <p>{brief}</p>
-                    {brand.logo ? (
-                      <img
-                        className="brand-strip-logo"
-                        src={brand.logo}
-                        alt={brand.name}
-                        width={brand.logoWidth || 200}
-                        height={brand.logoHeight || 80}
-                      />
-                    ) : (
-                      <strong className="brand-wordmark">{brand.shortName}</strong>
-                    )}
-                    <Link className="button red" href={`/brands/${brand.slug}`}>
-                      Meet {brand.shortName} <ArrowUpRight size={18} />
+        <section id="collection" className="brand-strips home-houses" aria-label="Our brands">
+          <div className="wrap">
+            <header className="home-band-head">
+              <div className="eyebrow">
+                <span className="red-line" />
+                {copy.brandsEyebrow}
+              </div>
+              <h2>{copy.brandsTitle}</h2>
+              {copy.brandsIntro ? <p>{copy.brandsIntro}</p> : null}
+            </header>
+            <div className="home-houses-grid">
+              {exclusive.map((brand) => {
+                const photo = brandHousePhoto(brand.slug, brand.logo);
+                return (
+                  <article className="home-house" key={brand.slug}>
+                    <Link className="home-house-card" href={`/brands/${brand.slug}`}>
+                      <HomeFrame src={photo} fallback={brand.logo} alt="" width={640} height={400} />
+                      <span className="home-house-copy">
+                        <small>{brand.origin}</small>
+                        <strong>{brand.shortName}</strong>
+                      </span>
                     </Link>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
+            <p className="home-houses-more">
+              <Link className="text-link" href="/brands/associated">
+                Associated names <ArrowUpRight size={16} />
+              </Link>
+            </p>
           </div>
         </section>
 
@@ -143,6 +133,13 @@ export function FullHome() {
 
         {specials.length > 0 && (
           <section className="section wrap specials-home-band" aria-label="Current specials">
+            <header className="home-band-head">
+              <div className="eyebrow">
+                <span className="red-line" />
+                Now
+              </div>
+              <h2>Current specials.</h2>
+            </header>
             <div className="collection-grid specials-grid home-specials-grid">
               {specials.slice(0, 3).map((special, index) => (
                 <Link
@@ -150,7 +147,7 @@ export function FullHome() {
                   className="product-card special-card"
                   href={`/specials/${special.slug}`}
                 >
-                  <div className="product-visual">
+                  <div className="product-visual home-special-photo">
                     <span className="product-index">
                       {String(index + 1).padStart(2, "0")}
                     </span>

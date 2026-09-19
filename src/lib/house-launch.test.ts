@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
+import { homeMediaFit } from "./home-media.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -33,13 +34,48 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
   it("keeps the 63feb49 FullHome structure: hero, brand strips, SA–USA, specials, builder, news", () => {
     const home = readSrc("../components/full-home.tsx");
     assert.match(home, /className="hero house-hero"/);
-    assert.match(home, /className="brand-strips"/);
+    assert.match(home, /className="brand-strips home-houses"/);
     assert.match(home, /className="usa-home"/);
     assert.match(home, /specials-home-band/);
     assert.match(home, /<HomeBuilder \/>/);
     assert.match(home, /<NewsSidebar \/>/);
     assert.match(home, /Build a rifle/);
     assert.doesNotMatch(home, /Why Choose Us|THE LATEST TRENDS|paint matching/i);
+  });
+
+  it("keeps homepage news as one featured-plus-list desk wired to Ops articles", () => {
+    const home = readSrc("../components/full-home.tsx");
+    const desk = readSrc("../components/news-sidebar.tsx");
+    assert.equal(home.split("<NewsSidebar").length - 1, 1);
+    assert.match(home, /className="section wrap news-home"/);
+    assert.match(desk, /className="news-desk"/);
+    assert.match(desk, /className="news-desk-grid"/);
+    assert.match(desk, /className="news-feature"/);
+    assert.match(desk, /className="news-feature-shade"/);
+    assert.match(desk, /className="news-desk-list"/);
+    assert.match(desk, /className="news-list-copy"/);
+    assert.doesNotMatch(desk, /article\.body/);
+  });
+
+  it("puts FullHome photos in fixed home-frame wells", () => {
+    const home = readSrc("../components/full-home.tsx");
+    const builder = readSrc("../components/home-builder.tsx");
+    const css = readSrc("../styles.css");
+    const frames = readSrc("../styles/full-home.css");
+    assert.match(home, /<HomeFrame /);
+    assert.match(builder, /home-frame home-frame-cover/);
+    assert.match(css, /@import "\.\/styles\/full-home\.css"/);
+    assert.match(frames, /aspect-ratio: 16 \/ 10/);
+    assert.match(frames, /\.home-frame-cover img \{\s*object-fit: cover;/);
+    assert.match(frames, /\.home-frame-contain img \{\s*object-fit: contain;/);
+  });
+
+  it("covers field stills and contains marks or cutouts", () => {
+    assert.equal(homeMediaFit("/images/brand-photography/grayboe/halo-field.jpg"), "cover");
+    assert.equal(homeMediaFit("/images/ibi/deuce-hero.jpg"), "cover");
+    assert.equal(homeMediaFit("/images/brands/mdt.svg"), "contain");
+    assert.equal(homeMediaFit("/images/collection/hst-a30.png"), "contain");
+    assert.equal(homeMediaFit("/images/voere/lbw-hunter.png"), "contain");
   });
 
   it("wires the FullHome news desk to published Ops articles for launch day", () => {

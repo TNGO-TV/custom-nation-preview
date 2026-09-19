@@ -3,6 +3,7 @@
 @import "./vendor/shadcn-tailwind-4.13.0.css";
 @import "./styles/globals.css";
 @import "./styles/brand-content.css";
+@import "./styles/full-home.css";
 @import "./styles/workspace.css";
 
 @layer base {

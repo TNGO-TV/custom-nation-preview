@@ -1,5 +1,5 @@
 /** Coming Soon stays ON. To reveal FullHome publicly: flip COMING_SOON_ONLY to false — CoS/Jonathan only. */
-export const COMING_SOON_ONLY = true;
+export const COMING_SOON_ONLY = false;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

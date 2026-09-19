@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
-import { COMING_SOON_ONLY, PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
-import { HOUSE_LOGIN, HOUSE_NAV } from "@/lib/house-launch";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -72,9 +71,9 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
 const fullNavigation: NavItem[] = [
-  { label: "Brands", href: "/brands" },
+  { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
-  { label: "Customise", href: "/customise" },
+  { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
   {
     label: "Connect",
@@ -87,17 +86,25 @@ const fullNavigation: NavItem[] = [
   },
 ];
 
-const launchNavigation: NavItem[] = HOUSE_NAV.map((item) => ({ ...item }));
+const launchNavigation: NavItem[] = [
+  { label: "Our Brands", href: "/brands" },
+  { label: "Build Your Rifle", href: "/customise" },
+  { label: "SA-USA", href: "/usa" },
+];
 
 const navigation = COMING_SOON_ONLY ? launchNavigation : fullNavigation;
 
 const footerExplore = COMING_SOON_ONLY
-  ? HOUSE_NAV.map((item) => ({ ...item }))
+  ? [
+      { label: "Our Brands", href: "/brands" },
+      { label: "Build Your Rifle", href: "/customise" },
+      { label: "SA-USA", href: "/usa" },
+    ]
   : [
-      { label: "Brands", href: "/brands" },
+      { label: "Our Brands", href: "/brands" },
       { label: "Associated Brands", href: "/brands/associated" },
       { label: "Specials", href: "/specials" },
-      { label: "Customise", href: "/customise" },
+      { label: "Build Your Rifle", href: "/customise" },
       { label: "SA-USA", href: "/usa" },
       { label: "Connect", href: "/contact" },
     ];
@@ -190,13 +197,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
-            {PUBLIC_CLIENT_LOGIN ? (
+            {!COMING_SOON_ONLY ? (
               <Link
-                href={HOUSE_LOGIN.href}
+                href="/account"
                 className="portal-link"
-                aria-label="Login"
+                aria-label="Client login"
               >
-                <span>{HOUSE_LOGIN.label}</span>
+                <span>Client Login</span>
                 <ArrowUpRight size={15} />
               </Link>
             ) : null}
@@ -260,9 +267,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   </Link>
                 ),
               )}
-              {PUBLIC_CLIENT_LOGIN ? (
-                <Link href={HOUSE_LOGIN.href} onClick={() => setOpen(false)}>
-                  {HOUSE_LOGIN.label}
+              {!COMING_SOON_ONLY ? (
+                <Link href="/account" onClick={() => setOpen(false)}>
+                  Client Login
                   <ArrowUpRight />
                 </Link>
               ) : null}
@@ -303,7 +310,7 @@ export function SiteFooter() {
         </div>
         <div>
           <span className="eyebrow">YOUR SPACE</span>
-          {PUBLIC_CLIENT_LOGIN ? <Link href={HOUSE_LOGIN.href}>{HOUSE_LOGIN.label}</Link> : null}
+          {!COMING_SOON_ONLY ? <Link href="/account">Client Login</Link> : null}
           {!COMING_SOON_ONLY ? <Link href="/news">News</Link> : null}
           <a href="mailto:info@customnation.co.za">Contact the team</a>
           {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}
@@ -358,7 +365,31 @@ export function PageIntro({
 }
 
 export function ComingSoonHeader() {
-  return <SiteHeader overlay />;
+  return (
+    <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header className="site-header header-overlay coming-soon-header">
+        <div className="header-inner wrap">
+          <Link href="/" className="logo-link" aria-label="Custom Nation home">
+            <img
+              src="/images/custom-nation-logo.png"
+              alt="Custom Nation — Precision Rifle Works"
+              width={180}
+              height={87}
+            />
+          </Link>
+          <nav className="desktop-nav" aria-label="Preview navigation">
+            <Link href="/brands">Our Brands</Link>
+            <Link href="/customise">Build Your Rifle</Link>
+            <Link href="/usa">SA-USA</Link>
+            <Link href="/account">Client login</Link>
+          </nav>
+        </div>
+      </header>
+    </>
+  );
 }
 
 export function ComingSoonFooter() {

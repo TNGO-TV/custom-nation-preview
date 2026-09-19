@@ -1,4 +1,4 @@
-# Checkpoint — CN M12: homepage / house launch-ready
+# Checkpoint — CN M12: FullHome audit + leftover cleanup
 
 Updated 19 September 2026.
 
@@ -10,35 +10,38 @@ Updated 19 September 2026.
 - Domain: customnation.co.za
 - See **AGENTS.md** for locked rules.
 
-## What we found
+## Audit (do not rebuild)
 
-The house restructure is already on this tree. We adapted that work rather than rewriting the homepage.
+The open homepage is **already in this repo**. Jonathan did not restore it. Coming Soon is a splash that covers it.
 
-- **44d1279** — Hero: “Custom Nation. Built on excellence.”
-- **6231e32** — Homepage intro, stacked brand strips, SA–USA band
-- **5bc270d** / **ab90a17** — Coming Soon homepage / gate back on
-- **dc71d6f** / **41cd1fd** — Cream/ink/red house, photographs first
+`63feb49` (`Houses: IBI, Hardy, Grayboe, VOERE cutouts, ARC Xylo hero, MDT.`) is the house commit on this branch. FullHome on that SHA and on HEAD is the same structure:
 
-Paint matching studio is **not** in this repo’s history and is still gone. No `/studio`, no paint-matching route, no CTA.
+1. Hero — “Custom Nation. Built on excellence.”
+2. Brand strips — exclusive houses
+3. SA–USA band
+4. Specials (if any)
+5. Builder
+6. News desk (latest three)
+7. Closing — “Build a rifle.”
 
-M10 only deepened `/usa`. Coming Soon copy was still website-migration language (“The new Custom Nation site”, “while the public pages finish”). Nav labels were “Our Brands / Build Your Rifle / Client login” on the splash and missing Login on the inner-page header.
+`src/routes/index.tsx` still does `COMING_SOON_ONLY ? <ComingSoonHome /> : <FullHome />`. The splash is only a cover. First-pass M12 copy/nav rewrites of that splash were reverted.
 
-## This milestone (M12)
+Paint matching studio is not in this tree (no route, no house CTA). Why Choose Us / “latest trends” are already off FullHome.
 
-- Coming Soon homepage now reads as a precision rifle house, not a “new website” holding page. Headline from **44d1279** kept.
-- Full-home file copy tightened for the later gate flip. Leftover “Why Choose Us / latest trends” stay gone. The 20–30% shelf line is off the homepage files.
-- Top chrome is one header: **Brands / Customise / SA-USA / Login**. Same labels on `/`, `/brands`, `/customise`, `/usa`.
-- `COMING_SOON_ONLY = true`. Gate not flipped.
-- `/news` is still **not** allowlisted. Operations → News still saves and publishes. Launch flip steps are in `docs/GO-LIVE.md`.
-- No public formula strip on the house. Brand houses not wiped.
-- No deploy. Draft PR for CoS only.
+## News
 
-## /news launch flip (short)
+FullHome `NewsSidebar` already reads `usePublishedContent().articles`. On the Worker, `server/public-content.ts` overlays published Operations → News articles. File seed articles are the fallback.
 
-1. When Jonathan says open the house: set `COMING_SOON_ONLY` to `false`. That opens `/news` with the rest of the house.
-2. Do **not** add `/news` to the Coming Soon allow-list unless he asks for news-only.
-3. After the flip: check a published article on `/news`, its detail page, and the homepage latest-three band.
+Public `/news` is **not** on the Coming Soon allow-list. It stays redirected until the house opens. Ops CMS still saves and publishes.
+
+## Gate
+
+`COMING_SOON_ONLY = true`. This milestone did not touch the flag.
+
+**To reveal FullHome publicly: flip `COMING_SOON_ONLY` to false — CoS/Jonathan only.**
+
+That single flip also opens `/news` with the rest of the house. Do not add `/news` to the allow-list as a half-open preview unless he asks. More notes in `docs/GO-LIVE.md`.
 
 ## STOP
 
-One milestone done. Do not merge, deploy, or start the next milestone until Jonathan (or CoS) says so.
+One milestone done. Do not merge, deploy, or flip the gate until Jonathan (or CoS) says so.

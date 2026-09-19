@@ -9,8 +9,8 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/customise")({
   head: () =>
     pageHead(
-      "Customise | Custom Nation",
-      "Customise a precision rifle. Choose a Hardy, Grayboe, ARC or Warrior stock, then action, barrel and trigger. A quote is not an order.",
+      "Build Your Rifle | Custom Nation",
+      "Build a custom precision rifle. Choose a Hardy, Grayboe, ARC or Warrior stock, then action, barrel and trigger. A quote is not an order.",
       "/customise",
       { image: "https://customnation.co.za/images/configurator/hardy-hybrid.png", index: true },
     ),

@@ -15,33 +15,31 @@ export function UsaBuyPage() {
         <section className="usa-launch-hero">
           <div className="wrap usa-launch-hero-inner">
             <p className="usa-kicker">{copy.heroEyebrow}</p>
-            <h1>
-              {copy.heroTitle}
-            </h1>
+            <h1>{copy.heroTitle}</h1>
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
               <a className="button red" href="#sa-usa-path">
-                See the SA → USA path <ArrowUpRight size={18} />
+                The path <ArrowUpRight size={18} />
               </a>
               <Link className="button outline" href="/customise">
                 Build this rifle <ArrowUpRight size={18} />
               </Link>
             </div>
-            <dl className="usa-stats">
-              <div>
-                <dt>From</dt>
-                <dd>South Africa</dd>
-              </div>
-              <div>
-                <dt>Source</dt>
-                <dd>USA / EU</dd>
-              </div>
-              <div>
-                <dt>Then</dt>
-                <dd>Custom Nation quotes</dd>
-              </div>
-            </dl>
           </div>
+          <dl className="usa-stats wrap">
+            <div>
+              <dt>From</dt>
+              <dd>South Africa</dd>
+            </div>
+            <div>
+              <dt>Source</dt>
+              <dd>USA / EU</dd>
+            </div>
+            <div>
+              <dt>Quote</dt>
+              <dd>One figure</dd>
+            </div>
+          </dl>
         </section>
 
         {COMING_SOON_ONLY ? (

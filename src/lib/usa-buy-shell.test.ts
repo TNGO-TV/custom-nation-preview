@@ -132,8 +132,8 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
     const shell = usaBuyShellPublicText();
     assert.doesNotMatch(shell, PRETORIA_BRAND_MISUSE);
     assert.match(shell, /Custom Nation confirms a quote/);
-    assert.match(shell, /Then Custom Nation quotes/);
-    assert.match(shell, /conversation with Custom Nation/);
+    assert.match(shell, /Custom Nation takes the request/);
+    assert.match(shell, /Request\. Source\. Quote/);
 
     const copy = cmsUsaCopy();
     const cmsText = [
@@ -144,8 +144,9 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
       copy.quoteIntro,
     ].join("\n");
     assert.doesNotMatch(cmsText, PRETORIA_BRAND_MISUSE);
-    assert.match(copy.pathTitle, /Ask Custom Nation/);
-    assert.match(copy.steps[1].title, /Talk to Custom Nation/);
+    assert.match(copy.heroTitle, /The SA–USA path/);
+    assert.match(copy.pathTitle, /Off the catalogue/);
+    assert.match(copy.steps[1].title, /The confirmation/);
 
     for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
@@ -182,5 +183,44 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
         assert.fail(`${rel} lists or invents branch cities`);
       }
     }
+  });
+});
+
+const ASK_SLOGAN = /\b(?:ask|talk to)\s+(?:pretoria|custom nation)\b/i;
+
+describe("CN M17: /usa adult Custom Nation voice", () => {
+  it("keeps Coming Soon on and /usa on the preview path", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.equal(comingSoonShouldRedirect("/usa"), false);
+  });
+
+  it("drops Ask/Talk-to slogans and writes central-command copy", () => {
+    const copy = cmsUsaCopy();
+    const cmsText = [
+      copy.heroEyebrow,
+      copy.heroTitle,
+      copy.heroBody,
+      copy.pathTitle,
+      copy.pathIntro,
+      ...copy.steps.flatMap((step) => [step.title, step.body, step.status]),
+      copy.quoteIntro,
+      ...copy.quotes.flatMap((card) => [card.title, card.body, card.hold]),
+      copy.contactIntro,
+    ].join("\n");
+    const shell = usaBuyShellPublicText();
+    const page = readSrc("../components/usa-page.tsx");
+
+    assert.doesNotMatch(cmsText, ASK_SLOGAN);
+    assert.doesNotMatch(shell, ASK_SLOGAN);
+    assert.doesNotMatch(page, ASK_SLOGAN);
+    assert.doesNotMatch(cmsText, /found something not on this site/i);
+    assert.doesNotMatch(cmsText, /that is what this page is for/i);
+    assert.doesNotMatch(cmsText, /ask custom nation|talk to custom nation|ask pretoria/i);
+    assert.match(copy.heroTitle, /The SA–USA path/);
+    assert.match(copy.heroBody, /One South African figure/);
+    assert.match(copy.pathIntro, /No public checkout/);
+    assert.match(shell, /no public checkout/);
+    assert.equal(publicUsaTextHasFormula(cmsText), false);
+    assert.equal(publicUsaTextHasFormula(shell), false);
   });
 });

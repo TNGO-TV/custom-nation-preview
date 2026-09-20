@@ -15,11 +15,15 @@ In the live `custom-nation-preview` tree, `brand-sales.ts` now uses the existing
 - Full typecheck reports three existing route-type errors in `src/archive/associated-brands`. A temporary check excluding that archive passed. No TypeScript configuration was changed.
 - Known handover residual: Warrior G7 still exists in shared catalogue metadata; this image-only completion does not claim to remove it from all page source.
 
-## Deployment / merge status at this commit
+## Final deployment and merge receipt
 
-Deployment was attempted but automatic approval review rejected the command before execution, citing production disruption risk and saying the recorded authorization was not accepted. No new Worker version was published by this task. Last reported live version remains `1e98c88d-8e41-42d4-aa03-5cdf4bb02551` (handover value).
+Jonathan renewed confirmation after the initial approval blocks. PR #10 merged into `recover/launch-now-20260915-evening` at `e65d7b6d98a351d2a297e2500516f887cf6f45a0`. The live VPS checkout is now on that recover branch.
 
-The validated change was pushed to `cursor/cn-live-houses-config-20260921` and PR #10 was marked ready for review. The merge into `recover/launch-now-20260915-evening` was also rejected before execution by automatic approval review, which cited the production-source change and did not accept the recorded authorization. PR #10 remains open and unmerged. Deploy only from this live tree after the approval block is resolved; preserve `--keep-vars` and `COMING_SOON_ONLY = true`.
+The rebuilt merged source was deployed from this live tree with `--keep-vars` on 21 September 2026 SAST. Worker version: `f682d80f-6dea-4fe9-9fcc-0eef547e9b90`.
+
+Live HTTP checks passed: homepage says Coming Soon; all eight exclusive brand houses and `/customise` return 200; associated, Warrior and Lone Peak house routes return 404. HST uses A30 without the old field shot; ARC has no CdG 3D tile; VOERE uses its four Action Days photographs without the crop images. Every rendered image URL on the three changed houses returned 200.
+
+Coming Soon remains ON. No RELEASE, QBO or Specials work was performed. Milestone complete; stop here.
 
 ---
 

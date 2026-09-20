@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
 import { homeMediaFit } from "./home-media.ts";
+import { mdtHero } from "./mdt-house.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -101,5 +102,19 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     for (const source of houseSweep) {
       assert.doesNotMatch(source, /paint matching studio|matching studio|\/paint-matching/i);
     }
+  });
+});
+
+describe("photo-drop dests stay locked to house srcs", () => {
+  it("maps MDT hero to the house path", () => {
+    assert.equal(mdtHero.image, "/images/brands/mdt/root/MDT-Hero-One.jpg");
+    const drop = JSON.parse(readSrc("./photo-drop.json")) as {
+      copy: { dest: string }[];
+    };
+    const dests = drop.copy.map((row) => row.dest);
+    assert.ok(dests.includes("public/images/brands/mdt/root/MDT-Hero-One.jpg"));
+    assert.ok(dests.includes("public/images/brand-photography/international-barrels/rimfire-prefit.jpg"));
+    assert.ok(dests.includes("public/images/brand-photography/international-barrels/hmb-6.jpg"));
+    assert.ok(!dests.some((dest) => dest.includes("ibi-carbon-barrels.png")));
   });
 });

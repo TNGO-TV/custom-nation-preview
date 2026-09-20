@@ -27,7 +27,8 @@ export const Route = createFileRoute("/brands_/$slug")({
     const brand = brands.find((item) => item.slug === params.slug);
     if (!brand) throw notFound();
     if (brand.relationship === "associated") {
-      throw redirect({ to: "/brands/associated", hash: brand.slug });
+      // Associated brands page retired 2026-09-20 — archived under src/archive/associated-brands/
+      throw notFound();
     }
     return { brand };
   },

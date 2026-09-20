@@ -11,7 +11,7 @@ export const Route = createFileRoute("/brands")({
   head: () =>
     pageHead(
       "Brands | Custom Nation",
-      "Exclusive manufacturers represented in South Africa. Associated brands sit on the same build.",
+      "Exclusive manufacturers represented in South Africa.",
       "/brands",
       { index: !COMING_SOON_ONLY },
     ),
@@ -39,13 +39,10 @@ function BrandsPage() {
               South Africa
             </p>
             <h1>The line.</h1>
-            <p>Exclusive manufacturers. Associated names sit on the same Custom Nation build.</p>
+            <p>Exclusive manufacturers represented in South Africa.</p>
             <div className="actions">
               <Link className="button red" href="/customise">
                 Build a rifle <ArrowUpRight size={18} />
-              </Link>
-              <Link className="text-link light-link" href="/brands/associated">
-                Associated brands <ArrowUpRight size={16} />
               </Link>
             </div>
           </div>

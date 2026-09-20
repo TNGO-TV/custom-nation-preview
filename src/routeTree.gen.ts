@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
-import { Route as AssociatedBrandsRouteImport } from './routes/associated-brands'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -24,7 +23,6 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SpecialsRouteImport } from './routes/specials'
 import { Route as UsaRouteImport } from './routes/usa'
 import { Route as BrandsSlugRouteImport } from './routes/brands_.$slug'
-import { Route as BrandsAssociatedRouteImport } from './routes/brands_.associated'
 import { Route as CollectionSlugRouteImport } from './routes/collection.$slug'
 import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
 import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
@@ -44,11 +42,6 @@ const AboutRoute = AboutRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AssociatedBrandsRoute = AssociatedBrandsRouteImport.update({
-  id: '/associated-brands',
-  path: '/associated-brands',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrandsRoute = BrandsRouteImport.update({
@@ -106,11 +99,6 @@ const BrandsSlugRoute = BrandsSlugRouteImport.update({
   path: '/brands/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const BrandsAssociatedRoute = BrandsAssociatedRouteImport.update({
-  id: '/brands_/associated',
-  path: '/brands/associated',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CollectionSlugRoute = CollectionSlugRouteImport.update({
   id: '/collection/$slug',
   path: '/collection/$slug',
@@ -141,7 +129,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
@@ -153,7 +140,6 @@ export interface FileRoutesByFullPath {
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
-  '/brands/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
@@ -164,7 +150,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
@@ -176,7 +161,6 @@ export interface FileRoutesByTo {
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
-  '/brands/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
@@ -188,7 +172,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
-  '/associated-brands': typeof AssociatedBrandsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
@@ -200,7 +183,6 @@ export interface FileRoutesById {
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands_/$slug': typeof BrandsSlugRoute
-  '/brands_/associated': typeof BrandsAssociatedRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/news_/$slug': typeof NewsSlugRoute
   '/operations_/sa-usa': typeof OperationsSaUsaRoute
@@ -213,7 +195,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/associated-brands'
     | '/brands'
     | '/calculator'
     | '/contact'
@@ -225,7 +206,6 @@ export interface FileRouteTypes {
     | '/specials'
     | '/usa'
     | '/brands/$slug'
-    | '/brands/associated'
     | '/collection/$slug'
     | '/news/$slug'
     | '/operations/sa-usa'
@@ -236,7 +216,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/associated-brands'
     | '/brands'
     | '/calculator'
     | '/contact'
@@ -248,7 +227,6 @@ export interface FileRouteTypes {
     | '/specials'
     | '/usa'
     | '/brands/$slug'
-    | '/brands/associated'
     | '/collection/$slug'
     | '/news/$slug'
     | '/operations/sa-usa'
@@ -259,7 +237,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
-    | '/associated-brands'
     | '/brands'
     | '/calculator'
     | '/contact'
@@ -271,7 +248,6 @@ export interface FileRouteTypes {
     | '/specials'
     | '/usa'
     | '/brands_/$slug'
-    | '/brands_/associated'
     | '/collection/$slug'
     | '/news_/$slug'
     | '/operations_/sa-usa'
@@ -283,7 +259,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
-  AssociatedBrandsRoute: typeof AssociatedBrandsRoute
   BrandsRoute: typeof BrandsRoute
   CalculatorRoute: typeof CalculatorRoute
   ContactRoute: typeof ContactRoute
@@ -295,7 +270,6 @@ export interface RootRouteChildren {
   SpecialsRoute: typeof SpecialsRoute
   UsaRoute: typeof UsaRoute
   BrandsSlugRoute: typeof BrandsSlugRoute
-  BrandsAssociatedRoute: typeof BrandsAssociatedRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
   NewsSlugRoute: typeof NewsSlugRoute
   OperationsSaUsaRoute: typeof OperationsSaUsaRoute
@@ -324,13 +298,6 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/associated-brands': {
-      id: '/associated-brands'
-      path: '/associated-brands'
-      fullPath: '/associated-brands'
-      preLoaderRoute: typeof AssociatedBrandsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/brands': {
@@ -410,13 +377,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrandsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/brands_/associated': {
-      id: '/brands_/associated'
-      path: '/brands/associated'
-      fullPath: '/brands/associated'
-      preLoaderRoute: typeof BrandsAssociatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/collection/$slug': {
       id: '/collection/$slug'
       path: '/collection/$slug'
@@ -459,7 +419,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
-  AssociatedBrandsRoute: AssociatedBrandsRoute,
   BrandsRoute: BrandsRoute,
   CalculatorRoute: CalculatorRoute,
   ContactRoute: ContactRoute,
@@ -471,7 +430,6 @@ const rootRouteChildren: RootRouteChildren = {
   SpecialsRoute: SpecialsRoute,
   UsaRoute: UsaRoute,
   BrandsSlugRoute: BrandsSlugRoute,
-  BrandsAssociatedRoute: BrandsAssociatedRoute,
   CollectionSlugRoute: CollectionSlugRoute,
   NewsSlugRoute: NewsSlugRoute,
   OperationsSaUsaRoute: OperationsSaUsaRoute,

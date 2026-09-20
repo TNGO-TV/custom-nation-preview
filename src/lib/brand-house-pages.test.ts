@@ -11,7 +11,7 @@ function readSrc(rel: string) {
 const brandSources = [
   readSrc("../routes/brands.tsx"),
   readSrc("../routes/brands_.$slug.tsx"),
-  readSrc("../routes/brands_.associated.tsx"),
+  readSrc("../archive/associated-brands/brands_.associated.tsx"),
   readSrc("../components/brand-directory.tsx"),
   readSrc("../components/brand-editorial.tsx"),
   readSrc("../styles/brand-content.css"),
@@ -23,16 +23,24 @@ describe("CN M15: brand pages house redesign", () => {
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
   });
 
-  it("gives listing and associated an editorial house hero", () => {
+  it("gives listing an editorial house hero; associated page is archived not live", () => {
     const listing = readSrc("../routes/brands.tsx");
-    const associated = readSrc("../routes/brands_.associated.tsx");
+    const archived = readSrc("../archive/associated-brands/brands_.associated.tsx");
     assert.match(listing, /className="brand-house brand-index"/);
     assert.match(listing, /brand-index-hero/);
     assert.match(listing, /HOUSE_HERO/);
     assert.match(listing, /The line\./);
-    assert.match(associated, /className="brand-house associated-house"/);
-    assert.match(associated, /brand-index-hero/);
+    assert.doesNotMatch(listing, /\/brands\/associated/);
+    assert.match(archived, /className="brand-house associated-house"/);
+    assert.match(archived, /brand-index-hero/);
     assert.doesNotMatch(listing, /directory-page/);
+  });
+
+  it("retires associated brands from live routes", () => {
+    const slug = readSrc("../routes/brands_.$slug.tsx");
+    assert.match(slug, /relationship === "associated"/);
+    assert.match(slug, /throw notFound\(\)/);
+    assert.doesNotMatch(slug, /to: "\/brands\/associated"/);
   });
 
   it("uses photography frames, not white WordPress tiles", () => {

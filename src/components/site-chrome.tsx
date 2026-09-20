@@ -24,16 +24,6 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
   const brand = path.match(/^\/brands\/([^/?]+)$/);
   if (brand) {
     const slug = brand[1];
-    if (slug === "associated") {
-      return (
-        <RouterLink
-          to="/brands/associated"
-          hash={hash || undefined}
-          onClick={onClick}
-          {...rest}
-        />
-      );
-    }
     return (
         <RouterLink
           to="/brands/$slug"
@@ -102,7 +92,6 @@ const footerExplore = COMING_SOON_ONLY
     ]
   : [
       { label: "Our Brands", href: "/brands" },
-      { label: "Associated Brands", href: "/brands/associated" },
       { label: "Specials", href: "/specials" },
       { label: "Build Your Rifle", href: "/customise" },
       { label: "SA-USA", href: "/usa" },

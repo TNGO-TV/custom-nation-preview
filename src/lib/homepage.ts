@@ -12,7 +12,7 @@ const defaults: HomepageCopy = {
   brandsEyebrow: "The family",
   brandsTitle: "Our brands.",
   brandsSubtitle: "",
-  brandsIntro: "Each house has its own page. Associated names sit on the same build.",
+  brandsIntro: "Each house has its own page.",
   experienceEyebrow: "The trade",
   experienceTitle: "You deal with the source.",
   experienceBody1:

@@ -39,11 +39,6 @@ export function InnerPage({
                 You deal with the source. A licensed US FFL and a licensed South African
                 company. We quote the rifle. A quote is not an order.
               </p>
-              <p>
-                Associated names — Lone Peak, Terminus, Faxon, Warrior, TriggerTech,
-                Borden, Proof Research, Custom Rifle Barrels, Lothar Walther — sit on
-                the same build.
-              </p>
               <Link className="button red" href="/customise">
                 Build this rifle
               </Link>

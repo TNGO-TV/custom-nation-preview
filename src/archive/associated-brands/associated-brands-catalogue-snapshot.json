@@ -1,0 +1,231 @@
+{
+  "archivedAt": "2026-09-20",
+  "note": "Associated brands retired from live routes/nav/public listings. Core exclusive houses retained. Keep git history.",
+  "brands": [
+    {
+      "slug": "borden",
+      "name": "Borden Accuracy",
+      "shortName": "Borden",
+      "origin": "United States",
+      "categories": [
+        "Actions"
+      ],
+      "description": "Jim Borden opened a one-man shop in Pennsylvania in 1987. Rimrock actions followed. Benchrest, F-Class and hunting rifles still come out of that family workshop.",
+      "headline": "COMPETITION IS IN THE NAME.",
+      "story": [
+        "Borden Accuracy began in August 1987 as Jim Borden\u2019s gunsmithing shop. He had been a mechanical engineer and a competitive shooter. The business went full-time in 1994; sons John and Jimmy and the wider family joined as demand grew.",
+        "In-house Rimrock actions started in 2001 in Springville, Pennsylvania. The shop is known in benchrest, F-Class, PRS and silhouette. Precision actions are what we introduce here."
+      ],
+      "logo": "/images/brands/borden.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/",
+        "https://bordenrifles.com/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 160,
+      "relationship": "associated",
+      "sortOrder": 101
+    },
+    {
+      "slug": "custom-rifle-barrels",
+      "name": "CRB \u2014 Custom Rifle Barrels",
+      "shortName": "CRB",
+      "origin": "United States",
+      "categories": [
+        "Barrels"
+      ],
+      "description": "Custom Rifle Barrels from Hammon, Oklahoma. Single-point cut, 416R stainless, hand-lapped \u2014 a shop run by PRS champions.",
+      "headline": "HAMMON, OKLAHOMA. CRB.",
+      "story": [
+        "CRB is Custom Rifle Barrels, in Hammon, Oklahoma. Austin Orgain acquired the Hawk Hill Customs barrel equipment, learned the process from Shawn Burkholden, and set the machines up in his hometown.",
+        "Every CRB blank is 4-groove, single-point cut from 416R stainless and hand-lapped. Orgain is a two-time PRS overall season champion; the shop is co-managed with Austin Buschman. Contour, twist and pre-fit are confirmed with the team."
+      ],
+      "logo": "/images/brands/custom-rifle-barrels.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/",
+        "https://customnation.co.za/Complete-Rifles/",
+        "https://customriflebarrels.com/product-category/crb-barrel-blanks/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 100,
+      "relationship": "associated",
+      "sortOrder": 102
+    },
+    {
+      "slug": "faxon",
+      "name": "Faxon Firearms",
+      "shortName": "Faxon",
+      "origin": "United States",
+      "categories": [
+        "Actions"
+      ],
+      "description": "Cincinnati machining, then firearms. Faxon Machining dates to 1978; Faxon Firearms to 2012. The FX7 is their precision bolt-action family.",
+      "headline": "CINCINNATI. THEN THE FX7.",
+      "story": [
+        "Faxon Firearms grew out of Faxon Machining, a Cincinnati shop Bob Faxon started in 1978. Aerospace, medical and defence work came first. In 2012 a corner of that factory became Faxon Firearms.",
+        "The FX7 is the bolt-action family we represent: a Remington 700 short-action footprint, 416R stainless receiver, six-lug bolt. Barreled actions are assembled and headspaced in Ohio. The rest of Faxon\u2019s AR line is a different story \u2014 this page is the FX7."
+      ],
+      "logo": "/images/brands/faxon.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/Precision-Actions/"
+      ],
+      "logoWidth": 300,
+      "logoHeight": 304,
+      "relationship": "associated",
+      "sortOrder": 104
+    },
+    {
+      "slug": "lone-peak-arms",
+      "name": "Lone Peak Arms",
+      "shortName": "Lone Peak",
+      "origin": "United States",
+      "categories": [
+        "Actions"
+      ],
+      "description": "Hyde Park, Utah. Lone Peak Arms has made Fuzion and Razor precision bolt actions since 2014 \u2014 416R stainless or titanium, Remington 700 footprint.",
+      "headline": "FROM UTAH. FUZION AND RAZOR.",
+      "story": [
+        "Lone Peak Arms was founded in Hyde Park, Utah in 2014 to make precision bolt actions for Remington 700-configuration rifles. The two names are Razor and Fuzion, in stainless 416R or 6Al-4V titanium, short or long, left or right.",
+        "Razor is the original hunting-leaning action. Fuzion adds the integral Picatinny rail. One-piece bolts are machined from pre-hardened 4340. Built for hunters, tactical rifles and long-range competition."
+      ],
+      "logo": "/images/brands/lone-peak-arms.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/Precision-Actions/",
+        "https://lonepeakarms.com/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 100,
+      "relationship": "associated",
+      "sortOrder": 109
+    },
+    {
+      "slug": "lothar-walther",
+      "name": "Lothar Walther",
+      "shortName": "Lothar Walther",
+      "origin": "Germany",
+      "categories": [
+        "Barrels"
+      ],
+      "description": "Button-rifled barrels since 1 July 1925. Lothar Walther, youngest son of Carl Walther, founded the company in Zella-Mehlis; it has been in K\u00f6nigsbronn since after the war.",
+      "headline": "A NAME THAT GOES BACK TO 1925.",
+      "story": [
+        "Lothar Walther, engineer and the youngest son of Carl Walther, founded LOTHAR WALTHER on 1 July 1925 in Zella-Mehlis, then the centre of German gunmaking. He specialised in button-rifled barrels. After the Second World War the family started again in K\u00f6nigsbronn, Baden-W\u00fcrttemberg, where the factory still stands.",
+        "The company now lists more than 240 calibres for target, hunting, muzzle-loading and air guns. A century of barrel making, still a family name. Twist, contour and steel are confirmed with the team."
+      ],
+      "logo": "/images/brands/lothar-walther.png",
+      "logoDark": true,
+      "sources": [
+        "https://customnation.co.za/AMERICAN-RIFLE-CO/",
+        "https://www.lothar-walther.com/additional-links/history/"
+      ],
+      "logoWidth": 389,
+      "logoHeight": 40,
+      "relationship": "associated",
+      "sortOrder": 110
+    },
+    {
+      "slug": "proof-research",
+      "name": "PROOF Research",
+      "shortName": "PROOF",
+      "origin": "United States",
+      "categories": [
+        "Barrels"
+      ],
+      "description": "Carbon-fibre-wrapped match barrels from Columbia Falls, Montana. PROOF Research: a 416R stainless core, aerospace carbon, and a steel line beside it.",
+      "headline": "CARBON AND STEEL FROM MONTANA.",
+      "story": [
+        "PROOF Research was formed in Columbia Falls, Montana, just outside Glacier National Park, from a 2011 joint venture between Jense Precision and Advanced Barrel Systems. The idea was simple: apply aerospace composites to a match-grade steel barrel.",
+        "Carbon barrels start as full-profile 416R stainless blanks, turned down, then wrapped in high-strength carbon fibre. Steel barrels come from the same shop. Heat, weight and contour are a conversation with the team \u2014 we do not list prices here."
+      ],
+      "logo": "/images/brands/proof-research.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/",
+        "https://proofresearch.com/barrels/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 100,
+      "relationship": "associated",
+      "sortOrder": 111
+    },
+    {
+      "slug": "terminus",
+      "name": "Terminus Actions",
+      "shortName": "Terminus",
+      "origin": "United States",
+      "categories": [
+        "Actions"
+      ],
+      "description": "A veteran-owned American shop building 3-lug actions. Zeus is the tactical champion. Apollo Lite is the lighter all-rounder.",
+      "headline": "ZEUS. APOLLO. TERMINUS.",
+      "story": [
+        "Terminus actions are designed, engineered and manufactured in the United States by a veteran-owned company that set out to build a 3-lug, 60-degree rifle action and nothing else.",
+        "Zeus is the over-built tactical receiver: integral recoil lug, 20 MOA rail, DLC, Remington 700 footprint. Apollo Lite is the lighter sibling. Threaded trigger pins are their own patented detail. Short or long, the rest is specified with us."
+      ],
+      "logo": "/images/brands/terminus.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/Precision-Actions/",
+        "https://terminusactions.com/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 100,
+      "relationship": "associated",
+      "sortOrder": 112
+    },
+    {
+      "slug": "triggertech",
+      "name": "TriggerTech",
+      "shortName": "TriggerTech",
+      "origin": "Canada",
+      "categories": [
+        "Triggers"
+      ],
+      "description": "Zero Creep, from Canada. Mats Lipowski and Greg Baniak prototyped the idea in 2012. Diamond is the family we feature.",
+      "headline": "ZERO CREEP. FROM CANADA.",
+      "story": [
+        "TriggerTech began when mechanical engineer Mats Lipowski missed a buck on a gritty crossbow trigger. With fellow engineer Greg Baniak he built a rolling-friction prototype in 2012 in a Canadian basement. That Zero Creep idea became a company.",
+        "Diamond is the family at Custom Nation \u2014 flat or round lever, for Remington 700-clone actions. Primary and Special sit behind it in the wider TriggerTech line. We fit Diamond; other models can be discussed with the team."
+      ],
+      "logo": "/images/brands/triggertech.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/AMERICAN-RIFLE-CO/",
+        "https://triggertech.com/pages/about-us"
+      ],
+      "logoWidth": 800,
+      "logoHeight": 136,
+      "relationship": "associated",
+      "sortOrder": 113
+    },
+    {
+      "slug": "warrior",
+      "name": "Warrior",
+      "shortName": "Warrior",
+      "origin": "South Africa",
+      "categories": [
+        "Stocks & chassis"
+      ],
+      "description": "A South African chassis. Warrior\u2019s Gen 7 Comp is built here for competition and long-range \u2014 quick-adjust cheek piece, wide forend, flat barricade stop.",
+      "headline": "SOUTH AFRICAN BY DESIGN.",
+      "story": [
+        "Warrior is the South African name in our stock and chassis list. The Gen 7 Comp is their competition chassis: a wider 50 mm forend, a flat magwell barricade stop, a quick-adjust cheek piece and M-LOK along the rail.",
+        "It is made for PRS-style stages and long-range work, not as a hunting sporter. Full, medium, short or no top rail \u2014 the configuration is confirmed with the team. Among American, European and New Zealand manufacturers, this one is local."
+      ],
+      "logo": "/images/brands/warrior.png",
+      "logoDark": false,
+      "sources": [
+        "https://customnation.co.za/",
+        "https://customnation.co.za/Complete-Rifles/"
+      ],
+      "logoWidth": 200,
+      "logoHeight": 80,
+      "relationship": "associated",
+      "sortOrder": 115
+    }
+  ]
+}

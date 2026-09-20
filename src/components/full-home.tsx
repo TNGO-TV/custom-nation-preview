@@ -92,11 +92,6 @@ export function FullHome() {
                 );
               })}
             </div>
-            <p className="home-houses-more">
-              <Link className="text-link" href="/brands/associated">
-                Associated names <ArrowUpRight size={16} />
-              </Link>
-            </p>
           </div>
         </section>
 

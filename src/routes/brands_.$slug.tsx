@@ -133,9 +133,9 @@ function BrandPage() {
                         return (
                           <figure key={model.slug} className="brand-photo-tile house-photo-tile">
                             <div className={`brand-photo-frame house-frame fit-${photoHouseFit(image)}`}>
-                              <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                              <img src={image} alt={brand.slug === "american-rifle-company" ? "" : model.name} loading="lazy" decoding="async" />
                             </div>
-                            <figcaption>{model.name}</figcaption>
+                            {brand.slug === "american-rifle-company" ? null : <figcaption>{model.name}</figcaption>}
                           </figure>
                         );
                       })}

@@ -40,7 +40,7 @@ export const hardyModels = [
     id: "project-x",
     name: "Project X",
     copy: "Simple. There's nothing else out there that contains all the features that we wanted from a rifle of this kind. We wanted to use our cutting-edge Hybrid technology but incorporate it into a simplified version without the interchangeable barrel feature.",
-    image: "/images/hardy-project-x.png",
+    image: "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg",
   },
   {
     id: "project-x-hunter",

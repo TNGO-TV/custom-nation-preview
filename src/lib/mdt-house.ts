@@ -151,7 +151,7 @@ export const mdtProducts: MdtProduct[] = [
       { name: "ACC Elite Chassis System", image: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp" },
     ],
     dimensionsImage: "/images/brands/mdt/acc-elite/ACC-Elite-Dimensions-Diagram.avif",
-    dimensionsLabel: "MDT TAC ACC ELITE DIMENSIONS HERO",
+    dimensionsLabel: "MDT TAC ACC Elite Dimensions Hero",
     lifestyle: [
       { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite full rifle" },
       { src: "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp", caption: "ACC Elite" },

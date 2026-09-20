@@ -8,13 +8,9 @@ export type MdtProduct = {
   id: string;
   slug: string;
   name: string;
-  kicker: string;
-  headline: string;
-  story: string[];
   heroImage: string;
   heroAlt: string;
   cartImage: string;
-  cartLine: string;
   quoteHref: string;
   features: MdtFeatureTile[];
   specs: MdtSpecGroup[];
@@ -40,13 +36,9 @@ export const mdtProducts: MdtProduct[] = [
     id: "drt",
     slug: "mdt-drt-chassis-system",
     name: "DRT Chassis System",
-    kicker: "Dead Right There",
-    headline: "",
-    story: [],
     heroImage: "/images/brands/mdt/drt/DRT-Hero-One.jpg",
     heroAlt: "DRT Chassis System",
     cartImage: "/images/brands/mdt/drt/DRT-Hero-One.jpg",
-    cartLine: "DRT Chassis System — South African quote from the book we hold.",
     quoteHref: "/customise?lock=mdt&product=drt",
     features: [
   { caption: "SKELETONIZED MAGNESIUM CHASSIS & BUTTSTOCK", src: "/images/brands/mdt/features/drt/01-skeletonized-magnesium-chassis-buttstock.jpg" },
@@ -115,13 +107,9 @@ export const mdtProducts: MdtProduct[] = [
     id: "acc-elite",
     slug: "mdt-acc-elite",
     name: "ACC Elite Chassis System",
-    kicker: "Built to win",
-    headline: "",
-    story: [],
     heroImage: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp",
     heroAlt: "ACC Elite Chassis System",
     cartImage: "/images/brands/mdt/acc-elite/ACC-Elite.webp",
-    cartLine: "ACC Elite Chassis System — quote the competition chassis in rand.",
     quoteHref: "/customise?lock=mdt&product=acc-elite",
     features: [
   { caption: "ADJUSTABLE M-LOK THUMB REST ON BOTH SIDES", src: "/images/brands/mdt/features/acc-elite/01-adjustable-m-lok-thumb-rest-on-both-sides.jpg" },
@@ -180,13 +168,9 @@ export const mdtProducts: MdtProduct[] = [
     id: "acc-premier-gen2",
     slug: "mdt-acc-premier-gen2",
     name: "ACC Premier Chassis GEN2",
-    kicker: "ACC Premier GEN2",
-    headline: "",
-    story: [],
     heroImage: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp",
     heroAlt: "ACC Premier Chassis GEN2",
     cartImage: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp",
-    cartLine: "ACC Premier GEN2 — quote the chassis system in rand.",
     quoteHref: "/customise?lock=mdt&product=acc-premier-gen2",
     features: [
   { caption: "COMPACT 15\" FOREND", src: "/images/brands/mdt/features/acc-premier/01-compact-15-forend.jpg" },

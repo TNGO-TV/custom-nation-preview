@@ -287,14 +287,6 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
-          <Link href="/" className="logo-link">
-            <img
-              src="/images/custom-nation-logo.png"
-              alt="Custom Nation"
-              width={180}
-              height={87}
-            />
-          </Link>
           <p>
             Exclusive partnerships.
             <br />A South African identity.

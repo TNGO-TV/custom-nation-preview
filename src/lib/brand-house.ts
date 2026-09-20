@@ -10,7 +10,7 @@ const lead: Record<string, string> = {
   "international-barrels": "/images/brand-photography/international-barrels/hmb-6.jpg",
   "american-rifle-company": "/images/brands/arc/xylo-lifestyle.jpg",
   voere: "/images/brand-photography/voere/action-days-1.jpg",
-  "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
+  "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
   mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",
 };
@@ -19,7 +19,6 @@ const fieldShot = new Set([
   "hardy",
   "mdt",
   "american-rifle-company",
-  "hst-mechanik",
   "falcon-optics",
 ]);
 
@@ -32,7 +31,6 @@ export function photoHouseFit(src: string): "cover" | "contain" {
   return /\.(?:png|svg)(?:\?|#|$)/i.test(src) ? "contain" : "cover";
 }
 
-/** Listing/associated cards prefer photography. MDT has no kit still — use the Deuce pairing already on its house. */
 export function listingHousePhoto(slug: string, fallback = "") {
   if (slug === "mdt") return "/images/brands/mdt/root/MDT-Hero-One.jpg";
   return brandHousePhoto(slug, fallback);
@@ -47,21 +45,10 @@ const models: Record<string, string> = {
   "grayboe-halo": "/images/brand-photography/grayboe/halo-hero.jpg",
   "grayboe-phoenix-2": "/images/brand-photography/grayboe/phoenix-hero.jpg",
   "grayboe-core": "/images/brand-photography/grayboe/eagle-hero.jpg",
-  "ibi-stainless-barrels": "/images/brand-photography/barrels/stainless-steel-house.jpg",
-  "ibi-carbon-barrels": "/images/brand-photography/barrels/carbon-fiber-house.jpg",
   "ibi-rimfire-barrels": "/images/brand-photography/international-barrels/rimfire-drop-in.jpg",
-  "ibi-deuce": "/images/brand-photography/international-barrels/deuce-left-nitride.jpg",
-  "ibi-hmb": "/images/brand-photography/international-barrels/ultimatum-hmb-tactical.jpg",
-  "arc-coup-de-grace": "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg",
+  "ibi-deuce": "/images/brand-photography/international-barrels/deuce-left-ss.jpg",
+  "ibi-hmb": "/images/brand-photography/international-barrels/hmb-6.jpg",
   "arc-xylo": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg",
-  "voere-lbw-hunter": "/images/brand-photography/voere/lbw-action.jpg",
-  "voere-hunter-deluxe": "/images/brand-photography/voere/lbw-stock.jpg",
-  "voere-victor-3": "/images/brand-photography/voere/victor-side.jpg",
-  "voere-victor-3-rimfire": "/images/brand-photography/voere/victor-side.jpg",
-  "voere-x5": "/images/brand-photography/voere/x5-trigger.jpg",
-  "voere-x3": "/images/brand-photography/voere/x3-action.jpg",
-  "voere-m2": "/images/brand-photography/voere/m2-stock.jpg",
-  "voere-alpha": "/images/brand-photography/voere/voere-alpha-custom-nation.jpg",
   "hst-a30": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
   "hst-a30s": "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg",
   "falcon-s40i": "/images/falcon-s40i.jpg",

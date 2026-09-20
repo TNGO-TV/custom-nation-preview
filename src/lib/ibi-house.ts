@@ -21,12 +21,12 @@ export const ibiOpenPhoto = `${I}/deuce-left-ss.jpg`;
 export const ibiDifference = {
   stainless: {
     title: "Stainless Steel",
-    image: "/images/brand-photography/barrels/stainless-steel-house.jpg",
+    image: `${I}/deuce-left-ss.jpg`,
   },
   carbon: {
     title: "Carbon Fiber",
-    // Real Drive asset only — no invented black-out cutout.
-    image: "/images/brand-photography/barrels/carbon-fiber-house.jpg",
+    // No carbon barrel still on disk. Empty > workshop lathe.
+    image: "",
   },
 };
 
@@ -43,15 +43,7 @@ export const ibiRimfire = {
 
 export const ibiCentrefire = {
   title: "Centrefire",
-  partners: [
-    "American Rifle Company",
-    "HST Mechanik",
-    "Lone Peak Arms",
-    "Terminus",
-    "Faxon",
-    "Borden",
-    "Warrior",
-  ],
+  partners: ["American Rifle Company", "HST Mechanik"],
 };
 
 export const ibiDeuce = {
@@ -75,7 +67,7 @@ export const ibiHmb = {
 
 export function ibiContours(): ContourRow[] {
   return IBI_CONTOURS.map((raw) => {
-    const match = raw.match(/^(.*?)\s+(\.\d+)@(\d+)"$/);
+    const match = raw.match(/^(.*?)\s+(\.\d+)@(\d+)\"$/);
     const family = raw.toLowerCase().includes("carbon") ? "carbon" : "stainless";
     if (!match) return { name: raw, muzzle: "", length: "", family };
     return { name: match[1], muzzle: match[2], length: `${match[3]}"`, family };

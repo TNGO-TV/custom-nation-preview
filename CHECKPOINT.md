@@ -1,3 +1,28 @@
+# Checkpoint — live house image cleanup — 21 September 2026
+
+Jonathan authorized going ahead and merging PR #10 in the current task. Coming Soon remains ON; release, QBO and Specials were not authorized.
+
+## Result
+
+In the live `custom-nation-preview` tree, `brand-sales.ts` now uses the existing approved A30 destination for the HST hero and removes the mislabelled field photo from its gallery. ARC's Coup de Grâce 3D image tile is removed. VOERE's crop tiles and crop gallery images are removed; the four Action Days photographs remain. No new imagery was invented. The vinext tree and hermes-cn were not changed.
+
+## Checks
+
+- Production build and Wrangler deployment dry run passed.
+- Local rendered homepage still says Coming Soon. HST, ARC and VOERE pages show the intended images; `/customise` renders.
+- All 81 library tests passed, including house pages and auth/gate tests.
+- Script suite: 222 passed, 2 failed, 4 skipped. The two failures are existing social-preview expectations in `scripts/grok-pwa-plugin.test.mjs`; those files are unchanged by this PR.
+- Full typecheck reports three existing route-type errors in `src/archive/associated-brands`. A temporary check excluding that archive passed. No TypeScript configuration was changed.
+- Known handover residual: Warrior G7 still exists in shared catalogue metadata; this image-only completion does not claim to remove it from all page source.
+
+## Deployment / merge status at this commit
+
+Deployment was attempted but automatic approval review rejected the command before execution, citing production disruption risk and saying the recorded authorization was not accepted. No new Worker version was published by this task. Last reported live version remains `1e98c88d-8e41-42d4-aa03-5cdf4bb02551` (handover value).
+
+The validated change was pushed to `cursor/cn-live-houses-config-20260921` and PR #10 was marked ready for review. The merge into `recover/launch-now-20260915-evening` was also rejected before execution by automatic approval review, which cited the production-source change and did not accept the recorded authorization. PR #10 remains open and unmerged. Deploy only from this live tree after the approval block is resolved; preserve `--keep-vars` and `COMING_SOON_ONLY = true`.
+
+---
+
 # Checkpoint — CN M16: FullHome house cleanup
 
 Updated 19 September 2026.

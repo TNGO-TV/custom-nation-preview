@@ -1,5 +1,5 @@
-/** Horizontal photo scroller — equal fixed frames, cream well, contain. MDT pattern, cream not black. */
-export type HouseScrollPhoto = { src: string; caption: string };
+/** Horizontal photo scroller — equal fixed frames, cream well, contain. No black-out cutouts. */
+export type HouseScrollPhoto = { src: string; caption: string; href?: string };
 
 export function HousePhotoScroller({
   photos,
@@ -8,17 +8,31 @@ export function HousePhotoScroller({
   photos: readonly HouseScrollPhoto[];
   label: string;
 }) {
+  if (!photos.length) return null;
   return (
     <div className="house-photo-scroller" role="region" aria-label={label}>
       <div className="house-photo-track">
-        {photos.map((photo) => (
-          <figure className="house-photo-tile" key={photo.src}>
-            <div className="house-photo-frame">
-              <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
-            </div>
-            {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-          </figure>
-        ))}
+        {photos.map((photo) => {
+          const inner = (
+            <>
+              <div className="house-photo-frame">
+                <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
+              </div>
+              {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
+            </>
+          );
+          return (
+            <figure className="house-photo-tile" key={`${photo.caption}::${photo.src}`}>
+              {photo.href ? (
+                <a className="house-photo-link" href={photo.href}>
+                  {inner}
+                </a>
+              ) : (
+                inner
+              )}
+            </figure>
+          );
+        })}
       </div>
     </div>
   );

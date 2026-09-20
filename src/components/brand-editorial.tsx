@@ -38,19 +38,26 @@ export function FilmPlayer({ item }: { item: BrandFilm }) {
   const yt = youtubeId(item.url);
   const localVideo = /^\/videos\/[^?#]+\.mp4$/i.test(item.url);
   if (!yt && !localVideo) return null;
+  const poster = yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : undefined;
   return (
     <article className="library-film">
       <div className="library-player">
         {localVideo ? (
-          <video src={item.url} controls preload="none" aria-label={item.title || "Film"} />
+          <video src={item.url} controls preload="metadata" poster={undefined} aria-label={item.title || "Film"} />
         ) : !loaded ? (
-          <button type="button" className="film-load" onClick={() => setLoaded(true)} aria-label={item.title || "Load film"}>
+          <button
+            type="button"
+            className="film-load film-load-poster"
+            onClick={() => setLoaded(true)}
+            aria-label={item.title || "Load film"}
+            style={poster ? { backgroundImage: `url(${poster})` } : undefined}
+          >
             <span aria-hidden="true">▶</span>
             <span>{item.title || "Play"}</span>
           </button>
         ) : (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${yt}`}
+            src={`https://www.youtube-nocookie.com/embed/${yt}?rel=0`}
             title={item.title || "Film"}
             allow="encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen

@@ -102,9 +102,9 @@ export const mdtProducts: MdtProduct[] = [
       },
     ],
     included: [
-      { name: "DRT Chassis System" },
-      { name: "Magnesium Chassis Base With Integrated Folding Buttstock" },
-      { name: "Carbon Fiber Vertcal Grip GEN2" },
+      { name: "DRT Chassis System", image: "/images/brands/mdt/drt/DRT-Hero-One.jpg" },
+      { name: "Magnesium Chassis Base With Integrated Folding Buttstock", image: "/images/brands/mdt/drt/DRT-Lifestyle.webp" },
+      { name: "Carbon Fiber Vertical Grip GEN2" },
       { name: "Aluminum ARCA Rail" },
       { name: "Aluminum Offset Picatinny Rail" },
       { name: "Adjustable M-LOK Thumb Rest" },
@@ -119,9 +119,8 @@ export const mdtProducts: MdtProduct[] = [
       { src: "/images/brands/mdt/drt/DRT-Lifestyle-4.webp", caption: "DRT lifestyle" },
     ],
     films: [
-      { title: "DRT Chassis System", url: "https://youtu.be/y_lYtpV_pyM?si=ItAKIwW7aUHN_n-d" },
-      { title: "DRT", url: "https://youtu.be/6mY18OiiGOQ?si=J9dZ0t5M7Z98SjPa" },
-      { title: "DRT overview", url: "https://youtu.be/y_lYtpV_pyM?si=GooNKMvM-lNCwlCG" },
+      { title: "DRT Chassis System", url: "https://youtu.be/y_lYtpV_pyM" },
+      { title: "DRT", url: "https://youtu.be/6mY18OiiGOQ" },
     ],
   },
   {
@@ -175,14 +174,21 @@ export const mdtProducts: MdtProduct[] = [
       },
     ],
     included: [
-      { name: "ACC Elite Chassis System", image: "/images/brands/mdt/acc-elite/ACC-Elite.webp" },
+      { name: "ACC Elite Chassis System", image: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp" },
     ],
     dimensionsImage: "/images/brands/mdt/acc-elite/ACC-Elite-Dimensions-Diagram.avif",
     dimensionsLabel: "MDT TAC ACC ELITE DIMENSIONS HERO",
+    lifestyle: [
+      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Action.webp", caption: "ACC Elite" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite full rifle" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp", caption: "ACC Elite" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Adjustable-Cheek-Piece.webp", caption: "ACC Elite" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Skeleton.webp", caption: "ACC Elite" },
+    ],
     films: [
-      { title: "ACC Elite", url: "https://youtu.be/qQYg68ZPs9Y?si=VH8bJqvDMMotMP-U" },
-      { title: "ACC Elite", url: "https://youtu.be/EebBoyFGh2g?si=gvr5kkHaWUfMsPpw" },
-      { title: "ACC Elite", url: "https://youtu.be/SOoJgi0uwBg?si=VQ4Xeq2z5fEEgR6I" },
+      { title: "ACC Elite", url: "https://youtu.be/qQYg68ZPs9Y" },
+      { title: "ACC Elite", url: "https://youtu.be/EebBoyFGh2g" },
+      { title: "ACC Elite", url: "https://youtu.be/SOoJgi0uwBg" },
     ],
   },
   {
@@ -252,12 +258,36 @@ export const mdtProducts: MdtProduct[] = [
         image: "/images/brands/mdt/acc-premier/ACCPremierGEN2_08.webp",
       },
     ],
+    lifestyle: [
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_11.webp", caption: "ACC Premier GEN2" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_10.webp", caption: "ACC Premier GEN2" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_12.webp", caption: "ACC Premier GEN2" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_09.webp", caption: "ACC Premier GEN2" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_08.webp", caption: "ACC Premier GEN2" },
+    ],
     films: [
-      { title: "ACC Premier GEN2", url: "https://youtu.be/f0nRPu4lBdg?si=1JjvGKGhLSeiZDyw" },
-      { title: "ACC Premier GEN2", url: "https://youtu.be/1t71VTChdOM?si=hbl24UlEQxLeJW9v" },
-      { title: "ACC Premier GEN2", url: "https://youtu.be/Fs8CikYKTu8?si=lHcTf5oF74g1-wO-" },
+      { title: "ACC Premier GEN2", url: "https://youtu.be/f0nRPu4lBdg" },
+      { title: "ACC Premier GEN2", url: "https://youtu.be/1t71VTChdOM" },
+      { title: "ACC Premier GEN2", url: "https://youtu.be/Fs8CikYKTu8" },
     ],
   },
+];
+
+
+
+/** Chassis chooser band — Drive lifestyle / field photos (not white cutout product trio). */
+export const mdtChassisChooser: { src: string; caption: string; href: string }[] = [
+  { src: "/images/brands/mdt/drt/DRT-Lifestyle.webp", caption: "DRT Chassis System", href: "#drt" },
+  { src: "/images/brands/mdt/drt/DRT-Lifestyle-2.webp", caption: "DRT", href: "#drt" },
+  { src: "/images/brands/mdt/drt/DRT-Lifestyle-4.webp", caption: "DRT", href: "#drt" },
+  { src: "/images/brands/mdt/drt/DRT-Hero-One.jpg", caption: "DRT Hero", href: "#drt" },
+  { src: "/images/brands/mdt/acc-elite/ACC-Elite-Action.webp", caption: "ACC Elite", href: "#acc-elite" },
+  { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite", href: "#acc-elite" },
+  { src: "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp", caption: "ACC Elite", href: "#acc-elite" },
+  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_11.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
+  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_10.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
+  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_12.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
+  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_09.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
 ];
 
 export const mdtProductById = Object.fromEntries(mdtProducts.map((p) => [p.id, p]));

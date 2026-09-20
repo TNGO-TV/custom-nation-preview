@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { BrandHouseClose } from "@/components/brand-editorial";
+import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
-import { mdtFounded, mdtHero, mdtMindset, mdtProducts, type MdtProduct } from "@/lib/mdt-house";
+import { youtubeId } from "@/lib/brand-editorial";
+import {
+  mdtChassisChooser,
+  mdtFounded,
+  mdtHero,
+  mdtMindset,
+  mdtProducts,
+  type MdtProduct,
+} from "@/lib/mdt-house";
 import type { Brand } from "@/lib/catalogue";
 
 const PRODUCT_TABS = [
@@ -52,6 +61,28 @@ function FeatureTiles({ product }: { product: MdtProduct }) {
         ))}
       </div>
     </div>
+  );
+}
+
+function IncludedPanel({ product }: { product: MdtProduct }) {
+  const withPhotos = product.included.filter((item) => item.image);
+  const textOnly = product.included.filter((item) => !item.image);
+  return (
+    <>
+      {withPhotos.length ? (
+        <HousePhotoScroller
+          label={`${product.name} what's included`}
+          photos={withPhotos.map((item) => ({ src: item.image!, caption: item.name }))}
+        />
+      ) : null}
+      {textOnly.length ? (
+        <ul className="mdt-included-text">
+          {textOnly.map((item) => (
+            <li key={item.name}>{item.name}</li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   );
 }
 
@@ -128,20 +159,7 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           aria-labelledby={`tab-${product.id}-included`}
         >
           <h3>What's Included</h3>
-          <ul className="mdt-included">
-            {product.included.map((item) => (
-              <li key={item.name}>
-                {item.image ? (
-                  <figure>
-                    <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
-                    <figcaption>{item.name}</figcaption>
-                  </figure>
-                ) : (
-                  <span>{item.name}</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          <IncludedPanel product={product} />
         </div>
       ) : null}
 
@@ -171,6 +189,42 @@ function ProductTabs({ product }: { product: MdtProduct }) {
   );
 }
 
+/** Real YouTube embeds — never empty black rectangles. */
+function MdtFilms({ product }: { product: MdtProduct }) {
+  const embeds = product.films.flatMap((film) => {
+    const id = youtubeId(film.url);
+    if (!id) return [];
+    return [{ ...film, id, embed: `https://www.youtube-nocookie.com/embed/${id}` }];
+  });
+  if (!embeds.length) return null;
+  return (
+    <section className="house-films mdt-product-films" aria-label={`${product.name} films`}>
+      <p className="eyebrow">
+        <span className="red-line" />
+        From MDT
+      </p>
+      <h3>Films</h3>
+      <div className="mdt-film-grid">
+        {embeds.map((film) => (
+          <article className="mdt-film" key={film.id + film.title}>
+            <div className="mdt-film-frame">
+              <iframe
+                src={film.embed}
+                title={film.title || "MDT film"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+            {film.title ? <h4>{film.title}</h4> : null}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function MdtProductBlock({ product }: { product: MdtProduct }) {
   return (
     <section id={product.id} className="mdt-product">
@@ -187,13 +241,10 @@ function MdtProductBlock({ product }: { product: MdtProduct }) {
       </div>
 
       {product.lifestyle?.length ? (
-        <div className="house-life mdt-lifestyle">
-          {product.lifestyle.map((photo) => (
-            <figure key={photo.src}>
-              <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
-            </figure>
-          ))}
-        </div>
+        <HousePhotoScroller
+          label={`${product.name} lifestyle`}
+          photos={product.lifestyle.map((photo) => ({ src: photo.src, caption: photo.caption }))}
+        />
       ) : null}
 
       <div className="mdt-product-stage">
@@ -202,19 +253,7 @@ function MdtProductBlock({ product }: { product: MdtProduct }) {
       </div>
 
       <ProductTabs product={product} />
-
-      <section className="house-films mdt-product-films" aria-label={`${product.name} films`}>
-        <p className="eyebrow">
-          <span className="red-line" />
-          From MDT
-        </p>
-        <h3>Films</h3>
-        <div className="library-stage">
-          {product.films.map((film) => (
-            <FilmPlayer item={{ title: film.title, url: film.url, description: "" }} key={film.url + film.title} />
-          ))}
-        </div>
-      </section>
+      <MdtFilms product={product} />
     </section>
   );
 }
@@ -222,11 +261,13 @@ function MdtProductBlock({ product }: { product: MdtProduct }) {
 export function MdtHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-mdt fit-cover">
-      <section className="brand-cinematic">
-        <img className="brand-cinematic-image" src={mdtHero.image} alt={mdtHero.alt} fetchPriority="high" />
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
-          <p className="eyebrow">
+      {/* Tight Hero One — logo + copy on photography; no white mile */}
+      <section className="mdt-hero-band">
+        <img className="mdt-hero-image" src={mdtHero.image} alt={mdtHero.alt} fetchPriority="high" />
+        <div className="mdt-hero-shade" />
+        <div className="wrap mdt-hero-copy">
+          <img className="mdt-hero-logo" src={mdtHero.logo} alt="MDT" />
+          <p className="eyebrow light">
             <span className="red-line" />
             {brand.origin}
           </p>
@@ -238,38 +279,30 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
 
-      <section className="house-open">
-        <div className="wrap house-open-grid">
-          <div>
-            <p className="eyebrow">
-              <span className="red-line" />
-              Modular Driven Technologies
-            </p>
-            <h2>Founded on a passion for precision &amp; Innovation</h2>
-            {mdtFounded.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-          <figure className="house-open-mark">
-            <img src={mdtHero.logo} alt="MDT" />
-          </figure>
+      <section className="mdt-founded">
+        <div className="wrap mdt-founded-inner">
+          <p className="eyebrow">
+            <span className="red-line" />
+            Modular Driven Technologies
+          </p>
+          <h2>Founded on a passion for precision &amp; Innovation</h2>
+          {mdtFounded.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
       </section>
 
       <div className="wrap brand-house-body">
         <nav className="mdt-range-nav" aria-label="MDT chassis">
           <h2>The chassis.</h2>
-          <div className="mdt-range-cards">
-            {mdtProducts.map((product) => (
-              <a className="mdt-range-card" href={`#${product.id}`} key={product.id}>
-                <figure>
-                  <img src={product.heroImage} alt={product.heroAlt} loading="lazy" decoding="async" />
-                </figure>
-                <strong>{product.name}</strong>
-                <span>{product.kicker}</span>
-              </a>
-            ))}
-          </div>
+          <HousePhotoScroller
+            label="MDT chassis lifestyle"
+            photos={mdtChassisChooser.map((item) => ({
+              src: item.src,
+              caption: item.caption,
+              href: item.href,
+            }))}
+          />
         </nav>
 
         {mdtProducts.map((product) => (

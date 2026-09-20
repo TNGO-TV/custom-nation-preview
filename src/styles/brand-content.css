@@ -2829,3 +2829,198 @@
   padding-left: max(1.25rem, env(safe-area-inset-left));
   padding-right: max(1.25rem, env(safe-area-inset-right));
 }
+
+/* ===== MDT gate 2026-09-20: tight Hero One, no white mile, lifestyle/included scrollers, real films ===== */
+.house-mdt .brand-cinematic,
+.brand-house.house-mdt .brand-cinematic {
+  display: none; /* replaced by .mdt-hero-band */
+}
+.house-mdt .house-open,
+.brand-house.house-mdt .house-open {
+  display: none; /* killed white mile + floating logo mark */
+}
+.mdt-hero-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #111814;
+  /* TIGHT — not min(88svh) white/black void */
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 16 / 9;
+  max-height: min(62vh, 620px);
+}
+.mdt-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  display: block;
+}
+.mdt-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #111814a8 0%, #11181430 34%, transparent 52%),
+    linear-gradient(0deg, #111814f0 0%, #11181490 42%, transparent 70%);
+}
+.mdt-hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 0 28px;
+  color: var(--cream, #f5f0e6);
+}
+.mdt-hero-logo {
+  display: block;
+  width: min(140px, 28vw);
+  height: auto;
+  margin: 0 0 14px;
+  filter: drop-shadow(0 2px 8px #0008);
+}
+.mdt-hero-copy .eyebrow.light,
+.mdt-hero-copy .eyebrow {
+  color: var(--cream, #f5f0e6);
+}
+.mdt-hero-copy h1 {
+  margin: 8px 0 10px;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  color: var(--cream, #f5f0e6);
+  max-width: 14ch;
+}
+.mdt-hero-copy > p {
+  max-width: 42ch;
+  color: #e8ebe4;
+  margin: 0 0 16px;
+}
+.mdt-founded {
+  background: var(--cream, #f5f0e6);
+  color: var(--ink, #111814);
+  padding: 28px 0 8px;
+  border-top: none;
+}
+.mdt-founded-inner {
+  max-width: 68ch;
+}
+.mdt-founded-inner h2 {
+  margin: 10px 0 14px;
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  line-height: 1.1;
+}
+.mdt-founded-inner p {
+  color: #4d5848;
+  line-height: 1.65;
+  margin: 0 0 12px;
+}
+.mdt-range-nav {
+  padding: 28px 0 8px;
+}
+.mdt-range-nav h2 {
+  margin: 0 0 14px;
+}
+.mdt-range-cards { display: none; } /* replaced by lifestyle scroller */
+
+.house-mdt .house-photo-scroller,
+.brand-house.house-mdt .house-photo-scroller {
+  margin: 8px 0 18px;
+}
+.house-photo-link {
+  display: grid;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.house-photo-frame-text,
+.mdt-included-text {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mdt-included-text li {
+  background: var(--cream, #f5f0e6);
+  border: 1px solid rgba(17, 24, 20, 0.12);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  color: var(--ink, #111814);
+}
+.mdt-included { display: none; } /* old static 3-up killed */
+
+.mdt-film-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+.mdt-film-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--cream, #f5f0e6);
+  border: 1px solid rgba(17, 24, 20, 0.12);
+}
+.mdt-film-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.mdt-film h4 {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  color: var(--ink, #111814);
+}
+/* Film load posters — never empty black shells site-wide */
+.film-load-poster {
+  background-color: #1a201d;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+.film-load-poster::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #11181466 0%, #111814cc 100%);
+}
+.film-load-poster > * {
+  position: relative;
+  z-index: 1;
+}
+.library-player {
+  background: var(--cream, #f5f0e6) !important;
+}
+@media (max-width: 720px) {
+  .mdt-hero-band {
+    aspect-ratio: 4 / 5;
+    max-height: min(70vh, 560px);
+  }
+  .mdt-hero-copy {
+    padding-bottom: 20px;
+  }
+}
+
+/* Force-kill white mile for MDT house-open-mark if any leftover markup */
+.brand-house.house-mdt .house-open-mark,
+.house-mdt .house-open-mark {
+  display: none !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+.brand-house.house-mdt .brand-cinematic,
+.house-mdt .brand-cinematic {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}

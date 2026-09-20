@@ -97,8 +97,8 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: ColourChip[] })[] = [
   {
     id: "core",
     name: "Core",
-    image: `${GB}/core-carbon.jpg`,
-    preview: `${GB}/core-kodiak.jpg`,
+    image: `${GB}/eagle-hero.jpg`,
+    preview: `${GB}/eagle-field-a.jpg`,
     colours: [
       { id: "dune", name: "Dune" },
       { id: "gap", name: "GAP" },

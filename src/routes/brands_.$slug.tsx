@@ -100,14 +100,14 @@ function BrandPage() {
             {sales?.models.length ? (
               <section id="brand-collection" className="brand-range-section">
                 <h2>{collectionTitle}</h2>
-                {brand.slug === "american-rifle-company" ? (
-                  <div className="brand-photo-scroller" role="region" aria-label={collectionTitle || "ARC photography"}>
-                    <div className="brand-photo-track">
+                {["american-rifle-company", "grayboe", "international-barrels", "voere"].includes(brand.slug) ? (
+                  <div className="brand-photo-scroller house-photo-scroller" role="region" aria-label={collectionTitle || "Brand photography"}>
+                    <div className="brand-photo-track house-photo-track">
                       {sales.models.map((model) => {
                         const image = model.image || modelHousePhoto(model.slug);
                         if (!image) return null;
                         return (
-                          <figure key={model.slug} className="brand-photo-tile">
+                          <figure key={model.slug} className="brand-photo-tile house-photo-tile">
                             <div className={`brand-photo-frame house-frame fit-${photoHouseFit(image)}`}>
                               <img src={image} alt={model.name} loading="lazy" decoding="async" />
                             </div>

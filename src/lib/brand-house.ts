@@ -1,15 +1,15 @@
 /** Committed product photography for public pages. Dest JPEGs stay off Git. */
 
-export const HOUSE_HERO = "/images/brand-photography/grayboe/halo-field.jpg";
-export const HOUSE_BUILDER = "/images/brand-photography/grayboe/flagstaff-field.jpg";
+export const HOUSE_HERO = "/images/brand-photography/grayboe/halo-hero.jpg";
+export const HOUSE_BUILDER = "/images/brand-photography/grayboe/flagstaff-hero.jpg";
 export const HOUSE_RIFLE = "/images/custom-nation-logo.png";
 
 const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
-  grayboe: "/images/brand-photography/grayboe/flagstaff-field.jpg",
-  "international-barrels": "/images/ibi/deuce-hero.jpg",
+  grayboe: "/images/brand-photography/grayboe/flagstaff-hero.jpg",
+  "international-barrels": "/images/brand-photography/international-barrels/hmb-6.jpg",
   "american-rifle-company": "/images/brands/arc/xylo-lifestyle.jpg",
-  voere: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
+  voere: "/images/brand-photography/voere/action-days-1.jpg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
   mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",
@@ -18,10 +18,7 @@ const lead: Record<string, string> = {
 const fieldShot = new Set([
   "hardy",
   "mdt",
-  "grayboe",
-  "international-barrels",
   "american-rifle-company",
-  "voere",
   "hst-mechanik",
   "falcon-optics",
 ]);
@@ -46,25 +43,24 @@ const models: Record<string, string> = {
   "hardy-project-x": "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg",
   "hardy-project-x-hunter": "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg",
   "hardy-project-x-carbon-hunter": "/images/brand-photography/hardy/carbon-hunter.jpg",
-  "grayboe-flagstaff": "/images/brand-photography/grayboe/flagstaff-field.jpg",
-  "grayboe-halo": "/images/brand-photography/grayboe/halo-field.jpg",
-  "grayboe-phoenix-2": "/images/brand-photography/grayboe/phoenix-field.jpg",
-  "grayboe-core": "/images/brand-photography/grayboe/core-carbon.jpg",
-  "ibi-stainless-barrels": "/images/collection/ibi-stainless-barrels.jpg",
-  "ibi-carbon-barrels": "/images/collection/ibi-carbon-barrels.jpg",
-  "ibi-rimfire-barrels": "/images/collection/ibi-rimfire-barrels.png",
-  "ibi-deuce": "/images/ibi/deuce-nitride.png",
-  "ibi-hmb": "/images/brand-photography/international-barrels/ibi-hmb-action-custom-nation.jpg",
+  "grayboe-flagstaff": "/images/brand-photography/grayboe/flagstaff-hero.jpg",
+  "grayboe-halo": "/images/brand-photography/grayboe/halo-hero.jpg",
+  "grayboe-phoenix-2": "/images/brand-photography/grayboe/phoenix-hero.jpg",
+  "grayboe-core": "/images/brand-photography/grayboe/eagle-hero.jpg",
+  "ibi-stainless-barrels": "/images/brand-photography/barrels/stainless-steel-house.jpg",
+  "ibi-carbon-barrels": "/images/brand-photography/barrels/carbon-fiber-house.jpg",
+  "ibi-rimfire-barrels": "/images/brand-photography/international-barrels/rimfire-drop-in.jpg",
+  "ibi-deuce": "/images/brand-photography/international-barrels/deuce-left-nitride.jpg",
+  "ibi-hmb": "/images/brand-photography/international-barrels/ultimatum-hmb-tactical.jpg",
   "arc-coup-de-grace": "/images/brands/arc/coupe-de-grace-bolt-action.png",
   "arc-xylo": "/images/brands/arc/xylo-chassis.png",
-  "arc-xylo-build": "/images/arc/xylo-full-build.jpg",
-  "voere-lbw-hunter": "/images/brand-photography/voere/voere-lbw-hunter-custom-nation.jpg",
-  "voere-hunter-deluxe": "/images/brand-photography/voere/voere-hunter-deluxe-custom-nation.jpg",
-  "voere-victor-3": "/images/brand-photography/voere/voere-victor-3-custom-nation.jpg",
-  "voere-victor-3-rimfire": "/images/voere/victor-3-rimfire.png",
-  "voere-x5": "/images/brand-photography/voere/voere-x5-custom-nation.jpg",
-  "voere-x3": "/images/brand-photography/voere/voere-x3-custom-nation.jpg",
-  "voere-m2": "/images/brand-photography/voere/voere-m2-custom-nation.jpg",
+  "voere-lbw-hunter": "/images/brand-photography/voere/lbw-action.jpg",
+  "voere-hunter-deluxe": "/images/brand-photography/voere/lbw-stock.jpg",
+  "voere-victor-3": "/images/brand-photography/voere/victor-side.jpg",
+  "voere-victor-3-rimfire": "/images/brand-photography/voere/victor-side.jpg",
+  "voere-x5": "/images/brand-photography/voere/x5-trigger.jpg",
+  "voere-x3": "/images/brand-photography/voere/x3-action.jpg",
+  "voere-m2": "/images/brand-photography/voere/m2-stock.jpg",
   "voere-alpha": "/images/brand-photography/voere/voere-alpha-custom-nation.jpg",
   "hst-a30": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
   "hst-a30s": "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg",

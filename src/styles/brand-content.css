@@ -2678,3 +2678,154 @@
     object-fit: contain !important;
   }
 }
+
+/* House photo scroller — MDT pattern, cream wells (no black-out cutouts) */
+.house-photo-scroller {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0 14px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+}
+.house-photo-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 42vw);
+  gap: 16px;
+  width: max-content;
+  padding: 0 2px;
+}
+.house-photo-tile {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  scroll-snap-align: start;
+}
+.house-photo-frame {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--cream, #f5f0e6);
+  border: 1px solid var(--border, rgba(17, 24, 20, 0.12));
+}
+.house-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  padding: 4% 5%;
+  box-sizing: border-box;
+  background: var(--cream, #f5f0e6);
+}
+.house-photo-tile figcaption {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--ink, #111814);
+  padding: 0 4px;
+  margin: 0;
+}
+.house-grayboe .brand-cinematic-image,
+.house-ibi .brand-cinematic-image {
+  object-fit: contain;
+  object-position: center;
+  background: var(--cream, #f5f0e6);
+}
+.house-grayboe .brand-cinematic,
+.house-ibi .brand-cinematic {
+  background: var(--cream, #f5f0e6);
+}
+.house-grayboe .house-still.house-frame,
+.house-ibi .house-still.house-frame,
+.house-grayboe .house-open-photo.house-frame,
+.house-ibi .house-open-photo.house-frame {
+  aspect-ratio: 4 / 3;
+  background: var(--cream, #f5f0e6);
+  overflow: hidden;
+}
+.house-grayboe .house-still.house-frame img,
+.house-ibi .house-still.house-frame img,
+.house-grayboe .house-open-photo.house-frame img,
+.house-ibi .house-open-photo.house-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 5% 6%;
+  box-sizing: border-box;
+  background: var(--cream, #f5f0e6);
+}
+.house-label {
+  font-size: 1rem;
+  color: var(--ink, #111814);
+  margin: 0.4rem 0 0;
+}
+.house-label-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.house-label-list li {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink, #111814);
+  border-bottom: 1px solid var(--border, rgba(17, 24, 20, 0.18));
+  padding-bottom: 2px;
+}
+.house-ibi .house-contour-bar {
+  display: none; /* no rainbow bars */
+}
+.brand-house.house-grayboe .brand-house-body,
+.brand-house.house-ibi .brand-house-body,
+.brand-house.house-ibi .house-open .wrap {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}
+@media (min-width: 900px) {
+  .house-photo-track {
+    grid-auto-columns: minmax(260px, 280px);
+  }
+}
+
+
+/* P0 no black — VOERE cream contain */
+.brand-house.house-voere .brand-cinematic,
+.brand-house.house-voere .brand-cinematic-image,
+.brand-house.house-voere .brand-range-photo,
+.brand-house.house-voere .brand-gallery-item,
+.brand-house.house-voere .house-frame,
+.brand-house.house-voere .brand-photo-frame {
+  background: var(--cream, #f5f0e6) !important;
+}
+.brand-house.house-voere .brand-cinematic-image,
+.brand-house.house-voere .brand-range-photo img,
+.brand-house.house-voere .brand-gallery-item img,
+.brand-house.house-voere .brand-photo-frame img {
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--cream, #f5f0e6) !important;
+  padding: 4% 5%;
+  box-sizing: border-box;
+}
+.brand-house.house-voere .brand-story p,
+.brand-house.house-voere .brand-range-card p {
+  /* copy minimized via data; hide leftover long lines if any */
+}
+.brand-house.house-voere .brand-house-body,
+.brand-house.house-voere .brand-cinematic-copy {
+  padding-left: max(1.25rem, env(safe-area-inset-left));
+  padding-right: max(1.25rem, env(safe-area-inset-right));
+}

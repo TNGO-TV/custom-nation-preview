@@ -208,5 +208,19 @@
     "width": 1440,
     "height": 1800,
     "source": "https://customnation.co.za/"
+  },
+  "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "Terminus Zeus — house photography",
+    "width": 2000,
+    "height": 1333,
+    "source": "https://customnation.co.za/"
+  },
+  "/images/brand-photography/associated/terminus-apollo-lite-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "Terminus Apollo Lite — house photography",
+    "width": 2000,
+    "height": 1333,
+    "source": "https://customnation.co.za/"
   }
 }

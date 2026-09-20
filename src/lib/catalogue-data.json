@@ -1297,10 +1297,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Terminus Zeus",
-      "image": "/images/configurator/terminus-zeus-apollo.png",
-      "width": 1200,
-      "height": 555
+      "imageAlt": "Terminus Zeus — house photography",
+      "image": "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg",
+      "width": 2000,
+      "height": 1333
     },
     {
       "slug": "terminus-apollo-lite",
@@ -1312,10 +1312,10 @@
       "editorial": "",
       "imageKind": "product",
       "imageDark": false,
-      "imageAlt": "Terminus Apollo Lite",
-      "image": "/images/configurator/terminus-zeus-apollo.png",
-      "width": 1200,
-      "height": 555
+      "imageAlt": "Terminus Apollo Lite — house photography",
+      "image": "/images/brand-photography/associated/terminus-apollo-lite-custom-nation.jpg",
+      "width": 2000,
+      "height": 1333
     },
     {
       "slug": "mdt-drt-chassis-system",

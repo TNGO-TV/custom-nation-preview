@@ -19,7 +19,7 @@ In the live `custom-nation-preview` tree, `brand-sales.ts` now uses the existing
 
 Deployment was attempted but automatic approval review rejected the command before execution, citing production disruption risk and saying the recorded authorization was not accepted. No new Worker version was published by this task. Last reported live version remains `1e98c88d-8e41-42d4-aa03-5cdf4bb02551` (handover value).
 
-The validated change is being submitted on `cursor/cn-live-houses-config-20260921` for the authorized merge of PR #10 into `recover/launch-now-20260915-evening`. Consult PR #10 for final merge state. Deploy only from this live tree after the approval block is resolved; preserve `--keep-vars` and `COMING_SOON_ONLY = true`.
+The validated change was pushed to `cursor/cn-live-houses-config-20260921` and PR #10 was marked ready for review. The merge into `recover/launch-now-20260915-evening` was also rejected before execution by automatic approval review, which cited the production-source change and did not accept the recorded authorization. PR #10 remains open and unmerged. Deploy only from this live tree after the approval block is resolved; preserve `--keep-vars` and `COMING_SOON_ONLY = true`.
 
 ---
 

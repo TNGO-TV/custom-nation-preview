@@ -6,7 +6,8 @@ Jonathan explicitly requested: “please make the site completely open, I want t
 - Staff and client authentication remain unchanged. No QBO connection or data changes were made.
 - Production build and 53 targeted release/brand/USA/auth tests passed. Previously recorded unrelated archived-route type errors and social-preview test failures remain.
 - Owner reported a missing “workbooks” panel during preparation. Staff workspace tabs and QuickBooks Settings controls remain in source. Anonymous live checks: Operations redirects to sign-in, staff workspace/session APIs return 401, public quote catalogue returns 200. Exact missing panel/page still needs identification; authenticated panel behavior has not been verified.
-- Publication pending at this commit; deployment receipt will follow.
+- PR #11 merged at `db775e02f1d1c966cde8404eab7d635e59cbfd7d`. Deployed Worker `6587119b-d9b6-4a9d-9149-ffe5653c5919` from the live recover tree.
+- Live checks passed: FullHome replaces Coming Soon; about, contact, news, experience, enquiries, brands, customise, USA, specials and published-content API return 200. Operations redirects to staff login and anonymous workspace API returns 401. Account entry returns 200; authenticated client/backend workflows remain unverified.
 
 ---
 

@@ -278,12 +278,9 @@ export const brandSales: Record<string, BrandSales> = {
     ],
   },
   mdt: {
-    headline: "Founded on a passion for precision & Innovation",
+    headline: "",
     description: "MDT TAC chassis systems — DRT, ACC Elite, and ACC Premier GEN2. Custom Nation quotes MDT in South Africa.",
-    story: [
-      "MDT was born out of a single purpose: to provide better value and better accuracy for precision rifles. The first MDT chassis was developed from the ground up based on the needs of shooters.",
-      "Today, MDT chassis, magazines and accessories are still developed the same way. Custom Nation quotes the line in South Africa from the book we hold.",
-    ],
+    story: [],
     collectionTitle: "The chassis.",
     heroImage: "/images/brands/mdt/root/MDT-Hero-One.jpg",
     models: [

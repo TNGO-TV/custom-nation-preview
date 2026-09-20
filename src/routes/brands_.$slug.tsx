@@ -12,8 +12,17 @@ import { brandHouseFit, brandHousePhoto, modelHousePhoto, photoHouseFit } from "
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
+/** Short aliases → canonical exclusive brand slugs (no invented pages). */
+const BRAND_SLUG_ALIASES: Record<string, string> = {
+  arc: "american-rifle-company",
+};
+
 export const Route = createFileRoute("/brands_/$slug")({
   loader: ({ params, context }) => {
+    const aliasTarget = BRAND_SLUG_ALIASES[params.slug];
+    if (aliasTarget) {
+      throw redirect({ to: "/brands/$slug", params: { slug: aliasTarget } });
+    }
     const brands = context.publishedContent?.brands ?? [];
     const brand = brands.find((item) => item.slug === params.slug);
     if (!brand) throw notFound();

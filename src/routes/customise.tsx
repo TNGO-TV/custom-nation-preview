@@ -10,9 +10,9 @@ export const Route = createFileRoute("/customise")({
   head: () =>
     pageHead(
       "Build Your Rifle | Custom Nation",
-      "Build a custom precision rifle. Choose a Hardy, Grayboe, ARC or Warrior stock, then action, barrel and trigger. A quote is not an order.",
+      "Build a custom precision rifle. Stock, action, barrel, trigger. A quote is not an order.",
       "/customise",
-      { image: "https://customnation.co.za/images/configurator/hardy-hybrid.png", index: true },
+      { image: "https://customnation.co.za/images/brand-photography/grayboe/eagle-lifestyle-0G7A2874.jpg", index: true },
     ),
   component: CustomisePage,
 });
@@ -42,11 +42,7 @@ function CustomisePage() {
     <>
       <SiteHeader />
       <main id="main">
-        <PageIntro
-          number="Build"
-          title="Build this rifle."
-          description="Stock, action, barrel, trigger, glass. We quote. A quote is not an order."
-        />
+        <PageIntro number="Build" title="Build this rifle." description="Stock. Action. Barrel. Trigger." />
         <RifleConfigurator terms={terms} client={client} />
       </main>
       <SiteFooter />

@@ -73,3 +73,26 @@
 - Control route = **Tervory** (Mission Control / Data centre) + **laptop terminal** per cog.
 - Telegram stays optional phone convenience for ML only; do NOT ping him to create 4 more bots.
 
+## Market Lab closed = zero Day-bot burn (2026-09-20 ~10:07 PT)
+- Jonathan HARD: he should need **fuck all** Super Grok Bot usage for Market Lab.
+- Closed-box ladder runs on **Hermes Market Lab** (:8642 / VPS) only.
+- Market Lab Day thread = coordinate/STOP only — no fixture climbs, no browser, no ladder loops on the Day bot.
+
+
+## CN deploy tip (2026-09-20 ~10:01 PT)
+- **M19–M32 DEPLOYED** on `custom-nation-preview` recover `launch-now-20260915-evening`
+- Tip **`4e4308d`** · Worker **`92b56491-8c36-4c35-a672-cd9936ef90ba`**
+- **Coming Soon ON** — do not flip. Leftovers Warrior/IBI/MDT/Razor need real photos. IBI BLACKBG stays quarantined.
+
+## Tiger soft series PARKED (2026-09-20)
+- Soft series tip **`e877bce`** — **PARKED** on Day bots.
+- Soft probes = **Hermes Tiger only** (:8644). Day bot soft series = forbidden (usage burn).
+
+## Super Grok / Cursor usage burn (2026-09-20)
+- Burning **Super Grok Bot** or Cursor Day threads on scrapes / soft probes / harvest = failure.
+- Day = coordinate + STOP + hold merges. Hermes (ZA VPS) executes.
+- Prefer VPS git push of handovers over Cursor Cloud Agents.
+
+## Base DE / RI (2026-09-20)
+- **DE Pack C parked.** **RI wiped.** Do not resume unauthorized owned-first from Day bots.
+- Scrapes = Hermes Base (:8643) only when unlocked.

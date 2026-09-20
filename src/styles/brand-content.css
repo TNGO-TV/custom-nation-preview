@@ -2524,3 +2524,157 @@
     padding-bottom: 6px;
   }
 }
+
+/* ARC house: cream/ink/red — PHOTO SCROLLER, cream wells, NO black screens */
+.brand-house.house-american-rifle-company {
+  --arc-cream: var(--cream, #f9f8f5);
+  --arc-ink: var(--ink, #1a201d);
+  --arc-red: var(--red, #ad322c);
+  background: var(--arc-cream);
+  color: var(--arc-ink);
+}
+.brand-house.house-american-rifle-company .wrap,
+.brand-house.house-american-rifle-company .brand-house-body {
+  width: min(1360px, calc(100% - 64px));
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+@media (max-width: 900px) {
+  .brand-house.house-american-rifle-company .wrap,
+  .brand-house.house-american-rifle-company .brand-house-body {
+    width: min(1360px, calc(100% - 40px));
+  }
+}
+.brand-house.house-american-rifle-company .brand-story p,
+.brand-house.house-american-rifle-company .brand-cinematic-copy p {
+  max-width: 62ch;
+  overflow-wrap: break-word;
+}
+/* Hero: never black placeholder */
+.brand-house.house-american-rifle-company .brand-cinematic,
+.brand-house.house-american-rifle-company .brand-cinematic-shade {
+  background: var(--arc-cream);
+}
+.brand-house.house-american-rifle-company .brand-cinematic-image {
+  object-fit: cover;
+  object-position: 50% 45%;
+  background: var(--arc-cream);
+}
+.brand-house.house-american-rifle-company .brand-photo-scroller {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: var(--arc-red) transparent;
+  background: transparent;
+}
+.brand-house.house-american-rifle-company .brand-photo-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, 42vw);
+  gap: 18px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .brand-house.house-american-rifle-company .brand-photo-track {
+    grid-auto-columns: minmax(340px, 38vw);
+    gap: 22px;
+  }
+}
+.brand-house.house-american-rifle-company .brand-photo-tile {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  scroll-snap-align: start;
+  background: transparent;
+}
+/* CREAM wells — fail-closed: no black boxes/screens */
+.brand-house.house-american-rifle-company .brand-photo-frame,
+.brand-house.house-american-rifle-company .brand-photo-frame.house-frame,
+.brand-house.house-american-rifle-company .house-frame,
+.brand-house.house-american-rifle-company .brand-range-photo,
+.brand-house.house-american-rifle-company .brand-gallery-item,
+.brand-house.house-american-rifle-company .brand-gallery-item.house-frame {
+  aspect-ratio: 16 / 10;
+  background: var(--arc-cream) !important;
+  overflow: hidden;
+}
+.brand-house.house-american-rifle-company .brand-photo-frame img,
+.brand-house.house-american-rifle-company .brand-photo-frame.fit-contain img,
+.brand-house.house-american-rifle-company .brand-photo-frame.fit-cover img,
+.brand-house.house-american-rifle-company .house-frame img,
+.brand-house.house-american-rifle-company .brand-range-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+  object-position: center;
+  padding: 6% 7%;
+  box-sizing: border-box;
+  background: var(--arc-cream) !important;
+  aspect-ratio: auto;
+}
+.brand-house.house-american-rifle-company .brand-photo-tile figcaption {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--arc-ink);
+  letter-spacing: -0.01em;
+}
+.brand-house.house-american-rifle-company .brand-range-card p,
+.brand-house.house-american-rifle-company .brand-photo-tile p {
+  display: none;
+}
+.brand-house.house-american-rifle-company .brand-gallery,
+.brand-house.house-american-rifle-company .brand-gallery-item,
+.brand-house.house-american-rifle-company .brand-media-section {
+  display: none; /* scroller owns photos — no tile band, no empty black wells */
+}
+.brand-house.house-american-rifle-company .button.red,
+.brand-house.house-american-rifle-company a.button.red {
+  background: var(--arc-red);
+  color: #fff;
+}
+
+
+/* P0 no black screens — Grayboe + IBI cream only (overrides earlier ink wells) */
+.brand-house.house-grayboe .brand-cinematic,
+.brand-house.house-ibi .brand-cinematic,
+.brand-house.house-grayboe.fit-contain .brand-cinematic-image,
+.brand-house.house-ibi.fit-contain .brand-cinematic-image,
+.brand-house.house-grayboe .brand-cinematic-image,
+.brand-house.house-ibi .brand-cinematic-image {
+  background: var(--cream, #f5f0e6) !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+.brand-house.house-grayboe .brand-range-photo,
+.brand-house.house-ibi .brand-range-photo,
+.brand-house.house-grayboe .brand-gallery-item,
+.brand-house.house-ibi .brand-gallery-item,
+.brand-house.house-grayboe .house-frame,
+.brand-house.house-ibi .house-frame {
+  background: var(--cream, #f5f0e6) !important;
+}
+.brand-house.house-grayboe .brand-range-photo img,
+.brand-house.house-ibi .brand-range-photo img,
+.brand-house.house-grayboe .brand-gallery-item img,
+.brand-house.house-ibi .brand-gallery-item img {
+  object-fit: contain !important;
+  background: var(--cream, #f5f0e6) !important;
+  padding: 5% 6%;
+  box-sizing: border-box;
+}
+@media (max-width: 900px) {
+  .brand-house.house-grayboe .brand-cinematic-image,
+  .brand-house.house-ibi .brand-cinematic-image,
+  .brand-house.house-grayboe.fit-contain .brand-cinematic-image,
+  .brand-house.house-ibi.fit-contain .brand-cinematic-image {
+    background: var(--cream, #f5f0e6) !important;
+    object-fit: contain !important;
+  }
+}

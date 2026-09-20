@@ -188,18 +188,17 @@ export const brandSales: Record<string, BrandSales> = {
       "American Rifle Company seeks truth about technical fundamentals, then engineers high performance and reliable quality from that. The Coup de Grâce bolt strips in the field without tools. Sixteen parts. Seventy-degree throw. Integral lug and a 20 MOA rail.",
       "Xylo: maximum shootability from superior ergonomics and rapid adjustability. One-piece 7075. Walnut grip. Comb and length of pull move. Drop-in for the Coup de Grâce. Also takes a 700 clone.",
     ],
-    heroImage: "/images/arc/xylo-full-build.jpg",
+    heroImage: "/images/brands/arc/xylo-lifestyle.jpg",
     collectionTitle: "The action and the chassis.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Grâce", line: "Strip the bolt in the field. No tools. Name the bolt face when you build.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg" },
-      { slug: "arc-xylo", name: "Xylo", line: "A chassis that still looks like a rifle. Walnut grip. Comb and length of pull move.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
+      { slug: "arc-coup-de-grace", name: "Coup de Grâce", image: "/images/brands/arc/coupe-de-grace-bolt-action.png" },
+      { slug: "arc-xylo", name: "Xylo", image: "/images/brands/arc/xylo-chassis.png" },
+      { slug: "arc-xylo-build", name: "Build", image: "/images/arc/xylo-full-build.jpg" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
     allowFilm: noOutsideBrand,
     gallery: [
-      { src: "/images/arc/xylo-full-build.jpg", caption: "Xylo" },
-      { src: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg", caption: "Coup de Grâce" },
     ],
   },
   voere: {

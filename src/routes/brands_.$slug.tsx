@@ -100,22 +100,41 @@ function BrandPage() {
             {sales?.models.length ? (
               <section id="brand-collection" className="brand-range-section">
                 <h2>{collectionTitle}</h2>
-                <div className="brand-range">
-                  {sales.models.map((model) => {
-                    const image = model.image || modelHousePhoto(model.slug);
-                    return (
-                      <article key={model.slug} className="brand-range-card">
-                        <div className={`brand-range-photo house-frame fit-${image ? photoHouseFit(image) : "contain"}`}>
-                          {image ? (
-                            <img src={image} alt={model.name} loading="lazy" decoding="async" />
-                          ) : null}
-                        </div>
-                        <h3>{model.name}</h3>
-                        {model.line ? <p>{model.line}</p> : null}
-                      </article>
-                    );
-                  })}
-                </div>
+                {brand.slug === "american-rifle-company" ? (
+                  <div className="brand-photo-scroller" role="region" aria-label={collectionTitle || "ARC photography"}>
+                    <div className="brand-photo-track">
+                      {sales.models.map((model) => {
+                        const image = model.image || modelHousePhoto(model.slug);
+                        if (!image) return null;
+                        return (
+                          <figure key={model.slug} className="brand-photo-tile">
+                            <div className={`brand-photo-frame house-frame fit-${photoHouseFit(image)}`}>
+                              <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                            </div>
+                            <figcaption>{model.name}</figcaption>
+                          </figure>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="brand-range">
+                    {sales.models.map((model) => {
+                      const image = model.image || modelHousePhoto(model.slug);
+                      return (
+                        <article key={model.slug} className="brand-range-card">
+                          <div className={`brand-range-photo house-frame fit-${image ? photoHouseFit(image) : "contain"}`}>
+                            {image ? (
+                              <img src={image} alt={model.name} loading="lazy" decoding="async" />
+                            ) : null}
+                          </div>
+                          <h3>{model.name}</h3>
+                          {model.line ? <p>{model.line}</p> : null}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="brand-range-cta">
                   <Link className="button red" href={cta.href}>
                     {cta.label} <ArrowUpRight size={19} />

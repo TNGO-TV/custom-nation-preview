@@ -25,15 +25,9 @@ export type MdtProduct = {
   lifestyle?: { src: string; caption: string }[];
 };
 
-export const mdtMindset =
-  "Founded on a passion for precision & Innovation";
-
-export const mdtFounded = [
-  "MDT was born out of a single purpose: to provide better value and better accuracy for precision rifles. The first MDT chassis was developed from the ground up based on the needs of shooters.",
-  "Our engineers verified every function and feature based on the input from competitive shooters. The end results was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",
-  "Today, MDT chassis, magazines and accessories are still developed the same way.",
-  "We collaborate, question and verify our concepts with precision shooters from around the globe to ensure that every MDT product is designed with the same single purpose: to provide our customers with the absolute best product possible.",
-];
+/** Story copy stripped — ALL THE COPY GONE (Jonathan gate). Empty for compatibility. */
+export const mdtMindset = "";
+export const mdtFounded: string[] = [];
 
 export const mdtHero = {
   image: "/images/brands/mdt/root/MDT-Hero-One.jpg",
@@ -47,13 +41,8 @@ export const mdtProducts: MdtProduct[] = [
     slug: "mdt-drt-chassis-system",
     name: "DRT Chassis System",
     kicker: "Dead Right There",
-    headline: "Dead Right There. That's the only outcome you're hunting for tonight.",
-    story: [
-      "No wind. No distractions. Just the cold, dark night and the faint shape of a hog working the fence line two hundred yards out, its signature ghosting through your thermal. You've been sitting on this field for three hours, and your legs are stiff, but the rifle at your feet hasn't asked anything of you all night.",
-      "Get closer, and the ground turns to broken pasture and deadfall. A heavy rig punishes you here, every extra pound another reason to second-guess the stalk. The DRT doesn't. Magnesium construction keeps it light for the walk in, then locks down hard the second you settle into position. Fold it for the fence-line crossing. Drop into a tripod when the shot presents itself.",
-      "Behind the glass, the white heat washes in and everything else drops away. No noise. No stiff knees. Just the reticle and the shape moving through your scope. The DRT's NV bridge keeps your clip-on running true to that reticle, so the crosshair and the signature are always tracking on the same spot. There's no guessing here. You settle the shot, and you send it.",
-      "Dead Right There. Every time.",
-    ],
+    headline: "",
+    story: [],
     heroImage: "/images/brands/mdt/drt/DRT-Hero-One.jpg",
     heroAlt: "DRT Chassis System",
     cartImage: "/images/brands/mdt/drt/DRT-Hero-One.jpg",
@@ -113,10 +102,9 @@ export const mdtProducts: MdtProduct[] = [
       { name: "Grip Tape" },
     ],
     lifestyle: [
-      { src: "/images/brands/mdt/drt/DRT-Lifestyle.webp", caption: "DRT in the field" },
       { src: "/images/brands/mdt/drt/DRT-Lifestyle-2.webp", caption: "DRT lifestyle" },
       { src: "/images/brands/mdt/drt/DRT-Lifestyle-3.webp", caption: "DRT lifestyle" },
-      { src: "/images/brands/mdt/drt/DRT-Lifestyle-4.webp", caption: "DRT lifestyle" },
+      { src: "/images/brands/mdt/drt/DRT-Lifestyle-4.webp", caption: "DRT lifestyle" }
     ],
     films: [
       { title: "DRT Chassis System", url: "https://youtu.be/y_lYtpV_pyM" },
@@ -128,10 +116,8 @@ export const mdtProducts: MdtProduct[] = [
     slug: "mdt-acc-elite",
     name: "ACC Elite Chassis System",
     kicker: "Built to win",
-    headline: "BUILT TO WIN — All THAT'S LEFT IS TO TRAIN",
-    story: [
-      "The ACC Elite is built for winning matches. Used by thousands of competitors worldwide, it's the #1 chassis in the PRS, backed by countless podium finishes. A full-length ARCA forend, tunable weight system, and fully adjustable ergonomics give competitors the balance, stability, and control needed to run stages efficiently and make consistent hits under pressure. It's a proven platform trusted by champions.",
-    ],
+    headline: "",
+    story: [],
     heroImage: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp",
     heroAlt: "ACC Elite Chassis System",
     cartImage: "/images/brands/mdt/acc-elite/ACC-Elite.webp",
@@ -179,11 +165,10 @@ export const mdtProducts: MdtProduct[] = [
     dimensionsImage: "/images/brands/mdt/acc-elite/ACC-Elite-Dimensions-Diagram.avif",
     dimensionsLabel: "MDT TAC ACC ELITE DIMENSIONS HERO",
     lifestyle: [
-      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Action.webp", caption: "ACC Elite" },
       { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite full rifle" },
       { src: "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp", caption: "ACC Elite" },
       { src: "/images/brands/mdt/acc-elite/ACC-Elite-Adjustable-Cheek-Piece.webp", caption: "ACC Elite" },
-      { src: "/images/brands/mdt/acc-elite/ACC-Skeleton.webp", caption: "ACC Elite" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Skeleton.webp", caption: "ACC Elite" }
     ],
     films: [
       { title: "ACC Elite", url: "https://youtu.be/qQYg68ZPs9Y" },
@@ -196,10 +181,8 @@ export const mdtProducts: MdtProduct[] = [
     slug: "mdt-acc-premier-gen2",
     name: "ACC Premier Chassis GEN2",
     kicker: "ACC Premier GEN2",
-    headline: "An all-round refresh to the industry-defining ACC Premier.",
-    story: [
-      "The ACC Premier GEN2 borrows improvements made with the ACC Elite, such as the taller integrated barricade stop, thicker and more rigid forend, and drilled holes along the top of the fore end to take advantage of our NV and Control Bridge system. Rimfire competition shooting is on the rise, so we made the fore end a compact 15\" long to better accommodate a wider variety of barrel sizes.",
-    ],
+    headline: "",
+    story: [],
     heroImage: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp",
     heroAlt: "ACC Premier Chassis GEN2",
     cartImage: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp",
@@ -259,11 +242,10 @@ export const mdtProducts: MdtProduct[] = [
       },
     ],
     lifestyle: [
-      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_11.webp", caption: "ACC Premier GEN2" },
       { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_10.webp", caption: "ACC Premier GEN2" },
       { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_12.webp", caption: "ACC Premier GEN2" },
       { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_09.webp", caption: "ACC Premier GEN2" },
-      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_08.webp", caption: "ACC Premier GEN2" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_08.webp", caption: "ACC Premier GEN2" }
     ],
     films: [
       { title: "ACC Premier GEN2", url: "https://youtu.be/f0nRPu4lBdg" },
@@ -278,16 +260,11 @@ export const mdtProducts: MdtProduct[] = [
 /** Chassis chooser band — Drive lifestyle / field photos (not white cutout product trio). */
 export const mdtChassisChooser: { src: string; caption: string; href: string }[] = [
   { src: "/images/brands/mdt/drt/DRT-Lifestyle.webp", caption: "DRT Chassis System", href: "#drt" },
-  { src: "/images/brands/mdt/drt/DRT-Lifestyle-2.webp", caption: "DRT", href: "#drt" },
-  { src: "/images/brands/mdt/drt/DRT-Lifestyle-4.webp", caption: "DRT", href: "#drt" },
-  { src: "/images/brands/mdt/drt/DRT-Hero-One.jpg", caption: "DRT Hero", href: "#drt" },
   { src: "/images/brands/mdt/acc-elite/ACC-Elite-Action.webp", caption: "ACC Elite", href: "#acc-elite" },
-  { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite", href: "#acc-elite" },
-  { src: "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp", caption: "ACC Elite", href: "#acc-elite" },
   { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_11.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
-  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_10.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
-  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_12.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
-  { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_09.webp", caption: "ACC Premier GEN2", href: "#acc-premier-gen2" },
 ];
+
+/** Srcs reserved by chassis chooser — product lifestyle must not repeat these in-view. */
+export const mdtChassisChooserSrcs = new Set(mdtChassisChooser.map((item) => item.src));
 
 export const mdtProductById = Object.fromEntries(mdtProducts.map((p) => [p.id, p]));

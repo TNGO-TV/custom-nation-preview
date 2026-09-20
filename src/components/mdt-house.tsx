@@ -6,9 +6,7 @@ import { Link } from "@/components/site-chrome";
 import { youtubeId } from "@/lib/brand-editorial";
 import {
   mdtChassisChooser,
-  mdtFounded,
   mdtHero,
-  mdtMindset,
   mdtProducts,
   type MdtProduct,
 } from "@/lib/mdt-house";
@@ -34,8 +32,6 @@ function QuoteCart({ product }: { product: MdtProduct }) {
           MDT TAC
         </p>
         <h3>{product.name}</h3>
-        <p>{product.cartLine}</p>
-        <p className="mdt-quote-note">South African selling prices are quoted here. No on-site checkout.</p>
         <Link className="button red" href={product.quoteHref}>
           ORDER NOW <ArrowUpRight size={18} />
         </Link>
@@ -171,10 +167,6 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           aria-labelledby={`tab-${product.id}-order`}
         >
           <h3>ORDER NOW</h3>
-          <p>
-            Custom Nation quotes MDT in South Africa from the book we hold. Tell us the action inlet and colour —
-            we build the quote. No on-site checkout.
-          </p>
           <div className="house-deals-actions">
             <Link className="button red" href={product.quoteHref}>
               Request a quote <ArrowUpRight size={18} />
@@ -228,16 +220,9 @@ function MdtFilms({ product }: { product: MdtProduct }) {
 function MdtProductBlock({ product }: { product: MdtProduct }) {
   return (
     <section id={product.id} className="mdt-product">
+      {/* short product name only — ALL THE COPY GONE on photo/story bands */}
       <div className="mdt-product-intro">
-        <p className="eyebrow">
-          <span className="red-line" />
-          {product.kicker}
-        </p>
         <h2>{product.name}</h2>
-        <p className="mdt-product-headline">{product.headline}</p>
-        {product.story.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
       </div>
 
       {product.lifestyle?.length ? (
@@ -262,39 +247,20 @@ export function MdtHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-mdt fit-cover">
       {/* Tight Hero One — logo + copy on photography; no white mile */}
-      <section className="mdt-hero-band">
-        <img className="mdt-hero-image" src={mdtHero.image} alt={mdtHero.alt} fetchPriority="high" />
-        <div className="mdt-hero-shade" />
+      {/* Jonathan HARD: photography-only hero — mark + short CTA; no heading/copy on photo */}
+      <section className="mdt-hero-band" aria-label={brand.name}>
+        <img className="mdt-hero-image" src={mdtHero.image} alt="" fetchPriority="high" />
+        <div className="mdt-hero-shade" aria-hidden="true" />
         <div className="wrap mdt-hero-copy">
           <img className="mdt-hero-logo" src={mdtHero.logo} alt="MDT" />
-          <p className="eyebrow light">
-            <span className="red-line" />
-            {brand.origin}
-          </p>
-          <h1>MDT TAC</h1>
-          <p>{mdtMindset}</p>
           <Link className="button red" href="/customise?lock=mdt">
             Talk to us about MDT <ArrowUpRight size={18} />
           </Link>
         </div>
       </section>
 
-      <section className="mdt-founded">
-        <div className="wrap mdt-founded-inner">
-          <p className="eyebrow">
-            <span className="red-line" />
-            Modular Driven Technologies
-          </p>
-          <h2>Founded on a passion for precision &amp; Innovation</h2>
-          {mdtFounded.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-      </section>
-
       <div className="wrap brand-house-body">
         <nav className="mdt-range-nav" aria-label="MDT chassis">
-          <h2>The chassis.</h2>
           <HousePhotoScroller
             label="MDT chassis lifestyle"
             photos={mdtChassisChooser.map((item) => ({

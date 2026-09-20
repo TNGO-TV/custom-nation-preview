@@ -20,14 +20,12 @@ export const BUILDER_STEPS = [
 ] as const;
 
 const GB = "/images/brand-photography/grayboe";
-const BARREL_HOUSE = "/images/brand-photography/barrels";
 const IBI_HOUSE = "/images/brand-photography/international-barrels";
 const HARDY_HOUSE = "/images/brand-photography/hardy";
 const ARC = "/images/brand-photography/american-rifle-company";
-const ASSOC = "/images/brand-photography/associated";
 const HST = "/images/brand-photography/hst-mechanik";
 
-/** Drive house photography only — no cutouts, no logo tiles, no black-bg cover-ups. */
+/** Live exclusive houses only. No associated SKUs. No workshop/lathe stills. */
 export const STOCK_FAMILIES: PhotoCard[] = [
   {
     id: "grayboe",
@@ -45,13 +43,7 @@ export const STOCK_FAMILIES: PhotoCard[] = [
     id: "xylo",
     name: "ARC Xylo",
     image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
-    preview: `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`,
-  },
-  {
-    id: "warrior",
-    name: "Warrior G7",
-    image: `${GB}/flagstaff-field.jpg`,
-    preview: `${GB}/halo-field.jpg`,
+    preview: `/images/brands/arc/xylo-lifestyle.jpg`,
   },
 ];
 
@@ -141,32 +133,20 @@ export const ACTION_BRANDS: PhotoCard[] = [
   {
     id: "arc",
     name: "ARC Coup de Grâce",
-    image: `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`,
-    preview: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
+    image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
+    preview: `/images/brands/arc/xylo-lifestyle.jpg`,
   },
   {
     id: "ibi-hmb",
     name: "IBI HMB",
-    image: `${IBI_HOUSE}/ibi-hmb-action-custom-nation.jpg`,
-    preview: `${IBI_HOUSE}/workshop-machinery.jpg`,
+    image: `${IBI_HOUSE}/hmb-6.jpg`,
+    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
   },
   {
     id: "hst",
     name: "HST A30",
     image: `${HST}/hst-a30-custom-nation.jpg`,
-    preview: `${HST}/hst-field-hero-custom-nation.jpg`,
-  },
-  {
-    id: "lone-peak",
-    name: "Lone Peak",
-    image: `${ASSOC}/lone-peak-fuzion-custom-nation.jpg`,
-    preview: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-  },
-  {
-    id: "terminus",
-    name: "Terminus",
-    image: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-    preview: `${ASSOC}/lone-peak-fuzion-custom-nation.jpg`,
+    preview: `${HST}/hst-a30-rail-custom-nation.jpg`,
   },
 ];
 
@@ -175,16 +155,16 @@ export const ACTION_MODELS: Record<string, PhotoCard[]> = {
     {
       id: "cdg",
       name: "Coup de Grâce",
-      image: `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`,
-      preview: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
+      image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
+      preview: `/images/brands/arc/xylo-lifestyle.jpg`,
     },
   ],
   "ibi-hmb": [
     {
       id: "hmb-tactical",
       name: "HMB Tactical",
-      image: `${IBI_HOUSE}/ibi-hmb-action-custom-nation.jpg`,
-      preview: `${IBI_HOUSE}/workshop-equipment.jpg`,
+      image: `${IBI_HOUSE}/hmb-6.jpg`,
+      preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
     },
   ],
   hst: [
@@ -195,42 +175,12 @@ export const ACTION_MODELS: Record<string, PhotoCard[]> = {
       preview: `${HST}/hst-a30-rail-custom-nation.jpg`,
     },
   ],
-  "lone-peak": [
-    {
-      id: "fuzion",
-      name: "Fuzion",
-      image: `${ASSOC}/lone-peak-fuzion-custom-nation.jpg`,
-      preview: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-    },
-    {
-      id: "razor",
-      name: "Razor",
-      image: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-      preview: `${ASSOC}/lone-peak-fuzion-custom-nation.jpg`,
-    },
-  ],
-  terminus: [
-    {
-      id: "zeus",
-      name: "Zeus",
-      image: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-      preview: `${ASSOC}/lone-peak-fuzion-custom-nation.jpg`,
-    },
-    {
-      id: "apollo-lite",
-      name: "Apollo Lite",
-      image: `${ASSOC}/terminus-apollo-lite-custom-nation.jpg`,
-      preview: `${ASSOC}/terminus-zeus-custom-nation.jpg`,
-    },
-  ],
 };
 
 export const ACTION_LENGTH: Record<string, string[]> = {
   arc: ["Short", "Long"],
   "ibi-hmb": ["Short", "Long"],
   hst: ["Short"],
-  "lone-peak": ["Short", "Long"],
-  terminus: ["Short", "Long"],
 };
 
 export const ACTION_HAND = ["Right", "Left"];
@@ -239,57 +189,41 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
   arc: [".378 223", ".422", ".441 6 ARC", ".473 308", ".535 Mag", ".588 338 Lapua"],
   "ibi-hmb": [".380 223", ".480 308", ".535 Magnum"],
   hst: [".384 223 family", ".470 6.5 CM / 308", ".540 6.5 PRC"],
-  "lone-peak": ["223", "308", "Magnum", "338 Lapua"],
-  terminus: [".223", ".308", ".445 ARC/PPC", "Mag", "Lapua (Zeus long)"],
 };
 
-/** Barrel brands — house photography only (no logo tiles in scroller). */
 export const BARREL_BRANDS: PhotoCard[] = [
   {
     id: "ibi",
     name: "IBI",
-    image: `${IBI_HOUSE}/workshop-machinery.jpg`,
-    preview: `${IBI_HOUSE}/workshop-equipment.jpg`,
+    image: `${IBI_HOUSE}/hmb-6.jpg`,
+    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
   },
   {
     id: "hardy",
     name: "Hardy",
-    image: `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`,
-    preview: `${HARDY_HOUSE}/hardy-rifle-hybrid-custom-nation.jpg`,
-  },
-  {
-    id: "lothar-walther",
-    name: "Lothar Walther",
-    image: `${IBI_HOUSE}/workshop-detail.jpg`,
-    preview: `${IBI_HOUSE}/workshop-machinery.jpg`,
-  },
-  {
-    id: "proof",
-    name: "PROOF",
-    image: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
-    preview: `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`,
+    image: `${HARDY_HOUSE}/hardy-rifle-hybrid-custom-nation.jpg`,
+    preview: `${HARDY_HOUSE}/hardy-rifle-hybrid-hero-custom-nation.jpg`,
   },
 ];
 
-/** Full words required: Stainless Steel / Carbon Fiber — house photos, never black-bg cutouts. */
 export const IBI_FAMILIES: PhotoCard[] = [
   {
     id: "stainless",
     name: "Stainless Steel",
-    image: `${BARREL_HOUSE}/stainless-steel-house.jpg`,
-    preview: `${IBI_HOUSE}/workshop-equipment.jpg`,
+    image: `${IBI_HOUSE}/deuce-left-ss.jpg`,
+    preview: `${IBI_HOUSE}/hmb-6.jpg`,
   },
   {
     id: "carbon",
     name: "Carbon Fiber",
-    image: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
-    preview: `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`,
+    image: "",
+    preview: "",
   },
   {
     id: "rimfire",
     name: "Rimfire",
-    image: `${IBI_HOUSE}/ibi-rimfire-prefit-custom-nation.jpg`,
-    preview: `${IBI_HOUSE}/rimfire-prefit.jpg`,
+    image: `${IBI_HOUSE}/rimfire-prefit.jpg`,
+    preview: `${IBI_HOUSE}/rimfire-drop-in.jpg`,
   },
 ];
 
@@ -344,50 +278,22 @@ export const HARDY_BARREL_CALIBRES = [
 ];
 export const HARDY_BARREL_THREADS = ["5/8-24"];
 
-export const PROOF_CONTOURS = ["Sendero Light", "Sendero", "Bull"];
-export const PROOF_LENGTHS = ['16.5"', '18"', '20"', '22"', '24"', '26"'];
-export const PROOF_CALIBRES = [
-  "223 Rem",
-  "6mm Creedmoor",
-  "6.5 Creedmoor",
-  "6.5 PRC",
-  "7 PRC",
-  "308 Winchester",
-  "30-06",
-  "300 Win Mag",
-  "300 PRC",
-];
-export const PROOF_THREADS = ["5/8-24"];
+export const PROOF_CONTOURS: string[] = [];
+export const PROOF_LENGTHS: string[] = [];
+export const PROOF_CALIBRES: string[] = [];
+export const PROOF_THREADS: string[] = [];
 
-export const LW_CONTOURS = [
-  "#1100 Feather Weight Sporter",
-  "#1200 Light Weight Sporter",
-  "#1300 Standard Sporter",
-  "#1400 Heavy Weight Sporter",
-  "#2520 MTU",
-  "#3250 Heavy Bull Target",
-];
-export const LW_LENGTHS = ['22"', '24"', '26"', '28"'];
-export const LW_CALIBRES = IBI_CALIBRES.filter((item) => item !== "22 LR");
-export const LW_THREADS = ["5/8-24", "1/2-28", "11° target crown (no thread)"];
+export const LW_CONTOURS: string[] = [];
+export const LW_LENGTHS: string[] = [];
+export const LW_CALIBRES: string[] = [];
+export const LW_THREADS: string[] = [];
 
 export const TRIGGER_LEVERS: PhotoCard[] = [
-  {
-    id: "flat",
-    name: "Flat lever",
-    image: `${ASSOC}/triggertech-diamond-custom-nation.jpg`,
-    preview: `${HST}/hst-a30-custom-nation.jpg`,
-  },
-  {
-    id: "round",
-    name: "Round lever",
-    image: `${HST}/hst-a30-custom-nation.jpg`,
-    preview: `${ASSOC}/triggertech-diamond-custom-nation.jpg`,
-  },
+  { id: "flat", name: "Flat lever", image: "", preview: "" },
+  { id: "round", name: "Round lever", image: "", preview: "" },
 ];
 
 export const ACCESSORIES: PhotoCard[] = [
-  { id: "pof", name: "POF suppressor", image: "" },
   {
     id: "hardy-can",
     name: "Hardy suppressor",
@@ -411,7 +317,6 @@ export const ACCESSORIES: PhotoCard[] = [
     image: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
     preview: "/images/falcon-s40i.jpg",
   },
-  { id: "mft-bag", name: "MFT rifle bag", image: "" },
 ];
 
 export type RifleBuild = {
@@ -485,7 +390,6 @@ export function stockLabel(b: RifleBuild) {
     return model ? `Hardy ${model}` : "Hardy";
   }
   if (b.stockFamily === "xylo") return "ARC Xylo";
-  if (b.stockFamily === "warrior") return "Warrior G7";
   return named(STOCK_FAMILIES, b.stockFamily);
 }
 
@@ -527,13 +431,11 @@ export function accessoryLabels(b: RifleBuild) {
 export function stockReady(b: RifleBuild) {
   if (b.stockFamily === "grayboe") return Boolean(b.stockModel && b.stockColour);
   if (b.stockFamily === "hardy") return Boolean(b.stockModel);
-  return b.stockFamily === "xylo" || b.stockFamily === "warrior";
+  return b.stockFamily === "xylo";
 }
 
 export function actionReady(b: RifleBuild) {
-  if (!b.actionBrand || !b.actionModel || !b.actionLength || !b.actionHand || !b.actionBoltFace) return false;
-  if (b.actionBrand === "terminus" && b.actionModel === "apollo-lite" && b.actionLength === "Long") return false;
-  return true;
+  return Boolean(b.actionBrand && b.actionModel && b.actionLength && b.actionHand && b.actionBoltFace);
 }
 
 export function barrelReady(b: RifleBuild) {
@@ -563,7 +465,6 @@ export function buildLines(b: RifleBuild) {
   ].filter((line) => line.name);
 }
 
-/** Hero uses preview paths — never the same src as the active scroller tile. */
 export function buildHero(b: RifleBuild, step: number) {
   if (step === 0) {
     if (b.stockFamily === "grayboe" && b.stockModel) {
@@ -578,15 +479,15 @@ export function buildHero(b: RifleBuild, step: number) {
   }
   if (step === 1) {
     const brand = ACTION_BRANDS.find((f) => f.id === b.actionBrand);
-    return brand?.preview || brand?.image || `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`;
+    return brand?.preview || brand?.image || `${ARC}/american-rifle-company-xylo-custom-nation.jpg`;
   }
   if (step === 2) {
-    if (b.barrelFamily === "carbon") return `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`;
-    if (b.barrelFamily === "stainless") return `${IBI_HOUSE}/workshop-equipment.jpg`;
+    if (b.barrelFamily === "stainless") return `${IBI_HOUSE}/deuce-left-ss.jpg`;
+    if (b.barrelFamily === "rimfire") return `${IBI_HOUSE}/rimfire-prefit.jpg`;
     const brand = BARREL_BRANDS.find((f) => f.id === b.barrelBrand);
-    return brand?.preview || brand?.image || `${IBI_HOUSE}/workshop-machinery.jpg`;
+    return brand?.preview || brand?.image || `${IBI_HOUSE}/hmb-6.jpg`;
   }
-  if (step === 3) return `${ASSOC}/triggertech-diamond-custom-nation.jpg`;
+  if (step === 3) return `${HST}/hst-a30-custom-nation.jpg`;
   if (step === 4) return "/images/falcon-s40i.jpg";
   if (b.stockFamily === "grayboe" && b.stockModel) {
     const model = GRAYBOE_MODELS.find((m) => m.id === b.stockModel);

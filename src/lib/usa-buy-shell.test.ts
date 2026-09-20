@@ -66,17 +66,17 @@ const ARCHIVED_COPY_FILES = [
 
 const TREE_COPY_FILES = [...UI_COPY_FILES, ...ARCHIVED_COPY_FILES];
 
-describe("Coming Soon gate (M10 lock)", () => {
+describe("Public site gate after owner-authorized opening", () => {
   it("stays on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+    assert.equal(COMING_SOON_ONLY, false);
   });
 
-  it("keeps the public house on Coming Soon and allows the /usa preview path", () => {
+  it("allows the homepage, USA, news, contact and enquiries", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
-    assert.equal(comingSoonShouldRedirect("/news"), true);
-    assert.equal(comingSoonShouldRedirect("/contact"), true);
-    assert.equal(comingSoonShouldRedirect("/enquiries"), true);
+    assert.equal(comingSoonShouldRedirect("/news"), false);
+    assert.equal(comingSoonShouldRedirect("/contact"), false);
+    assert.equal(comingSoonShouldRedirect("/enquiries"), false);
   });
 });
 
@@ -123,9 +123,9 @@ describe("SA → USA buy shell", () => {
 });
 
 describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
-  it("keeps Coming Soon on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("keeps the public site open", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
   });
 
   it("removes Pretoria-as-brand phrases from public and staff UI copy", () => {
@@ -189,8 +189,8 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
 const ASK_SLOGAN = /\b(?:ask|talk to)\s+(?:pretoria|custom nation)\b/i;
 
 describe("CN M17: /usa adult Custom Nation voice", () => {
-  it("keeps Coming Soon on and /usa on the preview path", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("opens the public site and USA path", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
   });
 

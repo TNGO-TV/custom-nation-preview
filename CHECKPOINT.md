@@ -1,3 +1,15 @@
+# Public client opening — 21 September 2026
+
+Jonathan explicitly requested: “please make the site completely open, I want to walk through as a client”. This supersedes the previous Coming Soon hold for this release.
+
+- COMING_SOON_ONLY is false. FullHome, full navigation and public pages are enabled.
+- Staff and client authentication remain unchanged. No QBO connection or data changes were made.
+- Production build and 53 targeted release/brand/USA/auth tests passed. Previously recorded unrelated archived-route type errors and social-preview test failures remain.
+- Owner reported a missing “workbooks” panel during preparation. Staff workspace tabs and QuickBooks Settings controls remain in source. Anonymous live checks: Operations redirects to sign-in, staff workspace/session APIs return 401, public quote catalogue returns 200. Exact missing panel/page still needs identification; authenticated panel behavior has not been verified.
+- Publication pending at this commit; deployment receipt will follow.
+
+---
+
 # Checkpoint — live house image cleanup — 21 September 2026
 
 Jonathan authorized going ahead and merging PR #10 in the current task. Coming Soon remains ON; release, QBO and Specials were not authorized.

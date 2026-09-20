@@ -19,13 +19,13 @@ const houseSweep = [
   readSrc("../routeTree.gen.ts"),
 ];
 
-describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
-  it("leaves COMING_SOON_ONLY true — FullHome stays covered", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+describe("Public client site release", () => {
+  it("shows FullHome after owner-authorized opening", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
     assert.match(
       readSrc("./coming-soon-gate.ts"),
-      /To reveal FullHome publicly: flip COMING_SOON_ONLY to false/,
+      /Jonathan authorized opening the public client site/,
     );
     const index = readSrc("../routes/index.tsx");
     assert.match(index, /COMING_SOON_ONLY \? <ComingSoonHome \/> : <FullHome \/>/);
@@ -89,9 +89,9 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(loader, /articles: articles\.length \? articles : files\.articles/);
   });
 
-  it("does not allowlist public /news while Coming Soon is on", () => {
-    assert.equal(comingSoonShouldRedirect("/news"), true);
-    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), true);
+  it("allows public news after opening", () => {
+    assert.equal(comingSoonShouldRedirect("/news"), false);
+    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), false);
     assert.equal(comingSoonShouldRedirect("/"), false);
     const gate = readSrc("./coming-soon-gate.ts");
     assert.doesNotMatch(gate, /"\/news"/);

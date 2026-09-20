@@ -180,5 +180,26 @@
     "width": 1000,
     "height": 400,
     "source": "https://customnation.co.za/AMERICAN-RIFLE-CO/"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "Hardy Project X — house photography",
+    "width": 5500,
+    "height": 3659,
+    "source": "https://customnation.co.za/"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "Hardy Project X Hunter — house photography",
+    "width": 8192,
+    "height": 5464,
+    "source": "https://customnation.co.za/"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "Hardy Project X Carbon Hunter — house photography",
+    "width": 6720,
+    "height": 4480,
+    "source": "https://customnation.co.za/"
   }
 }

@@ -6,6 +6,10 @@ import { usaBuyFlow, usaBuyFlowIntro, usaBuyPreviewNote } from "@/lib/usa-buy-sh
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { LandedCostCalculator } from "@/components/landed-cost-calculator";
 
+/** Real house JPEG already on disk — American Rifle Company on the SA–USA line. Do not invent assets. */
+const USA_HOUSE_PHOTO =
+  "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg";
+
 export function UsaBuyPage() {
   const copy = usaCopy();
   return (
@@ -13,18 +17,29 @@ export function UsaBuyPage() {
       <SiteHeader />
       <main id="main" className="usa-launch">
         <section className="usa-launch-hero">
-          <div className="wrap usa-launch-hero-inner">
-            <p className="usa-kicker">{copy.heroEyebrow}</p>
-            <h1>{copy.heroTitle}</h1>
-            <p className="usa-lead">{copy.heroBody}</p>
-            <div className="usa-hero-actions">
-              <a className="button red" href="#sa-usa-path">
-                The path <ArrowUpRight size={18} />
-              </a>
-              <Link className="button outline" href="/customise">
-                Build this rifle <ArrowUpRight size={18} />
-              </Link>
+          <div className="wrap usa-launch-hero-grid">
+            <div className="usa-launch-hero-copy">
+              <p className="usa-kicker">{copy.heroEyebrow}</p>
+              <h1>{copy.heroTitle}</h1>
+              <p className="usa-lead">{copy.heroBody}</p>
+              <div className="usa-hero-actions">
+                <a className="button red" href="#sa-usa-path">
+                  The path <ArrowUpRight size={18} />
+                </a>
+                <Link className="button outline" href="/customise">
+                  Build this rifle <ArrowUpRight size={18} />
+                </Link>
+              </div>
             </div>
+            <figure className="usa-launch-hero-photo">
+              <img
+                src={USA_HOUSE_PHOTO}
+                alt="American Rifle Company rifle on the Custom Nation SA–USA line"
+                width={1920}
+                height={1920}
+                fetchPriority="high"
+              />
+            </figure>
           </div>
           <dl className="usa-stats wrap">
             <div>

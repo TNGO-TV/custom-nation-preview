@@ -11,23 +11,23 @@
   "steps": [
     {
       "title": "The request",
-      "body": "Maker, model or category. If it is not on this website, it starts here.",
+      "body": "Maker, model or category. Off-catalogue starts here.",
       "status": "Request"
     },
     {
       "title": "The confirmation",
-      "body": "Custom Nation says whether the line can carry it. If it cannot, we say so.",
+      "body": "Custom Nation says whether the line can carry it. If not, we say so.",
       "status": "Confirm"
     },
     {
       "title": "The quote",
-      "body": "One South African figure. Custom Nation confirms it. The working is not published here.",
+      "body": "One South African figure. Custom Nation confirms it.",
       "status": "Quote"
     }
   ],
-  "quoteEyebrow": "USA and Europe",
-  "quoteTitle": "Same path.",
-  "quoteSubtitle": "Same quote.",
+  "quoteEyebrow": "Who it serves",
+  "quoteTitle": "Customers. Dealers.",
+  "quoteSubtitle": "One line.",
   "quoteIntro": "Origin does not change the path. Custom Nation sources. Custom Nation quotes.",
   "quotes": [
     {
@@ -57,5 +57,5 @@
   "contactEyebrow": "Start",
   "contactTitle": "Build the rifle.",
   "contactSubtitle": "Or name the part.",
-  "contactIntro": "Use the configurator, or send what is missing from the catalogue. Custom Nation returns the quote. A quote is not an order."
+  "contactIntro": "Use the configurator, or send what is missing from the catalogue. Custom Nation returns the quote."
 }

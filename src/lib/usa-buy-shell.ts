@@ -39,7 +39,7 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Source",
     hold: "USA / EU",
     placeholder: false,
-    body: "Custom Nation confirms the buy on this line. If we cannot source it, we say so. No invented stock.",
+    body: "Custom Nation confirms the buy on this line. If we cannot source it, we say so.",
   },
   {
     id: "quote",
@@ -67,7 +67,7 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Payment",
     hold: "After the quote",
     placeholder: true,
-    body: "Payment follows an accepted quote. There is no public checkout and no invented fee on this shell.",
+    body: "Payment follows an accepted quote. There is no public checkout on this shell.",
   },
 ];
 

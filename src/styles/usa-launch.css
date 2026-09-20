@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
   padding: 0;
   border: 0;
   letter-spacing: 0.16em;
@@ -36,40 +36,56 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 136px 0 0;
+  padding: 112px 0 0;
   background: var(--cream);
 }
-.usa-launch-hero-inner {
+.usa-launch-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 40px 56px;
+  align-items: end;
   min-width: 0;
-  padding-bottom: 56px;
+  padding-bottom: 40px;
 }
-.usa-launch-hero-inner h1 {
+.usa-launch-hero-copy {
+  min-width: 0;
+}
+.usa-launch-hero-copy h1 {
   max-width: min(11ch, 100%);
-  font-size: clamp(2.75rem, 8vw, 5.25rem);
+  font-size: clamp(2.6rem, 7vw, 4.75rem);
   line-height: 0.96;
   letter-spacing: -0.035em;
-  margin: 0 0 28px;
+  margin: 0 0 22px;
 }
-.usa-launch-hero-inner h1 span {
+.usa-launch-hero-photo {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  border-top: 2px solid var(--red);
+  background: #eeede7;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.usa-launch-hero-photo img {
   display: block;
-  margin-top: 12px;
-  font-size: 0.38em;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  color: #6c7c5d;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
 }
 .usa-lead {
-  max-width: 38rem;
-  font-size: 1.125rem;
-  line-height: 1.65;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   color: #4d5848;
+  margin: 0;
 }
 .usa-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
   align-items: center;
-  margin: 36px 0 0;
+  margin: 28px 0 0;
 }
 .usa-hero-actions .button {
   min-width: 0;
@@ -90,7 +106,7 @@
 }
 .usa-stats div {
   min-width: 0;
-  padding: 22px 28px 22px 0;
+  padding: 18px 24px 18px 0;
   border-top: 0;
   border-right: 1px solid #d8dfce;
 }
@@ -105,8 +121,8 @@
   color: #6c7c5d;
 }
 .usa-stats dd {
-  margin: 10px 0 0;
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  margin: 8px 0 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -114,15 +130,15 @@
 }
 .usa-launch-block,
 .usa-launch-close {
-  padding: 88px 0;
+  padding: 72px 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-launch h2 {
   max-width: min(16ch, 100%);
-  font-size: clamp(2.1rem, 5vw, 3.6rem);
+  font-size: clamp(1.95rem, 4.5vw, 3.2rem);
   line-height: 1.02;
   letter-spacing: -0.03em;
-  margin: 0 0 20px;
+  margin: 0 0 16px;
 }
 .usa-launch h2 em {
   display: block;
@@ -130,59 +146,60 @@
   color: #6c7c5d;
 }
 .usa-launch h3 {
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
   line-height: 1.15;
   letter-spacing: -0.025em;
+  margin: 0;
 }
 .usa-launch-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 48px;
+  gap: 0 40px;
   padding: 0;
-  margin: 48px 0 0;
+  margin: 36px 0 0;
   list-style: none;
 }
 .usa-launch-grid li,
 .usa-launch-grid article {
   min-width: 0;
-  padding: 22px 0 8px;
+  padding: 18px 0 4px;
   border: 0;
   border-top: 2px solid var(--red);
   background: transparent;
 }
 .usa-launch-grid small {
   display: block;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6c7c5d;
 }
 .usa-launch-grid p,
 .usa-buy-flow p {
-  margin-top: 12px;
-  line-height: 1.65;
+  margin-top: 10px;
+  line-height: 1.55;
   color: #4d5848;
 }
 .usa-feed-band {
-  padding: 88px 0;
+  padding: 72px 0;
   background: #eeede7;
 }
 .usa-feed-frame {
   display: none;
 }
 .usa-calculator {
-  max-width: 42rem;
+  max-width: 40rem;
   padding: 8px 0 0;
   border: 0;
   border-top: 2px solid var(--red);
   background: transparent;
 }
 .usa-calculator h3 {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: var(--ink);
 }
 .usa-calc-lines {
-  margin: 20px 0 0;
+  margin: 18px 0 0;
 }
 .usa-calc-lines div {
   display: flex;
@@ -192,31 +209,31 @@
   border-top: 1px solid #d8dfce;
 }
 .usa-calc-public {
-  max-width: 42rem;
+  max-width: 40rem;
 }
 .usa-preview-note {
   margin: 0;
-  padding: 40px 0;
+  padding: 32px 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-preview-note h2 {
   max-width: none;
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
 }
 .usa-buy-rail {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 8px 18px;
   list-style: none;
-  padding: 28px 0 0;
-  margin: 36px 0 0;
+  padding: 22px 0 0;
+  margin: 28px 0 0;
   border-top: 1px solid #d8dfce;
 }
 .usa-buy-rail li {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -238,21 +255,21 @@
 .usa-buy-flow {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 48px;
+  gap: 0 40px;
   padding: 0;
-  margin: 36px 0 0;
+  margin: 28px 0 0;
   list-style: none;
 }
 .usa-buy-flow li {
   min-width: 0;
-  padding: 22px 0 28px;
+  padding: 18px 0 20px;
   border: 0;
   border-top: 2px solid var(--red);
   background: transparent;
 }
 .usa-buy-flow small {
   display: block;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #6c7c5d;
@@ -269,7 +286,17 @@
   .usa-launch-grid,
   .usa-buy-flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
+    gap: 0 28px;
+  }
+}
+@media (max-width: 900px) {
+  .usa-launch-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-bottom: 32px;
+  }
+  .usa-launch-hero-photo {
+    max-width: 28rem;
   }
 }
 @media (max-width: 800px) {
@@ -279,7 +306,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .usa-stats div {
-    padding: 18px 0;
+    padding: 16px 0;
     border-right: 0;
     border-top: 2px solid var(--red);
   }
@@ -288,27 +315,24 @@
     gap: 0;
   }
   .usa-launch-hero {
-    padding: 112px 0 0;
+    padding: 96px 0 0;
   }
-  .usa-launch-hero-inner {
-    padding-bottom: 40px;
-  }
-  .usa-launch-hero-inner h1,
+  .usa-launch-hero-copy h1,
   .usa-launch h2 {
     max-width: 12ch;
   }
-  .usa-launch-hero-inner h1 {
-    font-size: clamp(2.4rem, 12vw, 3.6rem);
+  .usa-launch-hero-copy h1 {
+    font-size: clamp(2.3rem, 11vw, 3.4rem);
   }
   .usa-launch h2 {
-    font-size: clamp(1.9rem, 9vw, 2.7rem);
+    font-size: clamp(1.8rem, 8vw, 2.5rem);
   }
   .usa-stats dd {
-    font-size: clamp(1.35rem, 6vw, 1.75rem);
+    font-size: clamp(1.25rem, 5.5vw, 1.65rem);
   }
 }
 @media (max-width: 520px) {
-  .usa-launch-hero-inner h1,
+  .usa-launch-hero-copy h1,
   .usa-launch h2 {
     max-width: none;
   }
@@ -323,6 +347,9 @@
   .usa-launch-block,
   .usa-launch-close,
   .usa-feed-band {
-    padding: 64px 0;
+    padding: 56px 0;
+  }
+  .usa-launch-hero-photo {
+    max-width: none;
   }
 }

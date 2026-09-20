@@ -18,7 +18,7 @@ export function LandedCostCalculator() {
   return (
     <form className="usa-calculator" onSubmit={(event) => event.preventDefault()}>
       <p className="usa-kicker">INDICATIVE</p>
-      <h3>ONE SOUTH AFRICAN FIGURE.</h3>
+      <h3>One South African figure.</h3>
       <p className="usa-lead">
         Sample estimate for a USA or EU invoice on this line. Not a quote. Custom Nation confirms the real landed figure for your request.
       </p>

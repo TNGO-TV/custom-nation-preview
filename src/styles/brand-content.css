@@ -2414,9 +2414,9 @@
 .mdt-feature-tile figcaption {
   text-align: center;
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
   line-height: 1.35;
   color: var(--ink);
   padding: 0 2px;
@@ -2430,8 +2430,8 @@
 .mdt-spec-grid h4 {
   margin: 0 0 8px;
   font-size: 0.85rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 .mdt-spec-grid ul {
   margin: 0;
@@ -2454,8 +2454,8 @@
 .mdt-dimensions figcaption {
   margin-top: 10px;
   font-size: 0.85rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--quiet);
 }
 .mdt-included {
@@ -2898,6 +2898,14 @@
 
 
 /* MDT Jonathan gate 2026-09-20 — fail-closed copy kill + equal-frame scroller */
+/* M21: MDT captions/labels — no forced uppercase shout */
+.house-mdt .house-photo-tile figcaption,
+.brand-house.house-mdt .house-photo-tile figcaption {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
 .house-mdt .mdt-founded,
 .brand-house.house-mdt .mdt-founded,
 .house-mdt .mdt-hero-copy h1,

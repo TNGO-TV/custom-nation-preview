@@ -67,6 +67,25 @@ function BrandPage() {
         <MdtHouse brand={brand} />
       ) : (
         <main id="main" className={`brand-house house-${brand.slug} fit-${brandHouseFit(brand.slug)}`}>
+          {brand.slug === "american-rifle-company" ? (
+            /* Jonathan HARD: photography-first — no paragraphs, no floating headlines */
+            <section className="arc-hero-band" aria-label="American Rifle Company">
+              {heroSrc ? (
+                <img className="arc-hero-image" src={heroSrc} alt="American Rifle Company" fetchPriority="high" />
+              ) : null}
+              <div className="arc-hero-shade" aria-hidden="true" />
+              <div className="wrap arc-hero-copy">
+                <img
+                  className="arc-hero-mark"
+                  src="/images/brands/american-rifle-company.png"
+                  alt="American Rifle Company"
+                />
+                <Link className="button red" href={cta.href}>
+                  {cta.label} <ArrowUpRight size={18} />
+                </Link>
+              </div>
+            </section>
+          ) : (
           <section className="brand-cinematic">
             {heroSrc ? (
               <img className="brand-cinematic-image" src={heroSrc} alt={heroAlt} fetchPriority="high" />
@@ -84,22 +103,27 @@ function BrandPage() {
               </Link>
             </div>
           </section>
+          )}
 
           <div className="wrap brand-house-body">
-            <section id="brand-story" className="brand-story">
-              <h2>{headline}</h2>
-              <div>
-                {story.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-            </section>
+            {brand.slug !== "american-rifle-company" ? (
+              <section id="brand-story" className="brand-story">
+                <h2>{headline}</h2>
+                <div>
+                  {story.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-            <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
+            {brand.slug !== "american-rifle-company" ? (
+              <BrandMedia slug={brand.slug} gallery={gallery} films={films} />
+            ) : null}
 
             {sales?.models.length ? (
               <section id="brand-collection" className="brand-range-section">
-                <h2>{collectionTitle}</h2>
+                {brand.slug === "american-rifle-company" ? null : <h2>{collectionTitle}</h2>}
                 {["american-rifle-company", "grayboe", "international-barrels", "voere"].includes(brand.slug) ? (
                   <div className="brand-photo-scroller house-photo-scroller" role="region" aria-label={collectionTitle || "Brand photography"}>
                     <div className="brand-photo-track house-photo-track">

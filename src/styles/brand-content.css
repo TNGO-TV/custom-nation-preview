@@ -2525,7 +2525,7 @@
   }
 }
 
-/* ARC house: cream/ink/red — PHOTO SCROLLER, cream wells, NO black screens */
+/* ARC house: cream/ink/red — PHOTO-FIRST hero (MDT pattern), cream scroller wells, NO white mile */
 .brand-house.house-american-rifle-company {
   --arc-cream: var(--cream, #f9f8f5);
   --arc-ink: var(--ink, #1a201d);
@@ -2545,21 +2545,82 @@
     width: min(1360px, calc(100% - 40px));
   }
 }
-.brand-house.house-american-rifle-company .brand-story p,
-.brand-house.house-american-rifle-company .brand-cinematic-copy p {
+.brand-house.house-american-rifle-company .brand-story p {
   max-width: 62ch;
   overflow-wrap: break-word;
 }
-/* Hero: never black placeholder */
+
+/* Kill old cream cinematic void for ARC */
 .brand-house.house-american-rifle-company .brand-cinematic,
-.brand-house.house-american-rifle-company .brand-cinematic-shade {
-  background: var(--arc-cream);
+.house-american-rifle-company .brand-cinematic {
+  display: none !important;
+  min-height: 0 !important;
+  height: auto !important;
 }
-.brand-house.house-american-rifle-company .brand-cinematic-image {
+
+/* Tight photo hero — lifestyle fills the band; CTA only, no floating H1 */
+.arc-hero-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cream, #f9f8f5);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  max-height: min(62vh, 620px);
+}
+.arc-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  object-position: 50% 45%;
-  background: var(--arc-cream);
+  object-position: 50% 42%;
+  display: block;
+  background: var(--cream, #f9f8f5);
 }
+.arc-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #1a201dcc 0%, #1a201d66 28%, transparent 55%);
+}
+.arc-hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 20px;
+}
+.arc-hero-mark {
+  display: block;
+  width: min(160px, 32vw);
+  height: auto;
+  filter: drop-shadow(0 2px 10px #0008);
+  /* invert dark logo onto photo if needed — keep natural first */
+}
+.arc-hero-copy .button.red,
+.arc-hero-copy a.button.red {
+  background: var(--red, #ad322c);
+  color: #fff;
+}
+@media (max-width: 720px) {
+  .arc-hero-band {
+    aspect-ratio: 4 / 5;
+    max-height: min(70vh, 560px);
+  }
+  .arc-hero-copy {
+    padding-bottom: 18px;
+  }
+}
+
 .brand-house.house-american-rifle-company .brand-photo-scroller {
   min-width: 0;
   overflow-x: auto;
@@ -2639,7 +2700,12 @@
   background: var(--arc-red);
   color: #fff;
 }
-
+.brand-house.house-american-rifle-company .brand-range-section {
+  padding-top: 28px;
+}
+.brand-house.house-american-rifle-company .brand-range-section > h2 {
+  display: none; /* product names on tiles only */
+}
 
 /* P0 no black screens — Grayboe + IBI cream only (overrides earlier ink wells) */
 .brand-house.house-grayboe .brand-cinematic,

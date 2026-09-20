@@ -189,18 +189,13 @@ export const brandSales: Record<string, BrandSales> = {
     heroImage: "/images/brands/arc/xylo-lifestyle.jpg",
     collectionTitle: "The action and the chassis.",
     models: [
-      { slug: "arc-coup-de-grace", name: "Coup de Grâce", image: "/images/brands/arc/coupe-de-grace-bolt-action.png" },
-      { slug: "arc-xylo", name: "Xylo", image: "/images/brands/arc/xylo-chassis.png" },
+      { slug: "arc-coup-de-grace", name: "Coup de Grâce", image: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg" },
+      { slug: "arc-xylo", name: "Xylo", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),
     allowFilm: noOutsideBrand,
-    gallery: [
-      { src: "/images/brands/arc/xylo-walnut-grip.png", caption: "Walnut grip" },
-      { src: "/images/brands/arc/xylo-cheek-adjustment.png", caption: "Cheek" },
-      { src: "/images/brands/arc/xylo-magazine-well.png", caption: "Magazine well" },
-      { src: "/images/brands/arc/xylo-level.png", caption: "Level" },
-    ],
+    gallery: [],
   },
   voere: {
     headline: "Tradition. Technology.",

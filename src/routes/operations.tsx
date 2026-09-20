@@ -103,7 +103,7 @@ function OperationsPage() {
       {tab === "deliveries" && <DeliveriesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "documents" && <DocumentsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "clients" && <ClientsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
-      {tab === "settings" && <SettingsTab error={error} />}
+      {tab === "settings" && <SettingsTab error={error} data={data} />}
     </PortalShell>
   );
 }
@@ -498,13 +498,37 @@ function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   );
 }
 
-function SettingsTab({ error }: { error: string }) {
+function SettingsTab({ error, data }: { error: string; data: any }) {
+  const workspaceOk = Boolean(data) && !error;
+  const quotes = data?.quoteRequests?.length ?? 0;
+  const outbox = data?.outbox?.length ?? 0;
+  const qbo = data?.quickbooks;
+  const qboLabel = !qbo?.connected
+    ? "not connected"
+    : qbo.expired
+      ? "connected — login expired, reconnect"
+      : "connected";
   return (
     <section className="settings-panel">
       <h2>Connections</h2>
       <p>Google staff sign-in and the editorial CMS are connected on this host.</p>
-      <p><a className="button red small" href="/auth/quickbooks">Connect QuickBooks</a></p>
-      <p>QuickBooks, email outbox and live quote/workspace storage still need the workspace API on the production Worker. {error || "Local development serves those routes through the existing CMS plugin."}</p>
+      {workspaceOk ? (
+        <>
+          <p>
+            Live workspace storage is on this Worker — {quotes} quote request{quotes === 1 ? "" : "s"}, {outbox} outbox
+            item{outbox === 1 ? "" : "s"}.
+          </p>
+          <p>QuickBooks is {qboLabel}. Sandbox is fine if that is what was configured.</p>
+          <p><a className="button red small" href="/auth/quickbooks">{qbo?.connected ? "Reconnect QuickBooks" : "Connect QuickBooks"}</a></p>
+        </>
+      ) : (
+        <>
+          <p><a className="button red small" href="/auth/quickbooks">Connect QuickBooks</a></p>
+          <p role="alert">
+            Workspace API did not load on this host. {error || "Sign in again, then reopen Settings."}
+          </p>
+        </>
+      )}
     </section>
   );
 }

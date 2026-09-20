@@ -124,9 +124,18 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/operations' || path.startsWith('/operations/')) return user ? null : redirect('/auth/staff');
   // Only the explicit published projection is anonymous. No generic /api/public bypass.
   if (path === '/api/public/content' && request.method === 'GET') return null;
+  // Public rifle builder needs catalogue + new quote submit on the Worker.
+  // Staff-only quote actions stay enforced inside handleQuoteApi.
+  if (path === '/api/quote') {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return null;
+    if (request.method === 'POST') {
+      const origin = request.headers.get('origin');
+      if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
+      return null;
+    }
+  }
   if (path.startsWith('/api/')) {
-    // The imported OTP/client and financial preview handlers are not production authentication.
-    // Restrict them to authorised staff until their separate implementation is connected.
+    // Remaining /api/* routes require authorised staff.
     if (!user) return json(401, { error: 'Staff sign-in required.' });
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && request.headers.get('origin') !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
   }

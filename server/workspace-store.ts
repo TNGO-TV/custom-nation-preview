@@ -74,7 +74,21 @@ async function saveState(db: D1Database, state: WorkspaceState) {
 
 export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
   const state = await loadState(db);
-  return { ...state, user };
+  const qbo = await db
+    .prepare("SELECT realm_id, expires_at, updated_at FROM cn_qbo_tokens WHERE id = 1")
+    .first<{ realm_id: string; expires_at: string; updated_at: string }>();
+  const expiresAt = qbo?.expires_at || "";
+  const expiresMs = expiresAt ? Date.parse(expiresAt) : NaN;
+  return {
+    ...state,
+    user,
+    quickbooks: {
+      connected: Boolean(qbo?.realm_id),
+      expiresAt,
+      expired: !Number.isFinite(expiresMs) || expiresMs < Date.now(),
+      updatedAt: qbo?.updated_at || "",
+    },
+  };
 }
 
 export async function mutateWorkspace(

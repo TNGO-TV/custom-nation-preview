@@ -372,11 +372,11 @@ export function ComingSoonHeader() {
               height={87}
             />
           </Link>
-          <nav className="desktop-nav" aria-label="Preview navigation">
-            <Link href="/brands">Our Brands</Link>
-            <Link href="/customise">Build Your Rifle</Link>
-            <Link href="/usa">SA-USA</Link>
-            <Link href="/account">Client login</Link>
+          <nav className="desktop-nav coming-soon-header-nav" aria-label="Coming soon">
+            <Link href="/account" className="portal-link">
+              <span>Client login</span>
+              <ArrowUpRight size={15} />
+            </Link>
           </nav>
         </div>
       </header>

@@ -124,6 +124,16 @@
   gap: 12px 20px;
   margin-left: auto;
   margin-right: 0;
+  align-items: center;
+}
+.coming-soon-header .coming-soon-header-nav a {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.coming-soon-header .coming-soon-header-nav a:hover {
+  opacity: 1;
 }
 .coming-soon-header .header-actions {
   display: none;
@@ -134,7 +144,7 @@
     row-gap: 8px;
   }
   .coming-soon-header .desktop-nav a {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 .coming-soon-footer-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px}

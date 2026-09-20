@@ -1,5 +1,5 @@
 import { Mail, Phone, ArrowUpRight } from "lucide-react";
-import { ComingSoonFooter, ComingSoonHeader, Link } from "@/components/site-chrome";
+import { ComingSoonFooter, ComingSoonHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
 
 export function ComingSoonHome() {
@@ -32,14 +32,6 @@ export function ComingSoonHome() {
               Hardy, Grayboe, IBI, American Rifle Company, VOERE, HST Mechanik, Falcon and MDT.
               Quoted from Custom Nation. Reach the team while the public pages finish.
             </p>
-            <div className="coming-soon-actions">
-              <Link className="button red" href="/brands">
-                The brands <ArrowUpRight size={18} />
-              </Link>
-              <Link className="button white" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
-              </Link>
-            </div>
             <div className="coming-soon-contact">
               <a href="mailto:info@customnation.co.za">
                 <Mail size={16} aria-hidden="true" />

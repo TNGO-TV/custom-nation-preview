@@ -1,18 +1,4 @@
 {
-  "/images/configurator/arc-coup-de-grace.png": {
-    "kind": "product",
-    "alt": "ARC Coup de Grâce",
-    "width": 1116,
-    "height": 608,
-    "source": "https://customnation.co.za/AMERICAN-RIFLE-CO/"
-  },
-  "/images/configurator/arc-xylo.png": {
-    "kind": "product",
-    "alt": "ARC Xylo chassis",
-    "width": 583,
-    "height": 136,
-    "source": "https://customnation.co.za/AMERICAN-RIFLE-CO/"
-  },
   "/images/brand-photography/hardy/hybrid-action.jpg": {
     "kind": "lifestyle",
     "alt": "Hardy Hybrid in open country beside a rock face.",
@@ -180,5 +166,19 @@
     "width": 484,
     "height": 1200,
     "source": "https://customnation.co.za/Optics/"
+  },
+  "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "ARC Coup de Grâce — house photography",
+    "width": 1920,
+    "height": 1920,
+    "source": "https://customnation.co.za/AMERICAN-RIFLE-CO/"
+  },
+  "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg": {
+    "kind": "product",
+    "alt": "ARC Xylo chassis — house photography",
+    "width": 1000,
+    "height": 400,
+    "source": "https://customnation.co.za/AMERICAN-RIFLE-CO/"
   }
 }

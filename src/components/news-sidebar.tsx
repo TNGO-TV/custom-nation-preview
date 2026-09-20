@@ -37,7 +37,6 @@ export function NewsSidebar() {
             <span className="news-feature-copy">
               <small>{articleDate(featured.publishedAt)}</small>
               <strong>{featured.name}</strong>
-              <span>{featured.description}</span>
             </span>
           </Link>
           <ul className="news-desk-list">

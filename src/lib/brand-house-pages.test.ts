@@ -61,7 +61,7 @@ describe("CN M15: brand pages house redesign", () => {
     assert.equal(photoHouseFit("/images/voere/lbw-hunter.png"), "contain");
     assert.equal(photoHouseFit("/images/brands/mdt.svg"), "contain");
     assert.equal(photoHouseFit("/images/brand-photography/grayboe/halo-field.jpg"), "cover");
-    assert.match(listingHousePhoto("mdt"), /deuce-hero/);
+    assert.match(listingHousePhoto("mdt"), /MDT-Hero-One/);
     assert.match(listingHousePhoto("hardy"), /hardy-rifle-hybrid-hero/);
   });
 

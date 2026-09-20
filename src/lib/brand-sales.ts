@@ -91,8 +91,12 @@ const voereModels: Record<string, string> = {
 };
 
 const mdtModels: Record<string, string> = {
-  deuce: "IBI Deuce 2.0 in an MDT chassis",
-  mdt: "MDT",
+  "hero-one": "MDT TAC",
+  drt: "DRT Chassis System",
+  "acc-elite": "ACC Elite",
+  "acc-premier": "ACC Premier GEN2",
+  premier: "ACC Premier GEN2",
+  mdt: "MDT TAC",
 };
 
 const arcModels: Record<string, string> = {
@@ -276,27 +280,28 @@ export const brandSales: Record<string, BrandSales> = {
     ],
   },
   mdt: {
-    headline: "Modular to the core.",
-    description: "Chassis, stocks and the parts around them. Custom Nation prices MDT properly in South Africa.",
+    headline: "Founded on a passion for precision & Innovation",
+    description: "MDT TAC chassis systems — DRT, ACC Elite, and ACC Premier GEN2. Custom Nation quotes MDT in South Africa.",
     story: [
-      "MDT — Modular Driven Technologies — machines chassis systems in Pitt Meadows, British Columbia. Drop the barreled action in. Tighten the screws. No bedding, no gunsmithing.",
-      "Custom Nation holds the line because the chassis is popular and the dealer book is strong. South African selling prices are quoted here. We do not publish the dealer sheet.",
+      "MDT was born out of a single purpose: to provide better value and better accuracy for precision rifles. The first MDT chassis was developed from the ground up based on the needs of shooters.",
+      "Today, MDT chassis, magazines and accessories are still developed the same way. Custom Nation quotes the line in South Africa from the book we hold.",
     ],
     collectionTitle: "The chassis.",
+    heroImage: "/images/brands/mdt/root/MDT-Hero-One.jpg",
     models: [
-      { slug: "mdt-lss-gen3", name: "LSS GEN3", line: "The modular chassis. Interface, stock, grip and forend around one centre section." },
-      { slug: "mdt-acc-elite", name: "ACC Elite", line: "Competition chassis. Remington 700 and Tikka kits." },
-      { slug: "mdt-premier-gen2", name: "ACC Premier Gen 2", line: "The later Premier system." },
-      { slug: "mdt-hnt26", name: "HNT26", line: "Lightweight hunting chassis." },
-      { slug: "mdt-xrs", name: "XRS", line: "A wide inlet book for working rifles." },
-      { slug: "mdt-ess", name: "ESS", line: "ESS chassis and kits." },
-      { slug: "mdt-oryx", name: "ORYX", line: "Sportsman chassis and the Field Stock." },
-      { slug: "mdt-crbn", name: "CRBN", line: "Carbon rifle stock. Hunter and Precision kits." },
+      { slug: "mdt-drt-chassis-system", name: "DRT Chassis System", line: "Dead Right There. Magnesium chassis for the night stalk.", image: "/images/brands/mdt/drt/DRT-Hero-One.jpg" },
+      { slug: "mdt-acc-elite", name: "ACC Elite", line: "Built to win. The #1 chassis in the PRS.", image: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp" },
+      { slug: "mdt-acc-premier-gen2", name: "ACC Premier GEN2", line: "All-round refresh — compact 15\" forend.", image: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp" },
     ],
-    cta: { label: "Talk to us about MDT", href: "/customise" },
-    captionFor: (src, fallback) => modelCaption(mdtModels, src, fallback || "MDT"),
+    cta: { label: "Talk to us about MDT", href: "/customise?lock=mdt" },
+    captionFor: (src, fallback) => modelCaption(mdtModels, src, fallback || "MDT TAC"),
     allowFilm: noOutsideBrand,
-    gallery: [{ src: "/images/ibi/deuce-hero.jpg", caption: "IBI Deuce 2.0 in an MDT chassis" }],
+    gallery: [
+      { src: "/images/brands/mdt/root/MDT-Hero-One.jpg", caption: "MDT TAC" },
+      { src: "/images/brands/mdt/drt/DRT-Hero-One.jpg", caption: "DRT Chassis System" },
+      { src: "/images/brands/mdt/acc-elite/ACC-Elite-Full-Rifle.webp", caption: "ACC Elite" },
+      { src: "/images/brands/mdt/acc-premier/ACCPremierGEN2_01.webp", caption: "ACC Premier GEN2" },
+    ],
   },
 };
 

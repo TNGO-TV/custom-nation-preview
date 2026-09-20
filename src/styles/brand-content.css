@@ -2261,3 +2261,266 @@
 .product-visual:has(img[src*="brand-photography"]) .product-arrow {
   color: #c2ccb7;
 }
+
+/* MDT TAC product house — price cart left, feature tiles right, tabs */
+.house-mdt .brand-cinematic-image {
+  object-fit: cover;
+  object-position: center 40%;
+}
+.mdt-range-nav {
+  padding: 40px 0 8px;
+  border-top: 1px solid var(--border);
+}
+.mdt-range-nav h2 {
+  margin: 0 0 24px;
+}
+.mdt-range-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.mdt-range-card {
+  display: grid;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  background: #eeede7;
+  padding: 12px;
+  min-height: 100%;
+}
+.mdt-range-card figure {
+  margin: 0;
+  background: #111814;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.mdt-range-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mdt-range-card strong {
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+.mdt-range-card span {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+.mdt-product {
+  padding: 56px 0 24px;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 1.5rem;
+}
+.mdt-product-intro {
+  max-width: 68ch;
+  margin-bottom: 28px;
+}
+.mdt-product-intro h2 {
+  margin: 10px 0 12px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+.mdt-product-headline {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.mdt-product-intro p {
+  line-height: 1.75;
+  color: #4d5848;
+}
+.mdt-lifestyle {
+  margin-bottom: 28px;
+}
+.mdt-product-stage {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.4fr);
+  gap: 24px 28px;
+  align-items: start;
+  margin: 8px 0 36px;
+}
+.mdt-quote-cart {
+  position: sticky;
+  top: 88px;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.mdt-quote-cart-visual {
+  margin: 0;
+  background: #eeede7;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+.mdt-quote-cart-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.mdt-quote-cart-body {
+  display: grid;
+  gap: 10px;
+}
+.mdt-quote-cart-body h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+.mdt-quote-cart-body p {
+  margin: 0;
+  color: #4d5848;
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+.mdt-quote-note {
+  font-size: 0.85rem !important;
+  color: var(--quiet) !important;
+}
+.mdt-quote-cart-body .button {
+  justify-content: center;
+}
+.mdt-feature-scroller {
+  min-width: 0;
+  overflow: auto;
+  padding-bottom: 8px;
+}
+.mdt-feature-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+}
+.mdt-feature-tile {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.mdt-feature-photo {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #111814;
+}
+.mdt-feature-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mdt-feature-tile figcaption {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: var(--ink);
+  padding: 0 2px;
+}
+.mdt-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px 28px;
+  margin-top: 18px;
+}
+.mdt-spec-grid h4 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mdt-spec-grid ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #4d5848;
+  line-height: 1.6;
+}
+.mdt-dimensions {
+  margin: 28px 0 0;
+  background: #eeede7;
+  padding: 16px;
+  text-align: center;
+}
+.mdt-dimensions img {
+  width: 100%;
+  max-width: 920px;
+  height: auto;
+  object-fit: contain;
+}
+.mdt-dimensions figcaption {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.mdt-included {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.mdt-included li {
+  background: #eeede7;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  text-align: center;
+}
+.mdt-included figure {
+  margin: 0;
+  width: 100%;
+}
+.mdt-included img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  display: block;
+}
+.mdt-included figcaption,
+.mdt-included span {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.mdt-order-panel .house-deals-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.mdt-product-films {
+  border-top: none;
+  padding-top: 12px;
+}
+.mdt-product-films h3 {
+  margin: 8px 0 18px;
+}
+@media (max-width: 960px) {
+  .mdt-range-cards {
+    grid-template-columns: 1fr;
+  }
+  .mdt-product-stage {
+    grid-template-columns: 1fr;
+  }
+  .mdt-quote-cart {
+    position: static;
+  }
+  .mdt-feature-track {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 70vw);
+    grid-template-columns: none;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+}

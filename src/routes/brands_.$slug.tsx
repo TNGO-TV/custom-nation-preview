@@ -56,7 +56,7 @@ function BrandPage() {
 
   return (
     <>
-      <SiteHeader overlay={brand.slug !== "mdt"} />
+      <SiteHeader overlay />
       {brand.slug === "international-barrels" ? (
         <IbiHouse brand={brand} />
       ) : brand.slug === "grayboe" ? (

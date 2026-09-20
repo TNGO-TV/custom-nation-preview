@@ -12,11 +12,12 @@ const lead: Record<string, string> = {
   voere: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
-  mdt: "/images/brands/mdt.svg",
+  mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",
 };
 
 const fieldShot = new Set([
   "hardy",
+  "mdt",
   "grayboe",
   "international-barrels",
   "american-rifle-company",
@@ -36,7 +37,7 @@ export function photoHouseFit(src: string): "cover" | "contain" {
 
 /** Listing/associated cards prefer photography. MDT has no kit still — use the Deuce pairing already on its house. */
 export function listingHousePhoto(slug: string, fallback = "") {
-  if (slug === "mdt") return "/images/ibi/deuce-hero.jpg";
+  if (slug === "mdt") return "/images/brands/mdt/root/MDT-Hero-One.jpg";
   return brandHousePhoto(slug, fallback);
 }
 

@@ -29,7 +29,60 @@ type WorkspaceState = {
   updates: unknown[];
   paperwork: unknown[];
   audit: unknown[];
+  terms?: string;
+  automation?: Record<string, unknown>;
+  quickbooks?: Record<string, unknown>;
 };
+
+type OutboxJob = {
+  id?: string;
+  type?: string;
+  status?: string;
+  error?: string;
+  note?: string;
+  updated_at?: string;
+  [key: string]: unknown;
+};
+
+const defaultAutomation = () => ({
+  autoOpenJourneyOnPayment: true,
+  autoPaperworkOnPayment: true,
+  autoPublishQuoteDocument: true,
+  autoQueueQuickBooks: false,
+  invoiceOnAccepted: true,
+  invoiceSkipZero: true,
+  invoiceTaxPercent: 0,
+  invoiceDueDays: 0,
+  invoiceQueueQuickBooks: false,
+  invoiceQueueEmail: true,
+  notifyUsaOnPaid: true,
+  usaEmails: "",
+  usaWhatsapp: "",
+  usCatalogueKey: "",
+});
+
+const defaultQuickBooksSettings = () => ({
+  environment: "production",
+  company: "",
+  realmId: "",
+  currency: "ZAR",
+  matchCustomersBy: "email",
+  createCustomerIfMissing: true,
+  syncEstimateOnQuoted: true,
+  syncInvoiceOnAccepted: true,
+  syncPaymentOnReceipt: false,
+  incomeAccount: "",
+  itemName: "Custom rifle build",
+  taxCode: "",
+});
+
+function ensureSettings(state: WorkspaceState) {
+  state.terms = typeof state.terms === "string" ? state.terms : "";
+  state.automation = { ...defaultAutomation(), ...(state.automation || {}) };
+  state.quickbooks = { ...defaultQuickBooksSettings(), ...(state.quickbooks || {}) };
+  state.outbox = Array.isArray(state.outbox) ? state.outbox : [];
+  return state;
+}
 
 const emptyState = (): WorkspaceState => ({
   clients: [],
@@ -42,6 +95,9 @@ const emptyState = (): WorkspaceState => ({
   updates: [],
   paperwork: [],
   audit: [],
+  terms: "",
+  automation: defaultAutomation(),
+  quickbooks: defaultQuickBooksSettings(),
 });
 
 function text(value: unknown) {
@@ -54,7 +110,7 @@ async function loadState(db: D1Database): Promise<WorkspaceState> {
     .first<{ payload: string }>();
   if (!row?.payload) return emptyState();
   try {
-    return { ...emptyState(), ...JSON.parse(row.payload) };
+    return ensureSettings({ ...emptyState(), ...JSON.parse(row.payload) });
   } catch {
     return emptyState();
   }
@@ -73,19 +129,24 @@ async function saveState(db: D1Database, state: WorkspaceState) {
 }
 
 export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
-  const state = await loadState(db);
+  const state = ensureSettings(await loadState(db));
   const qbo = await db
     .prepare("SELECT realm_id, expires_at, updated_at FROM cn_qbo_tokens WHERE id = 1")
     .first<{ realm_id: string; expires_at: string; updated_at: string }>();
   const expiresAt = qbo?.expires_at || "";
   const expiresMs = expiresAt ? Date.parse(expiresAt) : NaN;
+  const connected = Boolean(qbo?.realm_id);
   return {
     ...state,
     user,
+    terms: state.terms || "",
+    automation: state.automation,
     quickbooks: {
-      connected: Boolean(qbo?.realm_id),
+      ...(state.quickbooks || {}),
+      connected,
+      realmId: qbo?.realm_id || String((state.quickbooks || {}).realmId || ""),
       expiresAt,
-      expired: !Number.isFinite(expiresMs) || expiresMs < Date.now(),
+      expired: connected && (!Number.isFinite(expiresMs) || expiresMs < Date.now()),
       updatedAt: qbo?.updated_at || "",
     },
   };
@@ -153,6 +214,58 @@ export async function mutateWorkspace(
       due_date: text(body.dueDate),
       created_at: now,
     });
+  } else if (action === "save-terms") {
+    ensureSettings(state);
+    state.terms = String(body.terms ?? "");
+  } else if (action === "save-automation") {
+    ensureSettings(state);
+    Object.assign(state.automation as Record<string, unknown>, {
+      autoOpenJourneyOnPayment: body.autoOpenJourneyOnPayment !== false,
+      autoPaperworkOnPayment: body.autoPaperworkOnPayment !== false,
+      autoPublishQuoteDocument: body.autoPublishQuoteDocument !== false,
+      autoQueueQuickBooks: !!body.autoQueueQuickBooks,
+      invoiceOnAccepted: body.invoiceOnAccepted !== false,
+      invoiceSkipZero: body.invoiceSkipZero !== false,
+      invoiceTaxPercent: Math.max(0, Number(body.invoiceTaxPercent || 0)),
+      invoiceDueDays: Math.max(0, Number(body.invoiceDueDays || 0)),
+      invoiceQueueQuickBooks: !!body.invoiceQueueQuickBooks,
+      invoiceQueueEmail: body.invoiceQueueEmail !== false,
+      notifyUsaOnPaid: body.notifyUsaOnPaid !== false,
+      usaEmails: text(body.usaEmails).slice(0, 500),
+      usaWhatsapp: text(body.usaWhatsapp).slice(0, 40),
+      usCatalogueKey: text(body.usCatalogueKey).slice(0, 120),
+    });
+  } else if (action === "save-quickbooks") {
+    ensureSettings(state);
+    Object.assign(state.quickbooks as Record<string, unknown>, {
+      environment: "production",
+      company: text(body.company),
+      realmId: text(body.realmId),
+      matchCustomersBy: text(body.matchCustomersBy) || "email",
+      createCustomerIfMissing: body.createCustomerIfMissing !== false,
+      syncEstimateOnQuoted: body.syncEstimateOnQuoted !== false,
+      syncInvoiceOnAccepted: body.syncInvoiceOnAccepted !== false,
+      syncPaymentOnReceipt: !!body.syncPaymentOnReceipt,
+      incomeAccount: text(body.incomeAccount),
+      itemName: text(body.itemName) || "Custom rifle build",
+      taxCode: text(body.taxCode),
+    });
+  } else if (action === "process-outbox") {
+    ensureSettings(state);
+    for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {
+      const kind = String(job.type || "");
+      if (kind.startsWith("quickbooks.")) {
+        job.status = "blocked";
+        job.error = "QuickBooks is not connected.";
+      } else if (kind.startsWith("email.")) {
+        job.status = "blocked";
+        job.error = "Email delivery is not connected yet.";
+      } else if (kind.startsWith("whatsapp.") || kind.startsWith("sms.")) {
+        job.status = "blocked";
+        job.error = "WhatsApp / SMS is not connected yet.";
+      }
+      job.updated_at = now;
+    }
   } else {
     throw new Error("This workspace action is not available yet.");
   }

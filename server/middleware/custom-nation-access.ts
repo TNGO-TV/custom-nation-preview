@@ -13,7 +13,7 @@ import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
-import { quickbooksCallback, quickbooksConnectUrl } from "../quickbooks";
+import { quickbooksCallback, quickbooksConnectUrl, quickbooksDisconnect } from "../quickbooks";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -51,6 +51,13 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     const user = staffUser(request, authEnv);
     if (!user) return Response.redirect("https://customnation.co.za/auth/staff", 302);
     return quickbooksCallback(env.DB, request);
+  }
+  if (path === "/auth/quickbooks/disconnect") {
+    const user = staffUser(request, authEnv);
+    if (!user) return json(401, { error: "Staff sign-in required." });
+    if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+    await quickbooksDisconnect(env.DB);
+    return json(200, { ok: true });
   }
   if (COMING_SOON_ONLY &&
       (path === "/api/public/content" || path === "/_serverFn" || path.startsWith("/_serverFn/")) &&

@@ -154,6 +154,24 @@ async function qbo(db: D1Database, method: string, path: string, payload?: unkno
   return data as Record<string, any>;
 }
 
+
+export async function quickbooksDisconnect(db: D1Database) {
+  await db
+    .prepare(
+      `INSERT INTO cn_qbo_tokens (id, realm_id, access_token, refresh_token, expires_at, updated_at)
+       VALUES (1, '', '', '', '', ?)
+       ON CONFLICT(id) DO UPDATE SET
+         realm_id = '',
+         access_token = '',
+         refresh_token = '',
+         expires_at = '',
+         updated_at = excluded.updated_at`,
+    )
+    .bind(new Date().toISOString())
+    .run();
+  return { ok: true };
+}
+
 export async function sendQuoteToQuickBooks(db: D1Database, quote: {
   id: string;
   full_name: string;

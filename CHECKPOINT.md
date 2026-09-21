@@ -1,3 +1,15 @@
+# Coming Soon restored — 21 September 2026
+
+Jonathan requested “Turn off public site” while collecting a list of walkthrough changes. COMING_SOON_ONLY is true again. The existing preview-route allowlist is unchanged; this restores the previous Coming Soon mode, not a blanket shutdown of every URL.
+
+Deployed from the live tree on top of Ops Settings/QBO fix 47ce880. Worker version: `4351ad35-9a99-4dc4-a904-be6d0b970fbe`.
+
+Build and all 53 targeted gate/auth/brand/USA tests passed. Live checks: homepage shows Coming Soon (200); news/contact redirect (307); anonymous published-content API is gated (503); Operations requires sign-in (303); anonymous workspace API returns 401. Staff/QBO code, tokens, brand imagery and account protections were not changed.
+
+Owner will provide the requested change list later. No further implementation started.
+
+---
+
 # Public client opening — 21 September 2026
 
 Jonathan explicitly requested: “please make the site completely open, I want to walk through as a client”. This supersedes the previous Coming Soon hold for this release.

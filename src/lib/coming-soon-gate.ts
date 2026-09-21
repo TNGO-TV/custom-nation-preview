@@ -1,5 +1,5 @@
-/** Jonathan authorized opening the public client site on 21 September 2026. */
-export const COMING_SOON_ONLY = false;
+/** Coming Soon stays ON. To reveal FullHome publicly: flip COMING_SOON_ONLY to false — CoS/Jonathan only. */
+export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 

@@ -18,9 +18,9 @@ const brandSources = [
 ];
 
 describe("CN M15: brand pages house redesign", () => {
-  it("keeps public brand pages open", () => {
-    assert.equal(COMING_SOON_ONLY, false);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
+  it("leaves Coming Soon untouched", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
   });
 
   it("gives listing an editorial house hero; associated page is archived not live", () => {

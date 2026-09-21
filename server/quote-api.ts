@@ -1,6 +1,5 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
-import { sendInvoiceToQuickBooks, sendQuoteToQuickBooks } from "./quickbooks";
 
 type QuoteRow = {
   id: string;
@@ -14,9 +13,6 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
-  qbo_estimate_id?: string;
-  qbo_invoice_id?: string;
-  qbo_customer_id?: string;
 };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -57,7 +53,6 @@ async function loadState(db: D1Database) {
     paperwork: [] as unknown[],
     audit: [] as unknown[],
     automation: {} as Record<string, unknown>,
-    quickbooks: {} as Record<string, unknown>,
   };
   if (!row?.payload) return empty;
   try {
@@ -109,56 +104,6 @@ function openJourney(state: Awaited<ReturnType<typeof loadState>>, quote: QuoteR
   });
 }
 
-function recordOutbox(
-  state: Awaited<ReturnType<typeof loadState>>,
-  quote: QuoteRow,
-  type: string,
-  note: string,
-  now: string,
-) {
-  state.outbox.unshift({
-    id: crypto.randomUUID(),
-    type,
-    quote_id: quote.id,
-    status: "sent",
-    created_at: now,
-    note,
-  });
-}
-
-async function sendEstimate(db: D1Database, state: Awaited<ReturnType<typeof loadState>>, quote: QuoteRow, now: string) {
-  const sent = await sendQuoteToQuickBooks(db, quote);
-  if (sent.estimateId) quote.qbo_estimate_id = sent.estimateId;
-  if (sent.customerId) quote.qbo_customer_id = sent.customerId;
-  if (quote.status !== "accepted" && quote.status !== "closed") quote.status = "quoted";
-  recordOutbox(
-    state,
-    quote,
-    "quickbooks-estimate",
-    sent.reused ? `Estimate ${sent.estimateId} already sent` : `Estimate ${sent.estimateId || "created"}`,
-    now,
-  );
-  return sent;
-}
-
-async function sendInvoice(db: D1Database, state: Awaited<ReturnType<typeof loadState>>, quote: QuoteRow, now: string) {
-  const skipZero = state.automation?.invoiceSkipZero !== false;
-  if (skipZero && !quote.total_cents) {
-    return { skipped: true as const };
-  }
-  const sent = await sendInvoiceToQuickBooks(db, quote);
-  if (sent.invoiceId) quote.qbo_invoice_id = sent.invoiceId;
-  if (sent.customerId) quote.qbo_customer_id = sent.customerId;
-  recordOutbox(
-    state,
-    quote,
-    "quickbooks-invoice",
-    sent.reused ? `Invoice ${sent.invoiceId} already sent` : `Invoice ${sent.invoiceId || "created"}`,
-    now,
-  );
-  return sent;
-}
-
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
   if (request.method === "GET") {
     return json(200, {
@@ -182,49 +127,15 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
-      try {
-        await sendEstimate(db, state, quote, now);
-      } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "QuickBooks send failed.",
-        });
-      }
+      return json(410, { error: "QuickBooks was removed. Quotes stay in Operations until a new ledger is connected." });
     } else if (action === "accept") {
       quote.status = "accepted";
       openJourney(state, quote, now);
-      try {
-        await sendInvoice(db, state, quote, now);
-      } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "QuickBooks invoice failed.",
-          quote,
-        });
-      }
     } else {
       const nextStatus = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
       quote.status = nextStatus;
-      if (nextStatus === "quoted" || nextStatus === "sent-qb") {
-        try {
-          await sendEstimate(db, state, quote, now);
-        } catch (error) {
-          return json(400, {
-            error: error instanceof Error ? error.message : "QuickBooks estimate failed.",
-            quote,
-          });
-        }
-      }
-      if (nextStatus === "accepted") {
-        openJourney(state, quote, now);
-        try {
-          await sendInvoice(db, state, quote, now);
-        } catch (error) {
-          return json(400, {
-            error: error instanceof Error ? error.message : "QuickBooks invoice failed.",
-            quote,
-          });
-        }
-      }
+      if (nextStatus === "accepted") openJourney(state, quote, now);
     }
     quote.updated_at = now;
     await saveState(db, state);

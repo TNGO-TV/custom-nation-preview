@@ -6,7 +6,7 @@ The root route now verifies the existing signed staff session server-side before
 
 Validation: production build and active-site typecheck passed (excluding the previously documented archived-route errors); 53 existing targeted tests passed. Added session/gate coverage for valid staff, expired, tampered, non-staff and anonymous sessions. Local Playwright with a dummy signed session passed Ops → Website, homepage, News navigation/reload, Contact, Enquiries, and logout-to-Coming-Soon checks. Anonymous URL flag bypass was rejected. No real staff credentials were used. Live authenticated verification still depends on the owner's signed-in session.
 
-Deployment pending; receipt to follow. Public COMING_SOON_ONLY remains true.
+PR #13 merged at `3d8a293`. Deployed Worker `aa4d6d85-4be8-4727-afc9-7eb835349e0f`. Live anonymous checks passed: homepage and `?preview=true` show Coming Soon; news/contact/enquiries redirect; workspace API returns 401. Public COMING_SOON_ONLY remains true. Staff flow passed local browser testing; the owner can now verify it using their live Ops session.
 
 ---
 

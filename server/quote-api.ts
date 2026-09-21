@@ -130,7 +130,9 @@ async function sendEstimate(db: D1Database, state: Awaited<ReturnType<typeof loa
   const sent = await sendQuoteToQuickBooks(db, quote);
   if (sent.estimateId) quote.qbo_estimate_id = sent.estimateId;
   if (sent.customerId) quote.qbo_customer_id = sent.customerId;
-  quote.status = quote.status === "accepted" ? quote.status : "sent-qb";
+  if (quote.status !== "accepted" && quote.status !== "quoted") {
+    quote.status = "quoted";
+  }
   recordOutbox(
     state,
     quote,
@@ -195,6 +197,8 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
       try {
         await sendInvoice(db, state, quote, now);
       } catch (error) {
+        quote.updated_at = now;
+        await saveState(db, state);
         return json(400, {
           error: error instanceof Error ? error.message : "QuickBooks invoice failed.",
           quote,
@@ -203,11 +207,13 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     } else {
       const nextStatus = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
-      quote.status = nextStatus;
+      quote.status = nextStatus === "sent-qb" ? "quoted" : nextStatus;
       if (nextStatus === "quoted" || nextStatus === "sent-qb") {
         try {
           await sendEstimate(db, state, quote, now);
         } catch (error) {
+          quote.updated_at = now;
+          await saveState(db, state);
           return json(400, {
             error: error instanceof Error ? error.message : "QuickBooks estimate failed.",
             quote,
@@ -219,6 +225,8 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         try {
           await sendInvoice(db, state, quote, now);
         } catch (error) {
+          quote.updated_at = now;
+          await saveState(db, state);
           return json(400, {
             error: error instanceof Error ? error.message : "QuickBooks invoice failed.",
             quote,

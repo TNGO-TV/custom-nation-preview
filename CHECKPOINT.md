@@ -1,3 +1,15 @@
+# Ops Website staff preview — 21 September 2026
+
+The owner needs the Website link inside Ops to open the full site while public Coming Soon stays ON.
+
+The root route now verifies the existing signed staff session server-side before choosing the Coming Soon view. Staff see FullHome, full navigation and can visit gated pages including enquiries. Invalid, expired, non-staff and anonymous sessions retain the public gate. No query-string flag grants access. Ops → Website uses a full navigation to refresh session state. Account and QBO controls are unchanged.
+
+Validation: production build and active-site typecheck passed (excluding the previously documented archived-route errors); 53 existing targeted tests passed. Added session/gate coverage for valid staff, expired, tampered, non-staff and anonymous sessions. Local Playwright with a dummy signed session passed Ops → Website, homepage, News navigation/reload, Contact, Enquiries, and logout-to-Coming-Soon checks. Anonymous URL flag bypass was rejected. No real staff credentials were used. Live authenticated verification still depends on the owner's signed-in session.
+
+Deployment pending; receipt to follow. Public COMING_SOON_ONLY remains true.
+
+---
+
 # Coming Soon restored — 21 September 2026
 
 Jonathan requested “Turn off public site” while collecting a list of walkthrough changes. COMING_SOON_ONLY is true again. The existing preview-route allowlist is unchanged; this restores the previous Coming Soon mode, not a blanket shutdown of every URL.

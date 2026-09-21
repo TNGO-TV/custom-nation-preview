@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { useComingSoon } from "@/lib/use-coming-soon";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
@@ -82,9 +82,9 @@ const launchNavigation: NavItem[] = [
   { label: "SA-USA", href: "/usa" },
 ];
 
-const navigation = COMING_SOON_ONLY ? launchNavigation : fullNavigation;
 
-const footerExplore = COMING_SOON_ONLY
+
+const footerLinks = (comingSoon: boolean) => comingSoon
   ? [
       { label: "Our Brands", href: "/brands" },
       { label: "Build Your Rifle", href: "/customise" },
@@ -109,6 +109,8 @@ function navActive(path: string, href: string, children?: { href: string }[]) {
 }
 
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
+  const comingSoon = useComingSoon();
+  const navigation = comingSoon ? launchNavigation : fullNavigation;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
@@ -186,7 +188,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
-            {!COMING_SOON_ONLY ? (
+            {!comingSoon ? (
               <Link
                 href="/account"
                 className="portal-link"
@@ -256,7 +258,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   </Link>
                 ),
               )}
-              {!COMING_SOON_ONLY ? (
+              {!comingSoon ? (
                 <Link href="/account" onClick={() => setOpen(false)}>
                   Client Login
                   <ArrowUpRight />
@@ -272,6 +274,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 }
 
 export function SiteFooter() {
+  const comingSoon = useComingSoon();
+  const footerExplore = footerLinks(comingSoon);
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -291,11 +295,11 @@ export function SiteFooter() {
         </div>
         <div>
           <span className="eyebrow">YOUR SPACE</span>
-          {!COMING_SOON_ONLY ? <Link href="/account">Client Login</Link> : null}
-          {!COMING_SOON_ONLY ? <Link href="/news">News</Link> : null}
+          {!comingSoon ? <Link href="/account">Client Login</Link> : null}
+          {!comingSoon ? <Link href="/news">News</Link> : null}
           <a href="mailto:info@customnation.co.za">Contact the team</a>
-          {!COMING_SOON_ONLY && <Link href="/enquiries">Send a general enquiry</Link>}
-          {!COMING_SOON_ONLY ? <Link href="/operations">Staff login</Link> : null}
+          {!comingSoon && <Link href="/enquiries">Send a general enquiry</Link>}
+          {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
         </div>
         <div>
           <span className="eyebrow">LET’S CONNECT</span>
@@ -310,7 +314,7 @@ export function SiteFooter() {
           >
             Instagram <ArrowUpRight size={14} />
           </a>
-          {!COMING_SOON_ONLY ? <NewsletterSignup compact /> : null}
+          {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
       </div>
       <div className="wrap footer-bottom">

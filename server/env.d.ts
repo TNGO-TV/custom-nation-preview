@@ -7,5 +7,6 @@ declare namespace Cloudflare {
     QBO_ENVIRONMENT?: string;
     QBO_CLIENT_ID?: string;
     QBO_CLIENT_SECRET?: string;
+    QBO_ITEM_REF?: string;
   }
 }

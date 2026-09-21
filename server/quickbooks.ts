@@ -4,6 +4,18 @@ const AUTHORIZE = "https://appcenter.intuit.com/connect/oauth2";
 const TOKEN = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
 const SCOPE = "com.intuit.quickbooks.accounting";
 
+export type QuoteForQbo = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  line_items_json: string;
+  total_cents: number;
+  qbo_estimate_id?: string;
+  qbo_invoice_id?: string;
+  qbo_customer_id?: string;
+};
+
 function qboHost() {
   const environment = String(env.QBO_ENVIRONMENT || "sandbox").toLowerCase();
   return environment === "production"
@@ -17,6 +29,10 @@ function origin() {
 
 function basicAuth() {
   return btoa(`${env.QBO_CLIENT_ID}:${env.QBO_CLIENT_SECRET}`);
+}
+
+function safeEmail(value: string) {
+  return value.replace(/['\\"]/g, "");
 }
 
 async function loadTokens(db: D1Database) {
@@ -149,11 +165,18 @@ async function qbo(db: D1Database, method: string, path: string, payload?: unkno
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error((data as { Fault?: { Error?: { Message?: string }[] } }).Fault?.Error?.[0]?.Message || "QuickBooks request failed.");
+    throw new Error(
+      (data as { Fault?: { Error?: { Message?: string }[] } }).Fault?.Error?.[0]?.Message ||
+        "QuickBooks request failed.",
+    );
   }
   return data as Record<string, any>;
 }
 
+export async function isQuickBooksConnected(db: D1Database) {
+  const current = await loadTokens(db);
+  return Boolean(current.realm_id && current.refresh_token);
+}
 
 export async function quickbooksDisconnect(db: D1Database) {
   await db
@@ -172,22 +195,80 @@ export async function quickbooksDisconnect(db: D1Database) {
   return { ok: true };
 }
 
-export async function sendQuoteToQuickBooks(db: D1Database, quote: {
-  id: string;
-  full_name: string;
-  email: string;
-  phone: string;
-  line_items_json: string;
-  total_cents: number;
-}) {
-  let lines: Array<{ name?: string; priceCents?: number }> = [];
+async function loadQboSettings(db: D1Database) {
+  const row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
+  if (!row?.payload) return { itemId: "", itemName: "" };
   try {
-    lines = JSON.parse(quote.line_items_json || "[]");
+    const parsed = JSON.parse(row.payload) as { quickbooks?: { itemId?: string; itemName?: string } };
+    return {
+      itemId: String(parsed.quickbooks?.itemId || "").trim(),
+      itemName: String(parsed.quickbooks?.itemName || "").trim(),
+    };
   } catch {
-    lines = [];
+    return { itemId: "", itemName: "" };
   }
-  const query = quote.email
-    ? await qbo(db, "GET", `/query?query=${encodeURIComponent(`select * from Customer where PrimaryEmailAddr = '${quote.email.replace(/'/g, "")}'`)}`)
+}
+
+async function resolveItemRef(db: D1Database) {
+  const fromEnv = String(env.QBO_ITEM_REF || "").trim();
+  if (fromEnv) return fromEnv;
+  const settings = await loadQboSettings(db);
+  if (settings.itemId) return settings.itemId;
+  if (settings.itemName) {
+    const name = settings.itemName.replace(/['\\"]/g, "");
+    const found = await qbo(
+      db,
+      "GET",
+      `/query?query=${encodeURIComponent(`select * from Item where Name = '${name}'`)}`,
+    );
+    const id = found.QueryResponse?.Item?.[0]?.Id as string | undefined;
+    if (id) return id;
+  }
+  throw new Error(
+    "Set a QuickBooks item ID in Ops Settings (itemId) or Worker var QBO_ITEM_REF before sending estimates or invoices.",
+  );
+}
+
+function parseLines(quote: QuoteForQbo) {
+  try {
+    const parsed = JSON.parse(quote.line_items_json || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function salesLines(quote: QuoteForQbo, itemRef: string) {
+  const lines = parseLines(quote) as Array<{ name?: string; priceCents?: number }>;
+  const priced = lines.filter((line) => Number(line.priceCents || 0) > 0);
+  const source =
+    priced.length > 0
+      ? priced
+      : [{ name: lines[0]?.name || "Custom Nation quotation", priceCents: quote.total_cents || 0 }];
+  return source.map((line) => {
+    const amount = Number(line.priceCents || 0) / 100;
+    return {
+      DetailType: "SalesItemLineDetail",
+      Amount: amount,
+      Description: String(line.name || "Custom Nation quotation").slice(0, 4000),
+      SalesItemLineDetail: {
+        ItemRef: { value: itemRef },
+        Qty: 1,
+        UnitPrice: amount,
+      },
+    };
+  });
+}
+
+async function ensureCustomer(db: D1Database, quote: QuoteForQbo) {
+  if (quote.qbo_customer_id) return quote.qbo_customer_id;
+  const email = safeEmail(quote.email || "");
+  const query = email
+    ? await qbo(
+        db,
+        "GET",
+        `/query?query=${encodeURIComponent(`select * from Customer where PrimaryEmailAddr = '${email}'`)}`,
+      )
     : { QueryResponse: {} };
   let customerId = query.QueryResponse?.Customer?.[0]?.Id as string | undefined;
   if (!customerId) {
@@ -199,22 +280,36 @@ export async function sendQuoteToQuickBooks(db: D1Database, quote: {
     customerId = created.Customer?.Id;
   }
   if (!customerId) throw new Error("Could not create the QuickBooks customer.");
-  const estimateLines = (lines.length ? lines : [{ name: "Custom rifle build", priceCents: quote.total_cents || 0 }]).map((line) => {
-    const amount = Number(line.priceCents || 0) / 100;
-    return {
-      DetailType: "SalesItemLineDetail",
-      Amount: amount,
-      Description: line.name || "Build option",
-      SalesItemLineDetail: {
-        Qty: 1,
-        UnitPrice: amount,
-      },
-    };
-  });
+  return customerId;
+}
+
+export async function sendQuoteToQuickBooks(db: D1Database, quote: QuoteForQbo) {
+  if (quote.qbo_estimate_id) {
+    return { estimateId: quote.qbo_estimate_id, customerId: quote.qbo_customer_id || "", reused: true };
+  }
+  const itemRef = await resolveItemRef(db);
+  const customerId = await ensureCustomer(db, quote);
   const estimate = await qbo(db, "POST", "/estimate", {
     CustomerRef: { value: customerId },
     PrivateNote: `Custom Nation quote ${quote.id}`,
-    Line: estimateLines,
+    DocNumber: `CNQ-${quote.id.slice(0, 8).toUpperCase()}`,
+    Line: salesLines(quote, itemRef),
   });
-  return { estimateId: estimate.Estimate?.Id, customerId };
+  return { estimateId: estimate.Estimate?.Id as string | undefined, customerId, reused: false };
+}
+
+export async function sendInvoiceToQuickBooks(db: D1Database, quote: QuoteForQbo) {
+  if (quote.qbo_invoice_id) {
+    return { invoiceId: quote.qbo_invoice_id, customerId: quote.qbo_customer_id || "", reused: true };
+  }
+  if (!quote.total_cents) throw new Error("Price the quote before creating a QuickBooks invoice.");
+  const itemRef = await resolveItemRef(db);
+  const customerId = await ensureCustomer(db, quote);
+  const invoice = await qbo(db, "POST", "/invoice", {
+    CustomerRef: { value: customerId },
+    PrivateNote: `Custom Nation invoice ${quote.id}`,
+    DocNumber: `CNI-${quote.id.slice(0, 8).toUpperCase()}`,
+    Line: salesLines(quote, itemRef),
+  });
+  return { invoiceId: invoice.Invoice?.Id as string | undefined, customerId, reused: false };
 }

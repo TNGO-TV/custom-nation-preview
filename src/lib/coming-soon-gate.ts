@@ -41,8 +41,8 @@ export function isComingSoonAllowedPath(pathname: string) {
   return false;
 }
 
-export function comingSoonShouldRedirect(pathname: string) {
-  if (!COMING_SOON_ONLY) return false;
+export function comingSoonShouldRedirect(pathname: string, staffPreview = false) {
+  if (!COMING_SOON_ONLY || staffPreview) return false;
   return !isComingSoonAllowedPath(pathname);
 }
 

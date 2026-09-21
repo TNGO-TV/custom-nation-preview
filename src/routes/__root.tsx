@@ -3,19 +3,21 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
+import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Custom Nation";
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
-    if (comingSoonShouldRedirect(location.pathname)) {
+    const staffPreview = await loadStaffPreview();
+    if (comingSoonShouldRedirect(location.pathname, staffPreview)) {
       throw redirect({ to: "/" });
     }
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
-      return { publishedContent: null };
+      return { staffPreview, publishedContent: null };
     }
-    return { publishedContent: await loadPublishedContent() };
+    return { staffPreview, publishedContent: await loadPublishedContent() };
   },
   head: () => ({
     meta: [

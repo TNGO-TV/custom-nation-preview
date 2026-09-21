@@ -1,3 +1,5 @@
+import { staffUser } from '../../scripts/staff-access.mjs';
+import { staffEnvironment } from '../staff-env';
 import { COMING_SOON_ONLY } from '../../src/lib/coming-soon-gate';
 import { discardRequestBody } from '../../scripts/cms-store.ts';
 import { enquiriesResponse } from '../../scripts/general-enquiries.mjs';
@@ -8,7 +10,7 @@ export default async function generalEnquiries(
 ) {
   let path = new URL(event.req.url).pathname;
   try { path = decodeURIComponent(path).replace(/\/+$/, '') || '/'; } catch { /* Main access middleware rejects malformed paths. */ }
-  if (COMING_SOON_ONLY && (path === '/enquiries' || path === '/api/enquiries')) {
+  if (COMING_SOON_ONLY && (path === '/enquiries' || path === '/api/enquiries') && !staffUser(event.req, staffEnvironment())) {
     await discardRequestBody(event.req);
     return path === '/enquiries'
       ? new Response(null, { status: 303, headers: { location: '/', 'cache-control': 'private, no-store' } })

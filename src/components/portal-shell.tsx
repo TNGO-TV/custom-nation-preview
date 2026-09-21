@@ -98,9 +98,9 @@ export function PortalShell({
               <ShieldCheck size={15} />
               {staff ? "Authorised staff" : "Private workspace"}
             </span>
-            <Link href="/">
+            <a href="/">
               Back to the website <ArrowUpRight size={14} />
-            </Link>
+            </a>
           </div>
         </header>
         <nav className="portal-mobile-nav" aria-label="Workspace sections">

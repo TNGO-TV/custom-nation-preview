@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import "@/styles/usa-launch.css";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { useComingSoon } from "@/lib/use-coming-soon";
 import { usaCopy } from "@/lib/usa";
 import { usaBuyFlow, usaBuyFlowIntro, usaBuyPreviewNote } from "@/lib/usa-buy-shell";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -11,6 +11,7 @@ const USA_HOUSE_PHOTO =
   "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg";
 
 export function UsaBuyPage() {
+  const comingSoon = useComingSoon();
   const copy = usaCopy();
   return (
     <>
@@ -57,7 +58,7 @@ export function UsaBuyPage() {
           </dl>
         </section>
 
-        {COMING_SOON_ONLY ? (
+        {comingSoon ? (
           <section className="wrap usa-preview-note" aria-label="Preview notice">
             <p className="usa-kicker">{usaBuyPreviewNote.kicker}</p>
             <h2>{usaBuyPreviewNote.title}</h2>

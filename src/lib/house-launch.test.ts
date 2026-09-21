@@ -28,7 +28,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
       /To reveal FullHome publicly: flip COMING_SOON_ONLY to false/,
     );
     const index = readSrc("../routes/index.tsx");
-    assert.match(index, /COMING_SOON_ONLY \? <ComingSoonHome \/> : <FullHome \/>/);
+    assert.match(index, /comingSoon \? <ComingSoonHome \/> : <FullHome \/>/);
   });
 
   it("keeps the 63feb49 FullHome structure: hero, brand strips, SA–USA, specials, builder, news", () => {

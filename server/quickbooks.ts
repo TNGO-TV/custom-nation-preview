@@ -3,6 +3,7 @@ import { env } from "cloudflare:workers";
 const AUTHORIZE = "https://appcenter.intuit.com/connect/oauth2";
 const TOKEN = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
 const SCOPE = "com.intuit.quickbooks.accounting";
+const DEFAULT_ITEM_NAME = "Custom rifle build";
 
 export type QuoteForQbo = {
   id: string;
@@ -197,15 +198,15 @@ export async function quickbooksDisconnect(db: D1Database) {
 
 async function loadQboSettings(db: D1Database) {
   const row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
-  if (!row?.payload) return { itemId: "", itemName: "" };
+  if (!row?.payload) return { itemId: "", itemName: DEFAULT_ITEM_NAME };
   try {
     const parsed = JSON.parse(row.payload) as { quickbooks?: { itemId?: string; itemName?: string } };
     return {
       itemId: String(parsed.quickbooks?.itemId || "").trim(),
-      itemName: String(parsed.quickbooks?.itemName || "").trim(),
+      itemName: String(parsed.quickbooks?.itemName || DEFAULT_ITEM_NAME).trim() || DEFAULT_ITEM_NAME,
     };
   } catch {
-    return { itemId: "", itemName: "" };
+    return { itemId: "", itemName: DEFAULT_ITEM_NAME };
   }
 }
 
@@ -214,18 +215,16 @@ async function resolveItemRef(db: D1Database) {
   if (fromEnv) return fromEnv;
   const settings = await loadQboSettings(db);
   if (settings.itemId) return settings.itemId;
-  if (settings.itemName) {
-    const name = settings.itemName.replace(/['\\"]/g, "");
-    const found = await qbo(
-      db,
-      "GET",
-      `/query?query=${encodeURIComponent(`select * from Item where Name = '${name}'`)}`,
-    );
-    const id = found.QueryResponse?.Item?.[0]?.Id as string | undefined;
-    if (id) return id;
-  }
+  const name = (settings.itemName || DEFAULT_ITEM_NAME).replace(/['\\"]/g, "");
+  const found = await qbo(
+    db,
+    "GET",
+    `/query?query=${encodeURIComponent(`select * from Item where Name = '${name}'`)}`,
+  );
+  const id = found.QueryResponse?.Item?.[0]?.Id as string | undefined;
+  if (id) return id;
   throw new Error(
-    "Set a QuickBooks item ID in Ops Settings (itemId) or Worker var QBO_ITEM_REF before sending estimates or invoices.",
+    `QuickBooks has no item named "${name}". Create that service in the connected company, or set Worker var QBO_ITEM_REF.`,
   );
 }
 

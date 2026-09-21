@@ -1,3 +1,17 @@
+# Quote infrastructure audit — 21 September 2026
+
+**Not ready for a complete customer workflow.** Live TEST request `dc5e4c05-bc18-4692-a951-2ad726cbaae5` reached Ops, confirmed by Jonathan's screenshot. No email/QBO submission was sent.
+
+Local tests found lost concurrent quotes (8 acknowledged, 2 retained), wrong QBO estimate amounts (R1,234.50 stored versus R0 outgoing), non-delivering Send quotation, non-opening Accept and open journey, staff-only client portal, missing client actions and insufficient validation. QBO secret bindings exist; live connection/environment remain unverified. Live D1 metadata access was denied by the available token.
+
+See `docs/infrastructure-audit-2026-09-21/README.md` and its saved test results for evidence, limitations and repair order. Reproduction scripts are loopback-only/offline. This is an audit milestone; no app code or live deployment was changed. One labelled live TEST request remains. Public Coming Soon stays ON.
+
+Owner clarified a hard requirement: clients must sign in and verify identity before submitting quotes. The current API accepts anonymous submissions, confirmed by this audit; enforce verified server-side client identity before reopening quote intake.
+
+Owner's next requirement: configurator SKUs must map to verified QuickBooks items. Keep cosmetic cleanup paused until workflow blockers are repaired and the complete test passes.
+
+---
+
 # Ops Website staff preview — 21 September 2026
 
 The owner needs the Website link inside Ops to open the full site while public Coming Soon stays ON.

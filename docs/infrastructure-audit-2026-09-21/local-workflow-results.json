@@ -1,0 +1,88 @@
+[
+  {
+    "name": "Quote submission accepted",
+    "ok": true,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "name": "Quote visible to staff",
+    "ok": true,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "name": "Price saved",
+    "ok": true,
+    "evidence": {}
+  },
+  {
+    "name": "Send quotation creates a document or delivery job",
+    "ok": false,
+    "evidence": {
+      "documentsAdded": 0,
+      "outboxAdded": 0
+    }
+  },
+  {
+    "name": "Ops Accept and open journey actually opens a journey",
+    "ok": false,
+    "evidence": {
+      "journeysAdded": 0
+    }
+  },
+  {
+    "name": "Client portal can retrieve its workspace",
+    "ok": false,
+    "evidence": {
+      "status": 401,
+      "error": "Staff sign-in required."
+    }
+  },
+  {
+    "name": "Empty quote is rejected",
+    "ok": false,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "name": "Unknown action is rejected",
+    "ok": false,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "name": "Staff quote actions reject anonymous users",
+    "ok": true,
+    "evidence": {
+      "status": 401
+    }
+  },
+  {
+    "name": "Invalid staff status/amount is rejected",
+    "ok": false,
+    "evidence": {
+      "status": 200
+    }
+  },
+  {
+    "name": "Message action is implemented",
+    "ok": false,
+    "evidence": {
+      "status": 400,
+      "error": "This workspace action is not available yet."
+    }
+  },
+  {
+    "name": "Unconnected QBO fails explicitly",
+    "ok": true,
+    "evidence": {
+      "status": 400,
+      "error": "Connect QuickBooks in Settings first."
+    }
+  }
+]

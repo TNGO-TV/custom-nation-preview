@@ -1,3 +1,9 @@
+# Status handover — 21 September 2026
+
+Documentation-only receipt: [current handover](docs/status-handover-2026-09-21.md). Earlier work and audit are saved remotely; pending application/sign-in drafts remain local, uncommitted, unverified and undeployed. Normal email sign-in still lacks a configured provider. Coming Soon is unchanged. No application code or assets were included in this milestone.
+
+---
+
 # Ops Website staff preview — 21 September 2026
 
 The owner needs the Website link inside Ops to open the full site while public Coming Soon stays ON.

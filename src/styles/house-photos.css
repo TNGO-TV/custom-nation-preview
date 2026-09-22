@@ -1,0 +1,56 @@
+/* Photos fill equal wells. Tile width stays as designed. */
+.house-frame,
+.house-photo-frame,
+.brand-photo-frame,
+.brand-range-photo,
+.house-still {
+  overflow: hidden;
+  background: #eeede7;
+}
+
+.house-photo-frame,
+.brand-photo-frame,
+.brand-range-photo {
+  aspect-ratio: 3 / 2;
+}
+
+.house-still {
+  aspect-ratio: 3 / 2;
+}
+
+.house-frame img,
+.house-photo-frame img,
+.brand-photo-frame img,
+.brand-range-photo img,
+.house-still img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.house-photo-scroller,
+.brand-photo-scroller {
+  min-width: 0;
+}
+
+.house-photo-track,
+.brand-photo-track {
+  align-items: stretch;
+}
+
+.house-photo-tile,
+.brand-photo-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.house-rifle-row {
+  align-items: stretch;
+}
+
+.house-split {
+  align-items: start;
+}

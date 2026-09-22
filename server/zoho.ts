@@ -58,6 +58,12 @@ async function accessToken() {
   return tokens.access_token;
 }
 
+function zohoError(data: Record<string, any>, fallback: string) {
+  const row = data.data?.[0] || data;
+  const field = row.details?.api_name || row.details?.resource_path_index;
+  return [row.message || data.message, field, row.code].filter(Boolean).join(" \u2014 ") || fallback;
+}
+
 async function zoho(path: string, method: string, payload?: unknown) {
   const token = await accessToken();
   const response = await fetch(`${apiHost()}${path}`, {
@@ -70,10 +76,20 @@ async function zoho(path: string, method: string, payload?: unknown) {
     body: payload ? JSON.stringify(payload) : undefined,
   });
   const data = (await response.json().catch(() => ({}))) as Record<string, any>;
-  if (!response.ok) {
-    throw new Error(data.message || data.data?.[0]?.message || data.code || "Zoho request failed.");
+  const rowStatus = data.data?.[0]?.status;
+  if (!response.ok || rowStatus === "error") {
+    throw new Error(zohoError(data, "Zoho request failed."));
   }
   return data;
+}
+
+async function upsertAccount(name: string) {
+  const accountName = (name || "Custom Nation client").slice(0, 120);
+  const created = await zoho("/crm/v6/Accounts/upsert", "POST", {
+    data: [{ Account_Name: accountName }],
+    duplicate_check_fields: ["Account_Name"],
+  });
+  return (created.data?.[0]?.details?.id as string | undefined) || "";
 }
 
 export async function zohoStatus() {
@@ -141,6 +157,17 @@ function lineNote(quote: QuoteForZoho) {
   }
 }
 
+function lineItems(productId: string, amount: number, note: string) {
+  return [
+    {
+      Product_Name: { id: productId },
+      Quantity: 1,
+      List_Price: amount,
+      Description: note || DEFAULT_PRODUCT,
+    },
+  ];
+}
+
 export async function sendQuoteToZoho(quote: QuoteForZoho) {
   if (quote.zoho_quote_id) return { quoteId: quote.zoho_quote_id, contactId: quote.zoho_contact_id || "", reused: true };
   if (!quote.total_cents) throw new Error("Price the quote before sending it to Zoho CRM.");
@@ -149,23 +176,18 @@ export async function sendQuoteToZoho(quote: QuoteForZoho) {
     email: quote.email,
     phone: quote.phone,
   });
+  const accountId = await upsertAccount(quote.full_name || quote.email);
   const productId = await ensureProduct();
   const amount = amountZar(quote);
+  const note = lineNote(quote);
   const created = await zoho("/crm/v6/Quotes", "POST", {
     data: [
       {
         Subject: `Custom Nation ${quote.id.slice(0, 8).toUpperCase()}`,
-        Quote_Stage: "Delivered",
         Contact_Name: contact.id ? { id: contact.id } : undefined,
-        Description: lineNote(quote) || "Custom Nation quotation",
-        Product_Details: [
-          {
-            product: { id: productId },
-            quantity: 1,
-            list_price: amount,
-            product_description: lineNote(quote) || DEFAULT_PRODUCT,
-          },
-        ],
+        Account_Name: accountId ? { id: accountId } : undefined,
+        Description: note || "Custom Nation quotation",
+        Quoted_Items: lineItems(productId, amount, note),
       },
     ],
   });
@@ -182,23 +204,18 @@ export async function sendInvoiceToZoho(quote: QuoteForZoho) {
     email: quote.email,
     phone: quote.phone,
   });
+  const accountId = await upsertAccount(quote.full_name || quote.email);
   const productId = await ensureProduct();
   const amount = amountZar(quote);
+  const note = lineNote(quote);
   const created = await zoho("/crm/v6/Invoices", "POST", {
     data: [
       {
         Subject: `Custom Nation invoice ${quote.id.slice(0, 8).toUpperCase()}`,
-        Status: "Created",
         Contact_Name: contact.id ? { id: contact.id } : undefined,
-        Description: lineNote(quote) || "Custom Nation invoice",
-        Product_Details: [
-          {
-            product: { id: productId },
-            quantity: 1,
-            list_price: amount,
-            product_description: lineNote(quote) || DEFAULT_PRODUCT,
-          },
-        ],
+        Account_Name: accountId ? { id: accountId } : undefined,
+        Description: note || "Custom Nation invoice",
+        Invoiced_Items: lineItems(productId, amount, note),
       },
     ],
   });

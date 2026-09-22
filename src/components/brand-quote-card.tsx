@@ -3,22 +3,17 @@ import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
 import { money } from "@/lib/money";
-import { usePublishedContent } from "@/lib/use-published-content";
 
 function chips(value: string[] | undefined) {
   return (value || []).map((item) => item.trim()).filter(Boolean);
 }
 
-export function liveQuoteProducts(items: CollectionItem[], brandSlug: string) {
-  return items.filter((item) => {
-    if (item.brandSlug !== brandSlug) return false;
-    if (!String(item.name || "").trim()) return false;
-    const hasPhoto = Boolean(item.image || item.photos?.some(Boolean));
-    const hasPrice = Number(item.priceCents || 0) > 0;
-    const hasOption = chips(item.colours).length + chips(item.calibres).length + chips(item.inlets).length > 0;
-    const hasCopy = Boolean(String(item.description || "").trim());
-    return hasPhoto || hasPrice || hasOption || hasCopy || Boolean(item.sku);
-  });
+export function isLiveQuoteCard(item: CollectionItem) {
+  if (!item?.name?.trim()) return false;
+  const hasPhoto = Boolean(item.image?.trim() || chips(item.photos).length);
+  const hasOption = chips(item.colours).length + chips(item.calibres).length + chips(item.inlets).length > 0;
+  const hasPrice = Number(item.priceCents) > 0;
+  return hasPhoto || hasOption || hasPrice;
 }
 
 export function BrandQuoteCard({ item }: { item: CollectionItem }) {
@@ -33,7 +28,7 @@ export function BrandQuoteCard({ item }: { item: CollectionItem }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const { user, loading } = useClientSession();
-  const price = Number(item.priceCents || 0) > 0 ? money(item.priceCents) : "";
+  const price = Number(item.priceCents) > 0 ? money(item.priceCents) : "";
 
   const lines = useMemo(() => {
     const rows = [{ stepKey: "product", name: item.name, sku: item.sku || "" }];
@@ -46,7 +41,7 @@ export function BrandQuoteCard({ item }: { item: CollectionItem }) {
   async function sendQuote() {
     if (loading) return;
     if (!user) {
-      setNotice("Sign in first.");
+      window.location.href = `/account?next=${encodeURIComponent(window.location.pathname + "#quote-cards")}`;
       return;
     }
     setBusy(true);
@@ -76,9 +71,9 @@ export function BrandQuoteCard({ item }: { item: CollectionItem }) {
 
   return (
     <article className="quote-card">
-      {photos.length ? (
+      {photos[photo] ? (
         <div className="quote-card-media">
-          <img src={photos[photo] || photos[0]} alt={item.name} />
+          <img src={photos[photo]} alt={item.name} />
           {photos.length > 1 ? (
             <div className="quote-card-thumbs">
               {photos.map((src, index) => (
@@ -132,9 +127,9 @@ function ChipRow({
     <div className="quote-card-chips">
       <span>{label}</span>
       <div>
-        {items.map((item) => (
-          <button key={item} type="button" className={item === value ? "on" : ""} onClick={() => onChange(item)}>
-            {item}
+        {items.map((entry) => (
+          <button key={entry} type="button" className={entry === value ? "on" : ""} onClick={() => onChange(entry)}>
+            {entry}
           </button>
         ))}
       </div>
@@ -142,10 +137,9 @@ function ChipRow({
   );
 }
 
-export function BrandQuoteGrid({ brandSlug, brandName }: { brandSlug: string; brandName: string }) {
-  const { collection } = usePublishedContent();
-  const items = liveQuoteProducts(collection, brandSlug);
-  if (!items.length) return null;
+export function BrandQuoteGrid({ items, brandName }: { items: CollectionItem[]; brandName: string }) {
+  const live = items.filter(isLiveQuoteCard);
+  if (!live.length) return null;
   return (
     <section className="quote-card-grid wrap" id="quote-cards">
       <p className="eyebrow">
@@ -154,7 +148,7 @@ export function BrandQuoteGrid({ brandSlug, brandName }: { brandSlug: string; br
       </p>
       <h2>Choose a model.</h2>
       <div className="quote-card-list">
-        {items.map((item) => (
+        {live.map((item) => (
           <BrandQuoteCard key={item.slug} item={item} />
         ))}
       </div>

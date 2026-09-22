@@ -3,6 +3,7 @@ import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
 import { money } from "@/lib/money";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 function chips(value: string[] | undefined) {
   return (value || []).map((item) => item.trim()).filter(Boolean);
@@ -153,5 +154,15 @@ export function BrandQuoteGrid({ items, brandName }: { items: CollectionItem[]; 
         ))}
       </div>
     </section>
+  );
+}
+
+export function BrandHouseQuotes({ brandSlug, brandName }: { brandSlug: string; brandName: string }) {
+  const { collection } = usePublishedContent();
+  return (
+    <BrandQuoteGrid
+      items={collection.filter((item) => item.brandSlug === brandSlug)}
+      brandName={brandName}
+    />
   );
 }

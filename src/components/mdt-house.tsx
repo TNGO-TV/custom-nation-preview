@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -8,6 +8,7 @@ import {
   mdtChassisChooser,
   mdtHero,
   mdtProducts,
+  type MdtFeatureTile,
   type MdtProduct,
 } from "@/lib/mdt-house";
 import type { Brand } from "@/lib/catalogue";
@@ -19,6 +20,15 @@ const PRODUCT_TABS = [
 ] as const;
 
 type ProductTab = (typeof PRODUCT_TABS)[number]["id"];
+
+function uniquePhotos<T extends { src?: string; image?: string }>(rows: T[], seen: Set<string>) {
+  return rows.filter((row) => {
+    const src = String(row.src || row.image || "");
+    if (!src || seen.has(src)) return false;
+    seen.add(src);
+    return true;
+  });
+}
 
 function QuoteCart({ product }: { product: MdtProduct }) {
   return (
@@ -43,25 +53,38 @@ function QuoteCart({ product }: { product: MdtProduct }) {
   );
 }
 
-function FeatureTiles({ product }: { product: MdtProduct }) {
+function FeatureCarousel({ slides, name }: { slides: MdtFeatureTile[]; name: string }) {
+  const [index, setIndex] = useState(0);
+  if (!slides.length) return null;
+  const slide = slides[index] || slides[0];
   return (
-    <div className="mdt-feature-scroller" role="region" aria-label={`${product.name} features`}>
-      <div className="mdt-feature-track">
-        {product.features.map((tile) => (
-          <figure className="mdt-feature-tile" key={tile.caption}>
-            <div className="mdt-feature-photo">
-              <img src={tile.src} alt={tile.caption} loading="lazy" decoding="async" />
-            </div>
-            <figcaption>{tile.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
+    <div className="mdt-feature-carousel" role="region" aria-label={`${name} features`}>
+      <figure className="mdt-feature-slide">
+        <img src={slide.src} alt={slide.caption} />
+        <figcaption>{slide.caption}</figcaption>
+      </figure>
+      {slides.length > 1 ? (
+        <div className="mdt-feature-nav">
+          <button type="button" onClick={() => setIndex((index + slides.length - 1) % slides.length)}>
+            <ArrowLeft size={16} /> Prev
+          </button>
+          <span>
+            {index + 1} / {slides.length}
+          </span>
+          <button type="button" onClick={() => setIndex((index + 1) % slides.length)}>
+            Next <ArrowRight size={16} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
 
-function IncludedPanel({ product }: { product: MdtProduct }) {
-  const withPhotos = product.included.filter((item) => item.image);
+function IncludedPanel({ product, seen }: { product: MdtProduct; seen: Set<string> }) {
+  const withPhotos = uniquePhotos(
+    product.included.filter((item) => item.image),
+    seen,
+  );
   const textOnly = product.included.filter((item) => !item.image);
   return (
     <>
@@ -82,7 +105,7 @@ function IncludedPanel({ product }: { product: MdtProduct }) {
   );
 }
 
-function ProductTabs({ product }: { product: MdtProduct }) {
+function ProductTabs({ product, seen }: { product: MdtProduct; seen: Set<string> }) {
   const [tab, setTab] = useState<ProductTab>("spec");
 
   useEffect(() => {
@@ -125,6 +148,10 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           id={`panel-${product.id}-spec`}
           aria-labelledby={`tab-${product.id}-spec`}
         >
+          <p className="eyebrow">
+            <span className="red-line" />
+            Spec
+          </p>
           <h3>Specifications</h3>
           <div className="mdt-spec-grid">
             {product.specs.map((group) => (
@@ -138,7 +165,7 @@ function ProductTabs({ product }: { product: MdtProduct }) {
               </article>
             ))}
           </div>
-          {product.dimensionsImage ? (
+          {product.dimensionsImage && !seen.has(product.dimensionsImage) ? (
             <figure className="mdt-dimensions">
               <img src={product.dimensionsImage} alt={product.dimensionsLabel || product.name} />
               {product.dimensionsLabel ? <figcaption>{product.dimensionsLabel}</figcaption> : null}
@@ -154,8 +181,12 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           id={`panel-${product.id}-included`}
           aria-labelledby={`tab-${product.id}-included`}
         >
+          <p className="eyebrow">
+            <span className="red-line" />
+            Kit
+          </p>
           <h3>What's Included</h3>
-          <IncludedPanel product={product} />
+          <IncludedPanel product={product} seen={seen} />
         </div>
       ) : null}
 
@@ -166,6 +197,10 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           id={`panel-${product.id}-order`}
           aria-labelledby={`tab-${product.id}-order`}
         >
+          <p className="eyebrow">
+            <span className="red-line" />
+            Quote
+          </p>
           <h3>ORDER NOW</h3>
           <div className="house-deals-actions">
             <Link className="button red" href={product.quoteHref}>
@@ -181,7 +216,6 @@ function ProductTabs({ product }: { product: MdtProduct }) {
   );
 }
 
-/** Real YouTube embeds — never empty black rectangles. */
 function MdtFilms({ product }: { product: MdtProduct }) {
   const embeds = product.films.flatMap((film) => {
     const id = youtubeId(film.url);
@@ -217,37 +251,50 @@ function MdtFilms({ product }: { product: MdtProduct }) {
   );
 }
 
-function MdtProductBlock({ product }: { product: MdtProduct }) {
+function MdtProductBlock({ product, seen }: { product: MdtProduct; seen: Set<string> }) {
+  const lifestyle = uniquePhotos(product.lifestyle || [], seen);
+  const features = uniquePhotos(product.features, seen);
   return (
     <section id={product.id} className="mdt-product">
-      {/* short product name only — ALL THE COPY GONE on photo/story bands */}
       <div className="mdt-product-intro">
+        <p className="eyebrow">
+          <span className="red-line" />
+          Chassis
+        </p>
         <h2>{product.name}</h2>
       </div>
 
-      {product.lifestyle?.length ? (
+      {lifestyle.length ? (
         <HousePhotoScroller
           label={`${product.name} lifestyle`}
-          photos={product.lifestyle.map((photo) => ({ src: photo.src, caption: photo.caption }))}
+          photos={lifestyle.map((photo) => ({ src: photo.src, caption: photo.caption }))}
         />
       ) : null}
 
       <div className="mdt-product-stage">
         <QuoteCart product={product} />
-        <FeatureTiles product={product} />
+        <FeatureCarousel slides={features} name={product.name} />
       </div>
 
-      <ProductTabs product={product} />
+      <ProductTabs product={product} seen={seen} />
       <MdtFilms product={product} />
     </section>
   );
 }
 
 export function MdtHouse({ brand }: { brand: Brand }) {
+  const seen = useMemo(() => {
+    const set = new Set<string>([mdtHero.image, mdtHero.logo]);
+    for (const item of mdtChassisChooser) set.add(item.src);
+    for (const product of mdtProducts) {
+      set.add(product.cartImage);
+      set.add(product.heroImage);
+    }
+    return set;
+  }, []);
+
   return (
     <main id="main" className="brand-house house-mdt fit-cover">
-      {/* Tight Hero One — logo + copy on photography; no white mile */}
-      {/* Jonathan HARD: photography-only hero — mark + short CTA; no heading/copy on photo */}
       <section className="mdt-hero-band" aria-label={brand.name}>
         <img className="mdt-hero-image" src={mdtHero.image} alt="" fetchPriority="high" />
         <div className="mdt-hero-shade" aria-hidden="true" />
@@ -261,6 +308,10 @@ export function MdtHouse({ brand }: { brand: Brand }) {
 
       <div className="wrap brand-house-body">
         <nav className="mdt-range-nav" aria-label="MDT chassis">
+          <p className="eyebrow">
+            <span className="red-line" />
+            The chassis
+          </p>
           <HousePhotoScroller
             label="MDT chassis lifestyle"
             photos={mdtChassisChooser.map((item) => ({
@@ -272,7 +323,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         </nav>
 
         {mdtProducts.map((product) => (
-          <MdtProductBlock product={product} key={product.id} />
+          <MdtProductBlock product={product} seen={seen} key={product.id} />
         ))}
       </div>
 

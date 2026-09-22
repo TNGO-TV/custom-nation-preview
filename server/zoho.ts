@@ -56,7 +56,7 @@ export async function zohoStatus() {
 function zohoError(data: Record<string, any>, fallback: string) {
   const row = data.data?.[0] || data;
   const field = row.details?.api_name || row.details?.resource_path_index;
-  return [row.message || data.message, field, row.code].filter(Boolean).join(" \u2014 ") || fallback;
+  return [row.message || data.message, field, row.code].filter(Boolean).join(" — ") || fallback;
 }
 
 class ZohoSession {
@@ -155,7 +155,7 @@ function amountZar(quote: QuoteForZoho) {
 function lineNote(quote: QuoteForZoho) {
   try {
     const lines = JSON.parse(quote.line_items_json || "[]") as Array<{ name?: string }>;
-    return lines.map((line) => line.name).filter(Boolean).join(" \u00b7 ").slice(0, 3000);
+    return lines.map((line) => line.name).filter(Boolean).join(" · ").slice(0, 3000);
   } catch {
     return "";
   }

@@ -4,6 +4,8 @@
 @import "./styles/globals.css";
 @import "./styles/brand-content.css";
 @import "./styles/full-home.css";
+@import "./styles/quote-card.css";
+@import "./styles/house-uniform.css";
 @import "./styles/workspace.css";
 
 @layer base {

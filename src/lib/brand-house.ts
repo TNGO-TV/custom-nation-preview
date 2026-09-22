@@ -8,7 +8,7 @@ const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
   grayboe: "/images/brand-photography/grayboe/flagstaff-hero.jpg",
   "international-barrels": "/images/brand-photography/international-barrels/hmb-6.jpg",
-  "american-rifle-company": "/images/brands/arc/xylo-lifestyle.jpg",
+  "american-rifle-company": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg",
   voere: "/images/brand-photography/voere/action-days-1.jpg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
   "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",

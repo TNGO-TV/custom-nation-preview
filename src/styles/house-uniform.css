@@ -1,0 +1,54 @@
+/* Equal photo wells. Tiles stay as they are; photos fill one frame. */
+
+.home-houses-grid .home-frame,
+.home-houses-grid .home-frame-cover,
+.home-houses-grid .home-frame-contain {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #eeede7;
+}
+
+.home-houses-grid .home-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+}
+
+.house-photo-frame,
+.brand-photo-frame,
+.brand-range-photo,
+.house-still.house-frame,
+.house-maker-frame {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #eeede7;
+}
+
+.house-photo-frame img,
+.brand-photo-frame img,
+.brand-range-photo img,
+.house-still.house-frame img,
+.house-maker-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.house-photo-tile,
+.brand-photo-tile {
+  align-self: start;
+}
+
+.brand-range {
+  align-items: stretch;
+}
+
+.brand-range-card h3,
+.house-photo-tile figcaption,
+.brand-photo-tile figcaption {
+  min-height: 0;
+}

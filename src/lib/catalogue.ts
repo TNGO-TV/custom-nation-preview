@@ -44,6 +44,12 @@ export type CollectionItem = {
   imageDark?: boolean;
   sku?: string;
   source?: string;
+  photos?: string[];
+  colours?: string[];
+  calibres?: string[];
+  inlets?: string[];
+  priceCents?: number;
+  currency?: string;
 };
 
 export type SpecialPublic = {
@@ -71,7 +77,6 @@ export const associatedBrands = brands
   .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
 export const allBrands = [...exclusiveBrands, ...associatedBrands];
 export function brandPath(slug: string) {
-  // Associated brands index retired 2026-09-20 (see src/archive/associated-brands/).
   if (slug === "associated") return "/brands";
   return `/brands/${slug}`;
 }

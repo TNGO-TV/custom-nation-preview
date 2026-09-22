@@ -1,5 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
+import { sendInvoiceToZohoCrm, sendQuoteToZohoCrm, upsertZohoContact } from "./zoho";
 
 type QuoteRow = {
   id: string;
@@ -13,6 +14,9 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
+  zoho_quote_id?: string;
+  zoho_invoice_id?: string;
+  zoho_contact_id?: string;
 };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -23,14 +27,6 @@ type JourneyRow = {
   status: string;
   checks: string[];
   created_at: string;
-};
-type OutboxRow = {
-  id: string;
-  type: string;
-  quote_id: string;
-  status: string;
-  created_at: string;
-  note: string;
 };
 
 const json = (status: number, body: unknown) =>
@@ -48,7 +44,7 @@ async function loadState(db: D1Database) {
     documents: [] as unknown[],
     receipts: [] as unknown[],
     messages: [] as unknown[],
-    outbox: [] as OutboxRow[],
+    outbox: [] as unknown[],
     updates: [] as unknown[],
     paperwork: [] as unknown[],
     audit: [] as unknown[],
@@ -127,15 +123,58 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
-      return json(410, { error: "QuickBooks was removed. Quotes stay in Operations until a new ledger is connected." });
+      try {
+        const sent = await sendQuoteToZohoCrm(quote);
+        quote.zoho_quote_id = sent.quoteId;
+        quote.zoho_contact_id = sent.contactId;
+        if (quote.status !== "accepted" && quote.status !== "closed") quote.status = "quoted";
+      } catch (error) {
+        return json(400, {
+          error: error instanceof Error ? error.message : "Zoho quote failed.",
+        });
+      }
     } else if (action === "accept") {
       quote.status = "accepted";
       openJourney(state, quote, now);
+      try {
+        const sent = await sendInvoiceToZohoCrm(quote);
+        quote.zoho_invoice_id = sent.invoiceId;
+        quote.zoho_contact_id = sent.contactId;
+      } catch (error) {
+        return json(400, {
+          error: error instanceof Error ? error.message : "Zoho invoice failed.",
+          quote,
+        });
+      }
     } else {
       const nextStatus = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
       quote.status = nextStatus;
-      if (nextStatus === "accepted") openJourney(state, quote, now);
+      if (nextStatus === "quoted" || nextStatus === "sent-qb") {
+        try {
+          const sent = await sendQuoteToZohoCrm(quote);
+          quote.zoho_quote_id = sent.quoteId;
+          quote.zoho_contact_id = sent.contactId;
+        } catch (error) {
+          return json(400, {
+            error: error instanceof Error ? error.message : "Zoho quote failed.",
+            quote,
+          });
+        }
+      }
+      if (nextStatus === "accepted") {
+        openJourney(state, quote, now);
+        try {
+          const sent = await sendInvoiceToZohoCrm(quote);
+          quote.zoho_invoice_id = sent.invoiceId;
+          quote.zoho_contact_id = sent.contactId;
+        } catch (error) {
+          return json(400, {
+            error: error instanceof Error ? error.message : "Zoho invoice failed.",
+            quote,
+          });
+        }
+      }
     }
     quote.updated_at = now;
     await saveState(db, state);
@@ -158,5 +197,16 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   state.quoteRequests.unshift(quote);
   ensureClient(state, quote);
   await saveState(db, state);
+  try {
+    const contact = await upsertZohoContact({
+      name: quote.full_name,
+      email: quote.email,
+      phone: quote.phone,
+    });
+    if (contact.id) quote.zoho_contact_id = contact.id;
+    await saveState(db, state);
+  } catch {
+    /* quote is saved even if CRM is down */
+  }
   return json(200, { ok: true, id: quote.id });
 }

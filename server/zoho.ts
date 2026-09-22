@@ -38,21 +38,6 @@ export function zohoConfigured() {
   return Boolean(env.ZOHO_CLIENT_ID && env.ZOHO_CLIENT_SECRET && env.ZOHO_REFRESH_TOKEN);
 }
 
-export async function zohoStatus() {
-  if (!zohoConfigured()) return { connected: false, approved: false, app: "crm" as const };
-  const session = new ZohoSession();
-  const org = await session.request("/crm/v6/org", "GET");
-  const company = org.org?.[0]?.company_name || org.org?.[0]?.domain_name || "Zoho CRM";
-  return {
-    connected: true,
-    approved: true,
-    app: "crm" as const,
-    company,
-    books: false,
-    modules: ["Contacts", "Quotes", "Invoices", "Products"],
-  };
-}
-
 function zohoError(data: Record<string, any>, fallback: string) {
   const row = data.data?.[0] || data;
   const field = row.details?.api_name || row.details?.resource_path_index;
@@ -62,6 +47,7 @@ function zohoError(data: Record<string, any>, fallback: string) {
 class ZohoSession {
   private token = "";
   private productId = "";
+  private invoiceModuleId = "";
 
   async request(path: string, method: string, payload?: unknown) {
     if (!this.token) {
@@ -146,6 +132,14 @@ class ZohoSession {
     this.productId = id;
     return id;
   }
+
+  async invoicesModuleId() {
+    if (this.invoiceModuleId) return this.invoiceModuleId;
+    const meta = await this.request("/crm/v6/settings/modules/Invoices", "GET").catch(() => ({}));
+    const id = String(meta.modules?.[0]?.id || "");
+    this.invoiceModuleId = id;
+    return id;
+  }
 }
 
 function amountZar(quote: QuoteForZoho) {
@@ -155,7 +149,7 @@ function amountZar(quote: QuoteForZoho) {
 function lineNote(quote: QuoteForZoho) {
   try {
     const lines = JSON.parse(quote.line_items_json || "[]") as Array<{ name?: string }>;
-    return lines.map((line) => line.name).filter(Boolean).join(" · ").slice(0, 3000);
+    return lines.map((line) => line.name).filter(Boolean).join(" \u00b7 ").slice(0, 3000);
   } catch {
     return "";
   }
@@ -170,6 +164,19 @@ function lineItems(productId: string, amount: number, note: string) {
       Description: note || DEFAULT_PRODUCT,
     },
   ];
+}
+
+export async function zohoStatus() {
+  if (!zohoConfigured()) return { connected: false, approved: false, app: "crm" as const };
+  const session = new ZohoSession();
+  const org = await session.request("/crm/v6/org", "GET");
+  return {
+    connected: true,
+    approved: true,
+    app: "crm" as const,
+    company: org.org?.[0]?.company_name || "Zoho CRM",
+    books: false,
+  };
 }
 
 export async function upsertZohoContact(input: { name: string; email: string; phone?: string }) {
@@ -214,14 +221,21 @@ export async function sendInvoiceToZoho(quote: QuoteForZoho) {
   if (!quote.total_cents) throw new Error("Price the quote before creating a Zoho CRM invoice.");
   const session = new ZohoSession();
   if (quote.zoho_quote_id) {
-    const converted = await session.request(`/crm/v6/Quotes/${quote.zoho_quote_id}/actions/convert`, "POST", {
-      data: [{ convert_to: [{ module: { api_name: "Invoices" } }] }],
-    });
-    const invoiceId =
-      converted.data?.[0]?.details?.Invoices?.id ||
-      converted.data?.[0]?.details?.id ||
-      "";
-    if (invoiceId) return { invoiceId: String(invoiceId), contactId: quote.zoho_contact_id || "", reused: false };
+    try {
+      const moduleId = await session.invoicesModuleId();
+      if (moduleId) {
+        const converted = await session.request(`/crm/v6/Quotes/${quote.zoho_quote_id}/actions/convert`, "POST", {
+          data: [{ convert_to: [{ module: { id: moduleId, api_name: "Invoices" } }] }],
+        });
+        const invoiceId =
+          converted.data?.[0]?.details?.Invoices?.id ||
+          converted.data?.[0]?.details?.id ||
+          "";
+        if (invoiceId) return { invoiceId: String(invoiceId), contactId: quote.zoho_contact_id || "", reused: false };
+      }
+    } catch {
+      // Fall through and create the Invoice record.
+    }
   }
   const contactId =
     quote.zoho_contact_id ||

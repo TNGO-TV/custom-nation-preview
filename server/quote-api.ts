@@ -1,6 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
-import { sendInvoiceToZohoCrm, sendQuoteToZohoCrm, upsertZohoContact } from "./zoho";
+import { sendInvoiceToZoho, sendQuoteToZoho, upsertZohoContact } from "./zoho";
 
 type QuoteRow = {
   id: string;
@@ -14,9 +14,9 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
+  zoho_contact_id?: string;
   zoho_quote_id?: string;
   zoho_invoice_id?: string;
-  zoho_contact_id?: string;
 };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -61,9 +61,7 @@ async function loadState(db: D1Database) {
 async function saveState(db: D1Database, state: Record<string, unknown>) {
   await db
     .prepare(
-      `INSERT INTO cn_workspace_state (id, payload, updated_at)
-       VALUES (1, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      `INSERT INTO cn_workspace_state (id, payload, updated_at)\n       VALUES (1, ?, ?)\n       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
     )
     .bind(JSON.stringify(state), new Date().toISOString())
     .run();
@@ -124,27 +122,22 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
       try {
-        const sent = await sendQuoteToZohoCrm(quote);
+        const sent = await sendQuoteToZoho(quote);
         quote.zoho_quote_id = sent.quoteId;
-        quote.zoho_contact_id = sent.contactId;
+        if (sent.contactId) quote.zoho_contact_id = sent.contactId;
         if (quote.status !== "accepted" && quote.status !== "closed") quote.status = "quoted";
       } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "Zoho quote failed.",
-        });
+        return json(400, { error: error instanceof Error ? error.message : "Zoho CRM quote failed." });
       }
     } else if (action === "accept") {
       quote.status = "accepted";
       openJourney(state, quote, now);
       try {
-        const sent = await sendInvoiceToZohoCrm(quote);
+        const sent = await sendInvoiceToZoho(quote);
         quote.zoho_invoice_id = sent.invoiceId;
-        quote.zoho_contact_id = sent.contactId;
+        if (sent.contactId) quote.zoho_contact_id = sent.contactId;
       } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "Zoho invoice failed.",
-          quote,
-        });
+        return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed.", quote });
       }
     } else {
       const nextStatus = String(body.status || quote.status);
@@ -152,27 +145,22 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
       quote.status = nextStatus;
       if (nextStatus === "quoted" || nextStatus === "sent-qb") {
         try {
-          const sent = await sendQuoteToZohoCrm(quote);
+          const sent = await sendQuoteToZoho(quote);
           quote.zoho_quote_id = sent.quoteId;
-          quote.zoho_contact_id = sent.contactId;
+          if (sent.contactId) quote.zoho_contact_id = sent.contactId;
+          quote.status = "quoted";
         } catch (error) {
-          return json(400, {
-            error: error instanceof Error ? error.message : "Zoho quote failed.",
-            quote,
-          });
+          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM quote failed.", quote });
         }
       }
       if (nextStatus === "accepted") {
         openJourney(state, quote, now);
         try {
-          const sent = await sendInvoiceToZohoCrm(quote);
+          const sent = await sendInvoiceToZoho(quote);
           quote.zoho_invoice_id = sent.invoiceId;
-          quote.zoho_contact_id = sent.contactId;
+          if (sent.contactId) quote.zoho_contact_id = sent.contactId;
         } catch (error) {
-          return json(400, {
-            error: error instanceof Error ? error.message : "Zoho invoice failed.",
-            quote,
-          });
+          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed.", quote });
         }
       }
     }
@@ -197,16 +185,6 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   state.quoteRequests.unshift(quote);
   ensureClient(state, quote);
   await saveState(db, state);
-  try {
-    const contact = await upsertZohoContact({
-      name: quote.full_name,
-      email: quote.email,
-      phone: quote.phone,
-    });
-    if (contact.id) quote.zoho_contact_id = contact.id;
-    await saveState(db, state);
-  } catch {
-    /* quote is saved even if CRM is down */
-  }
+  void upsertZohoContact({ name: quote.full_name, email: quote.email, phone: quote.phone }).catch(() => undefined);
   return json(200, { ok: true, id: quote.id });
 }

@@ -1,0 +1,27 @@
+.quote-card-grid{padding:48px 0 72px;border-top:1px solid #d8dfce}
+.quote-card-grid h2{font-size:clamp(32px,4vw,48px);margin:12px 0 28px}
+.quote-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.quote-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;background:#f4f3ee;border:1px solid #d8dfce}
+.quote-card-media{background:#eeede7;min-height:280px}
+.quote-card-media img{width:100%;height:280px;object-fit:cover;display:block}
+.quote-card-empty{height:280px;display:flex;align-items:center;justify-content:center;letter-spacing:.12em;text-transform:uppercase;color:#6c7c5d}
+.quote-card-thumbs{display:flex;gap:8px;padding:10px}
+.quote-card-thumbs button{border:1px solid #d8dfce;padding:0;width:56px;height:42px;background:#fff}
+.quote-card-thumbs button.on{border-color:#8b1e1e}
+.quote-card-thumbs img{width:100%;height:100%;object-fit:cover}
+.quote-card-copy{padding:24px 24px 28px}
+.quote-card-copy h3{font-size:28px;margin:8px 0 10px}
+.quote-card-copy p{color:#53634a;line-height:1.6}
+.quote-card-price{display:block;margin:16px 0;font-size:22px}
+.quote-card-chips{margin:14px 0}
+.quote-card-chips>span{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.quote-card-chips div{display:flex;flex-wrap:wrap;gap:8px}
+.quote-card-chips button{border:1px solid #c5cdbb;background:#fff;min-height:36px;padding:6px 10px}
+.quote-card-chips button.on{background:#202a23;color:#fff;border-color:#202a23}
+.quote-card-help,.quote-card-alert,.quote-card-ok{margin:12px 0;font-size:14px}
+.quote-card-alert{color:#8b1e1e}
+.quote-card-ok{color:#2c4a32}
+@media(max-width:800px){
+  .quote-card-list,.quote-card{grid-template-columns:1fr}
+  .quote-card-media img,.quote-card-empty{height:220px}
+}

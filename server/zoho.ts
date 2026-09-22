@@ -38,10 +38,25 @@ export function zohoConfigured() {
   return Boolean(env.ZOHO_CLIENT_ID && env.ZOHO_CLIENT_SECRET && env.ZOHO_REFRESH_TOKEN);
 }
 
+export async function zohoStatus() {
+  if (!zohoConfigured()) return { connected: false, approved: false, app: "crm" as const };
+  const session = new ZohoSession();
+  const org = await session.request("/crm/v6/org", "GET");
+  const company = org.org?.[0]?.company_name || org.org?.[0]?.domain_name || "Zoho CRM";
+  return {
+    connected: true,
+    approved: true,
+    app: "crm" as const,
+    company,
+    books: false,
+    modules: ["Contacts", "Quotes", "Invoices", "Products"],
+  };
+}
+
 function zohoError(data: Record<string, any>, fallback: string) {
   const row = data.data?.[0] || data;
   const field = row.details?.api_name || row.details?.resource_path_index;
-  return [row.message || data.message, field, row.code].filter(Boolean).join(" — ") || fallback;
+  return [row.message || data.message, field, row.code].filter(Boolean).join(" \u2014 ") || fallback;
 }
 
 class ZohoSession {
@@ -140,7 +155,7 @@ function amountZar(quote: QuoteForZoho) {
 function lineNote(quote: QuoteForZoho) {
   try {
     const lines = JSON.parse(quote.line_items_json || "[]") as Array<{ name?: string }>;
-    return lines.map((line) => line.name).filter(Boolean).join(" · ").slice(0, 3000);
+    return lines.map((line) => line.name).filter(Boolean).join(" \u00b7 ").slice(0, 3000);
   } catch {
     return "";
   }

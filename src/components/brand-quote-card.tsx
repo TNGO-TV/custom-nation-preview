@@ -3,13 +3,26 @@ import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
 import { money } from "@/lib/money";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 function chips(value: string[] | undefined) {
   return (value || []).map((item) => item.trim()).filter(Boolean);
 }
 
+export function liveQuoteProducts(items: CollectionItem[], brandSlug: string) {
+  return items.filter((item) => {
+    if (item.brandSlug !== brandSlug) return false;
+    if (!String(item.name || "").trim()) return false;
+    const hasPhoto = Boolean(item.image || item.photos?.some(Boolean));
+    const hasPrice = Number(item.priceCents || 0) > 0;
+    const hasOption = chips(item.colours).length + chips(item.calibres).length + chips(item.inlets).length > 0;
+    const hasCopy = Boolean(String(item.description || "").trim());
+    return hasPhoto || hasPrice || hasOption || hasCopy || Boolean(item.sku);
+  });
+}
+
 export function BrandQuoteCard({ item }: { item: CollectionItem }) {
-  const photos = item.photos?.filter(Boolean).length ? item.photos.filter(Boolean) : item.image ? [item.image] : [];
+  const photos = chips(item.photos).length ? chips(item.photos) : item.image ? [item.image] : [];
   const colours = chips(item.colours);
   const calibres = chips(item.calibres);
   const inlets = chips(item.inlets);
@@ -20,7 +33,7 @@ export function BrandQuoteCard({ item }: { item: CollectionItem }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const { user, loading } = useClientSession();
-  const price = item.priceCents && item.priceCents > 0 ? money(item.priceCents) : "Quoted later";
+  const price = Number(item.priceCents || 0) > 0 ? money(item.priceCents) : "";
 
   const lines = useMemo(() => {
     const rows = [{ stepKey: "product", name: item.name, sku: item.sku || "" }];
@@ -63,39 +76,37 @@ export function BrandQuoteCard({ item }: { item: CollectionItem }) {
 
   return (
     <article className="quote-card">
-      <div className="quote-card-media">
-        {photos[photo] ? <img src={photos[photo]} alt={item.name} /> : <div className="quote-card-empty">Photo</div>}
-        {photos.length > 1 ? (
-          <div className="quote-card-thumbs">
-            {photos.map((src, index) => (
-              <button key={src + index} type="button" className={index === photo ? "on" : ""} onClick={() => setPhoto(index)}>
-                <img src={src} alt="" />
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      {photos.length ? (
+        <div className="quote-card-media">
+          <img src={photos[photo] || photos[0]} alt={item.name} />
+          {photos.length > 1 ? (
+            <div className="quote-card-thumbs">
+              {photos.map((src, index) => (
+                <button key={src + index} type="button" className={index === photo ? "on" : ""} onClick={() => setPhoto(index)}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <div className="quote-card-copy">
-        <p className="eyebrow">
-          <span className="red-line" />
-          {item.brand}
-        </p>
+        {item.brand ? (
+          <p className="eyebrow">
+            <span className="red-line" />
+            {item.brand}
+          </p>
+        ) : null}
         <h3>{item.name}</h3>
         {item.description ? <p>{item.description}</p> : null}
-        <strong className="quote-card-price">{price}</strong>
-        {colours.length ? (
-          <ChipRow label="Colour" items={colours} value={colour} onChange={setColour} />
-        ) : null}
-        {calibres.length ? (
-          <ChipRow label="Calibre" items={calibres} value={calibre} onChange={setCalibre} />
-        ) : null}
-        {inlets.length ? (
-          <ChipRow label="Action / inlet" items={inlets} value={inlet} onChange={setInlet} />
-        ) : null}
+        {price ? <strong className="quote-card-price">{price}</strong> : null}
+        {colours.length ? <ChipRow label="Colour" items={colours} value={colour} onChange={setColour} /> : null}
+        {calibres.length ? <ChipRow label="Calibre" items={calibres} value={calibre} onChange={setCalibre} /> : null}
+        {inlets.length ? <ChipRow label="Action / inlet" items={inlets} value={inlet} onChange={setInlet} /> : null}
         {notice ? <p className={notice.startsWith("Quote") ? "quote-card-ok" : "quote-card-alert"}>{notice}</p> : null}
         {!user && !loading ? (
           <p className="quote-card-help">
-            Price is visible. <Link href="/account">Sign in or register</Link> to send the quote.
+            <Link href="/account">Sign in or register</Link> to send the quote.
           </p>
         ) : null}
         <button className="button red" type="button" disabled={busy || loading} onClick={() => void sendQuote()}>
@@ -132,7 +143,8 @@ function ChipRow({
 }
 
 export function BrandQuoteGrid({ brandSlug, brandName }: { brandSlug: string; brandName: string }) {
-  const items = usePublishedProducts(brandSlug);
+  const { collection } = usePublishedContent();
+  const items = liveQuoteProducts(collection, brandSlug);
   if (!items.length) return null;
   return (
     <section className="quote-card-grid wrap" id="quote-cards">
@@ -148,18 +160,4 @@ export function BrandQuoteGrid({ brandSlug, brandName }: { brandSlug: string; br
       </div>
     </section>
   );
-}
-
-function usePublishedProducts(brandSlug: string) {
-  const [items, setItems] = useState<CollectionItem[]>([]);
-  useMemo(() => {
-    void fetch("/api/public/content", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((body) => {
-        const rows = (body.collection || []) as CollectionItem[];
-        setItems(rows.filter((row) => row.brandSlug === brandSlug));
-      })
-      .catch(() => setItems([]));
-  }, [brandSlug]);
-  return items;
 }

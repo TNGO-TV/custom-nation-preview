@@ -6,6 +6,8 @@
 @import "./styles/full-home.css";
 @import "./styles/quote-card.css";
 @import "./styles/house-uniform.css";
+@import "./styles/house-photos.css";
+@import "./styles/mdt-polish.css";
 @import "./styles/workspace.css";
 
 @layer base {

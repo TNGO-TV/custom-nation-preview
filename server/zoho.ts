@@ -2,10 +2,15 @@ import { env } from "cloudflare:workers";
 
 const DEFAULT_PRODUCT = "Custom rifle build";
 
+let cachedAccessToken = "";
+let cachedAccessUntil = 0;
+let cachedProductId = "";
+
 type ZohoTokens = {
   access_token?: string;
   refresh_token?: string;
   api_domain?: string;
+  expires_in?: number;
   error?: string;
   error_description?: string;
 };
@@ -40,6 +45,7 @@ export function zohoConfigured() {
 
 async function accessToken() {
   if (!zohoConfigured()) throw new Error("Zoho CRM is not connected.");
+  if (cachedAccessToken && Date.now() < cachedAccessUntil) return cachedAccessToken;
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     client_id: String(env.ZOHO_CLIENT_ID),
@@ -53,9 +59,14 @@ async function accessToken() {
   });
   const tokens = (await response.json()) as ZohoTokens;
   if (!response.ok || !tokens.access_token) {
+    cachedAccessToken = "";
+    cachedAccessUntil = 0;
     throw new Error(tokens.error_description || tokens.error || "Zoho login expired.");
   }
-  return tokens.access_token;
+  const ttlMs = Math.max(60, Number(tokens.expires_in || 3600) - 90) * 1000;
+  cachedAccessToken = tokens.access_token;
+  cachedAccessUntil = Date.now() + ttlMs;
+  return cachedAccessToken;
 }
 
 function zohoError(data: Record<string, any>, fallback: string) {
@@ -129,18 +140,23 @@ export async function upsertZohoContact(input: { name: string; email: string; ph
 }
 
 async function ensureProduct() {
+  if (cachedProductId) return cachedProductId;
   const name = DEFAULT_PRODUCT;
   const search = await zoho(
     `/crm/v6/Products/search?criteria=${encodeURIComponent(`(Product_Name:equals:${name})`)}`,
     "GET",
   ).catch(() => ({ data: [] }));
   const existing = search.data?.[0]?.id as string | undefined;
-  if (existing) return existing;
+  if (existing) {
+    cachedProductId = existing;
+    return existing;
+  }
   const created = await zoho("/crm/v6/Products", "POST", {
     data: [{ Product_Name: name, Unit_Price: 0 }],
   });
   const id = created.data?.[0]?.details?.id as string | undefined;
   if (!id) throw new Error(`Create a CRM Product named ${name}.`);
+  cachedProductId = id;
   return id;
 }
 
@@ -171,11 +187,13 @@ function lineItems(productId: string, amount: number, note: string) {
 export async function sendQuoteToZoho(quote: QuoteForZoho) {
   if (quote.zoho_quote_id) return { quoteId: quote.zoho_quote_id, contactId: quote.zoho_contact_id || "", reused: true };
   if (!quote.total_cents) throw new Error("Price the quote before sending it to Zoho CRM.");
-  const contact = await upsertZohoContact({
-    name: quote.full_name,
-    email: quote.email,
-    phone: quote.phone,
-  });
+  const contact = quote.zoho_contact_id
+    ? { id: quote.zoho_contact_id }
+    : await upsertZohoContact({
+        name: quote.full_name,
+        email: quote.email,
+        phone: quote.phone,
+      });
   const accountId = await upsertAccount(quote.full_name || quote.email);
   const productId = await ensureProduct();
   const amount = amountZar(quote);
@@ -199,11 +217,13 @@ export async function sendQuoteToZoho(quote: QuoteForZoho) {
 export async function sendInvoiceToZoho(quote: QuoteForZoho) {
   if (quote.zoho_invoice_id) return { invoiceId: quote.zoho_invoice_id, contactId: quote.zoho_contact_id || "", reused: true };
   if (!quote.total_cents) throw new Error("Price the quote before creating a Zoho CRM invoice.");
-  const contact = await upsertZohoContact({
-    name: quote.full_name,
-    email: quote.email,
-    phone: quote.phone,
-  });
+  const contact = quote.zoho_contact_id
+    ? { id: quote.zoho_contact_id }
+    : await upsertZohoContact({
+        name: quote.full_name,
+        email: quote.email,
+        phone: quote.phone,
+      });
   const accountId = await upsertAccount(quote.full_name || quote.email);
   const productId = await ensureProduct();
   const amount = amountZar(quote);

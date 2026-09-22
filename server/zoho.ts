@@ -1,11 +1,25 @@
 import { env } from "cloudflare:workers";
 
+const DEFAULT_PRODUCT = "Custom rifle build";
+
 type ZohoTokens = {
   access_token?: string;
   refresh_token?: string;
   api_domain?: string;
   error?: string;
   error_description?: string;
+};
+
+export type QuoteForZoho = {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  line_items_json: string;
+  total_cents: number;
+  zoho_contact_id?: string;
+  zoho_quote_id?: string;
+  zoho_invoice_id?: string;
 };
 
 function accountsHost() {
@@ -25,7 +39,7 @@ export function zohoConfigured() {
 }
 
 async function accessToken() {
-  if (!zohoConfigured()) throw new Error("Zoho is not connected.");
+  if (!zohoConfigured()) throw new Error("Zoho CRM is not connected.");
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     client_id: String(env.ZOHO_CLIENT_ID),
@@ -57,21 +71,28 @@ async function zoho(path: string, method: string, payload?: unknown) {
   });
   const data = (await response.json().catch(() => ({}))) as Record<string, any>;
   if (!response.ok) {
-    throw new Error(data.message || data.code || "Zoho request failed.");
+    throw new Error(data.message || data.data?.[0]?.message || data.code || "Zoho request failed.");
   }
   return data;
 }
 
 export async function zohoStatus() {
-  if (!zohoConfigured()) return { connected: false, app: "crm" as const };
+  if (!zohoConfigured()) return { connected: false, approved: false, app: "crm" as const };
   const org = await zoho("/crm/v6/org", "GET");
   const company = org.org?.[0]?.company_name || org.org?.[0]?.domain_name || "Zoho CRM";
-  return { connected: true, app: "crm" as const, company };
+  return {
+    connected: true,
+    approved: true,
+    app: "crm" as const,
+    company,
+    books: false,
+    modules: ["Contacts", "Quotes", "Invoices", "Products"],
+  };
 }
 
 export async function upsertZohoContact(input: { name: string; email: string; phone?: string }) {
   const email = String(input.email || "").trim();
-  if (!email) return { skipped: true as const };
+  if (!email) return { skipped: true as const, id: "" };
   const parts = String(input.name || "").trim().split(/\s+/);
   const last = parts.slice(1).join(" ") || parts[0] || email;
   const first = parts.length > 1 ? parts[0] : "";
@@ -87,5 +108,101 @@ export async function upsertZohoContact(input: { name: string; email: string; ph
     duplicate_check_fields: ["Email"],
   });
   const id = created.data?.[0]?.details?.id as string | undefined;
+  if (!id) throw new Error("Could not save the Zoho CRM contact.");
   return { skipped: false as const, id };
+}
+
+async function ensureProduct() {
+  const name = DEFAULT_PRODUCT;
+  const search = await zoho(
+    `/crm/v6/Products/search?criteria=${encodeURIComponent(`(Product_Name:equals:${name})`)}`,
+    "GET",
+  ).catch(() => ({ data: [] }));
+  const existing = search.data?.[0]?.id as string | undefined;
+  if (existing) return existing;
+  const created = await zoho("/crm/v6/Products", "POST", {
+    data: [{ Product_Name: name, Unit_Price: 0 }],
+  });
+  const id = created.data?.[0]?.details?.id as string | undefined;
+  if (!id) throw new Error(`Create a CRM Product named ${name}.`);
+  return id;
+}
+
+function amountZar(quote: QuoteForZoho) {
+  return Number(quote.total_cents || 0) / 100;
+}
+
+function lineNote(quote: QuoteForZoho) {
+  try {
+    const lines = JSON.parse(quote.line_items_json || "[]") as Array<{ name?: string }>;
+    return lines.map((line) => line.name).filter(Boolean).join(" \u00b7 ").slice(0, 3000);
+  } catch {
+    return "";
+  }
+}
+
+export async function sendQuoteToZoho(quote: QuoteForZoho) {
+  if (quote.zoho_quote_id) return { quoteId: quote.zoho_quote_id, contactId: quote.zoho_contact_id || "", reused: true };
+  if (!quote.total_cents) throw new Error("Price the quote before sending it to Zoho CRM.");
+  const contact = await upsertZohoContact({
+    name: quote.full_name,
+    email: quote.email,
+    phone: quote.phone,
+  });
+  const productId = await ensureProduct();
+  const amount = amountZar(quote);
+  const created = await zoho("/crm/v6/Quotes", "POST", {
+    data: [
+      {
+        Subject: `Custom Nation ${quote.id.slice(0, 8).toUpperCase()}`,
+        Quote_Stage: "Delivered",
+        Contact_Name: contact.id ? { id: contact.id } : undefined,
+        Description: lineNote(quote) || "Custom Nation quotation",
+        Product_Details: [
+          {
+            product: { id: productId },
+            quantity: 1,
+            list_price: amount,
+            product_description: lineNote(quote) || DEFAULT_PRODUCT,
+          },
+        ],
+      },
+    ],
+  });
+  const quoteId = created.data?.[0]?.details?.id as string | undefined;
+  if (!quoteId) throw new Error("Zoho CRM did not return a Quote id.");
+  return { quoteId, contactId: contact.id, reused: false };
+}
+
+export async function sendInvoiceToZoho(quote: QuoteForZoho) {
+  if (quote.zoho_invoice_id) return { invoiceId: quote.zoho_invoice_id, contactId: quote.zoho_contact_id || "", reused: true };
+  if (!quote.total_cents) throw new Error("Price the quote before creating a Zoho CRM invoice.");
+  const contact = await upsertZohoContact({
+    name: quote.full_name,
+    email: quote.email,
+    phone: quote.phone,
+  });
+  const productId = await ensureProduct();
+  const amount = amountZar(quote);
+  const created = await zoho("/crm/v6/Invoices", "POST", {
+    data: [
+      {
+        Subject: `Custom Nation invoice ${quote.id.slice(0, 8).toUpperCase()}`,
+        Status: "Created",
+        Contact_Name: contact.id ? { id: contact.id } : undefined,
+        Description: lineNote(quote) || "Custom Nation invoice",
+        Product_Details: [
+          {
+            product: { id: productId },
+            quantity: 1,
+            list_price: amount,
+            product_description: lineNote(quote) || DEFAULT_PRODUCT,
+          },
+        ],
+      },
+    ],
+  });
+  const invoiceId = created.data?.[0]?.details?.id as string | undefined;
+  if (!invoiceId) throw new Error("Zoho CRM did not return an Invoice id.");
+  return { invoiceId, contactId: contact.id, reused: false };
 }

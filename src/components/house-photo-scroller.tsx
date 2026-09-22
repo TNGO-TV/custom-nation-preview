@@ -1,4 +1,4 @@
-/** Horizontal photo scroller — equal fixed frames, cream well, contain. No black-out cutouts. */
+/** Horizontal photo scroller — equal fixed frames, cream well. No duplicate srcs. */
 export type HouseScrollPhoto = { src: string; caption: string; href?: string };
 
 export function HousePhotoScroller({
@@ -8,11 +8,12 @@ export function HousePhotoScroller({
   photos: readonly HouseScrollPhoto[];
   label: string;
 }) {
-  if (!photos.length) return null;
+  const unique = photos.filter((photo, index) => photos.findIndex((row) => row.src === photo.src) === index);
+  if (!unique.length) return null;
   return (
     <div className="house-photo-scroller" role="region" aria-label={label}>
       <div className="house-photo-track">
-        {photos.map((photo) => {
+        {unique.map((photo) => {
           const inner = (
             <>
               <div className="house-photo-frame">
@@ -22,7 +23,7 @@ export function HousePhotoScroller({
             </>
           );
           return (
-            <figure className="house-photo-tile" key={`${photo.caption}::${photo.src}`}>
+            <figure className="house-photo-tile" key={photo.src}>
               {photo.href ? (
                 <a className="house-photo-link" href={photo.href}>
                   {inner}

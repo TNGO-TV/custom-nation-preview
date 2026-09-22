@@ -61,7 +61,9 @@ async function loadState(db: D1Database) {
 async function saveState(db: D1Database, state: Record<string, unknown>) {
   await db
     .prepare(
-      `INSERT INTO cn_workspace_state (id, payload, updated_at)\n       VALUES (1, ?, ?)\n       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      `INSERT INTO cn_workspace_state (id, payload, updated_at)
+       VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
     )
     .bind(JSON.stringify(state), new Date().toISOString())
     .run();
@@ -115,53 +117,49 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   const now = new Date().toISOString();
   const action = String(body.action || "");
 
-  if (action === "update-status" || action === "deny" || action === "send-to-quickbooks" || action === "accept") {
+  if (action === "send-to-quickbooks") {
+    return json(410, { error: "QuickBooks was removed. Use Send quotation." });
+  }
+
+  if (action === "update-status" || action === "deny" || action === "accept") {
     if (!staff) return json(401, { error: "Staff sign-in required." });
     const quote = state.quoteRequests.find((row: QuoteRow) => row.id === String(body.id || ""));
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
-    else if (action === "send-to-quickbooks") {
-      try {
-        const sent = await sendQuoteToZoho(quote);
-        quote.zoho_quote_id = sent.quoteId;
-        if (sent.contactId) quote.zoho_contact_id = sent.contactId;
-        if (quote.status !== "accepted" && quote.status !== "closed") quote.status = "quoted";
-      } catch (error) {
-        return json(400, { error: error instanceof Error ? error.message : "Zoho CRM quote failed." });
-      }
-    } else if (action === "accept") {
-      quote.status = "accepted";
-      openJourney(state, quote, now);
+    else if (action === "accept") {
       try {
         const sent = await sendInvoiceToZoho(quote);
         quote.zoho_invoice_id = sent.invoiceId;
         if (sent.contactId) quote.zoho_contact_id = sent.contactId;
       } catch (error) {
-        return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed.", quote });
+        return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed." });
       }
+      quote.status = "accepted";
+      openJourney(state, quote, now);
     } else {
       const nextStatus = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
-      quote.status = nextStatus;
       if (nextStatus === "quoted" || nextStatus === "sent-qb") {
         try {
           const sent = await sendQuoteToZoho(quote);
           quote.zoho_quote_id = sent.quoteId;
           if (sent.contactId) quote.zoho_contact_id = sent.contactId;
-          quote.status = "quoted";
         } catch (error) {
-          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM quote failed.", quote });
+          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM quote failed." });
         }
+        quote.status = "quoted";
+      } else {
+        quote.status = nextStatus === "sent-qb" ? "quoted" : nextStatus;
       }
-      if (nextStatus === "accepted") {
-        openJourney(state, quote, now);
+      if (quote.status === "accepted") {
         try {
           const sent = await sendInvoiceToZoho(quote);
           quote.zoho_invoice_id = sent.invoiceId;
           if (sent.contactId) quote.zoho_contact_id = sent.contactId;
         } catch (error) {
-          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed.", quote });
+          return json(400, { error: error instanceof Error ? error.message : "Zoho CRM invoice failed." });
         }
+        openJourney(state, quote, now);
       }
     }
     quote.updated_at = now;

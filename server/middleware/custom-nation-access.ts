@@ -13,7 +13,7 @@ import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
-import { crmApiResult } from "../../scripts/crm-api.mjs";
+import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 
 const json = (status: number, body: unknown) =>
@@ -98,8 +98,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (path === "/api/quote") {
       return handleQuoteApi(env.DB, request, staffUser(request, authEnv));
     }
-    const crm = crmApiResult(path, request.method, staffUser(request, authEnv));
-    if (crm) return json(crm.status, crm.body);
+    {
+      const crm = await handleCrmApi(path, request, staffUser(request, authEnv));
+      if (crm) return crm;
+    }
     {
       const matrix = await handleMatrixApi(path, request, staffUser(request, authEnv));
       if (matrix) return matrix;

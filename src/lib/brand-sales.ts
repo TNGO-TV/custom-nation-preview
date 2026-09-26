@@ -164,7 +164,7 @@ export const brandSales: Record<string, BrandSales> = {
     collectionTitle: "Barrels and actions.",
     models: [
       { slug: "ibi-stainless-barrels", name: "Stainless Steel", image: "/images/brand-photography/barrels/stainless-steel-house.jpg" },
-      { slug: "ibi-carbon-barrels", name: "Carbon Fiber", image: "/images/brand-photography/barrels/carbon-fiber-house.jpg" },
+      { slug: "ibi-carbon-barrels", name: "Carbon Fiber", image: "/images/brand-photography/international-barrels/ibi-carbon-fiber-custom-nation.jpg" },
       { slug: "ibi-rimfire-barrels", name: "Rimfire Prefit", image: "/images/brand-photography/international-barrels/rimfire-drop-in.jpg" },
       { slug: "ibi-deuce", name: "Deuce 2.0", image: "/images/brand-photography/international-barrels/deuce-left-ss.jpg" },
       { slug: "ibi-hmb", name: "HMB Tactical", image: "/images/brand-photography/international-barrels/ultimatum-hmb-tactical.jpg" },

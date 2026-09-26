@@ -25,8 +25,7 @@ export const ibiDifference = {
   },
   carbon: {
     title: "Carbon Fiber",
-    // No carbon barrel still on disk. Empty > workshop lathe.
-    image: "",
+    image: `${I}/ibi-carbon-fiber-custom-nation.jpg`,
   },
 };
 

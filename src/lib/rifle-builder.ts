@@ -216,8 +216,8 @@ export const IBI_FAMILIES: PhotoCard[] = [
   {
     id: "carbon",
     name: "Carbon Fiber",
-    image: "",
-    preview: "",
+    image: `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`,
+    preview: `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`,
   },
   {
     id: "rimfire",
@@ -483,6 +483,7 @@ export function buildHero(b: RifleBuild, step: number) {
   }
   if (step === 2) {
     if (b.barrelFamily === "stainless") return `${IBI_HOUSE}/deuce-left-ss.jpg`;
+    if (b.barrelFamily === "carbon") return `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`;
     if (b.barrelFamily === "rimfire") return `${IBI_HOUSE}/rimfire-prefit.jpg`;
     const brand = BARREL_BRANDS.find((f) => f.id === b.barrelBrand);
     return brand?.preview || brand?.image || `${IBI_HOUSE}/hmb-6.jpg`;

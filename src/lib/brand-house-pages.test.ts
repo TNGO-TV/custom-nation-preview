@@ -105,13 +105,12 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     const crm = readSrc("../components/crm-shell.tsx");
     assert.match(crm, /\[PLACEHOLDER: clients \/ partners\]/);
     assert.match(crm, /\[PLACEHOLDER: pipeline\]/);
-    assert.match(crm, /\[PLACEHOLDER: opportunities\]/);
     assert.match(crm, /\[PLACEHOLDER: activities\]/);
-    assert.match(crm, /\/api\/crm\/clients/);
-    assert.match(crm, /\/api\/crm\/pipeline/);
-    assert.match(crm, /\/api\/crm\/opportunities/);
-    assert.match(crm, /\/api\/crm\/activities/);
-    assert.match(crm, /Custom Nation only/);
+    assert.match(crm, /\/api\/crm\/health/);
+    assert.match(crm, /\/api\/crm\/partners\?q=&limit=50/);
+    assert.match(crm, /\/api\/crm\/opportunities\?stage=&partnerId=&limit=50/);
+    assert.match(crm, /\/api\/crm\/activities\?limit=50/);
+    assert.match(crm, /Custom Nation/);
     assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}\n${readSrc("../../scripts/crm-api.mjs")}`, /odoo\.com|workers\.dev/);
   });
 

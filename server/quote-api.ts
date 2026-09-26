@@ -1,6 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
-import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
+import { CnOdooError, createCnSalesQuotation, scrubPublicPayload } from "./odoo-cn";
 
 type QuoteRow = {
   id: string;
@@ -14,8 +14,9 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
-  /** Persisted Odoo sale.order id (company 2). Replaces former QBO estimate id. */
-  odoo_sale_order_id?: number | null;
+  books_sale_order_id?: number;
+  books_partner_id?: number;
+  books_opportunity_id?: number;
 };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -41,6 +42,28 @@ const json = (status: number, body: unknown) =>
     status,
     headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
   });
+
+const scrubbed = (status: number, body: unknown) => json(status, scrubPublicPayload(body));
+
+function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?: number }> {
+  try {
+    const parsed = JSON.parse(quote.line_items_json) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((line) => {
+      if (!line || typeof line !== "object") return [];
+      const row = line as { name?: unknown; code?: unknown; qty?: unknown };
+      return [
+        {
+          name: typeof row.name === "string" ? row.name : undefined,
+          code: typeof row.code === "string" ? row.code : undefined,
+          qty: typeof row.qty === "number" ? row.qty : undefined,
+        },
+      ];
+    });
+  } catch {
+    return [];
+  }
+}
 
 async function loadState(db: D1Database) {
   const row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
@@ -119,75 +142,39 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
-      return json(410, { error: "QuickBooks Online has been removed. Use send-to-odoo for Sales quotations." });
+      return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
     } else if (action === "send-to-odoo") {
-      let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
+      // Staff Send→Books only. Does not invoice and does not skip Ops review.
       try {
-        const parsed = JSON.parse(quote.line_items_json || "[]");
-        if (Array.isArray(parsed)) lines = parsed;
-      } catch {
-        lines = [];
-      }
-      if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
-      const force = Boolean(body.force);
-      if (quote.odoo_sale_order_id && !force) {
-        quote.status = "quoted";
-        quote.updated_at = now;
-        await saveState(db, state);
-        return json(200, {
-          ok: true,
-          quote,
-          alreadySent: true,
-          odoo: {
-            saleOrderId: quote.odoo_sale_order_id,
-            state: "existing",
-            companyId: 2,
-            productMatched: true,
-            partnerId: 0,
-          },
-        });
-      }
-      try {
-        const odoo = await createCnSalesQuotation({
+        const result = await createCnSalesQuotation({
           name: quote.full_name,
           email: quote.email,
           phone: quote.phone,
-          lines,
+          lines: quoteLines(quote),
           message: quote.message,
           clientOrderRef: quote.id,
-          markSent: Boolean(body.markSent),
         });
-        quote.status = "quoted";
-        quote.odoo_sale_order_id = odoo.saleOrderId;
+        quote.books_sale_order_id = result.saleOrderId;
+        quote.books_partner_id = result.partnerId;
+        if (result.opportunityId) quote.books_opportunity_id = result.opportunityId;
         quote.updated_at = now;
-        const outbox = (state.outbox as OutboxRow[]) || [];
-        outbox.unshift({
-          id: crypto.randomUUID(),
-          type: "odoo.sale.quotation",
-          quote_id: quote.id,
-          status: "done",
-          created_at: now,
-          note: `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId} matched=${odoo.productMatched}`,
-        });
-        state.outbox = outbox;
         await saveState(db, state);
-        return json(200, {
+        return scrubbed(200, {
           ok: true,
-          quote,
-          odoo: {
-            saleOrderId: odoo.saleOrderId,
-            state: odoo.state,
-            companyId: odoo.companyId,
-            productMatched: odoo.productMatched,
-            partnerId: odoo.partnerId,
-          },
+          saleOrderId: result.saleOrderId,
+          partnerId: result.partnerId,
+          opportunityId: result.opportunityId,
+          opportunityCreated: result.opportunityCreated,
+          activityId: result.activityId,
+          companyId: result.companyId,
+          state: result.state,
         });
       } catch (error) {
         if (error instanceof CnOdooError) {
-          return json(error.status, { error: error.message, code: error.code });
+          return scrubbed(error.status, { error: error.message, code: error.code });
         }
-        console.error("[quote] Odoo Sales quotation failed");
-        return json(503, { error: "Could not create the Odoo Sales quotation." });
+        console.error("[quote] send-to-odoo failed");
+        return json(503, { error: "Could not create the Sales quotation. Please try again." });
       }
     } else if (action === "accept") {
       quote.status = "accepted";
@@ -203,33 +190,8 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         });
       }
     } else {
-      const nextStatus = String(body.status || quote.status);
+      quote.status = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
-      quote.status = nextStatus;
-      // Former autoQueueQuickBooks intent: queue Send to Odoo when marked quoted.
-      const automation = (state as { automation?: Record<string, unknown> }).automation || {};
-      const autoQueueOdoo =
-        automation.autoQueueOdoo === true || automation.autoQueueQuickBooks === true;
-      if (nextStatus === "quoted" && autoQueueOdoo && !quote.odoo_sale_order_id) {
-        const outbox = (state.outbox as OutboxRow[]) || [];
-        const alreadyQueued = outbox.some(
-          (job) =>
-            job.quote_id === quote.id &&
-            job.type === "odoo.sale.quotation" &&
-            (job.status === "queued" || job.status === "done"),
-        );
-        if (!alreadyQueued) {
-          outbox.unshift({
-            id: crypto.randomUUID(),
-            type: "odoo.sale.quotation",
-            quote_id: quote.id,
-            status: "queued",
-            created_at: now,
-            note: "Auto-queued Send to Odoo",
-          });
-          state.outbox = outbox;
-        }
-      }
     }
     quote.updated_at = now;
     await saveState(db, state);

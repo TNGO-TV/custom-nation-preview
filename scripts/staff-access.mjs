@@ -136,6 +136,8 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
       return null;
     }
   }
+  // Public smoke only. Partner, opportunity, activity, and invoice routes stay on the staff /api/ gate.
+  if (path === '/api/crm/health' && request.method === 'GET') return null;
   if (path.startsWith('/api/')) {
     // Remaining /api/* routes require authorised staff.
     if (!user) return json(401, { error: 'Staff sign-in required.' });

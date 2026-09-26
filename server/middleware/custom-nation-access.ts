@@ -14,6 +14,7 @@ import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
 import { crmApiResult } from "../../scripts/crm-api.mjs";
+import { handleMatrixApi } from "../matrix-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -99,6 +100,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     const crm = crmApiResult(path, request.method, staffUser(request, authEnv));
     if (crm) return json(crm.status, crm.body);
+    {
+      const matrix = await handleMatrixApi(path, request, staffUser(request, authEnv));
+      if (matrix) return matrix;
+    }
   } catch (error) {
     if (error instanceof CmsError)
       return json(error.status, { error: error.message });

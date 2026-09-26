@@ -283,7 +283,45 @@ function QuoteRow({
         </label>
         {quote.status === "new" || quote.status === "reviewing" ? (
           <button className="button red small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
-            Send quotation
+            Mark quoted
+          </button>
+        ) : null}
+        {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
+          <button
+            className="button dark small"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              void (async () => {
+                setBusy(true);
+                try {
+                  const response = await fetch("/api/quote", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      action: "send-to-odoo",
+                      id: quote.id,
+                      totalCents: Math.round(Number(amount || 0) * 100),
+                      markSent: false,
+                    }),
+                  });
+                  const body = await response.json();
+                  if (!response.ok) throw new Error(body.error || "Odoo quotation failed.");
+                  await reload();
+                  setNotice(
+                    body.odoo?.saleOrderId
+                      ? `Odoo Sales quotation ${body.odoo.saleOrderId} created (company Custom Nation).`
+                      : "Odoo Sales quotation created.",
+                  );
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              })();
+            }}
+          >
+            Create Odoo Sales quotation
           </button>
         ) : null}
         {quote.status !== "closed" && quote.status !== "sent-qb" ? (
@@ -577,7 +615,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       <section className="settings-panel">
         <div className="eyebrow">ACCOUNTING</div>
         <h3 style={{ marginTop: 12 }}>Integrations</h3>
-        <p>QuickBooks Online and Zoho accounting integrations have been removed from Custom Nation Ops.</p>
+        <p>QuickBooks Online and Zoho are removed. Automated quoting uses <strong>Odoo Sales quotations</strong> from Product Matrix (Custom Nation company only) via <code>/api/matrix/quote</code> and quote action <code>send-to-odoo</code>. Public/staff links stay on customnation.co.za path routes — never *.odoo.com.</p>
         <button
           className="button outline"
           type="button"

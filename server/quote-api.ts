@@ -1,4 +1,4 @@
-import catalogue from "../src/lib/catalogue-data.json";
+import catalogue from "../src/lib/catalogue-data.json" with { type: "json" };
 import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, scrubPublicPayload } from "./odoo-cn";
 

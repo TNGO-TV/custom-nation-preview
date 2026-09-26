@@ -4,6 +4,7 @@ import {
   stepComplete,
   stepIndexOf,
 } from "../src/lib/workspace";
+import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
 
 export type StaffActor = { name: string; email: string };
 
@@ -49,11 +50,13 @@ const defaultAutomation = () => ({
   autoPaperworkOnPayment: true,
   autoPublishQuoteDocument: true,
   autoQueueQuickBooks: false,
+  autoQueueOdoo: false,
   invoiceOnAccepted: true,
   invoiceSkipZero: true,
   invoiceTaxPercent: 0,
   invoiceDueDays: 0,
   invoiceQueueQuickBooks: false,
+  invoiceQueueOdoo: false,
   invoiceQueueEmail: true,
   notifyUsaOnPaid: true,
   usaEmails: "",
@@ -215,16 +218,22 @@ export async function mutateWorkspace(
     state.terms = String(body.terms ?? "");
   } else if (action === "save-automation") {
     ensureSettings(state);
+    // Storage keys keep autoQueueQuickBooks / invoiceQueueQuickBooks for
+    // compatibility; UI and workers treat them as Odoo Send / Odoo invoice flags.
+    const autoQueueOdoo = !!(body.autoQueueOdoo ?? body.autoQueueQuickBooks);
+    const invoiceQueueOdoo = !!(body.invoiceQueueOdoo ?? body.invoiceQueueQuickBooks);
     Object.assign(state.automation as Record<string, unknown>, {
       autoOpenJourneyOnPayment: body.autoOpenJourneyOnPayment !== false,
       autoPaperworkOnPayment: body.autoPaperworkOnPayment !== false,
       autoPublishQuoteDocument: body.autoPublishQuoteDocument !== false,
-      autoQueueQuickBooks: !!body.autoQueueQuickBooks,
+      autoQueueQuickBooks: autoQueueOdoo,
+      autoQueueOdoo,
       invoiceOnAccepted: body.invoiceOnAccepted !== false,
       invoiceSkipZero: body.invoiceSkipZero !== false,
       invoiceTaxPercent: Math.max(0, Number(body.invoiceTaxPercent || 0)),
       invoiceDueDays: Math.max(0, Number(body.invoiceDueDays || 0)),
-      invoiceQueueQuickBooks: !!body.invoiceQueueQuickBooks,
+      invoiceQueueQuickBooks: invoiceQueueOdoo,
+      invoiceQueueOdoo,
       invoiceQueueEmail: body.invoiceQueueEmail !== false,
       notifyUsaOnPaid: body.notifyUsaOnPaid !== false,
       usaEmails: text(body.usaEmails).slice(0, 500),
@@ -237,9 +246,55 @@ export async function mutateWorkspace(
     ensureSettings(state);
     for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {
       const kind = String(job.type || "");
-      if (kind.startsWith("quickbooks.")) {
+      if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
+        const quoteId = String(job.quote_id || "");
+        const quote = (state.quoteRequests as Array<Record<string, unknown>>).find(
+          (row) => String(row.id) === quoteId,
+        );
+        if (!quote) {
+          job.status = "blocked";
+          job.error = "Quote not found for Odoo Send.";
+        } else if (quote.odoo_sale_order_id) {
+          job.status = "done";
+          job.note = `Already sent — sale.order ${quote.odoo_sale_order_id}`;
+          job.error = undefined;
+        } else {
+          try {
+            let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
+            try {
+              const parsed = JSON.parse(String(quote.line_items_json || "[]"));
+              if (Array.isArray(parsed)) lines = parsed;
+            } catch {
+              lines = [];
+            }
+            const odoo = await createCnSalesQuotation({
+              name: String(quote.full_name || ""),
+              email: String(quote.email || ""),
+              phone: String(quote.phone || ""),
+              lines,
+              message: String(quote.message || ""),
+              clientOrderRef: String(quote.id || ""),
+              markSent: false,
+            });
+            quote.status = "quoted";
+            quote.odoo_sale_order_id = odoo.saleOrderId;
+            quote.updated_at = now;
+            job.status = "done";
+            job.note = `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`;
+            job.error = undefined;
+          } catch (error) {
+            job.status = "blocked";
+            job.error =
+              error instanceof CnOdooError
+                ? error.message
+                : error instanceof Error
+                  ? error.message
+                  : "Odoo Send failed.";
+          }
+        }
+      } else if (kind.startsWith("quickbooks.") || kind === "quickbooks-estimate") {
         job.status = "blocked";
-        job.error = "QuickBooks Online has been removed from Custom Nation.";
+        job.error = "QuickBooks Online has been removed. Use Send to Odoo.";
       } else if (kind.startsWith("email.")) {
         job.status = "blocked";
         job.error = "Email delivery is not connected yet.";

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -274,6 +275,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         {mdtProducts.map((product) => (
           <MdtProductBlock product={product} key={product.id} />
         ))}
+        <BrandProductLine />
       </div>
 
       <BrandHouseClose href="/customise?lock=mdt" label="Talk to us about MDT." />

@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandHouseClose, BrandMedia } from "@/components/brand-editorial";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { GrayboeHouse } from "@/components/grayboe-house";
 import { HardyHouse } from "@/components/hardy-house";
 import { IbiHouse } from "@/components/ibi-house";
@@ -176,6 +177,7 @@ function BrandPage() {
                 </div>
               </section>
             ) : null}
+            <BrandProductLine />
           </div>
           <BrandHouseClose href={cta.href} />
         </main>

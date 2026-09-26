@@ -3157,3 +3157,53 @@
   min-height: 0 !important;
   max-height: none !important;
 }
+
+/* Exclusive brand product line — four place markers, cream / ink / red. */
+.brand-product-line {
+  margin-top: 48px;
+  padding: 28px 0 8px;
+  border-top: 2px solid var(--red);
+  color: var(--ink);
+}
+.brand-product-line h2 {
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: clamp(28px, 3vw, 40px);
+}
+.brand-product-slots {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.brand-product-slots li {
+  min-width: 0;
+  background: var(--cream);
+  border: 1px solid #e4e0d6;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+}
+.brand-product-visual {
+  flex: 1;
+  min-height: 132px;
+  margin: 12px 12px 0;
+  background: #f3f1ea;
+  border: 1px dashed #cfc8ba;
+}
+.brand-product-slots p {
+  margin: 0;
+  padding: 14px 14px 16px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+@media (max-width: 900px) {
+  .brand-product-slots { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .brand-product-slots { grid-template-columns: 1fr; }
+}

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
@@ -133,6 +134,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             </Link>
           </div>
         </section>
+        <BrandProductLine />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

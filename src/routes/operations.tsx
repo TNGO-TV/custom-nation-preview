@@ -1,9 +1,28 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { Check, Crosshair, FileText, Plus, Truck, Users } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
 import { ContentManager } from "@/components/content-manager";
+import { CpqShell } from "@/components/cpq-shell";
+import { CrmShell } from "@/components/crm-shell";
 import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf } from "@/lib/workspace";
+
+const OPS_TABS = new Set([
+  "overview",
+  "content",
+  "quotes",
+  "configurator",
+  "crm",
+  "deliveries",
+  "documents",
+  "clients",
+  "settings",
+]);
+
+function opsTabFromSearch(searchStr: string) {
+  const requested = new URLSearchParams(searchStr).get("tab");
+  return requested && OPS_TABS.has(requested) ? requested : "content";
+}
 
 export const Route = createFileRoute("/operations")({
   head: () => ({
@@ -16,7 +35,8 @@ export const Route = createFileRoute("/operations")({
 });
 
 function OperationsPage() {
-  const [tab, setTab] = useState("content");
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const [tab, setTab] = useState(() => opsTabFromSearch(searchStr));
   const [user, setUser] = useState<{ name: string; email: string } | null>(null);
   const [data, setData] = useState<any>(null);
   const [sessionError, setSessionError] = useState("");
@@ -54,6 +74,8 @@ function OperationsPage() {
     overview: "A CLEARER PICTURE.",
     content: "YOUR WEBSITE CONTENT.",
     quotes: "RIFLE QUOTE REQUESTS.",
+    configurator: "RIFLE CONFIGURATOR.",
+    crm: "CUSTOM NATION CRM.",
     deliveries: "KEEP THE JOURNEY CLEAR.",
     documents: "A RECORD OF EVERY DETAIL.",
     clients: "PERSONAL CONNECTIONS.",
@@ -82,7 +104,16 @@ function OperationsPage() {
   }
 
   return (
-    <PortalShell staff tab={tab} onTab={(value) => { setTab(value); setNotice(""); }} name={user.name} email={user.email}>
+    <PortalShell staff tab={tab} onTab={(value) => {
+      setNotice("");
+      if (value === "sa-usa") {
+        window.location.assign("/operations/sa-usa");
+        return;
+      }
+      setTab(value);
+      const next = value === "content" ? "/operations" : `/operations?tab=${encodeURIComponent(value)}`;
+      window.history.replaceState(null, "", next);
+    }} name={user.name} email={user.email}>
       <div className="workspace-title">
         <div>
           <div className="eyebrow">
@@ -96,10 +127,12 @@ function OperationsPage() {
         </div>
       </div>
       {notice ? <div className="notice success">{notice}</div> : null}
-      {error && tab !== "content" ? <div className="notice error" role="alert">{error}</div> : null}
+      {error && tab !== "content" && tab !== "configurator" && tab !== "crm" ? <div className="notice error" role="alert">{error}</div> : null}
       {tab === "overview" && <OverviewTab data={data} onTab={setTab} workspaceError={error} />}
       {tab === "content" && <ContentManager />}
       {tab === "quotes" && <QuotesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
+      {tab === "configurator" && <CpqShell />}
+      {tab === "crm" && <CrmShell />}
       {tab === "deliveries" && <DeliveriesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "documents" && <DocumentsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "clients" && <ClientsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}

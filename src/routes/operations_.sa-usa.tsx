@@ -58,7 +58,7 @@ function SaUsaDeskPage() {
       tab="sa-usa"
       onTab={(value) => {
         if (value === "sa-usa") return;
-        window.location.href = value === "overview" || value === "content" || value === "quotes" || value === "deliveries" || value === "documents" || value === "clients" || value === "settings" ? `/operations` : `/operations`;
+        window.location.assign(value === "content" ? "/operations" : `/operations?tab=${encodeURIComponent(value)}`);
       }}
       name={user.name}
       email={user.email}

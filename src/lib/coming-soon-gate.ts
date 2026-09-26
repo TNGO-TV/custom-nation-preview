@@ -12,6 +12,7 @@ const ALLOWED_EXACT = new Set([
   "/usa",
   "/calculator",
   "/specials",
+  "/sale",
   "/favicon.ico",
   "/favicon.svg",
   "/robots.txt",

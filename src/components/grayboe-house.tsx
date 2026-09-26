@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -95,6 +96,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
             </Link>
           </div>
         </section>
+        <BrandProductLine />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

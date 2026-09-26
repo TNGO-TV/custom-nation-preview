@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
+import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
 import { listingHousePhoto, photoHouseFit } from "./brand-house.ts";
 
 function readSrc(rel: string) {
@@ -77,5 +77,73 @@ describe("CN M15: brand pages house redesign", () => {
     const joined = brandSources.join("\n");
     assert.doesNotMatch(joined, /\bPretoria\b/);
     assert.doesNotMatch(joined, /add to cart|checkout now|pay online|VAT \+|duty formula/i);
+  });
+});
+
+describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
+  it("leaves Coming Soon on and allows /sale", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+    assert.equal(comingSoonShouldRedirect("/"), false);
+    assert.equal(comingSoonShouldRedirect("/sale"), false);
+    assert.equal(comingSoonShouldRedirect("/news"), true);
+  });
+
+  it("adds Configurator and CRM as Ops tabs with place markers", () => {
+    const shell = readSrc("../components/portal-shell.tsx");
+    const ops = readSrc("../routes/operations.tsx");
+    assert.match(shell, /label: "Configurator"/);
+    assert.match(shell, /label: "CRM"/);
+    assert.match(ops, /tab === "configurator"/);
+    assert.match(ops, /tab === "crm"/);
+    const cpq = readSrc("../components/cpq-shell.tsx");
+    assert.match(cpq, /\[PLACEHOLDER: visual \/ house photo\]/);
+    assert.match(cpq, /\[PLACEHOLDER: option steps \/ scroller\]/);
+    assert.match(cpq, /\[PLACEHOLDER: live price card\]/);
+    assert.match(cpq, /\[PLACEHOLDER: selected specs\]/);
+    assert.match(cpq, /\[PLACEHOLDER: submit → Odoo Sales quote company 2\]/);
+    const crm = readSrc("../components/crm-shell.tsx");
+    assert.match(crm, /\[PLACEHOLDER: clients \/ partners\]/);
+    assert.match(crm, /\[PLACEHOLDER: pipeline \/ opportunities\]/);
+    assert.match(crm, /\[PLACEHOLDER: activities\]/);
+    assert.match(crm, /Custom Nation only/);
+    assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}`, /odoo\.com|workers\.dev/);
+  });
+
+  it("ships /sale as its own route", () => {
+    assert.match(readSrc("../routes/sale.tsx"), /createFileRoute\("\/sale"\)/);
+    assert.match(readSrc("../routeTree.gen.ts"), /path: '\/sale'/);
+  });
+
+  it("puts exactly four product placeholders on each exclusive brand page", () => {
+    const catalogue = JSON.parse(readSrc("./catalogue-data.json")) as {
+      brands: { slug: string; relationship: string }[];
+    };
+    const slugs = catalogue.brands
+      .filter((brand) => brand.relationship === "exclusive")
+      .map((brand) => brand.slug)
+      .sort();
+    assert.deepEqual(slugs, [
+      "american-rifle-company",
+      "falcon-optics",
+      "grayboe",
+      "hardy",
+      "hst-mechanik",
+      "international-barrels",
+      "mdt",
+      "voere",
+    ]);
+    const line = readSrc("../components/brand-product-line.tsx");
+    assert.match(line, /const PRODUCT_SLOTS = \[1, 2, 3, 4\] as const/);
+    assert.match(line, /\[PLACEHOLDER: Product \{slot\}\]/);
+    assert.equal(line.split("PRODUCT_SLOTS.map").length - 1, 1);
+    assert.doesNotMatch(line, /Product 5|\[1, 2, 3, 4, 5\]/);
+    assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine \/>/);
+    for (const file of ["hardy-house", "grayboe-house", "ibi-house", "mdt-house"]) {
+      assert.match(readSrc(`../components/${file}.tsx`), /<BrandProductLine \/>/);
+    }
+    assert.doesNotMatch(readSrc("../archive/associated-brands/brands_.associated.tsx"), /BrandProductLine/);
+    assert.match(readSrc("../routes/brands_.$slug.tsx"), /relationship === "associated"/);
+    assert.match(readSrc("../routes/brands_.$slug.tsx"), /throw notFound\(\)/);
   });
 });

@@ -20,6 +20,7 @@ import { Route as ExperienceRouteImport } from './routes/experience'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
 import { Route as UsaRouteImport } from './routes/usa'
 import { Route as BrandsSlugRouteImport } from './routes/brands_.$slug'
@@ -84,6 +85,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SaleRoute = SaleRouteImport.update({
+  id: '/sale',
+  path: '/sale',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecialsRoute = SpecialsRouteImport.update({
   id: '/specials',
   path: '/specials',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/privacy': typeof PrivacyRoute
+  '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/privacy': typeof PrivacyRoute
+  '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/privacy': typeof PrivacyRoute
+  '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/usa': typeof UsaRoute
   '/brands_/$slug': typeof BrandsSlugRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/operations'
     | '/privacy'
+    | '/sale'
     | '/specials'
     | '/usa'
     | '/brands/$slug'
@@ -224,6 +234,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/operations'
     | '/privacy'
+    | '/sale'
     | '/specials'
     | '/usa'
     | '/brands/$slug'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/news'
     | '/operations'
     | '/privacy'
+    | '/sale'
     | '/specials'
     | '/usa'
     | '/brands_/$slug'
@@ -267,6 +279,7 @@ export interface RootRouteChildren {
   NewsRoute: typeof NewsRoute
   OperationsRoute: typeof OperationsRoute
   PrivacyRoute: typeof PrivacyRoute
+  SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
   UsaRoute: typeof UsaRoute
   BrandsSlugRoute: typeof BrandsSlugRoute
@@ -356,6 +369,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sale': {
+      id: '/sale'
+      path: '/sale'
+      fullPath: '/sale'
+      preLoaderRoute: typeof SaleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/specials': {
       id: '/specials'
       path: '/specials'
@@ -427,6 +447,7 @@ const rootRouteChildren: RootRouteChildren = {
   NewsRoute: NewsRoute,
   OperationsRoute: OperationsRoute,
   PrivacyRoute: PrivacyRoute,
+  SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
   UsaRoute: UsaRoute,
   BrandsSlugRoute: BrandsSlugRoute,

@@ -231,6 +231,103 @@ test("quote create requires the verified session and still refuses markSent", as
   assert.equal((await again.json()).code, "CLIENT_SIGNIN_REQUIRED");
 });
 
+test("brand tile quote stores company-2 default_code and stays in Ops", async () => {
+  const db = memoryDb();
+  const guest = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      body: { source: "brand-tile", lines: [{ name: "spoof", code: "X40iA", qty: 1 }] },
+    }),
+    null,
+  );
+  assert.equal(guest.status, 401);
+  assert.equal((await guest.json()).code, "CLIENT_SIGNIN_REQUIRED");
+  assert.equal(db.snapshot(), null);
+
+  const registered = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: client }));
+  const { previewCode } = await registered.json();
+  const verified = await handleClientAuthApi(
+    db,
+    req("/api/auth/verify", { method: "POST", origin: ORIGIN, body: { phone: client.phone, code: previewCode } }),
+  );
+  const cookie = cookiePair(verified);
+
+  const invented = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: { source: "brand-tile", brandSlug: "voere", lines: [{ name: "VOERE", code: "VOERE-INVENTED" }] },
+    }),
+    null,
+  );
+  assert.equal(invented.status, 400);
+  assert.equal((await invented.json()).code, "BRAND_TILE_SKU_REQUIRED");
+  assert.equal(db.snapshot().quoteRequests, undefined);
+
+  const created = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: {
+        source: "brand-tile",
+        brandSlug: "american-rifle-company",
+        lines: [{ name: "client label", code: "X40iA", qty: 2, sku: "SHOULD-NOT-WIN" }],
+        message: "from falcon tile",
+        markSent: false,
+      },
+    }),
+    null,
+  );
+  assert.equal(created.status, 200);
+  const quote = await created.json();
+  assert.equal(quote.ok, true);
+  const row = db.snapshot().quoteRequests[0];
+  assert.equal(row.status, "new");
+  assert.equal(row.books_sale_order_id, undefined);
+  assert.equal(row.spec_family, "falcon-optics");
+  assert.deepEqual(JSON.parse(row.line_items_json), [
+    { name: "Falcon X40i Ultra ELR 5-40x56 (X40iA)", code: "X40iA", qty: 2 },
+  ]);
+
+  const ibi = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: {
+        source: "brand-tile",
+        lines: [{ default_code: "CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223", name: "wrong name" }],
+      },
+    }),
+    null,
+  );
+  assert.equal(ibi.status, 200);
+  const ibiRow = db.snapshot().quoteRequests[0];
+  assert.equal(ibiRow.spec_family, "international-barrels");
+  assert.equal(JSON.parse(ibiRow.line_items_json)[0].code, "CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223");
+  assert.match(JSON.parse(ibiRow.line_items_json)[0].name, /Ultimatum Deadline Gen 2/);
+
+  const locked = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: { source: "brand-tile", lines: [{ code: "X40iA" }], markSent: true },
+    }),
+    { name: "Editor", email: "editor@example.com" },
+  );
+  assert.equal(locked.status, 400);
+  assert.equal((await locked.json()).code, "MARK_SENT_LOCKED");
+});
+
 test("registration keeps the dev-server validation, cooldown, and attempt limit", async () => {
   const db = memoryDb();
   const cases = [

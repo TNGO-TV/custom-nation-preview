@@ -191,7 +191,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             </div>
           ) : null}
         </section>
-        <BrandProductLine />
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href="/customise" />
     </main>

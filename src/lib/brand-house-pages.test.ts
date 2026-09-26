@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
 import { listingHousePhoto, photoHouseFit } from "./brand-house.ts";
+import { BRAND_TILE_SKUS, brandTileForSlug } from "./brand-tile-skus.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -127,7 +128,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(readSrc("../routeTree.gen.ts"), /path: '\/sale'/);
   });
 
-  it("puts exactly four product placeholders on each exclusive brand page", () => {
+  it("puts a company-2 product tile on each exclusive brand page", () => {
     const catalogue = JSON.parse(readSrc("./catalogue-data.json")) as {
       brands: { slug: string; relationship: string }[];
     };
@@ -145,17 +146,43 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
       "mdt",
       "voere",
     ]);
+    assert.deepEqual(
+      BRAND_TILE_SKUS.map((tile) => tile.brandSlug).sort(),
+      slugs,
+    );
     const line = readSrc("../components/brand-product-line.tsx");
-    assert.match(line, /const PRODUCT_SLOTS = \[1, 2, 3, 4\] as const/);
-    assert.match(line, /\[PLACEHOLDER: Product \{slot\}\]/);
-    assert.equal(line.split("PRODUCT_SLOTS.map").length - 1, 1);
-    assert.doesNotMatch(line, /Product 5|\[1, 2, 3, 4, 5\]/);
-    assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine \/>/);
+    assert.doesNotMatch(line, /\[PLACEHOLDER: Product/);
+    assert.doesNotMatch(line, /PRODUCT_SLOTS/);
+    assert.match(line, /source: "brand-tile"/);
+    assert.match(line, /lines: \[\{ name: tile\.name, code, qty: 1 \}\]/);
+    assert.match(line, /phone_verified/);
+    assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
+    assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
+    assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
     for (const file of ["hardy-house", "grayboe-house", "ibi-house", "mdt-house"]) {
-      assert.match(readSrc(`../components/${file}.tsx`), /<BrandProductLine \/>/);
+      assert.match(readSrc(`../components/${file}.tsx`), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
     }
     assert.doesNotMatch(readSrc("../archive/associated-brands/brands_.associated.tsx"), /BrandProductLine/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /relationship === "associated"/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /throw notFound\(\)/);
+
+    assert.equal(brandTileForSlug("falcon-optics")?.defaultCode, "X40iA");
+    assert.equal(
+      brandTileForSlug("international-barrels")?.defaultCode,
+      "CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223",
+    );
+    assert.equal(brandTileForSlug("voere")?.defaultCode, null);
+    assert.equal(brandTileForSlug("voere")?.status, "NO_ODOO_SKU");
+    for (const slug of slugs) {
+      if (slug === "voere") continue;
+      assert.ok(brandTileForSlug(slug)?.defaultCode, slug);
+    }
+    const seedSrc = readSrc("./brand-tile-skus.mjs");
+    assert.doesNotMatch(seedSrc, /odoo\.com|workers\.dev/i);
+    assert.doesNotMatch(seedSrc, /company_id:\s*[13]\b/);
+    const devQuote = readSrc("../../scripts/cms-api-plugin.mjs");
+    assert.match(devQuote, /canonicalBrandTileLines/);
+    assert.match(devQuote, /json\.source === "brand-tile"/);
+    assert.doesNotMatch(devQuote, /odoo\.com|workers\.dev/i);
   });
 });

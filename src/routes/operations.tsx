@@ -225,7 +225,7 @@ function QuoteRow({
   setError: (value: string) => void;
 }) {
   const [amount, setAmount] = useState(quote.total_cents ? (quote.total_cents / 100).toFixed(2) : "");
-  let items: { name: string }[] = [];
+  let items: { name?: string; code?: string }[] = [];
   try {
     items = JSON.parse(quote.line_items_json);
   } catch {
@@ -260,7 +260,12 @@ function QuoteRow({
       <span className="row-primary" style={{ flex: "1 1 240px" }}>
         <strong>{quote.full_name}</strong>
         <small>{quote.email} · {quote.phone} · {dateLabel(quote.created_at)}</small>
-        <small style={{ display: "block", marginTop: 8 }}>{items.map((item) => item.name).join(" · ") || "Configuration saved"}</small>
+        <small style={{ display: "block", marginTop: 8 }}>
+          {items
+            .map((item) => (item.code ? `${item.name || "Line"} (${item.code})` : item.name))
+            .filter(Boolean)
+            .join(" · ") || "Configuration saved"}
+        </small>
       </span>
       <span className="badge">{quote.status}</span>
       {quote.odoo_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}

@@ -96,7 +96,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
             </Link>
           </div>
         </section>
-        <BrandProductLine />
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

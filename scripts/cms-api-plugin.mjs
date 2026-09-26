@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { crmApiResult } from "./crm-api.mjs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
+import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 
 const PRIVATE_DIR = process.env.CUSTOM_NATION_DATA_DIR || join(process.cwd(), ".local-data");
 const CMS_FILE = join(PRIVATE_DIR, "cms-ledger.json");
@@ -604,9 +605,64 @@ function handleQuote(req, res) {
         send(res, 200, { ok: true, id: "received" });
         return;
       }
+      if (json.markSent === true) {
+        send(res, 400, {
+          error: "Quotes stay on-site until the client is registered and signed in.",
+          code: "MARK_SENT_LOCKED",
+        });
+        return;
+      }
       const session = sessionClient(req, ws);
       if (!session || !session.phone_verified) {
-        send(res, 401, { error: "Register and verify your mobile before requesting a quote." });
+        send(res, 401, { error: "Register and verify your mobile before requesting a quote.", code: "CLIENT_SIGNIN_REQUIRED" });
+        return;
+      }
+      if (json.source === "brand-tile") {
+        const tileLines = canonicalBrandTileLines(json.lines);
+        if (!tileLines.length) {
+          send(res, 400, {
+            error: "This product tile has no company-2 SKU.",
+            code: "BRAND_TILE_SKU_REQUIRED",
+          });
+          return;
+        }
+        const fullName = session.name;
+        const email = session.email;
+        const phone = session.phone;
+        let client = ws.clients.find((c) => c.email === email);
+        if (!client) {
+          client = { id: randomUUID(), name: fullName, email, phone, created_at: now };
+          ws.clients.push(client);
+        }
+        const id = randomUUID();
+        const quote = {
+          id,
+          kind: "brand-tile",
+          status: "new",
+          full_name: fullName,
+          email,
+          phone,
+          message: String(json.message || "").trim(),
+          spec_family: brandSlugForTileCode(tileLines[0].code) || "",
+          selection_json: JSON.stringify({ source: "brand-tile", lines: tileLines }),
+          line_items_json: JSON.stringify(tileLines),
+          total_cents: 0,
+          currency: "ZAR",
+          client_id: client.id,
+          version: 1,
+          created_at: now,
+          updated_at: now,
+        };
+        ws.quoteRequests.unshift(quote);
+        ws.audit.unshift({
+          id: randomUUID(),
+          actor: email,
+          action: "Brand tile quote request received",
+          target_id: id,
+          created_at: now,
+        });
+        writeJson(WS_FILE, ws);
+        send(res, 200, { ok: true, id, totalCents: 0 });
         return;
       }
       const fullName = session.name;

@@ -1,4 +1,5 @@
 import catalogue from "../src/lib/catalogue-data.json" with { type: "json" };
+import { brandSlugForTileCode, canonicalBrandTileLines, quoteLineCode } from "../src/lib/brand-tile-skus";
 import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 
@@ -108,7 +109,7 @@ function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?
       return [
         {
           name: typeof row.name === "string" ? row.name : undefined,
-          code: typeof row.code === "string" ? row.code : undefined,
+          code: quoteLineCode(row),
           qty: typeof row.qty === "number" ? row.qty : undefined,
         },
       ];
@@ -415,6 +416,17 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     });
   }
 
+  // Brand tiles store lines[].code for a later staff Send→Books.
+  // Creating the on-site quote does not call createCnSalesQuotation.
+  const brandTile = String(body.source || "") === "brand-tile";
+  const tileLines = brandTile ? canonicalBrandTileLines(body.lines) : null;
+  if (brandTile && !tileLines?.length) {
+    return json(400, {
+      error: "This product tile has no company-2 SKU.",
+      code: "BRAND_TILE_SKU_REQUIRED",
+    });
+  }
+
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
     full_name: (portal.name || String(body.fullName || "").trim()) || "Build request",
@@ -422,9 +434,9 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     phone: (portal.phone || String(body.phone || "").trim()),
     status: "new",
     total_cents: 0,
-    line_items_json: JSON.stringify(body.lines || []),
+    line_items_json: JSON.stringify(tileLines ?? body.lines ?? []),
     message: String(body.message || ""),
-    spec_family: String(body.specFamily || ""),
+    spec_family: tileLines?.[0] ? brandSlugForTileCode(tileLines[0].code) || "" : String(body.specFamily || ""),
     created_at: now,
     updated_at: now,
   };

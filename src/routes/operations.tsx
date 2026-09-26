@@ -4,6 +4,7 @@ import { Check, Crosshair, FileText, Plus, Truck, Users } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
 import { ContentManager } from "@/components/content-manager";
 import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf } from "@/lib/workspace";
+import { publicSaleOrderNotice, textHasBlockedHost } from "../../server/quote-books-gate.mjs";
 
 export const Route = createFileRoute("/operations")({
   head: () => ({
@@ -153,7 +154,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   return (
     <>
       <div className="notice" style={{ marginBottom: 25 }}>
-        A request is not an order. Enter the ZAR when you are ready to send a quotation — leave it at 0 for Quoted later.
+        Staff review this request first. It is not an order, and it is not sent when you mark it quoted. <strong>Send → Books</strong> adds or updates the client and pushes a Sales quotation (Custom Nation).
       </div>
       {quotes.length ? (
         <div className="staff-list">
@@ -210,7 +211,7 @@ function QuoteRow({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       await reload();
-      setNotice(status === "quoted" ? "Marked quoted in Operations." : "Quote status updated.");
+      setNotice(status === "quoted" ? "Marked quoted in Operations. Not sent — use Send → Books when it is real." : "Quote status updated.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -226,6 +227,7 @@ function QuoteRow({
         <small style={{ display: "block", marginTop: 8 }}>{items.map((item) => item.name).join(" · ") || "Configuration saved"}</small>
       </span>
       <span className="badge">{quote.status}</span>
+      {quote.odoo_sale_order_id ? <span className="badge warm">Books · {quote.odoo_sale_order_id}</span> : null}
       <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Quoted later"}</strong>
       <div className="form-grid" style={{ flex: "1 1 100%", marginTop: 12 }}>
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
@@ -244,9 +246,56 @@ function QuoteRow({
             <option value="closed">closed</option>
           </select>
         </label>
+        {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
+          quote.odoo_sale_order_id ? (
+            <button className="button outline small" type="button" disabled title={publicSaleOrderNotice(quote.odoo_sale_order_id)}>
+              {publicSaleOrderNotice(quote.odoo_sale_order_id)}
+            </button>
+          ) : (
+            <>
+              <button
+                className="button red small"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  void (async () => {
+                    setBusy(true);
+                    try {
+                      const response = await fetch("/api/quote", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          action: "send-to-odoo",
+                          id: quote.id,
+                          totalCents: Math.round(Number(amount || 0) * 100),
+                          markSent: false,
+                        }),
+                      });
+                      const body = await response.json();
+                      if (!response.ok) {
+                        const message = String(body.error || "Send → Books failed.");
+                        throw new Error(textHasBlockedHost(message) ? "Send → Books could not finish." : message);
+                      }
+                      await reload();
+                      setNotice(publicSaleOrderNotice(body.odoo?.saleOrderId));
+                    } catch (err) {
+                      const message = (err as Error).message;
+                      setError(textHasBlockedHost(message) ? "Send → Books could not finish." : message);
+                    } finally {
+                      setBusy(false);
+                    }
+                  })();
+                }}
+              >
+                Send → Books
+              </button>
+              <p className="field-help full">Adds or updates the client and pushes a Sales quotation (Custom Nation).</p>
+            </>
+          )
+        ) : null}
         {quote.status === "new" || quote.status === "reviewing" ? (
-          <button className="button red small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
-            Send quotation
+          <button className="button outline small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
+            Mark quoted
           </button>
         ) : null}
         {quote.status !== "closed" && quote.status !== "sent-qb" ? (
@@ -482,12 +531,14 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
     autoOpenJourneyOnPayment: data?.automation?.autoOpenJourneyOnPayment ?? true,
     autoPaperworkOnPayment: data?.automation?.autoPaperworkOnPayment ?? true,
     autoPublishQuoteDocument: data?.automation?.autoPublishQuoteDocument ?? true,
-    autoQueueQuickBooks: data?.automation?.autoQueueQuickBooks ?? true,
+    autoQueueQuickBooks: false,
+    autoQueueOdoo: false,
     invoiceOnAccepted: data?.automation?.invoiceOnAccepted ?? true,
     invoiceSkipZero: data?.automation?.invoiceSkipZero ?? true,
     invoiceTaxPercent: data?.automation?.invoiceTaxPercent ?? 0,
     invoiceDueDays: data?.automation?.invoiceDueDays ?? 0,
-    invoiceQueueQuickBooks: data?.automation?.invoiceQueueQuickBooks ?? false,
+    invoiceQueueQuickBooks: false,
+    invoiceQueueOdoo: false,
     invoiceQueueEmail: data?.automation?.invoiceQueueEmail ?? true,
     notifyUsaOnPaid: data?.automation?.notifyUsaOnPaid ?? true,
     usaEmails: data?.automation?.usaEmails ?? "",
@@ -496,7 +547,15 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
   });
   useEffect(() => {
     if (data?.terms) setTerms(data.terms);
-    if (data?.automation) setAuto(data.automation);
+    if (data?.automation) {
+      setAuto({
+        ...data.automation,
+        autoQueueOdoo: false,
+        autoQueueQuickBooks: false,
+        invoiceQueueOdoo: false,
+        invoiceQueueQuickBooks: false,
+      });
+    }
   }, [data?.terms, data?.automation]);
   return (
     <div className="settings-grid">
@@ -539,8 +598,8 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       </section>
       <section className="settings-panel">
         <div className="eyebrow">ACCOUNTING</div>
-        <h3 style={{ marginTop: 12 }}>Integrations</h3>
-        <p>QuickBooks Online and Zoho accounting integrations have been removed from Custom Nation Ops.</p>
+        <h3 style={{ marginTop: 12 }}>Books</h3>
+        <p>Staff review every quote in Operations first. <strong>Send → Books</strong> adds or updates the client and pushes a Sales quotation (Custom Nation). Marking a quote quoted does not send it. There is no auto-queue.</p>
         <button
           className="button outline"
           type="button"
@@ -672,7 +731,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
               onChange={(e) => setAuto({ ...auto, invoiceDueDays: Number(e.target.value) })}
             />
           </label>
-          <p className="field-help full">Leave tax at 0 until you confirm VAT. Due days 0 means no due date is written.</p>
+          <p className="field-help full">Leave tax at 0 until you confirm VAT. Due days 0 means no due date is written. Accepting a quote does not create a Books invoice — that step comes later.</p>
           <button className="button red">Save invoice triggers</button>
         </form>
       </section>
@@ -707,6 +766,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
             <input type="checkbox" checked={auto.autoPublishQuoteDocument} onChange={(e) => setAuto({ ...auto, autoPublishQuoteDocument: e.target.checked })} />
             Publish a quotation to the portal when status is quoted
           </label>
+          <p className="field-help full">Staff review the quote first, then press Send → Books. Auto-queue is off. Marking a quote quoted does not add the client or create a Sales quotation.</p>
           <button className="button red" disabled={busy}>
             Save automation
           </button>

@@ -124,6 +124,7 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/operations' || path.startsWith('/operations/')) return user ? null : redirect('/auth/staff');
   // Only the explicit published projection is anonymous. No generic /api/public bypass.
   if (path === '/api/public/content' && request.method === 'GET') return null;
+  if (path === '/api/matrix/health' && request.method === 'GET') return null;
   // Public rifle builder needs catalogue + new quote submit on the Worker.
   // Staff-only quote actions stay enforced inside handleQuoteApi.
   if (path === '/api/quote') {

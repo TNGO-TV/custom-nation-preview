@@ -226,17 +226,27 @@ function validateSelection({ optionSlugs, specFamily }, catalogue) {
   return { ok: true, lineItems, totalCents: lineItems.reduce((n, i) => n + i.priceCents, 0), specFamily };
 }
 
+function lockBooksQueue(ws) {
+  ensureAutomation(ws);
+  ws.automation.autoQueueQuickBooks = false;
+  ws.automation.autoQueueOdoo = false;
+  ws.automation.invoiceQueueQuickBooks = false;
+  ws.automation.invoiceQueueOdoo = false;
+}
+
 function ensureAutomation(ws) {
   ws.automation ??= {
     autoOpenJourneyOnPayment: true,
     autoPaperworkOnPayment: true,
     autoPublishQuoteDocument: true,
     autoQueueQuickBooks: false,
+    autoQueueOdoo: false,
     invoiceOnAccepted: true,
     invoiceSkipZero: true,
     invoiceTaxPercent: 0,
     invoiceDueDays: 0,
     invoiceQueueQuickBooks: false,
+    invoiceQueueOdoo: false,
     invoiceQueueEmail: true,
     notifyUsaOnPaid: true,
     usaEmails: "",
@@ -430,6 +440,9 @@ function maybeStartConfirmedOrder(ws, client, now) {
 
 function applyQuotedAutomation(ws, quote, now) {
   ensureAutomation(ws);
+  lockBooksQueue(ws);
+  // Human gate: marking quoted publishes the local portal copy only.
+  // It must not queue or create a Sales quotation. Staff use Send → Books.
   const client = ws.clients.find((c) => c.id === quote.client_id || c.email === quote.email);
   if (!client) return;
   let items = [];
@@ -576,6 +589,10 @@ function handleQuote(req, res) {
       const ws = readJson(WS_FILE);
       ensureAutomation(ws);
       const now = new Date().toISOString();
+      if (json.action === "send-to-odoo") {
+        void sendQuoteToBooks(req, res, json, ws, now);
+        return;
+      }
       if (json.action === "update-status") {
         const quote = ws.quoteRequests.find((q) => q.id === json.id);
         if (!quote) {
@@ -783,12 +800,14 @@ function handleWorkspace(req, res) {
           autoOpenJourneyOnPayment: json.autoOpenJourneyOnPayment !== false,
           autoPaperworkOnPayment: json.autoPaperworkOnPayment !== false,
           autoPublishQuoteDocument: json.autoPublishQuoteDocument !== false,
-          autoQueueQuickBooks: !!json.autoQueueQuickBooks,
+          autoQueueQuickBooks: false,
+          autoQueueOdoo: false,
           invoiceOnAccepted: json.invoiceOnAccepted !== false,
           invoiceSkipZero: json.invoiceSkipZero !== false,
           invoiceTaxPercent: Math.max(0, Number(json.invoiceTaxPercent || 0)),
           invoiceDueDays: Math.max(0, Number(json.invoiceDueDays || 0)),
-          invoiceQueueQuickBooks: !!json.invoiceQueueQuickBooks,
+          invoiceQueueQuickBooks: false,
+          invoiceQueueOdoo: false,
           invoiceQueueEmail: json.invoiceQueueEmail !== false,
           notifyUsaOnPaid: json.notifyUsaOnPaid !== false,
           usaEmails: String(json.usaEmails || "").trim().slice(0, 500),
@@ -819,7 +838,10 @@ function handleWorkspace(req, res) {
       }
       if (action === "process-outbox") {
         for (const job of ws.outbox.filter((j) => j.status === "queued")) {
-          if (job.type.startsWith("quickbooks.")) {
+          if (job.type === "odoo.sale.quotation" || String(job.type || "").startsWith("odoo.")) {
+            job.status = "blocked";
+            job.error = "Auto-queue is off. Review the quote, then use Send → Books.";
+          } else if (job.type.startsWith("quickbooks.")) {
             job.status = "blocked";
             job.error = "QuickBooks is not connected.";
           } else if (job.type.startsWith("email.")) {
@@ -1347,11 +1369,92 @@ function handleNewsletter(req, res) {
     .catch((error) => send(res, 400, { error: error.message }));
 }
 
+let loadCnOdoo = async () => null;
+
+async function sendQuoteToBooks(req, res, json, ws, now) {
+  if (!req.customNationStaff) {
+    send(res, 401, { error: "Staff sign-in required." });
+    return;
+  }
+  const quote = ws.quoteRequests.find((row) => row.id === json.id);
+  if (!quote) {
+    send(res, 404, { error: "Quote not found." });
+    return;
+  }
+  if (quote.odoo_sale_order_id && !json.force) {
+    quote.status = "quoted";
+    quote.updated_at = now;
+    writeJson(WS_FILE, ws);
+    send(res, 200, {
+      ok: true,
+      alreadySent: true,
+      odoo: { saleOrderId: quote.odoo_sale_order_id, companyId: 2, notice: `Sales quotation ${quote.odoo_sale_order_id}` },
+    });
+    return;
+  }
+  try {
+    const mod = await loadCnOdoo();
+    if (!mod?.createCnSalesQuotation) {
+      send(res, 503, { error: "Send → Books is not available in this process." });
+      return;
+    }
+    let lines = [];
+    try {
+      const parsed = JSON.parse(quote.line_items_json || "[]");
+      if (Array.isArray(parsed)) lines = parsed;
+    } catch {
+      lines = [];
+    }
+    if (typeof json.totalCents === "number") quote.total_cents = json.totalCents;
+    const odoo = await mod.createCnSalesQuotation({
+      name: quote.full_name,
+      email: quote.email,
+      phone: quote.phone,
+      lines,
+      message: quote.message,
+      clientOrderRef: quote.id,
+      markSent: Boolean(json.markSent),
+    });
+    quote.status = "quoted";
+    quote.odoo_sale_order_id = odoo.saleOrderId;
+    quote.updated_at = now;
+    ws.outbox = Array.isArray(ws.outbox) ? ws.outbox : [];
+    ws.outbox.unshift({
+      id: randomUUID(),
+      type: "odoo.sale.quotation",
+      quote_id: quote.id,
+      status: "done",
+      created_at: now,
+      note: `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`,
+    });
+    writeJson(WS_FILE, ws);
+    const payload = {
+      ok: true,
+      quote,
+      odoo: {
+        saleOrderId: odoo.saleOrderId,
+        state: odoo.state,
+        companyId: odoo.companyId,
+        notice: `Sales quotation ${odoo.saleOrderId}`,
+      },
+    };
+    send(res, 200, mod.scrubPublicPayload ? mod.scrubPublicPayload(payload) : payload);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not create the Sales quotation.";
+    if (/\.odoo\.com|workers\.dev|-odoo-/i.test(message)) {
+      send(res, 503, { error: "Could not create the Sales quotation." });
+      return;
+    }
+    send(res, error.status || 503, { error: message, code: error.code });
+  }
+}
+
 export function cmsApiPlugin() {
   return {
     name: "custom-nation-cms-api",
     apply: "serve",
     configureServer(server) {
+      loadCnOdoo = () => server.ssrLoadModule("/server/cn-odoo.ts");
       server.middlewares.use((req, res, next) => {
         const path = (req.url || "").split("?")[0];
         try {

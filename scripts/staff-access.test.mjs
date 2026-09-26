@@ -24,6 +24,12 @@ test('anonymous query parameters cannot grant staff or expose documents',async()
   for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');
 });
+test('matrix health is a status probe and matrix writes stay staff-only', async () => {
+  assert.equal(await accessResponse(req('/api/matrix/health'), { env }), null);
+  assert.equal((await accessResponse(req('/api/matrix/brands'), { env })).status, 401);
+  assert.equal((await accessResponse(req('/api/matrix/quote', { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } }), { env })).status, 401);
+});
+
 test('anonymous rifle quote catalogue and submit pass the staff gate', async () => {
   assert.equal(await accessResponse(req('/api/quote?catalogue=1'), { env }), null);
   assert.equal(await accessResponse(req('/api/quote', { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } }), { env }), null);

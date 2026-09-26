@@ -3,7 +3,7 @@ import {
   journeyGuide,
   stepComplete,
   stepIndexOf,
-} from "../src/lib/workspace";
+} from "../src/lib/workspace.ts";
 
 export type StaffActor = { name: string; email: string };
 
@@ -49,11 +49,13 @@ const defaultAutomation = () => ({
   autoPaperworkOnPayment: true,
   autoPublishQuoteDocument: true,
   autoQueueQuickBooks: false,
+  autoQueueOdoo: false,
   invoiceOnAccepted: true,
   invoiceSkipZero: true,
   invoiceTaxPercent: 0,
   invoiceDueDays: 0,
   invoiceQueueQuickBooks: false,
+  invoiceQueueOdoo: false,
   invoiceQueueEmail: true,
   notifyUsaOnPaid: true,
   usaEmails: "",
@@ -78,7 +80,13 @@ const defaultQuickBooksSettings = () => ({
 
 function ensureSettings(state: WorkspaceState) {
   state.terms = typeof state.terms === "string" ? state.terms : "";
-  state.automation = { ...defaultAutomation(), ...(state.automation || {}) };
+  const automation = { ...defaultAutomation(), ...(state.automation || {}) };
+  // Human gate: a saved checkbox cannot blind-send. Staff use Send → Books.
+  automation.autoQueueQuickBooks = false;
+  automation.autoQueueOdoo = false;
+  automation.invoiceQueueQuickBooks = false;
+  automation.invoiceQueueOdoo = false;
+  state.automation = automation;
   state.quickbooks = { ...defaultQuickBooksSettings(), ...(state.quickbooks || {}) };
   state.outbox = Array.isArray(state.outbox) ? state.outbox : [];
   return state;
@@ -219,12 +227,14 @@ export async function mutateWorkspace(
       autoOpenJourneyOnPayment: body.autoOpenJourneyOnPayment !== false,
       autoPaperworkOnPayment: body.autoPaperworkOnPayment !== false,
       autoPublishQuoteDocument: body.autoPublishQuoteDocument !== false,
-      autoQueueQuickBooks: !!body.autoQueueQuickBooks,
+      autoQueueQuickBooks: false,
+      autoQueueOdoo: false,
       invoiceOnAccepted: body.invoiceOnAccepted !== false,
       invoiceSkipZero: body.invoiceSkipZero !== false,
       invoiceTaxPercent: Math.max(0, Number(body.invoiceTaxPercent || 0)),
       invoiceDueDays: Math.max(0, Number(body.invoiceDueDays || 0)),
-      invoiceQueueQuickBooks: !!body.invoiceQueueQuickBooks,
+      invoiceQueueQuickBooks: false,
+      invoiceQueueOdoo: false,
       invoiceQueueEmail: body.invoiceQueueEmail !== false,
       notifyUsaOnPaid: body.notifyUsaOnPaid !== false,
       usaEmails: text(body.usaEmails).slice(0, 500),
@@ -237,7 +247,11 @@ export async function mutateWorkspace(
     ensureSettings(state);
     for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {
       const kind = String(job.type || "");
-      if (kind.startsWith("quickbooks.")) {
+      if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
+        // Do not create sale.order from the queue. Staff press Send → Books on the quote.
+        job.status = "blocked";
+        job.error = "Auto-queue is off. Review the quote, then use Send → Books.";
+      } else if (kind.startsWith("quickbooks.")) {
         job.status = "blocked";
         job.error = "QuickBooks Online has been removed from Custom Nation.";
       } else if (kind.startsWith("email.")) {

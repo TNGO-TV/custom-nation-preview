@@ -97,28 +97,25 @@ function BrandTileQuote({ brandSlug, tile }: { brandSlug: string; tile: BrandTil
           <p className="brand-product-note" role="status">
             Quote received ({doneId.slice(0, 8).toUpperCase()}). Operations reviews it before Books. Code {code}.
           </p>
-        ) : (
+        ) : signedIn ? (
           <>
-            {signedIn ? (
-              <button type="button" className="button red" disabled={busy} onClick={() => void requestQuote()}>
-                Request a quote <ArrowUpRight size={18} />
-              </button>
-            ) : (
-              <button type="button" className="button red" disabled title="Register and sign in to request a quote">
-                Request a quote <ArrowUpRight size={18} />
-              </button>
-            )}
-            {!loading && !signedIn ? (
-              <p className="field-help">
-                <Link href="/account">Sign in</Link> to request a quote. Operations reviews it before Books.
-              </p>
-            ) : null}
+            <button type="button" className="button red" disabled={busy} onClick={() => void requestQuote()}>
+              Request a quote <ArrowUpRight size={18} />
+            </button>
             {error ? (
               <p className="brand-product-note" role="alert">
                 {error}
               </p>
             ) : null}
           </>
+        ) : loading ? (
+          <button type="button" className="button red" disabled>
+            Sign in to get a quote <ArrowUpRight size={18} />
+          </button>
+        ) : (
+          <Link className="button red" href="/account">
+            Sign in to get a quote <ArrowUpRight size={18} />
+          </Link>
         )}
       </div>
     </li>

@@ -156,6 +156,9 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(line, /source: "brand-tile"/);
     assert.match(line, /lines: \[\{ name: tile\.name, code, qty: 1 \}\]/);
     assert.match(line, /phone_verified/);
+    assert.match(line, /Sign in to get a quote/);
+    assert.match(line, /href="\/account"/);
+    assert.match(line, /if \(!signedIn \|\| !code\) return/);
     assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
     assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);

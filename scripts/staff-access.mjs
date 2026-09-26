@@ -136,6 +136,13 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
       return null;
     }
   }
+  // Portal Accept quote posts here; custom-nation-access routes accept-quote to handleQuoteApi.
+  // Other workspace actions stay staff-gated inside that middleware after this pass-through.
+  if (path === '/api/workspace' && request.method === 'POST') {
+    const origin = request.headers.get('origin');
+    if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
+    return null;
+  }
   // Public smoke only. Partner, opportunity, activity, and invoice routes stay on the staff /api/ gate.
   if (path === '/api/crm/health' && request.method === 'GET') return null;
   // Client registration and mobile sign-in. Quote create still requires a verified cn_session.

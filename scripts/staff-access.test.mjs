@@ -42,6 +42,14 @@ test('anonymous rifle quote catalogue and submit pass the staff gate', async () 
   assert.equal((await accessResponse(req('/api/quote', { method: 'POST', headers: { origin: 'https://attacker.example' } }), { env })).status, 403);
 });
 
+test('anonymous portal workspace accept-quote POST passes the staff gate', async () => {
+  assert.equal(await accessResponse(req('/api/workspace', { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } }), { env }), null);
+  assert.equal(await accessResponse(req('/api/workspace', { method: 'POST' }), { env }), null);
+  assert.equal((await accessResponse(req('/api/workspace', { method: 'POST', headers: { origin: 'https://attacker.example' } }), { env })).status, 403);
+  // GET workspace remains staff-gated at this boundary.
+  assert.equal((await accessResponse(req('/api/workspace'), { env })).status, 401);
+});
+
 test('staff session is signed, unexpired and checked against current allowlist',()=>{
   assert.equal(staffUser(signed('/'),env).email,'editor@example.com');
   for(const value of [token('outsider@example.com'),token('editor@example.com',1),token()+'x','é'.repeat(30)]) assert.equal(staffUser(req('/',{headers:{cookie:`cn_staff_session=${value}`}}),env),null);

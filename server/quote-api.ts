@@ -163,9 +163,10 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           ok: true,
           saleOrderId: result.saleOrderId,
           partnerId: result.partnerId,
-          opportunityId: result.opportunityId,
-          opportunityCreated: result.opportunityCreated,
-          activityId: result.activityId,
+          opportunityId: result.opportunityId ?? null,
+          opportunityCreated: result.opportunityCreated ?? false,
+          activityId: result.activityId ?? null,
+          opportunityLinked: result.opportunityLinked ?? false,
           companyId: result.companyId,
           state: result.state,
         });

@@ -98,8 +98,9 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (path === "/api/quote") {
       return handleQuoteApi(env.DB, request, staffUser(request, authEnv));
     }
-    if (path === "/api/crm" || path.startsWith("/api/crm/")) {
-      return handleCrmApi(path, request, staffUser(request, authEnv));
+    {
+      const crm = await handleCrmApi(path, request, staffUser(request, authEnv));
+      if (crm) return crm;
     }
     {
       const matrix = await handleMatrixApi(path, request, staffUser(request, authEnv));

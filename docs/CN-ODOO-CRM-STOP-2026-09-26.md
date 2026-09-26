@@ -1,37 +1,41 @@
 # STOP — Custom Nation CRM helpers (company 2)
 
-Coming Soon stays **ON** (`COMING_SOON_ONLY = true`). This change does not deploy. Ops CRM tab wiring is the next step.
+Coming Soon stays **ON** (`COMING_SOON_ONLY = true`). This change does not deploy.
 
-Company isolation is **HARD**: every back-office call uses company id **2** (Custom Nation) and `allowed_company_ids: [2]`. Do not write TNGo Media (1) or Shot Bonus (3). Responses scrub back-office hosts. No public `*.odoo.com`, `*-odoo-*`, or `*.workers.dev` links.
+Company isolation is **HARD**: every back-office call uses company id **2** and `allowed_company_ids: [2]`. Do not write TNGo Media (1) or Shot Bonus (3). Responses scrub back-office hosts.
 
 ## Flow
 
-Site submit stays in Ops. A person verifies it. Staff **Send→Books** creates the partner and `sale.order`, then attaches CRM. The client accepts. Invoice runs only from the explicit accept route. Nothing here confirms a draft quotation, and nothing auto-skips Ops.
+1. Site submit stays in Ops.
+2. Staff review.
+3. Human gate.
+4. Send→Books (`POST /api/quote` action `send-to-odoo`) creates the partner and `sale.order`, then `ensureCnCrmOpportunityFromSaleOrder`. Quote create does not confirm the order and does not invoice.
+5. Client accepts.
+6. Invoice only from `POST /api/crm/invoice-after-accept` with `accepted: true`. That call may confirm a draft or sent company-2 order, then create the customer invoice.
 
-## `server/odoo-cn.ts`
+## Functions (`server/odoo-cn.ts`)
 
-| Function | Role |
+| Function | Returns |
 |---|---|
-| `ensureCnCrmOpportunityFromSaleOrder` | Reuse an open company-2 opportunity for the partner, or create one (`type=opportunity` when that field exists). Link `sale.order.opportunity_id` when the field exists. One follow-up activity; `activityId` is null if that step fails. |
-| `createCnSalesQuotation` | Partner + `sale.order`, then the CRM helper. Also returns `opportunityId`, `opportunityCreated`, `activityId`. A CRM module failure does not drop the quotation. A company mismatch still throws. |
-| `listCnCrmPartners` | Company 2 partners only. |
-| `listCnCrmOpportunities` | Company 2 opportunities only. |
-| `listCnCrmActivities` | Activities on company 2 CRM records only. |
-| `ensureCnInvoiceAfterAccept` | Invoice only when the company-2 sales order is already `sale`, `done`, or `accepted`. Draft / sent throws `ORDER_NOT_ACCEPTED`. Does not call `action_confirm`. Posts a draft customer invoice. |
+| `ensureCnCrmOpportunityFromSaleOrder` | `{ opportunityId, created, activityId, opportunityLinked }` |
+| `createCnSalesQuotation` | sale order ids plus `opportunityId`, `opportunityCreated`, `activityId`, `opportunityLinked` |
+| `listCnCrmPartners(limit?)` | company 2 partners |
+| `listCnCrmOpportunities(limit?)` | company 2 opportunities |
+| `listCnCrmActivities(limit?)` | activities whose lead is company 2 |
+| `ensureCnInvoiceAfterAccept({ saleOrderId, partnerId })` | `{ saleOrderId, invoiceId, invoiceIds, saleState, invoiceStates, created, companyId }` |
 
-## Routes
+`opportunityLinked` is true only when `sale.order.opportunity_id` was written. `activityId` is null if the follow-up could not be created. Activity summary: `Follow up Custom Nation quote`.
 
-Staff gate matches the other private `/api/*` routes. `GET /api/crm/health` is the public smoke check (same idea as a matrix health check).
+## Routes (`server/crm-api.ts`, mounted from `server/middleware/custom-nation-access.ts`)
 
-| Path | Auth | Body / query |
-|---|---|---|
-| `GET /api/crm/health` | public | `{ ok, odooConfigured, companyId: 2, companyName, companyOk, comingSoon }` |
-| `GET /api/crm/partners` | staff | `q`, `limit` |
-| `GET /api/crm/opportunities` | staff | `stage`, `partnerId`, `limit` |
-| `GET /api/crm/activities` | staff | `limit` |
-| `POST /api/crm/invoice-after-accept` | staff | `{ saleOrderId, partnerId }` → `{ invoiceId, state, companyId: 2 }` |
-| `POST /api/quote` action `send-to-odoo` | staff | Existing quote id. Response adds `opportunityId`, `opportunityCreated`, `activityId` (ids are numbers). |
+| Path | Auth |
+|---|---|
+| `GET /api/crm/health` | public smoke |
+| `GET /api/crm/partners` | staff |
+| `GET /api/crm/opportunities` | staff |
+| `GET /api/crm/activities` | staff |
+| `POST /api/crm/invoice-after-accept` | staff, body `{ accepted: true, saleOrderId, partnerId }` |
 
-`send-to-quickbooks` stays removed. The Ops “Send quotation” button is still the local status update. Wire Send→Books to `send-to-odoo`, then call `invoice-after-accept` only after the client has accepted and the sales order is already confirmed.
+Missing `accepted: true` returns `400` `ACCEPT_SIGNAL_REQUIRED`.
 
-Secret name: `CN_ODOO_API_KEY`. Never log it.
+Secret name: `CN_ODOO_API_KEY`. Never log it. Ops CRM tab and Worker deploy stay with Day.

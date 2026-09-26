@@ -1,7 +1,7 @@
 /**
  * Custom Nation Odoo JSON/2 client — company id 2 only.
  * Server-side only. Never put an Odoo host (or workers.dev) into browser responses.
- * CRM opportunity/activity attaches from Send→Books. Invoices are a separate accept step.
+ * CRM attaches on Send→Books. Invoice runs only after an explicit accept signal.
  */
 import { env } from "cloudflare:workers";
 
@@ -21,16 +21,6 @@ export class CnOdooError extends Error {
 
 type EnvWithKey = Cloudflare.Env & { CN_ODOO_API_KEY?: string };
 type Many2one = [number, string] | false;
-
-const HARD_COMPANY_CODES = new Set([
-  "COMPANY_MISMATCH",
-  "SALE_COMPANY_MISMATCH",
-  "COMPANY_WRITE_BLOCKED",
-  "PARTNER_COMPANY_MISMATCH",
-]);
-
-/** Sale order states that already mean accepted/confirmed. This module never confirms an order. */
-const INVOICEABLE_STATES = new Set(["sale", "done", "accepted"]);
 
 function apiKey(): string {
   const key = (env as EnvWithKey).CN_ODOO_API_KEY?.trim();
@@ -118,27 +108,6 @@ function companyIdOf(value: Many2one | number | undefined): number | null {
   return null;
 }
 
-function clampLimit(limit: number | undefined, fallback = 50): number {
-  if (limit == null || !Number.isInteger(limit)) return fallback;
-  return Math.min(100, Math.max(1, limit));
-}
-
-function cleanText(value: string | undefined, max = 80): string {
-  let text = "";
-  for (const char of value || "") {
-    const code = char.charCodeAt(0);
-    const blocked = code < 9 || code === 11 || code === 12 || (code >= 14 && code < 32);
-    if (!blocked) text += char;
-  }
-  return text.trim().slice(0, max);
-}
-
-function tomorrowIsoDate(): string {
-  const deadline = new Date();
-  deadline.setUTCDate(deadline.getUTCDate() + 1);
-  return deadline.toISOString().slice(0, 10);
-}
-
 export async function cnOdooCall<T = unknown>(
   model: string,
   method: string,
@@ -195,18 +164,6 @@ export async function assertCustomNationCompany(): Promise<{ id: number; name: s
     throw new CnOdooError(503, "COMPANY_MISMATCH", "Custom Nation company check failed.");
   }
   return row;
-}
-
-async function cnModelHasField(model: string, field: string): Promise<boolean> {
-  try {
-    const spec = await cnOdooCall<Record<string, { type?: string }>>(model, "fields_get", {
-      allfields: [field],
-      attributes: ["type"],
-    });
-    return Boolean(spec && typeof spec === "object" && spec[field]);
-  } catch {
-    return false;
-  }
 }
 
 export type MatrixBrandRow = {
@@ -356,220 +313,6 @@ export async function resolveCnProduct(lines: Array<{ name?: string; code?: stri
   return { productId: null, templateId: null, matched: false, label: "" };
 }
 
-async function assertCnPartner(partnerId: number): Promise<void> {
-  const rows = await cnOdooCall<PartnerRow[]>("res.partner", "read", {
-    ids: [partnerId],
-    fields: ["id", "company_id"],
-  });
-  const row = rows?.[0];
-  if (!row || companyIdOf(row.company_id) !== CN_COMPANY_ID) {
-    throw new CnOdooError(409, "PARTNER_COMPANY_MISMATCH", "Partner is not Custom Nation.");
-  }
-}
-
-type SaleCheck = {
-  id: number;
-  company_id: Many2one;
-  state: string;
-  partner_id: Many2one;
-  invoice_ids?: number[];
-};
-
-async function readCnSaleOrder(saleOrderId: number, fields: string[]): Promise<SaleCheck> {
-  const rows = await cnOdooCall<SaleCheck[]>("sale.order", "read", {
-    ids: [saleOrderId],
-    fields,
-  });
-  const row = rows?.[0];
-  if (!row || companyIdOf(row.company_id) !== CN_COMPANY_ID) {
-    throw new CnOdooError(409, "SALE_COMPANY_MISMATCH", "Sales order is not Custom Nation.");
-  }
-  return row;
-}
-
-type LeadRow = {
-  id: number;
-  name?: string;
-  company_id: Many2one;
-  partner_id: Many2one;
-  stage_id?: Many2one;
-  probability?: number;
-  email_from?: string | false;
-  phone?: string | false;
-};
-
-async function findOpenOpportunity(partnerId: number, hasType: boolean): Promise<number | null> {
-  const base: unknown[] = [
-    ["partner_id", "=", partnerId],
-    ["company_id", "=", CN_COMPANY_ID],
-    ["active", "=", true],
-    ["probability", "<", 100],
-  ];
-  if (hasType) base.push(["type", "=", "opportunity"]);
-  const fields = ["id", "company_id", "partner_id"];
-  const read = async (domain: unknown[]) =>
-    cnOdooCall<LeadRow[]>("crm.lead", "search_read", {
-      domain,
-      fields,
-      limit: 1,
-      order: "id desc",
-    });
-  let rows: LeadRow[];
-  try {
-    rows = await read([...base, ["stage_id.is_won", "=", false]]);
-  } catch {
-    rows = await read(base);
-  }
-  const row = rows?.[0];
-  if (!row) return null;
-  if (companyIdOf(row.company_id) !== CN_COMPANY_ID) {
-    throw new CnOdooError(409, "COMPANY_MISMATCH", "CRM opportunity is not Custom Nation.");
-  }
-  if (companyIdOf(row.partner_id) !== partnerId) return null;
-  return row.id;
-}
-
-async function linkSaleOrderOpportunity(saleOrderId: number, opportunityId: number): Promise<void> {
-  if (!(await cnModelHasField("sale.order", "opportunity_id"))) return;
-  try {
-    await cnOdooCall("sale.order", "write", {
-      ids: [saleOrderId],
-      vals: { opportunity_id: opportunityId },
-    });
-  } catch {
-    // sale_crm may be absent or the field may reject the write. The quotation still stands.
-  }
-}
-
-async function latestFollowUpId(opportunityId: number, summary: string): Promise<number | null> {
-  const rows = await cnOdooCall<Array<{ id: number }>>("mail.activity", "search_read", {
-    domain: [
-      ["res_model", "=", "crm.lead"],
-      ["res_id", "=", opportunityId],
-      ["summary", "=", summary],
-    ],
-    fields: ["id"],
-    limit: 1,
-    order: "id desc",
-  });
-  return rows?.[0]?.id ?? null;
-}
-
-async function createFollowUpActivity(opportunityId: number, saleOrderId: number): Promise<number | null> {
-  const dateDeadline = tomorrowIsoDate();
-  const summary = "Custom Nation quotation follow-up";
-  const note = `Follow up Sales quotation ${saleOrderId}.`;
-  try {
-    const scheduled = await cnOdooCall<unknown>("crm.lead", "activity_schedule", {
-      ids: [opportunityId],
-      act_type_xmlid: "mail.mail_activity_data_todo",
-      date_deadline: dateDeadline,
-      summary,
-      note,
-    });
-    const scheduledId = firstRecordId(scheduled);
-    if (scheduledId) return scheduledId;
-    try {
-      return await latestFollowUpId(opportunityId, summary);
-    } catch {
-      return null;
-    }
-  } catch {
-    // Fall through to a direct activity create.
-  }
-  try {
-    const models = await cnOdooCall<Array<{ id: number }>>("ir.model", "search_read", {
-      domain: [["model", "=", "crm.lead"]],
-      fields: ["id"],
-      limit: 1,
-    });
-    const types = await cnOdooCall<Array<{ id: number; name: string }>>("mail.activity.type", "search_read", {
-      domain: [],
-      fields: ["id", "name"],
-      limit: 8,
-    });
-    const modelId = models?.[0]?.id;
-    const type =
-      (types || []).find((row) => /follow|to-?do|todo/i.test(row.name || "")) || types?.[0];
-    if (!modelId || !type?.id) return null;
-    const created = await cnOdooCall<unknown>("mail.activity", "create", {
-      vals_list: [
-        {
-          res_model_id: modelId,
-          res_id: opportunityId,
-          activity_type_id: type.id,
-          summary,
-          note,
-          date_deadline: dateDeadline,
-        },
-      ],
-    });
-    return firstRecordId(created);
-  } catch {
-    return null;
-  }
-}
-
-export async function ensureCnCrmOpportunityFromSaleOrder(input: {
-  saleOrderId: number;
-  partnerId: number;
-  partnerName: string;
-  email: string;
-  phone?: string;
-  clientOrderRef?: string;
-  note?: string;
-}): Promise<{ opportunityId: number; created: boolean; activityId: number | null }> {
-  await assertCustomNationCompany();
-  const sale = await readCnSaleOrder(input.saleOrderId, ["id", "company_id", "state", "partner_id"]);
-  if (companyIdOf(sale.partner_id) !== input.partnerId) {
-    throw new CnOdooError(409, "PARTNER_MISMATCH", "Sales order partner does not match.");
-  }
-  await assertCnPartner(input.partnerId);
-
-  const hasType = await cnModelHasField("crm.lead", "type");
-  const existingId = await findOpenOpportunity(input.partnerId, hasType);
-  let opportunityId = existingId;
-  let created = false;
-  if (!opportunityId) {
-    const ref = cleanText(input.clientOrderRef, 80);
-    const partnerName = cleanText(input.partnerName, 120) || cleanText(input.email, 120) || "quotation";
-    const vals: Record<string, unknown> = {
-      name: (ref ? `Custom Nation ${ref}` : `Custom Nation — ${partnerName}`).slice(0, 200),
-      partner_id: input.partnerId,
-      email_from: input.email.trim().toLowerCase(),
-      phone: input.phone?.trim() || false,
-      company_id: CN_COMPANY_ID,
-      description: cleanText(
-        [input.note?.trim() || "", `Sales quotation ${input.saleOrderId}.`].filter(Boolean).join("\n\n"),
-        4000,
-      ),
-    };
-    if (hasType) vals.type = "opportunity";
-    const createdLead = await cnOdooCall<unknown>("crm.lead", "create", { vals_list: [vals] });
-    opportunityId = firstRecordId(createdLead);
-    if (!opportunityId) {
-      throw new CnOdooError(502, "CRM_CREATE_FAILED", "Could not create the CRM opportunity.");
-    }
-    created = true;
-  }
-
-  const check = await cnOdooCall<LeadRow[]>("crm.lead", "read", {
-    ids: [opportunityId],
-    fields: ["id", "company_id", "partner_id"],
-  });
-  const lead = check?.[0];
-  if (!lead || companyIdOf(lead.company_id) !== CN_COMPANY_ID) {
-    throw new CnOdooError(409, "COMPANY_MISMATCH", "CRM opportunity is not Custom Nation.");
-  }
-  if (companyIdOf(lead.partner_id) !== input.partnerId) {
-    throw new CnOdooError(409, "PARTNER_MISMATCH", "CRM opportunity partner does not match.");
-  }
-
-  await linkSaleOrderOpportunity(input.saleOrderId, opportunityId);
-  const activityId = await createFollowUpActivity(opportunityId, input.saleOrderId);
-  return { opportunityId, created, activityId };
-}
-
 export async function createCnSalesQuotation(input: {
   name: string;
   email: string;
@@ -585,9 +328,10 @@ export async function createCnSalesQuotation(input: {
   productMatched: boolean;
   partnerId: number;
   partnerCreated: boolean;
-  opportunityId: number | null;
-  opportunityCreated: boolean;
-  activityId: number | null;
+  opportunityId?: number;
+  opportunityCreated?: boolean;
+  activityId?: number | null;
+  opportunityLinked?: boolean;
 }> {
   await assertCustomNationCompany();
   const partner = await findOrCreateCnPartner({
@@ -634,34 +378,47 @@ export async function createCnSalesQuotation(input: {
   const created = await cnOdooCall<number | number[]>("sale.order", "create", {
     vals_list: [orderVals],
   });
-  const saleOrderId = firstRecordId(created);
+  const saleOrderId = Array.isArray(created) ? Number(created[0]) : Number(created);
   if (!saleOrderId) {
     throw new CnOdooError(502, "SALE_CREATE_FAILED", "Could not create Sales quotation.");
   }
 
-  const row = await readCnSaleOrder(saleOrderId, ["id", "company_id", "state", "partner_id"]);
+  const check = await cnOdooCall<Array<{ id: number; company_id: [number, string]; state: string }>>(
+    "sale.order",
+    "read",
+    { ids: [saleOrderId], fields: ["id", "company_id", "state"] },
+  );
+  const row = check?.[0];
+  if (!row || !Array.isArray(row.company_id) || row.company_id[0] !== CN_COMPANY_ID) {
+    throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Created quotation failed company check.");
+  }
+
   let state = row.state || "draft";
   if (input.markSent) {
     try {
       await cnOdooCall("sale.order", "action_quotation_sent", { ids: [saleOrderId] });
-      const again = await cnOdooCall<Array<{ state: string; company_id: Many2one }>>("sale.order", "read", {
+      const again = await cnOdooCall<Array<{ state: string; company_id: [number, string] }>>("sale.order", "read", {
         ids: [saleOrderId],
         fields: ["state", "company_id"],
       });
       const sent = again?.[0];
-      if (!sent || companyIdOf(sent.company_id) !== CN_COMPANY_ID) {
-        throw new CnOdooError(409, "SALE_COMPANY_MISMATCH", "Sales order is not Custom Nation.");
+      if (!sent || !Array.isArray(sent.company_id) || sent.company_id[0] !== CN_COMPANY_ID) {
+        throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Created quotation failed company check.");
       }
       state = sent.state || "sent";
     } catch (error) {
-      if (error instanceof CnOdooError && HARD_COMPANY_CODES.has(error.code)) throw error;
+      if (error instanceof CnOdooError && (error.code === "SALE_COMPANY_MISMATCH" || error.code === "COMPANY_WRITE_BLOCKED")) {
+        throw error;
+      }
       state = row.state || "draft";
     }
   }
 
-  let opportunityId: number | null = null;
-  let opportunityCreated = false;
-  let activityId: number | null = null;
+  // Send→Books only. CRM failure must not unwind the sale.order. Does not invoice or confirm.
+  let opportunityId: number | undefined;
+  let opportunityCreated: boolean | undefined;
+  let activityId: number | null | undefined;
+  let opportunityLinked: boolean | undefined;
   try {
     const crm = await ensureCnCrmOpportunityFromSaleOrder({
       saleOrderId,
@@ -670,15 +427,14 @@ export async function createCnSalesQuotation(input: {
       email: input.email,
       phone: input.phone,
       clientOrderRef: input.clientOrderRef,
-      note: noteParts.join("\n\n"),
+      note: noteParts.join("\n\n") || undefined,
     });
     opportunityId = crm.opportunityId;
     opportunityCreated = crm.created;
     activityId = crm.activityId;
-  } catch (error) {
-    if (error instanceof CnOdooError && HARD_COMPANY_CODES.has(error.code)) throw error;
-    const code = error instanceof CnOdooError ? error.code : "CRM_ATTACH_FAILED";
-    console.error(`[odoo-cn] crm attach skipped: ${code}`);
+    opportunityLinked = crm.opportunityLinked;
+  } catch {
+    console.error("[cn-odoo] CRM opportunity ensure soft-failed after sale.order create");
   }
 
   return {
@@ -691,10 +447,192 @@ export async function createCnSalesQuotation(input: {
     opportunityId,
     opportunityCreated,
     activityId,
+    opportunityLinked,
   };
 }
 
-export type CnCrmPartner = {
+async function cnSaleOrderHasOpportunityField(): Promise<boolean> {
+  try {
+    const meta = await cnOdooCall<Record<string, unknown>>("sale.order", "fields_get", {
+      attributes: ["string", "type"],
+    });
+    return Boolean(meta && typeof meta === "object" && "opportunity_id" in meta);
+  } catch {
+    return false;
+  }
+}
+
+async function cnLeadHasTypeField(): Promise<boolean> {
+  try {
+    const meta = await cnOdooCall<Record<string, unknown>>("crm.lead", "fields_get", {
+      attributes: ["string", "type"],
+    });
+    return Boolean(meta && typeof meta === "object" && "type" in meta);
+  } catch {
+    return false;
+  }
+}
+
+async function resolveCnActivityTypeId(prefer: Array<"call" | "todo" | "email"> = ["call", "todo"]): Promise<number | null> {
+  try {
+    const rows = await cnOdooCall<Array<{ id: number; name: string; category?: string }>>("mail.activity.type", "search_read", {
+      domain: [],
+      fields: ["id", "name", "category"],
+      limit: 40,
+    });
+    const list = rows || [];
+    for (const want of prefer) {
+      const hit = list.find((r) => {
+        const name = String(r.name || "").toLowerCase();
+        const cat = String(r.category || "").toLowerCase();
+        if (want === "call") return cat === "phonecall" || /call|phone/.test(name);
+        if (want === "todo") return cat === "default" || /to-?do|todo|task|follow/.test(name);
+        if (want === "email") return cat === "email" || /email|mail/.test(name);
+        return false;
+      });
+      if (hit?.id) return hit.id;
+    }
+    return list[0]?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * After Send→Books (sale.order create, company 2): ensure a CRM opportunity + one follow-up activity.
+ * Soft-links sale.order.opportunity_id when the field exists. Never touches company 1 or 3.
+ */
+export async function ensureCnCrmOpportunityFromSaleOrder(input: {
+  saleOrderId: number;
+  partnerId: number;
+  partnerName: string;
+  email: string;
+  phone?: string;
+  clientOrderRef?: string;
+  note?: string;
+}): Promise<{
+  opportunityId: number;
+  created: boolean;
+  activityId: number | null;
+  opportunityLinked: boolean;
+}> {
+  await assertCustomNationCompany();
+
+  const hasType = await cnLeadHasTypeField();
+  const openDomain: unknown[] = [
+    ["partner_id", "=", input.partnerId],
+    ["company_id", "=", CN_COMPANY_ID],
+    ["active", "=", true],
+  ];
+  if (hasType) openDomain.push(["type", "=", "opportunity"]);
+
+  let existing: Array<{ id: number; company_id: [number, string] | false; type?: string }> = [];
+  try {
+    existing = await cnOdooCall("crm.lead", "search_read", {
+      domain: openDomain,
+      fields: ["id", "company_id", "type", "active", "probability"],
+      limit: 5,
+      order: "write_date desc",
+    });
+  } catch {
+    existing = await cnOdooCall("crm.lead", "search_read", {
+      domain: [
+        ["partner_id", "=", input.partnerId],
+        ["company_id", "=", CN_COMPANY_ID],
+      ],
+      fields: ["id", "company_id"],
+      limit: 1,
+    });
+  }
+
+  const reuse = (existing || []).find((row) => Array.isArray(row.company_id) && row.company_id[0] === CN_COMPANY_ID);
+
+  let opportunityId: number;
+  let created = false;
+  if (reuse?.id) {
+    opportunityId = reuse.id;
+  } else {
+    const oppName = (input.clientOrderRef && String(input.clientOrderRef).trim()) || `CN quote #${input.saleOrderId}`;
+    const vals: Record<string, unknown> = {
+      name: oppName,
+      partner_id: input.partnerId,
+      email_from: input.email.trim().toLowerCase(),
+      phone: input.phone?.trim() || false,
+      description: input.note?.trim() || false,
+      company_id: CN_COMPANY_ID,
+    };
+    if (hasType) vals.type = "opportunity";
+
+    const createdRaw = await cnOdooCall<number | number[]>("crm.lead", "create", {
+      vals_list: [vals],
+    });
+    opportunityId = Array.isArray(createdRaw) ? Number(createdRaw[0]) : Number(createdRaw);
+    if (!opportunityId) {
+      throw new CnOdooError(502, "CRM_OPPORTUNITY_CREATE_FAILED", "Could not create CRM opportunity.");
+    }
+    created = true;
+
+    const checked = await cnOdooCall<Array<{ id: number; company_id: [number, string] | false }>>("crm.lead", "read", {
+      ids: [opportunityId],
+      fields: ["id", "company_id"],
+    });
+    const lead = checked?.[0];
+    if (!lead || !Array.isArray(lead.company_id) || lead.company_id[0] !== CN_COMPANY_ID) {
+      throw new CnOdooError(500, "CRM_COMPANY_MISMATCH", "Created opportunity failed company check.");
+    }
+  }
+
+  let opportunityLinked = false;
+  try {
+    if (await cnSaleOrderHasOpportunityField()) {
+      await cnOdooCall("sale.order", "write", {
+        ids: [input.saleOrderId],
+        vals: { opportunity_id: opportunityId },
+      });
+      opportunityLinked = true;
+    }
+  } catch {
+    opportunityLinked = false;
+  }
+
+  let activityId: number | null = null;
+  try {
+    const activityTypeId = await resolveCnActivityTypeId(["call", "todo"]);
+    const due = new Date();
+    due.setUTCDate(due.getUTCDate() + 2);
+    const activityVals: Record<string, unknown> = {
+      res_model: "crm.lead",
+      res_id: opportunityId,
+      summary: "Follow up Custom Nation quote",
+      note: `Follow up sale.order id ${input.saleOrderId} (Custom Nation).`,
+      date_deadline: due.toISOString().slice(0, 10),
+    };
+    if (activityTypeId) activityVals.activity_type_id = activityTypeId;
+    if (await cnModelHasCompany("mail.activity")) activityVals.company_id = CN_COMPANY_ID;
+    const actRaw = await cnOdooCall<number | number[]>("mail.activity", "create", {
+      vals_list: [activityVals],
+    });
+    const aid = Array.isArray(actRaw) ? Number(actRaw[0]) : Number(actRaw);
+    activityId = aid || null;
+  } catch {
+    activityId = null;
+  }
+
+  return { opportunityId, created, activityId, opportunityLinked };
+}
+
+async function cnModelHasCompany(model: string): Promise<boolean> {
+  try {
+    const meta = await cnOdooCall<Record<string, unknown>>(model, "fields_get", {
+      attributes: ["string", "type"],
+    });
+    return Boolean(meta && typeof meta === "object" && "company_id" in meta);
+  } catch {
+    return false;
+  }
+}
+
+export type CnCrmPartnerRow = {
   id: number;
   name: string;
   email: string;
@@ -702,223 +640,317 @@ export type CnCrmPartner = {
   companyId: number;
 };
 
-export async function listCnCrmPartners(input: { q?: string; limit?: number } = {}): Promise<CnCrmPartner[]> {
+export type CnCrmOpportunityRow = {
+  id: number;
+  name: string;
+  partnerId: number | null;
+  partnerName: string;
+  email: string;
+  phone: string;
+  stage: string;
+  probability: number | null;
+  type: string;
+  companyId: number;
+  active: boolean;
+};
+
+export type CnCrmActivityRow = {
+  id: number;
+  summary: string;
+  note: string;
+  resModel: string;
+  resId: number;
+  dateDeadline: string;
+  activityType: string;
+  state: string;
+  companyId: number;
+};
+
+/** Staff list: res.partner company 2 only. */
+export async function listCnCrmPartners(limit = 100): Promise<CnCrmPartnerRow[]> {
   await assertCustomNationCompany();
-  const q = cleanText(input.q, 80);
-  const domain: unknown[] = q
-    ? ["|", ["name", "ilike", q], ["email", "ilike", q], ["company_id", "=", CN_COMPANY_ID]]
-    : [["company_id", "=", CN_COMPANY_ID]];
-  const rows = await cnOdooCall<PartnerRow[]>("res.partner", "search_read", {
-    domain,
+  const rows = await cnOdooCall<
+    Array<{
+      id: number;
+      name: string;
+      email: string | false;
+      phone: string | false;
+      company_id: [number, string] | false;
+    }>
+  >("res.partner", "search_read", {
+    domain: [["company_id", "=", CN_COMPANY_ID]],
     fields: ["id", "name", "email", "phone", "company_id"],
-    limit: clampLimit(input.limit),
+    limit,
     order: "name asc",
   });
   return (rows || [])
-    .filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID)
+    .filter((row) => Array.isArray(row.company_id) && row.company_id[0] === CN_COMPANY_ID)
     .map((row) => ({
       id: row.id,
-      name: row.name || "",
+      name: row.name,
       email: row.email || "",
       phone: row.phone || "",
       companyId: CN_COMPANY_ID,
     }));
 }
 
-export type CnCrmOpportunity = {
-  id: number;
-  name: string;
-  partnerId: number | null;
-  stage: string;
-  probability: number;
-  companyId: number;
-};
-
-export async function listCnCrmOpportunities(
-  input: { stage?: string; partnerId?: number; limit?: number } = {},
-): Promise<CnCrmOpportunity[]> {
+/** Staff list: crm.lead opportunities, company 2 only. */
+export async function listCnCrmOpportunities(limit = 100): Promise<CnCrmOpportunityRow[]> {
   await assertCustomNationCompany();
-  const hasType = await cnModelHasField("crm.lead", "type");
-  const domain: unknown[] = [["company_id", "=", CN_COMPANY_ID]];
+  const hasType = await cnLeadHasTypeField();
+  const domain: unknown[] = [
+    ["company_id", "=", CN_COMPANY_ID],
+    ["active", "=", true],
+  ];
   if (hasType) domain.push(["type", "=", "opportunity"]);
-  const stage = cleanText(input.stage, 80);
-  if (stage) domain.push(["stage_id.name", "ilike", stage]);
-  if (input.partnerId && Number.isInteger(input.partnerId) && input.partnerId > 0) {
-    domain.push(["partner_id", "=", input.partnerId]);
-  }
-  const rows = await cnOdooCall<LeadRow[]>("crm.lead", "search_read", {
+
+  const fields = ["id", "name", "partner_id", "email_from", "phone", "stage_id", "probability", "company_id", "active"];
+  if (hasType) fields.push("type");
+  const rows = await cnOdooCall<
+    Array<{
+      id: number;
+      name: string;
+      partner_id: [number, string] | false;
+      email_from: string | false;
+      phone: string | false;
+      stage_id: [number, string] | false;
+      probability: number | false;
+      type?: string | false;
+      company_id: [number, string] | false;
+      active: boolean;
+    }>
+  >("crm.lead", "search_read", {
     domain,
-    fields: ["id", "name", "partner_id", "stage_id", "probability", "company_id"],
-    limit: clampLimit(input.limit),
-    order: "id desc",
+    fields,
+    limit,
+    order: "write_date desc",
   });
+
   return (rows || [])
-    .filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID)
+    .filter((row) => Array.isArray(row.company_id) && row.company_id[0] === CN_COMPANY_ID)
     .map((row) => ({
       id: row.id,
-      name: row.name || "",
-      partnerId: companyIdOf(row.partner_id),
+      name: row.name,
+      partnerId: Array.isArray(row.partner_id) ? row.partner_id[0] : null,
+      partnerName: Array.isArray(row.partner_id) ? row.partner_id[1] : "",
+      email: row.email_from || "",
+      phone: row.phone || "",
       stage: Array.isArray(row.stage_id) ? row.stage_id[1] : "",
-      probability: typeof row.probability === "number" ? row.probability : 0,
+      probability: typeof row.probability === "number" ? row.probability : null,
+      type: row.type || (hasType ? "opportunity" : "lead"),
       companyId: CN_COMPANY_ID,
+      active: Boolean(row.active),
     }));
 }
 
-export type CnCrmActivity = {
-  id: number;
-  opportunityId: number;
-  summary: string;
-  deadline: string;
-  companyId: number;
-};
-
-export async function listCnCrmActivities(input: { limit?: number } = {}): Promise<CnCrmActivity[]> {
+/** Staff list: mail.activity on company-2 CRM leads. */
+export async function listCnCrmActivities(limit = 100): Promise<CnCrmActivityRow[]> {
   await assertCustomNationCompany();
-  const leads = await cnOdooCall<LeadRow[]>("crm.lead", "search_read", {
-    domain: [["company_id", "=", CN_COMPANY_ID]],
-    fields: ["id", "company_id"],
-    limit: 200,
-    order: "id desc",
-  });
-  const leadIds = (leads || []).filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID).map((row) => row.id);
-  if (!leadIds.length) return [];
+  const hasCompany = await cnModelHasCompany("mail.activity");
+  const domain: unknown[] = [["res_model", "=", "crm.lead"]];
+  if (hasCompany) domain.push(["company_id", "=", CN_COMPANY_ID]);
+
+  const fieldList = ["id", "summary", "note", "res_model", "res_id", "date_deadline", "activity_type_id", "state"];
+  if (hasCompany) fieldList.push("company_id");
+
   const rows = await cnOdooCall<
-    Array<{ id: number; res_id: number; summary: string | false; date_deadline: string | false }>
+    Array<{
+      id: number;
+      summary: string;
+      note: string | false;
+      res_model: string;
+      res_id: number;
+      date_deadline: string | false;
+      activity_type_id: [number, string] | false;
+      state?: string;
+      company_id?: [number, string] | false;
+    }>
   >("mail.activity", "search_read", {
-    domain: [
-      ["res_model", "=", "crm.lead"],
-      ["res_id", "in", leadIds],
-    ],
-    fields: ["id", "res_id", "summary", "date_deadline"],
-    limit: clampLimit(input.limit),
-    order: "date_deadline asc, id desc",
+    domain,
+    fields: fieldList,
+    limit,
+    order: "date_deadline asc",
   });
-  const allowed = new Set(leadIds);
-  return (rows || [])
+
+  const filtered = (rows || []).filter((row) => {
+    if (!hasCompany) return true;
+    return Array.isArray(row.company_id) && row.company_id[0] === CN_COMPANY_ID;
+  });
+
+  const leadIds = [...new Set(filtered.map((r) => r.res_id).filter(Boolean))];
+  let allowed = new Set<number>();
+  if (leadIds.length) {
+    const leads = await cnOdooCall<Array<{ id: number; company_id: [number, string] | false }>>("crm.lead", "read", {
+      ids: leadIds,
+      fields: ["id", "company_id"],
+    });
+    allowed = new Set(
+      (leads || []).filter((l) => Array.isArray(l.company_id) && l.company_id[0] === CN_COMPANY_ID).map((l) => l.id),
+    );
+  }
+
+  return filtered
     .filter((row) => allowed.has(row.res_id))
     .map((row) => ({
       id: row.id,
-      opportunityId: row.res_id,
       summary: row.summary || "",
-      deadline: row.date_deadline || "",
+      note: typeof row.note === "string" ? row.note.replace(/https?:\/\/[^\s<]*odoo\.com[^\s<]*/gi, "") : "",
+      resModel: row.res_model,
+      resId: row.res_id,
+      dateDeadline: row.date_deadline || "",
+      activityType: Array.isArray(row.activity_type_id) ? row.activity_type_id[1] : "",
+      state: row.state || "",
       companyId: CN_COMPANY_ID,
     }));
 }
 
-type MoveRow = {
-  id: number;
-  state: string;
-  company_id: Many2one;
-  move_type: string;
-  partner_id: Many2one;
-};
-
-async function readInvoiceIds(saleOrderId: number): Promise<number[]> {
-  const sale = await readCnSaleOrder(saleOrderId, ["id", "company_id", "state", "partner_id", "invoice_ids"]);
-  return Array.isArray(sale.invoice_ids) ? sale.invoice_ids.filter((id) => Number.isInteger(id) && id > 0) : [];
-}
-
-async function createInvoiceViaWizard(saleOrderId: number): Promise<void> {
-  const created = await cnOdooCall<unknown>(
-    "sale.advance.payment.inv",
-    "create",
-    {
-      vals_list: [
-        {
-          advance_payment_method: "delivered",
-          sale_order_ids: [[6, 0, [saleOrderId]]],
-        },
-      ],
-    },
-    {
-      active_model: "sale.order",
-      active_id: saleOrderId,
-      active_ids: [saleOrderId],
-    },
-  );
-  const wizardId = firstRecordId(created);
-  if (!wizardId) {
-    throw new CnOdooError(502, "INVOICE_WIZARD_FAILED", "Could not open the invoice wizard.");
-  }
-  await cnOdooCall("sale.advance.payment.inv", "create_invoices", { ids: [wizardId] });
-}
-
-async function ensureInvoiceIds(saleOrderId: number): Promise<number[]> {
-  const existing = await readInvoiceIds(saleOrderId);
-  if (existing.length) return existing;
-  try {
-    await createInvoiceViaWizard(saleOrderId);
-  } catch (error) {
-    if (error instanceof CnOdooError && HARD_COMPANY_CODES.has(error.code)) throw error;
-  }
-  const afterWizard = await readInvoiceIds(saleOrderId);
-  if (afterWizard.length) return afterWizard;
-  await cnOdooCall("sale.order", "_create_invoices", { ids: [saleOrderId] });
-  const created = await readInvoiceIds(saleOrderId);
-  if (!created.length) {
-    throw new CnOdooError(502, "INVOICE_CREATE_FAILED", "Could not create the invoice.");
-  }
-  return created;
-}
-
 /**
- * Create and post an invoice only after the Custom Nation sales order is already accepted.
- * Does not confirm the order.
+ * Invoice only after an explicit accept signal. The route must pass accepted:true before calling this.
+ * A draft or sent Custom Nation order is confirmed here, then invoiced. Quote create never confirms.
  */
 export async function ensureCnInvoiceAfterAccept(input: {
   saleOrderId: number;
   partnerId: number;
-}): Promise<{ invoiceId: number; state: string; companyId: number }> {
+}): Promise<{
+  saleOrderId: number;
+  invoiceId: number | null;
+  invoiceIds: number[];
+  saleState: string;
+  invoiceStates: string[];
+  created: boolean;
+  companyId: number;
+}> {
   await assertCustomNationCompany();
-  if (!Number.isInteger(input.saleOrderId) || input.saleOrderId <= 0) {
-    throw new CnOdooError(400, "INVALID_SALE_ORDER", "A Custom Nation sales order id is required.");
+
+  const orders = await cnOdooCall<
+    Array<{
+      id: number;
+      partner_id: [number, string];
+      company_id: [number, string];
+      state: string;
+      invoice_ids?: number[];
+    }>
+  >("sale.order", "read", {
+    ids: [input.saleOrderId],
+    fields: ["id", "partner_id", "company_id", "state", "invoice_ids"],
+  });
+  const order = orders?.[0];
+  if (!order || !Array.isArray(order.company_id) || order.company_id[0] !== CN_COMPANY_ID) {
+    throw new CnOdooError(404, "SALE_NOT_CN", "Sale order is not Custom Nation company 2.");
   }
-  if (!Number.isInteger(input.partnerId) || input.partnerId <= 0) {
-    throw new CnOdooError(400, "INVALID_PARTNER", "A Custom Nation partner id is required.");
-  }
-  const sale = await readCnSaleOrder(input.saleOrderId, ["id", "company_id", "state", "partner_id", "invoice_ids"]);
-  if (companyIdOf(sale.partner_id) !== input.partnerId) {
-    throw new CnOdooError(409, "PARTNER_MISMATCH", "Sales order partner does not match.");
-  }
-  await assertCnPartner(input.partnerId);
-  if (!INVOICEABLE_STATES.has(sale.state)) {
-    throw new CnOdooError(
-      409,
-      "ORDER_NOT_ACCEPTED",
-      "Sales order is not in an accepted state. Confirm acceptance before invoicing. This helper does not confirm the order.",
-    );
+  if (!Array.isArray(order.partner_id) || order.partner_id[0] !== input.partnerId) {
+    throw new CnOdooError(409, "PARTNER_MISMATCH", "Partner does not match the sale order.");
   }
 
-  const invoiceIds = await ensureInvoiceIds(input.saleOrderId);
-  const moves = await cnOdooCall<MoveRow[]>("account.move", "read", {
-    ids: invoiceIds,
-    fields: ["id", "state", "company_id", "move_type", "partner_id"],
-  });
-  const invoice = (moves || []).find(
-    (row) =>
-      row.move_type === "out_invoice" &&
-      companyIdOf(row.company_id) === CN_COMPANY_ID &&
-      companyIdOf(row.partner_id) === input.partnerId,
-  );
-  if (!invoice) {
-    throw new CnOdooError(409, "INVOICE_COMPANY_MISMATCH", "Invoice is not a Custom Nation customer invoice.");
-  }
-  let state = invoice.state;
-  if (state === "draft") {
+  let saleState = order.state || "draft";
+  if (saleState === "draft" || saleState === "sent") {
     try {
-      await cnOdooCall("account.move", "action_post", { ids: [invoice.id] });
-    } catch {
-      throw new CnOdooError(502, "INVOICE_POST_FAILED", "Invoice was created but could not be posted.");
+      await cnOdooCall("sale.order", "action_confirm", { ids: [input.saleOrderId] });
+      const again = await cnOdooCall<Array<{ state: string; company_id: [number, string] }>>("sale.order", "read", {
+        ids: [input.saleOrderId],
+        fields: ["state", "company_id"],
+      });
+      const confirmed = again?.[0];
+      if (!confirmed || !Array.isArray(confirmed.company_id) || confirmed.company_id[0] !== CN_COMPANY_ID) {
+        throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Confirmed sale order failed company check.");
+      }
+      saleState = confirmed.state || "sale";
+    } catch (error) {
+      if (error instanceof CnOdooError && (error.code === "SALE_COMPANY_MISMATCH" || error.code === "COMPANY_WRITE_BLOCKED")) {
+        throw error;
+      }
+      throw new CnOdooError(502, "SALE_CONFIRM_FAILED", "Could not confirm sale order after accept.");
     }
-    const posted = await cnOdooCall<MoveRow[]>("account.move", "read", {
-      ids: [invoice.id],
-      fields: ["id", "state", "company_id", "move_type", "partner_id"],
-    });
-    const row = posted?.[0];
-    if (!row || companyIdOf(row.company_id) !== CN_COMPANY_ID || companyIdOf(row.partner_id) !== input.partnerId) {
-      throw new CnOdooError(409, "INVOICE_COMPANY_MISMATCH", "Invoice is not a Custom Nation customer invoice.");
-    }
-    state = row.state || "posted";
   }
-  return { invoiceId: invoice.id, state, companyId: CN_COMPANY_ID };
+
+  let invoiceIds = Array.isArray(order.invoice_ids) ? order.invoice_ids.map(Number).filter(Boolean) : [];
+  let created = false;
+
+  if (!invoiceIds.length) {
+    try {
+      const result = await cnOdooCall<number | number[] | boolean | { res_id?: number }>("sale.order", "_create_invoices", {
+        ids: [input.saleOrderId],
+      });
+      if (typeof result === "number") invoiceIds = [result];
+      else if (Array.isArray(result)) invoiceIds = result.map(Number).filter(Boolean);
+      else if (result && typeof result === "object" && "res_id" in result && result.res_id) {
+        invoiceIds = [Number(result.res_id)];
+      }
+      created = invoiceIds.length > 0;
+    } catch {
+      try {
+        const result = await cnOdooCall<number | number[]>("sale.order", "action_invoice_create", {
+          ids: [input.saleOrderId],
+        });
+        if (typeof result === "number") invoiceIds = [result];
+        else if (Array.isArray(result)) invoiceIds = result.map(Number).filter(Boolean);
+        created = invoiceIds.length > 0;
+      } catch {
+        created = false;
+      }
+    }
+    if (!invoiceIds.length) {
+      const refresh = await cnOdooCall<Array<{ invoice_ids?: number[]; company_id: [number, string] }>>("sale.order", "read", {
+        ids: [input.saleOrderId],
+        fields: ["invoice_ids", "company_id"],
+      });
+      const refreshed = refresh?.[0];
+      if (!refreshed || !Array.isArray(refreshed.company_id) || refreshed.company_id[0] !== CN_COMPANY_ID) {
+        throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Sale order failed company check.");
+      }
+      invoiceIds = (refreshed.invoice_ids || []).map(Number).filter(Boolean);
+      created = invoiceIds.length > 0;
+    }
+  }
+
+  let invoiceStates: string[] = [];
+  if (invoiceIds.length) {
+    const invoices = await cnOdooCall<Array<{ id: number; company_id: [number, string] | false; state: string }>>(
+      "account.move",
+      "read",
+      {
+        ids: invoiceIds,
+        fields: ["id", "company_id", "state", "move_type"],
+      },
+    );
+    const cnOnly = (invoices || []).filter((inv) => Array.isArray(inv.company_id) && inv.company_id[0] === CN_COMPANY_ID);
+    if (!cnOnly.length) {
+      throw new CnOdooError(500, "INVOICE_COMPANY_MISMATCH", "Invoice failed Custom Nation company check.");
+    }
+    invoiceIds = cnOnly.map((inv) => inv.id);
+    invoiceStates = cnOnly.map((inv) => inv.state || "");
+
+    for (const inv of cnOnly) {
+      if (inv.state === "draft") {
+        try {
+          await cnOdooCall("account.move", "action_post", { ids: [inv.id] });
+        } catch {
+          // Leave draft — staff can post in Books.
+        }
+      }
+    }
+    const posted = await cnOdooCall<Array<{ id: number; state: string; company_id: [number, string] | false }>>(
+      "account.move",
+      "read",
+      {
+        ids: invoiceIds,
+        fields: ["id", "state", "company_id"],
+      },
+    );
+    const stillCn = (posted || []).filter((inv) => Array.isArray(inv.company_id) && inv.company_id[0] === CN_COMPANY_ID);
+    if (stillCn.length !== invoiceIds.length) {
+      throw new CnOdooError(500, "INVOICE_COMPANY_MISMATCH", "Invoice failed Custom Nation company check.");
+    }
+    invoiceStates = stillCn.map((inv) => inv.state || "");
+  }
+
+  return {
+    saleOrderId: input.saleOrderId,
+    invoiceId: invoiceIds[0] ?? null,
+    invoiceIds,
+    saleState,
+    invoiceStates,
+    created,
+    companyId: CN_COMPANY_ID,
+  };
 }

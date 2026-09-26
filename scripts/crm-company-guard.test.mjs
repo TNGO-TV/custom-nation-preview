@@ -69,3 +69,42 @@ test("accept → Books invoice is wired on quote accept paths only", () => {
   assert.match(access, /handleQuoteApi/);
   assert.match(store, /action === "accept-quote"/);
 });
+
+test("cnOdooCall retries 429/503 and activities soft-degrades ODOO_HTTP_403", () => {
+  const odoo = read("server/odoo-cn.ts");
+  const crm = read("server/crm-api.ts");
+  const gate = read("src/lib/coming-soon-gate.ts");
+
+  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(odoo, /allowed_company_ids: \[CN_COMPANY_ID\]/);
+  // 429 retry path markers in cnOdooCall
+  assert.match(odoo, /odooRetryDelayMs/);
+  assert.match(odoo, /Retry-After/);
+  assert.match(odoo, /response\.status === 429/);
+  assert.match(odoo, /response\.status === 503/);
+  assert.match(odoo, /maxRetries = 2/);
+  assert.match(odoo, /attempt === 0 \? 400 : 1200/);
+  assert.match(odoo, /ODOO_HTTP_\$\{response\.status\}/);
+  // Do not retry auth/client errors
+  assert.match(odoo, /do not retry 401\/403\/400/);
+  // activities ODOO_HTTP_403 → ACTIVITIES_ACL degraded empty
+  assert.match(crm, /\/api\/crm\/activities/);
+  assert.match(crm, /ODOO_HTTP_403/);
+  assert.match(crm, /ACTIVITIES_ACL/);
+  assert.match(crm, /degraded: true/);
+  assert.match(crm, /activities: \[\]/);
+  assert.match(crm, /count: 0/);
+  // partners / opportunities stay fail-loud (no ACTIVITIES_ACL there)
+  const partnersBlock = crm.slice(
+    crm.indexOf('if (path === "/api/crm/partners")'),
+    crm.indexOf('if (path === "/api/crm/opportunities")'),
+  );
+  const oppsBlock = crm.slice(
+    crm.indexOf('if (path === "/api/crm/opportunities")'),
+    crm.indexOf('if (path === "/api/crm/activities")'),
+  );
+  assert.doesNotMatch(partnersBlock, /ACTIVITIES_ACL/);
+  assert.doesNotMatch(oppsBlock, /ACTIVITIES_ACL/);
+  assert.doesNotMatch(partnersBlock, /degraded: true/);
+  assert.doesNotMatch(oppsBlock, /degraded: true/);
+});

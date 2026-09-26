@@ -129,6 +129,20 @@ export async function handleCrmApi(
         activities,
       });
     } catch (error) {
+      // Soft-degrade Odoo ACL denial so Ops tab stays up while rights catch up.
+      if (
+        error instanceof CnOdooError &&
+        (error.code === "ODOO_HTTP_403" || /ACL|access.?denied|forbidden/i.test(error.message))
+      ) {
+        return json(200, {
+          ok: true,
+          companyId: CN_COMPANY_ID,
+          count: 0,
+          activities: [],
+          degraded: true,
+          code: "ACTIVITIES_ACL",
+        });
+      }
       if (error instanceof CnOdooError) {
         return json(error.status, { error: error.message, code: error.code });
       }

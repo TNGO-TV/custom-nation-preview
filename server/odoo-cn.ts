@@ -108,6 +108,22 @@ function companyIdOf(value: Many2one | number | undefined): number | null {
   return null;
 }
 
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Backoff for Odoo 429/503 — prefer Retry-After seconds (cap 10s), else ~400ms then ~1200ms. */
+function odooRetryDelayMs(response: Response, attempt: number): number {
+  const raw = response.headers.get("Retry-After");
+  if (raw) {
+    const seconds = Number(raw);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(Math.ceil(seconds * 1000), 10_000);
+    }
+  }
+  return attempt === 0 ? 400 : 1200;
+}
+
 export async function cnOdooCall<T = unknown>(
   model: string,
   method: string,
@@ -131,27 +147,43 @@ export async function cnOdooCall<T = unknown>(
     },
   };
   assertCnCompanyPayload(body);
-  const response = await fetch(`${ODOO_JSON2}/${model}/${method}`, {
-    method: "POST",
-    headers: {
-      Authorization: `bearer ${key}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-  const buf = await response.arrayBuffer();
-  if (buf.byteLength > maxBytes) {
-    throw new CnOdooError(502, "ODOO_RESPONSE_TOO_LARGE", "Odoo response was too large.");
+  const payload = JSON.stringify(body);
+  const maxRetries = 2; // up to 2 retries on 429/503 only (not 401/403/400)
+  let lastStatus = 0;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const response = await fetch(`${ODOO_JSON2}/${model}/${method}`, {
+      method: "POST",
+      headers: {
+        Authorization: `bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: payload,
+    });
+    lastStatus = response.status;
+
+    // Retry 429 (and 503) with backoff; do not retry 401/403/400.
+    if ((response.status === 429 || response.status === 503) && attempt < maxRetries) {
+      await sleepMs(odooRetryDelayMs(response, attempt));
+      continue;
+    }
+
+    const buf = await response.arrayBuffer();
+    if (buf.byteLength > maxBytes) {
+      throw new CnOdooError(502, "ODOO_RESPONSE_TOO_LARGE", "Odoo response was too large.");
+    }
+    const raw = new TextDecoder().decode(buf);
+    if (!response.ok) {
+      throw new CnOdooError(502, `ODOO_HTTP_${response.status}`, "Odoo request failed.");
+    }
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      throw new CnOdooError(502, "ODOO_INVALID_JSON", "Odoo returned invalid JSON.");
+    }
   }
-  const raw = new TextDecoder().decode(buf);
-  if (!response.ok) {
-    throw new CnOdooError(502, `ODOO_HTTP_${response.status}`, "Odoo request failed.");
-  }
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    throw new CnOdooError(502, "ODOO_INVALID_JSON", "Odoo returned invalid JSON.");
-  }
+
+  throw new CnOdooError(502, `ODOO_HTTP_${lastStatus || 429}`, "Odoo request failed.");
 }
 
 export async function assertCustomNationCompany(): Promise<{ id: number; name: string }> {

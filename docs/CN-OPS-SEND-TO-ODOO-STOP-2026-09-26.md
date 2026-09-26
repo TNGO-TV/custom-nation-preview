@@ -3,8 +3,8 @@
 **Agent:** AmmoSync CoS Fresh (ZA only; Jonathan PC machineId never used)  
 **Repo tree:** `/srv/ammosync/workspaces/custom-nation/work/launch-now`  
 **Branch:** `recover/launch-now-20260915-evening`  
-**Commit:** `235a14938907d9409115e7b6c6d1a39cecabfbd9`  
-**Message:** Replace Ops QBO quote workflow with Send to Odoo  
+**Commit (code):** `235a14938907d9409115e7b6c6d1a39cecabfbd9` — Replace Ops QBO quote workflow with Send to Odoo  
+**Tip (docs STOP):** `f6855c32797df9fbaa826e8b9a00701726198d8b`  
 **Worker:** `custom-nation`  
 **Deploy Version ID:** `91806a23-07ef-4920-8dd1-d2cf5071833a`  
 **Public origin:** https://customnation.co.za  

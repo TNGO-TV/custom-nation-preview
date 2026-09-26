@@ -772,15 +772,19 @@ export async function listCnCrmOpportunities(limit = 100): Promise<CnCrmOpportun
     }));
 }
 
-/** Staff list: mail.activity on company-2 CRM leads. */
+/** Staff list: mail.activity on company-2 CRM leads (company-2-first; no mixed crm.lead.read). */
 export async function listCnCrmActivities(limit = 100): Promise<CnCrmActivityRow[]> {
   await assertCustomNationCompany();
-  const hasCompany = await cnModelHasCompany("mail.activity");
-  const domain: unknown[] = [["res_model", "=", "crm.lead"]];
-  if (hasCompany) domain.push(["company_id", "=", CN_COMPANY_ID]);
 
-  const fieldList = ["id", "summary", "note", "res_model", "res_id", "date_deadline", "activity_type_id", "state"];
-  if (hasCompany) fieldList.push("company_id");
+  // Company-2 first: only load lead ids we are allowed to see under allowed_company_ids:[2].
+  // Avoids ODOO_HTTP_403 from crm.lead.read on mixed-company activity res_ids.
+  const company2Leads = await cnOdooCall<Array<{ id: number }>>("crm.lead", "search_read", {
+    domain: [["company_id", "=", CN_COMPANY_ID]],
+    fields: ["id"],
+    limit: 500,
+  });
+  const leadIds = (company2Leads || []).map((r) => r.id).filter(Boolean);
+  if (!leadIds.length) return [];
 
   const rows = await cnOdooCall<
     Array<{
@@ -792,45 +796,28 @@ export async function listCnCrmActivities(limit = 100): Promise<CnCrmActivityRow
       date_deadline: string | false;
       activity_type_id: [number, string] | false;
       state?: string;
-      company_id?: [number, string] | false;
     }>
   >("mail.activity", "search_read", {
-    domain,
-    fields: fieldList,
+    domain: [
+      ["res_model", "=", "crm.lead"],
+      ["res_id", "in", leadIds],
+    ],
+    fields: ["id", "summary", "note", "res_model", "res_id", "date_deadline", "activity_type_id", "state"],
     limit,
     order: "date_deadline asc",
   });
 
-  const filtered = (rows || []).filter((row) => {
-    if (!hasCompany) return true;
-    return Array.isArray(row.company_id) && row.company_id[0] === CN_COMPANY_ID;
-  });
-
-  const leadIds = [...new Set(filtered.map((r) => r.res_id).filter(Boolean))];
-  let allowed = new Set<number>();
-  if (leadIds.length) {
-    const leads = await cnOdooCall<Array<{ id: number; company_id: [number, string] | false }>>("crm.lead", "read", {
-      ids: leadIds,
-      fields: ["id", "company_id"],
-    });
-    allowed = new Set(
-      (leads || []).filter((l) => Array.isArray(l.company_id) && l.company_id[0] === CN_COMPANY_ID).map((l) => l.id),
-    );
-  }
-
-  return filtered
-    .filter((row) => allowed.has(row.res_id))
-    .map((row) => ({
-      id: row.id,
-      summary: row.summary || "",
-      note: typeof row.note === "string" ? row.note.replace(/https?:\/\/[^\s<]*odoo\.com[^\s<]*/gi, "") : "",
-      resModel: row.res_model,
-      resId: row.res_id,
-      dateDeadline: row.date_deadline || "",
-      activityType: Array.isArray(row.activity_type_id) ? row.activity_type_id[1] : "",
-      state: row.state || "",
-      companyId: CN_COMPANY_ID,
-    }));
+  return (rows || []).map((row) => ({
+    id: row.id,
+    summary: row.summary || "",
+    note: typeof row.note === "string" ? row.note.replace(/https?:\/\/[^\s<]*odoo\.com[^\s<]*/gi, "") : "",
+    resModel: row.res_model,
+    resId: row.res_id,
+    dateDeadline: row.date_deadline || "",
+    activityType: Array.isArray(row.activity_type_id) ? row.activity_type_id[1] : "",
+    state: row.state || "",
+    companyId: CN_COMPANY_ID,
+  }));
 }
 
 /**

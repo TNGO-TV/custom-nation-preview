@@ -70,6 +70,34 @@ test("accept → Books invoice is wired on quote accept paths only", () => {
   assert.match(store, /action === "accept-quote"/);
 });
 
+test("listCnCrmActivities is company-2-first (no mixed crm.lead.read)", () => {
+  const odoo = read("server/odoo-cn.ts");
+  const gate = read("src/lib/coming-soon-gate.ts");
+
+  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(odoo, /export const CN_COMPANY_ID = 2/);
+
+  const fn = odoo.slice(
+    odoo.indexOf("export async function listCnCrmActivities"),
+    odoo.indexOf("export async function ensureCnInvoiceAfterAccept"),
+  );
+  // company-2-first: crm.lead search_read by company_id before mail.activity
+  assert.match(fn, /crm\.lead/);
+  assert.match(fn, /search_read/);
+  assert.match(fn, /\[\["company_id", "=", CN_COMPANY_ID\]\]/);
+  assert.match(fn, /limit: 500/);
+  assert.match(fn, /if \(!leadIds\.length\) return \[\]/);
+  // mail.activity scoped to those lead ids (no company_id on mail.activity)
+  assert.match(fn, /mail\.activity/);
+  assert.match(fn, /\["res_model", "=", "crm\.lead"\]/);
+  assert.match(fn, /\["res_id", "in", leadIds\]/);
+  assert.match(fn, /companyId: CN_COMPANY_ID/);
+  // must NOT use mixed-id crm.lead.read filter path or mail.activity company domain
+  assert.doesNotMatch(fn, /"crm\.lead", "read"/);
+  assert.doesNotMatch(fn, /cnModelHasCompany\("mail\.activity"\)/);
+  assert.doesNotMatch(fn, /company_id.*mail\.activity|mail\.activity.*company_id/);
+});
+
 test("cnOdooCall retries 429/503 and activities soft-degrades ODOO_HTTP_403", () => {
   const odoo = read("server/odoo-cn.ts");
   const crm = read("server/crm-api.ts");

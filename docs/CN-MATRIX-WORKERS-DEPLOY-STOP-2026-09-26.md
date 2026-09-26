@@ -3,7 +3,7 @@
 **Agent:** AmmoSync CoS Fresh (ZA only; Jonathan PC machineId never used)  
 **Repo tree:** `/srv/ammosync/workspaces/custom-nation/work/launch-now`  
 **Branch:** `recover/launch-now-20260915-evening`  
-**Commit:** `6501951b5a0fe162357d5a4fbb302467b30be1e1`  
+**Commit:** `58df464413439853c0f4d4d95b39c96bf8f9defc`  
 **Message:** Add CN Product Matrix Worker bridge and Odoo Sales quotes  
 **Worker:** `custom-nation`  
 **Deploy Version ID:** `42436934-738d-4dfb-b9a5-4f5e1deeb558`  

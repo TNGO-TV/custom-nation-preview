@@ -1,30 +1,16 @@
 import { useEffect, useState } from "react";
+import {
+  listCnCrmActivities,
+  listCnCrmOpportunities,
+  listCnCrmPartners,
+  type CnCrmActivity,
+  type CnCrmOpportunity,
+  type CnCrmPartner,
+} from "@/lib/crm-lists";
 
-const PARTNERS = "/api/crm/partners?q=&limit=50";
-const OPPORTUNITIES = "/api/crm/opportunities?stage=&partnerId=&limit=50";
-const ACTIVITIES = "/api/crm/activities?limit=50";
-
-type Partner = { id?: string | number; name?: string; email?: string; phone?: string };
-type Opportunity = {
-  id?: string | number;
-  name?: string;
-  stage?: string;
-  partnerId?: string | number;
-  partnerName?: string;
-  email?: string;
-  phone?: string;
-  expectedRevenue?: number;
-  saleOrderId?: string | number | null;
-  activityCount?: number;
-};
-type Activity = {
-  id?: string | number;
-  summary?: string;
-  dateDeadline?: string;
-  opportunityId?: string | number;
-  partnerId?: string | number;
-  state?: string;
-};
+type Partner = CnCrmPartner;
+type Opportunity = CnCrmOpportunity;
+type Activity = CnCrmActivity;
 type Health = {
   ok?: boolean;
   odooConfigured?: boolean;
@@ -66,23 +52,18 @@ export function CrmShell() {
     const controller = new AbortController();
     void (async () => {
       try {
-        const [healthResult, partnerResult, opportunityResult, activityResult] = await Promise.all([
+        const [healthResult, partnerRows, opportunityRows, activityRows] = await Promise.all([
           readJson("/api/crm/health", controller.signal),
-          readJson(PARTNERS, controller.signal),
-          readJson(OPPORTUNITIES, controller.signal),
-          readJson(ACTIVITIES, controller.signal),
+          listCnCrmPartners({ signal: controller.signal }),
+          listCnCrmOpportunities({ signal: controller.signal }),
+          listCnCrmActivities({ signal: controller.signal }),
         ]);
         if (controller.signal.aborted) return;
-        setHealth(healthResult.response.ok || healthResult.response.status === 404 ? healthResult.body : null);
-        setPartners(partnerResult.response.status === 404 ? [] : partnerResult.response.ok && Array.isArray(partnerResult.body.partners) ? partnerResult.body.partners : null);
-        setOpportunities(opportunityResult.response.status === 404 ? [] : opportunityResult.response.ok && Array.isArray(opportunityResult.body.opportunities) ? opportunityResult.body.opportunities : null);
-        setActivities(activityResult.response.status === 404 ? [] : activityResult.response.ok && Array.isArray(activityResult.body.activities) ? activityResult.body.activities : null);
-        setFailed(!(
-          (healthResult.response.ok || healthResult.response.status === 404) &&
-          (partnerResult.response.ok || partnerResult.response.status === 404) &&
-          (opportunityResult.response.ok || opportunityResult.response.status === 404) &&
-          (activityResult.response.ok || activityResult.response.status === 404)
-        ));
+        setHealth(healthResult.response.ok ? healthResult.body : null);
+        setPartners(partnerRows);
+        setOpportunities(opportunityRows);
+        setActivities(activityRows);
+        setFailed(false);
       } catch {
         if (!controller.signal.aborted) setFailed(true);
       }
@@ -96,6 +77,7 @@ export function CrmShell() {
   const companyLine = health?.companyName
     ? `${health.companyName}${health.companyId === 2 ? " · company 2" : ""}`
     : "Custom Nation";
+  const live = health?.ok === true && health.companyOk === true;
 
   return (
     <div className="crm-shell">
@@ -109,7 +91,7 @@ export function CrmShell() {
             Clients
           </p>
           <h2>Partners</h2>
-          {failed || partners == null ? (
+          {failed || partners == null || (partnerRows.length === 0 && !live) ? (
             <div className="crm-slot">[PLACEHOLDER: clients / partners]</div>
           ) : partnerRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
@@ -132,7 +114,7 @@ export function CrmShell() {
             Pipeline
           </p>
           <h2>Opportunities</h2>
-          {failed || opportunities == null ? (
+          {failed || opportunities == null || (opportunityRows.length === 0 && !live) ? (
             <div className="crm-slot">[PLACEHOLDER: pipeline]</div>
           ) : opportunityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
@@ -155,7 +137,7 @@ export function CrmShell() {
             Activities
           </p>
           <h2>Activities</h2>
-          {failed || activities == null ? (
+          {failed || activities == null || (activityRows.length === 0 && !live) ? (
             <div className="crm-slot">[PLACEHOLDER: activities]</div>
           ) : activityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>

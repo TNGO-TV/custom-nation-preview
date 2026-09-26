@@ -26,6 +26,11 @@ test("staff CRM stubs match the company 2 contract and publish no host", () => {
   const packed = JSON.stringify([health.body]);
   assert.doesNotMatch(packed, /odoo\.com|workers\.dev/i);
   assert.equal(crmApiResult("/api/crm/partners", "POST", staff).status, 405);
+  const invoice = crmApiResult("/api/crm/invoice-after-accept", "POST", staff);
+  assert.equal(invoice.status, 200);
+  assert.deepEqual(invoice.body, { ok: false, companyId: 2, invoice: null });
+  assert.equal(crmApiResult("/api/crm/invoice-after-accept", "GET", staff).status, 405);
+  assert.doesNotMatch(JSON.stringify(invoice.body), /odoo\.com|workers\.dev/i);
   assert.equal(crmApiResult("/api/crm/clients", "GET", staff).status, 404);
   assert.equal(crmApiResult("/api/quote", "GET", staff), null);
 });

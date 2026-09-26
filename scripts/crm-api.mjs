@@ -10,6 +10,10 @@ export function crmApiResult(pathname, method, staff) {
   const path = String(pathname || "").split("?")[0].replace(/\/+$/, "") || "/";
   if (path !== "/api/crm" && !path.startsWith("/api/crm/")) return null;
   if (!staff) return { status: 401, body: { error: "Staff sign-in required." } };
+  if (path === "/api/crm/invoice-after-accept") {
+    if (method !== "POST") return { status: 405, body: { error: "Method not allowed." } };
+    return { status: 200, body: { ok: false, companyId: 2, invoice: null } };
+  }
   if (method !== "GET" && method !== "HEAD") return { status: 405, body: { error: "Method not allowed." } };
   if (path === "/api/crm/health") {
     return {

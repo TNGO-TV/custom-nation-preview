@@ -211,7 +211,7 @@ export const IBI_FAMILIES: PhotoCard[] = [
     id: "stainless",
     name: "Stainless Steel",
     image: `${IBI_HOUSE}/deuce-left-ss.jpg`,
-    preview: `${IBI_HOUSE}/hmb-6.jpg`,
+    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
   },
   {
     id: "carbon",

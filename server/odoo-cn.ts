@@ -820,6 +820,114 @@ export async function listCnCrmActivities(limit = 100): Promise<CnCrmActivityRow
   }));
 }
 
+
+function collectInvoiceIds(value: unknown): number[] {
+  if (value == null || value === false || value === true) return [];
+  if (typeof value === "number" && Number.isSafeInteger(value) && value > 0) return [value];
+  if (typeof value === "string" && /^\d+$/.test(value)) {
+    const parsed = Number(value);
+    return parsed > 0 ? [parsed] : [];
+  }
+  if (Array.isArray(value)) {
+    const out: number[] = [];
+    for (const item of value) out.push(...collectInvoiceIds(item));
+    return [...new Set(out)];
+  }
+  if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    if ("res_id" in obj && obj.res_id) return collectInvoiceIds(obj.res_id);
+    if ("res_ids" in obj) return collectInvoiceIds(obj.res_ids);
+    if (Array.isArray(obj.domain)) {
+      for (const clause of obj.domain as unknown[]) {
+        if (Array.isArray(clause) && clause[0] === "id" && clause[1] === "in") {
+          return collectInvoiceIds(clause[2]);
+        }
+      }
+    }
+  }
+  return [];
+}
+
+async function refreshSaleOrderInvoiceIds(saleOrderId: number): Promise<number[]> {
+  const refresh = await cnOdooCall<Array<{ invoice_ids?: number[]; company_id: [number, string] }>>("sale.order", "read", {
+    ids: [saleOrderId],
+    fields: ["invoice_ids", "company_id"],
+  });
+  const refreshed = refresh?.[0];
+  if (!refreshed || !Array.isArray(refreshed.company_id) || refreshed.company_id[0] !== CN_COMPANY_ID) {
+    throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Sale order failed company check.");
+  }
+  return (refreshed.invoice_ids || []).map(Number).filter(Boolean);
+}
+
+/** Optional first create try — private method with UI-like kwargs. Errors fall through to wizard. */
+async function tryCreateInvoicesPrivate(saleOrderId: number): Promise<number[]> {
+  try {
+    const result = await cnOdooCall<unknown>("sale.order", "_create_invoices", {
+      ids: [saleOrderId],
+      grouped: false,
+      final: true,
+    });
+    const ids = collectInvoiceIds(result);
+    if (ids.length) return ids;
+    return await refreshSaleOrderInvoiceIds(saleOrderId);
+  } catch (error) {
+    if (error instanceof CnOdooError && error.code === "COMPANY_WRITE_BLOCKED") throw error;
+    return [];
+  }
+}
+
+/** Match Books UI: Regular invoice wizard (advance_payment_method=delivered). */
+async function tryCreateInvoicesAdvanceWizard(saleOrderId: number): Promise<number[]> {
+  const wizardContext = {
+    active_model: "sale.order",
+    active_id: saleOrderId,
+    active_ids: [saleOrderId],
+  };
+
+  async function createWizard(withSaleOrderIds: boolean): Promise<number | null> {
+    const vals: Record<string, unknown> = { advance_payment_method: "delivered" };
+    if (withSaleOrderIds) {
+      vals.sale_order_ids = [[6, 0, [saleOrderId]]];
+    }
+    const created = await cnOdooCall<unknown>(
+      "sale.advance.payment.inv",
+      "create",
+      { vals_list: [vals] },
+      wizardContext,
+    );
+    return firstRecordId(created);
+  }
+
+  let wizardId: number | null = null;
+  try {
+    wizardId = await createWizard(true);
+  } catch (error) {
+    if (error instanceof CnOdooError && error.code === "COMPANY_WRITE_BLOCKED") throw error;
+    try {
+      wizardId = await createWizard(false);
+    } catch (inner) {
+      if (inner instanceof CnOdooError && inner.code === "COMPANY_WRITE_BLOCKED") throw inner;
+      return [];
+    }
+  }
+  if (!wizardId) return [];
+
+  try {
+    const result = await cnOdooCall<unknown>(
+      "sale.advance.payment.inv",
+      "create_invoices",
+      { ids: [wizardId] },
+      wizardContext,
+    );
+    const ids = collectInvoiceIds(result);
+    if (ids.length) return ids;
+  } catch (error) {
+    if (error instanceof CnOdooError && error.code === "COMPANY_WRITE_BLOCKED") throw error;
+  }
+  return await refreshSaleOrderInvoiceIds(saleOrderId);
+}
+
 /**
  * Invoice only after an explicit accept signal. The route must pass accepted:true before calling this.
  * A draft or sent Custom Nation order is confirmed here, then invoiced. Quote create never confirms.
@@ -883,39 +991,19 @@ export async function ensureCnInvoiceAfterAccept(input: {
   let created = false;
 
   if (!invoiceIds.length) {
-    try {
-      const result = await cnOdooCall<number | number[] | boolean | { res_id?: number }>("sale.order", "_create_invoices", {
-        ids: [input.saleOrderId],
-      });
-      if (typeof result === "number") invoiceIds = [result];
-      else if (Array.isArray(result)) invoiceIds = result.map(Number).filter(Boolean);
-      else if (result && typeof result === "object" && "res_id" in result && result.res_id) {
-        invoiceIds = [Number(result.res_id)];
-      }
-      created = invoiceIds.length > 0;
-    } catch {
-      try {
-        const result = await cnOdooCall<number | number[]>("sale.order", "action_invoice_create", {
-          ids: [input.saleOrderId],
-        });
-        if (typeof result === "number") invoiceIds = [result];
-        else if (Array.isArray(result)) invoiceIds = result.map(Number).filter(Boolean);
-        created = invoiceIds.length > 0;
-      } catch {
-        created = false;
-      }
+    // H2 fix: prefer kwargs on _create_invoices, then sale.advance.payment.inv (UI Regular invoice).
+    // Never soft-null — throw INVOICE_CREATE_FAILED when invoicing is required.
+    invoiceIds = await tryCreateInvoicesPrivate(input.saleOrderId);
+    if (!invoiceIds.length) {
+      invoiceIds = await tryCreateInvoicesAdvanceWizard(input.saleOrderId);
     }
     if (!invoiceIds.length) {
-      const refresh = await cnOdooCall<Array<{ invoice_ids?: number[]; company_id: [number, string] }>>("sale.order", "read", {
-        ids: [input.saleOrderId],
-        fields: ["invoice_ids", "company_id"],
-      });
-      const refreshed = refresh?.[0];
-      if (!refreshed || !Array.isArray(refreshed.company_id) || refreshed.company_id[0] !== CN_COMPANY_ID) {
-        throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Sale order failed company check.");
-      }
-      invoiceIds = (refreshed.invoice_ids || []).map(Number).filter(Boolean);
-      created = invoiceIds.length > 0;
+      invoiceIds = await refreshSaleOrderInvoiceIds(input.saleOrderId);
+    }
+    created = invoiceIds.length > 0;
+    if (!invoiceIds.length) {
+      console.error("[odoo-cn] invoice create failed after accept (no company-2 invoice_ids)");
+      throw new CnOdooError(502, "INVOICE_CREATE_FAILED", "Could not create the Books invoice after accept.");
     }
   }
 
@@ -960,9 +1048,14 @@ export async function ensureCnInvoiceAfterAccept(input: {
     invoiceStates = stillCn.map((inv) => inv.state || "");
   }
 
+  if (!invoiceIds.length) {
+    console.error("[odoo-cn] invoice missing after accept (fail-closed)");
+    throw new CnOdooError(502, "INVOICE_CREATE_FAILED", "Could not create the Books invoice after accept.");
+  }
+
   return {
     saleOrderId: input.saleOrderId,
-    invoiceId: invoiceIds[0] ?? null,
+    invoiceId: invoiceIds[0],
     invoiceIds,
     saleState,
     invoiceStates,

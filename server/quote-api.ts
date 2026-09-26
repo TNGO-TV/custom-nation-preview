@@ -234,10 +234,17 @@ async function acceptQuoteWithBooksInvoice(
     quote.updated_at = now;
     try {
       const invoice = await ensureCnInvoiceAfterAccept({ saleOrderId, partnerId });
-      if (invoice.invoiceId) {
-        quote.books_invoice_id = invoice.invoiceId;
-        quote.books_invoice_state = invoice.invoiceStates[0] || "";
+      if (!invoice.invoiceId) {
+        quote.status = "quoted";
+        return {
+          ok: false,
+          status: 502,
+          error: "Could not create the Books invoice after accept.",
+          code: "INVOICE_CREATE_FAILED",
+        };
       }
+      quote.books_invoice_id = invoice.invoiceId;
+      quote.books_invoice_state = invoice.invoiceStates[0] || "";
       openJourneyOnAccept(state, quote, now);
       return { ok: true, invoice };
     } catch (error) {

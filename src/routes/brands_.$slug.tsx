@@ -177,7 +177,7 @@ function BrandPage() {
                 </div>
               </section>
             ) : null}
-            <BrandProductLine />
+            <BrandProductLine brandSlug={brand.slug} />
           </div>
           <BrandHouseClose href={cta.href} />
         </main>

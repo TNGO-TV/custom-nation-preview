@@ -305,7 +305,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         {mdtProducts.map((product) => (
           <MdtProductBlock product={product} key={product.id} />
         ))}
-        <BrandProductLine />
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
 
       <BrandHouseClose href="/customise?lock=mdt" label="Talk to us about MDT." />

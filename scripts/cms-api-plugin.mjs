@@ -840,7 +840,7 @@ function handleWorkspace(req, res) {
         for (const job of ws.outbox.filter((j) => j.status === "queued")) {
           if (job.type === "odoo.sale.quotation" || String(job.type || "").startsWith("odoo.")) {
             job.status = "blocked";
-            job.error = "Auto-queue is off. Review the quote, then use Send → Books.";
+            job.error = "Auto-queue is off. Verify the quote in Operations, then use Send → Books for the CRM client and Sales quotation.";
           } else if (job.type.startsWith("quickbooks.")) {
             job.status = "blocked";
             job.error = "QuickBooks is not connected.";

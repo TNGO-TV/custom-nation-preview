@@ -246,7 +246,8 @@ test("Ops copy keeps the human gate and Coming Soon stays on", () => {
   const gate = readFileSync(new URL("../src/lib/coming-soon-gate.ts", import.meta.url), "utf8");
   const odoo = readFileSync(new URL("./cn-odoo.ts", import.meta.url), "utf8");
   assert.match(operations, /Send → Books/);
-  assert.match(operations, /Adds or updates the client and pushes a Sales quotation \(Custom Nation\)/);
+  assert.match(operations, /CRM step after Ops verify/);
+  assert.match(operations, /adds or updates the CRM\/Books client and pushes a Sales quotation \(Custom Nation\)/);
   assert.match(operations, /action: "send-to-odoo"/);
   assert.equal(operations.includes("Auto-queue Send to Odoo"), false);
   assert.equal(operations.includes("odoo.com"), false);

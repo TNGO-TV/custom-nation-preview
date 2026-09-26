@@ -250,7 +250,7 @@ export async function mutateWorkspace(
       if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
         // Do not create sale.order from the queue. Staff press Send → Books on the quote.
         job.status = "blocked";
-        job.error = "Auto-queue is off. Review the quote, then use Send → Books.";
+        job.error = "Auto-queue is off. Verify the quote in Operations, then use Send → Books for the CRM client and Sales quotation.";
       } else if (kind.startsWith("quickbooks.")) {
         job.status = "blocked";
         job.error = "QuickBooks Online has been removed from Custom Nation.";

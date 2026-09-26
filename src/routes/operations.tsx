@@ -154,7 +154,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   return (
     <>
       <div className="notice" style={{ marginBottom: 25 }}>
-        Staff review this request first. It is not an order, and it is not sent when you mark it quoted. <strong>Send → Books</strong> adds or updates the client and pushes a Sales quotation (Custom Nation).
+        Verify this request in Operations first. It is not an order, and marking it quoted does not send it. <strong>Send → Books</strong> is the CRM step after Ops verify: it adds or updates the CRM/Books client and pushes a Sales quotation (Custom Nation).
       </div>
       {quotes.length ? (
         <div className="staff-list">
@@ -166,7 +166,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
         <div className="empty-state">
           <Crosshair size={38} />
           <h3>No rifle quote requests yet.</h3>
-          <p>When a verified client submits a build for quote, the request appears here.</p>
+          <p>When a client submits a build, it appears here for Operations to verify before Send → Books.</p>
         </div>
       )}
     </>
@@ -211,7 +211,7 @@ function QuoteRow({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       await reload();
-      setNotice(status === "quoted" ? "Marked quoted in Operations. Not sent — use Send → Books when it is real." : "Quote status updated.");
+      setNotice(status === "quoted" ? "Marked quoted in Operations. Verified here only — Send → Books is the CRM client and Sales quotation." : "Quote status updated.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -289,7 +289,7 @@ function QuoteRow({
               >
                 Send → Books
               </button>
-              <p className="field-help full">Adds or updates the client and pushes a Sales quotation (Custom Nation).</p>
+              <p className="field-help full">CRM step after Ops verify: adds or updates the CRM/Books client and pushes a Sales quotation (Custom Nation).</p>
             </>
           )
         ) : null}
@@ -598,8 +598,8 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       </section>
       <section className="settings-panel">
         <div className="eyebrow">ACCOUNTING</div>
-        <h3 style={{ marginTop: 12 }}>Books</h3>
-        <p>Staff review every quote in Operations first. <strong>Send → Books</strong> adds or updates the client and pushes a Sales quotation (Custom Nation). Marking a quote quoted does not send it. There is no auto-queue.</p>
+        <h3 style={{ marginTop: 12 }}>CRM / Books</h3>
+        <p>Verify every quote in Operations first. <strong>Send → Books</strong> is the CRM step after Ops verify: it adds or updates the CRM/Books client and pushes a Sales quotation (Custom Nation). Marking a quote quoted does not send it. There is no auto-queue.</p>
         <button
           className="button outline"
           type="button"
@@ -766,7 +766,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
             <input type="checkbox" checked={auto.autoPublishQuoteDocument} onChange={(e) => setAuto({ ...auto, autoPublishQuoteDocument: e.target.checked })} />
             Publish a quotation to the portal when status is quoted
           </label>
-          <p className="field-help full">Staff review the quote first, then press Send → Books. Auto-queue is off. Marking a quote quoted does not add the client or create a Sales quotation.</p>
+          <p className="field-help full">Verify the quote in Operations first, then press Send → Books. That is the CRM/Books client and Sales quotation step. Auto-queue is off. Marking a quote quoted does not add the client or create a Sales quotation.</p>
           <button className="button red" disabled={busy}>
             Save automation
           </button>

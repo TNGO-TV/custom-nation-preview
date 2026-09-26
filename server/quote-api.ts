@@ -224,7 +224,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
       quote.status = nextStatus;
       // Human gate: marking quoted must not queue or create a Sales quotation.
       if (booksAutoQueueEnabled()) {
-        return json(409, { error: "Staff review the quote first, then use Send → Books." });
+        return json(409, { error: "Verify the quote in Operations first, then use Send → Books for the CRM client and Sales quotation." });
       }
     }
     quote.updated_at = now;

@@ -131,7 +131,7 @@ function OperationsPage() {
       {tab === "overview" && <OverviewTab data={data} onTab={setTab} workspaceError={error} />}
       {tab === "content" && <ContentManager />}
       {tab === "quotes" && <QuotesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
-      {tab === "configurator" && <CpqShell />}
+      {tab === "configurator" && <ConfiguratorTab />}
       {tab === "crm" && <CrmShell />}
       {tab === "deliveries" && <DeliveriesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "documents" && <DocumentsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
@@ -139,6 +139,10 @@ function OperationsPage() {
       {tab === "settings" && <SettingsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
     </PortalShell>
   );
+}
+
+function ConfiguratorTab() {
+  return <CpqShell />;
 }
 
 function OverviewTab({ data, onTab, workspaceError }: any) {

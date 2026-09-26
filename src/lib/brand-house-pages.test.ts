@@ -94,7 +94,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     const ops = readSrc("../routes/operations.tsx");
     assert.match(shell, /label: "Configurator"/);
     assert.match(shell, /label: "CRM"/);
-    assert.match(ops, /tab === "configurator"/);
+    assert.match(ops, /tab === "configurator" && <ConfiguratorTab \/>/);
     assert.match(ops, /tab === "crm"/);
     const cpq = readSrc("../components/cpq-shell.tsx");
     assert.match(cpq, /\[PLACEHOLDER: visual \/ house photo\]/);

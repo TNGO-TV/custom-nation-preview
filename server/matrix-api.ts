@@ -88,6 +88,12 @@ export async function handleMatrixApi(
       const lines = Array.isArray(body.lines)
         ? (body.lines as Array<{ name?: string; code?: string; qty?: number }>)
         : [];
+      if (body.markSent === true) {
+        return json(400, {
+          error: "Quotes stay on-site until the client is registered and signed in.",
+          code: "MARK_SENT_LOCKED",
+        });
+      }
       const result = await createCnSalesQuotation({
         name: String(body.fullName || body.name || "").trim() || "Build request",
         email: String(body.email || "").trim(),
@@ -95,7 +101,7 @@ export async function handleMatrixApi(
         lines,
         message: String(body.message || ""),
         clientOrderRef: String(body.clientOrderRef || body.quoteId || "").trim() || undefined,
-        markSent: Boolean(body.markSent),
+        markSent: false,
       });
       return json(200, {
         ok: true,

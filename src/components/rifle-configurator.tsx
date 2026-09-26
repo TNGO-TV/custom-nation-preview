@@ -70,6 +70,8 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
 
+  const signedInClient = Boolean(client?.id && client.id !== "guest" && client.phone_verified);
+
   const current = BUILDER_STEPS[step];
   const grayboe = GRAYBOE_MODELS.find((m) => m.id === build.stockModel);
   const lines = useMemo(() => buildLines(build), [build]);
@@ -106,6 +108,10 @@ export function RifleConfigurator({ terms, client }: Props) {
   }
 
   async function submit() {
+    if (!signedInClient) {
+      setError("Register and sign in to submit a quote. Prices stay visible.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -493,10 +499,24 @@ export function RifleConfigurator({ terms, client }: Props) {
                 Next <ArrowRight size={18} />
               </button>
             ) : (
-              <button type="button" className="button red" disabled={!canContinue() || busy} onClick={submit}>
-                {busy ? "Sending…" : "SUBMIT QUOTE"}
-                <ArrowUpRight size={18} />
-              </button>
+              <div className="studio-submit-gate">
+                {!signedInClient ? (
+                  <p className="field-help" role="status">
+                    Prices stay visible. Register and sign in to submit a quote.{" "}
+                    <Link href="/account">Client login</Link>
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  className="button red"
+                  disabled={!signedInClient || !canContinue() || busy}
+                  onClick={submit}
+                  title={signedInClient ? undefined : "Register and sign in to submit a quote"}
+                >
+                  {busy ? "Sending…" : "SUBMIT QUOTE"}
+                  <ArrowUpRight size={18} />
+                </button>
+              </div>
             )}
           </div>
         </section>

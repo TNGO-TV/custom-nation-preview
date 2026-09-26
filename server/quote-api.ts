@@ -45,6 +45,53 @@ const json = (status: number, body: unknown) =>
 
 const scrubbed = (status: number, body: unknown) => json(status, scrubPublicPayload(body));
 
+function readCookie(request: Request, name: string): string {
+  const raw = request.headers.get("cookie") || "";
+  const match = raw
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match.slice(name.length + 1));
+  } catch {
+    return match.slice(name.length + 1);
+  }
+}
+
+type PortalClient = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city?: string;
+  phone_verified?: boolean;
+};
+
+function publicClient(client: PortalClient) {
+  return {
+    id: client.id,
+    name: client.name,
+    email: client.email,
+    phone: client.phone || "",
+    city: client.city || "",
+    phone_verified: !!client.phone_verified,
+  };
+}
+
+function sessionClient(state: Awaited<ReturnType<typeof loadState>>, request: Request): PortalClient | null {
+  const token = readCookie(request, "cn_session");
+  if (!token) return null;
+  const sessions = Array.isArray((state as { sessions?: unknown }).sessions)
+    ? ((state as { sessions: Array<{ token?: string; clientId?: string; expires_at?: string }> }).sessions)
+    : [];
+  const session = sessions.find((row) => row.token === token && Date.parse(String(row.expires_at || "")) > Date.now());
+  if (!session?.clientId) return null;
+  const clients = state.clients as Array<PortalClient>;
+  return clients.find((client) => client.id === session.clientId) || null;
+}
+
+
 function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?: number }> {
   try {
     const parsed = JSON.parse(quote.line_items_json) as unknown;
@@ -115,8 +162,12 @@ function ensureClient(state: Awaited<ReturnType<typeof loadState>>, quote: Quote
 
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
   if (request.method === "GET") {
+    const state = await loadState(db);
+    const user = sessionClient(state, request);
+    const terms = typeof (state as { terms?: unknown }).terms === "string" ? (state as { terms: string }).terms : "";
     return json(200, {
-      terms: "",
+      terms,
+      user: user && user.phone_verified ? publicClient(user) : null,
       configuratorGroups: (catalogue as { configuratorGroups?: unknown[] }).configuratorGroups ?? [],
       configuratorOptions: (catalogue as { configuratorOptions?: unknown[] }).configuratorOptions ?? [],
     });
@@ -145,6 +196,12 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
       return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
     } else if (action === "send-to-odoo") {
       // Staff Send→Books only. Does not invoice and does not skip Ops review.
+      if (body.markSent === true) {
+        return json(400, {
+          error: "Quotes stay on-site until the client is registered and signed in.",
+          code: "MARK_SENT_LOCKED",
+        });
+      }
       try {
         const result = await createCnSalesQuotation({
           name: quote.full_name,
@@ -199,11 +256,26 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     return json(200, { ok: true, quote });
   }
 
+  if (body.markSent === true) {
+    return json(400, {
+      error: "Quotes stay on-site until the client is registered and signed in.",
+      code: "MARK_SENT_LOCKED",
+    });
+  }
+
+  const portal = sessionClient(state, request);
+  if (!portal || !portal.phone_verified) {
+    return json(401, {
+      error: "Register and sign in before requesting a quote.",
+      code: "CLIENT_SIGNIN_REQUIRED",
+    });
+  }
+
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
-    full_name: String(body.fullName || "").trim() || "Build request",
-    email: String(body.email || "").trim(),
-    phone: String(body.phone || "").trim(),
+    full_name: (portal.name || String(body.fullName || "").trim()) || "Build request",
+    email: (portal.email || String(body.email || "").trim()),
+    phone: (portal.phone || String(body.phone || "").trim()),
     status: "new",
     total_cents: 0,
     line_items_json: JSON.stringify(body.lines || []),

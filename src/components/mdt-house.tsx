@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useClientSession } from "@/components/client-auth";
 import { ArrowUpRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
@@ -21,7 +22,34 @@ const PRODUCT_TABS = [
 
 type ProductTab = (typeof PRODUCT_TABS)[number]["id"];
 
+
+function OrderQuoteActions({ product }: { product: MdtProduct }) {
+  const { user } = useClientSession();
+  const signedIn = Boolean(user?.phone_verified);
+  return (
+    <div className="house-deals-actions">
+      {signedIn ? (
+        <Link className="button red" href={product.quoteHref}>
+          Request a quote <ArrowUpRight size={18} />
+        </Link>
+      ) : (
+        <>
+          <button type="button" className="button red" disabled title="Register and sign in to request a quote">
+            Request a quote <ArrowUpRight size={18} />
+          </button>
+          <p className="field-help">Prices stay visible. <Link href="/account">Sign in</Link> to request a quote.</p>
+        </>
+      )}
+      <Link className="button outline" href="/customise?lock=mdt">
+        Open the builder
+      </Link>
+    </div>
+  );
+}
+
 function QuoteCart({ product }: { product: MdtProduct }) {
+  const { user } = useClientSession();
+  const signedIn = Boolean(user?.phone_verified);
   return (
     <aside className="mdt-quote-cart" aria-label={`${product.name} quote`}>
       <figure className="mdt-quote-cart-visual">
@@ -33,9 +61,18 @@ function QuoteCart({ product }: { product: MdtProduct }) {
           MDT TAC
         </p>
         <h3>{product.name}</h3>
-        <Link className="button red" href={product.quoteHref}>
-          ORDER NOW <ArrowUpRight size={18} />
-        </Link>
+        {signedIn ? (
+          <Link className="button red" href={product.quoteHref}>
+            ORDER NOW <ArrowUpRight size={18} />
+          </Link>
+        ) : (
+          <>
+            <button type="button" className="button red" disabled title="Register and sign in to request a quote">
+              ORDER NOW <ArrowUpRight size={18} />
+            </button>
+            <p className="field-help">Prices stay visible. <Link href="/account">Sign in</Link> to request a quote.</p>
+          </>
+        )}
         <Link className="button outline" href="/customise?lock=mdt">
           Talk to us about MDT
         </Link>
@@ -168,14 +205,7 @@ function ProductTabs({ product }: { product: MdtProduct }) {
           aria-labelledby={`tab-${product.id}-order`}
         >
           <h3>ORDER NOW</h3>
-          <div className="house-deals-actions">
-            <Link className="button red" href={product.quoteHref}>
-              Request a quote <ArrowUpRight size={18} />
-            </Link>
-            <Link className="button outline" href="/customise?lock=mdt">
-              Open the builder
-            </Link>
-          </div>
+          <OrderQuoteActions product={product} />
         </div>
       ) : null}
     </section>

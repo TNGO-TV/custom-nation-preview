@@ -334,6 +334,14 @@ export async function createCnSalesQuotation(input: {
   opportunityLinked?: boolean;
 }> {
   await assertCustomNationCompany();
+  if (input.markSent) {
+    throw new CnOdooError(
+      400,
+      "MARK_SENT_LOCKED",
+      "Quotes stay on-site until the client is registered and signed in. markSent is refused.",
+    );
+  }
+
   const partner = await findOrCreateCnPartner({
     name: input.name,
     email: input.email,
@@ -394,24 +402,13 @@ export async function createCnSalesQuotation(input: {
   }
 
   let state = row.state || "draft";
+  // Jonathan lock: quotes stay on-site until client registered+signed-in. Never mark sent.
   if (input.markSent) {
-    try {
-      await cnOdooCall("sale.order", "action_quotation_sent", { ids: [saleOrderId] });
-      const again = await cnOdooCall<Array<{ state: string; company_id: [number, string] }>>("sale.order", "read", {
-        ids: [saleOrderId],
-        fields: ["state", "company_id"],
-      });
-      const sent = again?.[0];
-      if (!sent || !Array.isArray(sent.company_id) || sent.company_id[0] !== CN_COMPANY_ID) {
-        throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Created quotation failed company check.");
-      }
-      state = sent.state || "sent";
-    } catch (error) {
-      if (error instanceof CnOdooError && (error.code === "SALE_COMPANY_MISMATCH" || error.code === "COMPANY_WRITE_BLOCKED")) {
-        throw error;
-      }
-      state = row.state || "draft";
-    }
+    throw new CnOdooError(
+      400,
+      "MARK_SENT_LOCKED",
+      "Quotes stay on-site until the client is registered and signed in. markSent is refused.",
+    );
   }
 
   // Send→Books only. CRM failure must not unwind the sale.order. Does not invoice or confirm.

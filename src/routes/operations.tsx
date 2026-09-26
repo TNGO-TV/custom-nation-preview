@@ -153,7 +153,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   return (
     <>
       <div className="notice" style={{ marginBottom: 25 }}>
-        A request is not an order. Enter the ZAR when you are ready to send a quotation — leave it at 0 for Quoted later.
+        A request is not an order. Enter the ZAR when ready, then use <strong>Send to Odoo</strong> to create the Sales quotation (Custom Nation). Leave amount at 0 for Quoted later.
       </div>
       {quotes.length ? (
         <div className="staff-list">
@@ -226,6 +226,7 @@ function QuoteRow({
         <small style={{ display: "block", marginTop: 8 }}>{items.map((item) => item.name).join(" · ") || "Configuration saved"}</small>
       </span>
       <span className="badge">{quote.status}</span>
+      {quote.odoo_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
       <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Quoted later"}</strong>
       <div className="form-grid" style={{ flex: "1 1 100%", marginTop: 12 }}>
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
@@ -244,50 +245,59 @@ function QuoteRow({
             <option value="closed">closed</option>
           </select>
         </label>
+        {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
+          quote.odoo_sale_order_id ? (
+            <button className="button outline small" type="button" disabled title={`Odoo quotation #${quote.odoo_sale_order_id}`}>
+              Sent to Odoo · #{quote.odoo_sale_order_id}
+            </button>
+          ) : (
+            <button
+              className="button red small"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                void (async () => {
+                  setBusy(true);
+                  try {
+                    const response = await fetch("/api/quote", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        action: "send-to-odoo",
+                        id: quote.id,
+                        totalCents: Math.round(Number(amount || 0) * 100),
+                        markSent: false,
+                      }),
+                    });
+                    const body = await response.json();
+                    if (!response.ok) throw new Error(body.error || "Send to Odoo failed.");
+                    await reload();
+                    const id = body.odoo?.saleOrderId;
+                    setNotice(
+                      id
+                        ? `Sent to Odoo — quotation #${id}`
+                        : body.alreadySent
+                          ? "Already sent to Odoo."
+                          : "Sent to Odoo.",
+                    );
+                  } catch (err) {
+                    setError((err as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                })();
+              }}
+            >
+              Send to Odoo
+            </button>
+          )
+        ) : null}
         {quote.status === "new" || quote.status === "reviewing" ? (
-          <button className="button red small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
+          <button className="button outline small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
             Mark quoted
           </button>
         ) : null}
-        {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
-          <button
-            className="button dark small"
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              void (async () => {
-                setBusy(true);
-                try {
-                  const response = await fetch("/api/quote", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      action: "send-to-odoo",
-                      id: quote.id,
-                      totalCents: Math.round(Number(amount || 0) * 100),
-                      markSent: false,
-                    }),
-                  });
-                  const body = await response.json();
-                  if (!response.ok) throw new Error(body.error || "Odoo quotation failed.");
-                  await reload();
-                  setNotice(
-                    body.odoo?.saleOrderId
-                      ? `Odoo Sales quotation ${body.odoo.saleOrderId} created (company Custom Nation).`
-                      : "Odoo Sales quotation created.",
-                  );
-                } catch (err) {
-                  setError((err as Error).message);
-                } finally {
-                  setBusy(false);
-                }
-              })();
-            }}
-          >
-            Create Odoo Sales quotation
-          </button>
-        ) : null}
-        {quote.status !== "closed" && quote.status !== "sent-qb" ? (
+        {quote.status !== "closed" ? (
           <button className="button outline small" type="button" disabled={busy} onClick={() => void setStatus("closed")}>
             Deny
           </button>
@@ -520,12 +530,13 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
     autoOpenJourneyOnPayment: data?.automation?.autoOpenJourneyOnPayment ?? true,
     autoPaperworkOnPayment: data?.automation?.autoPaperworkOnPayment ?? true,
     autoPublishQuoteDocument: data?.automation?.autoPublishQuoteDocument ?? true,
-    autoQueueQuickBooks: data?.automation?.autoQueueQuickBooks ?? true,
+    // Legacy queue flag kept in workspace storage; UI is Odoo Send.
+    autoQueueOdoo: data?.automation?.autoQueueOdoo ?? data?.automation?.autoQueueQuickBooks ?? false,
     invoiceOnAccepted: data?.automation?.invoiceOnAccepted ?? true,
     invoiceSkipZero: data?.automation?.invoiceSkipZero ?? true,
     invoiceTaxPercent: data?.automation?.invoiceTaxPercent ?? 0,
     invoiceDueDays: data?.automation?.invoiceDueDays ?? 0,
-    invoiceQueueQuickBooks: data?.automation?.invoiceQueueQuickBooks ?? false,
+    invoiceQueueOdoo: data?.automation?.invoiceQueueOdoo ?? data?.automation?.invoiceQueueQuickBooks ?? false,
     invoiceQueueEmail: data?.automation?.invoiceQueueEmail ?? true,
     notifyUsaOnPaid: data?.automation?.notifyUsaOnPaid ?? true,
     usaEmails: data?.automation?.usaEmails ?? "",
@@ -534,7 +545,25 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
   });
   useEffect(() => {
     if (data?.terms) setTerms(data.terms);
-    if (data?.automation) setAuto(data.automation);
+    if (data?.automation) {
+      const a = data.automation;
+      setAuto({
+        autoOpenJourneyOnPayment: a.autoOpenJourneyOnPayment ?? true,
+        autoPaperworkOnPayment: a.autoPaperworkOnPayment ?? true,
+        autoPublishQuoteDocument: a.autoPublishQuoteDocument ?? true,
+        autoQueueOdoo: a.autoQueueOdoo ?? a.autoQueueQuickBooks ?? false,
+        invoiceOnAccepted: a.invoiceOnAccepted ?? true,
+        invoiceSkipZero: a.invoiceSkipZero ?? true,
+        invoiceTaxPercent: a.invoiceTaxPercent ?? 0,
+        invoiceDueDays: a.invoiceDueDays ?? 0,
+        invoiceQueueOdoo: a.invoiceQueueOdoo ?? a.invoiceQueueQuickBooks ?? false,
+        invoiceQueueEmail: a.invoiceQueueEmail ?? true,
+        notifyUsaOnPaid: a.notifyUsaOnPaid ?? true,
+        usaEmails: a.usaEmails ?? "",
+        usaWhatsapp: a.usaWhatsapp ?? "",
+        usCatalogueKey: a.usCatalogueKey ?? "",
+      });
+    }
   }, [data?.terms, data?.automation]);
   return (
     <div className="settings-grid">
@@ -577,8 +606,11 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       </section>
       <section className="settings-panel">
         <div className="eyebrow">ACCOUNTING</div>
-        <h3 style={{ marginTop: 12 }}>Integrations</h3>
-        <p>QuickBooks Online and Zoho are removed. Automated quoting uses <strong>Odoo Sales quotations</strong> from Product Matrix (Custom Nation company only) via <code>/api/matrix/quote</code> and quote action <code>send-to-odoo</code>. Public/staff links stay on customnation.co.za path routes — never *.odoo.com.</p>
+        <h3 style={{ marginTop: 12 }}>Odoo Sales</h3>
+        <p>
+          Quotes use <strong>Send to Odoo</strong> (Custom Nation company only) to create a Sales quotation from the Product Matrix.
+          Staff stay on customnation.co.za — never open back-office hosts from this desk.
+        </p>
         <button
           className="button outline"
           type="button"
@@ -710,7 +742,10 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
               onChange={(e) => setAuto({ ...auto, invoiceDueDays: Number(e.target.value) })}
             />
           </label>
-          <p className="field-help full">Leave tax at 0 until you confirm VAT. Due days 0 means no due date is written.</p>
+          <p className="field-help full">
+            Leave tax at 0 until you confirm VAT. Due days 0 means no due date is written.
+            Books sync for quotes is <strong>Send to Odoo</strong> (Sales quotation) — not a separate invoice queue.
+          </p>
           <button className="button red">Save invoice triggers</button>
         </form>
       </section>
@@ -745,6 +780,17 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
             <input type="checkbox" checked={auto.autoPublishQuoteDocument} onChange={(e) => setAuto({ ...auto, autoPublishQuoteDocument: e.target.checked })} />
             Publish a quotation to the portal when status is quoted
           </label>
+          <label className="checkbox-label full">
+            <input
+              type="checkbox"
+              checked={!!auto.autoQueueOdoo}
+              onChange={(e) => setAuto({ ...auto, autoQueueOdoo: e.target.checked })}
+            />
+            Auto-queue Send to Odoo when a quote is marked quoted
+          </label>
+          <p className="field-help full">
+            Queued jobs run from Settings → Process automation queue. Creates a Custom Nation Sales quotation (same as the Quotes button).
+          </p>
           <button className="button red" disabled={busy}>
             Save automation
           </button>

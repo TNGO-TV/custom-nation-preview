@@ -14,6 +14,8 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
+  /** Persisted Odoo sale.order id (company 2). Replaces former QBO estimate id. */
+  odoo_sale_order_id?: number | null;
 };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -127,6 +129,24 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         lines = [];
       }
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
+      const force = Boolean(body.force);
+      if (quote.odoo_sale_order_id && !force) {
+        quote.status = "quoted";
+        quote.updated_at = now;
+        await saveState(db, state);
+        return json(200, {
+          ok: true,
+          quote,
+          alreadySent: true,
+          odoo: {
+            saleOrderId: quote.odoo_sale_order_id,
+            state: "existing",
+            companyId: 2,
+            productMatched: true,
+            partnerId: 0,
+          },
+        });
+      }
       try {
         const odoo = await createCnSalesQuotation({
           name: quote.full_name,
@@ -138,6 +158,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           markSent: Boolean(body.markSent),
         });
         quote.status = "quoted";
+        quote.odoo_sale_order_id = odoo.saleOrderId;
         quote.updated_at = now;
         const outbox = (state.outbox as OutboxRow[]) || [];
         outbox.unshift({
@@ -182,8 +203,33 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         });
       }
     } else {
-      quote.status = String(body.status || quote.status);
+      const nextStatus = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
+      quote.status = nextStatus;
+      // Former autoQueueQuickBooks intent: queue Send to Odoo when marked quoted.
+      const automation = (state as { automation?: Record<string, unknown> }).automation || {};
+      const autoQueueOdoo =
+        automation.autoQueueOdoo === true || automation.autoQueueQuickBooks === true;
+      if (nextStatus === "quoted" && autoQueueOdoo && !quote.odoo_sale_order_id) {
+        const outbox = (state.outbox as OutboxRow[]) || [];
+        const alreadyQueued = outbox.some(
+          (job) =>
+            job.quote_id === quote.id &&
+            job.type === "odoo.sale.quotation" &&
+            (job.status === "queued" || job.status === "done"),
+        );
+        if (!alreadyQueued) {
+          outbox.unshift({
+            id: crypto.randomUUID(),
+            type: "odoo.sale.quotation",
+            quote_id: quote.id,
+            status: "queued",
+            created_at: now,
+            note: "Auto-queued Send to Odoo",
+          });
+          state.outbox = outbox;
+        }
+      }
     }
     quote.updated_at = now;
     await saveState(db, state);

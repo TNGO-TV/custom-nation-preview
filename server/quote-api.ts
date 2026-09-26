@@ -1,6 +1,5 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
-import { sendQuoteToQuickBooks } from "./quickbooks";
 
 type QuoteRow = {
   id: string;
@@ -111,22 +110,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
-      try {
-        const sent = await sendQuoteToQuickBooks(db, quote);
-        quote.status = "sent-qb";
-        state.outbox.unshift({
-          id: crypto.randomUUID(),
-          type: "quickbooks-estimate",
-          quote_id: quote.id,
-          status: "sent",
-          created_at: now,
-          note: `Estimate ${sent.estimateId || "created"}`,
-        });
-      } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "QuickBooks send failed.",
-        });
-      }
+      return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
     } else if (action === "accept") {
       quote.status = "accepted";
       const client = ensureClient(state, quote);

@@ -132,7 +132,7 @@ function OverviewTab({ data, onTab, workspaceError }: any) {
         <button type="button" onClick={() => onTab("settings")}>
           <span>AUTOMATION QUEUE</span>
           <strong>{String(queued).padStart(2, "0")}</strong>
-          <small>Waiting for QuickBooks / email</small>
+          <small>Waiting in the queue</small>
         </button>
       </div>
       {workspaceError ? (
@@ -141,7 +141,7 @@ function OverviewTab({ data, onTab, workspaceError }: any) {
         </div>
       ) : (
         <div className="notice" style={{ marginTop: 8 }}>
-          QuickBooks is not connected yet. A journey opens only after the quote is accepted, an invoice is issued, and payment is recorded.
+          A journey opens only after the quote is accepted, an invoice is issued, and payment is recorded.
         </div>
       )}
     </>
@@ -210,7 +210,7 @@ function QuoteRow({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       await reload();
-      setNotice(status === "quoted" ? "Marked quoted in Operations. QuickBooks is a separate button." : "Quote status updated.");
+      setNotice(status === "quoted" ? "Marked quoted in Operations." : "Quote status updated.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -259,30 +259,7 @@ function QuoteRow({
             Accept and open journey
           </button>
         ) : null}
-        {quote.status !== "closed" && quote.status !== "sent-qb" ? (
-          <button className="button outline small" type="button" disabled={busy} onClick={() => {
-            void (async () => {
-              setBusy(true);
-              try {
-                const response = await fetch("/api/quote", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ action: "send-to-quickbooks", id: quote.id }),
-                });
-                const body = await response.json();
-                if (!response.ok) throw new Error(body.error);
-                await reload();
-                setNotice("Sent to QuickBooks as an estimate.");
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            })();
-          }}>
-            Send to QuickBooks
-          </button>
-        ) : null}
+
       </div>
     </div>
   );
@@ -498,116 +475,6 @@ function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   );
 }
 
-function QuickBooksForm({ data, setNotice, setError, busy, setBusy, reload }: any) {
-  const qb = data?.quickbooks || {};
-  const [form, setForm] = useState({
-    environment: "production",
-    company: qb.company || "",
-    realmId: qb.realmId || "",
-    matchCustomersBy: qb.matchCustomersBy || "email",
-    createCustomerIfMissing: qb.createCustomerIfMissing !== false,
-    syncEstimateOnQuoted: qb.syncEstimateOnQuoted !== false,
-    syncInvoiceOnAccepted: qb.syncInvoiceOnAccepted !== false,
-    syncPaymentOnReceipt: !!qb.syncPaymentOnReceipt,
-    incomeAccount: qb.incomeAccount || "",
-    itemName: qb.itemName || "Custom rifle build",
-    taxCode: qb.taxCode || "",
-  });
-  useEffect(() => {
-    if (!data?.quickbooks) return;
-    setForm({
-      environment: data.quickbooks.environment || "sandbox",
-      company: data.quickbooks.company || "",
-      realmId: data.quickbooks.realmId || "",
-      matchCustomersBy: data.quickbooks.matchCustomersBy || "email",
-      createCustomerIfMissing: data.quickbooks.createCustomerIfMissing !== false,
-      syncEstimateOnQuoted: data.quickbooks.syncEstimateOnQuoted !== false,
-      syncInvoiceOnAccepted: data.quickbooks.syncInvoiceOnAccepted !== false,
-      syncPaymentOnReceipt: !!data.quickbooks.syncPaymentOnReceipt,
-      incomeAccount: data.quickbooks.incomeAccount || "",
-      itemName: data.quickbooks.itemName || "Custom rifle build",
-      taxCode: data.quickbooks.taxCode || "",
-    });
-  }, [data?.quickbooks]);
-  return (
-    <form
-      className="form-grid"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void (async () => {
-          setBusy(true);
-          try {
-            await mutate({ action: "save-quickbooks", ...form });
-            await reload();
-            setNotice("QuickBooks settings saved.");
-          } catch (err) {
-            setError((err as Error).message);
-          } finally {
-            setBusy(false);
-          }
-        })();
-      }}
-    >
-      <label className="field">
-        Environment
-        <select value="production" disabled>
-          <option value="production">Production (live books)</option>
-        </select>
-      </label>
-      <label className="field">
-        Company name
-        <input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} placeholder="As it appears in QuickBooks" />
-      </label>
-      <label className="field">
-        Realm ID
-        <input value={form.realmId} onChange={(e) => setForm({ ...form, realmId: e.target.value })} placeholder="Filled after Intuit Connect" />
-      </label>
-      <label className="field">
-        Currency
-        <input value="ZAR" readOnly />
-      </label>
-      <label className="field">
-        Match customers by
-        <select value={form.matchCustomersBy} onChange={(e) => setForm({ ...form, matchCustomersBy: e.target.value })}>
-          <option value="email">Email</option>
-          <option value="name">Display name</option>
-        </select>
-      </label>
-      <label className="field">
-        Default item name
-        <input value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} />
-      </label>
-      <label className="field">
-        Income account
-        <input value={form.incomeAccount} onChange={(e) => setForm({ ...form, incomeAccount: e.target.value })} placeholder="e.g. Sales of goods" />
-      </label>
-      <label className="field">
-        Tax code
-        <input value={form.taxCode} onChange={(e) => setForm({ ...form, taxCode: e.target.value })} placeholder="Leave blank until VAT is confirmed" />
-      </label>
-      <label className="checkbox-label full">
-        <input type="checkbox" checked={form.createCustomerIfMissing} onChange={(e) => setForm({ ...form, createCustomerIfMissing: e.target.checked })} />
-        Create the QuickBooks customer if the email is new
-      </label>
-      <label className="checkbox-label full">
-        <input type="checkbox" checked={form.syncEstimateOnQuoted} onChange={(e) => setForm({ ...form, syncEstimateOnQuoted: e.target.checked })} />
-        Queue an Estimate when a quote is marked quoted
-      </label>
-      <label className="checkbox-label full">
-        <input type="checkbox" checked={form.syncInvoiceOnAccepted} onChange={(e) => setForm({ ...form, syncInvoiceOnAccepted: e.target.checked })} />
-        Queue an Invoice when a quote is accepted
-      </label>
-      <label className="checkbox-label full">
-        <input type="checkbox" checked={form.syncPaymentOnReceipt} onChange={(e) => setForm({ ...form, syncPaymentOnReceipt: e.target.checked })} />
-        Queue a Payment when staff record a bank receipt (off until you trust the match)
-      </label>
-      <p className="field-help full">Connect on the live Worker with your Intuit app. This preview will not pretend the company is linked.</p>
-      <button className="button red" disabled={busy}>
-        Save QuickBooks settings
-      </button>
-    </form>
-  );
-}
 
 function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   const [terms, setTerms] = useState(data?.terms || "");
@@ -636,7 +503,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       <section className="settings-panel">
         <div className="eyebrow">USA TEAM</div>
         <h3 style={{ marginTop: 12 }}>When a booking is paid</h3>
-        <p>Custom Nation is the record. QuickBooks is optional. When a quote is accepted, invoiced and paid, we notify the USA team with the client and the build so they can start the order.</p>
+        <p>Custom Nation is the record. When a quote is accepted, invoiced and paid, we notify the USA team with the client and the build so they can start the order.</p>
         <form
           className="form-grid"
           onSubmit={(e) => {
@@ -671,47 +538,9 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
         </form>
       </section>
       <section className="settings-panel">
-        <div className="eyebrow">OPTIONAL ACCOUNTING</div>
-        <h3 style={{ marginTop: 12 }}>Integration settings</h3>
-        <div className="connection-row">
-          <span>
-            <strong>{data?.quickbooks?.company || "No company linked"}</strong>
-            <small>Currency locked to ZAR · {data?.quickbooks?.environment || "sandbox"}{data?.quickbooks?.expired ? " · login expired" : ""}</small>
-          </span>
-          <span className={`badge ${data?.quickbooks?.connected ? "" : "warm"}`}>{data?.quickbooks?.connected ? "Connected" : "Not connected"}</span>
-          <a className="button red small" href="/auth/quickbooks">
-            {data?.quickbooks?.connected ? "Reconnect" : "Connect"}
-          </a>
-        </div>
-        <p>
-          Production QuickBooks Online (ZAR). Client ID and secret live on the Worker — never in this form. Redirect URI registered at Intuit: <code>https://customnation.co.za/auth/quickbooks/callback</code>
-        </p>
-        <div className="actions" style={{ marginBottom: 18, display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <button
-            className="button outline"
-            type="button"
-            disabled={busy || !data?.quickbooks?.connected}
-            onClick={() => {
-              void (async () => {
-                setBusy(true);
-                try {
-                  const r = await fetch("/auth/quickbooks/disconnect", { method: "POST" });
-                  const body = await r.json();
-                  if (!r.ok) throw new Error(body.error);
-                  await reload();
-                  setNotice("QuickBooks disconnected.");
-                } catch (err) {
-                  setError((err as Error).message);
-                } finally {
-                  setBusy(false);
-                }
-              })();
-            }}
-          >
-            Disconnect
-          </button>
-        </div>
-        <QuickBooksForm data={data} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} reload={reload} />
+        <div className="eyebrow">ACCOUNTING</div>
+        <h3 style={{ marginTop: 12 }}>Integrations</h3>
+        <p>QuickBooks Online and Zoho accounting integrations have been removed from Custom Nation Ops.</p>
         <button
           className="button outline"
           type="button"
@@ -723,7 +552,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
               try {
                 await mutate({ action: "process-outbox" });
                 await reload();
-                setNotice("Queue processed. Blocked items need QuickBooks or email connected — nothing was invented as sent.");
+                setNotice("Queue processed. Blocked items need email connected — nothing was invented as sent.");
               } catch (err) {
                 setError((err as Error).message);
               } finally {
@@ -819,10 +648,6 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
             Do not invoice R0.00 totals (prices still pending)
           </label>
           <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.invoiceQueueQuickBooks} onChange={(e) => setAuto({ ...auto, invoiceQueueQuickBooks: e.target.checked })} />
-            Queue a QuickBooks Invoice (sends only once Intuit is connected)
-          </label>
-          <label className="checkbox-label full">
             <input type="checkbox" checked={auto.invoiceQueueEmail} onChange={(e) => setAuto({ ...auto, invoiceQueueEmail: e.target.checked })} />
             Queue an invoice email to the client (sends only once email is connected)
           </label>
@@ -881,10 +706,6 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
           <label className="checkbox-label full">
             <input type="checkbox" checked={auto.autoPublishQuoteDocument} onChange={(e) => setAuto({ ...auto, autoPublishQuoteDocument: e.target.checked })} />
             Publish a quotation to the portal when status is quoted
-          </label>
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.autoQueueQuickBooks} onChange={(e) => setAuto({ ...auto, autoQueueQuickBooks: e.target.checked })} />
-            Queue a QuickBooks Estimate (sends only once Intuit is connected)
           </label>
           <button className="button red" disabled={busy}>
             Save automation

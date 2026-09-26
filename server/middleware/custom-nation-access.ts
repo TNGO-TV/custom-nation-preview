@@ -13,7 +13,6 @@ import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
-import { quickbooksCallback, quickbooksConnectUrl, quickbooksDisconnect } from "../quickbooks";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -42,22 +41,13 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   const path =
     decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") ||
     "/";
-  if (path === "/auth/quickbooks") {
-    const user = staffUser(request, authEnv);
-    if (!user) return Response.redirect("https://customnation.co.za/auth/staff", 302);
-    return Response.redirect(quickbooksConnectUrl(), 302);
-  }
-  if (path === "/auth/quickbooks/callback") {
-    const user = staffUser(request, authEnv);
-    if (!user) return Response.redirect("https://customnation.co.za/auth/staff", 302);
-    return quickbooksCallback(env.DB, request);
+  // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
+  if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {
+    return Response.redirect("https://customnation.co.za/operations", 302);
   }
   if (path === "/auth/quickbooks/disconnect") {
-    const user = staffUser(request, authEnv);
-    if (!user) return json(401, { error: "Staff sign-in required." });
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-    await quickbooksDisconnect(env.DB);
-    return json(200, { ok: true });
+    return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
   }
   if (COMING_SOON_ONLY &&
       (path === "/api/public/content" || path === "/_serverFn" || path.startsWith("/_serverFn/")) &&

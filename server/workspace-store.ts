@@ -130,12 +130,7 @@ async function saveState(db: D1Database, state: WorkspaceState) {
 
 export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
   const state = ensureSettings(await loadState(db));
-  const qbo = await db
-    .prepare("SELECT realm_id, expires_at, updated_at FROM cn_qbo_tokens WHERE id = 1")
-    .first<{ realm_id: string; expires_at: string; updated_at: string }>();
-  const expiresAt = qbo?.expires_at || "";
-  const expiresMs = expiresAt ? Date.parse(expiresAt) : NaN;
-  const connected = Boolean(qbo?.realm_id);
+  // QBO removed from product surface — never report connected.
   return {
     ...state,
     user,
@@ -143,11 +138,12 @@ export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
     automation: state.automation,
     quickbooks: {
       ...(state.quickbooks || {}),
-      connected,
-      realmId: qbo?.realm_id || String((state.quickbooks || {}).realmId || ""),
-      expiresAt,
-      expired: connected && (!Number.isFinite(expiresMs) || expiresMs < Date.now()),
-      updatedAt: qbo?.updated_at || "",
+      connected: false,
+      realmId: "",
+      expiresAt: "",
+      expired: false,
+      updatedAt: "",
+      removed: true,
     },
   };
 }
@@ -236,27 +232,14 @@ export async function mutateWorkspace(
       usCatalogueKey: text(body.usCatalogueKey).slice(0, 120),
     });
   } else if (action === "save-quickbooks") {
-    ensureSettings(state);
-    Object.assign(state.quickbooks as Record<string, unknown>, {
-      environment: "production",
-      company: text(body.company),
-      realmId: text(body.realmId),
-      matchCustomersBy: text(body.matchCustomersBy) || "email",
-      createCustomerIfMissing: body.createCustomerIfMissing !== false,
-      syncEstimateOnQuoted: body.syncEstimateOnQuoted !== false,
-      syncInvoiceOnAccepted: body.syncInvoiceOnAccepted !== false,
-      syncPaymentOnReceipt: !!body.syncPaymentOnReceipt,
-      incomeAccount: text(body.incomeAccount),
-      itemName: text(body.itemName) || "Custom rifle build",
-      taxCode: text(body.taxCode),
-    });
+    throw new Error("QuickBooks Online has been removed from Custom Nation.");
   } else if (action === "process-outbox") {
     ensureSettings(state);
     for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {
       const kind = String(job.type || "");
       if (kind.startsWith("quickbooks.")) {
         job.status = "blocked";
-        job.error = "QuickBooks is not connected.";
+        job.error = "QuickBooks Online has been removed from Custom Nation.";
       } else if (kind.startsWith("email.")) {
         job.status = "blocked";
         job.error = "Email delivery is not connected yet.";

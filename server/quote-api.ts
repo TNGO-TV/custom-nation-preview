@@ -1,5 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import type { StaffActor } from "./workspace-store";
+import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
 
 type QuoteRow = {
   id: string;
@@ -104,13 +105,69 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   const now = new Date().toISOString();
   const action = String(body.action || "");
 
-  if (action === "update-status" || action === "deny" || action === "send-to-quickbooks" || action === "accept") {
+  if (
+    action === "update-status" ||
+    action === "deny" ||
+    action === "send-to-quickbooks" ||
+    action === "send-to-odoo" ||
+    action === "accept"
+  ) {
     if (!staff) return json(401, { error: "Staff sign-in required." });
     const quote = state.quoteRequests.find((row: QuoteRow) => row.id === String(body.id || ""));
     if (!quote) return json(404, { error: "Quote not found." });
     if (action === "deny") quote.status = "closed";
     else if (action === "send-to-quickbooks") {
-      return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
+      return json(410, { error: "QuickBooks Online has been removed. Use send-to-odoo for Sales quotations." });
+    } else if (action === "send-to-odoo") {
+      let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
+      try {
+        const parsed = JSON.parse(quote.line_items_json || "[]");
+        if (Array.isArray(parsed)) lines = parsed;
+      } catch {
+        lines = [];
+      }
+      if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
+      try {
+        const odoo = await createCnSalesQuotation({
+          name: quote.full_name,
+          email: quote.email,
+          phone: quote.phone,
+          lines,
+          message: quote.message,
+          clientOrderRef: quote.id,
+          markSent: Boolean(body.markSent),
+        });
+        quote.status = "quoted";
+        quote.updated_at = now;
+        const outbox = (state.outbox as OutboxRow[]) || [];
+        outbox.unshift({
+          id: crypto.randomUUID(),
+          type: "odoo.sale.quotation",
+          quote_id: quote.id,
+          status: "done",
+          created_at: now,
+          note: `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId} matched=${odoo.productMatched}`,
+        });
+        state.outbox = outbox;
+        await saveState(db, state);
+        return json(200, {
+          ok: true,
+          quote,
+          odoo: {
+            saleOrderId: odoo.saleOrderId,
+            state: odoo.state,
+            companyId: odoo.companyId,
+            productMatched: odoo.productMatched,
+            partnerId: odoo.partnerId,
+          },
+        });
+      } catch (error) {
+        if (error instanceof CnOdooError) {
+          return json(error.status, { error: error.message, code: error.code });
+        }
+        console.error("[quote] Odoo Sales quotation failed");
+        return json(503, { error: "Could not create the Odoo Sales quotation." });
+      }
     } else if (action === "accept") {
       quote.status = "accepted";
       const client = ensureClient(state, quote);

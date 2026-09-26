@@ -104,10 +104,15 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(cpq, /\[PLACEHOLDER: submit → Odoo Sales quote company 2\]/);
     const crm = readSrc("../components/crm-shell.tsx");
     assert.match(crm, /\[PLACEHOLDER: clients \/ partners\]/);
-    assert.match(crm, /\[PLACEHOLDER: pipeline \/ opportunities\]/);
+    assert.match(crm, /\[PLACEHOLDER: pipeline\]/);
+    assert.match(crm, /\[PLACEHOLDER: opportunities\]/);
     assert.match(crm, /\[PLACEHOLDER: activities\]/);
+    assert.match(crm, /\/api\/crm\/clients/);
+    assert.match(crm, /\/api\/crm\/pipeline/);
+    assert.match(crm, /\/api\/crm\/opportunities/);
+    assert.match(crm, /\/api\/crm\/activities/);
     assert.match(crm, /Custom Nation only/);
-    assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}`, /odoo\.com|workers\.dev/);
+    assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}\n${readSrc("../../scripts/crm-api.mjs")}`, /odoo\.com|workers\.dev/);
   });
 
   it("ships /sale as its own route", () => {

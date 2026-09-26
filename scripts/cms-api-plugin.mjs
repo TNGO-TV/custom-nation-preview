@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
+import { crmApiResult } from "./crm-api.mjs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 
@@ -1373,6 +1374,11 @@ export function cmsApiPlugin() {
           }
           if (path === "/api/workspace") {
             handleWorkspace(req, res);
+            return;
+          }
+          if (path === "/api/crm" || path.startsWith("/api/crm/")) {
+            const crm = crmApiResult(path, req.method || "GET", req.customNationStaff);
+            if (crm) send(res, crm.status, crm.body);
             return;
           }
           if (path.startsWith("/api/auth/")) {

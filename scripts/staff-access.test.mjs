@@ -21,7 +21,7 @@ test('the existing Cloudflare Google redirect and bookmarks remain supported', a
 });
 
 test('anonymous query parameters cannot grant staff or expose documents',async()=>{
-  for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
+  for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect','/api/crm','/api/crm/clients','/api/crm/pipeline','/api/crm/opportunities','/api/crm/activities']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');
 });
 test('anonymous rifle quote catalogue and submit pass the staff gate', async () => {

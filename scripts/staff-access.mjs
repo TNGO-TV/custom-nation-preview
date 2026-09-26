@@ -138,6 +138,13 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   }
   // Public smoke only. Partner, opportunity, activity, and invoice routes stay on the staff /api/ gate.
   if (path === '/api/crm/health' && request.method === 'GET') return null;
+  // Client registration and mobile sign-in. Quote create still requires a verified cn_session.
+  if (path === '/api/auth/me' && request.method === 'GET') return null;
+  if (request.method === 'POST' && ['/api/auth/register', '/api/auth/otp', '/api/auth/verify', '/api/auth/sign-out'].includes(path)) {
+    const origin = request.headers.get('origin');
+    if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
+    return null;
+  }
   if (path.startsWith('/api/')) {
     // Remaining /api/* routes require authorised staff.
     if (!user) return json(401, { error: 'Staff sign-in required.' });

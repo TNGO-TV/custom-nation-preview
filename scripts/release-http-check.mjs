@@ -24,10 +24,12 @@ try {
   for (const path of ['/privacy', '/auth/staff']) await check(path, [200]);
   const operations = await check('/operations', [302, 303, 307]);
   operations.result.ok &&= operations.result.location === '/auth/staff';
-  for (const path of ['/api/content', '/api/staff/session', '/api/auth/me', '/api/workspace', '/api/quote?catalogue=1', '/api/staff/enquiries']) {
+  for (const path of ['/api/content', '/api/staff/session', '/api/workspace', '/api/quote?catalogue=1', '/api/staff/enquiries']) {
     const value = await check(path, [401]);
     value.result.ok &&= /no-store/.test(value.result.cache || '');
   }
+  const me = await check('/api/auth/me', [200]);
+  me.result.ok &&= /no-store/.test(me.result.cache || '') && /"user"\s*:\s*null/.test(me.body);
   await check('/enquiries', mode === 'full' ? [200] : [303]);
   await check('/api/enquiries', mode === 'full' ? [405] : [503]);
   await check('/api/public/content', mode === 'full' ? [200] : [503]);

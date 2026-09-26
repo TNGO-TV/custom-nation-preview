@@ -13,6 +13,7 @@ import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { handleQuoteApi } from "../quote-api";
+import { handleClientAuthApi } from "../client-auth-api";
 import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 
@@ -43,6 +44,9 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   const path =
     decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") ||
     "/";
+  if (path === "/api/auth" || path.startsWith("/api/auth/")) {
+    return handleClientAuthApi(env.DB, request);
+  }
   // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
   if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {
     return Response.redirect("https://customnation.co.za/operations", 302);

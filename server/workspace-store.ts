@@ -242,6 +242,11 @@ export async function mutateWorkspace(
     });
   } else if (action === "save-quickbooks") {
     throw new Error("QuickBooks Online has been removed from Custom Nation.");
+  } else if (action === "accept-quote") {
+    // Client portal Accept is handled in custom-nation-access → handleQuoteApi
+    // (action accept-quote) with phone_verified session + Books invoice after accept.
+    // Staff Ops Accept uses /api/quote action accept / update-status→accepted.
+    throw new Error("Accept quote requires a signed-in client session.");
   } else if (action === "process-outbox") {
     ensureSettings(state);
     for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {

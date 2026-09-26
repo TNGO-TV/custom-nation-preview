@@ -1,6 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json" with { type: "json" };
 import type { StaffActor } from "./workspace-store";
-import { CnOdooError, createCnSalesQuotation, scrubPublicPayload } from "./odoo-cn";
+import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 
 type QuoteRow = {
   id: string;
@@ -17,7 +17,13 @@ type QuoteRow = {
   books_sale_order_id?: number;
   books_partner_id?: number;
   books_opportunity_id?: number;
+  books_invoice_id?: number;
+  books_invoice_state?: string;
 };
+
+type AcceptInvoiceOutcome =
+  | { ok: true; invoiceSkipped?: boolean; invoiceSkipReason?: string; invoice?: Awaited<ReturnType<typeof ensureCnInvoiceAfterAccept>> }
+  | { ok: false; status: number; error: string; code: string };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
 type JourneyRow = {
@@ -160,6 +166,104 @@ function ensureClient(state: Awaited<ReturnType<typeof loadState>>, quote: Quote
   return client;
 }
 
+
+function quoteAutomation(state: Awaited<ReturnType<typeof loadState>>) {
+  const raw = (state as { automation?: Record<string, unknown> }).automation || {};
+  return {
+    invoiceOnAccepted: raw.invoiceOnAccepted !== false,
+    invoiceSkipZero: raw.invoiceSkipZero !== false,
+  };
+}
+
+function openJourneyOnAccept(
+  state: Awaited<ReturnType<typeof loadState>>,
+  quote: QuoteRow,
+  now: string,
+) {
+  const client = ensureClient(state, quote);
+  if (
+    client &&
+    !state.journeys.some(
+      (journey: JourneyRow) => journey.client_id === client.id && journey.title.includes(quote.id.slice(0, 8)),
+    )
+  ) {
+    state.journeys.unshift({
+      id: crypto.randomUUID(),
+      client_id: client.id,
+      title: `Build ${quote.id.slice(0, 8).toUpperCase()}`,
+      status: "Booking Confirmed",
+      checks: [],
+      created_at: now,
+    });
+  }
+}
+
+/**
+ * Explicit accept signal only. Invoices Books (company 2) when SO+partner exist
+ * and automation allows; never invents a sale order; never emails / markSent.
+ */
+async function acceptQuoteWithBooksInvoice(
+  state: Awaited<ReturnType<typeof loadState>>,
+  quote: QuoteRow,
+  now: string,
+): Promise<AcceptInvoiceOutcome> {
+  const auto = quoteAutomation(state);
+  const needsInvoice = auto.invoiceOnAccepted && !(auto.invoiceSkipZero && !(quote.total_cents > 0));
+
+  if (needsInvoice) {
+    const saleOrderId = Number(quote.books_sale_order_id);
+    const partnerId = Number(quote.books_partner_id);
+    if (
+      !Number.isInteger(saleOrderId) ||
+      saleOrderId <= 0 ||
+      !Number.isInteger(partnerId) ||
+      partnerId <= 0
+    ) {
+      return {
+        ok: false,
+        status: 400,
+        error: "Send to Odoo first",
+        code: "SEND_TO_ODOO_REQUIRED",
+      };
+    }
+
+    // Explicit accept signal in-process (accepted:true equivalent) before Books invoice.
+    // Persist only after invoice succeeds (caller saveState on ok).
+    quote.status = "accepted";
+    quote.updated_at = now;
+    try {
+      const invoice = await ensureCnInvoiceAfterAccept({ saleOrderId, partnerId });
+      if (invoice.invoiceId) {
+        quote.books_invoice_id = invoice.invoiceId;
+        quote.books_invoice_state = invoice.invoiceStates[0] || "";
+      }
+      openJourneyOnAccept(state, quote, now);
+      return { ok: true, invoice };
+    } catch (error) {
+      quote.status = "quoted";
+      if (error instanceof CnOdooError) {
+        return { ok: false, status: error.status, error: error.message, code: error.code };
+      }
+      console.error("[quote] accept invoice failed");
+      return {
+        ok: false,
+        status: 503,
+        error: "Could not create the invoice after accept.",
+        code: "INVOICE_AFTER_ACCEPT_FAILED",
+      };
+    }
+  }
+
+  quote.status = "accepted";
+  quote.updated_at = now;
+  openJourneyOnAccept(state, quote, now);
+  return {
+    ok: true,
+    invoiceSkipped: true,
+    invoiceSkipReason: !auto.invoiceOnAccepted ? "automation-off" : "zero",
+  };
+}
+
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
   if (request.method === "GET") {
     const state = await loadState(db);
@@ -180,6 +284,43 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   const state = await loadState(db);
   const now = new Date().toISOString();
   const action = String(body.action || "");
+
+  // Portal accept-quote: signed-in client only (fail closed for guests).
+  if (action === "accept-quote") {
+    const portal = sessionClient(state, request);
+    if (!portal || !portal.phone_verified) {
+      return json(401, {
+        error: "Register and sign in before accepting a quote.",
+        code: "CLIENT_SIGNIN_REQUIRED",
+      });
+    }
+    const quote = state.quoteRequests.find(
+      (row: QuoteRow) => row.id === String(body.quoteId || body.id || ""),
+    );
+    if (!quote) return json(404, { error: "Quote not found." });
+    if (quote.email.toLowerCase() !== portal.email.toLowerCase()) {
+      return json(401, {
+        error: "Sign in with your verified account to accept this quote.",
+        code: "CLIENT_SIGNIN_REQUIRED",
+      });
+    }
+    if (quote.status !== "quoted" && quote.status !== "accepted") {
+      return json(400, { error: "There is no quote waiting for your acceptance." });
+    }
+    const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
+    if (!outcome.ok) {
+      return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
+    }
+    await saveState(db, state);
+    return scrubbed(200, {
+      ok: true,
+      quote,
+      accepted: true,
+      invoiceSkipped: outcome.invoiceSkipped ?? false,
+      invoiceSkipReason: outcome.invoiceSkipReason,
+      invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,
+    });
+  }
 
   if (
     action === "update-status" ||
@@ -234,19 +375,22 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         console.error("[quote] send-to-odoo failed");
         return json(503, { error: "Could not create the Sales quotation. Please try again." });
       }
-    } else if (action === "accept") {
-      quote.status = "accepted";
-      const client = ensureClient(state, quote);
-      if (client && !state.journeys.some((journey: JourneyRow) => journey.client_id === client.id && journey.title.includes(quote.id.slice(0, 8)))) {
-        state.journeys.unshift({
-          id: crypto.randomUUID(),
-          client_id: client.id,
-          title: `Build ${quote.id.slice(0, 8).toUpperCase()}`,
-          status: "Booking Confirmed",
-          checks: [],
-          created_at: now,
-        });
+    } else if (action === "accept" || (action === "update-status" && String(body.status || "") === "accepted")) {
+      // Staff Ops Accept (action accept or update-status→accepted). Invoice only after this accept signal.
+      if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
+      const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
+      if (!outcome.ok) {
+        return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
       }
+      await saveState(db, state);
+      return scrubbed(200, {
+        ok: true,
+        quote,
+        accepted: true,
+        invoiceSkipped: outcome.invoiceSkipped ?? false,
+        invoiceSkipReason: outcome.invoiceSkipReason,
+        invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,
+      });
     } else {
       quote.status = String(body.status || quote.status);
       if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;

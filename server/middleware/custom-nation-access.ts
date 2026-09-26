@@ -87,17 +87,38 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       );
     }
     if (path === "/api/workspace") {
+      if (request.method === "POST") {
+        const body = (await boundedJson(request)) as Record<string, unknown>;
+        // Client portal Accept quote — require portal session inside handleQuoteApi; guests fail closed.
+        if (String(body.action || "") === "accept-quote") {
+          return handleQuoteApi(
+            env.DB,
+            new Request(request.url, {
+              method: "POST",
+              headers: request.headers,
+              body: JSON.stringify({
+                ...body,
+                action: "accept-quote",
+                quoteId: body.quoteId || body.id,
+              }),
+            }),
+            staffUser(request, authEnv),
+          );
+        }
+        const user = staffUser(request, authEnv);
+        if (!user) return json(401, { error: "Staff sign-in required." });
+        try {
+          return json(200, await mutateWorkspace(env.DB, user, body));
+        } catch (error) {
+          return json(400, {
+            error: error instanceof Error ? error.message : "Please try again.",
+          });
+        }
+      }
       const user = staffUser(request, authEnv);
       if (!user) return json(401, { error: "Staff sign-in required." });
       if (request.method === "GET") return json(200, await readStaffWorkspace(env.DB, user));
-      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-      try {
-        return json(200, await mutateWorkspace(env.DB, user, await boundedJson(request)));
-      } catch (error) {
-        return json(400, {
-          error: error instanceof Error ? error.message : "Please try again.",
-        });
-      }
+      return json(405, { error: "Method not allowed." });
     }
     if (path === "/api/quote") {
       return handleQuoteApi(env.DB, request, staffUser(request, authEnv));

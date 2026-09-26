@@ -47,3 +47,25 @@ test("Coming Soon stays on and CRM stays on company 2", () => {
   assert.doesNotMatch(quote, /workers\.dev/i);
   assert.match(access, /\/api\/crm\/health/);
 });
+
+test("accept → Books invoice is wired on quote accept paths only", () => {
+  const quote = read("server/quote-api.ts");
+  const access = read("server/middleware/custom-nation-access.ts");
+  const store = read("server/workspace-store.ts");
+  const gate = read("src/lib/coming-soon-gate.ts");
+
+  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(quote, /ensureCnInvoiceAfterAccept/);
+  assert.match(quote, /acceptQuoteWithBooksInvoice/);
+  assert.match(quote, /SEND_TO_ODOO_REQUIRED/);
+  assert.match(quote, /Send to Odoo first/);
+  assert.match(quote, /action === "accept-quote"/);
+  assert.match(quote, /accepted: true/);
+  assert.match(quote, /invoiceSkipZero/);
+  assert.match(quote, /books_invoice_id/);
+  assert.doesNotMatch(quote, /markSent:\s*true/);
+  assert.doesNotMatch(quote, /action_quotation_sent/);
+  assert.match(access, /accept-quote/);
+  assert.match(access, /handleQuoteApi/);
+  assert.match(store, /action === "accept-quote"/);
+});

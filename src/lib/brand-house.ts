@@ -8,10 +8,10 @@ const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
   grayboe: "/images/brand-photography/grayboe/flagstaff-hero.jpg",
   "international-barrels": "/images/brand-photography/international-barrels/hmb-6.jpg",
-  "american-rifle-company": "/images/brands/arc/xylo-lifestyle.jpg",
-  voere: "/images/brand-photography/voere/action-days-1.jpg",
+  "american-rifle-company": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
+  voere: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
-  "falcon-optics": "/images/originals/falcon-s10i-leaves.jpg",
+  "falcon-optics": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",
   mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",
 };
 
@@ -51,7 +51,7 @@ const models: Record<string, string> = {
   "arc-xylo": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg",
   "hst-a30": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
   "hst-a30s": "/images/brand-photography/hst-mechanik/hst-a30s-custom-nation.jpg",
-  "falcon-s40i": "/images/falcon-s40i.jpg",
+  "falcon-s40i": "/images/brand-photography/falcon/falcon-s40i-plus-custom-nation.jpg",
   "falcon-t50i": "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
   "falcon-endura-s10i": "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
 };

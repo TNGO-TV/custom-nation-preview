@@ -27,7 +27,7 @@
       "logoHeight": 100,
       "relationship": "exclusive",
       "sortOrder": 0,
-      "heroImage": "/images/brands/american-rifle-company.png",
+      "heroImage": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
       "heroAlt": "American Rifle Company logo",
       "heroFit": "contain",
       "gallery": [
@@ -38,6 +38,18 @@
         {
           "src": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg",
           "caption": "ARC Xylo chassis"
+        },
+        {
+          "src": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
+          "caption": "Xylo in country"
+        },
+        {
+          "src": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-chassis-custom-nation.jpg",
+          "caption": "Xylo chassis"
+        },
+        {
+          "src": "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-a-custom-nation.jpg",
+          "caption": "Coup de Gr\u00e2ce"
         }
       ],
       "films": []
@@ -226,21 +238,29 @@
       "logoHeight": 160,
       "relationship": "exclusive",
       "sortOrder": 3,
-      "heroImage": "/images/brands/international-barrels.png",
+      "heroImage": "/images/brand-photography/international-barrels/hmb-6.jpg",
       "heroAlt": "IBI Precision Systems logo",
       "heroFit": "contain",
       "gallery": [
         {
-          "src": "/images/brand-photography/international-barrels/workshop-detail.jpg",
-          "caption": "Close view of machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+          "src": "/images/brand-photography/international-barrels/deuce-left-ss.jpg",
+          "caption": "Deuce 2.0 stainless"
         },
         {
-          "src": "/images/brand-photography/international-barrels/workshop-equipment.jpg",
-          "caption": "Workbenches and machinery in the IBI workshop \u2014 workshop photograph, not a finished product variant."
+          "src": "/images/brand-photography/international-barrels/ibi-carbon-fiber-custom-nation.jpg",
+          "caption": "Carbon Fiber"
         },
         {
-          "src": "/images/brand-photography/international-barrels/workshop-machinery.jpg",
-          "caption": "Close view of fixtures and machinery at IBI \u2014 workshop photograph, not a finished product variant."
+          "src": "/images/brand-photography/international-barrels/ibi-rimfire-prefit-custom-nation.jpg",
+          "caption": "Rimfire Prefit"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/ultimatum-hmb-tactical.jpg",
+          "caption": "HMB Tactical"
+        },
+        {
+          "src": "/images/brand-photography/international-barrels/hmb-6.jpg",
+          "caption": "HMB"
         }
       ],
       "films": []
@@ -269,29 +289,29 @@
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 4,
-      "heroImage": "/images/brands/voere.png",
+      "heroImage": "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
       "heroAlt": "VOERE logo",
       "heroFit": "contain",
       "gallery": [
         {
-          "src": "/images/collection/voere-victor-3-rimfire.png",
-          "caption": "VOERE Victor 3 Rimfire"
+          "src": "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
+          "caption": "Action Days"
         },
         {
-          "src": "/images/collection/voere-victor-3-alpha.png",
-          "caption": "VOERE Victor 3 Alpha"
+          "src": "/images/brand-photography/voere/action-days-2.jpg",
+          "caption": "Action Days"
         },
         {
-          "src": "/images/collection/voere-m2.png",
-          "caption": "VOERE M2 Tactical"
+          "src": "/images/brand-photography/voere/action-days-3.jpg",
+          "caption": "Action Days"
         },
         {
-          "src": "/images/collection/voere-x3.png",
-          "caption": "VOERE X3"
+          "src": "/images/brand-photography/voere/voere-m2-custom-nation.jpg",
+          "caption": "M2 Tactical"
         },
         {
-          "src": "/images/collection/voere-x5.png",
-          "caption": "VOERE X5"
+          "src": "/images/brand-photography/voere/voere-victor-3-custom-nation.jpg",
+          "caption": "Victor 3"
         }
       ],
       "films": []
@@ -373,21 +393,29 @@
       "logoHeight": 200,
       "relationship": "exclusive",
       "sortOrder": 6,
-      "heroImage": "/images/brands/falcon-optics-cream.png",
+      "heroImage": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",
       "heroAlt": "Falcon Optical Systems logo",
       "heroFit": "contain",
       "gallery": [
         {
-          "src": "/images/falcon-s40i.jpg",
-          "caption": "Falcon S40i+ \u2014 house photography"
+          "src": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",
+          "caption": "In country"
         },
         {
           "src": "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
-          "caption": "Falcon T50i+ \u2014 product photograph."
+          "caption": "T50i+"
+        },
+        {
+          "src": "/images/brand-photography/falcon/falcon-s40i-plus-custom-nation.jpg",
+          "caption": "S40i+"
         },
         {
           "src": "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
-          "caption": "Falcon Endura S10i+ \u2014 product photograph."
+          "caption": "Endura S10i+"
+        },
+        {
+          "src": "/images/brand-photography/falcon/falcon-s40i-kit-custom-nation.jpg",
+          "caption": "S40i+ kit"
         }
       ],
       "films": []

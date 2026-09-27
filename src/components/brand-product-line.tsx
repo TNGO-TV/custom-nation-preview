@@ -2,14 +2,18 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
+import { salesFor } from "@/lib/brand-sales";
 import { brandTileForSlug, type BrandTileSku } from "@/lib/brand-tile-skus";
+import { modelHousePhoto, photoHouseFit } from "@/lib/brand-house";
 
 /**
- * Exclusive-brand product line. One company-2 tile per house.
- * Signed-in clients create an on-site quote with lines[].code.
- * Staff Send→Books is a later Ops step — this component never calls it.
+ * Exclusive-brand product line.
+ * The page shows house models (photo + name). The mapped company-2 tile is
+ * used only inside the quote POST. Books codes are never printed.
  */
 export function BrandProductLine({ brandSlug }: { brandSlug: string }) {
+  const sales = salesFor(brandSlug);
+  const models = sales?.models ?? [];
   const tile = brandTileForSlug(brandSlug);
   const sellable = Boolean(tile?.defaultCode && tile.name);
 
@@ -19,26 +23,34 @@ export function BrandProductLine({ brandSlug }: { brandSlug: string }) {
         <span className="red-line" />
         Product line
       </p>
-      <h2>Product line</h2>
-      <ol className="brand-product-slots">
-        {sellable && tile ? (
-          <BrandTileQuote brandSlug={brandSlug} tile={tile} />
-        ) : (
-          <li className="brand-product-tile is-disabled" data-brand-slug={brandSlug} data-sku-state="NO_ODOO_SKU">
-            <div className="brand-product-visual" aria-hidden="true" />
-            <div className="brand-product-copy">
-              <h3>No company-2 SKU</h3>
-              <p>
-                {brandSlug === "voere" ? "VOERE" : "This brand"} has no Books product on company 2 yet. This tile cannot
-                request a quotation.
-              </p>
-              <button type="button" className="button outline" disabled>
-                Quote unavailable
-              </button>
-            </div>
-          </li>
-        )}
-      </ol>
+      <h2>{sales?.collectionTitle || "Product line"}</h2>
+      {models.length ? (
+        <ol className="brand-product-slots">
+          {models.map((model) => {
+            const image = model.image || modelHousePhoto(model.slug);
+            return (
+              <li className="brand-product-tile" data-brand-slug={brandSlug} data-model={model.slug} key={model.slug}>
+                <div className={`brand-product-visual${image ? " has-photo" : ""} house-frame fit-${image ? photoHouseFit(image) : "contain"}`}>
+                  {image ? <img src={image} alt={model.name} loading="lazy" decoding="async" /> : null}
+                </div>
+                <div className="brand-product-copy">
+                  <h3>{model.name}</h3>
+                  {model.line ? <p>{model.line}</p> : null}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      {sellable && tile ? (
+        <BrandTileQuote brandSlug={brandSlug} tile={tile} />
+      ) : (
+        <p className="brand-product-note">
+          {brandSlug === "voere"
+            ? "VOERE has no company-2 product yet. Ask Operations when you want a quotation."
+            : "A quotation for this house goes through the builder once you are signed in."}
+        </p>
+      )}
     </section>
   );
 }
@@ -80,44 +92,33 @@ function BrandTileQuote({ brandSlug, tile }: { brandSlug: string; tile: BrandTil
   }
 
   return (
-    <li
-      className="brand-product-tile"
-      data-brand-slug={brandSlug}
-      data-default-code={code}
-      data-sku-state="ready"
-    >
-      <div className={`brand-product-visual${tile.image ? " has-photo" : ""}`}>
-        {tile.image ? <img src={tile.image} alt={tile.label} loading="lazy" decoding="async" /> : null}
-      </div>
-      <div className="brand-product-copy">
-        <h3>{tile.label}</h3>
-        {tile.name !== tile.label ? <p>{tile.name}</p> : null}
-        <p className="brand-product-code">Code {code}</p>
-        {doneId ? (
-          <p className="brand-product-note" role="status">
-            Quote received ({doneId.slice(0, 8).toUpperCase()}). Operations reviews it before Books. Code {code}.
-          </p>
-        ) : signedIn ? (
-          <>
-            <button type="button" className="button red" disabled={busy} onClick={() => void requestQuote()}>
-              Request a quote <ArrowUpRight size={18} />
-            </button>
-            {error ? (
-              <p className="brand-product-note" role="alert">
-                {error}
-              </p>
-            ) : null}
-          </>
-        ) : loading ? (
-          <button type="button" className="button red" disabled>
-            Sign in to get a quote <ArrowUpRight size={18} />
+    <div className="brand-product-quote" data-brand-slug={brandSlug} data-sku-state="ready">
+      <h3>{tile.label}</h3>
+      {tile.name !== tile.label ? <p>{tile.name}</p> : null}
+      {doneId ? (
+        <p className="brand-product-note" role="status">
+          Quote received ({doneId.slice(0, 8).toUpperCase()}). Operations reviews it before Books.
+        </p>
+      ) : signedIn ? (
+        <>
+          <button type="button" className="button red" disabled={busy} onClick={() => void requestQuote()}>
+            Request a quote <ArrowUpRight size={18} />
           </button>
-        ) : (
-          <Link className="button red" href="/account">
-            Sign in to get a quote <ArrowUpRight size={18} />
-          </Link>
-        )}
-      </div>
-    </li>
+          {error ? (
+            <p className="brand-product-note" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </>
+      ) : loading ? (
+        <button type="button" className="button red" disabled>
+          Sign in to get a quote <ArrowUpRight size={18} />
+        </button>
+      ) : (
+        <Link className="button red" href="/account">
+          Sign in to get a quote <ArrowUpRight size={18} />
+        </Link>
+      )}
+    </div>
   );
 }

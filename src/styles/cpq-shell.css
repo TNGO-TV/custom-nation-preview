@@ -55,6 +55,11 @@
   background: #f7f4ec;
   display: block;
 }
+.cpq-visual-empty {
+  width: 100%;
+  height: 148px;
+  background: #f7f4ec;
+}
 .cpq-visual-frame figcaption {
   display: flex;
   flex-direction: column;

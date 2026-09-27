@@ -44,8 +44,8 @@ export const STOCK_FAMILIES: PhotoCard[] = [
   {
     id: "grayboe",
     name: "Grayboe",
-    image: `${GB}/eagle-lifestyle-0G7A2874.jpg`,
-    preview: `${GB}/eagle-lifestyle-DSC02482.jpg`,
+    image: `${GB}/flagstaff-hero.jpg`,
+    preview: `${GB}/flagstaff-field-a.jpg`,
   },
   {
     id: "hardy",
@@ -515,6 +515,7 @@ export type VisualFrame = {
 };
 
 function stockPhoto(b: RifleBuild) {
+  if (!b.stockFamily) return "";
   if (b.stockFamily === "grayboe" && b.stockModel) {
     const model = GRAYBOE_MODELS.find((item) => item.id === b.stockModel);
     if (model?.image) return model.image;
@@ -523,16 +524,18 @@ function stockPhoto(b: RifleBuild) {
     const model = HARDY_STOCKS.find((item) => item.id === b.stockModel);
     if (model?.image) return model.image;
   }
-  return STOCK_FAMILIES.find((item) => item.id === b.stockFamily)?.image || STOCK_FAMILIES[0].image;
+  return STOCK_FAMILIES.find((item) => item.id === b.stockFamily)?.image || "";
 }
 
 function actionPhoto(b: RifleBuild) {
+  if (!b.actionBrand) return "";
   const model = (ACTION_MODELS[b.actionBrand] || []).find((item) => item.id === b.actionModel);
   if (model?.image) return model.image;
-  return ACTION_BRANDS.find((item) => item.id === b.actionBrand)?.image || ARC_ACTION;
+  return ACTION_BRANDS.find((item) => item.id === b.actionBrand)?.image || "";
 }
 
 function barrelPhoto(b: RifleBuild) {
+  if (!b.barrelBrand) return "";
   if (b.barrelBrand === "hardy") {
     if (b.barrelFamily === "Stainless Steel") return `${BARREL_HOUSE}/stainless-steel-house.jpg`;
     if (b.barrelFamily === "Fluted") return "/images/hardy-catalogue/barrel-fluted.jpg";
@@ -541,10 +544,11 @@ function barrelPhoto(b: RifleBuild) {
   if (b.barrelFamily === "stainless") return IBI_BARREL_SS;
   if (b.barrelFamily === "carbon") return IBI_BARREL_CARBON;
   if (b.barrelFamily === "rimfire") return IBI_BARREL_RIM;
-  return BARREL_BRANDS.find((item) => item.id === b.barrelBrand)?.image || IBI_BARREL_SS;
+  return BARREL_BRANDS.find((item) => item.id === b.barrelBrand)?.image || "";
 }
 
-function triggerPhoto() {
+function triggerPhoto(b: RifleBuild) {
+  if (!b.triggerKind) return "";
   return TRIGGER_LEVERS.find((item) => item.image)?.image || TRIGGER_PHOTO;
 }
 
@@ -553,10 +557,10 @@ function glassPhoto(b: RifleBuild) {
     const card = ACCESSORIES.find((item) => item.id === id);
     if (card?.image) return card.image;
   }
-  return ACCESSORIES.find((item) => item.id === "falcon-s40")?.image || GLASS_LEAD;
+  return "";
 }
 
-/** Stock, action, barrel, trigger, and glass stills. Always filled — never an empty well. */
+/** Stock, action, barrel, trigger, and glass stills. Empty src until the slot is chosen. */
 export function buildVisualStack(b: RifleBuild): VisualFrame[] {
   const stockChosen = Boolean(b.stockFamily);
   const actionChosen = Boolean(b.actionBrand);
@@ -568,35 +572,35 @@ export function buildVisualStack(b: RifleBuild): VisualFrame[] {
       id: "stock",
       label: "Stock",
       src: stockPhoto(b),
-      caption: stockChosen ? stockLabel(b) : "Grayboe",
+      caption: stockChosen ? stockLabel(b) : "",
       chosen: stockChosen,
     },
     {
       id: "action",
       label: "Action",
       src: actionPhoto(b),
-      caption: actionChosen ? actionLabel(b) : "ARC Coup de Grâce",
+      caption: actionChosen ? actionLabel(b) : "",
       chosen: actionChosen,
     },
     {
       id: "barrel",
       label: "Barrel",
       src: barrelPhoto(b),
-      caption: barrelChosen ? barrelLabel(b) : "IBI",
+      caption: barrelChosen ? barrelLabel(b) : "",
       chosen: barrelChosen,
     },
     {
       id: "trigger",
       label: "Trigger",
-      src: triggerPhoto(),
-      caption: triggerChosen ? triggerLabel(b) : "TriggerTech Diamond",
+      src: triggerPhoto(b),
+      caption: triggerChosen ? triggerLabel(b) : "",
       chosen: triggerChosen,
     },
     {
       id: "glass",
       label: "Glass",
       src: glassPhoto(b),
-      caption: glassNames.length ? glassNames.join(" · ") : "Falcon S40i+",
+      caption: glassNames.length ? glassNames.join(" · ") : "",
       chosen: glassNames.length > 0,
     },
   ];
@@ -605,5 +609,5 @@ export function buildVisualStack(b: RifleBuild): VisualFrame[] {
 export function buildHero(b: RifleBuild, step: number) {
   const slot: VisualSlot =
     step === 1 ? "action" : step === 2 ? "barrel" : step === 3 ? "trigger" : step === 4 ? "glass" : "stock";
-  return buildVisualStack(b).find((frame) => frame.id === slot)?.src || stockPhoto(b);
+  return buildVisualStack(b).find((frame) => frame.id === slot)?.src || "";
 }

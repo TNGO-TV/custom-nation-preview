@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
+import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { priceForBuild } from "@/lib/configurator-price";
@@ -16,7 +17,6 @@ import {
   actionReady,
   barrelLabel,
   barrelReady,
-  buildHero,
   buildLines,
   emptyBuild,
   specFamilyFromBuild,
@@ -26,6 +26,7 @@ import {
   triggerLabel,
   triggerReady,
   type RifleBuild,
+  type VisualSlot,
 } from "@/lib/rifle-builder";
 
 type Props = { terms: string; client: ClientSession };
@@ -75,7 +76,6 @@ export function RifleConfigurator({ terms, client }: Props) {
   });
   const lines = useMemo(() => buildLines(build), [build]);
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
-  const hero = buildHero(build, step);
   const chosen = useMemo(() => {
     const rows: { label: string; value: string }[] = [];
     const stock = stockLabel(build);
@@ -185,8 +185,8 @@ export function RifleConfigurator({ terms, client }: Props) {
             YOUR BUILD
           </div>
           <h2>This rifle.</h2>
-          <div className="configurator-hero">
-            {hero ? <img src={hero} alt="" /> : <span className="configurator-hero-empty">House photo</span>}
+          <div className="cpq-photo-well configurator-visual">
+            <ConfiguratorVisual build={build} active={visualSlot(current.id)} />
           </div>
           <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
           {chosen.length === 0 ? (
@@ -326,6 +326,12 @@ export function RifleConfigurator({ terms, client }: Props) {
       </div>
     </div>
   );
+}
+
+function visualSlot(id: string): VisualSlot | null {
+  if (id === "accessories") return "glass";
+  if (id === "stock" || id === "action" || id === "barrel" || id === "trigger") return id;
+  return null;
 }
 
 function isBuilderStep(id: string): id is BuilderStepId {

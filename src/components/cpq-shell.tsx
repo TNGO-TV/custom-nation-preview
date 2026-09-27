@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
+import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { formatZar, priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
@@ -9,7 +10,6 @@ import {
   accessoryLabels,
   actionLabel,
   barrelLabel,
-  buildHero,
   buildLines,
   emptyBuild,
   specFamilyFromBuild,
@@ -17,6 +17,7 @@ import {
   stockReady,
   triggerLabel,
   type RifleBuild,
+  type VisualSlot,
 } from "@/lib/rifle-builder";
 
 const CPQ_STEPS: { id: string; label: string; builder: BuilderStepId }[] = [
@@ -49,21 +50,10 @@ function specValue(build: RifleBuild, id: string) {
   return "";
 }
 
-function stepChosen(build: RifleBuild, step: number) {
-  if (step === 0) return Boolean(build.stockFamily);
-  if (step === 1) return Boolean(build.actionBrand);
-  if (step === 2) return Boolean(build.barrelBrand);
-  if (step === 3) return Boolean(build.triggerKind);
-  if (step === 4) return accessoryLabels(build).length > 0;
-  return false;
-}
-
-/** House photo for the active choice, or the latest earlier choice. Empty well until then. */
-function housePhoto(build: RifleBuild, step: number) {
-  for (let index = Math.min(step, CPQ_STEPS.length - 1); index >= 0; index -= 1) {
-    if (stepChosen(build, index)) return buildHero(build, index);
-  }
-  return "";
+function visualSlot(step: number): VisualSlot {
+  const id = CPQ_STEPS[step]?.id;
+  if (id === "stock" || id === "action" || id === "barrel" || id === "trigger" || id === "glass") return id;
+  return "stock";
 }
 
 /** Shared sale and staff configurator. Same builder, company-2 price, and quote as customise. */
@@ -115,7 +105,6 @@ export function CpqShell() {
 
   const lines = useMemo(() => buildLines(build), [build]);
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
-  const hero = housePhoto(build, step);
   const active = CPQ_STEPS[step] ?? CPQ_STEPS[0];
   const quoteReason = quoteRequestReason({
     signedIn,
@@ -168,13 +157,13 @@ export function CpqShell() {
   return (
     <div className="cpq-shell">
       <div className="cpq-stage">
-        <section className="cpq-panel cpq-visual" aria-label="House photo">
+        <section className="cpq-panel cpq-visual" aria-label="Visual">
           <p className="eyebrow">
             <span className="red-line" />
             Visual
           </p>
-          <div className="cpq-photo-well" aria-hidden="true">
-            {hero ? <img src={hero} alt="" /> : null}
+          <div className="cpq-photo-well">
+            <ConfiguratorVisual build={build} active={visualSlot(step)} />
           </div>
         </section>
         <aside className="cpq-panel cpq-price" aria-label="Price">

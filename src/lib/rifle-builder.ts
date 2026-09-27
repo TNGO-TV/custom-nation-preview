@@ -24,6 +24,20 @@ const IBI_HOUSE = "/images/brand-photography/international-barrels";
 const HARDY_HOUSE = "/images/brand-photography/hardy";
 const ARC = "/images/brand-photography/american-rifle-company";
 const HST = "/images/brand-photography/hst-mechanik";
+const BARREL_HOUSE = "/images/brand-photography/barrels";
+const FALCON = "/images/brand-photography/falcon";
+/** Coup de Grâce action stills. Xylo files are the stock, not this action. */
+const ARC_ACTION = `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`;
+const ARC_ACTION_FIELD = `${ARC}/american-rifle-company-coup-de-grace-a-custom-nation.jpg`;
+/** HMB action stills. Deuce and the barrels/ house files are barrels. */
+const IBI_ACTION = `${IBI_HOUSE}/ibi-hmb-action-custom-nation.jpg`;
+const IBI_ACTION_FIELD = `${IBI_HOUSE}/ultimatum-hmb-ss.jpg`;
+const IBI_BARREL_SS = `${IBI_HOUSE}/deuce-left-ss.jpg`;
+const IBI_BARREL_CARBON = `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`;
+const IBI_BARREL_RIM = `${IBI_HOUSE}/rimfire-prefit.jpg`;
+const HARDY_BARREL = `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`;
+const TRIGGER_PHOTO = "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg";
+const GLASS_LEAD = `${FALCON}/falcon-s40i-plus-custom-nation.jpg`;
 
 /** Live exclusive houses only. No associated SKUs. No workshop/lathe stills. */
 export const STOCK_FAMILIES: PhotoCard[] = [
@@ -133,14 +147,14 @@ export const ACTION_BRANDS: PhotoCard[] = [
   {
     id: "arc",
     name: "ARC Coup de Grâce",
-    image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
-    preview: `/images/brands/arc/xylo-lifestyle.jpg`,
+    image: ARC_ACTION,
+    preview: ARC_ACTION_FIELD,
   },
   {
     id: "ibi-hmb",
     name: "IBI HMB",
-    image: `${IBI_HOUSE}/hmb-6.jpg`,
-    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
+    image: IBI_ACTION,
+    preview: IBI_ACTION_FIELD,
   },
   {
     id: "hst",
@@ -155,16 +169,16 @@ export const ACTION_MODELS: Record<string, PhotoCard[]> = {
     {
       id: "cdg",
       name: "Coup de Grâce",
-      image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
-      preview: `/images/brands/arc/xylo-lifestyle.jpg`,
+      image: ARC_ACTION,
+      preview: ARC_ACTION_FIELD,
     },
   ],
   "ibi-hmb": [
     {
       id: "hmb-tactical",
       name: "HMB Tactical",
-      image: `${IBI_HOUSE}/hmb-6.jpg`,
-      preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
+      image: IBI_ACTION,
+      preview: `${IBI_HOUSE}/ultimatum-hmb-tactical.jpg`,
     },
   ],
   hst: [
@@ -195,14 +209,14 @@ export const BARREL_BRANDS: PhotoCard[] = [
   {
     id: "ibi",
     name: "IBI",
-    image: `${IBI_HOUSE}/hmb-6.jpg`,
-    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
+    image: IBI_BARREL_SS,
+    preview: `${BARREL_HOUSE}/stainless-steel-house.jpg`,
   },
   {
     id: "hardy",
     name: "Hardy",
-    image: `${HARDY_HOUSE}/hardy-rifle-hybrid-custom-nation.jpg`,
-    preview: `${HARDY_HOUSE}/hardy-rifle-hybrid-hero-custom-nation.jpg`,
+    image: HARDY_BARREL,
+    preview: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
   },
 ];
 
@@ -210,19 +224,19 @@ export const IBI_FAMILIES: PhotoCard[] = [
   {
     id: "stainless",
     name: "Stainless Steel",
-    image: `${IBI_HOUSE}/deuce-left-ss.jpg`,
-    preview: `${IBI_HOUSE}/deuce-left-ss.jpg`,
+    image: IBI_BARREL_SS,
+    preview: `${IBI_HOUSE}/deuce-right-ss.jpg`,
   },
   {
     id: "carbon",
     name: "Carbon Fiber",
-    image: `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`,
-    preview: `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`,
+    image: IBI_BARREL_CARBON,
+    preview: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
   },
   {
     id: "rimfire",
     name: "Rimfire",
-    image: `${IBI_HOUSE}/rimfire-prefit.jpg`,
+    image: IBI_BARREL_RIM,
     preview: `${IBI_HOUSE}/rimfire-drop-in.jpg`,
   },
 ];
@@ -289,33 +303,33 @@ export const LW_CALIBRES: string[] = [];
 export const LW_THREADS: string[] = [];
 
 export const TRIGGER_LEVERS: PhotoCard[] = [
-  { id: "flat", name: "Flat lever", image: "", preview: "" },
-  { id: "round", name: "Round lever", image: "", preview: "" },
+  { id: "flat", name: "Flat lever", image: TRIGGER_PHOTO, preview: TRIGGER_PHOTO },
+  { id: "round", name: "Round lever", image: TRIGGER_PHOTO, preview: TRIGGER_PHOTO },
 ];
 
 export const ACCESSORIES: PhotoCard[] = [
   {
     id: "hardy-can",
     name: "Hardy suppressor",
-    image: `${HARDY_HOUSE}/hardy-rifle-hybrid-custom-nation.jpg`,
+    image: "/images/hardy-catalogue/suppressors-lineup.jpg",
   },
   {
     id: "falcon-s40",
     name: "Falcon S40i+",
-    image: "/images/falcon-s40i.jpg",
-    preview: "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
+    image: GLASS_LEAD,
+    preview: `${FALCON}/falcon-s40i-kit-custom-nation.jpg`,
   },
   {
     id: "falcon-t50",
     name: "Falcon T50i+",
-    image: "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg",
-    preview: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
+    image: `${FALCON}/falcon-t50i-plus-custom-nation.jpg`,
+    preview: `${FALCON}/falcon-s10i-leaves-custom-nation.jpg`,
   },
   {
     id: "falcon-endura",
     name: "Falcon Endura S10i+",
-    image: "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg",
-    preview: "/images/falcon-s40i.jpg",
+    image: `${FALCON}/falcon-endura-s10i-plus-custom-nation.jpg`,
+    preview: `${FALCON}/falcon-s40i-kit-custom-nation.jpg`,
   },
 ];
 
@@ -490,34 +504,106 @@ export function buildLines(b: RifleBuild): BuildLine[] {
   return lines.filter((line) => line.name);
 }
 
-export function buildHero(b: RifleBuild, step: number) {
-  if (step === 0) {
-    if (b.stockFamily === "grayboe" && b.stockModel) {
-      const model = GRAYBOE_MODELS.find((m) => m.id === b.stockModel);
-      return model?.preview || model?.image || `${GB}/eagle-lifestyle-DSC02482.jpg`;
-    }
-    if (b.stockFamily) {
-      const fam = STOCK_FAMILIES.find((f) => f.id === b.stockFamily);
-      return fam?.preview || fam?.image || `${GB}/eagle-lifestyle-DSC02482.jpg`;
-    }
-    return `${GB}/eagle-lifestyle-DSC02482.jpg`;
-  }
-  if (step === 1) {
-    const brand = ACTION_BRANDS.find((f) => f.id === b.actionBrand);
-    return brand?.preview || brand?.image || `${ARC}/american-rifle-company-xylo-custom-nation.jpg`;
-  }
-  if (step === 2) {
-    if (b.barrelFamily === "stainless") return `${IBI_HOUSE}/deuce-left-ss.jpg`;
-    if (b.barrelFamily === "carbon") return `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`;
-    if (b.barrelFamily === "rimfire") return `${IBI_HOUSE}/rimfire-prefit.jpg`;
-    const brand = BARREL_BRANDS.find((f) => f.id === b.barrelBrand);
-    return brand?.preview || brand?.image || `${IBI_HOUSE}/hmb-6.jpg`;
-  }
-  if (step === 3) return `${HST}/hst-a30-custom-nation.jpg`;
-  if (step === 4) return "/images/falcon-s40i.jpg";
+export type VisualSlot = "stock" | "action" | "barrel" | "trigger" | "glass";
+
+export type VisualFrame = {
+  id: VisualSlot;
+  label: string;
+  src: string;
+  caption: string;
+  chosen: boolean;
+};
+
+function stockPhoto(b: RifleBuild) {
   if (b.stockFamily === "grayboe" && b.stockModel) {
-    const model = GRAYBOE_MODELS.find((m) => m.id === b.stockModel);
-    return model?.preview || model?.image || `${GB}/eagle-lifestyle-DSC02482.jpg`;
+    const model = GRAYBOE_MODELS.find((item) => item.id === b.stockModel);
+    if (model?.image) return model.image;
   }
-  return `${GB}/eagle-lifestyle-DSC02482.jpg`;
+  if (b.stockFamily === "hardy" && b.stockModel) {
+    const model = HARDY_STOCKS.find((item) => item.id === b.stockModel);
+    if (model?.image) return model.image;
+  }
+  return STOCK_FAMILIES.find((item) => item.id === b.stockFamily)?.image || STOCK_FAMILIES[0].image;
+}
+
+function actionPhoto(b: RifleBuild) {
+  const model = (ACTION_MODELS[b.actionBrand] || []).find((item) => item.id === b.actionModel);
+  if (model?.image) return model.image;
+  return ACTION_BRANDS.find((item) => item.id === b.actionBrand)?.image || ARC_ACTION;
+}
+
+function barrelPhoto(b: RifleBuild) {
+  if (b.barrelBrand === "hardy") {
+    if (b.barrelFamily === "Stainless Steel") return `${BARREL_HOUSE}/stainless-steel-house.jpg`;
+    if (b.barrelFamily === "Fluted") return "/images/hardy-catalogue/barrel-fluted.jpg";
+    return HARDY_BARREL;
+  }
+  if (b.barrelFamily === "stainless") return IBI_BARREL_SS;
+  if (b.barrelFamily === "carbon") return IBI_BARREL_CARBON;
+  if (b.barrelFamily === "rimfire") return IBI_BARREL_RIM;
+  return BARREL_BRANDS.find((item) => item.id === b.barrelBrand)?.image || IBI_BARREL_SS;
+}
+
+function triggerPhoto() {
+  return TRIGGER_LEVERS.find((item) => item.image)?.image || TRIGGER_PHOTO;
+}
+
+function glassPhoto(b: RifleBuild) {
+  for (const id of b.accessories) {
+    const card = ACCESSORIES.find((item) => item.id === id);
+    if (card?.image) return card.image;
+  }
+  return ACCESSORIES.find((item) => item.id === "falcon-s40")?.image || GLASS_LEAD;
+}
+
+/** Stock, action, barrel, trigger, and glass stills. Always filled — never an empty well. */
+export function buildVisualStack(b: RifleBuild): VisualFrame[] {
+  const stockChosen = Boolean(b.stockFamily);
+  const actionChosen = Boolean(b.actionBrand);
+  const barrelChosen = Boolean(b.barrelBrand);
+  const triggerChosen = Boolean(triggerLabel(b));
+  const glassNames = accessoryLabels(b);
+  return [
+    {
+      id: "stock",
+      label: "Stock",
+      src: stockPhoto(b),
+      caption: stockChosen ? stockLabel(b) : "Grayboe",
+      chosen: stockChosen,
+    },
+    {
+      id: "action",
+      label: "Action",
+      src: actionPhoto(b),
+      caption: actionChosen ? actionLabel(b) : "ARC Coup de Grâce",
+      chosen: actionChosen,
+    },
+    {
+      id: "barrel",
+      label: "Barrel",
+      src: barrelPhoto(b),
+      caption: barrelChosen ? barrelLabel(b) : "IBI",
+      chosen: barrelChosen,
+    },
+    {
+      id: "trigger",
+      label: "Trigger",
+      src: triggerPhoto(),
+      caption: triggerChosen ? triggerLabel(b) : "TriggerTech Diamond",
+      chosen: triggerChosen,
+    },
+    {
+      id: "glass",
+      label: "Glass",
+      src: glassPhoto(b),
+      caption: glassNames.length ? glassNames.join(" · ") : "Falcon S40i+",
+      chosen: glassNames.length > 0,
+    },
+  ];
+}
+
+export function buildHero(b: RifleBuild, step: number) {
+  const slot: VisualSlot =
+    step === 1 ? "action" : step === 2 ? "barrel" : step === 3 ? "trigger" : step === 4 ? "glass" : "stock";
+  return buildVisualStack(b).find((frame) => frame.id === slot)?.src || stockPhoto(b);
 }

@@ -651,7 +651,9 @@ describe("CpqShell live builder", () => {
     assert.match(shell, /barrelLabel\(build\)/);
     assert.match(shell, /triggerLabel\(build\)/);
     assert.match(shell, /accessoryLabels\(build\)/);
-    assert.match(shell, /buildHero/);
+    assert.match(shell, /ConfiguratorVisual/);
+    assert.match(readSrc("../components/rifle-configurator.tsx"), /ConfiguratorVisual/);
+    assert.match(readSrc("../components/configurator-visual.tsx"), /buildVisualStack/);
     assert.match(shell, /signedInConfiguratorClient/);
     assert.match(shell, /quoteRequestReason/);
     assert.match(shell, /stockReady\(build\)/);

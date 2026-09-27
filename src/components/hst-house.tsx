@@ -40,6 +40,16 @@ export function HstHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
       <div className="wrap brand-house-body">
+        {sales?.story?.length ? (
+          <section className="brand-story">
+            <h2>{sales.headline || "The actions."}</h2>
+            <div>
+              {sales.story.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
         {stills.length || galleryStills.length ? (
           <HousePhotoScroller photos={[...stills, ...galleryStills]} label="HST Mechanik" />
         ) : null}

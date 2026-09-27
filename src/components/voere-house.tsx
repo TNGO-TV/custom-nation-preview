@@ -7,7 +7,7 @@ import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house
 import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
 
-/** Photography-first VOERE house. Models from existing gallery stills only. */
+/** Photography-first VOERE house. Models from brand-sales. No SKU dump. */
 export function VoereHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
@@ -40,6 +40,16 @@ export function VoereHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
       <div className="wrap brand-house-body">
+        {sales?.story?.length ? (
+          <section className="brand-story">
+            <h2>{sales.headline || "The rifles."}</h2>
+            <div>
+              {sales.story.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
         {stills.length || galleryStills.length ? (
           <HousePhotoScroller photos={[...stills, ...galleryStills]} label="VOERE" />
         ) : null}

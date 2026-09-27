@@ -7,13 +7,16 @@ import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house
 import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
 
-/** Photography-first ARC house. No paragraphs on the hero. Models from brand-sales. */
+/** Photography-first ARC house. Models from brand-sales. No SKU dump. */
 export function ArcHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
   const cta = sales?.cta ?? { label: "Build with ARC", href: "/customise" };
   const models = sales?.models ?? [];
   const stills = models.filter((model) => model.image).map((model) => ({ src: model.image as string, caption: model.name }));
+  const galleryStills = (sales?.gallery ?? [])
+    .filter((photo) => photo.src && !stills.some((still) => still.src === photo.src))
+    .map((photo) => ({ src: photo.src, caption: photo.caption || "" }));
 
   return (
     <main id="main" className={`brand-house house-american-rifle-company fit-${brandHouseFit(brand.slug)}`}>
@@ -28,7 +31,19 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
       <div className="wrap brand-house-body">
-        {stills.length ? <HousePhotoScroller photos={stills} label="American Rifle Company" /> : null}
+        {sales?.story?.length ? (
+          <section className="brand-story">
+            <h2>{sales.headline || "The action and the chassis."}</h2>
+            <div>
+              {sales.story.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {stills.length || galleryStills.length ? (
+          <HousePhotoScroller photos={[...stills, ...galleryStills]} label="American Rifle Company" />
+        ) : null}
         {models.length ? (
           <section id="the-rifles" className="house-rifles">
             <h2>{sales?.collectionTitle || "The action and the chassis."}</h2>

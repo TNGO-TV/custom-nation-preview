@@ -20,7 +20,7 @@ export function LandedCostCalculator() {
       <p className="usa-kicker">INDICATIVE</p>
       <h3>One South African figure.</h3>
       <p className="usa-lead">
-        Sample estimate for a USA or EU invoice on this line. Not a quote. Custom Nation confirms the real landed figure for your request.
+        Sample estimate for a USA or EU invoice on this line. Not a live catalogue price. Not a quote. Custom Nation confirms the real figure for your request.
       </p>
       <label className="field">
         Invoice · USD
@@ -39,7 +39,7 @@ export function LandedCostCalculator() {
           <dd>{moneyZar(result.sellZar)}</dd>
         </div>
       </dl>
-      <p className="field-help">Build the rifle or talk to Custom Nation for a firm quote. This number is an estimate only.</p>
+      <p className="field-help">This number is an estimate only. Request a live price above for an item on the curated line.</p>
     </form>
   );
 }

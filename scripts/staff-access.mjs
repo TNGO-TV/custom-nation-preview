@@ -126,6 +126,8 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/api/public/content' && request.method === 'GET') return null;
   // Matrix health is a public readiness smoke on own domain (no secrets / no odoo URLs).
   if (path === '/api/matrix/health' && request.method === 'GET') return null;
+  // Curated /usa sales prices. Seed codes only; the handler fail-closes without Books.
+  if (path === '/api/usa/prices' && request.method === 'GET') return null;
   // Public rifle builder needs catalogue + new quote submit on the Worker.
   // Staff-only quote actions stay enforced inside handleQuoteApi.
   if (path === '/api/quote') {

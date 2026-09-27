@@ -5,6 +5,7 @@ import { usaCopy } from "@/lib/usa";
 import { usaBuyFlow, usaBuyFlowIntro, usaBuyPreviewNote } from "@/lib/usa-buy-shell";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { LandedCostCalculator } from "@/components/landed-cost-calculator";
+import { UsaLivePrices } from "@/components/usa-live-prices";
 
 /** Real house JPEG already on disk — American Rifle Company on the SA–USA line. Do not invent assets. */
 const USA_HOUSE_PHOTO =
@@ -24,8 +25,8 @@ export function UsaBuyPage() {
               <h1>{copy.heroTitle}</h1>
               <p className="usa-lead">{copy.heroBody}</p>
               <div className="usa-hero-actions">
-                <a className="button red" href="#sa-usa-path">
-                  The path <ArrowUpRight size={18} />
+                <a className="button red" href="#usa-live-prices">
+                  Live prices <ArrowUpRight size={18} />
                 </a>
                 <Link className="button outline" href="/customise">
                   Build this rifle <ArrowUpRight size={18} />
@@ -44,16 +45,16 @@ export function UsaBuyPage() {
           </div>
           <dl className="usa-stats wrap">
             <div>
-              <dt>From</dt>
-              <dd>South Africa</dd>
+              <dt>Buy</dt>
+              <dd>Live ZAR</dd>
             </div>
             <div>
               <dt>Source</dt>
-              <dd>USA / EU</dd>
+              <dd>USA</dd>
             </div>
             <div>
-              <dt>Quote</dt>
-              <dd>One figure</dd>
+              <dt>Import</dt>
+              <dd>Facilitated</dd>
             </div>
           </dl>
         </section>
@@ -65,6 +66,8 @@ export function UsaBuyPage() {
             <p className="usa-lead">{usaBuyPreviewNote.body}</p>
           </section>
         ) : null}
+
+        <UsaLivePrices />
 
         <section id="sa-usa-path" className="wrap usa-launch-block">
           <p className="usa-kicker">{usaBuyFlowIntro.eyebrow}</p>
@@ -143,9 +146,14 @@ export function UsaBuyPage() {
             {copy.contactTitle} <em>{copy.contactSubtitle}</em>
           </h2>
           <p className="usa-lead">{copy.contactIntro}</p>
-          <Link className="button red" href="/customise">
-            Build this rifle <ArrowUpRight size={18} />
-          </Link>
+          <div className="usa-hero-actions">
+            <a className="button red" href="#usa-live-prices">
+              Live prices <ArrowUpRight size={18} />
+            </a>
+            <Link className="button outline" href="/customise">
+              Build this rifle <ArrowUpRight size={18} />
+            </Link>
+          </div>
         </section>
       </main>
       <SiteFooter />

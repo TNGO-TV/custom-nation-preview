@@ -1,6 +1,6 @@
 /**
  * Staff/preview SA → USA buy path. Honest placeholders only.
- * Do not invent shipping rates, customs %, VAT %, or payment fees here.
+ * Do not invent shipping rates or a public price breakdown here.
  */
 
 export type UsaBuyStageId = "ask" | "source" | "quote" | "ship" | "customs" | "pay";
@@ -15,15 +15,32 @@ export type UsaBuyStage = {
 
 export const usaBuyPreviewNote = {
   kicker: "Preview · Coming Soon",
-  title: "Staff path. Public house gated.",
-  body: "Coming Soon stays on. This is the SA → USA path for the team to walk. Shipping, customs and payment stay placeholders until Custom Nation confirms a quote.",
+  title: "Live prices. Import facilitated.",
+  body: "Coming Soon stays on. This page shows live rand prices for a curated USA line. Custom Nation facilitates the import. Shipping, customs and payment stay confirmed on the quote.",
 };
 
 export const usaBuyFlowIntro = {
   eyebrow: "The path",
-  title: "Request. Source. Quote.",
+  title: "Request. We import.",
   subtitle: "Then the landing.",
-  body: "South Africa starts the request. Custom Nation sources in the USA or Europe when it can. One South African figure. Freight, customs and payment are confirmed on the quote.",
+  body: "South African buyers start from a live rand price. Custom Nation facilitates the import. Freight, customs and payment are confirmed on the quote.",
+};
+
+export const usaLivePriceCopy = {
+  eyebrow: "Live prices",
+  title: "Buy from the USA.",
+  subtitle: "In rand.",
+  body: "Sales prices below are live in South African rand for this curated line. Custom Nation facilitates the import — paperwork and landing — when you request an item.",
+  priceLabel: "Sales price",
+  currencyName: "ZAR",
+  request: "Request this item",
+  signIn: "Sign in to request",
+  unavailable: "Live prices are unavailable right now. Custom Nation is not showing stand-in figures.",
+  empty: "No live prices are published for this line right now.",
+  loading: "Checking live prices.",
+  received: "Request received. Operations reviews it before the import quote.",
+  aside: "The calculator further down is a sample estimate. It is not these live prices.",
+  facilitates: "Custom Nation facilitates the import.",
 };
 
 export const usaBuyFlow: UsaBuyStage[] = [
@@ -32,21 +49,21 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Request",
     hold: "South Africa",
     placeholder: false,
-    body: "Maker, model or category. Off-catalogue belongs here. Custom Nation takes the request. No public checkout.",
+    body: "Request the item at the live rand price. Custom Nation takes the request. Payment follows an accepted quote.",
   },
   {
     id: "source",
     title: "Source",
     hold: "USA / EU",
     placeholder: false,
-    body: "Custom Nation confirms the buy on this line. If we cannot source it, we say so.",
+    body: "Custom Nation confirms the USA source and facilitates the import. If we cannot source it, we say so.",
   },
   {
     id: "quote",
     title: "Quote",
     hold: "One figure",
     placeholder: false,
-    body: "One landed figure in rand. Custom Nation confirms it. That number is the quote — not a walkthrough of how it was built.",
+    body: "One customer price in rand. Custom Nation confirms a quote. That number is the quote — not a walkthrough of how it was built.",
   },
   {
     id: "ship",
@@ -67,7 +84,7 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Payment",
     hold: "After the quote",
     placeholder: true,
-    body: "Payment follows an accepted quote. There is no public checkout on this shell.",
+    body: "Payment follows an accepted quote.",
   },
 ];
 
@@ -88,6 +105,20 @@ export function usaBuyShellPublicText() {
     usaBuyFlowIntro.title,
     usaBuyFlowIntro.subtitle,
     usaBuyFlowIntro.body,
+    usaLivePriceCopy.eyebrow,
+    usaLivePriceCopy.title,
+    usaLivePriceCopy.subtitle,
+    usaLivePriceCopy.body,
+    usaLivePriceCopy.priceLabel,
+    usaLivePriceCopy.currencyName,
+    usaLivePriceCopy.request,
+    usaLivePriceCopy.signIn,
+    usaLivePriceCopy.unavailable,
+    usaLivePriceCopy.empty,
+    usaLivePriceCopy.loading,
+    usaLivePriceCopy.received,
+    usaLivePriceCopy.aside,
+    usaLivePriceCopy.facilitates,
     ...usaBuyFlow.flatMap((stage) => [stage.title, stage.body, stage.hold]),
   ].join("\n");
 }

@@ -1,51 +1,51 @@
 {
   "slug": "usa",
   "name": "SA–USA pipeline",
-  "heroEyebrow": "SA → USA / EU",
-  "heroTitle": "The SA–USA path.",
-  "heroBody": "Custom Nation sources the United States and Europe. One South African figure. Freight, customs and payment sit on the quote.",
-  "pathEyebrow": "Off catalogue",
-  "pathTitle": "Off the catalogue.",
-  "pathSubtitle": "Still Custom Nation.",
-  "pathIntro": "Name the maker and model. Custom Nation confirms the line and quotes the landing. No public checkout.",
+  "heroEyebrow": "SA → USA",
+  "heroTitle": "Buy from the USA.",
+  "heroBody": "Live prices in rand from the USA source. Custom Nation facilitates the import for South African buyers.",
+  "pathEyebrow": "South Africa",
+  "pathTitle": "Custom Nation facilitates.",
+  "pathSubtitle": "The import.",
+  "pathIntro": "Request the item at its live rand price. Custom Nation facilitates the import. Payment follows an accepted quote.",
   "steps": [
     {
       "title": "The request",
-      "body": "Maker, model or category. Off-catalogue starts here.",
+      "body": "Choose a live rand price, or name a maker and model that is not on this line.",
       "status": "Request"
     },
     {
-      "title": "The confirmation",
-      "body": "Custom Nation says whether the line can carry it. If not, we say so.",
-      "status": "Confirm"
+      "title": "The import",
+      "body": "Custom Nation facilitates the paperwork and the landing into South Africa.",
+      "status": "Import"
     },
     {
       "title": "The quote",
-      "body": "One South African figure. Custom Nation confirms it.",
+      "body": "One customer price in rand. Payment follows an accepted quote.",
       "status": "Quote"
     }
   ],
   "quoteEyebrow": "Who it serves",
   "quoteTitle": "Customers. Dealers.",
   "quoteSubtitle": "One line.",
-  "quoteIntro": "Origin does not change the path. Custom Nation sources. Custom Nation quotes.",
+  "quoteIntro": "Customers and dealers use the same line. Custom Nation sources. Custom Nation facilitates the import.",
   "quotes": [
     {
       "label": "01",
-      "title": "Customers",
-      "body": "Build the rifle or name the part. If this line can carry it, the quote is one South African figure.",
-      "hold": "Build a rifle"
+      "title": "Live prices",
+      "body": "A curated USA line with the sales price in rand. Not the full catalogue.",
+      "hold": "ZAR"
     },
     {
       "label": "02",
-      "title": "Dealers",
-      "body": "A licensed South African dealer uses the same United States entity. Same path. Same quote.",
-      "hold": "Same line"
+      "title": "The import",
+      "body": "Custom Nation facilitates paperwork and landing for South African buyers.",
+      "hold": "Facilitated"
     },
     {
       "label": "03",
-      "title": "One number",
-      "body": "Enter an invoice amount. Choose USA or EU. One South African total — not a rate walkthrough.",
+      "title": "One estimate",
+      "body": "The calculator is a sample total for an invoice amount. It is not a live catalogue price.",
       "hold": "Estimate"
     }
   ],
@@ -55,7 +55,7 @@
   "slotsIntro": "",
   "slotCount": 0,
   "contactEyebrow": "Start",
-  "contactTitle": "Build the rifle.",
-  "contactSubtitle": "Or name the part.",
-  "contactIntro": "Use the configurator, or send what is missing from the catalogue. Custom Nation returns the quote."
+  "contactTitle": "Request the item.",
+  "contactSubtitle": "We facilitate the import.",
+  "contactIntro": "Request a live price, or send a part that is missing from this line. Custom Nation returns the quote."
 }

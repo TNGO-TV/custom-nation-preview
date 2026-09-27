@@ -37,6 +37,8 @@ test('crm health is public and crm records stay staff-only', async () => {
 });
 
 test('anonymous rifle quote catalogue and submit pass the staff gate', async () => {
+  assert.equal(await accessResponse(req('/api/usa/prices'), { env }), null);
+  assert.equal((await accessResponse(req('/api/usa/prices', { method: 'POST' }), { env })).status, 401);
   assert.equal(await accessResponse(req('/api/quote?catalogue=1'), { env }), null);
   assert.equal(await accessResponse(req('/api/quote', { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } }), { env }), null);
   assert.equal((await accessResponse(req('/api/quote', { method: 'POST', headers: { origin: 'https://attacker.example' } }), { env })).status, 403);

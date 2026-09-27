@@ -145,7 +145,7 @@ function ConfiguratorTab() {
   return (
     <>
       <p className="cpq-frame">
-        Same screen as Sale. House photo, options, and the rand price. Request quote stays closed until the build is priced.
+        Same screen as Sale. House photo, options, and the rand price. Request a quote the same way as the public builder: signed in, with the build chosen.
       </p>
       <CpqShell />
     </>

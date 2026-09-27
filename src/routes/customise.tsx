@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageIntro, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { RifleConfigurator } from "@/components/rifle-configurator";
-import { useClientSession, type ClientSession } from "@/components/client-auth";
-import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
+import { useConfiguratorSession } from "@/components/configurator-session";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/customise")({
@@ -17,29 +15,8 @@ export const Route = createFileRoute("/customise")({
   component: CustomisePage,
 });
 
-const guestClient: ClientSession = {
-  id: "guest",
-  name: "",
-  email: "",
-  phone: "",
-  city: "",
-  phone_verified: false,
-};
-
 function CustomisePage() {
-  const [terms, setTerms] = useState(DEFAULT_CONFIGURATOR_TERMS);
-  const { user } = useClientSession();
-  const [catalogueUser, setCatalogueUser] = useState<ClientSession | null>(null);
-  useEffect(() => {
-    fetch("/api/quote?catalogue=1")
-      .then((r) => r.json())
-      .then((data) => {
-        if (data?.terms) setTerms(data.terms);
-        if (data?.user) setCatalogueUser(data.user);
-      })
-      .catch(() => undefined);
-  }, []);
-  const client = user?.phone_verified ? user : catalogueUser?.phone_verified ? catalogueUser : guestClient;
+  const { client, terms } = useConfiguratorSession();
   return (
     <>
       <SiteHeader />

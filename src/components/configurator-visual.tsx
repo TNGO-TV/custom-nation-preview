@@ -1,6 +1,6 @@
 import { buildVisualStack, type RifleBuild, type VisualSlot } from "@/lib/rifle-builder";
 
-/** Shared rifle visual. House photos for stock, action, barrel, trigger, and glass. */
+/** Shared rifle visual. Photos only for chosen slots. Unchosen stays an empty well. */
 export function ConfiguratorVisual({ build, active }: { build: RifleBuild; active?: VisualSlot | null }) {
   const frames = buildVisualStack(build);
   return (
@@ -13,10 +13,10 @@ export function ConfiguratorVisual({ build, active }: { build: RifleBuild; activ
           key={frame.id}
           role="listitem"
         >
-          <img src={frame.src} alt="" />
+          {frame.chosen ? <img src={frame.src} alt="" /> : <div className="cpq-visual-empty" aria-hidden="true" />}
           <figcaption>
             <span>{frame.label}</span>
-            <strong>{frame.caption}</strong>
+            <strong>{frame.chosen ? frame.caption : "Not chosen"}</strong>
           </figcaption>
         </figure>
       ))}

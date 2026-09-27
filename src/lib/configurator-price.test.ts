@@ -2,105 +2,239 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
+import { matrixDefaultCodes } from "./builder-books-matrix.ts";
 import {
   CN_QUOTE_COMPANY_ID,
-  codeForBuilderLineName,
+  codesForBuild,
   CPQ_PRICE_HOLD,
   formatZar,
-  priceConfiguratorLines,
   priceForBuild,
 } from "./configurator-price.ts";
-import { emptyBuild, specLabel } from "./rifle-builder.ts";
+import { emptyBuild, specLabel, type RifleBuild } from "./rifle-builder.ts";
 import { publicUsaTextHasFormula } from "./usa-buy-shell.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
 }
 
-const grayboe = {
-  defaultCode: "FS1-UMC-BLK",
-  listPriceZar: 1000.1,
-  companyId: 2,
-  name: "Grayboe Flagstaff — Right Hand Universal - fits Proof Research Sendero and smaller contours Black",
-};
-const falcon = {
-  defaultCode: "X40iA",
-  listPriceZar: 2500.2,
-  companyId: 2,
-  name: "Falcon X40i Ultra ELR 5-40x56 (X40iA)",
-};
+function flagstaff(
+  colour: string,
+  extra: Partial<RifleBuild> = {},
+): RifleBuild {
+  return {
+    ...emptyBuild(),
+    stockFamily: "grayboe",
+    stockModel: "flagstaff",
+    stockColour: colour,
+    ...extra,
+  };
+}
+
+function row(code: string, price: number, extra: Record<string, unknown> = {}) {
+  return {
+    defaultCode: code,
+    listPriceZar: price,
+    companyId: 2,
+    name: "Books product",
+    ...extra,
+  };
+}
 
 describe("configurator company-2 price", () => {
   it("leaves Coming Soon on", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.equal(CN_QUOTE_COMPANY_ID, 2);
     assert.equal(CPQ_PRICE_HOLD, "Price when live");
+    assert.deepEqual(matrixDefaultCodes(), [
+      "FS1-UMC-BLK",
+      "FS1-UMC-TIM",
+      "FS1-UMC-SON",
+      "FS1-UMC-ALP",
+      "FS1-UMC-PIN",
+      "M12-R700SR",
+      "M12-R700SL",
+      "M12-R700LR",
+      "M12-R700LL",
+    ]);
+    assert.equal(
+      matrixDefaultCodes().some((code) =>
+        /mission\s*first|missionfirst|\bmft\b/i.test(code),
+      ),
+      false,
+    );
   });
 
-  it("holds unless every selected line is an exact seeded product", () => {
-    assert.equal(codeForBuilderLineName("Grayboe Flagstaff · Black"), null);
-    assert.equal(codeForBuilderLineName("Grayboe Flagstaff UMC Black"), "FS1-UMC-BLK");
-    assert.equal(codeForBuilderLineName("  falcon x40i ultra elr 5-40x56 "), "X40iA");
-    assert.equal(codeForBuilderLineName("X40iA"), null);
+  it("maps Flagstaff colours to verified codes and holds an unknown colour", () => {
+    assert.deepEqual(codesForBuild(flagstaff("black")), ["FS1-UMC-BLK"]);
+    assert.deepEqual(codesForBuild(flagstaff("timber")), ["FS1-UMC-TIM"]);
+    assert.deepEqual(codesForBuild(flagstaff("sonoran")), ["FS1-UMC-SON"]);
+    assert.deepEqual(codesForBuild(flagstaff("alpine")), ["FS1-UMC-ALP"]);
+    assert.deepEqual(codesForBuild(flagstaff("pine")), ["FS1-UMC-PIN"]);
+    assert.equal(codesForBuild(flagstaff("")), null);
+    assert.equal(codesForBuild(flagstaff("Black")), null);
+    assert.equal(codesForBuild(flagstaff("crimson")), null);
+    assert.equal(
+      codesForBuild({
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "halo",
+        stockColour: "black",
+      }),
+      null,
+    );
+    assert.equal(
+      codesForBuild({
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "phoenix-2",
+        stockColour: "black-web",
+      }),
+      null,
+    );
 
-    assert.equal(priceConfiguratorLines([], [grayboe, falcon]).state, "hold");
-    assert.equal(priceConfiguratorLines([{ name: "Grayboe Flagstaff · Black" }], [grayboe]).state, "hold");
+    const live = priceForBuild(flagstaff("black"), [
+      row("FS1-UMC-BLK", 5148.67),
+    ]);
+    assert.equal(live.state, "live");
+    if (live.state === "live")
+      assert.equal(Math.round(live.totalZar * 100), 514867);
+    assert.equal(live.currency, "ZAR");
+
+    const timber = priceForBuild(flagstaff("timber"), [
+      row("FS1-UMC-TIM", 6292.82, { default_code: "FS1-UMC-TIM" }),
+    ]);
+    assert.equal(timber.state, "live");
+    if (timber.state === "live")
+      assert.equal(Math.round(timber.totalZar * 100), 629282);
+
     assert.equal(
-      priceConfiguratorLines([{ name: "Grayboe Flagstaff UMC Black" }], [{ ...grayboe, companyId: 1 }]).state,
+      priceForBuild(flagstaff("crimson"), [row("FS1-UMC-BLK", 5148.67)]).state,
       "hold",
     );
     assert.equal(
-      priceConfiguratorLines([{ name: "Grayboe Flagstaff UMC Black" }], [{ ...grayboe, listPriceZar: 0 }]).state,
+      priceForBuild(emptyBuild(), [row("FS1-UMC-BLK", 5148.67)]).state,
       "hold",
     );
     assert.equal(
-      priceConfiguratorLines([{ name: "Grayboe Flagstaff UMC Black" }], [{ ...grayboe, companyId: [2, "Custom Nation"] }])
-        .state,
+      priceForBuild(flagstaff("black"), [
+        { ...row("FS1-UMC-BLK", 5148.67), companyId: 1 },
+      ]).state,
+      "hold",
+    );
+    assert.equal(
+      priceForBuild(flagstaff("black"), [{ ...row("FS1-UMC-BLK", 0) }]).state,
+      "hold",
+    );
+    assert.equal(
+      priceForBuild(flagstaff("black"), [
+        { ...row("FS1-UMC-BLK", 5148.67), companyId: [2, "Custom Nation"] },
+      ]).state,
       "live",
     );
+  });
+
+  it("holds Flagstaff once an unmapped line is selected", () => {
+    const withAction = flagstaff("black", {
+      actionBrand: "arc",
+      actionModel: "cdg",
+      actionLength: "Short",
+      actionHand: "Right",
+      actionBoltFace: ".473 308",
+    });
     assert.equal(
-      priceConfiguratorLines(
-        [{ name: "Grayboe Flagstaff UMC Black" }, { name: "Grayboe Flagstaff · Black" }],
-        [grayboe, falcon],
-      ).state,
+      priceForBuild(withAction, [row("FS1-UMC-BLK", 5148.67)]).state,
       "hold",
     );
     assert.equal(
-      priceConfiguratorLines(
-        [{ name: "Grayboe Flagstaff UMC Black" }, { name: "Grayboe Flagstaff UMC Black" }],
-        [grayboe],
+      priceForBuild(flagstaff("black", { accessories: ["falcon-s40"] }), [
+        row("FS1-UMC-BLK", 5148.67),
+        row("X40iA", 74293.81),
+      ]).state,
+      "hold",
+    );
+    assert.equal(
+      codesForBuild(flagstaff("black", { accessories: ["falcon-s40"] })),
+      null,
+    );
+    assert.equal(
+      priceForBuild(
+        { ...emptyBuild(), stockFamily: "hardy", stockModel: "hybrid" },
+        [row("HARDY-SS-CARBON-BLANK", 29067.69)],
       ).state,
       "hold",
     );
+  });
 
-    const live = priceConfiguratorLines(
-      [{ name: "Grayboe Flagstaff UMC Black" }, { name: "Falcon X40i Ultra ELR 5-40x56" }],
-      [grayboe, falcon],
+  it("maps Xylo only when hand and action length are both known", () => {
+    const xylo = { ...emptyBuild(), stockFamily: "xylo" };
+    assert.equal(codesForBuild(xylo), null);
+    assert.equal(
+      priceForBuild(xylo, [row("M12-R700SR", 47153.23)]).state,
+      "hold",
     );
-    assert.equal(live.state, "live");
-    if (live.state === "live") assert.equal(Math.round(live.totalZar * 100), 350030);
-    assert.equal(live.currency, "ZAR");
+    assert.deepEqual(
+      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "Right" }),
+      ["M12-R700SR"],
+    );
+    assert.deepEqual(
+      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "Left" }),
+      ["M12-R700SL"],
+    );
+    assert.deepEqual(
+      codesForBuild({ ...xylo, actionLength: "Long", actionHand: "Right" }),
+      ["M12-R700LR"],
+    );
+    assert.deepEqual(
+      codesForBuild({ ...xylo, actionLength: "Long", actionHand: "Left" }),
+      ["M12-R700LL"],
+    );
+    assert.equal(
+      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "right" }),
+      null,
+    );
+    const priced = priceForBuild(
+      { ...xylo, actionLength: "Short", actionHand: "Right" },
+      [row("M12-R700SR", 47153.23)],
+    );
+    assert.equal(priced.state, "live");
+    if (priced.state === "live")
+      assert.equal(Math.round(priced.totalZar * 100), 4715323);
+    const withAction = {
+      ...xylo,
+      actionBrand: "arc",
+      actionModel: "cdg",
+      actionLength: "Short",
+      actionHand: "Right",
+      actionBoltFace: ".473 308",
+    };
+    assert.equal(
+      priceForBuild(withAction, [row("M12-R700SR", 47153.23)]).state,
+      "hold",
+    );
   });
 
-  it("holds a real builder selection that is not the seeded sku", () => {
-    const build = { ...emptyBuild(), stockFamily: "grayboe", stockModel: "flagstaff", stockColour: "black" };
-    assert.equal(priceForBuild(build, [grayboe]).state, "hold");
-    assert.equal(priceForBuild(emptyBuild(), [grayboe, falcon]).state, "hold");
-    assert.equal(specLabel("accessories"), "Glass");
-    assert.equal(specLabel("stock"), "Stock");
-  });
-
-  it("drops a blocked product name even when the code is seeded", () => {
-    const blocked = priceConfiguratorLines([{ name: "Grayboe Flagstaff UMC Black" }], [
-      { ...grayboe, name: "Mission First Tactical stock" },
+  it("drops a blocked product name even when the code is on the matrix", () => {
+    const blocked = priceForBuild(flagstaff("black"), [
+      { ...row("FS1-UMC-BLK", 5148.67), name: "Mission First Tactical stock" },
     ]);
     assert.equal(blocked.state, "hold");
+    assert.equal(
+      priceForBuild(flagstaff("black", { accessoryOther: "MFT Battlelink" }), [
+        row("FS1-UMC-BLK", 5148.67),
+      ]).state,
+      "hold",
+    );
+    assert.equal(specLabel("accessories"), "Glass");
+    assert.equal(specLabel("stock"), "Stock");
   });
 
   it("formats rand without a public formula", () => {
     const figure = formatZar(18990.13);
     assert.match(figure, /18[\s\u00a0\u202f]?990/);
-    assert.equal(publicUsaTextHasFormula(`${figure}\n${CPQ_PRICE_HOLD}\nPrice · ZAR`), false);
+    assert.equal(
+      publicUsaTextHasFormula(`${figure}\n${CPQ_PRICE_HOLD}\nPrice · ZAR`),
+      false,
+    );
     assert.doesNotMatch(figure, /duty|vat|margin/i);
   });
 
@@ -113,12 +247,17 @@ describe("configurator company-2 price", () => {
     ];
     for (const rel of files) {
       const source = readSrc(rel);
-      if (!rel.endsWith(".css")) assert.equal(publicUsaTextHasFormula(source), false, rel);
+      if (!rel.endsWith(".css"))
+        assert.equal(publicUsaTextHasFormula(source), false, rel);
       assert.doesNotMatch(source, /\[PLACEHOLDER/i, rel);
       assert.doesNotMatch(source, /Photography and descriptions follow/i, rel);
       assert.doesNotMatch(source, /Quoted later/i, rel);
       assert.doesNotMatch(source, /mission\s*first|missionfirst|\bmft\b/i, rel);
-      assert.doesNotMatch(source, /odoo\.com|workers\.dev|standard_price/i, rel);
+      assert.doesNotMatch(
+        source,
+        /odoo\.com|workers\.dev|standard_price/i,
+        rel,
+      );
     }
     const shell = readSrc("../components/cpq-shell.tsx");
     assert.match(shell, /Price when live/);
@@ -127,9 +266,17 @@ describe("configurator company-2 price", () => {
     assert.match(shell, /disabled/);
     const rifle = readSrc("../components/rifle-configurator.tsx");
     assert.match(rifle, /CpqPriceCard/);
+    assert.match(rifle, /priceForBuild/);
+    assert.match(rifle, /\/api\/usa\/prices/);
     assert.match(rifle, /\/api\/quote/);
     assert.match(rifle, /specLabel/);
-    assert.match(readSrc("../components/usa-live-prices.tsx"), /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+    assert.match(
+      readSrc("../components/usa-live-prices.tsx"),
+      /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/,
+    );
+    assert.match(
+      readSrc("./coming-soon-gate.ts"),
+      /export const COMING_SOON_ONLY = true/,
+    );
   });
 });

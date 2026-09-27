@@ -454,6 +454,18 @@ export function specFamilyFromBuild(b: RifleBuild): "rimfire" | "centrefire" {
   return "centrefire";
 }
 
+const SPEC_LABEL: Record<string, string> = {
+  stock: "Stock",
+  action: "Action",
+  barrel: "Barrel",
+  trigger: "Trigger",
+  accessories: "Glass",
+};
+
+export function specLabel(stepKey: string) {
+  return SPEC_LABEL[stepKey] ?? stepKey;
+}
+
 export function buildLines(b: RifleBuild) {
   const accessories = accessoryLabels(b);
   return [

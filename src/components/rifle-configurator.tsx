@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
+import { CpqPriceCard } from "@/components/cpq-shell";
+import { priceForBuild } from "@/lib/configurator-price";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
 import {
   ACCESSORIES,
@@ -44,6 +46,7 @@ import {
   buildLines,
   emptyBuild,
   specFamilyFromBuild,
+  specLabel,
   stockLabel,
   stockReady,
   triggerLabel,
@@ -69,12 +72,33 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
+  const [priceBook, setPriceBook] = useState<unknown[]>([]);
 
   const signedInClient = Boolean(client?.id && client.id !== "guest" && client.phone_verified);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/usa/prices", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data?.currency !== "ZAR" || data?.companyId !== 2 || !Array.isArray(data.items)) return;
+        setPriceBook(
+          data.items.map((item: { defaultCode?: string; listPriceZar?: number; name?: string }) => ({
+            defaultCode: item.defaultCode,
+            listPriceZar: item.listPriceZar,
+            name: item.name,
+            companyId: 2,
+          })),
+        );
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const current = BUILDER_STEPS[step];
   const grayboe = GRAYBOE_MODELS.find((m) => m.id === build.stockModel);
   const lines = useMemo(() => buildLines(build), [build]);
+  const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
   const hero = buildHero(build, step);
   const chosen = useMemo(() => {
     const rows: { label: string; value: string }[] = [];
@@ -154,6 +178,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             QUOTE RECEIVED
           </div>
           <h2>WITH THE TEAM.</h2>
+          <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
           <dl className="studio-review">
             <div>
               <dt>Ref</dt>
@@ -161,7 +186,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             </div>
             {lines.map((line) => (
               <div key={line.stepKey + line.name}>
-                <dt>{line.stepKey}</dt>
+                <dt>{specLabel(line.stepKey)}</dt>
                 <dd>{line.name}</dd>
               </div>
             ))}
@@ -186,6 +211,7 @@ export function RifleConfigurator({ terms, client }: Props) {
           <div className="configurator-hero">
             {hero ? <img src={hero} alt="" /> : <span className="configurator-hero-empty">House photo</span>}
           </div>
+          <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
           {chosen.length === 0 ? (
             <p className="configurator-empty">Nothing chosen yet</p>
           ) : (
@@ -421,18 +447,17 @@ export function RifleConfigurator({ terms, client }: Props) {
             )}
 
             {(current.id === "review" || current.id === "submit") && (
-              <dl className="studio-review">
-                {lines.map((line) => (
-                  <div key={line.stepKey + line.name}>
-                    <dt>{line.stepKey}</dt>
-                    <dd>{line.name}</dd>
-                  </div>
-                ))}
-                <div>
-                  <dt>Price</dt>
-                  <dd>Quoted later</dd>
-                </div>
-              </dl>
+              <>
+                <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+                <dl className="studio-review">
+                  {lines.map((line) => (
+                    <div key={line.stepKey + line.name}>
+                      <dt>{specLabel(line.stepKey)}</dt>
+                      <dd>{line.name}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
             )}
 
             {current.id === "submit" && (

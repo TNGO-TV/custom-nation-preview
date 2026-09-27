@@ -320,9 +320,7 @@ export function SiteFooter() {
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <span>Part of The Tactical Nation, Inc.</span>
-        <div>
-          <Link href="/privacy">Privacy</Link>
-        </div>
+        <LegalFooterLinks />
       </div>
     </footer>
   );
@@ -413,7 +411,18 @@ export function ComingSoonFooter() {
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <span>Part of The Tactical Nation, Inc.</span>
+        <LegalFooterLinks />
       </div>
     </footer>
+  );
+}
+
+function LegalFooterLinks() {
+  return (
+    <div className="footer-legal">
+      <Link href="/terms">Terms and Conditions</Link>
+      <Link href="/terms-of-use">Terms of Use</Link>
+      <Link href="/privacy">Privacy</Link>
+    </div>
   );
 }

@@ -6,6 +6,7 @@
 @import "./styles/full-home.css";
 @import "./styles/workspace.css";
 @import "./styles/cpq-shell.css";
+@import "./styles/legal.css";
 
 @layer base {
   button:not(:disabled),

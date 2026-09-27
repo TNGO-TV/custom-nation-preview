@@ -1,0 +1,282 @@
+/* Configurator shell — cream, ink, red. Empty states stay quiet. */
+.cpq-shell {
+  display: grid;
+  gap: 22px;
+  color: var(--ink);
+}
+.cpq-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.82fr);
+  gap: 18px;
+  align-items: start;
+}
+.cpq-panel {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid #e4e0d6;
+  padding: 22px 22px 24px;
+  min-width: 0;
+}
+.cpq-price {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--red);
+}
+.cpq-photo-well {
+  margin-top: 16px;
+  min-height: 0;
+  background: #f7f4ec;
+  border: 1px solid #e4e0d6;
+  overflow: hidden;
+}
+.cpq-visual-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.cpq-visual-frame {
+  min-width: 0;
+  margin: 0;
+  background: #f3efe6;
+  border: 1px solid #e4e0d6;
+  display: flex;
+  flex-direction: column;
+}
+.cpq-visual-frame.is-active {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.cpq-visual-frame img,
+.cpq-visual-empty {
+  width: 100%;
+  height: 148px;
+  object-fit: contain;
+  object-position: center;
+  background: #f7f4ec;
+  display: block;
+}
+.cpq-visual-frame figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+.cpq-visual-frame figcaption span {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-visual-frame figcaption strong {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cpq-visual-frame[data-chosen="false"] figcaption strong {
+  font-weight: 500;
+  color: #6c7c5d;
+}
+.cpq-price-card {
+  margin-top: 16px;
+  padding: 16px 16px 14px;
+  background: #f7f4ec;
+  border: 1px solid #e4e0d6;
+  border-top: 2px solid var(--red);
+}
+.cpq-price-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  min-height: 3.2rem;
+}
+.cpq-price-figure span {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-price-figure strong {
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-weight: 700;
+}
+.cpq-price-figure strong.is-hold {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #6c7c5d;
+}
+.cpq-shell .cpq-submit {
+  width: 100%;
+  margin-top: 18px;
+  justify-content: center;
+}
+.cpq-shell button.cpq-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.cpq-step.is-on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.cpq-step-editor {
+  margin-top: 18px;
+}
+.cpq-quote-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.cpq-shell .field,
+.cpq-shell .checkbox-label,
+.cpq-shell .field-help {
+  color: #4d5848;
+}
+.cpq-signin,
+.cpq-quote-reason {
+  margin-top: 16px;
+}
+.cpq-signin a {
+  color: var(--red);
+  font-weight: 600;
+}
+.cpq-received {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cpq-received strong {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.cpq-shell .notice {
+  margin-top: 14px;
+}
+.cpq-scroller {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.cpq-step {
+  flex: 0 0 168px;
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 14px 16px;
+  background: #f7f4ec;
+  border: 1px solid #e4e0d6;
+  color: var(--ink);
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.cpq-step small {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-step strong {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cpq-step span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6c7c5d;
+  overflow-wrap: anywhere;
+}
+.cpq-step span.is-set {
+  color: var(--ink);
+  font-weight: 600;
+}
+.cpq-specs {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.cpq-specs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e4e0d6;
+  font-size: 14px;
+}
+.cpq-specs span {
+  color: #6c7c5d;
+}
+.cpq-specs strong {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.cpq-frame {
+  margin: 0 0 22px;
+  max-width: 68ch;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.portal-shell .cpq-shell,
+.portal-shell .cpq-shell p,
+.portal-shell .cpq-frame {
+  color: var(--ink);
+}
+.sale-page {
+  background: var(--cream);
+  color: var(--ink);
+}
+.sale-intro {
+  padding: 72px 0 28px;
+}
+.sale-intro h1 {
+  margin-top: 16px;
+  color: var(--ink);
+  max-width: 16ch;
+}
+.sale-lead {
+  max-width: 36rem;
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: #4d5848;
+}
+.sale-page .cpq-shell {
+  padding-bottom: 80px;
+}
+.configurator-summary .cpq-price-card,
+.configurator-step-body .cpq-price-card {
+  margin-top: 22px;
+}
+@media (max-width: 800px) {
+  .cpq-stage {
+    grid-template-columns: 1fr;
+  }
+  .cpq-photo-well {
+    min-height: 200px;
+  }
+  .sale-intro {
+    padding-top: 48px;
+  }
+}

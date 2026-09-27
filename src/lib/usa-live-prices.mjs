@@ -4,6 +4,7 @@
  * Never cost, never a public formula, never an excluded house.
  */
 import { BRAND_TILE_SKUS } from "./brand-tile-skus.mjs";
+import { matrixPriceSeeds } from "./builder-books-matrix.mjs";
 
 /** @typedef {{ brandSlug: string, label: string, name: string, defaultCode: string, image?: string }} UsaSellableTile */
 /** @typedef {{ brandSlug: string, label: string, name: string, defaultCode: string, listPriceZar: number, image?: string }} UsaLivePriceItem */
@@ -11,7 +12,12 @@ import { BRAND_TILE_SKUS } from "./brand-tile-skus.mjs";
 export const USA_LIVE_CURRENCY = "ZAR";
 export const CN_PRICE_COMPANY_ID = 2;
 /** Books read fields for the customer sales price. */
-export const USA_TILE_PRICE_FIELDS = ["name", "default_code", "list_price", "company_id"];
+export const USA_TILE_PRICE_FIELDS = [
+  "name",
+  "default_code",
+  "list_price",
+  "company_id",
+];
 
 const MFT = /mission\s*first|missionfirst|\bmft\b/i;
 
@@ -35,7 +41,12 @@ function blocked(value) {
  */
 function companyIdOf(value) {
   if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (Array.isArray(value) && typeof value[0] === "number" && Number.isFinite(value[0])) return value[0];
+  if (
+    Array.isArray(value) &&
+    typeof value[0] === "number" &&
+    Number.isFinite(value[0])
+  )
+    return value[0];
   return null;
 }
 
@@ -43,9 +54,38 @@ function companyIdOf(value) {
  * @param {unknown} value
  */
 function priceOf(value) {
-  const price = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value) : NaN;
+  const price =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim()
+        ? Number(value)
+        : NaN;
   if (!Number.isFinite(price) || price <= 0) return null;
   return Math.round(price * 100) / 100;
+}
+
+/**
+ * Brand tiles plus builder-matrix codes that are not already a tile.
+ * /usa shells stay on sellableUsaTiles(). This list is the price read.
+ * VOERE and any MFT name stay off.
+ */
+export function booksPriceAllowlist() {
+  const tiles = sellableUsaTiles();
+  const seen = new Set(tiles.map((tile) => tile.defaultCode));
+  /** @type {UsaSellableTile[]} */
+  const extra = [];
+  for (const seed of matrixPriceSeeds()) {
+    const code = textOf(seed && seed.defaultCode);
+    const name = textOf(seed && seed.name);
+    const label = textOf(seed && seed.label) || name;
+    const brandSlug = textOf(seed && seed.brandSlug);
+    if (!code || !name || seen.has(code)) continue;
+    if (blocked(brandSlug) || blocked(label) || blocked(name) || blocked(code))
+      continue;
+    seen.add(code);
+    extra.push({ brandSlug, label, name, defaultCode: code });
+  }
+  return tiles.concat(extra);
 }
 
 /** Sellable brand tiles with a company-2 default_code. VOERE and any MFT name stay off. */
@@ -58,7 +98,8 @@ export function sellableUsaTiles() {
     if (!code || !name) continue;
     const brandSlug = textOf(tile.brandSlug);
     const label = textOf(tile.label);
-    if (blocked(brandSlug) || blocked(label) || blocked(name) || blocked(code)) continue;
+    if (blocked(brandSlug) || blocked(label) || blocked(name) || blocked(code))
+      continue;
     /** @type {UsaSellableTile} */
     const item = { brandSlug, label, name, defaultCode: code };
     const image = textOf(tile.image);
@@ -76,7 +117,7 @@ export function sellableUsaTiles() {
  */
 export function shapeUsaLivePrices(rows) {
   if (!Array.isArray(rows)) return [];
-  const tiles = sellableUsaTiles();
+  const tiles = booksPriceAllowlist();
   /** @type {Map<string, UsaSellableTile>} */
   const byCode = new Map(tiles.map((tile) => [tile.defaultCode, tile]));
   /** @type {Map<string, UsaLivePriceItem>} */
@@ -91,7 +132,14 @@ export function shapeUsaLivePrices(rows) {
     if (companyIdOf(record.company_id) !== CN_PRICE_COMPANY_ID) continue;
     const odooName = textOf(record.name);
     const name = odooName || tile.name;
-    if (blocked(name) || blocked(code) || blocked(tile.label) || blocked(tile.brandSlug) || blocked(tile.name)) continue;
+    if (
+      blocked(name) ||
+      blocked(code) ||
+      blocked(tile.label) ||
+      blocked(tile.brandSlug) ||
+      blocked(tile.name)
+    )
+      continue;
     const listPriceZar = priceOf(record.list_price);
     if (listPriceZar == null) continue;
     /** @type {UsaLivePriceItem} */
@@ -120,7 +168,10 @@ export function shapePublicUsaPriceItems(items) {
   if (!Array.isArray(items)) return [];
   return shapeUsaLivePrices(
     items.map((item) => {
-      const record = item && typeof item === "object" ? /** @type {Record<string, unknown>} */ (item) : {};
+      const record =
+        item && typeof item === "object"
+          ? /** @type {Record<string, unknown>} */ (item)
+          : {};
       return {
         name: record.name,
         default_code: record.defaultCode || record.default_code,

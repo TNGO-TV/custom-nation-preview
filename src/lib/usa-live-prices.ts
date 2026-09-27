@@ -6,6 +6,7 @@ import {
   CN_PRICE_COMPANY_ID as COMPANY,
   publicUsaPriceBody as priceBody,
   publicUsaPriceFailure as priceFailure,
+  booksPriceAllowlist as allowlist,
   sellableUsaTiles as tiles,
   shapePublicUsaPriceItems as shapePublic,
   shapeUsaLivePrices as shapeRows,
@@ -36,6 +37,11 @@ export type UsaProductShell = UsaSellableTile & {
 
 export function sellableUsaTiles(): UsaSellableTile[] {
   return tiles() as UsaSellableTile[];
+}
+
+/** Brand tiles plus builder-matrix codes. /usa shells stay on sellableUsaTiles(). */
+export function booksPriceAllowlist(): UsaSellableTile[] {
+  return allowlist() as UsaSellableTile[];
 }
 
 export function shapeUsaLivePrices(rows: unknown): UsaLivePriceItem[] {

@@ -9,9 +9,9 @@ import {
   scrubPublicPayload,
 } from "./odoo-cn";
 import {
+  booksPriceAllowlist,
   publicUsaPriceBody,
   publicUsaPriceFailure,
-  sellableUsaTiles,
   shapeUsaLivePrices,
 } from "../src/lib/usa-live-prices.mjs";
 
@@ -25,11 +25,14 @@ const json = (status: number, body: unknown) =>
   });
 
 export async function handleUsaPricesApi(request: Request): Promise<Response> {
-  if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+  if (request.method !== "GET")
+    return json(405, { error: "Method not allowed." });
   if (!odooConfigured()) return json(503, publicUsaPriceFailure());
   try {
-    const codes = sellableUsaTiles()
-      .map((tile: { defaultCode?: string | null }) => String(tile.defaultCode || "").trim())
+    const codes = booksPriceAllowlist()
+      .map((tile: { defaultCode?: string | null }) =>
+        String(tile.defaultCode || "").trim(),
+      )
       .filter(Boolean);
     const rows = await listCnUsaTilePrices(codes);
     const body = publicUsaPriceBody(shapeUsaLivePrices(rows));

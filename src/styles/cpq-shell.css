@@ -23,20 +23,61 @@
   border-top: 2px solid var(--red);
 }
 .cpq-photo-well {
-  position: relative;
   margin-top: 16px;
-  aspect-ratio: 16 / 10;
-  min-height: 280px;
-  background: linear-gradient(#f7f4ec, #ece7dc);
+  min-height: 0;
+  background: #f7f4ec;
   border: 1px solid #e4e0d6;
   overflow: hidden;
 }
-.cpq-photo-well img {
-  position: absolute;
-  inset: 0;
+.cpq-visual-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.cpq-visual-frame {
+  min-width: 0;
+  margin: 0;
+  background: #f3efe6;
+  border: 1px solid #e4e0d6;
+  display: flex;
+  flex-direction: column;
+}
+.cpq-visual-frame.is-active {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.cpq-visual-frame img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: 148px;
+  object-fit: contain;
+  object-position: center;
+  background: #f7f4ec;
+  display: block;
+}
+.cpq-visual-frame figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+}
+.cpq-visual-frame figcaption span {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-visual-frame figcaption strong {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cpq-visual-frame[data-chosen="false"] figcaption strong {
+  font-weight: 500;
+  color: #6c7c5d;
 }
 .cpq-price-card {
   margin-top: 16px;

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { usaLivePriceCopy } from "@/lib/usa-buy-shell";
-import { shapePublicUsaPriceItems, type UsaLivePriceItem } from "@/lib/usa-live-prices";
+import { shapePublicUsaPriceItems, usaProductShells, type UsaLivePriceItem, type UsaProductShell } from "@/lib/usa-live-prices";
 
 function formatZar(value: number) {
   return new Intl.NumberFormat("en-ZA", {
@@ -18,7 +18,7 @@ type Phase = "loading" | "ready" | "unavailable";
 
 export function UsaLivePrices() {
   const [phase, setPhase] = useState<Phase>("loading");
-  const [items, setItems] = useState<UsaLivePriceItem[]>([]);
+  const [live, setLive] = useState<UsaLivePriceItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,16 +32,16 @@ export function UsaLivePrices() {
         } | null;
         if (cancelled) return;
         if (!response.ok || !data || data.ok !== true || data.currency !== "ZAR" || (data.companyId !== undefined && data.companyId !== 2)) {
-          setItems([]);
+          setLive([]);
           setPhase("unavailable");
           return;
         }
-        setItems(shapePublicUsaPriceItems(data.items));
+        setLive(shapePublicUsaPriceItems(data.items));
         setPhase("ready");
       })
       .catch(() => {
         if (!cancelled) {
-          setItems([]);
+          setLive([]);
           setPhase("unavailable");
         }
       });
@@ -50,50 +50,53 @@ export function UsaLivePrices() {
     };
   }, []);
 
+  const shells = usaProductShells(phase === "ready" ? live : []);
   const copy = usaLivePriceCopy;
   return (
-    <section id="usa-live-prices" className="wrap usa-launch-block" aria-label="Live USA prices in rand" data-usa-prices={phase === "ready" && items.length === 0 ? "empty" : phase}>
+    <section id="usa-live-prices" className="wrap usa-launch-block" aria-label="USA product shells" data-usa-prices={phase}>
       <p className="usa-kicker">{copy.eyebrow}</p>
       <h2>
         {copy.title} <em>{copy.subtitle}</em>
       </h2>
       <p className="usa-lead">{copy.body}</p>
       <p className="usa-lead usa-price-aside">{copy.facilitates}</p>
-      {phase === "loading" ? <p className="usa-price-status">{copy.loading}</p> : null}
       {phase === "unavailable" ? (
         <p className="usa-price-status" role="status">
           {copy.unavailable}
         </p>
       ) : null}
-      {phase === "ready" && items.length === 0 ? (
-        <p className="usa-price-status" role="status">
-          {copy.empty}
-        </p>
-      ) : null}
-      {phase === "ready" && items.length > 0 ? <UsaLivePriceGrid items={items} /> : null}
+      <UsaProductShellGrid shells={shells} phase={phase} />
       <p className="usa-price-aside">{copy.aside}</p>
     </section>
   );
 }
 
-function UsaLivePriceGrid({ items }: { items: UsaLivePriceItem[] }) {
+function UsaProductShellGrid({ shells, phase }: { shells: UsaProductShell[]; phase: Phase }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
   return (
     <ul className="usa-price-grid">
-      {items.map((item) => (
-        <UsaLivePriceCard key={item.defaultCode} item={item} signedIn={signedIn} sessionLoading={loading} />
+      {shells.map((shell) => (
+        <UsaProductShellCard
+          key={shell.defaultCode}
+          shell={shell}
+          phase={phase}
+          signedIn={signedIn}
+          sessionLoading={loading}
+        />
       ))}
     </ul>
   );
 }
 
-function UsaLivePriceCard({
-  item,
+function UsaProductShellCard({
+  shell,
+  phase,
   signedIn,
   sessionLoading,
 }: {
-  item: UsaLivePriceItem;
+  shell: UsaProductShell;
+  phase: Phase;
   signedIn: boolean;
   sessionLoading: boolean;
 }) {
@@ -101,21 +104,24 @@ function UsaLivePriceCard({
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
   const copy = usaLivePriceCopy;
+  const live = shell.listPriceZar != null;
+  const priceState = live ? "live" : phase === "loading" ? "loading" : "hold";
 
   async function requestItem() {
     if (!signedIn) return;
     setBusy(true);
     setError("");
     try {
+      const priceNote = live ? ` at ZAR ${shell.listPriceZar!.toFixed(2)}` : "";
       const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           source: "brand-tile",
-          brandSlug: item.brandSlug,
-          lines: [{ name: item.name, code: item.defaultCode, qty: 1 }],
-          message: `USA live price request (${item.defaultCode}) at ZAR ${item.listPriceZar.toFixed(2)}. Custom Nation facilitates the import.`,
-          specFamily: item.brandSlug,
+          brandSlug: shell.brandSlug,
+          lines: [{ name: shell.name, code: shell.defaultCode, qty: 1 }],
+          message: `USA product request (${shell.defaultCode})${priceNote}. Custom Nation facilitates the import.`,
+          specFamily: shell.brandSlug,
         }),
       });
       const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
@@ -129,19 +135,23 @@ function UsaLivePriceCard({
   }
 
   return (
-    <li data-default-code={item.defaultCode} data-list-price={item.listPriceZar}>
-      <div className={`usa-price-visual${item.image ? " has-photo" : ""}`}>
-        {item.image ? <img src={item.image} alt={item.label} loading="lazy" decoding="async" /> : null}
+    <li className="usa-product-shell" data-default-code={shell.defaultCode} data-price-state={priceState} data-list-price={live ? shell.listPriceZar : undefined}>
+      <div className={`usa-price-visual${shell.image ? " has-photo" : ""}`}>
+        {shell.image ? <img src={shell.image} alt="" loading="lazy" decoding="async" /> : null}
       </div>
       <div className="usa-price-copy">
-        <h3>{item.label}</h3>
-        {item.name !== item.label ? <p>{item.name}</p> : null}
-        <p className="usa-price-code">Code {item.defaultCode}</p>
+        <h3>{shell.label}</h3>
+        {shell.name !== shell.label ? <p>{shell.name}</p> : null}
+        <p className="usa-price-code">Code {shell.defaultCode}</p>
         <p className="usa-price-figure">
           <span>
             {copy.priceLabel} · {copy.currencyName}
           </span>
-          <strong>{formatZar(item.listPriceZar)}</strong>
+          {live ? (
+            <strong>{formatZar(shell.listPriceZar!)}</strong>
+          ) : (
+            <strong className="is-hold">{phase === "loading" ? copy.loading : copy.priceHold}</strong>
+          )}
         </p>
         {doneId ? (
           <p className="usa-price-note" role="status">

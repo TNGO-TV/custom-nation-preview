@@ -11,6 +11,7 @@ import {
   sellableUsaTiles,
   shapePublicUsaPriceItems,
   shapeUsaLivePrices,
+  usaProductShells,
   USA_TILE_PRICE_FIELDS,
 } from "./usa-live-prices.ts";
 
@@ -130,6 +131,32 @@ describe("curated /usa live prices", () => {
     assert.equal(items[0]?.defaultCode, "X40iA");
     assert.equal(items[0]?.listPriceZar, 22150.5);
     assert.equal("standard_price" in (items[0] || {}), false);
+  });
+
+  it("keeps a product shell for every seeded code and fills only a live price", () => {
+    const held = usaProductShells([]);
+    assert.deepEqual(
+      held.map((shell) => shell.defaultCode),
+      SEEDED,
+    );
+    assert.ok(held.every((shell) => shell.label && shell.name && shell.listPriceZar === null));
+    assert.equal(held.some((shell) => shell.image), true);
+    assert.equal(held.some((shell) => !shell.image), true);
+    const filled = usaProductShells([
+      { name: "Mission First Tactical", defaultCode: "M12-R700SR", listPriceZar: 10 },
+      { name: "Falcon X40i Ultra ELR 5-40x56 (X40iA)", defaultCode: "X40iA", listPriceZar: 22150 },
+      { name: "Invented", defaultCode: "FAKE-SKU", listPriceZar: 40 },
+    ]);
+    assert.equal(filled.length, SEEDED.length);
+    assert.equal(filled.find((shell) => shell.defaultCode === "M12-R700SR")?.listPriceZar, null);
+    assert.equal(filled.find((shell) => shell.defaultCode === "X40iA")?.listPriceZar, 22150);
+    assert.equal(filled.some((shell) => shell.defaultCode === "FAKE-SKU"), false);
+    const page = readSrc("../components/usa-live-prices.tsx");
+    assert.match(page, /usaProductShells/);
+    assert.match(page, /usa-price-grid/);
+    assert.match(page, /usa-price-visual/);
+    assert.match(page, /usa-price-figure/);
+    assert.doesNotMatch(page, /items\.length > 0/);
   });
 
   it("fail-closes with an empty list and no stand-in price", () => {

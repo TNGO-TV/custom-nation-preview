@@ -27,19 +27,20 @@ export const usaBuyFlowIntro = {
 };
 
 export const usaLivePriceCopy = {
-  eyebrow: "Live prices",
-  title: "Buy from the USA.",
-  subtitle: "In rand.",
-  body: "Sales prices below are live in South African rand for this curated line. Custom Nation facilitates the import — paperwork and landing — when you request an item.",
+  eyebrow: "The line",
+  title: "USA products.",
+  subtitle: "Live rand prices.",
+  body: "Each card is a USA product on this line. The price slot shows the live sales price in rand when Books has it. Custom Nation facilitates the import — paperwork and landing — when you request an item.",
   priceLabel: "Sales price",
   currencyName: "ZAR",
+  priceHold: "Live price unavailable.",
   request: "Request this item",
   signIn: "Sign in to request",
   unavailable: "Live prices are unavailable right now. Custom Nation is not showing stand-in figures.",
   empty: "No live prices are published for this line right now.",
-  loading: "Checking live prices.",
+  loading: "Checking the live price.",
   received: "Request received. Operations reviews it before the import quote.",
-  aside: "The calculator further down is a sample estimate. It is not these live prices.",
+  aside: "The calculator further down is a sample estimate. It is not these product prices.",
   facilitates: "Custom Nation facilitates the import.",
 };
 
@@ -111,6 +112,7 @@ export function usaBuyShellPublicText() {
     usaLivePriceCopy.body,
     usaLivePriceCopy.priceLabel,
     usaLivePriceCopy.currencyName,
+    usaLivePriceCopy.priceHold,
     usaLivePriceCopy.request,
     usaLivePriceCopy.signIn,
     usaLivePriceCopy.unavailable,

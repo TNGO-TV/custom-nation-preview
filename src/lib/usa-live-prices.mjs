@@ -169,3 +169,30 @@ export function publicUsaPriceFailure() {
     error: "Live prices are unavailable.",
   };
 }
+
+/**
+ * One product shell per seeded tile. Live list_price fills the price slot.
+ * Missing Books data leaves the slot empty — never a stand-in figure.
+ * @param {unknown} liveItems
+ * @returns {Array<UsaSellableTile & { listPriceZar: number | null }>}
+ */
+export function usaProductShells(liveItems) {
+  /** @type {Map<string, UsaLivePriceItem>} */
+  const priced = new Map();
+  for (const item of shapePublicUsaPriceItems(liveItems)) {
+    priced.set(item.defaultCode, item);
+  }
+  return sellableUsaTiles().map((tile) => {
+    const live = priced.get(tile.defaultCode);
+    /** @type {UsaSellableTile & { listPriceZar: number | null }} */
+    const shell = {
+      brandSlug: tile.brandSlug,
+      label: tile.label,
+      name: live?.name || tile.name,
+      defaultCode: tile.defaultCode,
+      listPriceZar: live ? live.listPriceZar : null,
+    };
+    if (tile.image) shell.image = tile.image;
+    return shell;
+  });
+}

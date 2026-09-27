@@ -9,6 +9,7 @@ import {
   sellableUsaTiles as tiles,
   shapePublicUsaPriceItems as shapePublic,
   shapeUsaLivePrices as shapeRows,
+  usaProductShells as shells,
   USA_LIVE_CURRENCY as CURRENCY,
   USA_TILE_PRICE_FIELDS as FIELDS,
 } from "./usa-live-prices.mjs";
@@ -29,6 +30,10 @@ export type UsaLivePriceItem = UsaSellableTile & {
   listPriceZar: number;
 };
 
+export type UsaProductShell = UsaSellableTile & {
+  listPriceZar: number | null;
+};
+
 export function sellableUsaTiles(): UsaSellableTile[] {
   return tiles() as UsaSellableTile[];
 }
@@ -39,6 +44,10 @@ export function shapeUsaLivePrices(rows: unknown): UsaLivePriceItem[] {
 
 export function shapePublicUsaPriceItems(items: unknown): UsaLivePriceItem[] {
   return shapePublic(items) as UsaLivePriceItem[];
+}
+
+export function usaProductShells(liveItems: unknown): UsaProductShell[] {
+  return shells(liveItems) as UsaProductShell[];
 }
 
 export function publicUsaPriceBody(items: unknown) {

@@ -4,6 +4,7 @@
  * CRM attaches on Send→Books. Invoice runs only after an explicit accept signal.
  */
 import { env } from "cloudflare:workers";
+import { USA_TILE_PRICE_FIELDS } from "../src/lib/usa-live-prices.mjs";
 
 export const CN_COMPANY_ID = 2 as const;
 /** Private back-office host — do not expose in API JSON/HTML. */
@@ -230,6 +231,29 @@ export async function listCnMatrixTemplates(limit = 100): Promise<MatrixBrandRow
       attributeLineIds: row.attribute_line_ids || [],
       companyId: CN_COMPANY_ID,
     }));
+}
+
+export type CnUsaTilePriceRow = {
+  name: string;
+  default_code: string | false;
+  list_price: number;
+  company_id: Many2one;
+};
+
+/** Sales price for curated /usa seed codes. Company 2 only. Never requests cost. */
+export async function listCnUsaTilePrices(codes: string[]): Promise<CnUsaTilePriceRow[]> {
+  const unique = [...new Set(codes.map((code) => code.trim()).filter(Boolean))];
+  if (!unique.length) return [];
+  await assertCustomNationCompany();
+  const rows = await cnOdooCall<CnUsaTilePriceRow[]>("product.product", "search_read", {
+    domain: [
+      ["default_code", "in", unique],
+      ["company_id", "=", CN_COMPANY_ID],
+    ],
+    fields: [...USA_TILE_PRICE_FIELDS],
+    limit: unique.length,
+  });
+  return (rows || []).filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID);
 }
 
 type PartnerRow = { id: number; name: string; email: string | false; phone?: string | false; company_id: Many2one };

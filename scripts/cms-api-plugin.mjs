@@ -3,6 +3,7 @@ import { crmApiResult } from "./crm-api.mjs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
+import { readDevUsaPrices } from "./usa-prices-dev.mjs";
 
 const PRIVATE_DIR = process.env.CUSTOM_NATION_DATA_DIR || join(process.cwd(), ".local-data");
 const CMS_FILE = join(PRIVATE_DIR, "cms-ledger.json");
@@ -1426,6 +1427,23 @@ export function cmsApiPlugin() {
           }
           if (path === "/api/quote") {
             handleQuote(req, res);
+            return;
+          }
+          if (path === "/api/usa/prices") {
+            if ((req.method || "GET") !== "GET") {
+              send(res, 405, { error: "Method not allowed." });
+              return;
+            }
+            readDevUsaPrices()
+              .then((result) => send(res, result.status, result.body))
+              .catch(() =>
+                send(res, 503, {
+                  ok: false,
+                  currency: "ZAR",
+                  items: [],
+                  error: "Live prices are unavailable.",
+                }),
+              );
             return;
           }
           if (path === "/api/workspace") {

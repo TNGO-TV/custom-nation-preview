@@ -97,6 +97,7 @@ test("unauthenticated client auth is public and other APIs stay staff-only", asy
   assert.equal(await accessResponse(req("/api/quote", { method: "POST", origin: ORIGIN }), { env }), null);
   assert.equal(await accessResponse(req("/api/crm/health"), { env }), null);
   assert.equal(await accessResponse(req("/api/matrix/health"), { env }), null);
+  assert.equal(await accessResponse(req("/api/usa/prices"), { env }), null);
 
   const health = await handleCrmApi("/api/crm/health", req("/api/crm/health"), null);
   const body = await health.json();

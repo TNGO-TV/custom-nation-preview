@@ -17,14 +17,14 @@ export const usaBuyFlowIntro = {
   eyebrow: "How it works",
   title: "You buy.",
   subtitle: "We import.",
-  body: "Pick a product at the rand price. We bring it into South Africa. You pay when you accept the quote.",
+  body: "You buy at a rand price. We bring it into South Africa. You pay when you accept the quote.",
 };
 
 export const usaLivePriceCopy = {
   eyebrow: "USA",
   title: "Live prices.",
   subtitle: "In rand.",
-  body: "These are the USA prices you can buy. Custom Nation facilitates the import into South Africa.",
+  body: "USA prices will sit on these cards. Custom Nation facilitates the import into South Africa.",
   priceLabel: "Price",
   currencyName: "ZAR",
   priceHold: "Price when live",
@@ -44,7 +44,7 @@ export const usaBuyFlow: UsaBuyStage[] = [
     title: "Choose",
     hold: "Rand",
     placeholder: false,
-    body: "The price on the card is in rand.",
+    body: "The price is in rand.",
   },
   {
     id: "source",

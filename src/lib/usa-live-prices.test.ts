@@ -151,12 +151,43 @@ describe("curated /usa live prices", () => {
     assert.equal(filled.find((shell) => shell.defaultCode === "M12-R700SR")?.listPriceZar, null);
     assert.equal(filled.find((shell) => shell.defaultCode === "X40iA")?.listPriceZar, 22150);
     assert.equal(filled.some((shell) => shell.defaultCode === "FAKE-SKU"), false);
+  });
+
+  it("renders empty product shells and leaves brand tiles off the shopper face", () => {
     const page = readSrc("../components/usa-live-prices.tsx");
-    assert.match(page, /usaProductShells/);
+    const face = [
+      page,
+      readSrc("../components/usa-page.tsx"),
+      readSrc("./usa-data.json"),
+      usaBuyShellPublicText(),
+    ].join("\n");
+    assert.match(page, /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/);
+    assert.match(page, /data-shell="empty"/);
     assert.match(page, /usa-price-grid/);
     assert.match(page, /usa-price-visual/);
     assert.match(page, /usa-price-figure/);
+    assert.match(page, /priceHold/);
+    assert.doesNotMatch(page, /usaProductShells|brand-tile-skus|\/api\/usa\/prices/);
     assert.doesNotMatch(page, /items\.length > 0/);
+    const banned = [
+      ...SEEDED,
+      "American Rifle",
+      "ARC",
+      "Hardy",
+      "Grayboe",
+      "IBI",
+      "HST",
+      "Falcon",
+      "MDT",
+      "VOERE",
+      "Xylo",
+      "Flagstaff",
+      "Ultimatum",
+      "[PLACEHOLDER",
+    ];
+    for (const word of banned) {
+      assert.equal(face.includes(word), false, word);
+    }
   });
 
   it("fail-closes with an empty list and no stand-in price", () => {

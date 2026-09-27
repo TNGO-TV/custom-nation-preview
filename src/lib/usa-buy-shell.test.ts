@@ -97,7 +97,7 @@ describe("SA → USA buy shell", () => {
     assert.equal(publicUsaTextHasFormula(text), false);
     assert.match(text, /payment follows an accepted quote/i);
     assert.match(text, /facilitates the import/i);
-    assert.match(text, /USA prices you can buy/i);
+    assert.match(text, /USA prices will sit on these cards/i);
     assert.match(text, /Price when live/);
     assert.doesNotMatch(text, /no public checkout/i);
     assert.doesNotMatch(text, /add to cart|checkout now|pay online|payfast|stripe/i);

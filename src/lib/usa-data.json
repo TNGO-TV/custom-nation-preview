@@ -7,11 +7,11 @@
   "pathEyebrow": "How it works",
   "pathTitle": "You buy.",
   "pathSubtitle": "We import.",
-  "pathIntro": "Pick a product at the rand price. We bring it into South Africa. You pay when you accept the quote.",
+  "pathIntro": "You buy at a rand price. We bring it into South Africa. You pay when you accept the quote.",
   "steps": [
     {
       "title": "Choose",
-      "body": "The price on the card is in rand.",
+      "body": "The price is in rand.",
       "status": "Rand"
     },
     {
@@ -36,7 +36,7 @@
   "slotsIntro": "",
   "slotCount": 0,
   "contactEyebrow": "Ready",
-  "contactTitle": "See the prices.",
+  "contactTitle": "See the line.",
   "contactSubtitle": "",
-  "contactIntro": "Choose a product. We import it."
+  "contactIntro": "You choose. We import."
 }

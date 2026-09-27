@@ -367,7 +367,12 @@ describe("curated /usa live prices", () => {
   it("keeps public /usa copy and the price API free of a formula and of MFT", () => {
     const shell = usaBuyShellPublicText();
     assert.equal(publicUsaTextHasFormula(shell), false);
-    assert.match(shell, /Custom Nation facilitates the import/);
+    assert.match(shell, /Custom Nation arranges the import/);
+    assert.match(usaLivePriceCopy.body, /Prices appear on these cards when live/);
+    assert.match(usaLivePriceCopy.request, /^Request a quote$/);
+    assert.match(usaLivePriceCopy.received, /Request received\. We will send your quote/);
+    assert.doesNotMatch(shell, /\bYou pay\b/);
+    assert.doesNotMatch(shell, /\bYou buy\b/);
     assert.match(usaLivePriceCopy.currencyName, /^ZAR$/);
     assert.match(usaLivePriceCopy.unavailable, /Price when live/);
     assert.doesNotMatch(usaLivePriceCopy.unavailable, /stand-in/i);

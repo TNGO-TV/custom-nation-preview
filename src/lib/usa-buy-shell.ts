@@ -15,50 +15,50 @@ export type UsaBuyStage = {
 
 export const usaBuyFlowIntro = {
   eyebrow: "How it works",
-  title: "You buy.",
-  subtitle: "We import.",
-  body: "You buy at a rand price. We bring it into South Africa. You pay when you accept the quote.",
+  title: "Booking confirmed.",
+  subtitle: "Import arranged.",
+  body: "Prices are shown in rand. When you accept a quote, your booking is confirmed and Custom Nation arranges the import into South Africa.",
 };
 
 export const usaLivePriceCopy = {
   eyebrow: "USA",
   title: "Live prices.",
   subtitle: "In rand.",
-  body: "USA prices will sit on these cards. Custom Nation facilitates the import into South Africa.",
+  body: "Prices appear on these cards when live. Custom Nation arranges the import into South Africa.",
   priceLabel: "Price",
   currencyName: "ZAR",
   priceHold: "Price when live",
-  request: "Request this",
+  request: "Request a quote",
   signIn: "Sign in to request",
   unavailable: "Price when live",
   empty: "Price when live",
   loading: "Price loading",
-  received: "Request sent. We'll quote the import.",
+  received: "Request received. We will send your quote.",
   aside: "",
-  facilitates: "Custom Nation facilitates the import.",
+  facilitates: "Custom Nation arranges the import.",
 };
 
 export const usaBuyFlow: UsaBuyStage[] = [
   {
     id: "ask",
-    title: "Choose",
-    hold: "Rand",
+    title: "Browse",
+    hold: "Quoted",
     placeholder: false,
-    body: "The price is in rand.",
+    body: "Live prices are shown in rand.",
   },
   {
     id: "source",
-    title: "We import",
-    hold: "South Africa",
+    title: "Import arranged",
+    hold: "Imported",
     placeholder: false,
-    body: "Custom Nation facilitates the import into South Africa.",
+    body: "Custom Nation arranges the import into South Africa.",
   },
   {
     id: "quote",
-    title: "You pay",
-    hold: "On the quote",
+    title: "Booking confirmed",
+    hold: "Confirmed",
     placeholder: false,
-    body: "Payment follows an accepted quote.",
+    body: "Payment follows when you accept the quote.",
   },
 ];
 

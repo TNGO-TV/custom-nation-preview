@@ -1,28 +1,28 @@
 {
   "slug": "usa",
-  "name": "Buy from the USA",
+  "name": "USA prices",
   "heroEyebrow": "From the USA",
-  "heroTitle": "Buy from the USA.",
-  "heroBody": "Live prices in rand. Custom Nation facilitates the import into South Africa.",
+  "heroTitle": "USA prices in rand.",
+  "heroBody": "Live prices in rand. Custom Nation arranges the import into South Africa.",
   "pathEyebrow": "How it works",
-  "pathTitle": "You buy.",
-  "pathSubtitle": "We import.",
-  "pathIntro": "You buy at a rand price. We bring it into South Africa. You pay when you accept the quote.",
+  "pathTitle": "Booking confirmed.",
+  "pathSubtitle": "Import arranged.",
+  "pathIntro": "Prices are shown in rand. When you accept a quote, your booking is confirmed and Custom Nation arranges the import into South Africa.",
   "steps": [
     {
-      "title": "Choose",
-      "body": "The price is in rand.",
-      "status": "Rand"
+      "title": "Browse",
+      "body": "Live prices are shown in rand.",
+      "status": "Quoted"
     },
     {
-      "title": "We import",
-      "body": "Custom Nation facilitates the import into South Africa.",
-      "status": "South Africa"
+      "title": "Import arranged",
+      "body": "Custom Nation arranges the import into South Africa.",
+      "status": "Imported"
     },
     {
-      "title": "You pay",
-      "body": "Payment follows an accepted quote.",
-      "status": "On the quote"
+      "title": "Booking confirmed",
+      "body": "Payment follows when you accept the quote.",
+      "status": "Confirmed"
     }
   ],
   "quoteEyebrow": "",
@@ -35,8 +35,8 @@
   "slotsSubtitle": "",
   "slotsIntro": "",
   "slotCount": 0,
-  "contactEyebrow": "Ready",
-  "contactTitle": "See the line.",
+  "contactEyebrow": "Next step",
+  "contactTitle": "Browse live prices.",
   "contactSubtitle": "",
-  "contactIntro": "You choose. We import."
+  "contactIntro": "Accept a quote to confirm your booking. We arrange the import."
 }

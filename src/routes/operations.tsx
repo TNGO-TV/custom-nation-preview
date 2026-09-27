@@ -145,7 +145,7 @@ function ConfiguratorTab() {
   return (
     <>
       <p className="cpq-frame">
-        Same screen as Sale. House photo, options, and the rand price. Request a quote the same way as the public builder: signed in, with the build chosen.
+        Same screen as Sale. House photo, options, and the rand price. A staff sign-in does not send a shopper quote. Request quote turns on for a signed-in client who has accepted the terms and chosen a stock.
       </p>
       <CpqShell />
     </>

@@ -6,6 +6,7 @@ import { signedInConfiguratorClient } from "@/components/configurator-session";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { priceForBuild } from "@/lib/configurator-price";
+import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
 import {
@@ -67,6 +68,11 @@ export function RifleConfigurator({ terms, client }: Props) {
   }, []);
 
   const current = BUILDER_STEPS[step];
+  const quoteReason = quoteRequestReason({
+    signedIn: signedInClient,
+    termsAccepted: acceptTerms,
+    stockReady: stockReady(build),
+  });
   const lines = useMemo(() => buildLines(build), [build]);
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
   const hero = buildHero(build, step);
@@ -282,7 +288,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             ) : (
               <span />
             )}
-            {current.id === "accessories" ? (
+            {current.id === "action" || current.id === "barrel" || current.id === "trigger" || current.id === "accessories" ? (
               <button type="button" className="button outline" disabled={busy} onClick={() => setStep(step + 1)}>
                 Skip <ArrowRight size={18} />
               </button>
@@ -295,16 +301,20 @@ export function RifleConfigurator({ terms, client }: Props) {
               <div className="studio-submit-gate">
                 {!signedInClient ? (
                   <p className="field-help" role="status">
-                    Prices stay visible. Register and sign in to submit a quote.{" "}
+                    Prices stay visible. {quoteReason}{" "}
                     <Link href="/account">Client login</Link>
+                  </p>
+                ) : quoteReason ? (
+                  <p className="field-help" role="status">
+                    {quoteReason}
                   </p>
                 ) : null}
                 <button
                   type="button"
                   className="button red"
-                  disabled={!signedInClient || !canContinue() || busy}
+                  disabled={quoteReason !== "" || busy}
                   onClick={submit}
-                  title={signedInClient ? undefined : "Register and sign in to submit a quote"}
+                  title={quoteReason || undefined}
                 >
                   {busy ? "Sending…" : "SUBMIT QUOTE"}
                   <ArrowUpRight size={18} />

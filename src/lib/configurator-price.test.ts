@@ -12,6 +12,7 @@ import {
 } from "./configurator-price.ts";
 import { buildLines, emptyBuild, specFamilyFromBuild, specLabel, type RifleBuild } from "./rifle-builder.ts";
 import { rifleQuoteRequestBody } from "./rifle-quote-body.ts";
+import { quoteRequestEnabled, quoteRequestReason } from "./quote-request-gate.ts";
 import { publicUsaTextHasFormula } from "./usa-buy-shell.ts";
 
 function readSrc(rel: string) {
@@ -83,6 +84,15 @@ describe("configurator company-2 price", () => {
     assert.equal(new Set(matrixDefaultCodes()).size, matrixDefaultCodes().length);
     assert.equal(matrixDefaultCodes().includes("X40iA"), false);
     assert.equal(matrixDefaultCodes().includes("HARDY-SS-CARBON-BLANK"), false);
+    assert.equal(matrixDefaultCodes().includes("115750-BLK"), false);
+    assert.equal(
+      matrixDefaultCodes().includes("CN-HST-HSTA30SRECEIVERSUITABLEFORALLBOLTFACESIZ"),
+      false,
+    );
+    assert.equal(
+      matrixDefaultCodes().includes("CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223"),
+      false,
+    );
     assert.equal(
       matrixDefaultCodes().some((code) =>
         /mission\s*first|missionfirst|\bmft\b/i.test(code),
@@ -544,6 +554,7 @@ describe("configurator company-2 price", () => {
       "../components/rifle-builder-steps.tsx",
       "../routes/sale.tsx",
       "../styles/cpq-shell.css",
+      "./quote-request-gate.ts",
     ];
     for (const rel of files) {
       const source = readSrc(rel);
@@ -628,7 +639,21 @@ describe("CpqShell live builder", () => {
     assert.match(shell, /accessoryLabels\(build\)/);
     assert.match(shell, /buildHero/);
     assert.match(shell, /signedInConfiguratorClient/);
+    assert.match(shell, /quoteRequestReason/);
+    assert.match(shell, /stockReady\(build\)/);
+    assert.doesNotMatch(shell, /actionReady\(build\) && barrelReady\(build\)/);
     assert.match(shell, /disabled=\{!canRequest\}/);
+    assert.match(shell, /cpq-quote-reason/);
+    assert.match(readSrc("../components/rifle-configurator.tsx"), /quoteRequestReason/);
+    assert.match(
+      readSrc("../components/rifle-configurator.tsx"),
+      /current\.id === "action" \|\| current\.id === "barrel" \|\| current\.id === "trigger" \|\| current\.id === "accessories"/,
+    );
+    assert.match(
+      readSrc("../routes/operations.tsx"),
+      /A staff sign-in does not send a shopper quote/,
+    );
+    assert.equal(publicUsaTextHasFormula(readSrc("./quote-request-gate.ts")), false);
 
     const build = flagstaff("black");
     const lines = buildLines(build);
@@ -653,5 +678,54 @@ describe("CpqShell live builder", () => {
     const live = priceForBuild(build, [row("FS1-UMC-BLK", 5148.67)]);
     assert.equal(live.state, "live");
     if (live.state === "live") assert.equal(live.totalZar, 5148.67);
+  });
+});
+
+describe("quote request gate", () => {
+  const open = { signedIn: true, termsAccepted: true, stockReady: true };
+
+  it("enables only for a signed-in client with terms and a stock", () => {
+    assert.equal(quoteRequestReason(open), "");
+    assert.equal(quoteRequestEnabled(open), true);
+    assert.equal(
+      quoteRequestReason({ ...open, signedIn: false }),
+      "Register and sign in to submit a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ ...open, stockReady: false }),
+      "Choose a stock to request a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ ...open, termsAccepted: false }),
+      "Accept the terms to request a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ signedIn: true, termsAccepted: false, stockReady: false }),
+      "Choose a stock and accept the terms to request a quote.",
+    );
+    assert.equal(quoteRequestEnabled({ ...open, signedIn: false }), false);
+    assert.equal(
+      publicUsaTextHasFormula(
+        [
+          quoteRequestReason(open),
+          quoteRequestReason({ ...open, signedIn: false }),
+          quoteRequestReason({ ...open, stockReady: false }),
+          quoteRequestReason({ ...open, termsAccepted: false }),
+        ].join("\n"),
+      ),
+      false,
+    );
+  });
+
+  it("does not treat a staff session as client sign-in", () => {
+    const gate = readSrc("./quote-request-gate.ts");
+    const session = readSrc("../components/configurator-session.tsx");
+    assert.match(gate, /staff session is not client sign-in/i);
+    assert.doesNotMatch(gate, /cn_staff|staffPreview|staffCookie/i);
+    assert.match(session, /phone_verified/);
+    assert.match(session, /id !== "guest"/);
+    assert.doesNotMatch(session, /cn_staff_session/);
+    assert.match(readSrc("../../server/quote-api.ts"), /CLIENT_SIGNIN_REQUIRED/);
+    assert.match(readSrc("../../server/quote-api.ts"), /portal\.phone_verified/);
   });
 });

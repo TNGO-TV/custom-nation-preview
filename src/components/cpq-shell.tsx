@@ -3,13 +3,12 @@ import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { formatZar, priceForBuild } from "@/lib/configurator-price";
+import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import {
   accessoryLabels,
   actionLabel,
-  actionReady,
   barrelLabel,
-  barrelReady,
   buildHero,
   buildLines,
   emptyBuild,
@@ -17,7 +16,6 @@ import {
   stockLabel,
   stockReady,
   triggerLabel,
-  triggerReady,
   type RifleBuild,
 } from "@/lib/rifle-builder";
 
@@ -119,9 +117,12 @@ export function CpqShell() {
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
   const hero = housePhoto(build, step);
   const active = CPQ_STEPS[step] ?? CPQ_STEPS[0];
-  const buildReady = stockReady(build) && actionReady(build) && barrelReady(build) && triggerReady(build);
-  const contactReady = acceptTerms && !!fullName.trim() && !!email.trim() && !!phone.trim() && !!city.trim();
-  const canRequest = signedIn && buildReady && contactReady && !busy;
+  const quoteReason = quoteRequestReason({
+    signedIn,
+    termsAccepted: acceptTerms,
+    stockReady: stockReady(build),
+  });
+  const canRequest = quoteReason === "" && !busy;
 
   function patch(next: Partial<RifleBuild>) {
     setBuild((prev) => ({ ...prev, ...next }));
@@ -230,9 +231,14 @@ export function CpqShell() {
                 </div>
               ) : (
                 <p className="field-help cpq-signin" role="status">
-                  Prices stay visible. Register and sign in to submit a quote. <Link href="/account">Client login</Link>
+                  Prices stay visible. {quoteReason} <Link href="/account">Client login</Link>
                 </p>
               )}
+              {signedIn && quoteReason ? (
+                <p className="field-help cpq-quote-reason" role="status">
+                  {quoteReason}
+                </p>
+              ) : null}
               {error ? (
                 <div className="notice error" role="alert">
                   {error}
@@ -243,7 +249,7 @@ export function CpqShell() {
                 type="button"
                 disabled={!canRequest}
                 onClick={() => void submit()}
-                title={signedIn ? undefined : "Register and sign in to submit a quote"}
+                title={quoteReason || undefined}
               >
                 {busy ? "Sending…" : "Request quote"}
               </button>

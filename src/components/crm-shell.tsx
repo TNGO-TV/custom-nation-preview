@@ -92,7 +92,7 @@ export function CrmShell() {
           </p>
           <h2>Partners</h2>
           {failed || partners == null || (partnerRows.length === 0 && !live) ? (
-            <div className="crm-slot">[PLACEHOLDER: clients / partners]</div>
+            <div className="crm-slot">Clients appear when the desk is connected.</div>
           ) : partnerRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (
@@ -115,7 +115,7 @@ export function CrmShell() {
           </p>
           <h2>Opportunities</h2>
           {failed || opportunities == null || (opportunityRows.length === 0 && !live) ? (
-            <div className="crm-slot">[PLACEHOLDER: pipeline]</div>
+            <div className="crm-slot">Opportunities appear when the desk is connected.</div>
           ) : opportunityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (
@@ -138,7 +138,7 @@ export function CrmShell() {
           </p>
           <h2>Activities</h2>
           {failed || activities == null || (activityRows.length === 0 && !live) ? (
-            <div className="crm-slot">[PLACEHOLDER: activities]</div>
+            <div className="crm-slot">Activities appear when the desk is connected.</div>
           ) : activityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (

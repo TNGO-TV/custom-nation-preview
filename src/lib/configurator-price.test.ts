@@ -10,7 +10,8 @@ import {
   formatZar,
   priceForBuild,
 } from "./configurator-price.ts";
-import { emptyBuild, specLabel, type RifleBuild } from "./rifle-builder.ts";
+import { buildLines, emptyBuild, specFamilyFromBuild, specLabel, type RifleBuild } from "./rifle-builder.ts";
+import { rifleQuoteRequestBody } from "./rifle-quote-body.ts";
 import { publicUsaTextHasFormula } from "./usa-buy-shell.ts";
 
 function readSrc(rel: string) {
@@ -242,6 +243,7 @@ describe("configurator company-2 price", () => {
     const files = [
       "../components/cpq-shell.tsx",
       "../components/rifle-configurator.tsx",
+      "../components/rifle-builder-steps.tsx",
       "../routes/sale.tsx",
       "../styles/cpq-shell.css",
     ];
@@ -278,5 +280,80 @@ describe("configurator company-2 price", () => {
       readSrc("./coming-soon-gate.ts"),
       /export const COMING_SOON_ONLY = true/,
     );
+  });
+});
+
+describe("CpqShell live builder", () => {
+  it("leaves Coming Soon on and does not touch the empty /usa shells", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+    assert.doesNotMatch(readSrc("../components/cpq-shell.tsx"), /\[PLACEHOLDER/);
+    assert.doesNotMatch(readSrc("../routes/sale.tsx"), /\[PLACEHOLDER/);
+    assert.match(readSrc("../routes/sale.tsx"), /Configure the rifle/);
+    assert.match(
+      readSrc("../components/usa-live-prices.tsx"),
+      /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/,
+    );
+    assert.doesNotMatch(readSrc("../components/usa-live-prices.tsx"), /priceForBuild|STOCK_FAMILIES|Request quote/);
+  });
+
+  it("shares the customise builder instead of forking a catalogue", () => {
+    const shell = readSrc("../components/cpq-shell.tsx");
+    const steps = readSrc("../components/rifle-builder-steps.tsx");
+    const rifle = readSrc("../components/rifle-configurator.tsx");
+    assert.match(shell, /from "@\/components\/rifle-builder-steps"/);
+    assert.match(shell, /from "@\/lib\/rifle-builder"/);
+    assert.match(rifle, /BuilderStepFields/);
+    assert.match(steps, /STOCK_FAMILIES/);
+    assert.match(steps, /ACTION_BRANDS/);
+    assert.match(steps, /BARREL_BRANDS/);
+    assert.match(steps, /TRIGGER_LEVERS/);
+    assert.match(steps, /ACCESSORIES/);
+    assert.doesNotMatch(shell, /STOCK_FAMILIES/);
+    assert.doesNotMatch(shell, /ACTION_BRANDS/);
+    assert.doesNotMatch(shell, /export const (STOCK_FAMILIES|ACTION_BRANDS|BARREL_BRANDS)/);
+    assert.doesNotMatch(rifle, /STOCK_FAMILIES\s*=/);
+  });
+
+  it("prices Flagstaff black from company 2 and posts quote lines", () => {
+    const shell = readSrc("../components/cpq-shell.tsx");
+    assert.match(shell, /fetch\("\/api\/usa\/prices"/);
+    assert.match(shell, /companyId: 2/);
+    assert.match(shell, /priceForBuild/);
+    assert.match(shell, /fetch\("\/api\/quote"/);
+    assert.match(shell, /rifleQuoteRequestBody/);
+    assert.match(shell, /specFamily: specFamilyFromBuild\(build\)/);
+    assert.match(shell, /stockLabel\(build\)/);
+    assert.match(shell, /actionLabel\(build\)/);
+    assert.match(shell, /barrelLabel\(build\)/);
+    assert.match(shell, /triggerLabel\(build\)/);
+    assert.match(shell, /accessoryLabels\(build\)/);
+    assert.match(shell, /buildHero/);
+    assert.match(shell, /signedInConfiguratorClient/);
+    assert.match(shell, /disabled=\{!canRequest\}/);
+
+    const build = flagstaff("black");
+    const lines = buildLines(build);
+    const body = rifleQuoteRequestBody({
+      build,
+      lines,
+      specFamily: specFamilyFromBuild(build),
+      fullName: "Ada Client",
+      email: "ada@example.com",
+      phone: "0820000000",
+      city: "Cape Town",
+      message: "",
+      website: "",
+      startedAt: 1,
+    });
+    assert.equal(body.acceptTerms, true);
+    assert.equal(body.build, build);
+    assert.match(body.lines[0]?.name ?? "", /Flagstaff/);
+    assert.match(body.lines[0]?.name ?? "", /Black/);
+    assert.equal(body.specFamily, "centrefire");
+    assert.equal(priceForBuild(build, []).state, "hold");
+    const live = priceForBuild(build, [row("FS1-UMC-BLK", 5148.67)]);
+    assert.equal(live.state, "live");
+    if (live.state === "live") assert.equal(live.totalZar, 5148.67);
   });
 });

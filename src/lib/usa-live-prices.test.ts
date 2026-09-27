@@ -174,7 +174,8 @@ describe("curated /usa live prices", () => {
     assert.equal(publicUsaTextHasFormula(shell), false);
     assert.match(shell, /Custom Nation facilitates the import/);
     assert.match(usaLivePriceCopy.currencyName, /^ZAR$/);
-    assert.match(usaLivePriceCopy.unavailable, /not showing stand-in figures/);
+    assert.match(usaLivePriceCopy.unavailable, /Price when live/);
+    assert.doesNotMatch(usaLivePriceCopy.unavailable, /stand-in/i);
     const files = [
       "../components/usa-page.tsx",
       "../components/usa-live-prices.tsx",
@@ -187,6 +188,7 @@ describe("curated /usa live prices", () => {
       assert.equal(publicUsaTextHasFormula(source), false, rel);
       assert.doesNotMatch(source, /mission\s*first|missionfirst|\bmft\b/i, rel);
       assert.doesNotMatch(source, /odoo\.com|standard_price|workers\.dev/i, rel);
+      assert.doesNotMatch(source, /Coming Soon stays on|one South African figure|\[PLACEHOLDER|stand-in figures|The request\./i, rel);
     }
     const shaper = readSrc("./usa-live-prices.mjs");
     assert.equal(publicUsaTextHasFormula(shaper), false);

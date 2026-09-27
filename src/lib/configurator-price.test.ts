@@ -82,6 +82,7 @@ describe("configurator company-2 price", () => {
       "S1003",
     ]);
     assert.equal(new Set(matrixDefaultCodes()).size, matrixDefaultCodes().length);
+    assert.equal(matrixDefaultCodes().length, 32);
     assert.equal(matrixDefaultCodes().includes("X40iA"), false);
     assert.equal(matrixDefaultCodes().includes("HARDY-SS-CARBON-BLANK"), false);
     assert.equal(matrixDefaultCodes().includes("115750-BLK"), false);
@@ -93,6 +94,19 @@ describe("configurator company-2 price", () => {
       matrixDefaultCodes().includes("CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223"),
       false,
     );
+    for (const held of [
+      "HARDY-STOCK-REM-HUNTER",
+      "HARDY-SUP-COMPACT",
+      "HARDY-SUP-COVERT",
+      "HARDY-SS-BLANK",
+      "HARDY-SS-FLUTED-BLANK",
+      "HALO1-UMC-PIN",
+      "S30iB",
+      "X60iA",
+      "15TSR2-378FL-FHBK",
+    ]) {
+      assert.equal(matrixDefaultCodes().includes(held), false, held);
+    }
     assert.equal(
       matrixDefaultCodes().some((code) =>
         /mission\s*first|missionfirst|\bmft\b/i.test(code),

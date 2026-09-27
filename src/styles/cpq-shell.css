@@ -98,7 +98,8 @@
 .cpq-shell .field-help {
   color: #4d5848;
 }
-.cpq-signin {
+.cpq-signin,
+.cpq-quote-reason {
   margin-top: 16px;
 }
 .cpq-signin a {

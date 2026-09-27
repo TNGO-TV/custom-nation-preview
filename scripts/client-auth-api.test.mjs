@@ -87,11 +87,14 @@ test("unauthenticated client auth is public and other APIs stay staff-only", asy
     assert.equal(cross.status, 403, path);
     assert.equal((await cross.json()).error, "Request origin rejected.");
   }
-  for (const path of ["/api/auth/me", "/api/workspace", "/api/content", "/api/auth/unknown"]) {
+  for (const path of ["/api/auth/me", "/api/content", "/api/auth/unknown"]) {
     const denied = await accessResponse(req(path, { method: "POST", origin: ORIGIN }), { env });
     assert.equal(denied.status, 401, path);
     assert.equal((await denied.json()).error, "Staff sign-in required.");
   }
+  // Accept-quote is a client post. accessResponse lets /api/workspace POST through;
+  // custom-nation-access still requires staff for every other workspace action.
+  assert.equal(await accessResponse(req("/api/workspace", { method: "POST", origin: ORIGIN }), { env }), null);
   assert.equal((await accessResponse(req("/api/auth/register"), { env })).status, 401);
   assert.equal(await accessResponse(req("/api/quote?catalogue=1"), { env }), null);
   assert.equal(await accessResponse(req("/api/quote", { method: "POST", origin: ORIGIN }), { env }), null);

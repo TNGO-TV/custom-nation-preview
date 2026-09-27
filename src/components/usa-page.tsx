@@ -19,7 +19,7 @@ export function UsaBuyPage() {
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
               <a className="button red" href="#usa-live-prices">
-                See the line <ArrowUpRight size={18} />
+                View prices <ArrowUpRight size={18} />
               </a>
               <Link className="button outline usa-hero-secondary" href="/customise">
                 Build a rifle <ArrowUpRight size={18} />
@@ -31,7 +31,7 @@ export function UsaBuyPage() {
         <div className="wrap usa-body">
           <UsaLivePrices />
 
-          <section id="sa-usa-path" className="usa-how" aria-label="How buying from the USA works">
+          <section id="sa-usa-path" className="usa-how" aria-label="How USA prices and import work">
             <div className="usa-section-head">
               <div>
                 <p className="usa-kicker">{copy.pathEyebrow}</p>
@@ -60,7 +60,7 @@ export function UsaBuyPage() {
             <h2>{copy.contactTitle}</h2>
             <p className="usa-lead">{copy.contactIntro}</p>
             <a className="button red" href="#usa-live-prices">
-              See the line <ArrowUpRight size={18} />
+              View prices <ArrowUpRight size={18} />
             </a>
           </section>
         </div>

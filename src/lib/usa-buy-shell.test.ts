@@ -18,10 +18,13 @@ function cmsUsaCopy() {
     heroTitle: string;
     heroBody: string;
     pathTitle: string;
+    pathSubtitle: string;
     pathIntro: string;
     steps: { title: string; body: string; status: string }[];
     quoteIntro: string;
     quotes: { title: string; body: string; hold: string }[];
+    contactEyebrow: string;
+    contactTitle: string;
     contactIntro: string;
   };
 }
@@ -81,7 +84,7 @@ describe("Coming Soon gate (M10 lock)", () => {
 });
 
 describe("SA → USA buy shell", () => {
-  it("walks choose, import, then pay in buyer language", () => {
+  it("walks browse, import arranged, then booking confirmed", () => {
     assert.deepEqual(
       usaBuyFlow.map((stage) => [stage.id, stage.placeholder]),
       [
@@ -95,9 +98,13 @@ describe("SA → USA buy shell", () => {
   it("does not invent rates, taxes or a public checkout", () => {
     const text = usaBuyShellPublicText();
     assert.equal(publicUsaTextHasFormula(text), false);
-    assert.match(text, /payment follows an accepted quote/i);
-    assert.match(text, /facilitates the import/i);
-    assert.match(text, /USA prices will sit on these cards/i);
+    assert.match(text, /payment follows when you accept the quote/i);
+    assert.match(text, /arranges the import/i);
+    assert.match(text, /Prices appear on these cards when live/);
+    assert.match(text, /Request a quote/);
+    assert.match(text, /Request received\. We will send your quote/);
+    assert.doesNotMatch(text, /\bYou pay\b/);
+    assert.doesNotMatch(text, /\bYou buy\b/);
     assert.match(text, /Price when live/);
     assert.doesNotMatch(text, /no public checkout/i);
     assert.doesNotMatch(text, /add to cart|checkout now|pay online|payfast|stripe/i);
@@ -134,9 +141,9 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
   it("removes Pretoria-as-brand phrases from public and staff UI copy", () => {
     const shell = usaBuyShellPublicText();
     assert.doesNotMatch(shell, PRETORIA_BRAND_MISUSE);
-    assert.match(shell, /You buy/);
-    assert.match(shell, /We import/);
-    assert.match(shell, /Custom Nation facilitates the import/);
+    assert.match(shell, /Booking confirmed/);
+    assert.match(shell, /Import arranged/);
+    assert.match(shell, /Custom Nation arranges the import/);
     assert.doesNotMatch(shell, /Custom Nation confirms a quote/);
     assert.doesNotMatch(shell, /Custom Nation takes the request/);
 
@@ -149,9 +156,10 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
       copy.quoteIntro,
     ].join("\n");
     assert.doesNotMatch(cmsText, PRETORIA_BRAND_MISUSE);
-    assert.match(copy.heroTitle, /Buy from the USA/);
-    assert.match(copy.pathTitle, /You buy/);
-    assert.match(copy.steps[1].title, /We import/);
+    assert.match(copy.heroTitle, /USA prices in rand/);
+    assert.match(copy.pathTitle, /Booking confirmed/);
+    assert.match(copy.steps[1].title, /Import arranged/);
+    assert.doesNotMatch(cmsText, /\bYou (?:pay|buy|choose)\b/);
 
     for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
@@ -214,6 +222,7 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     ].join("\n");
     const shell = usaBuyShellPublicText();
     const page = readSrc("../components/usa-page.tsx");
+    const route = readSrc("../routes/usa.tsx");
 
     assert.doesNotMatch(cmsText, ASK_SLOGAN);
     assert.doesNotMatch(shell, ASK_SLOGAN);
@@ -221,12 +230,29 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     assert.doesNotMatch(cmsText, /found something not on this site/i);
     assert.doesNotMatch(cmsText, /that is what this page is for/i);
     assert.doesNotMatch(cmsText, /ask custom nation|talk to custom nation|ask pretoria/i);
-    assert.match(copy.heroTitle, /Buy from the USA/);
-    assert.match(copy.heroBody, /Custom Nation facilitates the import/);
+    assert.match(copy.heroTitle, /USA prices in rand/);
+    assert.match(copy.heroBody, /Custom Nation arranges the import/);
     assert.match(copy.heroBody, /Live prices in rand/);
-    assert.match(copy.pathIntro, /rand price/i);
-    assert.match(copy.pathIntro, /accept the quote/i);
-    assert.match(shell, /payment follows an accepted quote/i);
+    assert.match(copy.pathTitle, /Booking confirmed/);
+    assert.match(copy.pathSubtitle, /Import arranged/);
+    assert.match(copy.pathIntro, /shown in rand/i);
+    assert.match(copy.pathIntro, /accept a quote/i);
+    assert.match(copy.steps[0].title, /^Browse$/);
+    assert.match(copy.steps[2].title, /Booking confirmed/);
+    assert.match(copy.steps[2].body, /Payment follows when you accept the quote/);
+    assert.match(copy.contactEyebrow, /Next step/);
+    assert.match(copy.contactTitle, /Browse live prices/);
+    assert.match(copy.contactIntro, /confirm your booking/i);
+    assert.match(shell, /payment follows when you accept the quote/i);
+    assert.doesNotMatch(cmsText, /\bYou (?:pay|buy|choose)\b/);
+    assert.doesNotMatch(shell, /\bYou (?:pay|buy)\b/);
+    assert.doesNotMatch(page, /See the line/);
+    assert.match(page, /View prices/);
+    assert.match(page, /How USA prices and import work/);
+    assert.match(route, /USA prices in rand \| Custom Nation/);
+    assert.match(route, /Custom Nation arranges the import into South Africa/);
+    assert.doesNotMatch(route, /Buy from the USA/);
+    assert.equal(publicUsaTextHasFormula(route), false);
     assert.match(shell, /\bPrice\b/);
     assert.match(shell, /ZAR/);
     assert.doesNotMatch(cmsText, /no public checkout/i);

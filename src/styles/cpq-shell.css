@@ -1,0 +1,181 @@
+/* Configurator shell — cream, ink, red. Empty states stay quiet. */
+.cpq-shell {
+  display: grid;
+  gap: 22px;
+  color: var(--ink);
+}
+.cpq-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.82fr);
+  gap: 18px;
+  align-items: stretch;
+}
+.cpq-panel {
+  background: var(--cream);
+  color: var(--ink);
+  border: 1px solid #e4e0d6;
+  padding: 22px 22px 24px;
+  min-width: 0;
+}
+.cpq-price {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--red);
+}
+.cpq-photo-well {
+  margin-top: 16px;
+  aspect-ratio: 16 / 10;
+  min-height: 280px;
+  background: linear-gradient(#f7f4ec, #ece7dc);
+  border: 1px solid #e4e0d6;
+}
+.cpq-price-card {
+  margin-top: 16px;
+  padding: 16px 16px 14px;
+  background: #f7f4ec;
+  border: 1px solid #e4e0d6;
+  border-top: 2px solid var(--red);
+}
+.cpq-price-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  min-height: 3.2rem;
+}
+.cpq-price-figure span {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-price-figure strong {
+  font-size: 1.65rem;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-weight: 700;
+}
+.cpq-price-figure strong.is-hold {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #6c7c5d;
+}
+.cpq-shell .cpq-submit {
+  width: 100%;
+  margin-top: 18px;
+  justify-content: center;
+}
+.cpq-shell button.cpq-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+.cpq-scroller {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.cpq-step {
+  flex: 0 0 168px;
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 14px 16px;
+  background: #f7f4ec;
+  border: 1px solid #e4e0d6;
+  color: var(--ink);
+}
+.cpq-step small {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.cpq-step strong {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cpq-step span {
+  font-size: 13px;
+  color: #6c7c5d;
+}
+.cpq-specs {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.cpq-specs li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #e4e0d6;
+  font-size: 14px;
+}
+.cpq-specs span {
+  color: #6c7c5d;
+}
+.cpq-specs strong {
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.cpq-frame {
+  margin: 0 0 22px;
+  max-width: 68ch;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.portal-shell .cpq-shell,
+.portal-shell .cpq-shell p,
+.portal-shell .cpq-frame {
+  color: var(--ink);
+}
+.sale-page {
+  background: var(--cream);
+  color: var(--ink);
+}
+.sale-intro {
+  padding: 72px 0 28px;
+}
+.sale-intro h1 {
+  margin-top: 16px;
+  color: var(--ink);
+  max-width: 16ch;
+}
+.sale-lead {
+  max-width: 36rem;
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: #4d5848;
+}
+.sale-page .cpq-shell {
+  padding-bottom: 80px;
+}
+.configurator-summary .cpq-price-card,
+.configurator-step-body .cpq-price-card {
+  margin-top: 22px;
+}
+@media (max-width: 800px) {
+  .cpq-stage {
+    grid-template-columns: 1fr;
+  }
+  .cpq-photo-well {
+    min-height: 200px;
+  }
+  .sale-intro {
+    padding-top: 48px;
+  }
+}

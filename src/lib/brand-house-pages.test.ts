@@ -90,19 +90,25 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.equal(comingSoonShouldRedirect("/news"), true);
   });
 
-  it("adds Configurator and CRM as Ops tabs with place markers", () => {
+  it("adds Configurator and CRM as Ops tabs without configurator placeholder chrome", () => {
     const shell = readSrc("../components/portal-shell.tsx");
     const ops = readSrc("../routes/operations.tsx");
     assert.match(shell, /label: "Configurator"/);
     assert.match(shell, /label: "CRM"/);
     assert.match(ops, /tab === "configurator" && <ConfiguratorTab \/>/);
     assert.match(ops, /tab === "crm"/);
+    assert.match(ops, /cpq-frame/);
+    assert.match(ops, /CONFIGURE THE RIFLE/);
     const cpq = readSrc("../components/cpq-shell.tsx");
-    assert.match(cpq, /\[PLACEHOLDER: visual \/ house photo\]/);
-    assert.match(cpq, /\[PLACEHOLDER: option steps \/ scroller\]/);
-    assert.match(cpq, /\[PLACEHOLDER: live price card\]/);
-    assert.match(cpq, /\[PLACEHOLDER: selected specs\]/);
-    assert.match(cpq, /\[PLACEHOLDER: submit → Odoo Sales quote company 2\]/);
+    assert.doesNotMatch(cpq, /\[PLACEHOLDER/);
+    assert.match(cpq, /Price when live/);
+    assert.match(cpq, /Request quote/);
+    assert.match(cpq, /cpq-photo-well/);
+    assert.match(cpq, /disabled/);
+    const sale = readSrc("../routes/sale.tsx");
+    assert.match(sale, /Configure the rifle/);
+    assert.doesNotMatch(sale, /Photography and descriptions follow/);
+    assert.doesNotMatch(sale, /\[PLACEHOLDER/);
     const crm = readSrc("../components/crm-shell.tsx");
     assert.match(crm, /\[PLACEHOLDER: clients \/ partners\]/);
     assert.match(crm, /\[PLACEHOLDER: pipeline\]/);
@@ -121,6 +127,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(readSrc("../../scripts/crm-api.mjs"), /\/api\/crm\/invoice-after-accept/);
     assert.match(crm, /Custom Nation/);
     assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}\n${readSrc("../../scripts/crm-api.mjs")}`, /odoo\.com|workers\.dev/);
+    assert.doesNotMatch(`${cpq}\n${sale}`, /mission\s*first|missionfirst|\bmft\b/i);
   });
 
   it("ships /sale as its own route", () => {

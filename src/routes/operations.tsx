@@ -74,7 +74,7 @@ function OperationsPage() {
     overview: "A CLEARER PICTURE.",
     content: "YOUR WEBSITE CONTENT.",
     quotes: "RIFLE QUOTE REQUESTS.",
-    configurator: "RIFLE CONFIGURATOR.",
+    configurator: "CONFIGURE THE RIFLE.",
     crm: "CUSTOM NATION CRM.",
     deliveries: "KEEP THE JOURNEY CLEAR.",
     documents: "A RECORD OF EVERY DETAIL.",
@@ -118,7 +118,7 @@ function OperationsPage() {
         <div>
           <div className="eyebrow">
             <span className="red-line" />
-            CUSTOM NATION / {tab.toUpperCase()}
+            CUSTOM NATION / {tab === "configurator" ? "BUILD" : tab.toUpperCase()}
           </div>
           <h1>{titles[tab] || "THE WORKSPACE."}</h1>
           <form action="/auth/staff/sign-out" method="post">
@@ -142,7 +142,14 @@ function OperationsPage() {
 }
 
 function ConfiguratorTab() {
-  return <CpqShell />;
+  return (
+    <>
+      <p className="cpq-frame">
+        Same screen as Sale. House photo, options, and the rand price. Request quote stays closed until the build is priced.
+      </p>
+      <CpqShell />
+    </>
+  );
 }
 
 function OverviewTab({ data, onTab, workspaceError }: any) {

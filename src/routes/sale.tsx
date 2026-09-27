@@ -7,8 +7,8 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/sale")({
   head: () =>
     pageHead(
-      "Sale | Custom Nation",
-      "Sale configurator shell. Photography and descriptions follow.",
+      "Configure the rifle | Custom Nation",
+      "Configure the rifle. The price is in rand. Request a quote from Custom Nation.",
       "/sale",
       { index: !COMING_SOON_ONLY },
     ),
@@ -23,9 +23,10 @@ function SalePage() {
         <div className="wrap sale-intro">
           <p className="eyebrow">
             <span className="red-line" />
-            Custom Nation / Sale
+            Sale
           </p>
-          <h1>Sale.</h1>
+          <h1>Configure the rifle.</h1>
+          <p className="sale-lead">Stock, action, barrel, glass. The price is in rand. Request the quote when you are ready.</p>
         </div>
         <div className="wrap">
           <CpqShell />

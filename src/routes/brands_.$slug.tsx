@@ -16,6 +16,9 @@ import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 /** Short aliases → canonical exclusive brand slugs (no invented pages). */
 const BRAND_SLUG_ALIASES: Record<string, string> = {
   arc: "american-rifle-company",
+  ibi: "international-barrels",
+  falcon: "falcon-optics",
+  hst: "hst-mechanik",
 };
 
 export const Route = createFileRoute("/brands_/$slug")({
@@ -28,7 +31,6 @@ export const Route = createFileRoute("/brands_/$slug")({
     const brand = brands.find((item) => item.slug === params.slug);
     if (!brand) throw notFound();
     if (brand.relationship === "associated") {
-      // Associated brands page retired 2026-09-20 — archived under src/archive/associated-brands/
       throw notFound();
     }
     return { brand };
@@ -79,7 +81,6 @@ function BrandPage() {
       ) : (
         <main id="main" className={`brand-house house-${brand.slug} fit-${brandHouseFit(brand.slug)}`}>
           {brand.slug === "american-rifle-company" ? (
-            /* Jonathan HARD: photography-first — no paragraphs, no floating headlines */
             <section className="arc-hero-band" aria-label="American Rifle Company">
               {heroSrc ? (
                 <img className="arc-hero-image" src={heroSrc} alt="American Rifle Company" fetchPriority="high" />

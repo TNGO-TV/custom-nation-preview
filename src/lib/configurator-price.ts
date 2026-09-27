@@ -1,12 +1,17 @@
 /**
  * Configurator customer price. Company 2 list_price only.
  * A selected line is priced only from the builder-field matrix
- * (src/lib/builder-books-matrix.mjs). Any selected line without a code,
+ * (src/lib/builder-books-matrix.mjs). Stock uses the model map.
+ * Glass uses the accessory id. Any selected line without a code,
  * or without a company-2 list price, holds the whole build.
  */
 import {
+  accessoryDefaultCode,
+  coreDefaultCode,
   flagstaffDefaultCode,
+  haloDefaultCode,
   matrixDefaultCodes,
+  phoenixDefaultCode,
   xyloDefaultCode,
 } from "./builder-books-matrix.ts";
 import { buildLines, type RifleBuild } from "./rifle-builder.ts";
@@ -68,6 +73,16 @@ function stockCode(build: RifleBuild) {
   if (build.stockFamily === "grayboe" && build.stockModel === "flagstaff") {
     return flagstaffDefaultCode(build.stockColour);
   }
+  if (build.stockFamily === "grayboe" && build.stockModel === "halo") {
+    return haloDefaultCode(build.stockColour);
+  }
+  if (build.stockFamily === "grayboe" && build.stockModel === "core") {
+    return coreDefaultCode(build.stockColour);
+  }
+  if (build.stockFamily === "grayboe" && build.stockModel === "phoenix-2") {
+    if (blocked(build.actionLength)) return null;
+    return phoenixDefaultCode(build.actionLength, build.stockColour);
+  }
   if (build.stockFamily === "xylo") {
     if (blocked(build.actionLength) || blocked(build.actionHand)) return null;
     return xyloDefaultCode(build.actionLength, build.actionHand);
@@ -75,8 +90,13 @@ function stockCode(build: RifleBuild) {
   return null;
 }
 
-function codeForSelectedLine(build: RifleBuild, stepKey: string) {
-  if (stepKey === "stock") return stockCode(build);
+function codeForSelectedLine(
+  build: RifleBuild,
+  line: { stepKey: string; id?: string },
+) {
+  if (line.id && blocked(line.id)) return null;
+  if (line.stepKey === "stock") return stockCode(build);
+  if (line.stepKey === "accessories") return accessoryDefaultCode(line.id);
   return null;
 }
 
@@ -89,8 +109,8 @@ export function codesForBuild(build: RifleBuild) {
   if (!lines.length) return null;
   const codes: string[] = [];
   for (const line of lines) {
-    if (blocked(line.name)) return null;
-    const code = codeForSelectedLine(build, line.stepKey);
+    if (blocked(line.name) || (line.id && blocked(line.id))) return null;
+    const code = codeForSelectedLine(build, line);
     if (!code || blocked(code) || !MATRIX_CODES.has(code)) return null;
     codes.push(code);
   }

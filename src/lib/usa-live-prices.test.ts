@@ -236,7 +236,33 @@ describe("curated /usa live prices", () => {
       "M12-R700SL",
       "M12-R700LR",
       "M12-R700LL",
+      "HALO1-UMC-BLK",
+      "HALO1-UMC-TIM",
+      "HALO1-UMC-SON",
+      "HALO1-UMC-ALP",
+      "CORE1-UMC-CDUN",
+      "CORE1-UMC-CGAP",
+      "CORE1-UMC-CHO",
+      "CORE1-UMC-FRG",
+      "CORE1-UMC-FKB",
+      "CORE1-UMC-FGG",
+      "PHX105-10",
+      "PHX105-11",
+      "PHX105-12",
+      "PHX105-31",
+      "PHX105-49",
+      "PHX205-10",
+      "PHX205-11",
+      "PHX205-12",
+      "PHX205-31",
+      "PHX205-49",
+      "S40iB",
+      "T50iB",
+      "S1003",
     ]);
+    assert.equal(codes.includes("PHX105-99"), false);
+    assert.equal(codes.filter((code) => code === "X40iA").length, 1);
+    assert.equal(codes.includes("S40iB"), true);
     assert.equal(codes.includes("HARDY-SS-BLANK"), false);
     assert.equal(codes.includes("HARDY-SS-FLUTED-BLANK"), false);
     assert.equal(

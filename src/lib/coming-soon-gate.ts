@@ -8,6 +8,8 @@ const ALLOWED_EXACT = new Set([
   "/operations",
   "/account",
   "/privacy",
+  "/terms",
+  "/terms-of-use",
   "/customise",
   "/usa",
   "/calculator",

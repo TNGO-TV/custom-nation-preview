@@ -22,6 +22,8 @@ import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
 import { Route as UsaRouteImport } from './routes/usa'
 import { Route as BrandsSlugRouteImport } from './routes/brands_.$slug'
 import { Route as CollectionSlugRouteImport } from './routes/collection.$slug'
@@ -95,6 +97,16 @@ const SpecialsRoute = SpecialsRouteImport.update({
   path: '/specials',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsOfUseRoute = TermsOfUseRouteImport.update({
+  id: '/terms-of-use',
+  path: '/terms-of-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsaRoute = UsaRouteImport.update({
   id: '/usa',
   path: '/usa',
@@ -145,6 +157,8 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
@@ -167,6 +181,8 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
@@ -190,6 +206,8 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/terms': typeof TermsRoute
+  '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands_/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
@@ -214,6 +232,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/terms'
+    | '/terms-of-use'
     | '/usa'
     | '/brands/$slug'
     | '/collection/$slug'
@@ -236,6 +256,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/terms'
+    | '/terms-of-use'
     | '/usa'
     | '/brands/$slug'
     | '/collection/$slug'
@@ -258,6 +280,8 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/terms'
+    | '/terms-of-use'
     | '/usa'
     | '/brands_/$slug'
     | '/collection/$slug'
@@ -281,6 +305,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
+  TermsRoute: typeof TermsRoute
+  TermsOfUseRoute: typeof TermsOfUseRoute
   UsaRoute: typeof UsaRoute
   BrandsSlugRoute: typeof BrandsSlugRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
@@ -383,6 +409,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpecialsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-of-use': {
+      id: '/terms-of-use'
+      path: '/terms-of-use'
+      fullPath: '/terms-of-use'
+      preLoaderRoute: typeof TermsOfUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/usa': {
       id: '/usa'
       path: '/usa'
@@ -449,6 +489,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
+  TermsRoute: TermsRoute,
+  TermsOfUseRoute: TermsOfUseRoute,
   UsaRoute: UsaRoute,
   BrandsSlugRoute: BrandsSlugRoute,
   CollectionSlugRoute: CollectionSlugRoute,

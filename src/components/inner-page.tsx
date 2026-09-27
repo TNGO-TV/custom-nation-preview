@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Link,
   PageIntro,
@@ -9,16 +10,19 @@ export function InnerPage({
   number,
   title,
   description,
+  children,
 }: {
   number: string;
   title: string;
   description: string;
+  children?: ReactNode;
 }) {
   return (
     <>
       <SiteHeader />
       <main id="main" className="directory-page">
         <PageIntro number={number} title={title} description={description} />
+        {children}
         {number === "OUR WORLD" && (
           <section className="wrap section brand-background">
             <div>

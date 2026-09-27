@@ -52,11 +52,37 @@ describe("configurator company-2 price", () => {
       "FS1-UMC-SON",
       "FS1-UMC-ALP",
       "FS1-UMC-PIN",
+      "HALO1-UMC-BLK",
+      "HALO1-UMC-TIM",
+      "HALO1-UMC-SON",
+      "HALO1-UMC-ALP",
+      "CORE1-UMC-CDUN",
+      "CORE1-UMC-CGAP",
+      "CORE1-UMC-CHO",
+      "CORE1-UMC-FRG",
+      "CORE1-UMC-FKB",
+      "CORE1-UMC-FGG",
+      "PHX105-10",
+      "PHX105-11",
+      "PHX105-12",
+      "PHX105-31",
+      "PHX105-49",
+      "PHX205-10",
+      "PHX205-11",
+      "PHX205-12",
+      "PHX205-31",
+      "PHX205-49",
       "M12-R700SR",
       "M12-R700SL",
       "M12-R700LR",
       "M12-R700LL",
+      "S40iB",
+      "T50iB",
+      "S1003",
     ]);
+    assert.equal(new Set(matrixDefaultCodes()).size, matrixDefaultCodes().length);
+    assert.equal(matrixDefaultCodes().includes("X40iA"), false);
+    assert.equal(matrixDefaultCodes().includes("HARDY-SS-CARBON-BLANK"), false);
     assert.equal(
       matrixDefaultCodes().some((code) =>
         /mission\s*first|missionfirst|\bmft\b/i.test(code),
@@ -74,24 +100,6 @@ describe("configurator company-2 price", () => {
     assert.equal(codesForBuild(flagstaff("")), null);
     assert.equal(codesForBuild(flagstaff("Black")), null);
     assert.equal(codesForBuild(flagstaff("crimson")), null);
-    assert.equal(
-      codesForBuild({
-        ...emptyBuild(),
-        stockFamily: "grayboe",
-        stockModel: "halo",
-        stockColour: "black",
-      }),
-      null,
-    );
-    assert.equal(
-      codesForBuild({
-        ...emptyBuild(),
-        stockFamily: "grayboe",
-        stockModel: "phoenix-2",
-        stockColour: "black-web",
-      }),
-      null,
-    );
 
     const live = priceForBuild(flagstaff("black"), [
       row("FS1-UMC-BLK", 5148.67),
@@ -147,14 +155,14 @@ describe("configurator company-2 price", () => {
       "hold",
     );
     assert.equal(
-      priceForBuild(flagstaff("black", { accessories: ["falcon-s40"] }), [
+      priceForBuild(flagstaff("black", { accessories: ["hardy-can"] }), [
         row("FS1-UMC-BLK", 5148.67),
         row("X40iA", 74293.81),
       ]).state,
       "hold",
     );
     assert.equal(
-      codesForBuild(flagstaff("black", { accessories: ["falcon-s40"] })),
+      codesForBuild(flagstaff("black", { accessories: ["hardy-can"] })),
       null,
     );
     assert.equal(
@@ -211,6 +219,296 @@ describe("configurator company-2 price", () => {
     assert.equal(
       priceForBuild(withAction, [row("M12-R700SR", 47153.23)]).state,
       "hold",
+    );
+  });
+
+  it("prices Halo, Core, Phoenix with length, and Falcon glass from company 2", () => {
+    const halo = {
+      black: "HALO1-UMC-BLK",
+      timber: "HALO1-UMC-TIM",
+      sonoran: "HALO1-UMC-SON",
+      alpine: "HALO1-UMC-ALP",
+    };
+    for (const [colour, code] of Object.entries(halo)) {
+      assert.deepEqual(
+        codesForBuild({
+          ...emptyBuild(),
+          stockFamily: "grayboe",
+          stockModel: "halo",
+          stockColour: colour,
+        }),
+        [code],
+      );
+    }
+    assert.equal(
+      codesForBuild({
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "halo",
+        stockColour: "pine",
+      }),
+      null,
+    );
+    const haloLive = priceForBuild(
+      {
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "halo",
+        stockColour: "black",
+      },
+      [row("HALO1-UMC-BLK", 7036.54)],
+    );
+    assert.equal(haloLive.state, "live");
+    if (haloLive.state === "live")
+      assert.equal(Math.round(haloLive.totalZar * 100), 703654);
+    assert.equal(
+      priceForBuild(
+        {
+          ...emptyBuild(),
+          stockFamily: "grayboe",
+          stockModel: "halo",
+          stockColour: "black",
+        },
+        [{ ...row("HALO1-UMC-BLK", 7036.54), companyId: 1 }],
+      ).state,
+      "hold",
+    );
+
+    const core = {
+      dune: "CORE1-UMC-CDUN",
+      gap: "CORE1-UMC-CGAP",
+      orange: "CORE1-UMC-CHO",
+      ranger: "CORE1-UMC-FRG",
+      kodiak: "CORE1-UMC-FKB",
+      gunner: "CORE1-UMC-FGG",
+    };
+    for (const [colour, code] of Object.entries(core)) {
+      assert.deepEqual(
+        codesForBuild({
+          ...emptyBuild(),
+          stockFamily: "grayboe",
+          stockModel: "core",
+          stockColour: colour,
+        }),
+        [code],
+      );
+    }
+    const coreLive = priceForBuild(
+      {
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "core",
+        stockColour: "dune",
+      },
+      [row("CORE1-UMC-CDUN", 29690.67)],
+    );
+    assert.equal(coreLive.state, "live");
+    if (coreLive.state === "live")
+      assert.equal(Math.round(coreLive.totalZar * 100), 2969067);
+
+    const phoenixColours = [
+      ["black-web", "10"],
+      ["olive-web", "11"],
+      ["tan-web", "12"],
+      ["woodland", "31"],
+      ["orange", "49"],
+    ] as const;
+    for (const [colour, suffix] of phoenixColours) {
+      assert.deepEqual(
+        codesForBuild({
+          ...emptyBuild(),
+          stockFamily: "grayboe",
+          stockModel: "phoenix-2",
+          stockColour: colour,
+          actionLength: "Short",
+        }),
+        [`PHX105-${suffix}`],
+      );
+      assert.deepEqual(
+        codesForBuild({
+          ...emptyBuild(),
+          stockFamily: "grayboe",
+          stockModel: "phoenix-2",
+          stockColour: colour,
+          actionLength: "Long",
+        }),
+        [`PHX205-${suffix}`],
+      );
+    }
+    const phoenixShort = {
+      ...emptyBuild(),
+      stockFamily: "grayboe",
+      stockModel: "phoenix-2",
+      stockColour: "black-web",
+      actionLength: "Short",
+    };
+    assert.deepEqual(codesForBuild(phoenixShort), ["PHX105-10"]);
+    assert.equal(
+      codesForBuild({ ...phoenixShort, actionLength: "" }),
+      null,
+    );
+    assert.equal(
+      codesForBuild({ ...phoenixShort, actionLength: "short" }),
+      null,
+    );
+    assert.equal(
+      codesForBuild({ ...phoenixShort, stockColour: "black" }),
+      null,
+    );
+    assert.equal(priceForBuild(phoenixShort, []).state, "hold");
+    assert.equal(
+      priceForBuild(phoenixShort, [row("PHX205-10", 100)]).state,
+      "hold",
+    );
+    const phoenixLive = priceForBuild(phoenixShort, [row("PHX105-10", 100)]);
+    assert.equal(phoenixLive.state, "live");
+    if (phoenixLive.state === "live") assert.equal(phoenixLive.totalZar, 100);
+    assert.equal(
+      codesForBuild({
+        ...phoenixShort,
+        actionBrand: "arc",
+        actionModel: "cdg",
+        actionHand: "Right",
+        actionBoltFace: ".473 308",
+      }),
+      null,
+    );
+
+    const withGlass = flagstaff("black", {
+      accessories: ["falcon-s40", "falcon-t50", "falcon-endura"],
+    });
+    assert.deepEqual(codesForBuild(withGlass), [
+      "FS1-UMC-BLK",
+      "S40iB",
+      "T50iB",
+      "S1003",
+    ]);
+    assert.deepEqual(
+      buildLines(withGlass)
+        .filter((line) => line.stepKey === "accessories")
+        .map((line) => line.id),
+      ["falcon-s40", "falcon-t50", "falcon-endura"],
+    );
+    const pair = flagstaff("black", { accessories: ["falcon-s40"] });
+    assert.deepEqual(codesForBuild(pair), ["FS1-UMC-BLK", "S40iB"]);
+    assert.equal(
+      priceForBuild(pair, [
+        row("FS1-UMC-BLK", 5148.67),
+        row("X40iA", 74293.81),
+      ]).state,
+      "hold",
+    );
+    const summed = priceForBuild(pair, [
+      row("FS1-UMC-BLK", 5148.67),
+      row("S40iB", 21176.21),
+    ]);
+    assert.equal(summed.state, "live");
+    if (summed.state === "live")
+      assert.equal(Math.round(summed.totalZar * 100), 2632488);
+    const three = priceForBuild(withGlass, [
+      row("FS1-UMC-BLK", 5148.67),
+      row("S40iB", 21176.21),
+      row("T50iB", 20184.67),
+      row("S1003", 13385.64),
+    ]);
+    assert.equal(three.state, "live");
+    if (three.state === "live")
+      assert.equal(Math.round(three.totalZar * 100), 5989519);
+    assert.equal(
+      priceForBuild(withGlass, [
+        row("FS1-UMC-BLK", 5148.67),
+        row("S40iB", 21176.21),
+        row("T50iB", 20184.67),
+      ]).state,
+      "hold",
+    );
+    assert.deepEqual(
+      codesForBuild({
+        ...phoenixShort,
+        accessories: ["falcon-s40"],
+      }),
+      ["PHX105-10", "S40iB"],
+    );
+  });
+
+  it("holds Hardy, hardy-can, ARC, IBI, HST, Eagle, and unmapped glass", () => {
+    assert.equal(
+      priceForBuild(
+        { ...emptyBuild(), stockFamily: "hardy", stockModel: "hybrid" },
+        [row("HARDY-SS-CARBON-BLANK", 29067.69)],
+      ).state,
+      "hold",
+    );
+    assert.equal(
+      priceForBuild(
+        { ...emptyBuild(), stockFamily: "hardy", stockModel: "project-x" },
+        [row("FS1-UMC-BLK", 5148.67)],
+      ).state,
+      "hold",
+    );
+    assert.equal(
+      codesForBuild(flagstaff("black", { accessories: ["hardy-can"] })),
+      null,
+    );
+    assert.equal(
+      codesForBuild(
+        flagstaff("black", { accessories: ["falcon-s40", "hardy-can"] }),
+      ),
+      null,
+    );
+    assert.equal(
+      codesForBuild(flagstaff("black", { accessories: ["X40iA"] })),
+      null,
+    );
+    assert.equal(
+      codesForBuild(flagstaff("black", { accessoryOther: "Falcon S40i+" })),
+      null,
+    );
+    assert.equal(
+      codesForBuild({
+        ...emptyBuild(),
+        stockFamily: "grayboe",
+        stockModel: "eagle",
+        stockColour: "black",
+      }),
+      null,
+    );
+    for (const action of [
+      { actionBrand: "arc", actionModel: "cdg" },
+      { actionBrand: "ibi-hmb", actionModel: "hmb-tactical" },
+      { actionBrand: "hst", actionModel: "a30" },
+    ]) {
+      assert.equal(
+        codesForBuild(
+          flagstaff("black", {
+            ...action,
+            actionLength: "Short",
+            actionHand: "Right",
+            actionBoltFace: ".473 308",
+          }),
+        ),
+        null,
+        action.actionBrand,
+      );
+    }
+    assert.equal(
+      codesForBuild(
+        flagstaff("black", { triggerKind: "diamond", triggerLever: "flat" }),
+      ),
+      null,
+    );
+    assert.equal(
+      codesForBuild(
+        flagstaff("black", {
+          barrelBrand: "ibi",
+          barrelFamily: "stainless",
+          barrelContour: 'M24/M40 .90@26"',
+          barrelLength: '24"',
+          barrelCalibre: "308 Winchester",
+          barrelThread: "5/8-24",
+        }),
+      ),
+      null,
     );
   });
 

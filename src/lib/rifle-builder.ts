@@ -466,15 +466,28 @@ export function specLabel(stepKey: string) {
   return SPEC_LABEL[stepKey] ?? stepKey;
 }
 
-export function buildLines(b: RifleBuild) {
-  const accessories = accessoryLabels(b);
-  return [
+export type BuildLine = {
+  stepKey: string;
+  name: string;
+  /** Catalog accessory id. Absent on free-text "other" glass. */
+  id?: string;
+};
+
+export function buildLines(b: RifleBuild): BuildLine[] {
+  const lines: BuildLine[] = [
     { stepKey: "stock", name: stockLabel(b) },
     { stepKey: "action", name: actionLabel(b) },
     { stepKey: "barrel", name: barrelLabel(b) },
     { stepKey: "trigger", name: triggerLabel(b) },
-    ...accessories.map((name) => ({ stepKey: "accessories", name })),
-  ].filter((line) => line.name);
+  ];
+  for (const id of b.accessories) {
+    if (!id.trim()) continue;
+    const name = named(ACCESSORIES, id);
+    lines.push({ stepKey: "accessories", name: name || id, id });
+  }
+  const other = b.accessoryOther.trim();
+  if (other) lines.push({ stepKey: "accessories", name: other });
+  return lines.filter((line) => line.name);
 }
 
 export function buildHero(b: RifleBuild, step: number) {

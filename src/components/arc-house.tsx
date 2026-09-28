@@ -5,7 +5,7 @@ import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house
 import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
 
-/** Selling page. One hero, short story, one photo + name + line per rifle, one CTA. */
+/** Selling page. One hero, short story, one photo + name + line per rifle, one build button. */
 export function ArcHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
@@ -29,7 +29,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           <section className="brand-story">
             <h2>{sales.headline || "The action and the chassis."}</h2>
             <div>
-              {sales.story.map((paragraph) => (
+              {sales.story.slice(0, 2).map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
@@ -38,26 +38,23 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         {models.length ? (
           <section id="the-rifles" className="house-rifles">
             <h2>{sales?.collectionTitle || "The action and the chassis."}</h2>
-            {models.map((model, index) => {
-              const image = model.image;
-              return (
-                <article key={model.slug} id={model.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
-                  {image ? (
-                    <figure className={`house-still house-frame fit-${photoHouseFit(image)}`}>
-                      <img src={image} alt={model.name} />
-                    </figure>
-                  ) : null}
-                  <div>
-                    <p className="eyebrow">
-                      <span className="red-line" />
-                      American Rifle Company
-                    </p>
-                    <h3>{model.name}</h3>
-                    {model.line ? <p>{model.line}</p> : null}
-                  </div>
-                </article>
-              );
-            })}
+            {models.map((model, index) => (
+              <article key={model.slug} id={model.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
+                {model.image ? (
+                  <figure className={`house-still house-frame fit-${photoHouseFit(model.image)}`}>
+                    <img src={model.image} alt={model.name} />
+                  </figure>
+                ) : null}
+                <div>
+                  <p className="eyebrow">
+                    <span className="red-line" />
+                    American Rifle Company
+                  </p>
+                  <h3>{model.name}</h3>
+                  {model.line ? <p>{model.line}</p> : null}
+                </div>
+              </article>
+            ))}
           </section>
         ) : null}
         <div className="house-deals-actions">

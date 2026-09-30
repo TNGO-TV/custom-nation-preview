@@ -7,6 +7,7 @@ import { GrayboeHouse } from "@/components/grayboe-house";
 import { HardyHouse } from "@/components/hardy-house";
 import { HstHouse } from "@/components/hst-house";
 import { IbiHouse } from "@/components/ibi-house";
+import { KrosegHouse } from "@/components/kroseg-house";
 import { MdtHouse } from "@/components/mdt-house";
 import { VoereHouse } from "@/components/voere-house";
 import { salesFor } from "@/lib/brand-sales";
@@ -20,6 +21,7 @@ const BRAND_SLUG_ALIASES: Record<string, string> = {
   ibi: "international-barrels",
   falcon: "falcon-optics",
   hst: "hst-mechanik",
+  "kroseg-precision": "kroseg",
 };
 
 const HOUSES: Record<string, ComponentType<{ brand: Brand }>> = {
@@ -29,6 +31,7 @@ const HOUSES: Record<string, ComponentType<{ brand: Brand }>> = {
   hardy: HardyHouse,
   "hst-mechanik": HstHouse,
   "international-barrels": IbiHouse,
+  kroseg: KrosegHouse,
   mdt: MdtHouse,
   voere: VoereHouse,
 };

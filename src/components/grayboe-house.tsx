@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { GrayboeStockBlock } from "@/components/grayboe-stock-block";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
@@ -55,6 +56,8 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
             ))}
           </div>
         </section>
+
+        <GrayboeStockBlock />
 
         <section id="the-rifles" className="house-rifles">
           <h2>The stocks.</h2>

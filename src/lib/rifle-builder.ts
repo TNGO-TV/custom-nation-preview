@@ -1,3 +1,5 @@
+import { photos } from "@/lib/configurator-photos";
+
 export type PhotoCard = {
   id: string;
   name: string;
@@ -5,16 +7,17 @@ export type PhotoCard = {
   /** Hero / summary preview — must differ from `image` when both show. */
   preview?: string;
   logo?: boolean;
+  /** Drive tile number. Kept when a row is filtered down to the chosen card. */
+  code?: string;
 };
 
-export type ColourChip = { id: string; name: string };
+export type ColourChip = { id: string; name: string; image?: string };
 
 export const BUILDER_STEPS = [
   { id: "stock", title: "Stock" },
   { id: "action", title: "Action" },
   { id: "barrel", title: "Barrel" },
   { id: "trigger", title: "Trigger" },
-  { id: "accessories", title: "Glass" },
   { id: "review", title: "Review" },
   { id: "submit", title: "Quote" },
 ] as const;
@@ -39,79 +42,65 @@ const HARDY_BARREL = `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`;
 const TRIGGER_PHOTO = "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg";
 const GLASS_LEAD = `${FALCON}/falcon-s40i-plus-custom-nation.jpg`;
 
-/** Live exclusive houses only. No associated SKUs. No workshop/lathe stills. */
+/** Four stock houses. Filenames come from configurator-photos.ts. */
 export const STOCK_FAMILIES: PhotoCard[] = [
-  {
-    id: "grayboe",
-    name: "Grayboe",
-    image: `${GB}/flagstaff-hero.jpg`,
-    preview: `${GB}/flagstaff-field-a.jpg`,
-  },
-  {
-    id: "hardy",
-    name: "Hardy",
-    image: `${HARDY_HOUSE}/hardy-rifle-hybrid-custom-nation.jpg`,
-    preview: `${HARDY_HOUSE}/hardy-rifle-project-x-custom-nation.jpg`,
-  },
-  {
-    id: "xylo",
-    name: "ARC Xylo",
-    image: `${ARC}/american-rifle-company-xylo-custom-nation.jpg`,
-    preview: `/images/brands/arc/xylo-lifestyle.jpg`,
-  },
+  { id: "grayboe", name: "Grayboe", image: photos.stock.grayboe, code: "ST-01" },
+  { id: "kroseg", name: "Kroseg", image: photos.stock.kroseg, code: "ST-02" },
+  { id: "arc", name: "ARC", image: photos.stock.arc, code: "ST-03" },
+  { id: "mdt", name: "MDT", image: photos.stock.mdt, code: "ST-04" },
 ];
 
 export const GRAYBOE_MODELS: (PhotoCard & { colours: ColourChip[] })[] = [
   {
     id: "flagstaff",
     name: "Flagstaff",
-    image: `${GB}/flagstaff-field-a.jpg`,
-    preview: `${GB}/flagstaff-hero.jpg`,
+    image: photos.grayboe.flagstaff,
+    code: "GB-01",
     colours: [
-      { id: "black", name: "Black" },
-      { id: "timber", name: "Timber" },
-      { id: "sonoran", name: "Sonoran" },
-      { id: "alpine", name: "Alpine" },
-      { id: "pine", name: "Pine" },
+      { id: "black", name: "Black", image: photos.grayboe.flagstaffBlack },
+      { id: "timber", name: "Timber", image: photos.grayboe.flagstaffTimber },
+      { id: "sonoran", name: "Sonoran", image: photos.grayboe.flagstaffSonoran },
+      { id: "alpine", name: "Alpine", image: photos.grayboe.flagstaffAlpine },
+      { id: "pine", name: "Pine", image: photos.grayboe.flagstaffPine },
     ],
   },
   {
     id: "halo",
     name: "Halo",
-    image: `${GB}/halo-field-a.jpg`,
-    preview: `${GB}/halo-hero.jpg`,
+    image: photos.grayboe.halo,
+    code: "GB-02",
     colours: [
-      { id: "black", name: "Black" },
-      { id: "timber", name: "Timber" },
-      { id: "sonoran", name: "Sonoran" },
-      { id: "alpine", name: "Alpine" },
+      { id: "black", name: "Black", image: photos.grayboe.haloBlack },
+      { id: "timber", name: "Timber", image: photos.grayboe.haloTimber },
+      { id: "sonoran", name: "Sonoran", image: photos.grayboe.haloSonoran },
+      { id: "alpine", name: "Alpine", image: photos.grayboe.haloAlpine },
     ],
   },
   {
     id: "phoenix-2",
     name: "Phoenix 2",
-    image: `${GB}/phoenix-field-a.jpg`,
-    preview: `${GB}/phoenix-hero.jpg`,
+    image: photos.grayboe.phoenix2,
+    code: "GB-03",
     colours: [
-      { id: "black-web", name: "Black Web" },
+      { id: "black-web", name: "Black Web", image: photos.grayboe.phoenixBlackGray },
       { id: "olive-web", name: "Olive Web" },
-      { id: "tan-web", name: "Tan Web" },
-      { id: "woodland", name: "Woodland" },
+      { id: "tan-web", name: "Tan Web", image: photos.grayboe.phoenixTanBlack },
+      { id: "woodland", name: "Woodland", image: photos.grayboe.phoenixWoodland },
       { id: "orange", name: "Hunter Orange" },
     ],
   },
   {
     id: "core",
     name: "Core",
-    image: `${GB}/eagle-hero.jpg`,
-    preview: `${GB}/eagle-field-a.jpg`,
+    image: photos.grayboe.core,
+    code: "GB-04",
     colours: [
       { id: "dune", name: "Dune" },
-      { id: "gap", name: "GAP" },
-      { id: "orange", name: "Hunter Orange" },
+      { id: "gap", name: "GAP", image: photos.grayboe.coreGap },
+      { id: "orange", name: "Hunter Orange", image: photos.grayboe.coreOrange },
       { id: "ranger", name: "Ranger Green" },
       { id: "kodiak", name: "Kodiak" },
-      { id: "gunner", name: "Gunner Gray" },
+      { id: "gunner", name: "Gunner Gray", image: photos.grayboe.coreGunner },
     ],
   },
 ];
@@ -144,56 +133,33 @@ export const HARDY_STOCKS: PhotoCard[] = [
 ];
 
 export const ACTION_BRANDS: PhotoCard[] = [
-  {
-    id: "arc",
-    name: "ARC Coup de Grâce",
-    image: ARC_ACTION,
-    preview: ARC_ACTION_FIELD,
-  },
-  {
-    id: "ibi-hmb",
-    name: "IBI HMB",
-    image: IBI_ACTION,
-    preview: IBI_ACTION_FIELD,
-  },
-  {
-    id: "hst",
-    name: "HST A30",
-    image: `${HST}/hst-a30-custom-nation.jpg`,
-    preview: `${HST}/hst-a30-rail-custom-nation.jpg`,
-  },
+  { id: "arc", name: "American Rifle Company", image: photos.actionBrand.arc, code: "AC-01" },
+  { id: "ibi", name: "IBI Bolt Actions", image: photos.actionBrand.ibi, code: "AC-02" },
+  { id: "hst", name: "HST Tecnik Germany", image: photos.actionBrand.hst, code: "AC-03" },
+  { id: "terminus", name: "Terminus Actions", image: photos.actionBrand.terminus, code: "AC-04" },
+  { id: "lone-peak", name: "Lone Peak Arms", image: photos.actionBrand.lonePeak, code: "AC-05" },
 ];
 
 export const ACTION_MODELS: Record<string, PhotoCard[]> = {
-  arc: [
-    {
-      id: "cdg",
-      name: "Coup de Grâce",
-      image: ARC_ACTION,
-      preview: ARC_ACTION_FIELD,
-    },
-  ],
-  "ibi-hmb": [
-    {
-      id: "hmb-tactical",
-      name: "HMB Tactical",
-      image: IBI_ACTION,
-      preview: `${IBI_HOUSE}/ultimatum-hmb-tactical.jpg`,
-    },
-  ],
+  arc: [{ id: "cdg", name: "Coup de Grâce", image: photos.actionModel.coupDeGrace, code: "AM-01" }],
+  ibi: [{ id: "hmb-tactical", name: "HMB Tactical", image: photos.actionModel.ibiHmbTactical, code: "AM-02" }],
   hst: [
-    {
-      id: "a30",
-      name: "A30",
-      image: `${HST}/hst-a30-custom-nation.jpg`,
-      preview: `${HST}/hst-a30-rail-custom-nation.jpg`,
-    },
+    { id: "bolt-a", name: "HST Bolt Action", image: photos.actionModel.hstA, code: "AM-03" },
+    { id: "bolt-b", name: "HST Bolt Action", image: photos.actionModel.hstB, code: "AM-04" },
+  ],
+  terminus: [
+    { id: "zeus", name: "Zeus", image: photos.actionModel.terminusZeus, code: "AM-05" },
+    { id: "apollo", name: "Apollo", image: photos.actionModel.terminusApollo, code: "AM-06" },
+  ],
+  "lone-peak": [
+    { id: "fuzion", name: "Fuzion", image: photos.actionModel.lonePeakFuzion, code: "AM-07" },
+    { id: "razor", name: "Razor", image: photos.actionModel.lonePeakRazor, code: "AM-08" },
   ],
 };
 
 export const ACTION_LENGTH: Record<string, string[]> = {
   arc: ["Short", "Long"],
-  "ibi-hmb": ["Short", "Long"],
+  ibi: ["Short", "Long"],
   hst: ["Short"],
 };
 
@@ -201,23 +167,13 @@ export const ACTION_HAND = ["Right", "Left"];
 
 export const ACTION_BOLT_FACE: Record<string, string[]> = {
   arc: [".378 223", ".422", ".441 6 ARC", ".473 308", ".535 Mag", ".588 338 Lapua"],
-  "ibi-hmb": [".380 223", ".480 308", ".535 Magnum"],
+  ibi: [".380 223", ".480 308", ".535 Magnum"],
   hst: [".384 223 family", ".470 6.5 CM / 308", ".540 6.5 PRC"],
 };
 
 export const BARREL_BRANDS: PhotoCard[] = [
-  {
-    id: "ibi",
-    name: "IBI",
-    image: IBI_BARREL_SS,
-    preview: `${BARREL_HOUSE}/stainless-steel-house.jpg`,
-  },
-  {
-    id: "hardy",
-    name: "Hardy",
-    image: HARDY_BARREL,
-    preview: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
-  },
+  { id: "ibi", name: "IBI", image: photos.barrel.ibi, code: "BR-01" },
+  { id: "lothar-walther", name: "Lothar Walther", image: photos.barrel.lotharWalther, code: "BR-02" },
 ];
 
 export const IBI_FAMILIES: PhotoCard[] = [
@@ -302,6 +258,31 @@ export const LW_LENGTHS: string[] = [];
 export const LW_CALIBRES: string[] = [];
 export const LW_THREADS: string[] = [];
 
+export const TRIGGER_BRANDS: PhotoCard[] = [
+  { id: "triggertech", name: "TriggerTech", image: photos.triggerBrand.triggertech, code: "TR-01" },
+  { id: "timney", name: "Timney", image: photos.triggerBrand.timney, code: "TR-02" },
+  { id: "bix-n-andy", name: "Bix'n Andy", image: photos.triggerBrand.bixNAndy, code: "TR-03" },
+];
+
+export const TRIGGER_MODELS: Record<string, PhotoCard[]> = {
+  triggertech: [
+    { id: "special", name: "Special", image: photos.triggerModel.special, code: "TM-01" },
+    { id: "rough-diamond", name: "Rough Diamond", image: photos.triggerModel.roughDiamond, code: "TM-02" },
+    { id: "diamond", name: "Diamond", image: photos.triggerModel.diamond, code: "TM-03" },
+  ],
+  timney: [
+    { id: "calvin-elite", name: "Calvin Elite", image: photos.triggerModel.calvinElite, code: "TM-08" },
+    { id: "hit", name: "HIT", image: photos.triggerModel.hit, code: "TM-09" },
+  ],
+  "bix-n-andy": [
+    { id: "tacsport-pro", name: "TacSport Pro", image: photos.triggerModel.tacsportPro, code: "TM-04" },
+    { id: "pro-x", name: "Pro X", image: photos.triggerModel.proX, code: "TM-05" },
+    { id: "competition", name: "Competition", image: photos.triggerModel.competition, code: "TM-06" },
+    { id: "barnard", name: "Barnard Competition Bench Rest", image: photos.triggerModel.barnard, code: "TM-07" },
+  ],
+};
+
+/** Lever stills kept for an older Diamond choice. The trigger step uses TRIGGER_BRANDS. */
 export const TRIGGER_LEVERS: PhotoCard[] = [
   { id: "flat", name: "Flat lever", image: TRIGGER_PHOTO, preview: TRIGGER_PHOTO },
   { id: "round", name: "Round lever", image: TRIGGER_PHOTO, preview: TRIGGER_PHOTO },
@@ -352,6 +333,8 @@ export type RifleBuild = {
   barrelNotes: string;
   triggerKind: "diamond" | "other" | "";
   triggerLever: string;
+  triggerBrand: string;
+  triggerModel: string;
   triggerOtherBrand: string;
   triggerOtherModel: string;
   accessories: string[];
@@ -377,6 +360,8 @@ export const emptyBuild = (): RifleBuild => ({
   barrelNotes: "",
   triggerKind: "",
   triggerLever: "",
+  triggerBrand: "",
+  triggerModel: "",
   triggerOtherBrand: "",
   triggerOtherModel: "",
   accessories: [],
@@ -403,7 +388,6 @@ export function stockLabel(b: RifleBuild) {
     const model = named(HARDY_STOCKS, b.stockModel);
     return model ? `Hardy ${model}` : "Hardy";
   }
-  if (b.stockFamily === "xylo") return "ARC Xylo";
   return named(STOCK_FAMILIES, b.stockFamily);
 }
 
@@ -423,6 +407,11 @@ export function barrelLabel(b: RifleBuild) {
 }
 
 export function triggerLabel(b: RifleBuild) {
+  if (b.triggerBrand) {
+    const brand = named(TRIGGER_BRANDS, b.triggerBrand);
+    const model = named(TRIGGER_MODELS[b.triggerBrand] || [], b.triggerModel);
+    return [brand, model].filter(Boolean).join(" · ");
+  }
   if (b.triggerKind === "diamond") {
     return b.triggerLever === "flat"
       ? "TriggerTech Diamond · Flat"
@@ -445,7 +434,7 @@ export function accessoryLabels(b: RifleBuild) {
 export function stockReady(b: RifleBuild) {
   if (b.stockFamily === "grayboe") return Boolean(b.stockModel && b.stockColour);
   if (b.stockFamily === "hardy") return Boolean(b.stockModel);
-  return b.stockFamily === "xylo";
+  return b.stockFamily === "kroseg" || b.stockFamily === "arc" || b.stockFamily === "mdt";
 }
 
 export function actionReady(b: RifleBuild) {
@@ -458,6 +447,7 @@ export function barrelReady(b: RifleBuild) {
 }
 
 export function triggerReady(b: RifleBuild) {
+  if (b.triggerBrand) return Boolean(b.triggerModel);
   if (b.triggerKind === "diamond") return Boolean(b.triggerLever);
   if (b.triggerKind === "other") return Boolean(b.triggerOtherBrand.trim() && b.triggerOtherModel.trim());
   return false;
@@ -548,25 +538,21 @@ function barrelPhoto(b: RifleBuild) {
 }
 
 function triggerPhoto(b: RifleBuild) {
+  if (b.triggerBrand) {
+    const model = (TRIGGER_MODELS[b.triggerBrand] || []).find((item) => item.id === b.triggerModel);
+    if (model?.image) return model.image;
+    return TRIGGER_BRANDS.find((item) => item.id === b.triggerBrand)?.image || "";
+  }
   if (!b.triggerKind) return "";
   return TRIGGER_LEVERS.find((item) => item.image)?.image || TRIGGER_PHOTO;
 }
 
-function glassPhoto(b: RifleBuild) {
-  for (const id of b.accessories) {
-    const card = ACCESSORIES.find((item) => item.id === id);
-    if (card?.image) return card.image;
-  }
-  return "";
-}
-
-/** Stock, action, barrel, trigger, and glass stills. Empty src until the slot is chosen. */
+/** Stock, action, barrel, and trigger stills. Empty src until the slot is chosen. */
 export function buildVisualStack(b: RifleBuild): VisualFrame[] {
   const stockChosen = Boolean(b.stockFamily);
   const actionChosen = Boolean(b.actionBrand);
   const barrelChosen = Boolean(b.barrelBrand);
   const triggerChosen = Boolean(triggerLabel(b));
-  const glassNames = accessoryLabels(b);
   return [
     {
       id: "stock",
@@ -596,18 +582,10 @@ export function buildVisualStack(b: RifleBuild): VisualFrame[] {
       caption: triggerChosen ? triggerLabel(b) : "",
       chosen: triggerChosen,
     },
-    {
-      id: "glass",
-      label: "Glass",
-      src: glassPhoto(b),
-      caption: glassNames.length ? glassNames.join(" · ") : "",
-      chosen: glassNames.length > 0,
-    },
   ];
 }
 
 export function buildHero(b: RifleBuild, step: number) {
-  const slot: VisualSlot =
-    step === 1 ? "action" : step === 2 ? "barrel" : step === 3 ? "trigger" : step === 4 ? "glass" : "stock";
+  const slot: VisualSlot = step === 1 ? "action" : step === 2 ? "barrel" : step === 3 ? "trigger" : "stock";
   return buildVisualStack(b).find((frame) => frame.id === slot)?.src || "";
 }

@@ -29,7 +29,8 @@ import {
   PROOF_LENGTHS,
   PROOF_THREADS,
   STOCK_FAMILIES,
-  TRIGGER_LEVERS,
+  TRIGGER_BRANDS,
+  TRIGGER_MODELS,
   type ColourChip,
   type PhotoCard,
   type RifleBuild,
@@ -198,10 +199,27 @@ export function BuilderStepFields({
       <>
         <PhotoScroller
           prefix="TR"
-          items={TRIGGER_LEVERS}
-          value={build.triggerKind === "diamond" ? build.triggerLever : ""}
-          onChange={(id) => patch({ triggerKind: "diamond", triggerLever: id, triggerOtherBrand: "", triggerOtherModel: "" })}
+          items={TRIGGER_BRANDS}
+          value={build.triggerBrand}
+          onChange={(id) =>
+            patch({
+              triggerBrand: id,
+              triggerModel: "",
+              triggerKind: "",
+              triggerLever: "",
+              triggerOtherBrand: "",
+              triggerOtherModel: "",
+            })
+          }
         />
+        {build.triggerBrand ? (
+          <PhotoScroller
+            prefix="TM"
+            items={TRIGGER_MODELS[build.triggerBrand] || []}
+            value={build.triggerModel}
+            onChange={(id) => patch({ triggerModel: id, triggerKind: "", triggerLever: "" })}
+          />
+        ) : null}
         <div className="configurator-optional">
           <button
             type="button"
@@ -286,7 +304,7 @@ function PhotoScroller({
     <div className="photo-tile-row" role="listbox">
       {items.map((item, index) => {
         const on = selected(item.id);
-        const no = tileNo(prefix, index);
+        const no = item.code || tileNo(prefix, index);
         return (
           <button
             key={item.id}
@@ -298,6 +316,7 @@ function PhotoScroller({
             onClick={() => choose(item.id)}
           >
             <span className="photo-tile-well">
+              {item.image ? <img src={item.image} alt="" /> : null}
               <span className="photo-tile-no">{no}</span>
             </span>
             <span className="photo-tile-caption">
@@ -339,6 +358,7 @@ function ColourScroller({
             onClick={() => onChange(item.id)}
           >
             <span className="colour-tile-well">
+              {item.image ? <img src={item.image} alt="" /> : null}
               <span className="colour-tile-no">{no}</span>
             </span>
             <span className="colour-tile-caption">

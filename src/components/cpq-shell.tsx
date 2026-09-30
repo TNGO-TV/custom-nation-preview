@@ -25,7 +25,6 @@ const CPQ_STEPS: { id: string; label: string; builder: BuilderStepId }[] = [
   { id: "action", label: "Action", builder: "action" },
   { id: "barrel", label: "Barrel", builder: "barrel" },
   { id: "trigger", label: "Trigger", builder: "trigger" },
-  { id: "glass", label: "Glass", builder: "accessories" },
 ];
 
 /** Rand price. Holds until a company-2 list price is known for the whole build. */

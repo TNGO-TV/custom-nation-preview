@@ -284,3 +284,112 @@
     padding-top: 48px;
   }
 }
+
+/* Numbered blank product tiles. Same well size. No photos. */
+.photo-tile-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.photo-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  border: 1px solid #e4e0d6;
+  background: #f7f4ec;
+  color: var(--ink);
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.photo-tile.is-on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.photo-tile-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #efebe1;
+}
+.photo-tile-no {
+  letter-spacing: 0.12em;
+  font-size: 18px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.photo-tile-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.photo-tile-caption strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Colour tiles: same language, smaller wells. */
+.colour-tile-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.colour-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 1px solid #e4e0d6;
+  background: #f7f4ec;
+  color: var(--ink);
+  appearance: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.colour-tile.is-on {
+  border-color: var(--red);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.colour-tile-well {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #efebe1;
+}
+.colour-tile-no {
+  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6c7c5d;
+}
+.colour-tile-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 6px 8px;
+}
+.colour-tile-caption strong {
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .photo-tile-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .colour-tile-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

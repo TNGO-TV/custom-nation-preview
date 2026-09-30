@@ -53,6 +53,7 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
+          prefix="ST"
           items={build.stockFamily ? STOCK_FAMILIES.filter((item) => item.id === build.stockFamily) : STOCK_FAMILIES}
           value={build.stockFamily}
           onChange={(id) => patch({ stockFamily: id, stockModel: "", stockColour: "" })}
@@ -64,6 +65,7 @@ export function BuilderStepFields({
         ) : null}
         {build.stockFamily === "grayboe" && (
           <PhotoScroller
+            prefix="GB"
             items={build.stockModel ? GRAYBOE_MODELS.filter((item) => item.id === build.stockModel) : GRAYBOE_MODELS}
             value={build.stockModel}
             onChange={(id) => patch({ stockModel: id, stockColour: "" })}
@@ -75,10 +77,10 @@ export function BuilderStepFields({
           </button>
         ) : null}
         {build.stockFamily === "grayboe" && grayboe ? (
-          <ColourScroller items={grayboe.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
+          <ColourScroller prefix={`GB-${grayboe.id.toUpperCase()}`} items={grayboe.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
         ) : null}
         {build.stockFamily === "hardy" ? (
-          <PhotoScroller items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
+          <PhotoScroller prefix="HY" items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
         ) : null}
       </>
     );
@@ -88,6 +90,7 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
+          prefix="AC"
           items={ACTION_BRANDS}
           value={build.actionBrand}
           onChange={(id) =>
@@ -102,6 +105,7 @@ export function BuilderStepFields({
         />
         {build.actionBrand && (ACTION_MODELS[build.actionBrand]?.length ?? 0) > 1 ? (
           <PhotoScroller
+            prefix="AM"
             items={ACTION_MODELS[build.actionBrand]}
             value={build.actionModel}
             onChange={(id) => patch({ actionModel: id })}
@@ -132,6 +136,7 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
+          prefix="BR"
           items={BARREL_BRANDS}
           value={build.barrelBrand}
           onChange={(id) =>
@@ -149,7 +154,7 @@ export function BuilderStepFields({
         />
         {build.barrelBrand === "ibi" ? (
           <>
-            <PhotoScroller items={IBI_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+            <PhotoScroller prefix="BF" items={IBI_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
             <ChipRow label="Contour" items={IBI_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
             <ChipRow label="Length" items={IBI_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
             <ChipRow label="Calibre" items={IBI_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
@@ -192,6 +197,7 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
+          prefix="TR"
           items={TRIGGER_LEVERS}
           value={build.triggerKind === "diamond" ? build.triggerLever : ""}
           onChange={(id) => patch({ triggerKind: "diamond", triggerLever: id, triggerOtherBrand: "", triggerOtherModel: "" })}
@@ -225,7 +231,8 @@ export function BuilderStepFields({
   return (
     <>
       <PhotoScroller
-        items={ACCESSORIES.filter((item) => !!item.image)}
+        prefix="GL"
+        items={ACCESSORIES}
         value=""
         multi={build.accessories}
         onToggle={(id) =>
@@ -236,25 +243,6 @@ export function BuilderStepFields({
           })
         }
       />
-      <div className="configurator-optional" style={{ marginTop: 16 }}>
-        {ACCESSORIES.filter((item) => !item.image).map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={build.accessories.includes(item.id) ? "selected" : ""}
-            onClick={() =>
-              patch({
-                accessories: build.accessories.includes(item.id)
-                  ? build.accessories.filter((id) => id !== item.id)
-                  : [...build.accessories, item.id],
-              })
-            }
-          >
-            {item.name}
-            {build.accessories.includes(item.id) ? <Check size={14} /> : null}
-          </button>
-        ))}
-      </div>
       <label className="field" style={{ marginTop: 20 }}>
         Other
         <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" />
@@ -263,23 +251,27 @@ export function BuilderStepFields({
   );
 }
 
-/** House photos in a scroller. Options without a photo are text chips — no empty wells. */
+function tileNo(prefix: string, index: number) {
+  return `${prefix}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/** Equal blank wells. Number is the Drive photo map. No photos this milestone. */
 function PhotoScroller({
+  prefix,
   items,
   value,
   onChange,
   onToggle,
   multi,
 }: {
+  prefix: string;
   items: PhotoCard[];
   value: string;
   onChange?: (id: string) => void;
   onToggle?: (id: string) => void;
   multi?: string[];
 }) {
-  const photos = items.filter((item) => item.image);
-  const chips = items.filter((item) => !item.image);
-  if (!photos.length && !chips.length) return null;
+  if (!items.length) return null;
 
   function selected(id: string) {
     return multi ? multi.includes(id) : value === id;
@@ -291,67 +283,71 @@ function PhotoScroller({
   }
 
   return (
-    <>
-      {photos.length ? (
-        <div className="photo-scroller" role="listbox">
-          <div className="photo-scroller-track">
-            {photos.map((item) => {
-              const on = selected(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="option"
-                  aria-selected={on}
-                  className={on ? "selected" : ""}
-                  onClick={() => choose(item.id)}
-                >
-                  <span className="photo-scroller-frame">
-                    <img src={item.image} alt="" loading="lazy" />
-                  </span>
-                  <span className="photo-scroller-caption">
-                    <strong>{item.name}</strong>
-                    {on ? <Check size={14} /> : null}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-      {chips.length ? (
-        <div className="configurator-family" role="listbox">
-          {chips.map((item) => {
-            const on = selected(item.id);
-            return (
-              <button key={item.id} type="button" role="option" aria-selected={on} className={on ? "selected" : ""} onClick={() => choose(item.id)}>
-                {item.name}
-                {on ? <Check size={14} /> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-    </>
+    <div className="photo-tile-row" role="listbox">
+      {items.map((item, index) => {
+        const on = selected(item.id);
+        const no = tileNo(prefix, index);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="option"
+            aria-selected={on}
+            aria-label={`${no} ${item.name}`}
+            className={on ? "photo-tile is-on" : "photo-tile"}
+            onClick={() => choose(item.id)}
+          >
+            <span className="photo-tile-well">
+              <span className="photo-tile-no">{no}</span>
+            </span>
+            <span className="photo-tile-caption">
+              <strong>{item.name}</strong>
+              {on ? <Check size={14} /> : null}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
-function ColourScroller({ items, value, onChange }: { items: ColourChip[]; value: string; onChange: (id: string) => void }) {
+/** Colour choices are tiles too — same idea, smaller well. */
+function ColourScroller({
+  prefix,
+  items,
+  value,
+  onChange,
+}: {
+  prefix: string;
+  items: ColourChip[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
   return (
-    <div className="colour-scroller" role="listbox" aria-label="Colour">
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="option"
-          aria-selected={value === item.id}
-          className={value === item.id ? "selected" : ""}
-          onClick={() => onChange(item.id)}
-        >
-          {item.name}
-          {value === item.id ? <Check size={14} /> : null}
-        </button>
-      ))}
+    <div className="colour-tile-row" role="listbox" aria-label="Colour">
+      {items.map((item, index) => {
+        const on = value === item.id;
+        const no = tileNo(prefix, index);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            role="option"
+            aria-selected={on}
+            aria-label={`${no} ${item.name}`}
+            className={on ? "colour-tile is-on" : "colour-tile"}
+            onClick={() => onChange(item.id)}
+          >
+            <span className="colour-tile-well">
+              <span className="colour-tile-no">{no}</span>
+            </span>
+            <span className="colour-tile-caption">
+              <strong>{item.name}</strong>
+              {on ? <Check size={14} /> : null}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

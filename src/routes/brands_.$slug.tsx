@@ -11,7 +11,7 @@ import { KrosegHouse } from "@/components/kroseg-house";
 import { MdtHouse } from "@/components/mdt-house";
 import { VoereHouse } from "@/components/voere-house";
 import { salesFor } from "@/lib/brand-sales";
-import type { Brand } from "@/lib/catalogue";
+import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 
@@ -42,8 +42,10 @@ export const Route = createFileRoute("/brands_/$slug")({
     if (aliasTarget) {
       throw redirect({ to: "/brands/$slug", params: { slug: aliasTarget } });
     }
-    const brands = context.publishedContent?.brands ?? [];
-    const brand = brands.find((item) => item.slug === params.slug);
+    const published = context.publishedContent?.brands ?? [];
+    const brand =
+      published.find((item) => item.slug === params.slug) ||
+      catalogBrands.find((item) => item.slug === params.slug);
     if (!brand) throw notFound();
     if (brand.relationship === "associated") {
       throw notFound();

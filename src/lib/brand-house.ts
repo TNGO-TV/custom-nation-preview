@@ -7,6 +7,7 @@ export const HOUSE_RIFLE = "/images/custom-nation-logo.png";
 const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
   grayboe: "/images/brand-photography/grayboe/flagstaff-hero.jpg",
+  kroseg: "/images/configurator/hy-01-kroseg-precision-hunter.png",
   "international-barrels": "/images/brand-photography/international-barrels/hmb-6.jpg",
   "american-rifle-company": "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
   voere: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
@@ -33,6 +34,7 @@ export function photoHouseFit(src: string): "cover" | "contain" {
 
 export function listingHousePhoto(slug: string, fallback = "") {
   if (slug === "mdt") return "/images/brands/mdt/root/MDT-Hero-One.jpg";
+  if (slug === "kroseg") return lead.kroseg;
   return brandHousePhoto(slug, fallback);
 }
 
@@ -45,6 +47,9 @@ const models: Record<string, string> = {
   "grayboe-halo": "/images/brand-photography/grayboe/halo-hero.jpg",
   "grayboe-phoenix-2": "/images/brand-photography/grayboe/phoenix-hero.jpg",
   "grayboe-core": "/images/brand-photography/grayboe/eagle-hero.jpg",
+  "kroseg-hunter": "/images/configurator/hy-01-kroseg-precision-hunter.png",
+  "kroseg-competition": "/images/configurator/hy-02-kroseg-precision-competition.png",
+  "kroseg-tactical": "/images/configurator/hy-03-kroseg-precision-tactical.png",
   "ibi-rimfire-barrels": "/images/brand-photography/international-barrels/rimfire-drop-in.jpg",
   "ibi-deuce": "/images/brand-photography/international-barrels/deuce-left-ss.jpg",
   "ibi-hmb": "/images/brand-photography/international-barrels/hmb-6.jpg",

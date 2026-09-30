@@ -1,6 +1,7 @@
 import data from "./catalogue-data.json";
 import { money } from "./money";
 import { applySalesToBrand } from "./brand-sales";
+import { KROSEG_BRAND } from "./kroseg-brand";
 
 export type BrandPhoto = { src: string; caption: string };
 export type BrandFilm = { title: string; url: string; description: string };
@@ -61,7 +62,8 @@ export type SpecialPublic = {
   sortOrder?: number;
 };
 
-export const brands = (data.brands as Brand[]).map(applySalesToBrand);
+const loaded = data.brands as Brand[];
+export const brands = [...loaded.filter((brand) => brand.slug !== "kroseg"), KROSEG_BRAND].map(applySalesToBrand);
 export const collection = (data as { collection?: CollectionItem[] }).collection ?? [];
 export const exclusiveBrands = brands
   .filter((brand) => brand.relationship === "exclusive")
@@ -71,7 +73,6 @@ export const associatedBrands = brands
   .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
 export const allBrands = [...exclusiveBrands, ...associatedBrands];
 export function brandPath(slug: string) {
-  // Associated brands index retired 2026-09-20 (see src/archive/associated-brands/).
   if (slug === "associated") return "/brands";
   return `/brands/${slug}`;
 }

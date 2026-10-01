@@ -309,10 +309,10 @@
 .photo-tile {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   padding: 0;
-  border: 1px solid #e4e0d6;
-  background: #f7f4ec;
+  border: 1px solid var(--ink);
+  background: var(--cream);
   color: var(--ink);
   appearance: none;
   text-align: left;
@@ -321,6 +321,8 @@
 }
 .photo-tile.is-on {
   border-color: var(--red);
+  background: var(--red);
+  color: #fff;
   box-shadow: none;
 }
 .photo-tile-well {
@@ -348,11 +350,16 @@
   justify-content: space-between;
   gap: 8px;
   min-height: 44px;
-  padding: 0 10px 10px;
+  padding: 10px;
 }
 .photo-tile-caption strong {
   font-size: 14px;
   font-weight: 600;
+  color: inherit;
+}
+.photo-tile.is-on .photo-tile-caption,
+.photo-tile.is-on .photo-tile-caption svg {
+  color: #fff;
 }
 
 /* Colour tiles: same language, smaller wells. */
@@ -365,10 +372,10 @@
 .colour-tile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   padding: 0;
-  border: 1px solid #e4e0d6;
-  background: #f7f4ec;
+  border: 1px solid var(--ink);
+  background: var(--cream);
   color: var(--ink);
   appearance: none;
   text-align: left;
@@ -377,6 +384,8 @@
 }
 .colour-tile.is-on {
   border-color: var(--red);
+  background: var(--red);
+  color: #fff;
   box-shadow: none;
 }
 .colour-tile-well {
@@ -403,11 +412,122 @@
   justify-content: space-between;
   gap: 4px;
   min-height: 36px;
-  padding: 0 6px 8px;
+  padding: 8px 6px;
 }
 .colour-tile-caption strong {
   font-size: 11px;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.colour-tile.is-on .colour-tile-caption,
+.colour-tile.is-on .colour-tile-caption svg {
+  color: #fff;
+}
+.configurator .configurator-family > button,
+.configurator .configurator-optional > button {
+  border: 1px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+}
+.configurator .configurator-family > button.selected,
+.configurator .configurator-optional > button.selected {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.configurator .configurator-family > button.selected svg,
+.configurator .configurator-optional > button.selected svg {
+  color: #fff;
+}
+.configurator-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.configurator-progress > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid var(--ink);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.configurator-progress > span.is-current {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.configurator-progress > span.is-done svg {
+  color: var(--red);
+  flex-shrink: 0;
+}
+.configurator-step-head {
+  scroll-margin-top: 0;
+}
+.configurator-step-head h2 {
+  font-size: 28px;
+  margin-top: 16px;
+  scroll-margin-top: 0;
+}
+.configurator-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.configurator-review li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink);
+}
+.configurator-review-photo {
+  width: 72px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--ink);
+}
+.configurator-review-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.configurator-review-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.configurator-review-copy > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.configurator-review-copy strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .configurator-layout,
@@ -417,10 +537,7 @@
   overflow-anchor: none;
 }
 .configurator-panel {
-  min-height: 70vh;
-}
-.configurator-step-body {
-  min-height: 28rem;
+  min-width: 0;
 }
 
 @media (max-width: 800px) {
@@ -428,8 +545,12 @@
     display: block;
   }
   .photo-tile-row,
-  .colour-tile-row,
-  .configurator-review {
+  .colour-tile-row {
     grid-template-columns: 1fr;
+  }
+  .configurator-progress > span {
+    font-size: 12px;
+    gap: 4px;
+    padding-inline: 4px;
   }
 }

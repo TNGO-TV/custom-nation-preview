@@ -40,7 +40,8 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
   const [priceBook, setPriceBook] = useState<unknown[]>([]);
-  const holdScroll = useRef<number | null>(null);
+  const stepHead = useRef<HTMLDivElement>(null);
+  const shouldScroll = useRef(false);
 
   const signedInClient = signedInConfiguratorClient(client);
 
@@ -71,10 +72,8 @@ export function RifleConfigurator({ terms, client }: Props) {
   });
   const lines = useMemo(() => buildLines(build), [build]);
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
-  const reviewFrames = useMemo(
-    () => buildVisualStack(build).filter((frame) => frame.chosen && frame.src),
-    [build],
-  );
+  const reviewFrames = useMemo(() => buildVisualStack(build), [build]);
+  const progressSteps = BUILDER_STEPS.filter((item) => item.id !== "submit");
 
   function patch(next: Partial<RifleBuild>) {
     setBuild((prev) => ({ ...prev, ...next }));
@@ -82,15 +81,19 @@ export function RifleConfigurator({ terms, client }: Props) {
   }
 
   function moveStep(next: number) {
-    holdScroll.current = window.scrollY;
+    shouldScroll.current = true;
     setStep(next);
   }
 
   useEffect(() => {
-    if (holdScroll.current == null) return;
-    const y = holdScroll.current;
-    holdScroll.current = null;
-    window.scrollTo(0, y);
+    if (!shouldScroll.current) return;
+    shouldScroll.current = false;
+    const node = stepHead.current;
+    if (!node) return;
+    requestAnimationFrame(() => {
+      const top = node.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
+    });
   }, [step]);
 
   function canContinue() {
@@ -178,16 +181,19 @@ export function RifleConfigurator({ terms, client }: Props) {
     <div className="configurator wrap">
       <div className="configurator-layout">
         <section className="configurator-panel">
-          <div className="configurator-progress" aria-hidden="true">
-            {BUILDER_STEPS.map((s, i) => (
-              <i key={s.id} className={i === step ? "on" : i < step ? "done" : ""} />
-            ))}
-          </div>
-
-          <div className="configurator-step-head">
-            <div className="eyebrow">
-              {String(step + 1).padStart(2, "0")} / {String(BUILDER_STEPS.length).padStart(2, "0")}
-            </div>
+          <div className="configurator-step-head" ref={stepHead}>
+            <nav className="configurator-progress" aria-label="Build steps">
+              {progressSteps.map((item, index) => {
+                const done = index < step;
+                const currentStep = index === step;
+                return (
+                  <span key={item.id} className={currentStep ? "is-current" : done ? "is-done" : undefined} aria-current={currentStep ? "step" : undefined}>
+                    {done ? <Check size={14} aria-hidden="true" /> : null}
+                    {item.title}
+                  </span>
+                );
+              })}
+            </nav>
             <h2>{current.title}</h2>
           </div>
 
@@ -197,23 +203,19 @@ export function RifleConfigurator({ terms, client }: Props) {
             {current.id === "review" ? (
               <>
                 <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
-                {reviewFrames.length === 0 ? (
-                  <p className="configurator-empty">Nothing chosen yet</p>
-                ) : (
-                  <div className="configurator-review">
-                    {reviewFrames.map((frame) => (
-                      <figure key={frame.id}>
-                        <div className="configurator-review-well">
-                          <img src={frame.src} alt="" />
-                        </div>
-                        <figcaption>
-                          <span>{frame.label}</span>
-                          <strong>{frame.caption}</strong>
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                )}
+                <ol className="configurator-review">
+                  {reviewFrames.map((frame) => (
+                    <li key={frame.id}>
+                      <span className="configurator-review-photo">
+                        {frame.chosen && frame.src ? <img src={frame.src} alt="" /> : null}
+                      </span>
+                      <span className="configurator-review-copy">
+                        <span>{frame.label}</span>
+                        <strong>{frame.chosen ? frame.caption : "Not chosen"}</strong>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
               </>
             ) : null}
 

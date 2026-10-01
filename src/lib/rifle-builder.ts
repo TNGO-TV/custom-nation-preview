@@ -342,6 +342,12 @@ export const LW_LENGTHS = IBI_LENGTHS;
 export const LW_CALIBRES = IBI_CENTREFIRE_CALIBRES;
 export const LW_THREADS = IBI_THREADS;
 
+/** Both stages are offered on every trigger model. The model is never taken from the stock or the action. */
+export const TRIGGER_STAGES = [
+  { id: "single", name: "Single stage" },
+  { id: "two", name: "Two stage" },
+] as const;
+
 export const TRIGGER_BRANDS: PhotoCard[] = [
   { id: "triggertech", name: "TriggerTech", image: photos.triggerBrand.triggertech, code: "TR-01" },
   { id: "timney", name: "Timney", image: photos.triggerBrand.timney, code: "TR-02" },
@@ -419,6 +425,8 @@ export type RifleBuild = {
   triggerLever: string;
   triggerBrand: string;
   triggerModel: string;
+  /** "single" or "two". Empty until the client picks a stage. */
+  triggerStage: "" | "single" | "two";
   triggerOtherBrand: string;
   triggerOtherModel: string;
   accessories: string[];
@@ -446,6 +454,7 @@ export const emptyBuild = (): RifleBuild => ({
   triggerLever: "",
   triggerBrand: "",
   triggerModel: "",
+  triggerStage: "",
   triggerOtherBrand: "",
   triggerOtherModel: "",
   accessories: [],
@@ -498,11 +507,16 @@ export function barrelLabel(b: RifleBuild) {
     .join(" · ");
 }
 
+export function triggerStageLabel(stage: string) {
+  return TRIGGER_STAGES.find((item) => item.id === stage)?.name || "";
+}
+
 export function triggerLabel(b: RifleBuild) {
+  const stage = triggerStageLabel(b.triggerStage);
   if (b.triggerBrand) {
     const brand = named(TRIGGER_BRANDS, b.triggerBrand);
     const model = named(TRIGGER_MODELS[b.triggerBrand] || [], b.triggerModel);
-    return [brand, model].filter(Boolean).join(" · ");
+    return [brand, model, stage].filter(Boolean).join(" · ");
   }
   if (b.triggerKind === "diamond") {
     return b.triggerLever === "flat"
@@ -512,7 +526,7 @@ export function triggerLabel(b: RifleBuild) {
         : "TriggerTech Diamond";
   }
   if (b.triggerKind === "other") {
-    return [b.triggerOtherBrand, b.triggerOtherModel].filter(Boolean).join(" · ") || "Other trigger";
+    return [b.triggerOtherBrand, b.triggerOtherModel, stage].filter(Boolean).join(" · ") || "Other trigger";
   }
   return "";
 }
@@ -542,10 +556,30 @@ export function barrelReady(b: RifleBuild) {
 }
 
 export function triggerReady(b: RifleBuild) {
-  if (b.triggerBrand) return Boolean(b.triggerModel);
+  if (b.triggerBrand) return Boolean(b.triggerModel && b.triggerStage);
   if (b.triggerKind === "diamond") return Boolean(b.triggerLever);
-  if (b.triggerKind === "other") return Boolean(b.triggerOtherBrand.trim() && b.triggerOtherModel.trim());
+  if (b.triggerKind === "other") {
+    return Boolean(b.triggerOtherBrand.trim() && b.triggerOtherModel.trim() && b.triggerStage);
+  }
   return false;
+}
+
+/** One line under the step title on /customise. Review has no guide. */
+export function builderGuide(stepId: string, screen: string) {
+  const lines: Record<string, string> = {
+    "stock:brand": "Choose a stock.",
+    "stock:model": "Choose the model.",
+    "stock:colour": "Choose the colour.",
+    "action:brand": "Choose the action.",
+    "action:model": "Choose the model.",
+    "action:spec": "Choose length, hand and bolt face.",
+    "barrel:brand": "Choose the barrel.",
+    "barrel:spec": "Choose the specification.",
+    "trigger:brand": "Choose the trigger.",
+    "trigger:model": "Choose the model.",
+    "trigger:stage": "Choose single stage or two stage.",
+  };
+  return lines[`${stepId}:${screen}`] ?? "";
 }
 
 export function specFamilyFromBuild(b: RifleBuild): "rimfire" | "centrefire" {

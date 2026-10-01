@@ -579,7 +579,12 @@
 .configurator-layout,
 .configurator-summary,
 .configurator-panel,
-.configurator-step-body {
+.configurator-step-body,
+.choice-stage,
+.choice-screen,
+.choice-settled,
+.photo-tile-row,
+.colour-tile-row {
   overflow-anchor: none;
 }
 .configurator-panel {
@@ -606,7 +611,79 @@
   }
 }
 
-/* Clip the slide here. Overflow on .configurator would break the Next bar. */
+.step-guide {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.choice-settled {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.choice-settled.is-stack {
+  align-items: flex-end;
+}
+.choice-settled-pick {
+  min-width: 0;
+  flex: 0 1 240px;
+}
+.choice-settled.is-stack .choice-settled-pick {
+  flex-basis: auto;
+}
+.choice-settled .photo-tile-row,
+.choice-settled .colour-tile-row,
+.choice-settled-pick > .photo-tile-row,
+.choice-settled-pick > .colour-tile-row {
+  margin-top: 0;
+  width: min(240px, 100%);
+  grid-template-columns: minmax(0, 1fr);
+}
+.choice-settled .colour-tile-row,
+.choice-settled-pick > .colour-tile-row {
+  width: min(180px, 100%);
+}
+.choice-beside {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.choice-open-nav {
+  margin-top: 18px;
+}
+.spec-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.spec-list button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.spec-list .field-label {
+  margin: 0;
+}
+.spec-list strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* Clip the slide here. Do not set overflow on .configurator. */
 .choice-stage {
   overflow: hidden;
   min-width: 0;
@@ -641,26 +718,5 @@
   margin-top: 8px;
 }
 .configurator {
-  padding-bottom: 120px;
-}
-.configurator .studio-navigation {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 40;
-  margin: 0;
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
-  background: var(--background);
-  border-top: 1px solid #e0e5d8;
-}
-@media (min-width: 900px) {
-  .configurator .studio-navigation {
-    padding-inline: max(56px, calc((100vw - 1360px) / 2));
-  }
-}
-body:has(.configurator) .site-footer {
-  padding-bottom: 96px;
+  padding-bottom: 48px;
 }

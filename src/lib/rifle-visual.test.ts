@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
 import {
@@ -27,12 +27,16 @@ import {
   LW_THREADS,
   MDT_MODELS,
   STOCK_FAMILIES,
+  TRIGGER_STAGES,
   actionReady,
   barrelReady,
   buildVisualStack,
+  builderGuide,
   emptyBuild,
   stockLabel,
   stockReady,
+  triggerLabel,
+  triggerReady,
 } from "./rifle-builder.ts";
 
 function onDisk(src: string) {
@@ -163,5 +167,47 @@ describe("configurator stock and barrel photos", () => {
       }),
       true,
     );
+  });
+
+  it("guides each customise screen and keeps the trigger stage off the stock and the action", () => {
+    assert.equal(builderGuide("stock", "brand"), "Choose a stock.");
+    assert.equal(builderGuide("stock", "model"), "Choose the model.");
+    assert.equal(builderGuide("stock", "colour"), "Choose the colour.");
+    assert.equal(builderGuide("action", "brand"), "Choose the action.");
+    assert.equal(builderGuide("action", "model"), "Choose the model.");
+    assert.equal(builderGuide("action", "spec"), "Choose length, hand and bolt face.");
+    assert.equal(builderGuide("barrel", "brand"), "Choose the barrel.");
+    assert.equal(builderGuide("barrel", "spec"), "Choose the specification.");
+    assert.equal(builderGuide("trigger", "brand"), "Choose the trigger.");
+    assert.equal(builderGuide("trigger", "model"), "Choose the model.");
+    assert.equal(builderGuide("trigger", "stage"), "Choose single stage or two stage.");
+    assert.deepEqual(
+      TRIGGER_STAGES.map((stage) => stage.name),
+      ["Single stage", "Two stage"],
+    );
+
+    const picked = {
+      ...emptyBuild(),
+      stockFamily: "kroseg",
+      stockModel: "competition",
+      actionBrand: "terminus",
+      actionModel: "zeus",
+      triggerBrand: "bix-n-andy",
+    };
+    assert.equal(triggerReady(picked), false);
+    assert.equal(triggerReady({ ...picked, triggerModel: "competition" }), false);
+    assert.equal(triggerReady({ ...picked, triggerModel: "competition", triggerStage: "single" }), true);
+    assert.equal(triggerReady({ ...picked, triggerModel: "hit", triggerStage: "two", triggerBrand: "timney" }), true);
+    assert.equal(triggerLabel({ ...picked, triggerModel: "tacsport-pro", triggerStage: "two" }), "Bix'n Andy · TacSport Pro · Two stage");
+
+    const steps = readFileSync(new URL("../components/rifle-builder-steps.tsx", import.meta.url), "utf8");
+    const rifle = readFileSync(new URL("../components/rifle-configurator.tsx", import.meta.url), "utf8");
+    assert.match(steps, /builderGuide/);
+    assert.match(steps, /choice-beside/);
+    assert.match(steps, /TRIGGER_STAGES/);
+    assert.doesNotMatch(steps, /triggerModel:\s*build\.stockModel|triggerModel:\s*build\.actionModel/);
+    assert.doesNotMatch(rifle, /scrollTo|scrollIntoView/);
+    assert.doesNotMatch(rifle, /studio-navigation/);
+    assert.match(rifle, /configurator-review-split/);
   });
 });

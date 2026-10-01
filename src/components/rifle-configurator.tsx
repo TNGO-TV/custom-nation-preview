@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
@@ -11,15 +11,12 @@ import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
 import {
   BUILDER_STEPS,
-  actionReady,
-  barrelReady,
   buildLines,
   buildVisualStack,
   emptyBuild,
   specFamilyFromBuild,
   specLabel,
   stockReady,
-  triggerReady,
   type RifleBuild,
 } from "@/lib/rifle-builder";
 
@@ -41,8 +38,6 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
   const [priceBook, setPriceBook] = useState<unknown[]>([]);
-  const stepHead = useRef<HTMLDivElement>(null);
-  const shouldScroll = useRef(false);
 
   const signedInClient = signedInConfiguratorClient(client);
 
@@ -84,47 +79,21 @@ export function RifleConfigurator({ terms, client }: Props) {
   const screen = pane[current.id] ?? 0;
 
   function moveStep(next: number) {
-    shouldScroll.current = true;
     setStep(next);
   }
 
   function openScreen(next: number) {
     const id = current.id;
-    shouldScroll.current = true;
     setPane((prev) => ({ ...prev, [id]: next }));
   }
 
   function goBack() {
     const id = current.id;
     if ((pane[id] ?? 0) > 0) {
-      shouldScroll.current = true;
       setPane((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] ?? 0) - 1) }));
       return;
     }
     if (step > 0) moveStep(step - 1);
-  }
-
-  useEffect(() => {
-    if (!shouldScroll.current) return;
-    shouldScroll.current = false;
-    const node = stepHead.current;
-    if (!node) return;
-    requestAnimationFrame(() => {
-      const top = node.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
-    });
-  }, [step, pane]);
-
-  function canContinue() {
-    if (current.id === "stock") return stockReady(build);
-    if (current.id === "action") return actionReady(build);
-    if (current.id === "barrel") return barrelReady(build);
-    if (current.id === "trigger") return triggerReady(build);
-    if (current.id === "review") return true;
-    if (current.id === "submit") {
-      return acceptTerms && !!fullName.trim() && !!email.trim() && !!phone.trim() && !!city.trim();
-    }
-    return false;
   }
 
   async function submit() {
@@ -200,7 +169,7 @@ export function RifleConfigurator({ terms, client }: Props) {
     <div className="configurator wrap">
       <div className="configurator-layout">
         <section className="configurator-panel">
-          <div className="configurator-step-head" ref={stepHead}>
+          <div className="configurator-step-head">
             <nav className="configurator-progress" aria-label="Build steps">
               {progressSteps.map((item, index) => {
                 const done = index < step;
@@ -218,7 +187,21 @@ export function RifleConfigurator({ terms, client }: Props) {
 
           <div className="configurator-step-body">
             {isBuilderStep(current.id) ? (
-              <BuilderStepFields stepId={current.id} build={build} patch={patch} screen={screen} onScreen={openScreen} />
+              <BuilderStepFields
+                stepId={current.id}
+                build={build}
+                patch={patch}
+                screen={screen}
+                onScreen={openScreen}
+                beside={{
+                  back: step > 0 || screen > 0 ? goBack : undefined,
+                  nextStep: () => moveStep(step + 1),
+                  skip:
+                    current.id === "action" || current.id === "barrel" || current.id === "trigger"
+                      ? () => moveStep(step + 1)
+                      : undefined,
+                }}
+              />
             ) : null}
 
             {current.id === "review" ? (
@@ -300,28 +283,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             </div>
           ) : null}
 
-          {current.id === "review" ? null : (
-            <div className="studio-navigation">
-              {step > 0 || screen > 0 ? (
-                <button type="button" className="text-link" disabled={busy} onClick={goBack}>
-                  <ArrowLeft size={16} />
-                  Back
-                </button>
-              ) : (
-                <span />
-              )}
-              {current.id === "action" || current.id === "barrel" || current.id === "trigger" ? (
-                <button type="button" className="button outline" disabled={busy} onClick={() => moveStep(step + 1)}>
-                  Skip <ArrowRight size={18} />
-                </button>
-              ) : null}
-              {step < BUILDER_STEPS.length - 1 ? (
-                <button type="button" className="button dark" disabled={!canContinue() || busy} onClick={() => moveStep(step + 1)}>
-                  Next <ArrowRight size={18} />
-                </button>
-              ) : null}
-            </div>
-          )}
+
         </section>
       </div>
     </div>

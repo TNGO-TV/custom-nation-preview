@@ -219,7 +219,10 @@ describe("configurator stock and barrel photos", () => {
     assert.doesNotMatch(steps, /choice-settled|Skip/);
     assert.doesNotMatch(steps, /triggerModel:\s*build\.stockModel|triggerModel:\s*build\.actionModel/);
     assert.doesNotMatch(steps, /scrollTo|scrollIntoView|scrollBy/);
-    assert.doesNotMatch(rifle, /scrollTo|scrollIntoView|scrollBy/);
+    assert.doesNotMatch(rifle, /scrollTo|scrollIntoView|scrollBy|\.focus\(/);
+    assert.match(rifle, /customise-still/);
+    assert.match(rifle, /pointerdown/);
+    assert.match(css, /html\.customise-still[\s\S]{0,160}overflow-anchor:\s*none/);
     assert.doesNotMatch(rifle, /studio-navigation|\bskip:/);
     assert.match(rifle, /configurator-review-split/);
     assert.match(rifle, /actionReady\(build\)/);

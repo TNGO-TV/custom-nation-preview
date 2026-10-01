@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
@@ -26,6 +26,7 @@ import {
 type Props = { terms: string; client: ClientSession };
 
 export function RifleConfigurator({ terms, client }: Props) {
+  const shellRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [pane, setPane] = useState<Record<string, number>>({});
   const [travel, setTravel] = useState<"none" | "forward" | "back">("none");
@@ -44,6 +45,32 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [priceBook, setPriceBook] = useState<unknown[]>([]);
 
   const signedInClient = signedInConfiguratorClient(client);
+
+  useEffect(() => {
+    document.documentElement.classList.add("customise-still");
+    const node = shellRef.current;
+    if (!node) return () => document.documentElement.classList.remove("customise-still");
+    const hold = () => {
+      if (window.scrollY <= 0) {
+        node.style.minHeight = "";
+        return;
+      }
+      node.style.minHeight = `${Math.ceil(node.offsetHeight)}px`;
+    };
+    const release = () => {
+      if (window.scrollY <= 0) node.style.minHeight = "";
+    };
+    node.addEventListener("pointerdown", hold, true);
+    node.addEventListener("keydown", hold, true);
+    window.addEventListener("scroll", release, { passive: true });
+    return () => {
+      node.removeEventListener("pointerdown", hold, true);
+      node.removeEventListener("keydown", hold, true);
+      window.removeEventListener("scroll", release);
+      node.style.minHeight = "";
+      document.documentElement.classList.remove("customise-still");
+    };
+  }, [done]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -150,7 +177,7 @@ export function RifleConfigurator({ terms, client }: Props) {
 
   if (done) {
     return (
-      <div className="configurator wrap">
+      <div className="configurator wrap" ref={shellRef}>
         <div className="configurator-complete">
           <div className="saved-check">
             <Check size={24} />
@@ -182,7 +209,7 @@ export function RifleConfigurator({ terms, client }: Props) {
   }
 
   return (
-    <div className="configurator wrap">
+    <div className="configurator wrap" ref={shellRef}>
       <div className="configurator-layout">
         <section className="configurator-panel">
           <div className="configurator-step-head">

@@ -576,6 +576,11 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+html.customise-still,
+html.customise-still body,
+html.customise-still body * {
+  overflow-anchor: none;
+}
 .configurator,
 .configurator *,
 .configurator-layout,

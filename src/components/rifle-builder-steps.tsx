@@ -56,7 +56,6 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
-          prefix="ST"
           items={build.stockFamily ? STOCK_FAMILIES.filter((item) => item.id === build.stockFamily) : STOCK_FAMILIES}
           value={build.stockFamily}
           onChange={(id) => patch({ stockFamily: id, stockModel: "", stockColour: "" })}
@@ -66,20 +65,12 @@ export function BuilderStepFields({
             Change family
           </button>
         ) : null}
-        {build.stockFamily === "grayboe" ? (
-          <StockModels
-            models={GRAYBOE_MODELS}
-            prefix="GB"
-            build={build}
-            patch={patch}
-            colourPrefix={(model) => `GB-${model.id.toUpperCase()}`}
-          />
-        ) : null}
-        {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} prefix="HY" build={build} patch={patch} /> : null}
-        {build.stockFamily === "arc" ? <StockModels models={ARC_STOCK_MODELS} prefix="AM" build={build} patch={patch} /> : null}
-        {build.stockFamily === "mdt" ? <StockModels models={MDT_MODELS} prefix="MD" build={build} patch={patch} /> : null}
+        {build.stockFamily === "grayboe" ? <StockModels models={GRAYBOE_MODELS} build={build} patch={patch} /> : null}
+        {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} build={build} patch={patch} /> : null}
+        {build.stockFamily === "arc" ? <StockModels models={ARC_STOCK_MODELS} build={build} patch={patch} /> : null}
+        {build.stockFamily === "mdt" ? <StockModels models={MDT_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "hardy" ? (
-          <PhotoScroller prefix="HY" items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
+          <PhotoScroller items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
         ) : null}
       </>
     );
@@ -89,7 +80,6 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
-          prefix="AC"
           items={ACTION_BRANDS}
           value={build.actionBrand}
           onChange={(id) =>
@@ -104,7 +94,6 @@ export function BuilderStepFields({
         />
         {build.actionBrand && (ACTION_MODELS[build.actionBrand]?.length ?? 0) > 1 ? (
           <PhotoScroller
-            prefix="AM"
             items={ACTION_MODELS[build.actionBrand]}
             value={build.actionModel}
             onChange={(id) => patch({ actionModel: id })}
@@ -135,7 +124,6 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
-          prefix="BR"
           items={BARREL_BRANDS}
           value={build.barrelBrand}
           onChange={(id) =>
@@ -153,7 +141,7 @@ export function BuilderStepFields({
         />
         {build.barrelBrand === "ibi" ? (
           <>
-            <PhotoScroller prefix="BF" items={IBI_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+            <PhotoScroller items={IBI_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
             <ChipRow label="Contour" items={IBI_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
             <ChipRow label="Length" items={IBI_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
             <ChipRow label="Calibre" items={IBI_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
@@ -196,7 +184,6 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
-          prefix="TR"
           items={TRIGGER_BRANDS}
           value={build.triggerBrand}
           onChange={(id) =>
@@ -212,7 +199,6 @@ export function BuilderStepFields({
         />
         {build.triggerBrand ? (
           <PhotoScroller
-            prefix="TM"
             items={TRIGGER_MODELS[build.triggerBrand] || []}
             value={build.triggerModel}
             onChange={(id) => patch({ triggerModel: id, triggerKind: "", triggerLever: "" })}
@@ -247,7 +233,6 @@ export function BuilderStepFields({
   return (
     <>
       <PhotoScroller
-        prefix="GL"
         items={ACCESSORIES}
         value=""
         multi={build.accessories}
@@ -269,22 +254,17 @@ export function BuilderStepFields({
 
 function StockModels({
   models,
-  prefix,
   build,
   patch,
-  colourPrefix,
 }: {
   models: StockModel[];
-  prefix: string;
   build: RifleBuild;
   patch: (next: Partial<RifleBuild>) => void;
-  colourPrefix?: (model: StockModel) => string;
 }) {
   const model = models.find((item) => item.id === build.stockModel);
   return (
     <>
       <PhotoScroller
-        prefix={prefix}
         items={build.stockModel ? models.filter((item) => item.id === build.stockModel) : models}
         value={build.stockModel}
         onChange={(id) => patch({ stockModel: id, stockColour: "" })}
@@ -295,31 +275,19 @@ function StockModels({
         </button>
       ) : null}
       {model?.colours?.length ? (
-        <ColourScroller
-          prefix={colourPrefix ? colourPrefix(model) : prefix}
-          items={model.colours}
-          value={build.stockColour}
-          onChange={(id) => patch({ stockColour: id })}
-        />
+        <ColourScroller items={model.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
       ) : null}
     </>
   );
 }
 
-function tileNo(prefix: string, index: number) {
-  return `${prefix}-${String(index + 1).padStart(2, "0")}`;
-}
-
-/** Equal blank wells. Number is the Drive photo map. No photos this milestone. */
 function PhotoScroller({
-  prefix,
   items,
   value,
   onChange,
   onToggle,
   multi,
 }: {
-  prefix: string;
   items: PhotoCard[];
   value: string;
   onChange?: (id: string) => void;
@@ -339,23 +307,19 @@ function PhotoScroller({
 
   return (
     <div className="photo-tile-row" role="listbox">
-      {items.map((item, index) => {
+      {items.map((item) => {
         const on = selected(item.id);
-        const no = item.code || tileNo(prefix, index);
         return (
           <button
             key={item.id}
             type="button"
             role="option"
             aria-selected={on}
-            aria-label={`${no} ${item.name}`}
+            aria-label={item.name}
             className={on ? "photo-tile is-on" : "photo-tile"}
             onClick={() => choose(item.id)}
           >
-            <span className="photo-tile-well">
-              {item.image ? <img src={item.image} alt="" /> : null}
-              <span className="photo-tile-no">{no}</span>
-            </span>
+            <span className="photo-tile-well">{item.image ? <img src={item.image} alt="" /> : null}</span>
             <span className="photo-tile-caption">
               <strong>{item.name}</strong>
               {on ? <Check size={14} /> : null}
@@ -367,37 +331,30 @@ function PhotoScroller({
   );
 }
 
-/** Colour choices are tiles too — same idea, smaller well. */
 function ColourScroller({
-  prefix,
   items,
   value,
   onChange,
 }: {
-  prefix: string;
   items: ColourChip[];
   value: string;
   onChange: (id: string) => void;
 }) {
   return (
     <div className="colour-tile-row" role="listbox" aria-label="Colour">
-      {items.map((item, index) => {
+      {items.map((item) => {
         const on = value === item.id;
-        const no = tileNo(prefix, index);
         return (
           <button
             key={item.id}
             type="button"
             role="option"
             aria-selected={on}
-            aria-label={`${no} ${item.name}`}
+            aria-label={item.name}
             className={on ? "colour-tile is-on" : "colour-tile"}
             onClick={() => onChange(item.id)}
           >
-            <span className="colour-tile-well">
-              {item.image ? <img src={item.image} alt="" /> : null}
-              <span className="colour-tile-no">{no}</span>
-            </span>
+            <span className="colour-tile-well">{item.image ? <img src={item.image} alt="" /> : null}</span>
             <span className="colour-tile-caption">
               <strong>{item.name}</strong>
               {on ? <Check size={14} /> : null}

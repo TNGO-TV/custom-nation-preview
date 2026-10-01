@@ -299,7 +299,7 @@
   }
 }
 
-/* Numbered blank product tiles. Same well size. No photos. */
+/* Product tiles. Same well size. Name sits under the photo. */
 .photo-tile-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -341,17 +341,6 @@
   object-position: center;
   background: #fff;
   display: block;
-}
-.photo-tile-no {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  letter-spacing: 0.12em;
-  font-size: 18px;
-  font-weight: 700;
-  color: #243018;
-  background: rgba(247, 244, 236, 0.9);
-  padding: 2px 6px;
 }
 .photo-tile-caption {
   display: flex;
@@ -407,17 +396,6 @@
   object-position: center;
   background: #fff;
   display: block;
-}
-.colour-tile-no {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  letter-spacing: 0.08em;
-  font-size: 11px;
-  font-weight: 700;
-  color: #243018;
-  background: rgba(247, 244, 236, 0.9);
-  padding: 1px 4px;
 }
 .colour-tile-caption {
   display: flex;

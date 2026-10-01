@@ -27,6 +27,7 @@ type Props = { terms: string; client: ClientSession };
 
 export function RifleConfigurator({ terms, client }: Props) {
   const [step, setStep] = useState(0);
+  const [pane, setPane] = useState<Record<string, number>>({});
   const [build, setBuild] = useState<RifleBuild>(emptyBuild());
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
@@ -80,9 +81,27 @@ export function RifleConfigurator({ terms, client }: Props) {
     setError("");
   }
 
+  const screen = pane[current.id] ?? 0;
+
   function moveStep(next: number) {
     shouldScroll.current = true;
     setStep(next);
+  }
+
+  function openScreen(next: number) {
+    const id = current.id;
+    shouldScroll.current = true;
+    setPane((prev) => ({ ...prev, [id]: next }));
+  }
+
+  function goBack() {
+    const id = current.id;
+    if ((pane[id] ?? 0) > 0) {
+      shouldScroll.current = true;
+      setPane((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] ?? 0) - 1) }));
+      return;
+    }
+    if (step > 0) moveStep(step - 1);
   }
 
   useEffect(() => {
@@ -94,7 +113,7 @@ export function RifleConfigurator({ terms, client }: Props) {
       const top = node.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
     });
-  }, [step]);
+  }, [step, pane]);
 
   function canContinue() {
     if (current.id === "stock") return stockReady(build);
@@ -198,7 +217,9 @@ export function RifleConfigurator({ terms, client }: Props) {
           </div>
 
           <div className="configurator-step-body">
-            {isBuilderStep(current.id) ? <BuilderStepFields stepId={current.id} build={build} patch={patch} /> : null}
+            {isBuilderStep(current.id) ? (
+              <BuilderStepFields stepId={current.id} build={build} patch={patch} screen={screen} onScreen={openScreen} />
+            ) : null}
 
             {current.id === "review" ? (
               <>
@@ -279,8 +300,8 @@ export function RifleConfigurator({ terms, client }: Props) {
           ) : null}
 
           <div className="studio-navigation">
-            {step > 0 ? (
-              <button type="button" className="text-link" disabled={busy} onClick={() => moveStep(step - 1)}>
+            {step > 0 || screen > 0 ? (
+              <button type="button" className="text-link" disabled={busy} onClick={goBack}>
                 <ArrowLeft size={16} />
                 Back
               </button>

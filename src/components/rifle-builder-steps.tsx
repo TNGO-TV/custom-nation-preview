@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowLeft, Check } from "lucide-react";
 import {
   ACCESSORIES,
   ACTION_BOLT_FACE,
@@ -44,243 +44,409 @@ export function BuilderStepFields({
   stepId,
   build,
   patch,
+  screen,
+  onScreen,
 }: {
   stepId: BuilderStepId;
   build: RifleBuild;
   patch: (next: Partial<RifleBuild>) => void;
+  /** Which row is on screen. The customise footer owns this. Sale pages keep their own. */
+  screen?: number;
+  onScreen?: (next: number) => void;
 }) {
-  if (stepId === "stock") {
-    return (
-      <>
-        <PhotoScroller
-          items={STOCK_FAMILIES}
-          value={build.stockFamily}
-          onChange={(id) => patch({ stockFamily: id, stockModel: "", stockColour: "" })}
-        />
-        {build.stockFamily === "grayboe" ? <StockModels models={GRAYBOE_MODELS} build={build} patch={patch} /> : null}
-        {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} build={build} patch={patch} /> : null}
-        {build.stockFamily === "mdt" ? <StockModels models={MDT_MODELS} build={build} patch={patch} /> : null}
-        {build.stockFamily === "hardy" ? (
-          <PhotoScroller items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
-        ) : null}
-      </>
-    );
+  const [localPane, setLocalPane] = useState<Record<string, number>>({});
+  const requested = screen ?? localPane[stepId] ?? 0;
+
+  function open(next: number) {
+    if (onScreen) onScreen(next);
+    else setLocalPane((prev) => ({ ...prev, [stepId]: next }));
   }
 
-  if (stepId === "action") {
-    return (
-      <>
-        <PhotoScroller
-          items={ACTION_BRANDS}
-          value={build.actionBrand}
-          rowClass="is-five"
-          onChange={(id) =>
-            patch({
-              actionBrand: id,
-              actionModel: ACTION_MODELS[id]?.length === 1 ? ACTION_MODELS[id][0].id : "",
-              actionLength: ACTION_LENGTH[id]?.length === 1 ? ACTION_LENGTH[id][0] : "",
-              actionHand: "",
-              actionBoltFace: "",
-            })
-          }
-        />
-        {ACTION_MODELS[build.actionBrand]?.length ? (
-          <PhotoScroller
-            items={ACTION_MODELS[build.actionBrand]}
-            value={build.actionModel}
-            onChange={(id) => patch({ actionModel: id })}
-          />
-        ) : null}
-        {build.actionBrand ? (
-          <>
-            <ChipRow
-              label="Length"
-              items={build.actionModel === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || []}
-              value={build.actionLength}
-              onChange={(id) => patch({ actionLength: id })}
-            />
-            <ChipRow label="Hand" items={ACTION_HAND} value={build.actionHand} onChange={(id) => patch({ actionHand: id })} />
-            <ChipRow
-              label="Bolt face"
-              items={ACTION_BOLT_FACE[build.actionBrand] || []}
-              value={build.actionBoltFace}
-              onChange={(id) => patch({ actionBoltFace: id })}
-            />
-          </>
-        ) : null}
-      </>
-    );
-  }
-
-  if (stepId === "barrel") {
-    return (
-      <>
-        <PhotoScroller
-          items={BARREL_BRANDS}
-          value={build.barrelBrand}
-          onChange={(id) =>
-            patch({
-              barrelBrand: id,
-              barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
-              barrelContour: "",
-              barrelLength: "",
-              barrelCalibre: "",
-              barrelThread: "",
-              barrelFluting: "",
-              barrelNotes: "",
-            })
-          }
-        />
-        {build.barrelBrand === "ibi" ? (
-          <>
-            <div className="field-label">Family</div>
-            <div className="configurator-family" role="tablist" aria-label="Family">
-              {IBI_FAMILIES.map((tab) => {
-                const on = build.barrelFamily === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    className={on ? "selected" : ""}
-                    onClick={() => patch(selectIbiFamily(tab.id))}
-                  >
-                    {tab.name}
-                    {on ? <Check size={14} /> : null}
-                  </button>
-                );
-              })}
-            </div>
-            {build.barrelFamily === "stainless" || build.barrelFamily === "carbon" ? (
-              <BarrelSpecRows lists={ibiChoiceLists(build.barrelFamily)} build={build} patch={patch} fluting />
-            ) : null}
-          </>
-        ) : null}
-        {build.barrelBrand === "hardy" ? (
-          <>
-            <ChipRow label="Family" items={HARDY_BARREL_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
-            <ChipRow label="Contour" items={HARDY_BARREL_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
-            <ChipRow label="Length" items={HARDY_BARREL_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-            <ChipRow label="Calibre" items={HARDY_BARREL_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
-            <ChipRow label="Thread" items={HARDY_BARREL_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
-          </>
-        ) : null}
-        {build.barrelBrand === "proof" ? (
-          <>
-            <ChipRow label="Family" items={["Carbon Fiber"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
-            <ChipRow label="Contour" items={PROOF_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
-            <ChipRow label="Length" items={PROOF_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-            <ChipRow label="Calibre" items={PROOF_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
-            <ChipRow label="Thread" items={PROOF_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
-          </>
-        ) : null}
-        {build.barrelBrand === "lothar-walther" ? (
-          <BarrelSpecRows
-            lists={{ contours: LW_CONTOURS, lengths: LW_LENGTHS, calibres: LW_CALIBRES, threads: LW_THREADS }}
-            build={build}
-            patch={patch}
-          />
-        ) : null}
-      </>
-    );
-  }
-
-  if (stepId === "trigger") {
-    return (
-      <>
-        <PhotoScroller
-          items={TRIGGER_BRANDS}
-          value={build.triggerBrand}
-          onChange={(id) =>
-            patch({
-              triggerBrand: id,
-              triggerModel: "",
-              triggerKind: "",
-              triggerLever: "",
-              triggerOtherBrand: "",
-              triggerOtherModel: "",
-            })
-          }
-        />
-        {build.triggerBrand ? (
-          <PhotoScroller
-            items={TRIGGER_MODELS[build.triggerBrand] || []}
-            value={build.triggerModel}
-            onChange={(id) => patch({ triggerModel: id, triggerKind: "", triggerLever: "" })}
-          />
-        ) : null}
-        <div className="configurator-optional">
-          <button
-            type="button"
-            className={build.triggerKind === "other" ? "selected" : ""}
-            onClick={() => patch({ triggerKind: "other", triggerLever: "" })}
-          >
-            Other trigger
-            {build.triggerKind === "other" ? <Check size={14} /> : null}
-          </button>
-        </div>
-        {build.triggerKind === "other" ? (
-          <div className="brief-field-pair" style={{ marginTop: 18 }}>
-            <label className="field">
-              Brand
-              <input value={build.triggerOtherBrand} onChange={(event) => patch({ triggerOtherBrand: event.target.value })} />
-            </label>
-            <label className="field">
-              Model
-              <input value={build.triggerOtherModel} onChange={(event) => patch({ triggerOtherModel: event.target.value })} />
-            </label>
-          </div>
-        ) : null}
-      </>
-    );
-  }
+  const view = choiceView(stepId, build, patch, requested, open);
 
   return (
     <>
-      <PhotoScroller
-        items={ACCESSORIES}
-        value=""
-        multi={build.accessories}
-        onToggle={(id) =>
-          patch({
-            accessories: build.accessories.includes(id)
-              ? build.accessories.filter((item) => item !== id)
-              : [...build.accessories, id],
-          })
-        }
-      />
-      <label className="field" style={{ marginTop: 20 }}>
-        Other
-        <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" />
-      </label>
+      {!onScreen && view.depth > 0 ? (
+        <button type="button" className="text-link choice-back" onClick={() => open(view.depth - 1)}>
+          <ArrowLeft size={16} />
+          Back
+        </button>
+      ) : null}
+      <ChoiceScreen key={stepId} screen={view.depth}>
+        {view.node}
+      </ChoiceScreen>
     </>
   );
 }
 
-function StockModels({
-  models,
-  build,
-  patch,
-}: {
-  models: StockModel[];
-  build: RifleBuild;
-  patch: (next: Partial<RifleBuild>) => void;
-}) {
-  const model = models.find((item) => item.id === build.stockModel);
+function ChoiceScreen({ screen, children }: { screen: number; children: ReactNode }) {
+  const prev = useRef(screen);
+  const seen = useRef(false);
+  const direction = !seen.current ? "none" : screen >= prev.current ? "forward" : "back";
+  useEffect(() => {
+    seen.current = true;
+    prev.current = screen;
+  }, [screen]);
   return (
-    <>
+    <div className="choice-stage" data-screen={screen}>
+      <div key={screen} className={`choice-screen is-${direction}`}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function choiceView(
+  stepId: BuilderStepId,
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
+): { depth: number; node: ReactNode } {
+  if (stepId === "stock") return stockView(build, patch, requested, open);
+  if (stepId === "action") return actionView(build, patch, requested, open);
+  if (stepId === "barrel") return barrelView(build, patch, requested, open);
+  if (stepId === "trigger") return triggerView(build, patch, requested, open);
+  return {
+    depth: 0,
+    node: (
+      <>
+        <PhotoScroller
+          items={ACCESSORIES}
+          value=""
+          multi={build.accessories}
+          onToggle={(id) =>
+            patch({
+              accessories: build.accessories.includes(id)
+                ? build.accessories.filter((item) => item !== id)
+                : [...build.accessories, id],
+            })
+          }
+        />
+        <label className="field" style={{ marginTop: 20 }}>
+          Other
+          <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" />
+        </label>
+      </>
+    ),
+  };
+}
+
+function stockModelsFor(family: string): StockModel[] {
+  if (family === "grayboe") return GRAYBOE_MODELS;
+  if (family === "kroseg") return KROSEG_MODELS;
+  if (family === "mdt") return MDT_MODELS;
+  if (family === "hardy") return HARDY_STOCKS.map((item) => ({ ...item }));
+  return [];
+}
+
+function stockView(
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
+): { depth: number; node: ReactNode } {
+  const models = stockModelsFor(build.stockFamily);
+  const model = models.find((item) => item.id === build.stockModel);
+  const depth = requested >= 2 && model?.colours?.length ? 2 : requested >= 1 && models.length ? 1 : 0;
+  if (depth <= 0) {
+    return {
+      depth: 0,
+      node: (
+        <PhotoScroller
+          items={STOCK_FAMILIES}
+          value={build.stockFamily}
+          onChange={(id) => {
+            if (id !== build.stockFamily) patch({ stockFamily: id, stockModel: "", stockColour: "" });
+            if (id !== "arc") open(1);
+          }}
+        />
+      ),
+    };
+  }
+  if (depth === 1) {
+    return {
+      depth: 1,
+      node: (
+        <PhotoScroller
+          items={models}
+          value={build.stockModel}
+          rowClass={models.length > 4 ? "is-five" : undefined}
+          onChange={(id) => {
+            if (id !== build.stockModel) patch({ stockModel: id, stockColour: "" });
+            const next = models.find((item) => item.id === id);
+            if (next?.colours?.length) open(2);
+          }}
+        />
+      ),
+    };
+  }
+  return {
+    depth: 2,
+    node: <ColourScroller items={model?.colours || []} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />,
+  };
+}
+
+function actionView(
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
+): { depth: number; node: ReactNode } {
+  const models = ACTION_MODELS[build.actionBrand] || [];
+  const depth = requested >= 2 && models.some((item) => item.id === build.actionModel) ? 2 : requested >= 1 && models.length ? 1 : 0;
+  if (depth <= 0) {
+    return {
+      depth: 0,
+      node: (
+        <PhotoScroller
+          items={ACTION_BRANDS}
+          value={build.actionBrand}
+          rowClass="is-five"
+          onChange={(id) => {
+            const same = id === build.actionBrand;
+            const only = ACTION_MODELS[id]?.length === 1 ? ACTION_MODELS[id][0].id : "";
+            if (!same) {
+              patch({
+                actionBrand: id,
+                actionModel: only,
+                actionLength: "",
+                actionHand: "",
+                actionBoltFace: "",
+              });
+            }
+            open(1);
+          }}
+        />
+      ),
+    };
+  }
+  if (depth === 1) {
+    return {
+      depth: 1,
+      node: (
+        <PhotoScroller
+          items={models}
+          value={build.actionModel}
+          onChange={(id) => {
+            const same = id === build.actionModel;
+            const lengths = id === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || [];
+            patch({
+              actionModel: id,
+              actionLength: same ? build.actionLength : lengths.length === 1 ? lengths[0] : "",
+              actionHand: same ? build.actionHand : "",
+              actionBoltFace: same ? build.actionBoltFace : "",
+            });
+            open(2);
+          }}
+        />
+      ),
+    };
+  }
+  const lengths = build.actionModel === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || [];
+  return {
+    depth: 2,
+    node: (
+      <>
+        <ChipRow label="Length" items={lengths} value={build.actionLength} onChange={(id) => patch({ actionLength: id })} />
+        <ChipRow label="Hand" items={ACTION_HAND} value={build.actionHand} onChange={(id) => patch({ actionHand: id })} />
+        <ChipRow
+          label="Bolt face"
+          items={ACTION_BOLT_FACE[build.actionBrand] || []}
+          value={build.actionBoltFace}
+          onChange={(id) => patch({ actionBoltFace: id })}
+        />
+      </>
+    ),
+  };
+}
+
+function barrelView(
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
+): { depth: number; node: ReactNode } {
+  const familyReady = build.barrelFamily === "stainless" || build.barrelFamily === "carbon";
+  const depth = !build.barrelBrand || requested <= 0 ? 0 : build.barrelBrand === "ibi" ? (requested >= 2 && familyReady ? 2 : 1) : 1;
+  if (depth <= 0) {
+    return {
+      depth: 0,
+      node: (
+        <PhotoScroller
+          items={BARREL_BRANDS}
+          value={build.barrelBrand}
+          onChange={(id) => {
+            if (id !== build.barrelBrand) {
+              patch({
+                barrelBrand: id,
+                barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
+                barrelContour: "",
+                barrelLength: "",
+                barrelCalibre: "",
+                barrelThread: "",
+                barrelFluting: "",
+                barrelNotes: "",
+              });
+            }
+            open(1);
+          }}
+        />
+      ),
+    };
+  }
+  if (build.barrelBrand === "ibi" && depth === 1) {
+    return {
+      depth: 1,
+      node: (
+        <>
+          <div className="field-label">Family</div>
+          <div className="configurator-family" role="tablist" aria-label="Family">
+            {IBI_FAMILIES.map((tab) => {
+              const on = build.barrelFamily === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  className={on ? "selected" : ""}
+                  onClick={() => {
+                    if (!on) patch(selectIbiFamily(tab.id));
+                    open(2);
+                  }}
+                >
+                  {tab.name}
+                  {on ? <Check size={14} /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      ),
+    };
+  }
+  if (build.barrelBrand === "ibi") {
+    return {
+      depth: 2,
+      node: <BarrelSpecRows lists={ibiChoiceLists(build.barrelFamily)} build={build} patch={patch} fluting />,
+    };
+  }
+  if (build.barrelBrand === "hardy") {
+    return {
+      depth: 1,
+      node: (
+        <>
+          <ChipRow label="Family" items={HARDY_BARREL_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+          <ChipRow label="Contour" items={HARDY_BARREL_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+          <ChipRow label="Length" items={HARDY_BARREL_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+          <ChipRow label="Calibre" items={HARDY_BARREL_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+          <ChipRow label="Thread" items={HARDY_BARREL_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+        </>
+      ),
+    };
+  }
+  if (build.barrelBrand === "proof") {
+    return {
+      depth: 1,
+      node: (
+        <>
+          <ChipRow label="Family" items={["Carbon Fiber"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+          <ChipRow label="Contour" items={PROOF_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+          <ChipRow label="Length" items={PROOF_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+          <ChipRow label="Calibre" items={PROOF_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+          <ChipRow label="Thread" items={PROOF_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+        </>
+      ),
+    };
+  }
+  return {
+    depth: 1,
+    node: (
+      <BarrelSpecRows
+        lists={{ contours: LW_CONTOURS, lengths: LW_LENGTHS, calibres: LW_CALIBRES, threads: LW_THREADS }}
+        build={build}
+        patch={patch}
+      />
+    ),
+  };
+}
+
+function triggerView(
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
+): { depth: number; node: ReactNode } {
+  const models = TRIGGER_MODELS[build.triggerBrand] || [];
+  const other = build.triggerKind === "other" && !build.triggerBrand;
+  const depth = requested > 0 && (models.length > 0 || other) ? 1 : 0;
+  if (depth <= 0) {
+    return {
+      depth: 0,
+      node: (
+        <>
+          <PhotoScroller
+            items={TRIGGER_BRANDS}
+            value={build.triggerBrand}
+            onChange={(id) => {
+              const same = id === build.triggerBrand;
+              patch({
+                triggerBrand: id,
+                triggerModel: same ? build.triggerModel : "",
+                triggerKind: "",
+                triggerLever: "",
+                triggerOtherBrand: same ? build.triggerOtherBrand : "",
+                triggerOtherModel: same ? build.triggerOtherModel : "",
+              });
+              open(1);
+            }}
+          />
+          <div className="configurator-optional">
+            <button
+              type="button"
+              className={build.triggerKind === "other" ? "selected" : ""}
+              onClick={() => {
+                patch({ triggerKind: "other", triggerLever: "", triggerBrand: "", triggerModel: "" });
+                open(1);
+              }}
+            >
+              Other trigger
+              {build.triggerKind === "other" ? <Check size={14} /> : null}
+            </button>
+          </div>
+        </>
+      ),
+    };
+  }
+  if (other) {
+    return {
+      depth: 1,
+      node: (
+        <div className="brief-field-pair" style={{ marginTop: 18 }}>
+          <label className="field">
+            Brand
+            <input value={build.triggerOtherBrand} onChange={(event) => patch({ triggerOtherBrand: event.target.value })} />
+          </label>
+          <label className="field">
+            Model
+            <input value={build.triggerOtherModel} onChange={(event) => patch({ triggerOtherModel: event.target.value })} />
+          </label>
+        </div>
+      ),
+    };
+  }
+  return {
+    depth: 1,
+    node: (
       <PhotoScroller
         items={models}
-        value={build.stockModel}
+        value={build.triggerModel}
         rowClass={models.length > 4 ? "is-five" : undefined}
-        onChange={(id) => patch({ stockModel: id, stockColour: "" })}
+        onChange={(id) => patch({ triggerModel: id, triggerKind: "", triggerLever: "" })}
       />
-      {model?.colours?.length ? (
-        <ColourScroller items={model.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
-      ) : null}
-    </>
-  );
+    ),
+  };
 }
 
 function PhotoScroller({

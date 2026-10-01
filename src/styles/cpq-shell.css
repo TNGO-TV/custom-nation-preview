@@ -675,6 +675,9 @@
   width: min(560px, 100%);
 }
 @media (max-width: 800px) {
+  .page-intro-build {
+    padding-block: 28px 8px;
+  }
   .choice-line {
     flex-direction: column;
     align-items: stretch;

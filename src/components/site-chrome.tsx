@@ -330,13 +330,15 @@ export function PageIntro({
   number,
   title,
   description,
+  className,
 }: {
   number: string;
   title: string;
   description: string;
+  className?: string;
 }) {
   return (
-    <div className="page-intro wrap">
+    <div className={className ? `page-intro wrap ${className}` : "page-intro wrap"}>
       <div className="eyebrow">
         <span className="red-line" />
         {number}

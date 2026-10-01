@@ -21,7 +21,7 @@ function CustomisePage() {
     <>
       <SiteHeader />
       <main id="main">
-        <PageIntro number="Build" title="Build this rifle." description="Stock. Action. Barrel. Trigger." />
+        <PageIntro className="page-intro-build" number="Build" title="Build this rifle." description="Stock. Action. Barrel. Trigger." />
         <RifleConfigurator terms={terms} client={client} />
       </main>
       <SiteFooter />

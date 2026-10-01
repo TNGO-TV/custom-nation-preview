@@ -5,8 +5,9 @@ import type { Brand } from "@/lib/catalogue";
 
 const HERO = "/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg";
 
-const ENDURA_ZIP = "Endura S10i+ 1-10x24i Side Focus-20261001T222709Z-1-001.zip";
-const S40I_ZIP = "_New_ S40i+ 4-40x58i FFP ED MRAD Hoya S40iB-20261001T222759Z-1-001.zip";
+function shot(folder: "endura" | "s40i", file: string, caption: string): Frame {
+  return { src: `/images/brands/falcon/${folder}/${file}`, caption };
+}
 
 type Frame = { src?: string; caption: string; missing?: string };
 type Fact = { label: string; value: string };
@@ -95,11 +96,21 @@ const SCOPES: FalconScope[] = [
       { label: "Outer ocular", value: "45mm" },
     ],
     photos: [
-      { src: "/images/brands/falcon/endura/Stock-Left-scaled.jpg", caption: "Side" },
-      { missing: ENDURA_ZIP, caption: "" },
+      shot("endura", "Stock-Left.jpg", "Left"),
+      shot("endura", "Stock-Right.jpg", "Right"),
+      shot("endura", "Stock.jpg", "Turrets"),
+      shot("endura", "Stock-Top.jpg", "Top"),
+      shot("endura", "Stock-Rear.jpg", "Rear"),
+      shot("endura", "Stock-Rear-Full.jpg", "Eyepiece"),
+      shot("endura", "Stock-Sunshade.jpg", "Sunshade"),
+      shot("endura", "S10i-Leaves-LG400.jpg", "Field"),
+      shot("endura", "S10i-Snow-LG400.jpg", "Snow"),
     ],
-    reticles: [{ missing: ENDURA_ZIP, caption: "" }],
-    reticleNote: `No reticle image in ${ENDURA_ZIP}.`,
+    reticles: [
+      shot("endura", "MP1-SFP-Reticle.jpg", "MP1"),
+      shot("endura", "MP1-SFP-Reticle-Diagram.jpg", "Diagram"),
+      shot("endura", "P22-MP1-Ret-Comparison.jpg", "Comparison"),
+    ],
   },
   {
     id: "s30i",
@@ -160,9 +171,30 @@ const SCOPES: FalconScope[] = [
       { label: "Outer objective", value: "68.5mm" },
       { label: "Outer ocular", value: "47.5mm" },
     ],
-    photos: [{ missing: S40I_ZIP, caption: "" }],
-    reticles: [{ missing: S40I_ZIP, caption: "" }],
-    reticleNote: `No reticle image in ${S40I_ZIP}.`,
+    photos: [
+      shot("s40i", "S40i-Left.jpg", "Left"),
+      shot("s40i", "S40i-Right.jpg", "Right"),
+      shot("s40i", "S40i-Top.jpg", "Top"),
+      shot("s40i", "S40i-Rear.jpg", "Rear"),
+      shot("s40i", "S40i-Stock.jpg", "Side"),
+      shot("s40i", "S40i-Stock-Rear.jpg", "Stock rear"),
+      shot("s40i", "S40i-Stock-Shade.jpg", "Sunshade"),
+      shot("s40i", "S40i-Metal-Flips.jpg", "Flip caps"),
+      shot("s40i", "S40i-Metal-Flips-Stock.jpg", "With flip caps"),
+      shot("s40i", "S40i-Zero-Stop.jpg", "Zero stop"),
+      shot("s40i", "S40i-ZeroStop-Installed-Stock.jpg", "Zero stop fitted"),
+      shot("s40i", "S40i-Kit-Stock-copy.jpg", "Kit"),
+      shot("s40i", "S40i-Promo-Hoya-Left.jpg", "Hoya glass"),
+      shot("s40i", "S40i-Promo-Hoya-Right.jpg", "Profile"),
+      shot("s40i", "IMG_6469.jpg", "On the rifle"),
+      shot("s40i", "IMG_6473.jpg", "Mounted"),
+      shot("s40i", "1000002526-Reduced-copy.jpg", "At the range"),
+    ],
+    reticles: [
+      shot("s40i", "2-Mil-Grid-10x-Revised-Heavy-Bahnschrift.jpg", "10×"),
+      shot("s40i", "Point2-Mil-Grid-Bahnschrift-Heavy.jpg", "Grid"),
+      shot("s40i", "S40i-Promo-Point-2-MRAD-Grid.jpg", "0.2 mil"),
+    ],
   },
   {
     id: "x60i-ultra",

@@ -1,0 +1,243 @@
+/* Falcon Optical Systems — full-bleed 16:9 hero and two-column scope blocks. */
+.house-falcon-optics {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.falcon-hero {
+  position: relative;
+  background: #111814;
+  color: var(--cream);
+  overflow: hidden;
+}
+
+.falcon-hero-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111814;
+}
+
+.falcon-hero-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 64%;
+  display: block;
+}
+
+.falcon-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #111814b8 0%, #11181433 22%, transparent 40%),
+    linear-gradient(0deg, #111814f7 0%, #111814d0 28%, #11181466 52%, transparent 74%);
+}
+
+.falcon-hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: min(1360px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 0 0 36px;
+  box-sizing: border-box;
+}
+
+.falcon-hero-copy h1 {
+  margin: 0 0 12px;
+  max-width: 16ch;
+  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  line-height: 1.02;
+  color: var(--cream);
+}
+
+.falcon-hero-copy p {
+  margin: 0;
+  max-width: 68ch;
+  color: #e8ebe4;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.falcon-hero-copy .button {
+  margin-top: 18px;
+}
+
+.falcon-range {
+  padding-top: 12px;
+  padding-bottom: 72px;
+}
+
+.falcon-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+  padding: 40px 0 36px;
+  border-top: 1px solid var(--border);
+}
+
+.falcon-block h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.45rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  max-width: 22ch;
+}
+
+.falcon-block h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.falcon-block h2 a:hover {
+  color: var(--red);
+}
+
+.falcon-block .house-tablist {
+  margin-bottom: 16px;
+}
+
+.falcon-block .house-tab-panel {
+  min-width: 0;
+}
+
+.falcon-block .house-tab-panel p {
+  margin: 0;
+}
+
+.falcon-marks {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.falcon-marks li {
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.falcon-spec {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 0;
+}
+
+.falcon-spec div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.falcon-spec dt {
+  margin: 0;
+  font-weight: 600;
+}
+
+.falcon-spec dd {
+  margin: 0;
+}
+
+.falcon-reticle-note {
+  margin: 0 0 14px;
+  max-width: 42ch;
+  color: #4d5848;
+}
+
+.house-falcon-optics .falcon-scroller {
+  min-width: 0;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-track {
+  grid-auto-columns: 220px;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-frame {
+  width: 220px;
+  height: 220px;
+  aspect-ratio: 1;
+  background: #fff;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-frame img {
+  padding: 6%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-tile figcaption {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.falcon-missing {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+
+@media (max-width: 900px) {
+  .falcon-hero {
+    overflow: visible;
+  }
+
+  .falcon-hero-copy {
+    position: relative;
+    width: min(1360px, calc(100% - 32px));
+    padding: 22px 0 32px;
+    background: #111814;
+  }
+
+  .falcon-hero-shade {
+    background: linear-gradient(180deg, #11181488 0%, transparent 36%);
+  }
+
+  .falcon-block,
+  .falcon-marks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .falcon-marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .falcon-marks li {
+    aspect-ratio: 1;
+    max-width: 180px;
+  }
+}

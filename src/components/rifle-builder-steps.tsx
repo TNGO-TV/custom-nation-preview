@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import {
   ACCESSORIES,
@@ -69,35 +69,14 @@ export function BuilderStepFields({
 }) {
   const [localPane, setLocalPane] = useState<Record<string, number>>({});
   const requested = screen ?? localPane[stepId] ?? 0;
-  const pinHold = useRef<{ id: string; top: number } | null>(null);
 
   function open(next: number) {
     if (onScreen) onScreen(next);
     else setLocalPane((prev) => ({ ...prev, [stepId]: next }));
   }
 
-  function pin(id: string, top: number) {
-    pinHold.current = { id, top };
-  }
-
-  useLayoutEffect(() => {
-    const held = pinHold.current;
-    if (!held) return;
-    pinHold.current = null;
-    const node = document.querySelector(`[data-choice-id="${CSS.escape(held.id)}"]`);
-    if (!(node instanceof HTMLElement)) return;
-    const delta = node.getBoundingClientRect().top - held.top;
-    if (Math.abs(delta) > 1) {
-      const root = document.documentElement;
-      const previous = root.style.scrollBehavior;
-      root.style.scrollBehavior = "auto";
-      window.scrollBy({ top: delta, left: 0, behavior: "instant" });
-      root.style.scrollBehavior = previous;
-    }
-  });
-
   const view = beside
-    ? besideView(stepId, build, patch, requested, open, beside, pin)
+    ? besideView(stepId, build, patch, requested, open, beside)
     : { ...choiceView(stepId, build, patch, requested, open), guide: "" };
 
   return (
@@ -524,12 +503,11 @@ function besideView(
   requested: number,
   open: (next: number) => void,
   beside: Beside,
-  pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
-  if (stepId === "stock") return stockBeside(build, patch, requested, open, beside, pin);
-  if (stepId === "action") return actionBeside(build, patch, requested, open, beside, pin);
-  if (stepId === "barrel") return barrelBeside(build, patch, requested, open, beside, pin);
-  if (stepId === "trigger") return triggerBeside(build, patch, requested, open, beside, pin);
+  if (stepId === "stock") return stockBeside(build, patch, requested, open, beside);
+  if (stepId === "action") return actionBeside(build, patch, requested, open, beside);
+  if (stepId === "barrel") return barrelBeside(build, patch, requested, open, beside);
+  if (stepId === "trigger") return triggerBeside(build, patch, requested, open, beside);
   return { depth: 0, guide: "", node: null };
 }
 
@@ -543,7 +521,7 @@ function ScreenNav({
   children: ReactNode;
 }) {
   const backButton = back ? (
-    <button type="button" className="text-link choice-line-back" onClick={back}>
+    <button type="button" className="text-link choice-line-back" onMouseDown={(event) => event.preventDefault()} onClick={back}>
       <ArrowLeft size={16} />
       Back
     </button>
@@ -560,7 +538,7 @@ function ScreenNav({
     <div className="choice-line">
       {backButton}
       <div className="choice-line-pick">{children}</div>
-      <button type="button" className="button dark choice-next" onClick={next}>
+      <button type="button" className="button dark choice-next" onMouseDown={(event) => event.preventDefault()} onClick={next}>
         Next <ArrowRight size={18} />
       </button>
     </div>
@@ -573,7 +551,6 @@ function stockBeside(
   requested: number,
   open: (next: number) => void,
   beside: Beside,
-  pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
   const models = stockModelsFor(build.stockFamily);
   const model = models.find((item) => item.id === build.stockModel);
@@ -587,7 +564,6 @@ function stockBeside(
           <PhotoScroller
             items={STOCK_FAMILIES}
             value={build.stockFamily}
-            pin={pin}
             onChange={(id) => {
               if (id !== build.stockFamily) {
                 patch({
@@ -615,7 +591,6 @@ function stockBeside(
             items={models}
             value={build.stockModel}
             rowClass={models.length > 4 ? "is-five" : undefined}
-            pin={pin}
             onChange={(id) => {
               patch({ stockModel: id, stockColour: "" });
               const next = models.find((item) => item.id === id);
@@ -634,7 +609,6 @@ function stockBeside(
         <ColourScroller
           items={model?.colours || []}
           value={build.stockColour}
-          pin={pin}
           onChange={(id) => patch({ stockColour: id })}
         />
       </ScreenNav>
@@ -648,7 +622,6 @@ function actionBeside(
   requested: number,
   open: (next: number) => void,
   beside: Beside,
-  pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
   const models = ACTION_MODELS[build.actionBrand] || [];
   const depth = requested >= 2 && models.some((item) => item.id === build.actionModel) ? 2 : requested >= 1 && models.length ? 1 : 0;
@@ -662,7 +635,6 @@ function actionBeside(
             items={ACTION_BRANDS}
             value={build.actionBrand}
             rowClass="is-five"
-            pin={pin}
             onChange={(id) => {
               if (id !== build.actionBrand) {
                 const only = ACTION_MODELS[id]?.length === 1 ? ACTION_MODELS[id][0].id : "";
@@ -690,7 +662,6 @@ function actionBeside(
           <PhotoScroller
             items={models}
             value={build.actionModel}
-            pin={pin}
             onChange={(id) => {
               const lengths = id === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || [];
               patch({
@@ -718,7 +689,6 @@ function actionBeside(
           items={lengths}
           value={build.actionLength}
           choiceKey="length"
-          pin={pin}
           onChange={(id) => patch({ actionLength: id })}
         />
         <ChipRow
@@ -726,7 +696,6 @@ function actionBeside(
           items={ACTION_HAND}
           value={build.actionHand}
           choiceKey="hand"
-          pin={pin}
           onChange={(id) => patch({ actionHand: id })}
         />
         <ChipRow
@@ -734,7 +703,6 @@ function actionBeside(
           items={ACTION_BOLT_FACE[build.actionBrand] || []}
           value={build.actionBoltFace}
           choiceKey="bolt"
-          pin={pin}
           onChange={(id) => patch({ actionBoltFace: id })}
         />
       </ScreenNav>
@@ -837,7 +805,6 @@ function barrelBeside(
   requested: number,
   open: (next: number) => void,
   beside: Beside,
-  pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
   const depth = build.barrelBrand && requested >= 1 ? 1 : 0;
   if (depth <= 0) {
@@ -849,7 +816,6 @@ function barrelBeside(
           <PhotoScroller
             items={BARREL_BRANDS}
             value={build.barrelBrand}
-            pin={pin}
             onChange={(id) => {
               if (id !== build.barrelBrand) {
                 patch({
@@ -888,10 +854,7 @@ function barrelBeside(
                   type="button"
                   data-choice-id={`${line.key}:${line.value}`}
                   onMouseDown={(event) => event.preventDefault()}
-                  onClick={(event) => {
-                    pin(`${line.key}:${line.value}`, event.currentTarget.getBoundingClientRect().top);
-                    line.clear();
-                  }}
+                  onClick={() => line.clear()}
                 >
                   <span className="field-label">{line.label}</span>
                   <strong>{line.value}</strong>
@@ -901,7 +864,7 @@ function barrelBeside(
           </ol>
         ) : null}
         {current && current.items.length ? (
-          <ChipRow label={current.label} items={current.items} value="" choiceKey={current.key} pin={pin} onChange={current.pick} />
+          <ChipRow label={current.label} items={current.items} value="" choiceKey={current.key} onChange={current.pick} />
         ) : null}
       </ScreenNav>
     ),
@@ -914,7 +877,6 @@ function triggerBeside(
   requested: number,
   open: (next: number) => void,
   beside: Beside,
-  pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
   const models = TRIGGER_MODELS[build.triggerBrand] || [];
   const other = build.triggerKind === "other" && !build.triggerBrand;
@@ -929,7 +891,6 @@ function triggerBeside(
           <PhotoScroller
             items={TRIGGER_BRANDS}
             value={build.triggerBrand}
-            pin={pin}
             onChange={(id) => {
               if (id !== build.triggerBrand) {
                 patch({
@@ -1000,7 +961,6 @@ function triggerBeside(
             items={models}
             value={build.triggerModel}
             rowClass={models.length > 4 ? "is-five" : undefined}
-            pin={pin}
             onChange={(id) => {
               patch({ triggerModel: id, triggerStage: "", triggerKind: "", triggerLever: "" });
               open(2);
@@ -1022,7 +982,6 @@ function triggerBeside(
           items={TRIGGER_STAGES.map((item) => item.name)}
           value={stageName}
           choiceKey="stage"
-          pin={pin}
           onChange={(name) => {
             const id = TRIGGER_STAGES.find((item) => item.name === name)?.id;
             if (id !== "single" && id !== "two") return;
@@ -1041,7 +1000,6 @@ function PhotoScroller({
   onToggle,
   multi,
   rowClass,
-  pin,
 }: {
   items: PhotoCard[];
   value: string;
@@ -1049,7 +1007,6 @@ function PhotoScroller({
   onToggle?: (id: string) => void;
   multi?: string[];
   rowClass?: string;
-  pin?: (id: string, top: number) => void;
 }) {
   if (!items.length) return null;
 
@@ -1076,10 +1033,7 @@ function PhotoScroller({
             data-choice-id={item.id}
             className={on ? "photo-tile is-on" : "photo-tile"}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => {
-              pin?.(item.id, event.currentTarget.getBoundingClientRect().top);
-              choose(item.id);
-            }}
+            onClick={() => choose(item.id)}
           >
             <span className="photo-tile-well">{item.image ? <img src={item.image} alt="" /> : null}</span>
             <span className="photo-tile-caption">
@@ -1097,12 +1051,10 @@ function ColourScroller({
   items,
   value,
   onChange,
-  pin,
 }: {
   items: ColourChip[];
   value: string;
   onChange: (id: string) => void;
-  pin?: (id: string, top: number) => void;
 }) {
   return (
     <div className="colour-tile-row" role="listbox" aria-label="Colour">
@@ -1118,10 +1070,7 @@ function ColourScroller({
             data-choice-id={item.id}
             className={on ? "colour-tile is-on" : "colour-tile"}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => {
-              pin?.(item.id, event.currentTarget.getBoundingClientRect().top);
-              onChange(item.id);
-            }}
+            onClick={() => onChange(item.id)}
           >
             <span className="colour-tile-well">{item.image ? <ColourPhoto src={item.image} /> : null}</span>
             <span className="colour-tile-caption">
@@ -1184,7 +1133,6 @@ function ChipRow({
   onChange,
   collapse = false,
   choiceKey,
-  pin,
   ariaLabel,
 }: {
   label: string;
@@ -1193,7 +1141,6 @@ function ChipRow({
   onChange: (id: string) => void;
   collapse?: boolean;
   choiceKey?: string;
-  pin?: (id: string, top: number) => void;
   ariaLabel?: string;
 }) {
   const shown = collapse && value ? items.filter((item) => item === value) : items;
@@ -1210,10 +1157,7 @@ function ChipRow({
               data-choice-id={choiceId}
               className={value === item ? "selected" : ""}
               onMouseDown={(event) => event.preventDefault()}
-              onClick={(event) => {
-                pin?.(choiceId, event.currentTarget.getBoundingClientRect().top);
-                onChange(item);
-              }}
+              onClick={() => onChange(item)}
             >
               {item}
               {value === item ? <Check size={14} /> : null}

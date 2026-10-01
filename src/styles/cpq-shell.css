@@ -576,6 +576,8 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+.configurator,
+.configurator *,
 .configurator-layout,
 .configurator-summary,
 .configurator-panel,

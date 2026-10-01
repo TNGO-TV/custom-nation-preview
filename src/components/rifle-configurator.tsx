@@ -235,7 +235,7 @@ export function RifleConfigurator({ terms, client }: Props) {
                       </li>
                     ))}
                   </ol>
-                  <button type="button" className="text-link" disabled={busy} onClick={goBack}>
+                  <button type="button" className="text-link" disabled={busy} onMouseDown={(event) => event.preventDefault()} onClick={goBack}>
                     <ArrowLeft size={16} />
                     Back
                   </button>

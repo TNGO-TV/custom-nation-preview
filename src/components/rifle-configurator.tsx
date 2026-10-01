@@ -222,45 +222,42 @@ export function RifleConfigurator({ terms, client }: Props) {
             ) : null}
 
             {current.id === "review" ? (
-              <>
-                <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
-                <ol className="configurator-review">
-                  {reviewFrames.map((frame) => (
-                    <li key={frame.id}>
-                      <span className="configurator-review-photo">
-                        {frame.chosen && frame.src ? <img src={frame.src} alt="" /> : null}
-                      </span>
-                      <span className="configurator-review-copy">
-                        <span>{frame.label}</span>
-                        <strong>{frame.chosen ? frame.caption : "Not chosen"}</strong>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            ) : null}
-
-            {current.id === "submit" && (
-              <>
-                <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
-                <dl className="studio-review">
-                  {lines.map((line) => (
-                    <div key={line.stepKey + line.name}>
-                      <dt>{specLabel(line.stepKey)}</dt>
-                      <dd>{line.name}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
-
-            {current.id === "submit" && (
-              <div className="studio-fields">
-                <label className="field">
-                  Full name
-                  <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
-                </label>
-                <div className="brief-field-pair">
+              <div className="configurator-review-split">
+                <div className="configurator-review-build">
+                  <ol className="configurator-review">
+                    {reviewFrames.map((frame) => (
+                      <li key={frame.id}>
+                        <span className="configurator-review-photo">
+                          {frame.chosen && frame.src ? <img src={frame.src} alt="" /> : null}
+                        </span>
+                        <span className="configurator-review-copy">
+                          <span>{frame.label}</span>
+                          <strong>{frame.chosen ? frame.caption : "Not chosen"}</strong>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <button type="button" className="text-link" disabled={busy} onClick={goBack}>
+                    <ArrowLeft size={16} />
+                    Back
+                  </button>
+                </div>
+                <form
+                  className="configurator-review-quote"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (quoteReason === "" && !busy) submit();
+                  }}
+                >
+                  {!signedInClient ? (
+                    <p className="configurator-sign-in">
+                      Sign in to request the quote. <Link href="/account">Client login</Link>
+                    </p>
+                  ) : null}
+                  <label className="field">
+                    Name
+                    <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
+                  </label>
                   <label className="field">
                     Email
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
@@ -269,28 +266,32 @@ export function RifleConfigurator({ terms, client }: Props) {
                     Mobile
                     <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
                   </label>
-                </div>
-                <label className="field">
-                  City
-                  <input value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" />
-                </label>
-                <label className="field">
-                  Note <span className="field-help">(optional)</span>
-                  <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} />
-                </label>
-                <label className="sr-only" aria-hidden="true">
-                  Company website
-                  <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
-                </label>
-                <div className="configurator-terms">
-                  <div className="eyebrow">TERMS</div>
-                  <div className="configurator-terms-body">{terms || DEFAULT_CONFIGURATOR_TERMS}</div>
-                  <label className="checkbox-label">
-                    <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />I accept the terms.
+                  <label className="field">
+                    City
+                    <input value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" />
                   </label>
-                </div>
+                  <label className="field">
+                    Note
+                    <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} />
+                  </label>
+                  <label className="sr-only" aria-hidden="true">
+                    Company website
+                    <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                  </label>
+                  {terms.trim() && terms.trim() !== DEFAULT_CONFIGURATOR_TERMS.trim() ? (
+                    <div className="configurator-terms-body">{terms}</div>
+                  ) : null}
+                  <label className="checkbox-label">
+                    <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
+                    I accept the terms.
+                  </label>
+                  <button type="submit" className="button red" disabled={quoteReason !== "" || busy}>
+                    {busy ? "Sending…" : "Submit"}
+                    <ArrowUpRight size={18} />
+                  </button>
+                </form>
               </div>
-            )}
+            ) : null}
           </div>
 
           {error ? (
@@ -299,49 +300,28 @@ export function RifleConfigurator({ terms, client }: Props) {
             </div>
           ) : null}
 
-          <div className="studio-navigation">
-            {step > 0 || screen > 0 ? (
-              <button type="button" className="text-link" disabled={busy} onClick={goBack}>
-                <ArrowLeft size={16} />
-                Back
-              </button>
-            ) : (
-              <span />
-            )}
-            {current.id === "action" || current.id === "barrel" || current.id === "trigger" ? (
-              <button type="button" className="button outline" disabled={busy} onClick={() => moveStep(step + 1)}>
-                Skip <ArrowRight size={18} />
-              </button>
-            ) : null}
-            {step < BUILDER_STEPS.length - 1 ? (
-              <button type="button" className="button dark" disabled={!canContinue() || busy} onClick={() => moveStep(step + 1)}>
-                Next <ArrowRight size={18} />
-              </button>
-            ) : (
-              <div className="studio-submit-gate">
-                {!signedInClient ? (
-                  <p className="field-help" role="status">
-                    Prices stay visible. {quoteReason}{" "}
-                    <Link href="/account">Client login</Link>
-                  </p>
-                ) : quoteReason ? (
-                  <p className="field-help" role="status">
-                    {quoteReason}
-                  </p>
-                ) : null}
-                <button
-                  type="button"
-                  className="button red"
-                  disabled={quoteReason !== "" || busy}
-                  onClick={submit}
-                  title={quoteReason || undefined}
-                >
-                  {busy ? "Sending…" : "SUBMIT QUOTE"}
-                  <ArrowUpRight size={18} />
+          {current.id === "review" ? null : (
+            <div className="studio-navigation">
+              {step > 0 || screen > 0 ? (
+                <button type="button" className="text-link" disabled={busy} onClick={goBack}>
+                  <ArrowLeft size={16} />
+                  Back
                 </button>
-              </div>
-            )}
-          </div>
+              ) : (
+                <span />
+              )}
+              {current.id === "action" || current.id === "barrel" || current.id === "trigger" ? (
+                <button type="button" className="button outline" disabled={busy} onClick={() => moveStep(step + 1)}>
+                  Skip <ArrowRight size={18} />
+                </button>
+              ) : null}
+              {step < BUILDER_STEPS.length - 1 ? (
+                <button type="button" className="button dark" disabled={!canContinue() || busy} onClick={() => moveStep(step + 1)}>
+                  Next <ArrowRight size={18} />
+                </button>
+              ) : null}
+            </div>
+          )}
         </section>
       </div>
     </div>

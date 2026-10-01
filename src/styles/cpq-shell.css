@@ -482,14 +482,57 @@
   margin-top: 16px;
   scroll-margin-top: 0;
 }
+.configurator-review-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+  margin-top: 8px;
+}
+.configurator-review-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.configurator-review-quote .field {
+  margin: 0;
+}
+.configurator-sign-in {
+  margin: 0 0 4px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.configurator-sign-in a {
+  color: var(--red);
+  font-weight: 600;
+}
+.configurator-review-build .text-link,
+.configurator-review-quote .button {
+  margin-top: 8px;
+  align-self: flex-start;
+}
+.configurator .checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+.configurator .checkbox-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--red);
+}
 .configurator-review {
   display: flex;
   flex-direction: column;
   gap: 0;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ink);
+  border: 0;
 }
 .configurator-review li {
   display: grid;
@@ -497,8 +540,8 @@
   gap: 14px;
   align-items: center;
   margin: 0;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--ink);
+  padding: 8px 0;
+  border: 0;
 }
 .configurator-review-photo {
   width: 72px;
@@ -546,6 +589,10 @@
 @media (max-width: 800px) {
   .configurator-layout {
     display: block;
+  }
+  .configurator-review-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
   }
   .photo-tile-row,
   .photo-tile-row.is-five,

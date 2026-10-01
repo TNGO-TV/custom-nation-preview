@@ -464,6 +464,7 @@ function stockModels(family: string): StockModel[] {
   if (family === "grayboe") return GRAYBOE_MODELS;
   if (family === "kroseg") return KROSEG_MODELS;
   if (family === "mdt") return MDT_MODELS;
+  if (family === "arc") return [{ id: "xylo", name: "Xylo", image: photos.stock.arc, code: "ST-03" }];
   return [];
 }
 

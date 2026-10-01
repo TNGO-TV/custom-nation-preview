@@ -136,6 +136,10 @@ function stockModelsFor(family: string): StockModel[] {
   if (family === "grayboe") return GRAYBOE_MODELS;
   if (family === "kroseg") return KROSEG_MODELS;
   if (family === "mdt") return MDT_MODELS;
+  if (family === "arc") {
+    const image = STOCK_FAMILIES.find((item) => item.id === "arc")?.image || "";
+    return [{ id: "xylo", name: "Xylo", image }];
+  }
   if (family === "hardy") return HARDY_STOCKS.map((item) => ({ ...item }));
   return [];
 }
@@ -157,8 +161,14 @@ function stockView(
           items={STOCK_FAMILIES}
           value={build.stockFamily}
           onChange={(id) => {
-            if (id !== build.stockFamily) patch({ stockFamily: id, stockModel: "", stockColour: "" });
-            if (id !== "arc") open(1);
+            if (id !== build.stockFamily) {
+              patch({
+                stockFamily: id,
+                stockModel: id === "arc" ? "xylo" : "",
+                stockColour: "",
+              });
+            }
+            open(1);
           }}
         />
       ),

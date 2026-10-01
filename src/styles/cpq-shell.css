@@ -582,7 +582,7 @@
 .configurator-step-body,
 .choice-stage,
 .choice-screen,
-.choice-settled,
+.choice-nav,
 .photo-tile-row,
 .colour-tile-row {
   overflow-anchor: none;
@@ -617,43 +617,17 @@
   font-size: 16px;
   line-height: 1.45;
 }
-.choice-settled {
+.choice-nav {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 16px;
-  flex-wrap: wrap;
-}
-.choice-settled.is-stack {
-  align-items: flex-end;
-}
-.choice-settled-pick {
-  min-width: 0;
-  flex: 0 1 240px;
-}
-.choice-settled.is-stack .choice-settled-pick {
-  flex-basis: auto;
-}
-.choice-settled .photo-tile-row,
-.choice-settled .colour-tile-row,
-.choice-settled-pick > .photo-tile-row,
-.choice-settled-pick > .colour-tile-row {
-  margin-top: 0;
-  width: min(240px, 100%);
-  grid-template-columns: minmax(0, 1fr);
-}
-.choice-settled .colour-tile-row,
-.choice-settled-pick > .colour-tile-row {
-  width: min(180px, 100%);
-}
-.choice-beside {
-  display: flex;
-  align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
+  margin-top: 28px;
+  position: static;
 }
-.choice-open-nav {
-  margin-top: 18px;
+.choice-nav .button,
+.choice-nav .text-link {
+  position: static;
 }
 .spec-list {
   list-style: none;
@@ -718,5 +692,5 @@
   margin-top: 8px;
 }
 .configurator {
-  padding-bottom: 48px;
+  padding-bottom: 96px;
 }

@@ -39,11 +39,10 @@ import {
   type StockModel,
 } from "@/lib/rifle-builder";
 
-/** /customise puts Next beside the chosen tile. Sale pages leave this unset and keep their own advance. */
+/** /customise advances on the tile click. Sale pages leave this unset and keep their own advance. */
 type Beside = {
   back?: () => void;
   nextStep: () => void;
-  skip?: () => void;
 };
 
 export type BuilderStepId = "stock" | "action" | "barrel" | "trigger" | "accessories";
@@ -505,67 +504,28 @@ function besideView(
 ): { depth: number; node: ReactNode; guide: string } {
   if (stepId === "stock") return stockBeside(build, patch, requested, open, beside, pin);
   if (stepId === "action") return actionBeside(build, patch, requested, open, beside, pin);
-  if (stepId === "barrel") return barrelBeside(build, patch, requested, open, beside, pin);
+  if (stepId === "barrel") return barrelBeside(build, patch, beside, pin);
   if (stepId === "trigger") return triggerBeside(build, patch, requested, open, beside, pin);
   return { depth: 0, guide: "", node: null };
 }
 
-function chosenOnly<T extends { id: string }>(items: T[], value: string, settled: boolean) {
-  if (!settled) return items;
-  const picked = items.filter((item) => item.id === value);
-  return picked.length ? picked : items;
-}
-
-function ChoiceNav({ back, skip, next }: { back?: () => void; skip?: () => void; next?: () => void }) {
-  if (!back && !skip && !next) return null;
+function ScreenNav({ back, next }: { back?: () => void; next?: () => void }) {
+  if (!back && !next) return null;
   return (
-    <div className="choice-beside">
+    <div className="choice-nav">
       {back ? (
         <button type="button" className="text-link" onClick={back}>
           <ArrowLeft size={16} />
           Back
         </button>
-      ) : null}
-      {skip ? (
-        <button type="button" className="button outline" onClick={skip}>
-          Skip
-        </button>
-      ) : null}
+      ) : (
+        <span />
+      )}
       {next ? (
         <button type="button" className="button dark" onClick={next}>
           Next <ArrowRight size={18} />
         </button>
       ) : null}
-    </div>
-  );
-}
-
-function SettledChoice({
-  settled,
-  beside,
-  onNext,
-  stack = false,
-  children,
-}: {
-  settled: boolean;
-  beside: Beside;
-  onNext: () => void;
-  stack?: boolean;
-  children: ReactNode;
-}) {
-  const nav = <ChoiceNav back={beside.back} skip={beside.skip} next={settled ? onNext : undefined} />;
-  if (!settled) {
-    return (
-      <>
-        {children}
-        {beside.back || beside.skip ? <div className="choice-open-nav">{nav}</div> : null}
-      </>
-    );
-  }
-  return (
-    <div className={stack ? "choice-settled is-stack" : "choice-settled"}>
-      <div className="choice-settled-pick">{children}</div>
-      {nav}
     </div>
   );
 }
@@ -582,74 +542,68 @@ function stockBeside(
   const model = models.find((item) => item.id === build.stockModel);
   const depth = requested >= 2 && model?.colours?.length ? 2 : requested >= 1 && models.length ? 1 : 0;
   if (depth <= 0) {
-    const settled = Boolean(build.stockFamily);
     return {
       depth: 0,
       guide: builderGuide("stock", "brand"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(1)}>
+        <>
           <PhotoScroller
-            items={chosenOnly(STOCK_FAMILIES, build.stockFamily, settled)}
+            items={STOCK_FAMILIES}
             value={build.stockFamily}
             pin={pin}
             onChange={(id) => {
-              if (id === build.stockFamily) {
-                patch({ stockFamily: "", stockModel: "", stockColour: "" });
-                return;
+              if (id !== build.stockFamily) {
+                patch({
+                  stockFamily: id,
+                  stockModel: id === "arc" ? "xylo" : "",
+                  stockColour: "",
+                });
               }
-              patch({
-                stockFamily: id,
-                stockModel: id === "arc" ? "xylo" : "",
-                stockColour: "",
-              });
+              open(1);
             }}
           />
-        </SettledChoice>
+          <ScreenNav back={beside.back} />
+        </>
       ),
     };
   }
   if (depth === 1) {
-    const settled = Boolean(build.stockModel);
-    const nextModel = models.find((item) => item.id === build.stockModel);
+    const picked = models.find((item) => item.id === build.stockModel);
+    const finished = Boolean(picked) && !picked?.colours?.length;
     return {
       depth: 1,
       guide: builderGuide("stock", "model"),
       node: (
-        <SettledChoice
-          settled={settled}
-          beside={beside}
-          onNext={() => (nextModel?.colours?.length ? open(2) : beside.nextStep())}
-        >
+        <>
           <PhotoScroller
-            items={chosenOnly(models, build.stockModel, settled)}
+            items={models}
             value={build.stockModel}
-            rowClass={!settled && models.length > 4 ? "is-five" : undefined}
+            rowClass={models.length > 4 ? "is-five" : undefined}
             pin={pin}
             onChange={(id) => {
-              if (id === build.stockModel) {
-                patch({ stockModel: "", stockColour: "" });
-                return;
-              }
               patch({ stockModel: id, stockColour: "" });
+              const next = models.find((item) => item.id === id);
+              if (next?.colours?.length) open(2);
             }}
           />
-        </SettledChoice>
+          <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined} />
+        </>
       ),
     };
   }
-  const settled = Boolean(build.stockColour);
   return {
     depth: 2,
     guide: builderGuide("stock", "colour"),
     node: (
-      <SettledChoice settled={settled} beside={beside} onNext={beside.nextStep}>
+      <>
         <ColourScroller
-          items={chosenOnly(model?.colours || [], build.stockColour, settled)}
+          items={model?.colours || []}
           value={build.stockColour}
           pin={pin}
-          onChange={(id) => patch({ stockColour: id === build.stockColour ? "" : id })}
+          onChange={(id) => patch({ stockColour: id })}
         />
-      </SettledChoice>
+        <ScreenNav back={beside.back} next={build.stockColour ? beside.nextStep : undefined} />
+      </>
     ),
   };
 }
@@ -665,58 +619,46 @@ function actionBeside(
   const models = ACTION_MODELS[build.actionBrand] || [];
   const depth = requested >= 2 && models.some((item) => item.id === build.actionModel) ? 2 : requested >= 1 && models.length ? 1 : 0;
   if (depth <= 0) {
-    const settled = Boolean(build.actionBrand);
     return {
       depth: 0,
       guide: builderGuide("action", "brand"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(1)}>
+        <>
           <PhotoScroller
-            items={chosenOnly(ACTION_BRANDS, build.actionBrand, settled)}
+            items={ACTION_BRANDS}
             value={build.actionBrand}
-            rowClass={settled ? undefined : "is-five"}
+            rowClass="is-five"
             pin={pin}
             onChange={(id) => {
-              if (id === build.actionBrand) {
+              if (id !== build.actionBrand) {
+                const only = ACTION_MODELS[id]?.length === 1 ? ACTION_MODELS[id][0].id : "";
                 patch({
-                  actionBrand: "",
-                  actionModel: "",
+                  actionBrand: id,
+                  actionModel: only,
                   actionLength: "",
                   actionHand: "",
                   actionBoltFace: "",
                 });
-                return;
               }
-              const only = ACTION_MODELS[id]?.length === 1 ? ACTION_MODELS[id][0].id : "";
-              patch({
-                actionBrand: id,
-                actionModel: only,
-                actionLength: "",
-                actionHand: "",
-                actionBoltFace: "",
-              });
+              open(1);
             }}
           />
-        </SettledChoice>
+          <ScreenNav back={beside.back} />
+        </>
       ),
     };
   }
   if (depth === 1) {
-    const settled = Boolean(build.actionModel);
     return {
       depth: 1,
       guide: builderGuide("action", "model"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(2)}>
+        <>
           <PhotoScroller
-            items={chosenOnly(models, build.actionModel, settled)}
+            items={models}
             value={build.actionModel}
             pin={pin}
             onChange={(id) => {
-              if (id === build.actionModel) {
-                patch({ actionModel: "", actionLength: "", actionHand: "", actionBoltFace: "" });
-                return;
-              }
               const lengths = id === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || [];
               patch({
                 actionModel: id,
@@ -724,47 +666,47 @@ function actionBeside(
                 actionHand: "",
                 actionBoltFace: "",
               });
+              open(2);
             }}
           />
-        </SettledChoice>
+          <ScreenNav back={beside.back} />
+        </>
       ),
     };
   }
   const lengths = build.actionModel === "apollo-lite" ? ["Short"] : ACTION_LENGTH[build.actionBrand] || [];
-  const settled = Boolean(build.actionLength && build.actionHand && build.actionBoltFace);
+  const finished = Boolean(build.actionLength && build.actionHand && build.actionBoltFace);
   return {
     depth: 2,
     guide: builderGuide("action", "spec"),
     node: (
-      <SettledChoice settled={settled} beside={beside} onNext={beside.nextStep} stack>
+      <>
         <ChipRow
           label="Length"
           items={lengths}
           value={build.actionLength}
-          collapse
           choiceKey="length"
           pin={pin}
-          onChange={(id) => patch({ actionLength: id === build.actionLength ? "" : id })}
+          onChange={(id) => patch({ actionLength: id })}
         />
         <ChipRow
           label="Hand"
           items={ACTION_HAND}
           value={build.actionHand}
-          collapse
           choiceKey="hand"
           pin={pin}
-          onChange={(id) => patch({ actionHand: id === build.actionHand ? "" : id })}
+          onChange={(id) => patch({ actionHand: id })}
         />
         <ChipRow
           label="Bolt face"
           items={ACTION_BOLT_FACE[build.actionBrand] || []}
           value={build.actionBoltFace}
-          collapse
           choiceKey="bolt"
           pin={pin}
-          onChange={(id) => patch({ actionBoltFace: id === build.actionBoltFace ? "" : id })}
+          onChange={(id) => patch({ actionBoltFace: id })}
         />
-      </SettledChoice>
+        <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined} />
+      </>
     ),
   };
 }
@@ -861,116 +803,64 @@ function barrelSpecLines(build: RifleBuild, patch: (next: Partial<RifleBuild>) =
 function barrelBeside(
   build: RifleBuild,
   patch: (next: Partial<RifleBuild>) => void,
-  requested: number,
-  open: (next: number) => void,
   beside: Beside,
   pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
-  const depth = build.barrelBrand && requested > 0 ? 1 : 0;
-  if (depth <= 0) {
-    const settled = Boolean(build.barrelBrand);
-    return {
-      depth: 0,
-      guide: builderGuide("barrel", "brand"),
-      node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(1)}>
-          <PhotoScroller
-            items={chosenOnly(BARREL_BRANDS, build.barrelBrand, settled)}
-            value={build.barrelBrand}
-            pin={pin}
-            onChange={(id) => {
-              if (id === build.barrelBrand) {
-                patch({
-                  barrelBrand: "",
-                  barrelFamily: "",
-                  barrelContour: "",
-                  barrelLength: "",
-                  barrelCalibre: "",
-                  barrelThread: "",
-                  barrelFluting: "",
-                  barrelNotes: "",
-                });
-                return;
-              }
-              patch({
-                barrelBrand: id,
-                barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
-                barrelContour: "",
-                barrelLength: "",
-                barrelCalibre: "",
-                barrelThread: "",
-                barrelFluting: "",
-                barrelNotes: "",
-              });
-            }}
-          />
-        </SettledChoice>
-      ),
-    };
-  }
-  const lines = barrelSpecLines(build, patch);
+  const lines = build.barrelBrand ? barrelSpecLines(build, patch) : [];
   const openAt = lines.findIndex((line) => !line.value);
   const done = openAt === -1 ? lines : lines.slice(0, openAt);
   const current = openAt === -1 ? null : lines[openAt];
   const complete = lines.length > 0 && lines.every((line) => line.value && line.items.includes(line.value));
-  const list = done.length ? (
-    <ol className="spec-list">
-      {done.map((line) => (
-        <li key={line.key}>
-          <button
-            type="button"
-            data-choice-id={`${line.key}:${line.value}`}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => {
-              pin(`${line.key}:${line.value}`, event.currentTarget.getBoundingClientRect().top);
-              line.clear();
-            }}
-          >
-            <span className="field-label">{line.label}</span>
-            <strong>{line.value}</strong>
-          </button>
-        </li>
-      ))}
-    </ol>
-  ) : null;
-  const nav = <ChoiceNav back={beside.back} skip={beside.skip} next={complete ? beside.nextStep : undefined} />;
   return {
-    depth: 1,
-    guide: builderGuide("barrel", "spec"),
-    node: complete ? (
-      <div className="choice-settled is-stack">
-        {list}
-        {nav}
-      </div>
-    ) : (
+    depth: 0,
+    guide: builderGuide("barrel", build.barrelBrand ? "spec" : "brand"),
+    node: (
       <>
-        {list}
-        {current && current.items.length ? (
-          <ChipRow
-            label={current.label}
-            items={current.items}
-            value=""
-            choiceKey={current.key}
-            pin={pin}
-            onChange={current.pick}
-          />
+        <PhotoScroller
+          items={BARREL_BRANDS}
+          value={build.barrelBrand}
+          pin={pin}
+          onChange={(id) => {
+            if (id === build.barrelBrand) return;
+            patch({
+              barrelBrand: id,
+              barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
+              barrelContour: "",
+              barrelLength: "",
+              barrelCalibre: "",
+              barrelThread: "",
+              barrelFluting: "",
+              barrelNotes: "",
+            });
+          }}
+        />
+        {done.length ? (
+          <ol className="spec-list">
+            {done.map((line) => (
+              <li key={line.key}>
+                <button
+                  type="button"
+                  data-choice-id={`${line.key}:${line.value}`}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    pin(`${line.key}:${line.value}`, event.currentTarget.getBoundingClientRect().top);
+                    line.clear();
+                  }}
+                >
+                  <span className="field-label">{line.label}</span>
+                  <strong>{line.value}</strong>
+                </button>
+              </li>
+            ))}
+          </ol>
         ) : null}
-        {beside.back || beside.skip ? <div className="choice-open-nav">{nav}</div> : null}
+        {current && current.items.length ? (
+          <ChipRow label={current.label} items={current.items} value="" choiceKey={current.key} pin={pin} onChange={current.pick} />
+        ) : null}
+        <ScreenNav back={beside.back} next={complete ? beside.nextStep : undefined} />
       </>
     ),
   };
-}
-
-function clearTrigger(patch: (next: Partial<RifleBuild>) => void) {
-  patch({
-    triggerBrand: "",
-    triggerModel: "",
-    triggerStage: "",
-    triggerKind: "",
-    triggerLever: "",
-    triggerOtherBrand: "",
-    triggerOtherModel: "",
-  });
 }
 
 function triggerBeside(
@@ -983,79 +873,65 @@ function triggerBeside(
 ): { depth: number; node: ReactNode; guide: string } {
   const models = TRIGGER_MODELS[build.triggerBrand] || [];
   const other = build.triggerKind === "other" && !build.triggerBrand;
-  const modelReady = Boolean(build.triggerModel) || (other && Boolean(build.triggerOtherBrand.trim() && build.triggerOtherModel.trim()));
-  const depth = requested >= 2 && modelReady ? 2 : requested >= 1 && (models.length > 0 || other) ? 1 : 0;
+  const otherReady = Boolean(build.triggerOtherBrand.trim() && build.triggerOtherModel.trim());
+  const depth = requested >= 2 && (Boolean(build.triggerModel) || otherReady) ? 2 : requested >= 1 && (models.length > 0 || other) ? 1 : 0;
   if (depth <= 0) {
-    const settled = Boolean(build.triggerBrand) || other;
     return {
       depth: 0,
       guide: builderGuide("trigger", "brand"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(1)}>
-          {build.triggerBrand ? (
-            <PhotoScroller
-              items={chosenOnly(TRIGGER_BRANDS, build.triggerBrand, true)}
-              value={build.triggerBrand}
-              pin={pin}
-              onChange={() => clearTrigger(patch)}
-            />
-          ) : other ? (
-            <div className="configurator-optional">
-              <button type="button" className="selected" data-choice-id="trigger-other" onClick={() => clearTrigger(patch)}>
-                Other trigger
-                <Check size={14} />
-              </button>
-            </div>
-          ) : (
-            <>
-              <PhotoScroller
-                items={TRIGGER_BRANDS}
-                value={build.triggerBrand}
-                pin={pin}
-                onChange={(id) => {
-                  patch({
-                    triggerBrand: id,
-                    triggerModel: "",
-                    triggerStage: "",
-                    triggerKind: "",
-                    triggerLever: "",
-                    triggerOtherBrand: "",
-                    triggerOtherModel: "",
-                  });
-                }}
-              />
-              <div className="configurator-optional">
-                <button
-                  type="button"
-                  data-choice-id="trigger-other"
-                  onClick={() => {
-                    patch({
-                      triggerKind: "other",
-                      triggerLever: "",
-                      triggerBrand: "",
-                      triggerModel: "",
-                      triggerStage: "",
-                      triggerOtherBrand: "",
-                      triggerOtherModel: "",
-                    });
-                  }}
-                >
-                  Other trigger
-                </button>
-              </div>
-            </>
-          )}
-        </SettledChoice>
+        <>
+          <PhotoScroller
+            items={TRIGGER_BRANDS}
+            value={build.triggerBrand}
+            pin={pin}
+            onChange={(id) => {
+              if (id !== build.triggerBrand) {
+                patch({
+                  triggerBrand: id,
+                  triggerModel: "",
+                  triggerStage: "",
+                  triggerKind: "",
+                  triggerLever: "",
+                  triggerOtherBrand: "",
+                  triggerOtherModel: "",
+                });
+              }
+              open(1);
+            }}
+          />
+          <div className="configurator-optional">
+            <button
+              type="button"
+              data-choice-id="trigger-other"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                patch({
+                  triggerKind: "other",
+                  triggerLever: "",
+                  triggerBrand: "",
+                  triggerModel: "",
+                  triggerStage: "",
+                  triggerOtherBrand: "",
+                  triggerOtherModel: "",
+                });
+                open(1);
+              }}
+            >
+              Other trigger
+            </button>
+          </div>
+          <ScreenNav back={beside.back} />
+        </>
       ),
     };
   }
   if (depth === 1 && other) {
-    const settled = Boolean(build.triggerOtherBrand.trim() && build.triggerOtherModel.trim());
     return {
       depth: 1,
       guide: builderGuide("trigger", "model"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(2)}>
+        <>
           <div className="brief-field-pair" style={{ marginTop: 18 }}>
             <label className="field">
               Brand
@@ -1066,53 +942,53 @@ function triggerBeside(
               <input value={build.triggerOtherModel} onChange={(event) => patch({ triggerOtherModel: event.target.value, triggerStage: "" })} />
             </label>
           </div>
-        </SettledChoice>
+          <ScreenNav back={beside.back} next={otherReady ? () => open(2) : undefined} />
+        </>
       ),
     };
   }
   if (depth === 1) {
-    const settled = Boolean(build.triggerModel);
     return {
       depth: 1,
       guide: builderGuide("trigger", "model"),
       node: (
-        <SettledChoice settled={settled} beside={beside} onNext={() => open(2)}>
+        <>
           <PhotoScroller
-            items={chosenOnly(models, build.triggerModel, settled)}
+            items={models}
             value={build.triggerModel}
-            rowClass={!settled && models.length > 4 ? "is-five" : undefined}
+            rowClass={models.length > 4 ? "is-five" : undefined}
             pin={pin}
             onChange={(id) => {
-              if (id === build.triggerModel) patch({ triggerModel: "", triggerStage: "" });
-              else patch({ triggerModel: id, triggerStage: "", triggerKind: "", triggerLever: "" });
+              patch({ triggerModel: id, triggerStage: "", triggerKind: "", triggerLever: "" });
+              open(2);
             }}
           />
-        </SettledChoice>
+          <ScreenNav back={beside.back} />
+        </>
       ),
     };
   }
   const stageName = TRIGGER_STAGES.find((item) => item.id === build.triggerStage)?.name || "";
-  const settled = Boolean(build.triggerStage);
   return {
     depth: 2,
     guide: builderGuide("trigger", "stage"),
     node: (
-      <SettledChoice settled={settled} beside={beside} onNext={beside.nextStep}>
+      <>
         <ChipRow
           label=""
           ariaLabel="Single stage or two stage"
           items={TRIGGER_STAGES.map((item) => item.name)}
           value={stageName}
-          collapse={settled}
           choiceKey="stage"
           pin={pin}
           onChange={(name) => {
             const id = TRIGGER_STAGES.find((item) => item.name === name)?.id;
             if (id !== "single" && id !== "two") return;
-            patch({ triggerStage: build.triggerStage === id ? "" : id });
+            patch({ triggerStage: id });
           }}
         />
-      </SettledChoice>
+        <ScreenNav back={beside.back} next={build.triggerStage ? beside.nextStep : undefined} />
+      </>
     ),
   };
 }

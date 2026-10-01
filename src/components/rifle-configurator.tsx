@@ -16,7 +16,10 @@ import {
   emptyBuild,
   specFamilyFromBuild,
   specLabel,
+  actionReady,
+  barrelReady,
   stockReady,
+  triggerReady,
   type RifleBuild,
 } from "@/lib/rifle-builder";
 
@@ -78,7 +81,16 @@ export function RifleConfigurator({ terms, client }: Props) {
 
   const screen = pane[current.id] ?? 0;
 
+  function stepComplete(id: string) {
+    if (id === "stock") return stockReady(build);
+    if (id === "action") return actionReady(build);
+    if (id === "barrel") return barrelReady(build);
+    if (id === "trigger") return triggerReady(build);
+    return true;
+  }
+
   function moveStep(next: number) {
+    if (next > step && !stepComplete(current.id)) return;
     setStep(next);
   }
 
@@ -196,10 +208,6 @@ export function RifleConfigurator({ terms, client }: Props) {
                 beside={{
                   back: step > 0 || screen > 0 ? goBack : undefined,
                   nextStep: () => moveStep(step + 1),
-                  skip:
-                    current.id === "action" || current.id === "barrel" || current.id === "trigger"
-                      ? () => moveStep(step + 1)
-                      : undefined,
                 }}
               />
             ) : null}

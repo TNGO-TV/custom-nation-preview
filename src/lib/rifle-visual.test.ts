@@ -203,11 +203,15 @@ describe("configurator stock and barrel photos", () => {
     const steps = readFileSync(new URL("../components/rifle-builder-steps.tsx", import.meta.url), "utf8");
     const rifle = readFileSync(new URL("../components/rifle-configurator.tsx", import.meta.url), "utf8");
     assert.match(steps, /builderGuide/);
-    assert.match(steps, /choice-beside/);
+    assert.match(steps, /choice-nav/);
     assert.match(steps, /TRIGGER_STAGES/);
+    assert.doesNotMatch(steps, /choice-settled|Skip/);
     assert.doesNotMatch(steps, /triggerModel:\s*build\.stockModel|triggerModel:\s*build\.actionModel/);
     assert.doesNotMatch(rifle, /scrollTo|scrollIntoView/);
-    assert.doesNotMatch(rifle, /studio-navigation/);
+    assert.doesNotMatch(rifle, /studio-navigation|\bskip:/);
     assert.match(rifle, /configurator-review-split/);
+    assert.match(rifle, /actionReady\(build\)/);
+    assert.match(rifle, /barrelReady\(build\)/);
+    assert.match(rifle, /triggerReady\(build\)/);
   });
 });

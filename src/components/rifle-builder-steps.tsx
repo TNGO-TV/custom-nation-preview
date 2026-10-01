@@ -54,6 +54,7 @@ export function BuilderStepFields({
   patch,
   screen,
   onScreen,
+  travel,
   beside,
 }: {
   stepId: BuilderStepId;
@@ -62,6 +63,8 @@ export function BuilderStepFields({
   /** Which row is on screen. /customise owns this. Sale pages keep their own. */
   screen?: number;
   onScreen?: (next: number) => void;
+  /** Set by /customise so every screen change, including the next step, slides. */
+  travel?: "none" | "forward" | "back";
   beside?: Beside;
 }) {
   const [localPane, setLocalPane] = useState<Record<string, number>>({});
@@ -99,31 +102,52 @@ export function BuilderStepFields({
 
   return (
     <>
-      {beside && view.guide ? <p className="step-guide">{view.guide}</p> : null}
       {!beside && !onScreen && view.depth > 0 ? (
         <button type="button" className="text-link choice-back" onClick={() => open(view.depth - 1)}>
           <ArrowLeft size={16} />
           Back
         </button>
       ) : null}
-      <ChoiceScreen key={stepId} screen={view.depth}>
+      <ChoiceScreen
+        key={beside ? "flow" : stepId}
+        signature={beside ? `${stepId}:${view.depth}` : String(view.depth)}
+        screen={view.depth}
+        travel={beside ? travel : undefined}
+      >
+        {beside && view.guide ? <p className="step-guide">{view.guide}</p> : null}
         {view.node}
       </ChoiceScreen>
     </>
   );
 }
 
-function ChoiceScreen({ screen, children }: { screen: number; children: ReactNode }) {
-  const prev = useRef(screen);
-  const seen = useRef(false);
-  const direction = !seen.current ? "none" : screen >= prev.current ? "forward" : "back";
+function ChoiceScreen({
+  signature,
+  screen,
+  travel,
+  children,
+}: {
+  signature: string;
+  screen: number;
+  travel?: "none" | "forward" | "back";
+  children: ReactNode;
+}) {
+  const prevSig = useRef<string | null>(null);
+  const prevScreen = useRef(screen);
+  const lastDirection = useRef<"none" | "forward" | "back">("none");
+  let direction: "none" | "forward" | "back" = lastDirection.current;
+  if (prevSig.current === null) direction = travel === "forward" || travel === "back" ? travel : "none";
+  else if (prevSig.current !== signature) {
+    direction = travel === "forward" || travel === "back" ? travel : screen >= prevScreen.current ? "forward" : "back";
+  }
   useEffect(() => {
-    seen.current = true;
-    prev.current = screen;
-  }, [screen]);
+    prevSig.current = signature;
+    prevScreen.current = screen;
+    lastDirection.current = direction;
+  }, [signature, screen, direction]);
   return (
     <div className="choice-stage" data-screen={screen}>
-      <div key={screen} className={`choice-screen is-${direction}`}>
+      <div key={signature} className={`choice-screen is-${direction}`}>
         {children}
       </div>
     </div>
@@ -504,28 +528,41 @@ function besideView(
 ): { depth: number; node: ReactNode; guide: string } {
   if (stepId === "stock") return stockBeside(build, patch, requested, open, beside, pin);
   if (stepId === "action") return actionBeside(build, patch, requested, open, beside, pin);
-  if (stepId === "barrel") return barrelBeside(build, patch, beside, pin);
+  if (stepId === "barrel") return barrelBeside(build, patch, requested, open, beside, pin);
   if (stepId === "trigger") return triggerBeside(build, patch, requested, open, beside, pin);
   return { depth: 0, guide: "", node: null };
 }
 
-function ScreenNav({ back, next }: { back?: () => void; next?: () => void }) {
-  if (!back && !next) return null;
+function ScreenNav({
+  back,
+  next,
+  children,
+}: {
+  back?: () => void;
+  next?: () => void;
+  children: ReactNode;
+}) {
+  const backButton = back ? (
+    <button type="button" className="text-link choice-line-back" onClick={back}>
+      <ArrowLeft size={16} />
+      Back
+    </button>
+  ) : null;
+  if (!next) {
+    return (
+      <>
+        {children}
+        {backButton ? <div className="choice-nav">{backButton}</div> : null}
+      </>
+    );
+  }
   return (
-    <div className="choice-nav">
-      {back ? (
-        <button type="button" className="text-link" onClick={back}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-      ) : (
-        <span />
-      )}
-      {next ? (
-        <button type="button" className="button dark" onClick={next}>
-          Next <ArrowRight size={18} />
-        </button>
-      ) : null}
+    <div className="choice-line">
+      {backButton}
+      <div className="choice-line-pick">{children}</div>
+      <button type="button" className="button dark choice-next" onClick={next}>
+        Next <ArrowRight size={18} />
+      </button>
     </div>
   );
 }
@@ -546,7 +583,7 @@ function stockBeside(
       depth: 0,
       guide: builderGuide("stock", "brand"),
       node: (
-        <>
+        <ScreenNav back={beside.back}>
           <PhotoScroller
             items={STOCK_FAMILIES}
             value={build.stockFamily}
@@ -562,8 +599,7 @@ function stockBeside(
               open(1);
             }}
           />
-          <ScreenNav back={beside.back} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -574,7 +610,7 @@ function stockBeside(
       depth: 1,
       guide: builderGuide("stock", "model"),
       node: (
-        <>
+        <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined}>
           <PhotoScroller
             items={models}
             value={build.stockModel}
@@ -586,8 +622,7 @@ function stockBeside(
               if (next?.colours?.length) open(2);
             }}
           />
-          <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -595,15 +630,14 @@ function stockBeside(
     depth: 2,
     guide: builderGuide("stock", "colour"),
     node: (
-      <>
+      <ScreenNav back={beside.back} next={build.stockColour ? beside.nextStep : undefined}>
         <ColourScroller
           items={model?.colours || []}
           value={build.stockColour}
           pin={pin}
           onChange={(id) => patch({ stockColour: id })}
         />
-        <ScreenNav back={beside.back} next={build.stockColour ? beside.nextStep : undefined} />
-      </>
+      </ScreenNav>
     ),
   };
 }
@@ -623,7 +657,7 @@ function actionBeside(
       depth: 0,
       guide: builderGuide("action", "brand"),
       node: (
-        <>
+        <ScreenNav back={beside.back}>
           <PhotoScroller
             items={ACTION_BRANDS}
             value={build.actionBrand}
@@ -643,8 +677,7 @@ function actionBeside(
               open(1);
             }}
           />
-          <ScreenNav back={beside.back} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -653,7 +686,7 @@ function actionBeside(
       depth: 1,
       guide: builderGuide("action", "model"),
       node: (
-        <>
+        <ScreenNav back={beside.back}>
           <PhotoScroller
             items={models}
             value={build.actionModel}
@@ -669,8 +702,7 @@ function actionBeside(
               open(2);
             }}
           />
-          <ScreenNav back={beside.back} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -680,7 +712,7 @@ function actionBeside(
     depth: 2,
     guide: builderGuide("action", "spec"),
     node: (
-      <>
+      <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined}>
         <ChipRow
           label="Length"
           items={lengths}
@@ -705,8 +737,7 @@ function actionBeside(
           pin={pin}
           onChange={(id) => patch({ actionBoltFace: id })}
         />
-        <ScreenNav back={beside.back} next={finished ? beside.nextStep : undefined} />
-      </>
+      </ScreenNav>
     ),
   };
 }
@@ -803,37 +834,52 @@ function barrelSpecLines(build: RifleBuild, patch: (next: Partial<RifleBuild>) =
 function barrelBeside(
   build: RifleBuild,
   patch: (next: Partial<RifleBuild>) => void,
+  requested: number,
+  open: (next: number) => void,
   beside: Beside,
   pin: (id: string, top: number) => void,
 ): { depth: number; node: ReactNode; guide: string } {
-  const lines = build.barrelBrand ? barrelSpecLines(build, patch) : [];
+  const depth = build.barrelBrand && requested >= 1 ? 1 : 0;
+  if (depth <= 0) {
+    return {
+      depth: 0,
+      guide: builderGuide("barrel", "brand"),
+      node: (
+        <ScreenNav back={beside.back}>
+          <PhotoScroller
+            items={BARREL_BRANDS}
+            value={build.barrelBrand}
+            pin={pin}
+            onChange={(id) => {
+              if (id !== build.barrelBrand) {
+                patch({
+                  barrelBrand: id,
+                  barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
+                  barrelContour: "",
+                  barrelLength: "",
+                  barrelCalibre: "",
+                  barrelThread: "",
+                  barrelFluting: "",
+                  barrelNotes: "",
+                });
+              }
+              open(1);
+            }}
+          />
+        </ScreenNav>
+      ),
+    };
+  }
+  const lines = barrelSpecLines(build, patch);
   const openAt = lines.findIndex((line) => !line.value);
   const done = openAt === -1 ? lines : lines.slice(0, openAt);
   const current = openAt === -1 ? null : lines[openAt];
   const complete = lines.length > 0 && lines.every((line) => line.value && line.items.includes(line.value));
   return {
-    depth: 0,
-    guide: builderGuide("barrel", build.barrelBrand ? "spec" : "brand"),
+    depth: 1,
+    guide: builderGuide("barrel", "spec"),
     node: (
-      <>
-        <PhotoScroller
-          items={BARREL_BRANDS}
-          value={build.barrelBrand}
-          pin={pin}
-          onChange={(id) => {
-            if (id === build.barrelBrand) return;
-            patch({
-              barrelBrand: id,
-              barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
-              barrelContour: "",
-              barrelLength: "",
-              barrelCalibre: "",
-              barrelThread: "",
-              barrelFluting: "",
-              barrelNotes: "",
-            });
-          }}
-        />
+      <ScreenNav back={beside.back} next={complete ? beside.nextStep : undefined}>
         {done.length ? (
           <ol className="spec-list">
             {done.map((line) => (
@@ -857,8 +903,7 @@ function barrelBeside(
         {current && current.items.length ? (
           <ChipRow label={current.label} items={current.items} value="" choiceKey={current.key} pin={pin} onChange={current.pick} />
         ) : null}
-        <ScreenNav back={beside.back} next={complete ? beside.nextStep : undefined} />
-      </>
+      </ScreenNav>
     ),
   };
 }
@@ -880,7 +925,7 @@ function triggerBeside(
       depth: 0,
       guide: builderGuide("trigger", "brand"),
       node: (
-        <>
+        <ScreenNav back={beside.back}>
           <PhotoScroller
             items={TRIGGER_BRANDS}
             value={build.triggerBrand}
@@ -921,8 +966,7 @@ function triggerBeside(
               Other trigger
             </button>
           </div>
-          <ScreenNav back={beside.back} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -931,7 +975,7 @@ function triggerBeside(
       depth: 1,
       guide: builderGuide("trigger", "model"),
       node: (
-        <>
+        <ScreenNav back={beside.back} next={otherReady ? () => open(2) : undefined}>
           <div className="brief-field-pair" style={{ marginTop: 18 }}>
             <label className="field">
               Brand
@@ -942,8 +986,7 @@ function triggerBeside(
               <input value={build.triggerOtherModel} onChange={(event) => patch({ triggerOtherModel: event.target.value, triggerStage: "" })} />
             </label>
           </div>
-          <ScreenNav back={beside.back} next={otherReady ? () => open(2) : undefined} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -952,7 +995,7 @@ function triggerBeside(
       depth: 1,
       guide: builderGuide("trigger", "model"),
       node: (
-        <>
+        <ScreenNav back={beside.back}>
           <PhotoScroller
             items={models}
             value={build.triggerModel}
@@ -963,8 +1006,7 @@ function triggerBeside(
               open(2);
             }}
           />
-          <ScreenNav back={beside.back} />
-        </>
+        </ScreenNav>
       ),
     };
   }
@@ -973,7 +1015,7 @@ function triggerBeside(
     depth: 2,
     guide: builderGuide("trigger", "stage"),
     node: (
-      <>
+      <ScreenNav back={beside.back} next={build.triggerStage ? beside.nextStep : undefined}>
         <ChipRow
           label=""
           ariaLabel="Single stage or two stage"
@@ -987,8 +1029,7 @@ function triggerBeside(
             patch({ triggerStage: id });
           }}
         />
-        <ScreenNav back={beside.back} next={build.triggerStage ? beside.nextStep : undefined} />
-      </>
+      </ScreenNav>
     ),
   };
 }

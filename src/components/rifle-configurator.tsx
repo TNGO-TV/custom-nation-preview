@@ -28,6 +28,7 @@ type Props = { terms: string; client: ClientSession };
 export function RifleConfigurator({ terms, client }: Props) {
   const [step, setStep] = useState(0);
   const [pane, setPane] = useState<Record<string, number>>({});
+  const [travel, setTravel] = useState<"none" | "forward" | "back">("none");
   const [build, setBuild] = useState<RifleBuild>(emptyBuild());
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
@@ -91,21 +92,24 @@ export function RifleConfigurator({ terms, client }: Props) {
 
   function moveStep(next: number) {
     if (next > step && !stepComplete(current.id)) return;
+    setTravel(next >= step ? "forward" : "back");
     setStep(next);
   }
 
   function openScreen(next: number) {
     const id = current.id;
+    setTravel(next >= (pane[id] ?? 0) ? "forward" : "back");
     setPane((prev) => ({ ...prev, [id]: next }));
   }
 
   function goBack() {
     const id = current.id;
+    setTravel("back");
     if ((pane[id] ?? 0) > 0) {
       setPane((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] ?? 0) - 1) }));
       return;
     }
-    if (step > 0) moveStep(step - 1);
+    if (step > 0) setStep(step - 1);
   }
 
   async function submit() {
@@ -205,6 +209,7 @@ export function RifleConfigurator({ terms, client }: Props) {
                 patch={patch}
                 screen={screen}
                 onScreen={openScreen}
+                travel={travel}
                 beside={{
                   back: step > 0 || screen > 0 ? goBack : undefined,
                   nextStep: () => moveStep(step + 1),
@@ -213,7 +218,9 @@ export function RifleConfigurator({ terms, client }: Props) {
             ) : null}
 
             {current.id === "review" ? (
-              <div className="configurator-review-split">
+              <div className="choice-stage" data-screen="review">
+                <div className={`choice-screen is-${travel === "none" ? "none" : travel}`}>
+                  <div className="configurator-review-split">
                 <div className="configurator-review-build">
                   <ol className="configurator-review">
                     {reviewFrames.map((frame) => (
@@ -281,6 +288,8 @@ export function RifleConfigurator({ terms, client }: Props) {
                     <ArrowUpRight size={18} />
                   </button>
                 </form>
+                  </div>
+                </div>
               </div>
             ) : null}
           </div>

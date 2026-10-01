@@ -202,9 +202,20 @@ describe("configurator stock and barrel photos", () => {
 
     const steps = readFileSync(new URL("../components/rifle-builder-steps.tsx", import.meta.url), "utf8");
     const rifle = readFileSync(new URL("../components/rifle-configurator.tsx", import.meta.url), "utf8");
+    const css = readFileSync(new URL("../styles/cpq-shell.css", import.meta.url), "utf8");
+    const barrel = steps.slice(steps.indexOf("function barrelBeside"), steps.indexOf("function triggerBeside"));
     assert.match(steps, /builderGuide/);
     assert.match(steps, /choice-nav/);
+    assert.match(steps, /choice-line/);
+    assert.match(steps, /choice-next/);
     assert.match(steps, /TRIGGER_STAGES/);
+    assert.match(barrel, /open\(1\)/);
+    assert.match(barrel, /depth: 1/);
+    assert.equal(barrel.match(/BARREL_BRANDS/g)?.length, 1);
+    assert.match(css, /\.choice-line \{[^}]*justify-content:\s*flex-start/);
+    assert.match(css, /\.choice-next[^}]*position:\s*static/);
+    assert.doesNotMatch(css, /choice-next[\s\S]{0,80}position:\s*fixed/);
+    assert.match(rifle, /setTravel/);
     assert.doesNotMatch(steps, /choice-settled|Skip/);
     assert.doesNotMatch(steps, /triggerModel:\s*build\.stockModel|triggerModel:\s*build\.actionModel/);
     assert.doesNotMatch(rifle, /scrollTo|scrollIntoView/);

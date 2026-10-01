@@ -7,7 +7,7 @@ export type PhotoCard = {
   /** Hero / summary preview — must differ from `image` when both show. */
   preview?: string;
   logo?: boolean;
-  /** Drive tile number. Kept when a row is filtered down to the chosen card. */
+  /** Drive tile number. The builder shows the name, not this code. */
   code?: string;
 };
 
@@ -235,6 +235,8 @@ export const ACTION_LENGTH: Record<string, string[]> = {
   arc: ["Short", "Long"],
   ibi: ["Short", "Long"],
   hst: ["Short"],
+  terminus: ["Short", "Long"],
+  "lone-peak": ["Short", "Long"],
 };
 
 export const ACTION_HAND = ["Right", "Left"];
@@ -243,6 +245,8 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
   arc: [".378 223", ".422", ".441 6 ARC", ".473 308", ".535 Mag", ".588 338 Lapua"],
   ibi: [".380 223", ".480 308", ".535 Magnum"],
   hst: [".384 223 family", ".470 6.5 CM / 308", ".540 6.5 PRC"],
+  terminus: [".378 223", ".473 308", ".535 Magnum"],
+  "lone-peak": [".378 223", ".473 308", ".535 Magnum"],
 };
 
 export const BARREL_BRANDS: PhotoCard[] = [
@@ -250,14 +254,13 @@ export const BARREL_BRANDS: PhotoCard[] = [
   { id: "lothar-walther", name: "Lothar Walther", image: photos.barrel.lotharWalther, code: "BR-02" },
 ];
 
-/** Barrel choices stay on the BR-01 still. Action photos stay on AC-02 / AM-02. */
-export const IBI_FAMILIES: PhotoCard[] = [
-  { id: "stainless", name: "Stainless Steel", image: photos.barrel.ibi, code: "BR-01" },
-  { id: "carbon", name: "Carbon Fiber", image: photos.barrel.ibi, code: "BR-01" },
-  { id: "rimfire", name: "Rimfire", image: photos.barrel.ibi, code: "BR-01" },
+/** Two text tabs. No family photo row, and no rimfire tab. */
+export const IBI_FAMILIES: { id: string; name: string }[] = [
+  { id: "stainless", name: "Stainless Steel" },
+  { id: "carbon", name: "Carbon Fibre" },
 ];
 
-export const IBI_CONTOURS = [
+export const IBI_STAINLESS_CONTOURS = [
   'Mountain Lite .60@24"',
   'Medium Hunter .63@26"',
   'Standard Hunter .71@26"',
@@ -268,11 +271,15 @@ export const IBI_CONTOURS = [
   'MTU .93@26"',
   'Viking MTU 1.00@26"',
   'Straight Bull 1.25@26"',
-  'Carbon Alpine .80@22"',
-  'Carbon Hunter .89@26"',
 ];
 
+export const IBI_CARBON_CONTOURS = ['Carbon Alpine .80@22"', 'Carbon Hunter .89@26"'];
+
+/** House page still lists both families. The builder filters by the selected tab. */
+export const IBI_CONTOURS = [...IBI_STAINLESS_CONTOURS, ...IBI_CARBON_CONTOURS];
+
 export const IBI_LENGTHS = ['16"', '18"', '20"', '22"', '24"', '26"', '28"', '30"'];
+export const IBI_CARBON_LENGTHS = ['18"', '20"', '22"', '24"', '26"'];
 export const IBI_CALIBRES = [
   "22 LR",
   "223 Wylde",
@@ -290,8 +297,29 @@ export const IBI_CALIBRES = [
   "300 PRC",
   "338 Lapua",
 ];
+export const IBI_CENTREFIRE_CALIBRES = IBI_CALIBRES.filter((calibre) => calibre !== "22 LR");
 export const IBI_THREADS = ["5/8-24", "1/2-28", "11° target crown (no thread)"];
 export const IBI_FLUTING = ["None", "Spiral", "Straight"];
+export const IBI_CARBON_FLUTING = ["None"];
+
+export function ibiChoiceLists(family: string) {
+  if (family === "carbon") {
+    return {
+      contours: IBI_CARBON_CONTOURS,
+      lengths: IBI_CARBON_LENGTHS,
+      calibres: IBI_CENTREFIRE_CALIBRES,
+      threads: IBI_THREADS,
+      fluting: IBI_CARBON_FLUTING,
+    };
+  }
+  return {
+    contours: IBI_STAINLESS_CONTOURS,
+    lengths: IBI_LENGTHS,
+    calibres: IBI_CALIBRES,
+    threads: IBI_THREADS,
+    fluting: IBI_FLUTING,
+  };
+}
 
 export const HARDY_BARREL_FAMILIES = ["Stainless Steel", "Carbon Fiber", "Fluted"];
 export const HARDY_BARREL_CONTOURS = ["Medium Palma", "M24/M40", "MTU", "Viking MTU"];
@@ -313,10 +341,11 @@ export const PROOF_LENGTHS: string[] = [];
 export const PROOF_CALIBRES: string[] = [];
 export const PROOF_THREADS: string[] = [];
 
-export const LW_CONTOURS: string[] = [];
-export const LW_LENGTHS: string[] = [];
-export const LW_CALIBRES: string[] = [];
-export const LW_THREADS: string[] = [];
+export const LW_FAMILY = "Stainless Steel";
+export const LW_CONTOURS = IBI_STAINLESS_CONTOURS;
+export const LW_LENGTHS = IBI_LENGTHS;
+export const LW_CALIBRES = IBI_CENTREFIRE_CALIBRES;
+export const LW_THREADS = IBI_THREADS;
 
 export const TRIGGER_BRANDS: PhotoCard[] = [
   { id: "triggertech", name: "TriggerTech", image: photos.triggerBrand.triggertech, code: "TR-01" },
@@ -432,7 +461,7 @@ export function hardyLockedBuild(): RifleBuild {
   return { ...emptyBuild(), stockFamily: "hardy" };
 }
 
-function named(list: PhotoCard[], id: string) {
+function named(list: readonly { id: string; name: string }[], id: string) {
   return list.find((item) => item.id === id)?.name || "";
 }
 

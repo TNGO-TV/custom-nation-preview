@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
-import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { priceForBuild } from "@/lib/configurator-price";
@@ -12,21 +11,16 @@ import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
 import {
   BUILDER_STEPS,
-  accessoryLabels,
-  actionLabel,
   actionReady,
-  barrelLabel,
   barrelReady,
   buildLines,
+  buildVisualStack,
   emptyBuild,
   specFamilyFromBuild,
   specLabel,
-  stockLabel,
   stockReady,
-  triggerLabel,
   triggerReady,
   type RifleBuild,
-  type VisualSlot,
 } from "@/lib/rifle-builder";
 
 type Props = { terms: string; client: ClientSession };
@@ -77,19 +71,10 @@ export function RifleConfigurator({ terms, client }: Props) {
   });
   const lines = useMemo(() => buildLines(build), [build]);
   const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
-  const chosen = useMemo(() => {
-    const rows: { label: string; value: string }[] = [];
-    const stock = stockLabel(build);
-    const action = actionLabel(build);
-    const barrel = barrelLabel(build);
-    const trigger = triggerLabel(build);
-    if (stock) rows.push({ label: "Stock", value: stock });
-    if (action) rows.push({ label: "Action", value: action });
-    if (barrel) rows.push({ label: "Barrel", value: barrel });
-    if (trigger) rows.push({ label: "Trigger", value: trigger });
-    for (const value of accessoryLabels(build)) rows.push({ label: "Glass", value });
-    return rows;
-  }, [build]);
+  const reviewFrames = useMemo(
+    () => buildVisualStack(build).filter((frame) => frame.chosen && frame.src),
+    [build],
+  );
 
   function patch(next: Partial<RifleBuild>) {
     setBuild((prev) => ({ ...prev, ...next }));
@@ -113,7 +98,7 @@ export function RifleConfigurator({ terms, client }: Props) {
     if (current.id === "action") return actionReady(build);
     if (current.id === "barrel") return barrelReady(build);
     if (current.id === "trigger") return triggerReady(build);
-    if (current.id === "accessories" || current.id === "review") return true;
+    if (current.id === "review") return true;
     if (current.id === "submit") {
       return acceptTerms && !!fullName.trim() && !!email.trim() && !!phone.trim() && !!city.trim();
     }
@@ -192,30 +177,6 @@ export function RifleConfigurator({ terms, client }: Props) {
   return (
     <div className="configurator wrap">
       <div className="configurator-layout">
-        <aside className="configurator-summary" aria-live="polite">
-          <div className="eyebrow">
-            <span className="red-line" />
-            YOUR BUILD
-          </div>
-          <h2>This rifle.</h2>
-          <div className="cpq-photo-well configurator-visual">
-            <ConfiguratorVisual build={build} active={visualSlot(current.id)} />
-          </div>
-          <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
-          {chosen.length === 0 ? (
-            <p className="configurator-empty">Nothing chosen yet</p>
-          ) : (
-            <ol className="configurator-choice-list">
-              {chosen.map((row) => (
-                <li key={row.label + row.value}>
-                  <span>{row.label}</span>
-                  <strong>{row.value}</strong>
-                </li>
-              ))}
-            </ol>
-          )}
-        </aside>
-
         <section className="configurator-panel">
           <div className="configurator-progress" aria-hidden="true">
             {BUILDER_STEPS.map((s, i) => (
@@ -233,7 +194,30 @@ export function RifleConfigurator({ terms, client }: Props) {
           <div className="configurator-step-body">
             {isBuilderStep(current.id) ? <BuilderStepFields stepId={current.id} build={build} patch={patch} /> : null}
 
-            {(current.id === "review" || current.id === "submit") && (
+            {current.id === "review" ? (
+              <>
+                <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+                {reviewFrames.length === 0 ? (
+                  <p className="configurator-empty">Nothing chosen yet</p>
+                ) : (
+                  <div className="configurator-review">
+                    {reviewFrames.map((frame) => (
+                      <figure key={frame.id}>
+                        <div className="configurator-review-well">
+                          <img src={frame.src} alt="" />
+                        </div>
+                        <figcaption>
+                          <span>{frame.label}</span>
+                          <strong>{frame.caption}</strong>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : null}
+
+            {current.id === "submit" && (
               <>
                 <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
                 <dl className="studio-review">
@@ -301,7 +285,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             ) : (
               <span />
             )}
-            {current.id === "action" || current.id === "barrel" || current.id === "trigger" || current.id === "accessories" ? (
+            {current.id === "action" || current.id === "barrel" || current.id === "trigger" ? (
               <button type="button" className="button outline" disabled={busy} onClick={() => moveStep(step + 1)}>
                 Skip <ArrowRight size={18} />
               </button>
@@ -339,12 +323,6 @@ export function RifleConfigurator({ terms, client }: Props) {
       </div>
     </div>
   );
-}
-
-function visualSlot(id: string): VisualSlot | null {
-  if (id === "accessories") return "glass";
-  if (id === "stock" || id === "action" || id === "barrel" || id === "trigger") return id;
-  return null;
 }
 
 function isBuilderStep(id: string): id is BuilderStepId {

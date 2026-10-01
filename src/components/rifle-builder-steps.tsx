@@ -15,17 +15,14 @@ import {
   HARDY_BARREL_LENGTHS,
   HARDY_BARREL_THREADS,
   HARDY_STOCKS,
-  IBI_CALIBRES,
-  IBI_CONTOURS,
   IBI_FAMILIES,
-  IBI_FLUTING,
-  IBI_LENGTHS,
-  IBI_THREADS,
   KROSEG_MODELS,
   LW_CALIBRES,
   LW_CONTOURS,
+  LW_FAMILY,
   LW_LENGTHS,
   LW_THREADS,
+  ibiChoiceLists,
   MDT_MODELS,
   PROOF_CALIBRES,
   PROOF_CONTOURS,
@@ -56,15 +53,10 @@ export function BuilderStepFields({
     return (
       <>
         <PhotoScroller
-          items={build.stockFamily ? STOCK_FAMILIES.filter((item) => item.id === build.stockFamily) : STOCK_FAMILIES}
+          items={STOCK_FAMILIES}
           value={build.stockFamily}
           onChange={(id) => patch({ stockFamily: id, stockModel: "", stockColour: "" })}
         />
-        {build.stockFamily ? (
-          <button type="button" className="text-link" onClick={() => patch({ stockFamily: "", stockModel: "", stockColour: "" })}>
-            Change family
-          </button>
-        ) : null}
         {build.stockFamily === "grayboe" ? <StockModels models={GRAYBOE_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "arc" ? <StockModels models={ARC_STOCK_MODELS} build={build} patch={patch} /> : null}
@@ -129,7 +121,7 @@ export function BuilderStepFields({
           onChange={(id) =>
             patch({
               barrelBrand: id,
-              barrelFamily: "",
+              barrelFamily: id === "lothar-walther" ? LW_FAMILY : "",
               barrelContour: "",
               barrelLength: "",
               barrelCalibre: "",
@@ -141,12 +133,28 @@ export function BuilderStepFields({
         />
         {build.barrelBrand === "ibi" ? (
           <>
-            <PhotoScroller items={IBI_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
-            <ChipRow label="Contour" items={IBI_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
-            <ChipRow label="Length" items={IBI_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-            <ChipRow label="Calibre" items={IBI_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
-            <ChipRow label="Thread" items={IBI_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
-            <ChipRow label="Fluting" items={IBI_FLUTING} value={build.barrelFluting} onChange={(id) => patch({ barrelFluting: id })} />
+            <div className="field-label">Family</div>
+            <div className="configurator-family" role="tablist" aria-label="Family">
+              {IBI_FAMILIES.map((tab) => {
+                const on = build.barrelFamily === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    className={on ? "selected" : ""}
+                    onClick={() => patch(selectIbiFamily(tab.id))}
+                  >
+                    {tab.name}
+                    {on ? <Check size={14} /> : null}
+                  </button>
+                );
+              })}
+            </div>
+            {build.barrelFamily === "stainless" || build.barrelFamily === "carbon" ? (
+              <BarrelSpecRows lists={ibiChoiceLists(build.barrelFamily)} build={build} patch={patch} fluting />
+            ) : null}
           </>
         ) : null}
         {build.barrelBrand === "hardy" ? (
@@ -168,13 +176,11 @@ export function BuilderStepFields({
           </>
         ) : null}
         {build.barrelBrand === "lothar-walther" ? (
-          <>
-            <ChipRow label="Family" items={["Match steel", "Stainless Steel"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
-            <ChipRow label="Contour" items={LW_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
-            <ChipRow label="Length" items={LW_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-            <ChipRow label="Calibre" items={LW_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
-            <ChipRow label="Thread" items={LW_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
-          </>
+          <BarrelSpecRows
+            lists={{ contours: LW_CONTOURS, lengths: LW_LENGTHS, calibres: LW_CALIBRES, threads: LW_THREADS }}
+            build={build}
+            patch={patch}
+          />
         ) : null}
       </>
     );
@@ -264,16 +270,7 @@ function StockModels({
   const model = models.find((item) => item.id === build.stockModel);
   return (
     <>
-      <PhotoScroller
-        items={build.stockModel ? models.filter((item) => item.id === build.stockModel) : models}
-        value={build.stockModel}
-        onChange={(id) => patch({ stockModel: id, stockColour: "" })}
-      />
-      {build.stockModel ? (
-        <button type="button" className="text-link" onClick={() => patch({ stockModel: "", stockColour: "" })}>
-          Change model
-        </button>
-      ) : null}
+      <PhotoScroller items={models} value={build.stockModel} onChange={(id) => patch({ stockModel: id, stockColour: "" })} />
       {model?.colours?.length ? (
         <ColourScroller items={model.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
       ) : null}
@@ -363,6 +360,42 @@ function ColourScroller({
         );
       })}
     </div>
+  );
+}
+
+function selectIbiFamily(id: string): Partial<RifleBuild> {
+  return {
+    barrelFamily: id,
+    barrelContour: "",
+    barrelLength: "",
+    barrelCalibre: "",
+    barrelThread: "",
+    barrelFluting: id === "carbon" ? "None" : "",
+    barrelNotes: "",
+  };
+}
+
+function BarrelSpecRows({
+  lists,
+  build,
+  patch,
+  fluting = false,
+}: {
+  lists: { contours: string[]; lengths: string[]; calibres: string[]; threads: string[]; fluting?: string[] };
+  build: RifleBuild;
+  patch: (next: Partial<RifleBuild>) => void;
+  fluting?: boolean;
+}) {
+  return (
+    <>
+      <ChipRow label="Contour" items={lists.contours} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
+      <ChipRow label="Length" items={lists.lengths} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
+      <ChipRow label="Calibre" items={lists.calibres} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+      <ChipRow label="Thread" items={lists.threads} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
+      {fluting ? (
+        <ChipRow label="Fluting" items={lists.fluting || []} value={build.barrelFluting} onChange={(id) => patch({ barrelFluting: id })} />
+      ) : null}
+    </>
   );
 }
 

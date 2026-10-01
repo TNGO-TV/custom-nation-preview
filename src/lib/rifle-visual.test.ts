@@ -3,19 +3,35 @@ import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
 import {
+  ACTION_BOLT_FACE,
   ACTION_BRANDS,
+  ACTION_HAND,
+  ACTION_LENGTH,
   ACTION_MODELS,
   ARC_STOCK_MODELS,
   BARREL_BRANDS,
+  IBI_CALIBRES,
+  IBI_CARBON_CONTOURS,
+  IBI_CARBON_FLUTING,
+  IBI_CARBON_LENGTHS,
+  IBI_CENTREFIRE_CALIBRES,
+  IBI_CONTOURS,
   IBI_FAMILIES,
+  IBI_FLUTING,
+  IBI_STAINLESS_CONTOURS,
   KROSEG_MODELS,
+  LW_CALIBRES,
+  LW_CONTOURS,
+  LW_FAMILY,
+  LW_LENGTHS,
+  LW_THREADS,
   MDT_MODELS,
+  actionReady,
+  barrelReady,
   buildVisualStack,
   emptyBuild,
   stockReady,
 } from "./rifle-builder.ts";
-
-const ACTION_STILLS = ["ibi-hmb-action", "ultimatum-hmb", "deuce-", "hmb-6", "xylo"];
 
 function onDisk(src: string) {
   assert.equal(src.startsWith("/images/"), true, src);
@@ -67,11 +83,11 @@ describe("configurator stock and barrel photos", () => {
     assert.match(barrel?.image ?? "", /br-01-ibi-precision-systems\.png$/);
     assert.match(actionBrand?.image ?? "", /ac-02-ibi-bolt-actions\.png$/);
     assert.match(actionModel?.image ?? "", /am-02-ibi-hmb-tactical\.png$/);
-    for (const card of IBI_FAMILIES) {
-      assert.match(card.image, /br-01-ibi-precision-systems\.png$/);
-      for (const still of ACTION_STILLS) assert.equal(card.image.includes(still), false, card.image);
-      onDisk(card.image);
-    }
+    assert.deepEqual(
+      IBI_FAMILIES.map((family) => family.name),
+      ["Stainless Steel", "Carbon Fibre"],
+    );
+    assert.equal(IBI_FAMILIES.some((family) => family.id === "rimfire"), false);
     const stack = buildVisualStack({
       ...emptyBuild(),
       barrelBrand: "ibi",
@@ -87,5 +103,56 @@ describe("configurator stock and barrel photos", () => {
       assert.equal(frame.src, "");
       assert.equal(frame.chosen, false);
     }
+    for (const frame of stack) {
+      assert.equal(/\b(BR|AC|AM|ST|GB|HY|MD)-\d+/.test(frame.caption), false, frame.caption);
+    }
+  });
+
+  it("fills Lothar Walther, Lone Peak, Terminus, and the IBI launch lists", () => {
+    assert.equal(LW_FAMILY, "Stainless Steel");
+    assert.deepEqual(LW_CONTOURS, IBI_STAINLESS_CONTOURS);
+    assert.equal(LW_CONTOURS.some((item) => /carbon/i.test(item)), false);
+    assert.deepEqual(LW_LENGTHS, ['16"', '18"', '20"', '22"', '24"', '26"', '28"', '30"']);
+    assert.equal(LW_CALIBRES.includes("22 LR"), false);
+    assert.deepEqual(LW_CALIBRES, IBI_CENTREFIRE_CALIBRES);
+    assert.deepEqual(LW_THREADS, ["5/8-24", "1/2-28", "11° target crown (no thread)"]);
+    assert.equal(IBI_CALIBRES[0], "22 LR");
+    assert.deepEqual(IBI_CARBON_CONTOURS, ['Carbon Alpine .80@22"', 'Carbon Hunter .89@26"']);
+    assert.equal(IBI_STAINLESS_CONTOURS.some((item) => /carbon/i.test(item)), false);
+    assert.deepEqual(IBI_CARBON_LENGTHS, ['18"', '20"', '22"', '24"', '26"']);
+    assert.equal(IBI_CENTREFIRE_CALIBRES.includes("22 LR"), false);
+    assert.deepEqual(IBI_CARBON_FLUTING, ["None"]);
+    assert.deepEqual(IBI_FLUTING, ["None", "Spiral", "Straight"]);
+    assert.equal(IBI_CONTOURS.includes('Carbon Alpine .80@22"'), true);
+    assert.equal(IBI_CONTOURS.includes('Mountain Lite .60@24"'), true);
+
+    assert.deepEqual(ACTION_LENGTH.terminus, ["Short", "Long"]);
+    assert.deepEqual(ACTION_LENGTH["lone-peak"], ["Short", "Long"]);
+    assert.deepEqual(ACTION_HAND, ["Right", "Left"]);
+    assert.deepEqual(ACTION_BOLT_FACE.terminus, [".378 223", ".473 308", ".535 Magnum"]);
+    assert.deepEqual(ACTION_BOLT_FACE["lone-peak"], [".378 223", ".473 308", ".535 Magnum"]);
+
+    const terminus = {
+      ...emptyBuild(),
+      actionBrand: "terminus",
+      actionModel: "zeus",
+      actionLength: "Long",
+      actionHand: "Left",
+      actionBoltFace: ".535 Magnum",
+    };
+    assert.equal(actionReady(terminus), true);
+    assert.equal(actionReady({ ...terminus, actionLength: "", actionBoltFace: "" }), false);
+    assert.equal(
+      barrelReady({
+        ...emptyBuild(),
+        barrelBrand: "lothar-walther",
+        barrelFamily: LW_FAMILY,
+        barrelContour: LW_CONTOURS[0],
+        barrelLength: '20"',
+        barrelCalibre: "308 Winchester",
+        barrelThread: "5/8-24",
+      }),
+      true,
+    );
   });
 });

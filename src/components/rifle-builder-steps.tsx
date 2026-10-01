@@ -73,6 +73,7 @@ export function BuilderStepFields({
         <PhotoScroller
           items={ACTION_BRANDS}
           value={build.actionBrand}
+          rowClass="is-five"
           onChange={(id) =>
             patch({
               actionBrand: id,
@@ -83,7 +84,7 @@ export function BuilderStepFields({
             })
           }
         />
-        {build.actionBrand && (ACTION_MODELS[build.actionBrand]?.length ?? 0) > 1 ? (
+        {ACTION_MODELS[build.actionBrand]?.length ? (
           <PhotoScroller
             items={ACTION_MODELS[build.actionBrand]}
             value={build.actionModel}

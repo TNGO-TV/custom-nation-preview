@@ -31,40 +31,50 @@
 }
 .cpq-visual-stack {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
   padding: 10px;
 }
 .cpq-visual-frame {
+  box-sizing: border-box;
+  width: 100%;
+  height: 188px;
   min-width: 0;
   margin: 0;
-  background: #f3efe6;
+  background: #f7f4ec;
   border: 1px solid #e4e0d6;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .cpq-visual-frame.is-active {
   border-color: var(--red);
-  box-shadow: inset 0 0 0 1px var(--red);
+  box-shadow: none;
 }
-.cpq-visual-frame img {
+.cpq-visual-media {
+  flex: 0 0 124px;
+  height: 124px;
+  background: #fff;
+  overflow: hidden;
+}
+.cpq-visual-media img {
   width: 100%;
-  height: 148px;
+  height: 124px;
   object-fit: contain;
   object-position: center;
-  background: #f7f4ec;
+  background: #fff;
   display: block;
 }
-.cpq-visual-empty {
-  width: 100%;
-  height: 148px;
-  background: #f7f4ec;
-}
 .cpq-visual-frame figcaption {
+  box-sizing: border-box;
+  flex: 0 0 62px;
+  height: 62px;
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px 10px;
+  overflow: hidden;
 }
 .cpq-visual-frame figcaption span {
   letter-spacing: 0.14em;
@@ -79,6 +89,10 @@
   letter-spacing: -0.01em;
   color: var(--ink);
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .cpq-visual-frame[data-chosen="false"] figcaption strong {
   font-weight: 500;
@@ -307,7 +321,7 @@
 }
 .photo-tile.is-on {
   border-color: var(--red);
-  box-shadow: inset 0 0 0 1px var(--red);
+  box-shadow: none;
 }
 .photo-tile-well {
   position: relative;
@@ -316,13 +330,16 @@
   justify-content: center;
   width: 100%;
   aspect-ratio: 4 / 3;
+  height: auto;
   overflow: hidden;
-  background: #efebe1;
+  background: #fff;
 }
 .photo-tile-well img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
   display: block;
 }
 .photo-tile-no {
@@ -341,6 +358,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 44px;
   padding: 0 10px 10px;
 }
 .photo-tile-caption strong {
@@ -370,7 +388,7 @@
 }
 .colour-tile.is-on {
   border-color: var(--red);
-  box-shadow: inset 0 0 0 1px var(--red);
+  box-shadow: none;
 }
 .colour-tile-well {
   position: relative;
@@ -380,12 +398,14 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #efebe1;
+  background: #fff;
 }
 .colour-tile-well img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #fff;
   display: block;
 }
 .colour-tile-no {
@@ -404,6 +424,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
+  min-height: 36px;
   padding: 0 6px 8px;
 }
 .colour-tile-caption strong {
@@ -411,6 +432,19 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+.configurator-layout,
+.configurator-summary,
+.configurator-panel,
+.configurator-step-body {
+  overflow-anchor: none;
+}
+.configurator-panel {
+  min-height: 70vh;
+}
+.configurator-step-body {
+  min-height: 28rem;
+}
+
 @media (max-width: 800px) {
   .photo-tile-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));

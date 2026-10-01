@@ -15,7 +15,9 @@ export function ConfiguratorVisual({ build, active }: { build: RifleBuild; activ
             key={frame.id}
             role="listitem"
           >
-            {showPhoto ? <img src={frame.src} alt="" /> : <div className="cpq-visual-empty" aria-hidden="true" />}
+            <div className="cpq-visual-media">
+              {showPhoto ? <img src={frame.src} alt="" /> : null}
+            </div>
             <figcaption>
               <span>{frame.label}</span>
               <strong>{showPhoto ? frame.caption : "Not chosen"}</strong>

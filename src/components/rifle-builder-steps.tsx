@@ -6,6 +6,7 @@ import {
   ACTION_HAND,
   ACTION_LENGTH,
   ACTION_MODELS,
+  ARC_STOCK_MODELS,
   BARREL_BRANDS,
   GRAYBOE_MODELS,
   HARDY_BARREL_CALIBRES,
@@ -20,10 +21,12 @@ import {
   IBI_FLUTING,
   IBI_LENGTHS,
   IBI_THREADS,
+  KROSEG_MODELS,
   LW_CALIBRES,
   LW_CONTOURS,
   LW_LENGTHS,
   LW_THREADS,
+  MDT_MODELS,
   PROOF_CALIBRES,
   PROOF_CONTOURS,
   PROOF_LENGTHS,
@@ -34,6 +37,7 @@ import {
   type ColourChip,
   type PhotoCard,
   type RifleBuild,
+  type StockModel,
 } from "@/lib/rifle-builder";
 
 export type BuilderStepId = "stock" | "action" | "barrel" | "trigger" | "accessories";
@@ -48,8 +52,6 @@ export function BuilderStepFields({
   build: RifleBuild;
   patch: (next: Partial<RifleBuild>) => void;
 }) {
-  const grayboe = GRAYBOE_MODELS.find((model) => model.id === build.stockModel);
-
   if (stepId === "stock") {
     return (
       <>
@@ -64,22 +66,18 @@ export function BuilderStepFields({
             Change family
           </button>
         ) : null}
-        {build.stockFamily === "grayboe" && (
-          <PhotoScroller
+        {build.stockFamily === "grayboe" ? (
+          <StockModels
+            models={GRAYBOE_MODELS}
             prefix="GB"
-            items={build.stockModel ? GRAYBOE_MODELS.filter((item) => item.id === build.stockModel) : GRAYBOE_MODELS}
-            value={build.stockModel}
-            onChange={(id) => patch({ stockModel: id, stockColour: "" })}
+            build={build}
+            patch={patch}
+            colourPrefix={(model) => `GB-${model.id.toUpperCase()}`}
           />
-        )}
-        {build.stockFamily === "grayboe" && build.stockModel ? (
-          <button type="button" className="text-link" onClick={() => patch({ stockModel: "", stockColour: "" })}>
-            Change model
-          </button>
         ) : null}
-        {build.stockFamily === "grayboe" && grayboe ? (
-          <ColourScroller prefix={`GB-${grayboe.id.toUpperCase()}`} items={grayboe.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
-        ) : null}
+        {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} prefix="HY" build={build} patch={patch} /> : null}
+        {build.stockFamily === "arc" ? <StockModels models={ARC_STOCK_MODELS} prefix="AM" build={build} patch={patch} /> : null}
+        {build.stockFamily === "mdt" ? <StockModels models={MDT_MODELS} prefix="MD" build={build} patch={patch} /> : null}
         {build.stockFamily === "hardy" ? (
           <PhotoScroller prefix="HY" items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
         ) : null}
@@ -265,6 +263,45 @@ export function BuilderStepFields({
         Other
         <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" />
       </label>
+    </>
+  );
+}
+
+function StockModels({
+  models,
+  prefix,
+  build,
+  patch,
+  colourPrefix,
+}: {
+  models: StockModel[];
+  prefix: string;
+  build: RifleBuild;
+  patch: (next: Partial<RifleBuild>) => void;
+  colourPrefix?: (model: StockModel) => string;
+}) {
+  const model = models.find((item) => item.id === build.stockModel);
+  return (
+    <>
+      <PhotoScroller
+        prefix={prefix}
+        items={build.stockModel ? models.filter((item) => item.id === build.stockModel) : models}
+        value={build.stockModel}
+        onChange={(id) => patch({ stockModel: id, stockColour: "" })}
+      />
+      {build.stockModel ? (
+        <button type="button" className="text-link" onClick={() => patch({ stockModel: "", stockColour: "" })}>
+          Change model
+        </button>
+      ) : null}
+      {model?.colours?.length ? (
+        <ColourScroller
+          prefix={colourPrefix ? colourPrefix(model) : prefix}
+          items={model.colours}
+          value={build.stockColour}
+          onChange={(id) => patch({ stockColour: id })}
+        />
+      ) : null}
     </>
   );
 }

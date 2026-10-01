@@ -1,4 +1,4 @@
-import { photos } from "@/lib/configurator-photos";
+import { photos } from "./configurator-photos.ts";
 
 export type PhotoCard = {
   id: string;
@@ -12,6 +12,8 @@ export type PhotoCard = {
 };
 
 export type ColourChip = { id: string; name: string; image?: string };
+
+export type StockModel = PhotoCard & { colours?: ColourChip[] };
 
 export const BUILDER_STEPS = [
   { id: "stock", title: "Stock" },
@@ -35,9 +37,6 @@ const ARC_ACTION_FIELD = `${ARC}/american-rifle-company-coup-de-grace-a-custom-n
 /** HMB action stills. Deuce and the barrels/ house files are barrels. */
 const IBI_ACTION = `${IBI_HOUSE}/ibi-hmb-action-custom-nation.jpg`;
 const IBI_ACTION_FIELD = `${IBI_HOUSE}/ultimatum-hmb-ss.jpg`;
-const IBI_BARREL_SS = `${IBI_HOUSE}/deuce-left-ss.jpg`;
-const IBI_BARREL_CARBON = `${IBI_HOUSE}/ibi-carbon-fiber-custom-nation.jpg`;
-const IBI_BARREL_RIM = `${IBI_HOUSE}/rimfire-prefit.jpg`;
 const HARDY_BARREL = `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`;
 const TRIGGER_PHOTO = "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg";
 const GLASS_LEAD = `${FALCON}/falcon-s40i-plus-custom-nation.jpg`;
@@ -101,6 +100,81 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: ColourChip[] })[] = [
       { id: "ranger", name: "Ranger Green" },
       { id: "kodiak", name: "Kodiak" },
       { id: "gunner", name: "Gunner Gray", image: photos.grayboe.coreGunner },
+    ],
+  },
+];
+
+const KROSEG_COLOURS: ColourChip[] = [
+  { id: "carbon-black", name: "Carbon Black", image: photos.kroseg.carbonBlack },
+  { id: "hybrid", name: "Hybrid", image: photos.kroseg.hybrid },
+  { id: "tundra", name: "Tundra", image: photos.kroseg.tundra },
+  { id: "forest", name: "Forest", image: photos.kroseg.forest },
+];
+
+/** Hunter, Competition, Tactical. Colours are shared across the three models. */
+export const KROSEG_MODELS: StockModel[] = [
+  { id: "hunter", name: "Hunter", image: photos.kroseg.hunter, code: "HY-01", colours: KROSEG_COLOURS },
+  { id: "competition", name: "Competition", image: photos.kroseg.competition, code: "HY-02", colours: KROSEG_COLOURS },
+  { id: "tactical", name: "Tactical", image: photos.kroseg.tactical, code: "HY-03", colours: KROSEG_COLOURS },
+];
+
+/** One chassis. Ready once the model is chosen — no colour row. */
+export const ARC_STOCK_MODELS: StockModel[] = [
+  { id: "coup-de-grace", name: "Coup de Grâce", image: photos.actionModel.coupDeGrace, code: "AM-01" },
+];
+
+/** Colours are per model. HNT26 has no FDE. */
+export const MDT_MODELS: StockModel[] = [
+  {
+    id: "elite",
+    name: "Elite",
+    image: photos.mdt.eliteBlack,
+    code: "MD-01",
+    colours: [
+      { id: "titanium-blue", name: "Titanium Blue", image: photos.mdt.eliteTitaniumBlue },
+      { id: "fde", name: "FDE", image: photos.mdt.eliteFde },
+      { id: "black", name: "Black", image: photos.mdt.eliteBlack },
+    ],
+  },
+  {
+    id: "premier-gen-2",
+    name: "Premier Gen 2",
+    image: photos.mdt.premierBlack,
+    code: "MD-02",
+    colours: [
+      { id: "black", name: "Black", image: photos.mdt.premierBlack },
+      { id: "fde", name: "FDE", image: photos.mdt.premierFde },
+      { id: "charcoal-green", name: "Charcoal Green", image: photos.mdt.premierCharcoalGreen },
+    ],
+  },
+  {
+    id: "hnt26",
+    name: "HNT26",
+    image: photos.mdt.hnt26Black,
+    code: "MD-03",
+    colours: [
+      { id: "black-carbon-fibre", name: "Black Carbon Fibre", image: photos.mdt.hnt26Black },
+      { id: "cobalt-green", name: "Cobalt Green", image: photos.mdt.hnt26CobaltGreen },
+    ],
+  },
+  {
+    id: "tmbr-core",
+    name: "TMBR Core",
+    image: photos.mdt.tmbrWalnut,
+    code: "MD-04",
+    colours: [
+      { id: "walnut", name: "Walnut", image: photos.mdt.tmbrWalnut },
+      { id: "charcoal", name: "Charcoal", image: photos.mdt.tmbrCharcoal },
+    ],
+  },
+  {
+    id: "drt",
+    name: "DRT",
+    image: photos.mdt.drtBlack,
+    code: "MD-05",
+    colours: [
+      { id: "black", name: "Black", image: photos.mdt.drtBlack },
+      { id: "fde", name: "FDE", image: photos.mdt.drtFde },
     ],
   },
 ];
@@ -176,25 +250,11 @@ export const BARREL_BRANDS: PhotoCard[] = [
   { id: "lothar-walther", name: "Lothar Walther", image: photos.barrel.lotharWalther, code: "BR-02" },
 ];
 
+/** Barrel choices stay on the BR-01 still. Action photos stay on AC-02 / AM-02. */
 export const IBI_FAMILIES: PhotoCard[] = [
-  {
-    id: "stainless",
-    name: "Stainless Steel",
-    image: IBI_BARREL_SS,
-    preview: `${IBI_HOUSE}/deuce-right-ss.jpg`,
-  },
-  {
-    id: "carbon",
-    name: "Carbon Fiber",
-    image: IBI_BARREL_CARBON,
-    preview: `${BARREL_HOUSE}/carbon-fiber-house.jpg`,
-  },
-  {
-    id: "rimfire",
-    name: "Rimfire",
-    image: IBI_BARREL_RIM,
-    preview: `${IBI_HOUSE}/rimfire-drop-in.jpg`,
-  },
+  { id: "stainless", name: "Stainless Steel", image: photos.barrel.ibi, code: "BR-01" },
+  { id: "carbon", name: "Carbon Fiber", image: photos.barrel.ibi, code: "BR-01" },
+  { id: "rimfire", name: "Rimfire", image: photos.barrel.ibi, code: "BR-01" },
 ];
 
 export const IBI_CONTOURS = [
@@ -376,19 +436,27 @@ function named(list: PhotoCard[], id: string) {
   return list.find((item) => item.id === id)?.name || "";
 }
 
+function stockModels(family: string): StockModel[] {
+  if (family === "grayboe") return GRAYBOE_MODELS;
+  if (family === "kroseg") return KROSEG_MODELS;
+  if (family === "arc") return ARC_STOCK_MODELS;
+  if (family === "mdt") return MDT_MODELS;
+  return [];
+}
+
 export function stockLabel(b: RifleBuild) {
   if (!b.stockFamily) return "";
-  if (b.stockFamily === "grayboe") {
-    const model = GRAYBOE_MODELS.find((m) => m.id === b.stockModel);
-    if (!model) return "Grayboe";
-    const colour = model.colours.find((c) => c.id === b.stockColour)?.name;
-    return colour ? `Grayboe ${model.name} · ${colour}` : `Grayboe ${model.name}`;
+  const brand = named(STOCK_FAMILIES, b.stockFamily);
+  const model = stockModels(b.stockFamily).find((item) => item.id === b.stockModel);
+  if (model) {
+    const colour = model.colours?.find((item) => item.id === b.stockColour)?.name;
+    return colour ? `${brand} ${model.name} · ${colour}` : `${brand} ${model.name}`;
   }
   if (b.stockFamily === "hardy") {
-    const model = named(HARDY_STOCKS, b.stockModel);
-    return model ? `Hardy ${model}` : "Hardy";
+    const hardy = named(HARDY_STOCKS, b.stockModel);
+    return hardy ? `Hardy ${hardy}` : "Hardy";
   }
-  return named(STOCK_FAMILIES, b.stockFamily);
+  return brand;
 }
 
 export function actionLabel(b: RifleBuild) {
@@ -432,9 +500,11 @@ export function accessoryLabels(b: RifleBuild) {
 }
 
 export function stockReady(b: RifleBuild) {
-  if (b.stockFamily === "grayboe") return Boolean(b.stockModel && b.stockColour);
-  if (b.stockFamily === "hardy") return Boolean(b.stockModel);
-  return b.stockFamily === "kroseg" || b.stockFamily === "arc" || b.stockFamily === "mdt";
+  if (b.stockFamily === "grayboe" || b.stockFamily === "kroseg" || b.stockFamily === "mdt") {
+    return Boolean(b.stockModel && b.stockColour);
+  }
+  if (b.stockFamily === "arc" || b.stockFamily === "hardy") return Boolean(b.stockModel);
+  return false;
 }
 
 export function actionReady(b: RifleBuild) {
@@ -506,13 +576,13 @@ export type VisualFrame = {
 
 function stockPhoto(b: RifleBuild) {
   if (!b.stockFamily) return "";
-  if (b.stockFamily === "grayboe" && b.stockModel) {
-    const model = GRAYBOE_MODELS.find((item) => item.id === b.stockModel);
-    if (model?.image) return model.image;
-  }
+  const model = stockModels(b.stockFamily).find((item) => item.id === b.stockModel);
+  const colour = model?.colours?.find((item) => item.id === b.stockColour);
+  if (colour?.image) return colour.image;
+  if (model?.image) return model.image;
   if (b.stockFamily === "hardy" && b.stockModel) {
-    const model = HARDY_STOCKS.find((item) => item.id === b.stockModel);
-    if (model?.image) return model.image;
+    const hardy = HARDY_STOCKS.find((item) => item.id === b.stockModel);
+    if (hardy?.image) return hardy.image;
   }
   return STOCK_FAMILIES.find((item) => item.id === b.stockFamily)?.image || "";
 }
@@ -526,14 +596,12 @@ function actionPhoto(b: RifleBuild) {
 
 function barrelPhoto(b: RifleBuild) {
   if (!b.barrelBrand) return "";
+  if (b.barrelBrand === "ibi") return photos.barrel.ibi;
   if (b.barrelBrand === "hardy") {
     if (b.barrelFamily === "Stainless Steel") return `${BARREL_HOUSE}/stainless-steel-house.jpg`;
     if (b.barrelFamily === "Fluted") return "/images/hardy-catalogue/barrel-fluted.jpg";
     return HARDY_BARREL;
   }
-  if (b.barrelFamily === "stainless") return IBI_BARREL_SS;
-  if (b.barrelFamily === "carbon") return IBI_BARREL_CARBON;
-  if (b.barrelFamily === "rimfire") return IBI_BARREL_RIM;
   return BARREL_BRANDS.find((item) => item.id === b.barrelBrand)?.image || "";
 }
 

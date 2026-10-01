@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
@@ -46,6 +46,7 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
   const [priceBook, setPriceBook] = useState<unknown[]>([]);
+  const holdScroll = useRef<number | null>(null);
 
   const signedInClient = signedInConfiguratorClient(client);
 
@@ -94,6 +95,18 @@ export function RifleConfigurator({ terms, client }: Props) {
     setBuild((prev) => ({ ...prev, ...next }));
     setError("");
   }
+
+  function moveStep(next: number) {
+    holdScroll.current = window.scrollY;
+    setStep(next);
+  }
+
+  useEffect(() => {
+    if (holdScroll.current == null) return;
+    const y = holdScroll.current;
+    holdScroll.current = null;
+    window.scrollTo(0, y);
+  }, [step]);
 
   function canContinue() {
     if (current.id === "stock") return stockReady(build);
@@ -281,7 +294,7 @@ export function RifleConfigurator({ terms, client }: Props) {
 
           <div className="studio-navigation">
             {step > 0 ? (
-              <button type="button" className="text-link" disabled={busy} onClick={() => setStep(step - 1)}>
+              <button type="button" className="text-link" disabled={busy} onClick={() => moveStep(step - 1)}>
                 <ArrowLeft size={16} />
                 Back
               </button>
@@ -289,12 +302,12 @@ export function RifleConfigurator({ terms, client }: Props) {
               <span />
             )}
             {current.id === "action" || current.id === "barrel" || current.id === "trigger" || current.id === "accessories" ? (
-              <button type="button" className="button outline" disabled={busy} onClick={() => setStep(step + 1)}>
+              <button type="button" className="button outline" disabled={busy} onClick={() => moveStep(step + 1)}>
                 Skip <ArrowRight size={18} />
               </button>
             ) : null}
             {step < BUILDER_STEPS.length - 1 ? (
-              <button type="button" className="button dark" disabled={!canContinue() || busy} onClick={() => setStep(step + 1)}>
+              <button type="button" className="button dark" disabled={!canContinue() || busy} onClick={() => moveStep(step + 1)}>
                 Next <ArrowRight size={18} />
               </button>
             ) : (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
 
@@ -245,6 +245,54 @@ function FactList({ facts }: { facts: Fact[] }) {
   );
 }
 
+function FalconSlider({ frames, label }: { frames: readonly Frame[]; label: string }) {
+  const [index, setIndex] = useState(0);
+  const count = frames.length;
+  const frame = frames[Math.min(index, Math.max(count - 1, 0))];
+  if (!frame) return null;
+
+  const step = (delta: number) => {
+    setIndex((current) => (current + delta + count) % count);
+  };
+
+  return (
+    <div className="falcon-slider" role="region" aria-roledescription="carousel" aria-label={label}>
+      <div className="falcon-slider-frame">
+        {frame.src ? (
+          <img src={frame.src} alt={frame.caption} />
+        ) : (
+          <p className="falcon-missing">{frame.missing}</p>
+        )}
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              className="falcon-slider-arrow is-prev"
+              aria-label="Previous photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className="falcon-slider-arrow is-next"
+              aria-label="Next photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </>
+        ) : null}
+      </div>
+      <p className="falcon-slider-count">
+        {index + 1} of {count}
+      </p>
+    </div>
+  );
+}
+
 function FalconFrames({ frames, label }: { frames: readonly Frame[]; label: string }) {
   return (
     <div className="house-photo-scroller falcon-scroller" role="region" aria-label={label}>
@@ -325,7 +373,7 @@ function FalconBlock({ scope }: { scope: FalconScope }) {
           ) : null}
         </div>
       </div>
-      <FalconFrames frames={scope.photos} label={`${scope.name} photos`} />
+      <FalconSlider frames={scope.photos} label={`${scope.name} photos`} />
     </section>
   );
 }

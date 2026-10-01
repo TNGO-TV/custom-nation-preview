@@ -168,6 +168,66 @@
   color: #4d5848;
 }
 
+.falcon-slider {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.falcon-slider-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.falcon-slider-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  padding: 8%;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.falcon-slider-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111814d9;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.falcon-slider-arrow.is-prev {
+  left: 12px;
+}
+
+.falcon-slider-arrow.is-next {
+  right: 12px;
+}
+
+.falcon-slider-count {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+
 .house-falcon-optics .falcon-scroller {
   min-width: 0;
 }

@@ -8,8 +8,8 @@ import {
   ACTION_HAND,
   ACTION_LENGTH,
   ACTION_MODELS,
-  ARC_STOCK_MODELS,
   BARREL_BRANDS,
+  GRAYBOE_MODELS,
   IBI_CALIBRES,
   IBI_CARBON_CONTOURS,
   IBI_CARBON_FLUTING,
@@ -26,10 +26,12 @@ import {
   LW_LENGTHS,
   LW_THREADS,
   MDT_MODELS,
+  STOCK_FAMILIES,
   actionReady,
   barrelReady,
   buildVisualStack,
   emptyBuild,
+  stockLabel,
   stockReady,
 } from "./rifle-builder.ts";
 
@@ -57,21 +59,28 @@ describe("configurator stock and barrel photos", () => {
     );
     assert.deepEqual(KROSEG_MODELS[0]?.colours?.map((colour) => colour.name), ["Carbon Black", "Hybrid", "Tundra", "Forest"]);
 
-    assert.equal(stockReady({ ...emptyBuild(), stockFamily: "arc" }), false);
-    assert.equal(stockReady({ ...emptyBuild(), stockFamily: "arc", stockModel: "coup-de-grace" }), true);
-    assert.equal(ARC_STOCK_MODELS[0]?.code, "AM-01");
-    assert.equal(ARC_STOCK_MODELS[0]?.colours, undefined);
+    assert.equal(stockReady({ ...emptyBuild(), stockFamily: "arc" }), true);
+    assert.equal(stockLabel({ ...emptyBuild(), stockFamily: "arc" }), "ARC");
+    assert.match(STOCK_FAMILIES.find((item) => item.id === "arc")?.image ?? "", /st-03-american-rifle-company\.png$/);
+    assert.equal(ACTION_MODELS.arc[0]?.name, "Coup de Grâce");
+    assert.match(ACTION_MODELS.arc[0]?.image ?? "", /am-01-american-rifle-company-coup-de-grace\.png$/);
 
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "mdt" }), false);
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "mdt", stockModel: "elite" }), false);
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "mdt", stockModel: "elite", stockColour: "titanium-blue" }), true);
+    assert.deepEqual(
+      MDT_MODELS.map((model) => model.name),
+      ["Elite", "Premier Gen 2", "HNT26", "TMBR Core", "DRT"],
+    );
     const hnt = MDT_MODELS.find((model) => model.id === "hnt26");
     assert.deepEqual(hnt?.colours?.map((colour) => colour.name), ["Black Carbon Fibre", "Cobalt Green"]);
     assert.equal(hnt?.colours?.some((colour) => /fde/i.test(colour.name)), false);
-    for (const model of [...KROSEG_MODELS, ...ARC_STOCK_MODELS, ...MDT_MODELS]) {
+    for (const family of STOCK_FAMILIES) onDisk(family.image);
+    for (const model of [...GRAYBOE_MODELS, ...KROSEG_MODELS, ...MDT_MODELS]) {
       onDisk(model.image);
       for (const colour of model.colours ?? []) {
         if (colour.image) onDisk(colour.image);
+        assert.equal(/grayboe-phoenix-2-(?:black-gray-webbing|gray-black-webbing|woodland-camo)\.webp$/.test(colour.image ?? ""), false);
       }
     }
   });

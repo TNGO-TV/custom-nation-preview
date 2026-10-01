@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Check } from "lucide-react";
 import {
   ACCESSORIES,
@@ -6,7 +7,6 @@ import {
   ACTION_HAND,
   ACTION_LENGTH,
   ACTION_MODELS,
-  ARC_STOCK_MODELS,
   BARREL_BRANDS,
   GRAYBOE_MODELS,
   HARDY_BARREL_CALIBRES,
@@ -59,7 +59,6 @@ export function BuilderStepFields({
         />
         {build.stockFamily === "grayboe" ? <StockModels models={GRAYBOE_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "kroseg" ? <StockModels models={KROSEG_MODELS} build={build} patch={patch} /> : null}
-        {build.stockFamily === "arc" ? <StockModels models={ARC_STOCK_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "mdt" ? <StockModels models={MDT_MODELS} build={build} patch={patch} /> : null}
         {build.stockFamily === "hardy" ? (
           <PhotoScroller items={HARDY_STOCKS} value={build.stockModel} onChange={(id) => patch({ stockModel: id })} />
@@ -270,7 +269,12 @@ function StockModels({
   const model = models.find((item) => item.id === build.stockModel);
   return (
     <>
-      <PhotoScroller items={models} value={build.stockModel} onChange={(id) => patch({ stockModel: id, stockColour: "" })} />
+      <PhotoScroller
+        items={models}
+        value={build.stockModel}
+        rowClass={models.length > 4 ? "is-five" : undefined}
+        onChange={(id) => patch({ stockModel: id, stockColour: "" })}
+      />
       {model?.colours?.length ? (
         <ColourScroller items={model.colours} value={build.stockColour} onChange={(id) => patch({ stockColour: id })} />
       ) : null}
@@ -284,12 +288,14 @@ function PhotoScroller({
   onChange,
   onToggle,
   multi,
+  rowClass,
 }: {
   items: PhotoCard[];
   value: string;
   onChange?: (id: string) => void;
   onToggle?: (id: string) => void;
   multi?: string[];
+  rowClass?: string;
 }) {
   if (!items.length) return null;
 
@@ -303,7 +309,7 @@ function PhotoScroller({
   }
 
   return (
-    <div className="photo-tile-row" role="listbox">
+    <div className={rowClass ? `photo-tile-row ${rowClass}` : "photo-tile-row"} role="listbox">
       {items.map((item) => {
         const on = selected(item.id);
         return (
@@ -351,7 +357,7 @@ function ColourScroller({
             className={on ? "colour-tile is-on" : "colour-tile"}
             onClick={() => onChange(item.id)}
           >
-            <span className="colour-tile-well">{item.image ? <img src={item.image} alt="" /> : null}</span>
+            <span className="colour-tile-well">{item.image ? <ColourPhoto src={item.image} /> : null}</span>
             <span className="colour-tile-caption">
               <strong>{item.name}</strong>
               {on ? <Check size={14} /> : null}
@@ -361,6 +367,12 @@ function ColourScroller({
       })}
     </div>
   );
+}
+
+function ColourPhoto({ src }: { src: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return <img src={src} alt="" onError={() => setFailed(true)} />;
 }
 
 function selectIbiFamily(id: string): Partial<RifleBuild> {

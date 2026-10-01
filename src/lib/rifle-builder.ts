@@ -81,11 +81,11 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: ColourChip[] })[] = [
     image: photos.grayboe.phoenix2,
     code: "GB-03",
     colours: [
-      { id: "black-web", name: "Black Web", image: photos.grayboe.phoenixBlackGray },
-      { id: "olive-web", name: "Olive Web" },
+      { id: "black-web", name: "Black Web", image: photos.grayboe.phoenixBlack },
+      { id: "olive-web", name: "Olive Web", image: photos.grayboe.phoenixOlive },
       { id: "tan-web", name: "Tan Web", image: photos.grayboe.phoenixTanBlack },
       { id: "woodland", name: "Woodland", image: photos.grayboe.phoenixWoodland },
-      { id: "orange", name: "Hunter Orange" },
+      { id: "orange", name: "Hunter Orange", image: photos.grayboe.phoenixOrange },
     ],
   },
   {
@@ -94,11 +94,11 @@ export const GRAYBOE_MODELS: (PhotoCard & { colours: ColourChip[] })[] = [
     image: photos.grayboe.core,
     code: "GB-04",
     colours: [
-      { id: "dune", name: "Dune" },
+      { id: "dune", name: "Dune", image: photos.grayboe.coreDune },
       { id: "gap", name: "GAP", image: photos.grayboe.coreGap },
       { id: "orange", name: "Hunter Orange", image: photos.grayboe.coreOrange },
-      { id: "ranger", name: "Ranger Green" },
-      { id: "kodiak", name: "Kodiak" },
+      { id: "ranger", name: "Ranger Green", image: photos.grayboe.coreRanger },
+      { id: "kodiak", name: "Kodiak", image: photos.grayboe.coreKodiak },
       { id: "gunner", name: "Gunner Gray", image: photos.grayboe.coreGunner },
     ],
   },
@@ -116,11 +116,6 @@ export const KROSEG_MODELS: StockModel[] = [
   { id: "hunter", name: "Hunter", image: photos.kroseg.hunter, code: "HY-01", colours: KROSEG_COLOURS },
   { id: "competition", name: "Competition", image: photos.kroseg.competition, code: "HY-02", colours: KROSEG_COLOURS },
   { id: "tactical", name: "Tactical", image: photos.kroseg.tactical, code: "HY-03", colours: KROSEG_COLOURS },
-];
-
-/** One chassis. Ready once the model is chosen — no colour row. */
-export const ARC_STOCK_MODELS: StockModel[] = [
-  { id: "coup-de-grace", name: "Coup de Grâce", image: photos.actionModel.coupDeGrace, code: "AM-01" },
 ];
 
 /** Colours are per model. HNT26 has no FDE. */
@@ -468,7 +463,6 @@ function named(list: readonly { id: string; name: string }[], id: string) {
 function stockModels(family: string): StockModel[] {
   if (family === "grayboe") return GRAYBOE_MODELS;
   if (family === "kroseg") return KROSEG_MODELS;
-  if (family === "arc") return ARC_STOCK_MODELS;
   if (family === "mdt") return MDT_MODELS;
   return [];
 }
@@ -529,10 +523,11 @@ export function accessoryLabels(b: RifleBuild) {
 }
 
 export function stockReady(b: RifleBuild) {
+  if (b.stockFamily === "arc") return true;
   if (b.stockFamily === "grayboe" || b.stockFamily === "kroseg" || b.stockFamily === "mdt") {
     return Boolean(b.stockModel && b.stockColour);
   }
-  if (b.stockFamily === "arc" || b.stockFamily === "hardy") return Boolean(b.stockModel);
+  if (b.stockFamily === "hardy") return Boolean(b.stockModel);
   return false;
 }
 

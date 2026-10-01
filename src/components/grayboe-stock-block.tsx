@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { useMemo, useState } from "react";
 import { CpqPriceCard } from "@/components/cpq-shell";
-import { priceForBuild } from "@/lib/configurator-price";
 import {
-  GRAYBOE_MODELS,
-  emptyBuild,
-  type RifleBuild,
-} from "@/lib/rifle-builder";
+  BrandConfigSplit,
+  ChangeChoice,
+  ChoiceChips,
+  ConfigTiles,
+  useCompanyPriceRows,
+} from "@/components/brand-config-tiles";
+import { priceForBuild } from "@/lib/configurator-price";
+import { GRAYBOE_MODELS, emptyBuild, type RifleBuild } from "@/lib/rifle-builder";
 
 /** Same inlet list as the main rifle configurator stock step. */
 export const GRAYBOE_INLETS = [
@@ -28,37 +30,13 @@ function inletLength(inlet: string) {
   return "";
 }
 
-/**
- * Compact Grayboe picker for /brands/grayboe.
- * Photos come from GRAYBOE_MODELS — the same catalog as /customise.
- * When the Drive pack is mapped onto GB-01 / colour numbers, both pages use those files.
- */
+/** Half-page Grayboe picker for /brands/grayboe. Photos are GRAYBOE_MODELS. */
 export function GrayboeStockBlock() {
   const [modelId, setModelId] = useState("");
   const [colourId, setColourId] = useState("");
   const [inlet, setInlet] = useState("");
-  const [priceBook, setPriceBook] = useState<unknown[]>([]);
-
+  const rows = useCompanyPriceRows();
   const model = GRAYBOE_MODELS.find((item) => item.id === modelId);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/usa/prices", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data?.currency !== "ZAR" || data?.companyId !== 2 || !Array.isArray(data.items)) return;
-        setPriceBook(
-          data.items.map((item: { defaultCode?: string; listPriceZar?: number; name?: string }) => ({
-            defaultCode: item.defaultCode,
-            listPriceZar: item.listPriceZar,
-            name: item.name,
-            companyId: 2,
-          })),
-        );
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
 
   const build: RifleBuild = useMemo(
     () => ({
@@ -70,111 +48,55 @@ export function GrayboeStockBlock() {
     }),
     [modelId, colourId, inlet],
   );
-  const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
+  const price = useMemo(() => priceForBuild(build, rows ?? []), [build, rows]);
 
   return (
-    <section className="grayboe-stock-split" aria-label="Choose a Grayboe stock">
-      <div className="grayboe-stock-block">
-        <p className="eyebrow">
-          <span className="red-line" />
-          Build this stock
-        </p>
-        <h2>Stock. Colour. Inlet.</h2>
-
-        <div className="grayboe-stock-models" role="listbox" aria-label="Stock">
-          {GRAYBOE_MODELS.map((item, index) => {
-            const on = item.id === modelId;
-            const no = `GB-${String(index + 1).padStart(2, "0")}`;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={on}
-                aria-label={`${no} ${item.name}`}
-                className={on ? "grayboe-stock-tile is-on" : "grayboe-stock-tile"}
-                onClick={() => {
-                  setModelId(item.id);
-                  setColourId("");
-                  setInlet("");
-                }}
-              >
-                <span className="grayboe-stock-well">
-                  {item.image ? <img src={item.image} alt="" /> : <span className="grayboe-stock-no">{no}</span>}
-                </span>
-                <span className="grayboe-stock-caption">
-                  <small>{no}</small>
-                  <strong>{item.name}</strong>
-                  {on ? <Check size={14} /> : null}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {model ? (
-          <>
-            <p className="grayboe-stock-label">Colour</p>
-            <div className="grayboe-stock-colours" role="listbox" aria-label="Colour">
-              {model.colours.map((colour, index) => {
-                const on = colour.id === colourId;
-                const no = `GB-${model.id.toUpperCase()}-${String(index + 1).padStart(2, "0")}`;
-                return (
-                  <button
-                    key={colour.id}
-                    type="button"
-                    role="option"
-                    aria-selected={on}
-                    aria-label={`${no} ${colour.name}`}
-                    className={on ? "grayboe-colour-tile is-on" : "grayboe-colour-tile"}
-                    onClick={() => setColourId(colour.id)}
-                  >
-                    <span className="grayboe-colour-well">
-                      <span>{no}</span>
-                    </span>
-                    <strong>{colour.name}</strong>
-                    {on ? <Check size={12} /> : null}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : null}
-
-        {model && colourId ? (
-          <>
-            <p className="grayboe-stock-label">Inlet</p>
-            <div className="grayboe-stock-inlets" role="listbox" aria-label="Inlet">
-              {GRAYBOE_INLETS.map((item) => {
-                const on = item === inlet;
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    role="option"
-                    aria-selected={on}
-                    className={on ? "is-on" : undefined}
-                    onClick={() => setInlet(item)}
-                  >
-                    {item}
-                    {on ? <Check size={12} /> : null}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : null}
-
-        <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
-      </div>
-
-      <aside className="grayboe-stock-reserve" aria-label="Reserved">
-        <p className="eyebrow">
-          <span className="red-line" />
-          Reserved
-        </p>
-        <p>This half stays empty until you place the next block.</p>
-      </aside>
-    </section>
+    <BrandConfigSplit label="Choose a Grayboe stock">
+      <p className="eyebrow">
+        <span className="red-line" />
+        Build this stock
+      </p>
+      <h2>Stock. Colour. Inlet.</h2>
+      <ConfigTiles
+        label="Stock"
+        items={GRAYBOE_MODELS.map((item) => ({ id: item.id, name: item.name, image: item.image }))}
+        value={modelId}
+        onChange={(id) => {
+          setModelId(id);
+          setColourId("");
+          setInlet("");
+        }}
+      />
+      {modelId ? (
+        <ChangeChoice
+          label="Change model"
+          onClick={() => {
+            setModelId("");
+            setColourId("");
+            setInlet("");
+          }}
+        />
+      ) : null}
+      {model ? (
+        <>
+          <p className="brand-config-label">Colour</p>
+          <ConfigTiles
+            label="Colour"
+            shape="colour"
+            items={model.colours.map((colour) => ({ id: colour.id, name: colour.name, image: colour.image }))}
+            value={colourId}
+            onChange={(id) => {
+              setColourId(id);
+              setInlet("");
+            }}
+          />
+          {colourId ? <ChangeChoice label="Change colour" onClick={() => { setColourId(""); setInlet(""); }} /> : null}
+        </>
+      ) : null}
+      {model && colourId ? (
+        <ChoiceChips label="Inlet" items={[...GRAYBOE_INLETS]} value={inlet} onChange={setInlet} />
+      ) : null}
+      <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+    </BrandConfigSplit>
   );
 }

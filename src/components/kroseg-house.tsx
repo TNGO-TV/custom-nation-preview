@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { KrosegStockBlock } from "@/components/kroseg-stock-block";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
@@ -32,6 +33,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
       </section>
 
       <div className="wrap brand-house-body">
+        <KrosegStockBlock />
         <section className="brand-story">
           <h2>Carbon stocks. Hardy’s sister shop.</h2>
           <div>

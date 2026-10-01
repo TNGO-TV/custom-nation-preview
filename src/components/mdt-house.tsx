@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useClientSession } from "@/components/client-auth";
 import { ArrowUpRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
+import { MdtChassisBlock } from "@/components/mdt-chassis-block";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -301,6 +302,8 @@ export function MdtHouse({ brand }: { brand: Brand }) {
             }))}
           />
         </nav>
+
+        <MdtChassisBlock />
 
         {mdtProducts.map((product) => (
           <MdtProductBlock product={product} key={product.id} />

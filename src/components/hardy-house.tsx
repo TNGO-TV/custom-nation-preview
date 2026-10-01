@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HardyStockBlock } from "@/components/hardy-stock-block";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
@@ -42,6 +43,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
       </section>
 
       <div className="wrap brand-house-body">
+        <HardyStockBlock />
         <section className="brand-story">
           <h2>Precision-crafted hunting rifles.</h2>
           <div>

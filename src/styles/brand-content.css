@@ -3843,8 +3843,8 @@ body:has(.house-mdt) {
 }
 .house-mdt .brand-product-line {
   margin-top: 120px;
-  padding-top: 40px;
+  padding-top: 96px;
 }
 .house-mdt .brand-product-quote {
-  margin-top: 96px;
+  margin-top: 0;
 }

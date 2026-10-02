@@ -16,10 +16,10 @@ describe("brand page configurators", () => {
     assert.doesNotMatch(steps, /photo-tile-no|colour-tile-no/);
   });
 
-  it("mounts a config block on Grayboe, Kroseg, MDT, and Hardy", () => {
+  it("mounts a config block on Grayboe, Kroseg, and Hardy", () => {
     assert.match(readSrc("../components/grayboe-house.tsx"), /<GrayboeStockBlock \/>/);
     assert.match(readSrc("../components/kroseg-house.tsx"), /<KrosegStockBlock \/>/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /<MdtChassisBlock \/>/);
+    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /MdtChassisBlock|Talk to us about MDT/);
     assert.match(readSrc("../components/mdt-house.tsx"), /mdtProducts\.map/);
     assert.match(readSrc("../components/hardy-house.tsx"), /id="quote"/);
     assert.match(readSrc("./hardy-house.ts"), /Project X Carbon Hunter/);

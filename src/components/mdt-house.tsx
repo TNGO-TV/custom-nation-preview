@@ -1,10 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
-import { MdtChassisBlock } from "@/components/mdt-chassis-block";
-import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
-import { Link } from "@/components/site-chrome";
 import { youtubeId } from "@/lib/brand-editorial";
 import { photos } from "@/lib/configurator-photos";
 import {
@@ -584,9 +581,6 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         <div className="mdt-hero-shade" aria-hidden="true" />
         <div className="wrap mdt-hero-copy">
           <img className="mdt-hero-logo" src={mdtHero.logo} alt="MDT" />
-          <Link className="button red" href="/customise?lock=mdt">
-            Talk to us about MDT <ArrowUpRight size={18} />
-          </Link>
         </div>
       </section>
 
@@ -602,15 +596,11 @@ export function MdtHouse({ brand }: { brand: Brand }) {
           />
         </nav>
 
-        <MdtChassisBlock />
-
         {mdtProducts.map((product) => (
           <ChassisProductBlock product={product} key={product.id} />
         ))}
-        <BrandProductLine brandSlug={brand.slug} />
+        <BrandProductLine brandSlug={brand.slug} cards={false} />
       </div>
-
-      <BrandHouseClose href="/customise?lock=mdt" label="Talk to us about MDT." />
     </main>
   );
 }

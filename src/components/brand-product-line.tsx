@@ -11,20 +11,22 @@ import { modelHousePhoto, photoHouseFit } from "@/lib/brand-house";
  * The page shows house models (photo + name). The mapped company-2 tile is
  * used only inside the quote POST. Books codes are never printed.
  */
-export function BrandProductLine({ brandSlug }: { brandSlug: string }) {
+export function BrandProductLine({ brandSlug, cards = true }: { brandSlug: string; cards?: boolean }) {
   const sales = salesFor(brandSlug);
   const models = sales?.models ?? [];
   const tile = brandTileForSlug(brandSlug);
   const sellable = Boolean(tile?.defaultCode && tile.name);
 
   return (
-    <section className="brand-product-line" aria-label="Product line">
-      <p className="eyebrow">
-        <span className="red-line" />
-        Product line
-      </p>
-      <h2>{sales?.collectionTitle || "Product line"}</h2>
-      {models.length ? (
+    <section className="brand-product-line" aria-label={cards ? "Product line" : "Quote"}>
+      {cards ? (
+        <p className="eyebrow">
+          <span className="red-line" />
+          Product line
+        </p>
+      ) : null}
+      {cards ? <h2>{sales?.collectionTitle || "Product line"}</h2> : null}
+      {cards && models.length ? (
         <ol className="brand-product-slots">
           {models.map((model) => {
             const image = model.image || modelHousePhoto(model.slug);

@@ -228,7 +228,6 @@ function ChassisTabs({ product, benefits }: { product: MdtProduct; benefits: rea
 
   function selectTab(id: ChassisTab) {
     setTab(id);
-    window.history.replaceState(null, "", `#${product.id}-${id}`);
   }
 
   return (

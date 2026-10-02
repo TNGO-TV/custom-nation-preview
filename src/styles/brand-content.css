@@ -3164,16 +3164,13 @@ body:has(.house-mdt) {
   background: #fff;
 }
 
-/* DRT block only. Width matches the Hardy banner column. Other chassis stay on the MDT wrap. */
-.mdt-product.mdt-product-drt {
+/* DRT, ACC Elite, and ACC Premier Gen 2. Width matches the Hardy banner. HNT26 and TMBR stay on the MDT wrap. */
+.mdt-product.mdt-chassis {
   border-top: 0;
   padding-top: 0;
   background: #fff;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
 }
-.mdt-drt-column {
+.mdt-chassis-column {
   width: min(1100px, calc(100vw - 48px));
   max-width: 100%;
   margin-inline: auto;
@@ -3181,81 +3178,83 @@ body:has(.house-mdt) {
   border-top: 1px solid var(--border);
   padding-top: 56px;
 }
-.mdt-drt-name {
+.mdt-chassis-name {
   display: flex;
   align-items: stretch;
   gap: 14px;
-  margin: 0;
+  margin: 0 0 28px;
   max-width: none;
   color: var(--ink);
   font-size: clamp(2rem, 4vw, 3rem);
   line-height: 1.05;
 }
-.mdt-drt-rule {
+.mdt-chassis-rule {
   width: 3px;
   background: var(--red);
   flex: none;
 }
-.mdt-drt-head {
+.mdt-chassis-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px 40px;
-  align-items: center;
+  align-items: start;
 }
-.mdt-drt-head > * {
+.mdt-chassis-row > * {
   min-width: 0;
 }
-.mdt-drt-copy {
-  margin-top: 28px;
+.mdt-chassis-copy {
   display: grid;
   gap: 16px;
   max-width: none;
 }
-.mdt-drt-copy p {
+.mdt-chassis-copy p {
   margin: 0;
   max-width: none;
   color: #3e493c;
   font-size: 1.02rem;
   line-height: 1.7;
 }
-.mdt-product-drt .mdt-product-tabs {
+.mdt-chassis .mdt-product-tabs {
   margin-top: 32px;
   padding: 0;
   border-top: 0;
   background: #fff;
 }
-.mdt-drt-benefits {
+.mdt-chassis-benefits {
   display: grid;
   gap: 22px;
 }
-.mdt-drt-benefit h3 {
+.mdt-chassis-benefit h3 {
   margin: 0 0 8px;
   color: var(--ink);
   font-size: 1rem;
   letter-spacing: 0.03em;
   line-height: 1.3;
 }
-.mdt-product-drt .mdt-drt-benefit p {
+.mdt-chassis .mdt-chassis-benefit p {
   margin: 0;
   max-width: none;
   color: #3e493c;
   line-height: 1.7;
 }
-.mdt-product-drt .mdt-included-text li {
+.mdt-chassis .mdt-chassis-benefit p + p {
+  margin-top: 12px;
+}
+.mdt-chassis .mdt-included-text li {
   background: #fff;
 }
-.mdt-drt-slider {
+.mdt-chassis-slider {
   min-width: 0;
 }
-.mdt-drt-slider-frame {
+.mdt-chassis-slider-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 18 / 5;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--border);
 }
-.mdt-drt-slider-frame img {
+.mdt-chassis-slider-frame img {
   display: block;
   width: 100%;
   height: 100%;
@@ -3263,7 +3262,7 @@ body:has(.house-mdt) {
   object-position: center;
   background: #fff;
 }
-.mdt-drt-slider-arrow {
+.mdt-chassis-slider-arrow {
   position: absolute;
   top: 50%;
   translate: 0 -50%;
@@ -3280,84 +3279,29 @@ body:has(.house-mdt) {
   place-items: center;
   cursor: pointer;
 }
-.mdt-drt-slider-arrow.is-prev {
+.mdt-chassis-slider-arrow.is-prev {
   left: 12px;
 }
-.mdt-drt-slider-arrow.is-next {
+.mdt-chassis-slider-arrow.is-next {
   right: 12px;
 }
-.mdt-drt-slider-count {
+.mdt-chassis-slider-count {
   margin: 12px 0 0;
   text-align: center;
   color: var(--ink);
   font-size: 0.95rem;
   font-weight: 600;
 }
-.mdt-drt-features {
-  margin-top: 36px;
-}
-.mdt-product-drt .mdt-feature-scroller {
-  container: mdt-drt-features / inline-size;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-}
-.mdt-product-drt .mdt-feature-scroller::-webkit-scrollbar {
-  display: none;
-}
-.mdt-product-drt .mdt-feature-track {
-  display: flex;
-  gap: 12px;
-  width: max-content;
-  overflow: visible;
-  padding: 0;
-  grid-template-columns: none;
-  grid-auto-flow: unset;
-  grid-auto-columns: unset;
-}
-.mdt-product-drt .mdt-feature-tile {
-  flex: 0 0 calc((100cqi - 36px) / 4);
-  width: calc((100cqi - 36px) / 4);
-  scroll-snap-align: start;
-  min-width: 0;
-}
-@container mdt-drt-features (min-width: 760px) {
-  .mdt-product-drt .mdt-feature-tile {
-    flex-basis: calc((100cqi - 48px) / 5);
-    width: calc((100cqi - 48px) / 5);
-  }
-}
-.mdt-drt-feature-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 12px;
-}
-.mdt-drt-feature-nav button {
-  width: 36px;
-  height: 36px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: #fff;
-  color: var(--ink);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.mdt-product-drt .mdt-film-grid {
+.mdt-chassis .mdt-film-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
-.mdt-product-drt .mdt-film-frame {
+.mdt-chassis .mdt-film-frame {
   width: 100%;
   aspect-ratio: 16 / 9;
 }
 @media (max-width: 800px) {
-  .mdt-drt-head {
+  .mdt-chassis-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }

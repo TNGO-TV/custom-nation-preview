@@ -84,6 +84,11 @@ const CHASSIS_INTRO: Record<string, readonly string[]> = {
     "The MDT HNT26 Chassis is constructed of a magnesium alloy rifle stock/base, with a carbon fiber forend, a carbon fiber pistol grip and a foam filled carbon fiber buttstock. With the increased number of hunters using ARCA tripods, we have included an option to choose a carbon fiber forend with an integral ARCA rail, as well as a foldable buttstock version for compact storage.",
     "We truly value the feedback that you have given us over the years, and we are proud to bring the MDT HNT26 Chassis System to the market, knowing that this is a product that we have all worked on together to give you the ultimate hunting rifle experience!",
   ],
+  timbr: [
+    "TRADITION REINFORCED",
+    "The MDT TIMBR CORE is what happens when you stop choosing between beauty and performance.",
+    "Crafted from solid walnut and built around our proven aluminum micro-chassis, it’s old-world style with a modern backbone. The V-block bedding system locks your action into place with zero guesswork, no bedding, no gunsmith. Just torque it down and shoot. From whitetail woods to weekend ranges, TIMBR CORE rifle stock delivers the warmth of wood and the repeatability of metal.",
+  ],
 };
 
 const CHASSIS_BENEFITS: Record<string, readonly ChassisBenefit[]> = {
@@ -184,6 +189,38 @@ const CHASSIS_BENEFITS: Record<string, readonly ChassisBenefit[]> = {
       title: "SNAG FREE",
       paragraphs: [
         "The HNT26 rifle stock has been designed to drastically diminish snag points. From its smoother, less aggressive shape to the seamless integration of the magazine latch into the trigger guard, every part of this chassis system was truly designed with the hunter in mind.",
+      ],
+    },
+  ],
+  timbr: [
+    {
+      title: "READY TO RUN",
+      paragraphs: [
+        "No bedding required. No custom work needed. Drop in your action and bottom metal, torque the screws, and get to the range.",
+      ],
+    },
+    {
+      title: "UNIQUE TO YOU",
+      paragraphs: [
+        "Every TIMBR CORE is crafted from real natural wood, so the grain, color, and finish are 100% unique. This isn’t just a rifle stock, it’s your rifle stock.",
+      ],
+    },
+    {
+      title: "MODERN ACCURACY, CLASSIC FEEL",
+      paragraphs: [
+        "Inside that smooth walnut exterior is an aluminum micro-chassis with V-block bedding. That means precise action fit, no flex, and repeatable groups, every time.",
+      ],
+    },
+    {
+      title: "TRADITIONAL IS UPGRADED",
+      paragraphs: [
+        "Ergonomic cues from our chassis systems, like refined grip angles, LOP spacers, and improved geometry, make the TIMBR CORE more comfortable to shoot, without losing the classic look and feel of a wood stock.",
+      ],
+    },
+    {
+      title: "SOAKS UP RECOIL",
+      paragraphs: [
+        "Wood naturally dampens felt recoil, giving you a dead-stable shot. That means spotting your trace, staying on target, and making faster follow-ups.",
       ],
     },
   ],
@@ -321,23 +358,25 @@ function ChassisTabs({
           ) : null}
         </>
       ))}
-      {panel("included", (
-        <>
-          <h3>What's Included</h3>
-          <ul className="mdt-included-text">
-            {product.included.map((item) => (
-              <li key={item.name}>{item.name}</li>
-            ))}
-          </ul>
-        </>
-      ))}
+      {product.included.length > 0
+        ? panel("included", (
+            <>
+              <h3>What's Included</h3>
+              <ul className="mdt-included-text">
+                {product.included.map((item) => (
+                  <li key={item.name}>{item.name}</li>
+                ))}
+              </ul>
+            </>
+          ))
+        : null}
     </>
   );
 
   return (
     <section className="house-tabs mdt-product-tabs" aria-label={`${product.name} details`}>
       <div className="house-tablist" role="tablist">
-        {CHASSIS_TABS.map((item) => (
+        {CHASSIS_TABS.filter((item) => item.id !== "included" || product.included.length > 0).map((item) => (
           <button
             key={item.id}
             type="button"
@@ -363,6 +402,7 @@ const CHASSIS_TITLE: Record<string, string> = {
   "acc-elite": "ACC Elite Chassis",
   "acc-premier-gen2": "ACC Premier Gen 2",
   hnt26: "HNT26 Chassis",
+  timbr: "TIMBR CORE",
 };
 
 function chassisTitle(product: MdtProduct) {
@@ -399,11 +439,55 @@ function ChassisFeatures({ features, label }: { features: MdtProduct["features"]
   );
 }
 
+const TIMBR_METALS = [
+  {
+    name: "Hunting Bottom Metal",
+    src: "/images/brands/mdt/timbr/HUNTING-BOTTOM-METAL.avif",
+    copy: "Low profile with minimal snag points. Lockable mag latch eliminates accidental mag releases. Corrosion-resistant hardware. AICS magazine compatible.",
+  },
+  {
+    name: "Precision Bottom Metal",
+    src: "/images/brands/mdt/timbr/Precision-Bottom-Metal.avif",
+    copy: "Integrated barricade stop protecting the magazine. Adjustable mag latch for fine-tuned magazine fitment. Flared magwell for quick and easy mag changes. AICS magazine compatible.",
+  },
+  {
+    name: "Core Bottom Metal",
+    src: "/images/brands/mdt/timbr/Core-Bottom-Metal.avif",
+    copy: "Anodized 6061-T6 aluminum. Compatible with MDT Adjustable Mag Latch. AICS magazine compatible. Ambidextrous magazine latch.",
+  },
+] as const;
+
+function TimbrAfterTabs() {
+  return (
+    <>
+      <figure className="mdt-timbr-dimensions">
+        <img
+          src="/images/brands/mdt/timbr/TMBR-Walnut-Dimensions.avif"
+          alt="TMBR Walnut Dimensions"
+        />
+      </figure>
+      <section className="mdt-timbr-metals" aria-label="MDT bottom metals">
+        <h3>MDT BOTTOM METALS</h3>
+        <p>The MDT TIMBR CORE requires a bottom metal with AICS magazine compatibility.</p>
+        <div className="mdt-timbr-metal-grid">
+          {TIMBR_METALS.map((metal) => (
+            <article className="mdt-timbr-metal" key={metal.name}>
+              <img src={encodeURI(metal.src)} alt="" />
+              <h4>{metal.name}</h4>
+              <p>{metal.copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
 function ChassisProductBlock({ product }: { product: MdtProduct }) {
   const intro = CHASSIS_INTRO[product.id] ?? [];
   const benefits = CHASSIS_BENEFITS[product.id] ?? [];
   const title = chassisTitle(product);
-  const tabsOnLeft = product.id === "acc-elite" || product.id === "acc-premier-gen2" || product.id === "hnt26";
+  const tabsOnLeft = product.id === "acc-elite" || product.id === "acc-premier-gen2" || product.id === "hnt26" || product.id === "timbr";
   return (
     <section id={product.id} className={tabsOnLeft ? "mdt-product mdt-chassis mdt-chassis-tabs-left" : "mdt-product mdt-chassis"}>
       <div className="mdt-chassis-column">
@@ -415,8 +499,13 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
           {tabsOnLeft ? (
             <>
               <div className="mdt-chassis-copy">
-                {intro.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                {intro.map((paragraph, index) => (
+                  <p
+                    key={paragraph}
+                    className={product.id === "timbr" && index === 0 ? "mdt-timbr-kicker" : undefined}
+                  >
+                    {paragraph}
+                  </p>
                 ))}
               </div>
               <ChassisTabs product={product} benefits={benefits} pin />
@@ -440,6 +529,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
           )}
         </div>
         {tabsOnLeft ? null : <ChassisTabs product={product} benefits={benefits} />}
+        {product.id === "timbr" ? <TimbrAfterTabs /> : null}
         <MdtFilms product={product} />
       </div>
     </section>

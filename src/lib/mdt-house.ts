@@ -284,6 +284,61 @@ export const mdtProducts: MdtProduct[] = [
       { title: "HNT26", url: "https://youtu.be/S0AP9UAnvJI" },
     ],
   },
+  {
+    id: "timbr",
+    slug: "mdt-timbr-core",
+    name: "TIMBR CORE",
+    heroImage: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Side.webp",
+    heroAlt: "TIMBR CORE",
+    cartImage: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Side.webp",
+    quoteHref: "/customise?lock=mdt&product=timbr",
+    features: [
+      { caption: "22 degree grip angle", src: "/images/brands/mdt/timbr/22-degree-grip-angle.avif" },
+      { caption: "Aluminium Micro-Chassis", src: "/images/brands/mdt/timbr/Aluminium-Micro-Chassis.avif" },
+      { caption: "Compatible with AICS Magazines", src: "/images/brands/mdt/timbr/Compatible-with-AICS-Magazines.avif" },
+      { caption: "Dual Back and Forend Sling Studs", src: "/images/brands/mdt/timbr/Dual-Back-and-Forend-Sling-Studs.avif" },
+    ],
+    specs: [
+      {
+        title: "Materials / finish",
+        lines: ["Clear coated black walnut. Clear coated laminate birch. Aluminum micro-chassis."],
+      },
+      {
+        title: "Weight",
+        lines: [
+          "Without bottom metal: 2.6 lbs.",
+          "With MDT CORE Bottom Metal: 2.83 lbs.",
+          "With MDT Hunting Bottom Metal: 2.81 lbs.",
+          "With MDT Precision Bottom Metal: 2.92 lbs.",
+        ],
+      },
+      {
+        title: "Length of pull",
+        lines: ['1" via 1/4" spacers.', '13.6"–14.6", shortest to longest.'],
+      },
+      {
+        title: "Magazine compatibility",
+        lines: ["AICS magazine compatible using an MDT CORE bottom metal."],
+      },
+      { title: "Overall length", lines: ['32.6"'] },
+      { title: "Forend length", lines: ['11"'] },
+    ],
+    included: [],
+    lifestyle: [
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Side.webp", caption: "TIMBRCore Walnut Side" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Back-Right.webp", caption: "TIMBRCore Walnut Back Right" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Forend.webp", caption: "TIMBRCore Walnut Forend" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Walnut-Grip.webp", caption: "TIMBRCore Walnut Grip" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Buttstock-Walnut.webp", caption: "TIMBRCore Buttstock Walnut" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Charcoal.webp", caption: "TIMBRCore Charcoal" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Charcoal-Trigger-Guard.webp", caption: "TIMBRCore Charcoal Trigger Guard" },
+      { src: "/images/brands/mdt/timbr/TIMBRCore-Buttpad-Charcoal.webp", caption: "TIMBRCore Buttpad Charcoal" },
+    ],
+    films: [
+      { title: "TIMBR CORE", url: "https://youtu.be/qvWYGEMoTkY" },
+      { title: "TIMBR CORE", url: "https://youtu.be/OJZJRR9jM4w" },
+    ],
+  },
 ];
 
 

@@ -3164,7 +3164,7 @@ body:has(.house-mdt) {
   background: #fff;
 }
 
-/* DRT, ACC Elite, ACC Premier Gen 2, and HNT26. Width matches the Hardy banner. TMBR stays off this block. */
+/* DRT, ACC Elite, ACC Premier Gen 2, HNT26, and TIMBR CORE. Width matches the Hardy banner. */
 .mdt-product.mdt-chassis {
   border-top: 0;
   padding-top: 0;
@@ -3347,6 +3347,100 @@ body:has(.house-mdt) {
   text-align: left;
   overflow-wrap: anywhere;
   hyphens: manual;
+}
+/* TIMBR CORE only. The shared chassis row is unchanged. */
+#timbr .mdt-timbr-kicker {
+  text-align: left;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+#timbr .mdt-spec-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin-top: 12px;
+}
+#timbr .mdt-spec-grid article {
+  min-width: 0;
+}
+#timbr .mdt-spec-grid h4 {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+#timbr .mdt-spec-grid ul {
+  padding-left: 1rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+#timbr .mdt-spec-grid li {
+  text-align: left;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+#timbr .mdt-timbr-dimensions {
+  margin: 48px 0 0;
+  background: #1e1e1e;
+}
+#timbr .mdt-timbr-dimensions img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#timbr .mdt-timbr-metals {
+  margin-top: 40px;
+}
+#timbr .mdt-timbr-metals h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+#timbr .mdt-timbr-metals > p {
+  margin: 12px 0 0;
+  max-width: none;
+  color: #3e493c;
+  line-height: 1.7;
+}
+#timbr .mdt-timbr-metal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+#timbr .mdt-timbr-metal {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+#timbr .mdt-timbr-metal img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 500 / 216;
+  object-fit: contain;
+  background: #000;
+}
+#timbr .mdt-timbr-metal h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+#timbr .mdt-timbr-metal p {
+  margin: 0;
+  color: #3e493c;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+@media (max-width: 800px) {
+  #timbr .mdt-timbr-metal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #timbr .mdt-spec-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .mdt-tab-stack {
   display: grid;

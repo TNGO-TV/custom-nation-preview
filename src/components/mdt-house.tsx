@@ -1,15 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
-import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { youtubeId } from "@/lib/brand-editorial";
 import { photos } from "@/lib/configurator-photos";
-import {
-  mdtChassisChooser,
-  mdtHero,
-  mdtProducts,
-  type MdtProduct,
-} from "@/lib/mdt-house";
+import { mdtHero, mdtProducts, type MdtProduct } from "@/lib/mdt-house";
 import type { Brand } from "@/lib/catalogue";
 
 /** Real YouTube embeds — never empty black rectangles. */
@@ -571,6 +565,32 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   );
 }
 
+const MDT_STORY_LEAD =
+  "MDT was born out of a single purpose: to provide better value and better accuracy for precision rifles. The first MDT chassis was developed from the ground up based on the needs of shooters.";
+
+const MDT_STORY_TAGLINE = "A passion for precision & Innovation";
+
+const MDT_STORY_BODY = [
+  "Our engineers verified every function and feature based on the input from competitive shooters. The end results was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",
+  "Today, MDT chassis, magazines and accessories are still developed the same way.",
+  "We collaborate, question and verify our concepts with precision shooters from around the globe to ensure that every MDT product is designed with the same single purpose: to provide our customers with the absolute best product possible.",
+] as const;
+
+const MDT_VALUES = [
+  {
+    title: "PURPOSEFUL",
+    copy: "We do everything with a clear and defined purpose. Putting our best into each project that we’re a part of, continuously asking “How could this be better for our customer?”",
+  },
+  {
+    title: "CAPABLE",
+    copy: "We are extremely capable in our roles. It is an ongoing process of improvement, and we never stop learning",
+  },
+  {
+    title: "LEGENDARY",
+    copy: "To be Legendary is to be “celebrated or described in legend”. We go above and beyond, leaving a lasting impression in every product that we create, every customer interacted with, and every relationship we nurture.",
+  },
+] as const;
+
 export function MdtHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-mdt fit-cover">
@@ -585,16 +605,26 @@ export function MdtHouse({ brand }: { brand: Brand }) {
       </section>
 
       <div className="wrap brand-house-body">
-        <nav className="mdt-range-nav" aria-label="MDT chassis">
-          <HousePhotoScroller
-            label="MDT chassis lifestyle"
-            photos={mdtChassisChooser.map((item) => ({
-              src: item.src,
-              caption: item.caption,
-              href: item.href,
-            }))}
-          />
-        </nav>
+        <section className="mdt-brand-story" aria-label="MDT">
+          <p className="mdt-story-lead">{MDT_STORY_LEAD}</p>
+          <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
+          <p className="mdt-story-tagline">{MDT_STORY_TAGLINE}</p>
+          <div className="mdt-story-body">
+            {MDT_STORY_BODY.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+        <section className="mdt-values" aria-label="How MDT works">
+          <div className="mdt-values-inner">
+            {MDT_VALUES.map((item) => (
+              <article key={item.title}>
+                <h2>{item.title}</h2>
+                <p>{item.copy}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
         {mdtProducts.map((product) => (
           <ChassisProductBlock product={product} key={product.id} />

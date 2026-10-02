@@ -263,6 +263,128 @@ const DRT_PHOTOS = [
   { src: photos.mdt.drtFde, alt: "DRT Chassis System, FDE" },
 ] as const;
 
+const DRT_BENEFITS = [
+  {
+    title: "NIGHT HUNTING PREPARED",
+    body: "The full-length 20 MOA NV bridge keeps your clip-on locked in true alignment with your riflescope. A rigid forend and bridge system keep that alignment from wandering under pressure, so your sight picture stays clean and your zero stays consistent in the dark.",
+  },
+  {
+    title: "MORE GROUND, MORE OPPORTUNITY",
+    body: "A heavy chassis wears on you long before the shot ever presents itself, and tired muscles mean an elevated heart rate, shakier hold, and a harder time settling the crosshair right when it counts. Magnesium construction holds the whole system to 3.2 lbs without giving up the strength you need behind the glass, so you're steady and settled when the moment finally comes, not gassed from the walk in.",
+  },
+  {
+    title: "ZERO ONCE.",
+    body: "Magnesium structure, an aluminum ARCA rail and NV bridge reinforce the forend against the flex that causes point of impact shift. Loaded on a bipod, braced on a tripod, or shooting off a bag, the zero holds.",
+  },
+  {
+    title: "ACCESSORIES READY",
+    body: "A bolted-on ARCA rail, M-LOK mounting points, and offset Picatinny rail give your tripod, rangefinder, and IR laser their own dedicated space. Nothing fights for room when it's time to move fast.",
+  },
+] as const;
+
+const DRT_TABS = [
+  { id: "benefits", label: "Benefits" },
+  { id: "spec", label: "Specification" },
+  { id: "included", label: "What's Included" },
+] as const;
+
+type DrtTab = (typeof DRT_TABS)[number]["id"];
+
+function DrtTabs({ product }: { product: MdtProduct }) {
+  const [tab, setTab] = useState<DrtTab>("benefits");
+
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    const prefix = `${product.id}-`;
+    if (!hash.startsWith(prefix)) return;
+    const id = hash.slice(prefix.length);
+    if (id === "benefits" || id === "spec" || id === "included") setTab(id);
+  }, [product.id]);
+
+  function selectTab(id: DrtTab) {
+    setTab(id);
+    window.history.replaceState(null, "", `#${product.id}-${id}`);
+  }
+
+  return (
+    <section className="house-tabs mdt-product-tabs" aria-label={`${product.name} details`}>
+      <div className="house-tablist" role="tablist">
+        {DRT_TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`tab-${product.id}-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`panel-${product.id}-${item.id}`}
+            className={tab === item.id ? "selected" : undefined}
+            onClick={() => selectTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "benefits" ? (
+        <div
+          className="house-tab-panel"
+          role="tabpanel"
+          id={`panel-${product.id}-benefits`}
+          aria-labelledby={`tab-${product.id}-benefits`}
+        >
+          <div className="mdt-drt-benefits">
+            {DRT_BENEFITS.map((item) => (
+              <article className="mdt-drt-benefit" key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "spec" ? (
+        <div
+          className="house-tab-panel"
+          role="tabpanel"
+          id={`panel-${product.id}-spec`}
+          aria-labelledby={`tab-${product.id}-spec`}
+        >
+          <h3>Specifications</h3>
+          <div className="mdt-spec-grid">
+            {product.specs.map((group) => (
+              <article key={group.title}>
+                <h4>{group.title}</h4>
+                <ul>
+                  {group.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {tab === "included" ? (
+        <div
+          className="house-tab-panel"
+          role="tabpanel"
+          id={`panel-${product.id}-included`}
+          aria-labelledby={`tab-${product.id}-included`}
+        >
+          <h3>What's Included</h3>
+          <ul className="mdt-included-text">
+            {product.included.map((item) => (
+              <li key={item.name}>{item.name}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function DrtPhotoSlider() {
   const [index, setIndex] = useState(0);
   const count = DRT_PHOTOS.length;
@@ -348,19 +470,19 @@ function DrtProductBlock({ product }: { product: MdtProduct }) {
   return (
     <section id={product.id} className="mdt-product mdt-product-drt">
       <div className="mdt-drt-column">
-        <h2 className="mdt-drt-name">
-          <span className="mdt-drt-rule" aria-hidden="true" />
-          {product.name}
-        </h2>
+        <div className="mdt-drt-head">
+          <h2 className="mdt-drt-name">
+            <span className="mdt-drt-rule" aria-hidden="true" />
+            {product.name}
+          </h2>
+          <DrtPhotoSlider />
+        </div>
         <div className="mdt-drt-copy">
           {DRT_STORY.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
-        <div className="mdt-drt-split">
-          <DrtPhotoSlider />
-          <ProductTabs product={product} />
-        </div>
+        <DrtTabs product={product} />
         <DrtFeatureStrip product={product} />
         <MdtFilms product={product} />
       </div>

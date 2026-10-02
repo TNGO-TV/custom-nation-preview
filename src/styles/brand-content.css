@@ -3144,6 +3144,10 @@
 .mdt-product.mdt-product-drt {
   border-top: 0;
   padding-top: 0;
+  background: #fff;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
 }
 .mdt-drt-column {
   width: min(1100px, calc(100vw - 48px));
@@ -3168,8 +3172,17 @@
   background: var(--red);
   flex: none;
 }
+.mdt-drt-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: center;
+}
+.mdt-drt-head > * {
+  min-width: 0;
+}
 .mdt-drt-copy {
-  margin-top: 22px;
+  margin-top: 28px;
   display: grid;
   gap: 16px;
   max-width: none;
@@ -3181,19 +3194,31 @@
   font-size: 1.02rem;
   line-height: 1.7;
 }
-.mdt-drt-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28px 40px;
-  align-items: start;
-  margin-top: 32px;
-}
-.mdt-drt-split > * {
-  min-width: 0;
-}
 .mdt-product-drt .mdt-product-tabs {
+  margin-top: 32px;
   padding: 0;
   border-top: 0;
+  background: #fff;
+}
+.mdt-drt-benefits {
+  display: grid;
+  gap: 22px;
+}
+.mdt-drt-benefit h3 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+}
+.mdt-product-drt .mdt-drt-benefit p {
+  margin: 0;
+  max-width: none;
+  color: #3e493c;
+  line-height: 1.7;
+}
+.mdt-product-drt .mdt-included-text li {
+  background: #fff;
 }
 .mdt-drt-slider {
   min-width: 0;
@@ -3308,7 +3333,7 @@
   aspect-ratio: 16 / 9;
 }
 @media (max-width: 800px) {
-  .mdt-drt-split {
+  .mdt-drt-head {
     grid-template-columns: minmax(0, 1fr);
   }
 }

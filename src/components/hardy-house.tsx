@@ -6,6 +6,7 @@ import { Link } from "@/components/site-chrome";
 import {
   hardyDifference,
   hardyDifferencePhoto,
+  hardyFilms,
   hardyHero,
   hardyHeroImage,
   hardyHybridBanner,
@@ -23,7 +24,7 @@ import type { Brand } from "@/lib/catalogue";
 const MODEL_TABS = [
   { id: "intro", label: "Intro" },
   { id: "specs", label: "Specifications" },
-  { id: "videos", label: "Videos" },
+  { id: "features", label: "Features" },
 ] as const;
 
 type ModelTab = (typeof MODEL_TABS)[number]["id"];
@@ -82,12 +83,14 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
   const [tab, setTab] = useState<ModelTab>("intro");
   return (
     <article id={model.id} className="hardy-model" aria-label={model.headline}>
-      <HardySlider frames={model.photos} label={model.headline} />
       <div className="hardy-model-copy">
         <div className="hardy-logo-slot">
           <img src={photoSrc(model.logo)} alt="" />
         </div>
-        <h3>{model.headline}</h3>
+        <h3 className="hardy-name">
+          <span className="hardy-rule" aria-hidden="true" />
+          {model.headline}
+        </h3>
         <div className="house-tablist" role="tablist" aria-label={`${model.headline} details`}>
           {MODEL_TABS.map((item) => (
             <button
@@ -125,14 +128,6 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
                   ))}
                 </ul>
               ) : null}
-              <div className="hardy-features">
-                {model.features.map((feature) => (
-                  <article key={feature.title}>
-                    <h4>{feature.title}</h4>
-                    <p>{feature.body}</p>
-                  </article>
-                ))}
-              </div>
             </>
           ) : null}
           {tab === "specs" ? (
@@ -145,9 +140,19 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
               ))}
             </dl>
           ) : null}
-          {tab === "videos" && model.film ? <FilmPlayer item={model.film} /> : null}
+          {tab === "features" ? (
+            <div className="hardy-features">
+              {model.features.map((feature) => (
+                <article key={feature.title}>
+                  <h4>{feature.title}</h4>
+                  <p>{feature.body}</p>
+                </article>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
+      <HardySlider frames={model.photos} label={model.headline} />
     </article>
   );
 }
@@ -211,7 +216,7 @@ function HardyQuote({ brandSlug }: { brandSlug: string }) {
   }
 
   return (
-    <section id="quote" className="hardy-section hardy-quote" aria-label="GET YOUR QUOTE">
+    <div className="hardy-quote">
       <h2>GET YOUR QUOTE</h2>
       {doneId ? (
         <p className="hardy-quote-status" role="status">
@@ -327,7 +332,7 @@ function HardyQuote({ brandSlug }: { brandSlug: string }) {
           </button>
         </form>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -355,7 +360,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
 
       <p className="hardy-slogan">{hardySlogan}</p>
 
-      <div className="wrap hardy-body">
+      <div className="hardy-column hardy-body">
         <section className="hardy-section" aria-label="THE HARDY DIFFERENCE">
           <h2>THE HARDY DIFFERENCE</h2>
           <div className="house-tablist" role="tablist" aria-label="THE HARDY DIFFERENCE">
@@ -404,7 +409,20 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           ))}
         </section>
 
-        <HardyQuote brandSlug={brand.slug} />
+        <section id="quote" className="hardy-section hardy-quote-row" aria-label="GET YOUR QUOTE">
+          <HardyQuote brandSlug={brand.slug} />
+          <aside className="hardy-class" aria-label="Class Hardy.">
+            <h2 className="hardy-name">
+              <span className="hardy-rule" aria-hidden="true" />
+              Class Hardy.
+            </h2>
+            <div className="hardy-films">
+              {hardyFilms.map((film) => (
+                <FilmPlayer key={film.url} item={film} />
+              ))}
+            </div>
+          </aside>
+        </section>
       </div>
     </main>
   );

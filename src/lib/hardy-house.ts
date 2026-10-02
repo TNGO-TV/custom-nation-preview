@@ -57,20 +57,32 @@ export type HardyModel = {
   specs: HardyFact[];
   features: HardyFeature[];
   photos: HardyFrame[];
-  film?: BrandFilm;
 };
 
-const hybridFilm: BrandFilm = {
-  title: "",
-  description: "",
-  url: "https://www.youtube.com/watch?v=Vkzh2UA4hSI",
-};
+/** Hardy clips from The Custom Nation channel. */
+export const hardyFilms: BrandFilm[] = [
+  {
+    title: "Hardy Rifle launching in South Africa",
+    description: "",
+    url: "https://www.youtube.com/shorts/eP-p1OvEj1o",
+  },
+  {
+    title: "Hardy Rifle Project X Hunter",
+    description: "",
+    url: "https://www.youtube.com/shorts/2KQNkY_yhZU",
+  },
+  {
+    title: "Hardy Rifle Project X Carbon Hunter",
+    description: "",
+    url: "https://www.youtube.com/shorts/-UOdvwzb0AM",
+  },
+];
 
 export const hardyModels: HardyModel[] = [
   {
     id: "hybrid",
     logo: `${ROOT}/logos/The Hybrid.jpeg`,
-    headline: "THE ULTIMATE SWITCH BARREL RIFLE",
+    headline: "The ultimate switch barrel rifle",
     intro: [
       "The pinnacle of modern firearm innovation combines cutting-edge engineering with uncompromising field performance. Its advanced buttress thread primary extraction feature ensures flawless cycling, while carbon-fibre construction provides the lightweight strength needed for long-range accuracy.",
       "Built for versatility, it allows effortless barrel and calibre changes, enabling shooters to adapt to any environment or mission. Precision, adaptability, and performance without compromise.",
@@ -106,12 +118,11 @@ export const hardyModels: HardyModel[] = [
       shot("hybrid", "Hardy_CASO_SamY_2024-129.jpg"),
       shot("hybrid", "Hardy_CASO_SamY_2024-18.jpg"),
     ],
-    film: hybridFilm,
   },
   {
     id: "project-x",
     logo: `${ROOT}/logos/Project X.jpeg`,
-    headline: "INTRODUCING PROJECT X",
+    headline: "Project X",
     intro: [
       "Purpose-built for shooters demanding uncompromising performance, the Project X shares advanced engineering with the Hybrid, featuring carbon-fibre construction for lightweight strength and long precision. It ensures flawless cycling with its buttress thread advanced primary extraction feature. For those seeking precision without barrel changes, this is the ultimate single-calibre solution.",
     ],
@@ -141,7 +152,7 @@ export const hardyModels: HardyModel[] = [
   {
     id: "project-x-hunter",
     logo: `${ROOT}/logos/Project X Hunter.jpeg`,
-    headline: "INTRODUCING PROJECT X HUNTER",
+    headline: "Project X Hunter",
     intro: [
       "Purpose-built for hunters who value accuracy, dependability, and weight, it is the lightest rifle we produce, perfect for long days in the field and challenging terrain. The Project X Hunter combines proven engineering with streamlined, weight-conscious build for unmatched handling and performance in a conventional hunting platform.",
     ],
@@ -176,7 +187,7 @@ export const hardyModels: HardyModel[] = [
   {
     id: "project-x-carbon-hunter",
     logo: `${ROOT}/logos/Project X Carbon Hunter.jpeg`,
-    headline: "INTRODUCING PROJECT X CARBON HUNTER",
+    headline: "Project X Carbon Hunter",
     intro: [
       "Born from the same spirit of innovation and precision that defined our previous rifles. This rifle refines these strengths into a rifle purpose-built for traditional hunting applications delivering a firearm that is both rooted in our legacy and suited to real hunting environments.",
     ],

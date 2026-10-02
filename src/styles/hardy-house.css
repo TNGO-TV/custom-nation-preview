@@ -57,9 +57,17 @@
   margin-top: 20px;
 }
 
+.house-hardy .hardy-column,
+.house-hardy .hardy-slogan {
+  width: min(1100px, calc(100% - 48px));
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
 .hardy-slogan {
-  margin: 0;
-  padding: 72px 24px;
+  margin: 0 auto;
+  padding: 72px 0;
   text-align: center;
   color: var(--ink);
   font-size: clamp(1.2rem, 2.1vw, 1.65rem);
@@ -132,9 +140,22 @@
   border-top: 1px solid var(--border);
 }
 
+.hardy-name {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  max-width: none;
+}
+
+.hardy-rule {
+  width: 3px;
+  background: var(--red);
+  flex: none;
+}
+
 .hardy-model-copy h3 {
   margin: 14px 0 14px;
-  max-width: 22ch;
+  max-width: none;
   color: var(--ink);
   font-size: clamp(1.35rem, 2vw, 1.85rem);
   line-height: 1.12;
@@ -297,8 +318,8 @@
 }
 
 .hardy-banner {
-  width: min(1100px, 100%);
-  margin: 8px auto 48px;
+  width: 100%;
+  margin: 8px 0 48px;
 }
 
 .hardy-banner img {
@@ -307,17 +328,48 @@
   height: auto;
 }
 
-.hardy-quote {
+.hardy-quote-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
   scroll-margin-top: 96px;
   padding-top: 28px;
   border-top: 1px solid var(--border);
 }
 
+.hardy-quote {
+  min-width: 0;
+}
+
 .hardy-quote form {
   display: grid;
   gap: 14px;
-  max-width: 720px;
+  max-width: none;
   margin-top: 8px;
+}
+
+.hardy-class {
+  min-width: 0;
+}
+
+.hardy-films {
+  display: grid;
+  gap: 18px;
+}
+
+.house-hardy .hardy-films .library-film {
+  margin: 0;
+}
+
+.house-hardy .hardy-films .library-player {
+  width: 100%;
+  aspect-ratio: 9 / 16 !important;
+}
+
+.house-hardy .hardy-films .film-load {
+  background-size: cover;
+  background-position: center;
 }
 
 .hardy-quote-choice {
@@ -361,7 +413,7 @@
 
 @media (max-width: 800px) {
   .hardy-slogan {
-    padding: 48px 20px;
+    padding: 48px 0;
   }
 
   .hardy-hero-shade {
@@ -380,7 +432,8 @@
   }
 
   .hardy-difference,
-  .hardy-model {
+  .hardy-model,
+  .hardy-quote-row {
     grid-template-columns: 1fr;
   }
 

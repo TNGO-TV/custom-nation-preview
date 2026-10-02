@@ -3824,3 +3824,27 @@ body:has(.house-mdt) {
 @media (max-width: 560px) {
   .brand-product-slots { grid-template-columns: 1fr; }
 }
+
+/* /brands/mdt section spacing. Other brand houses keep their own gaps. */
+.house-mdt .mdt-product.mdt-chassis {
+  padding-bottom: 0;
+}
+.house-mdt .mdt-chassis .mdt-product-films {
+  padding-bottom: 0;
+}
+.house-mdt .mdt-product.mdt-chassis + .mdt-product.mdt-chassis .mdt-chassis-column {
+  padding-top: 95px;
+}
+.house-mdt .mdt-chassis-tabs-left .mdt-product-tabs {
+  margin-top: 20px;
+}
+.house-mdt .mdt-chassis-tabs-left .mdt-product-films {
+  margin-top: 64px;
+}
+.house-mdt .brand-product-line {
+  margin-top: 120px;
+  padding-top: 40px;
+}
+.house-mdt .brand-product-quote {
+  margin-top: 96px;
+}

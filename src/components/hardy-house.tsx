@@ -5,6 +5,7 @@ import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import {
   hardyDifference,
+  hardyDifferencePhoto,
   hardyHero,
   hardyHeroImage,
   hardyHybridBanner,
@@ -381,6 +382,11 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             aria-labelledby={`hardy-difference-${panel.id}-tab`}
           >
             <p>{panel.body}</p>
+            <figure className="hardy-difference-photo">
+              <div className="hardy-slider-frame">
+                <img src={photoSrc(hardyDifferencePhoto)} alt="" />
+              </div>
+            </figure>
           </div>
         </section>
 

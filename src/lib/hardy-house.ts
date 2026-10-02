@@ -41,12 +41,9 @@ function shot(folder: string, file: string): HardyFrame {
   return { src: `${ROOT}/${folder}/${file}` };
 }
 
-function missing(file: string): HardyFrame {
-  return { missing: file };
-}
-
 export const hardyHeroImage = `${ROOT}/page/Hardy Rifle Hero Image.jpeg`;
 export const hardyHybridBanner = `${ROOT}/page/Hardy Rifle Hybrid Banner.png`;
+export const hardyDifferencePhoto = `${ROOT}/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg`;
 
 export type HardyFact = { label: string; value: string };
 export type HardyFeature = { title: string; body: string };
@@ -103,9 +100,9 @@ export const hardyModels: HardyModel[] = [
       },
     ],
     photos: [
-      missing("2Q7A9538.jpg"),
-      missing("2Q7A9587.jpg"),
-      missing("hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg"),
+      shot("hybrid", "2Q7A9538.jpg"),
+      shot("hybrid", "2Q7A9587.jpg"),
+      shot("hybrid", "hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg"),
       shot("hybrid", "Hardy_CASO_SamY_2024-129.jpg"),
       shot("hybrid", "Hardy_CASO_SamY_2024-18.jpg"),
     ],
@@ -134,11 +131,11 @@ export const hardyModels: HardyModel[] = [
       },
     ],
     photos: [
-      missing("20241014-DSC_5789.jpg"),
+      shot("project-x", "20241014-DSC_5789.jpg"),
       shot("project-x", "8b10a8_3247a199782947d5a269444099ec00c7~mv2.avif"),
-      missing("DSC_3022.jpg"),
-      missing("PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg"),
-      missing("project-x-take-6-custom-nation-tactical-nation.jpg"),
+      shot("project-x", "DSC_3022.jpg"),
+      shot("project-x", "PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg"),
+      shot("project-x", "project-x-take-6-custom-nation-tactical-nation.jpg"),
     ],
   },
   {
@@ -168,12 +165,12 @@ export const hardyModels: HardyModel[] = [
       },
     ],
     photos: [
-      missing("CamHenderson_GohuntNZ_2025-294.jpg"),
-      missing("CamHenderson_GohuntNZ_2025-342.jpg"),
-      missing("CamHenderson_GohuntNZ_2025-348.jpg"),
-      missing("CamHenderson_GohuntNZ_2025-389.jpg"),
-      missing("hadry-rilfe-project-hunter-custom-nation.jpg"),
-      missing("hardy-rifle-project-x-hunter-custom-nation.jpg"),
+      shot("project-x-hunter", "CamHenderson_GohuntNZ_2025-294.jpg"),
+      shot("project-x-hunter", "CamHenderson_GohuntNZ_2025-342.jpg"),
+      shot("project-x-hunter", "CamHenderson_GohuntNZ_2025-348.jpg"),
+      shot("project-x-hunter", "CamHenderson_GohuntNZ_2025-389.jpg"),
+      shot("project-x-hunter", "hadry-rilfe-project-hunter-custom-nation.jpg"),
+      shot("project-x-hunter", "hardy-rifle-project-x-hunter-custom-nation.jpg"),
     ],
   },
   {
@@ -199,9 +196,9 @@ export const hardyModels: HardyModel[] = [
       },
     ],
     photos: [
-      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1.jpg"),
-      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2.jpg"),
-      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg"),
+      shot("project-x-carbon-hunter", "project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1.jpg"),
+      shot("project-x-carbon-hunter", "project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2.jpg"),
+      shot("project-x-carbon-hunter", "project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg"),
     ],
   },
 ];

@@ -87,7 +87,14 @@
 }
 
 .hardy-difference {
-  max-width: 68ch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+}
+
+.hardy-difference-photo {
+  margin: 0;
 }
 
 .hardy-quote-choice input {

@@ -3509,13 +3509,17 @@ body:has(.house-mdt) {
   text-overflow: clip;
   text-align: center;
 }
-/* ACC Elite kept a two-line caption slot before the shared one-line size.
-   Hold that slot so the photo well stays at its previous dimensions. */
+/* The shared one-line caption is shorter than the old Elite slot.
+   Park that difference under the quad so the photo wells stay put. */
 @media (min-width: 801px) {
-  #acc-elite .mdt-feature-quad-tile figcaption {
-    height: calc(0.95rem * 1.35 * 2);
-    min-height: calc(0.95rem * 1.35 * 2);
-    max-height: calc(0.95rem * 1.35 * 2);
+  #acc-elite .mdt-feature-quad {
+    container-type: inline-size;
+  }
+  #acc-elite .mdt-feature-quad::after {
+    content: "";
+    display: block;
+    grid-column: 1 / -1;
+    height: calc(2 * (0.95rem * 1.35 * 2 - 1.2 * 2.74 * (100cqi - 16px) / 200) - 16px);
   }
 }
 /* DRT only. Three films on the left, tabs on the right half. */

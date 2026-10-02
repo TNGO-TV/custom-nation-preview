@@ -19,9 +19,11 @@ import { Route as CustomiseRouteImport } from './routes/customise'
 import { Route as ExperienceRouteImport } from './routes/experience'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OperationsRouteImport } from './routes/operations'
+import { Route as OpticsRouteImport } from './routes/optics'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
+import { Route as SuppressorsRouteImport } from './routes/suppressors'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
 import { Route as UsaRouteImport } from './routes/usa'
@@ -82,6 +84,11 @@ const OperationsRoute = OperationsRouteImport.update({
   path: '/operations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpticsRoute = OpticsRouteImport.update({
+  id: '/optics',
+  path: '/optics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -95,6 +102,11 @@ const SaleRoute = SaleRouteImport.update({
 const SpecialsRoute = SpecialsRouteImport.update({
   id: '/specials',
   path: '/specials',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuppressorsRoute = SuppressorsRouteImport.update({
+  id: '/suppressors',
+  path: '/suppressors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -154,9 +166,11 @@ export interface FileRoutesByFullPath {
   '/experience': typeof ExperienceRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
+  '/optics': typeof OpticsRoute
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -178,9 +192,11 @@ export interface FileRoutesByTo {
   '/experience': typeof ExperienceRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
+  '/optics': typeof OpticsRoute
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -203,9 +219,11 @@ export interface FileRoutesById {
   '/experience': typeof ExperienceRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
+  '/optics': typeof OpticsRoute
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -229,9 +247,11 @@ export interface FileRouteTypes {
     | '/experience'
     | '/news'
     | '/operations'
+    | '/optics'
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/suppressors'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -253,9 +273,11 @@ export interface FileRouteTypes {
     | '/experience'
     | '/news'
     | '/operations'
+    | '/optics'
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/suppressors'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -277,9 +299,11 @@ export interface FileRouteTypes {
     | '/experience'
     | '/news'
     | '/operations'
+    | '/optics'
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/suppressors'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -302,9 +326,11 @@ export interface RootRouteChildren {
   ExperienceRoute: typeof ExperienceRoute
   NewsRoute: typeof NewsRoute
   OperationsRoute: typeof OperationsRoute
+  OpticsRoute: typeof OpticsRoute
   PrivacyRoute: typeof PrivacyRoute
   SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
+  SuppressorsRoute: typeof SuppressorsRoute
   TermsRoute: typeof TermsRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
   UsaRoute: typeof UsaRoute
@@ -388,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OperationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/optics': {
+      id: '/optics'
+      path: '/optics'
+      fullPath: '/optics'
+      preLoaderRoute: typeof OpticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -407,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/specials'
       fullPath: '/specials'
       preLoaderRoute: typeof SpecialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suppressors': {
+      id: '/suppressors'
+      path: '/suppressors'
+      fullPath: '/suppressors'
+      preLoaderRoute: typeof SuppressorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -486,9 +526,11 @@ const rootRouteChildren: RootRouteChildren = {
   ExperienceRoute: ExperienceRoute,
   NewsRoute: NewsRoute,
   OperationsRoute: OperationsRoute,
+  OpticsRoute: OpticsRoute,
   PrivacyRoute: PrivacyRoute,
   SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
+  SuppressorsRoute: SuppressorsRoute,
   TermsRoute: TermsRoute,
   TermsOfUseRoute: TermsOfUseRoute,
   UsaRoute: UsaRoute,

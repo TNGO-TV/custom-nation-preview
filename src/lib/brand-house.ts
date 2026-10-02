@@ -18,6 +18,8 @@ const lead: Record<string, string> = {
 
 const fieldShot = new Set([
   "hardy",
+  "grayboe",
+  "voere",
   "mdt",
   "american-rifle-company",
   "falcon-optics",

@@ -1838,9 +1838,10 @@
   bottom: 0;
   top: auto;
   width: min(1360px, calc(100% - 48px)) !important;
-  max-width: min(42rem, calc(100% - 48px)) !important;
+  max-width: min(1360px, calc(100% - 48px)) !important;
   margin-left: auto !important;
   margin-right: auto !important;
+  text-align: left;
   padding: 0 0 40px !important;
   box-sizing: border-box;
   overflow-wrap: anywhere;
@@ -2106,7 +2107,7 @@
   margin-left: auto;
   margin-right: auto;
   text-align: left;
-  max-width: min(42rem, calc(100% - 48px));
+  max-width: min(1360px, calc(100% - 48px));
 }
 .brand-house.house-hardy .brand-cinematic-image,
 .brand-house.house-ibi .brand-cinematic-image,
@@ -2568,16 +2569,17 @@
   height: auto !important;
 }
 
-/* Tight photo hero — lifestyle fills the band; CTA only, no floating H1 */
+/* Tight photo hero. Name and one line sit on the same left column as the page. */
 .arc-hero-band {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   background: var(--cream, #f9f8f5);
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-  max-height: min(62vh, 620px);
+  width: 100%;
+  height: min(68vh, 640px);
+  min-height: 420px;
+  aspect-ratio: auto;
+  max-height: none;
 }
 .arc-hero-image {
   position: absolute;
@@ -2603,18 +2605,34 @@
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 0 0 24px;
+  width: min(1360px, calc(100% - 48px));
+  max-width: min(1360px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 0 0 32px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0;
+}
+.arc-hero-copy h1 {
+  margin: 8px 0 10px;
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  line-height: 1.04;
+  color: #f4f3ed;
+}
+.arc-hero-copy > p {
+  max-width: 38ch;
+  margin: 0 0 16px;
+  color: #e8ebe4;
 }
 .arc-hero-mark {
   display: block;
-  width: min(160px, 32vw);
+  width: min(120px, 28vw);
   height: auto;
+  margin: 0 0 12px;
   filter: drop-shadow(0 2px 10px #0008);
-  /* invert dark logo onto photo if needed — keep natural first */
 }
 .arc-hero-copy .button.red,
 .arc-hero-copy a.button.red {
@@ -2623,8 +2641,11 @@
 }
 @media (max-width: 720px) {
   .arc-hero-band {
-    aspect-ratio: 4 / 5;
-    max-height: min(70vh, 560px);
+    width: 100%;
+    height: min(70vh, 520px);
+    min-height: 320px;
+    aspect-ratio: auto;
+    max-height: none;
   }
   .arc-hero-copy {
     padding-bottom: 18px;
@@ -2717,16 +2738,17 @@
   display: none; /* product names on tiles only */
 }
 
-/* P0 no black screens — Grayboe + IBI cream only (overrides earlier ink wells) */
-.brand-house.house-grayboe .brand-cinematic,
+/* IBI product hero sits contained on cream. Grayboe field photos cover the frame. */
 .brand-house.house-ibi .brand-cinematic,
-.brand-house.house-grayboe.fit-contain .brand-cinematic-image,
 .brand-house.house-ibi.fit-contain .brand-cinematic-image,
-.brand-house.house-grayboe .brand-cinematic-image,
 .brand-house.house-ibi .brand-cinematic-image {
   background: var(--cream, #f5f0e6) !important;
   object-fit: contain !important;
   object-position: center !important;
+}
+.brand-house.fit-contain .brand-cinematic {
+  height: min(62vh, 560px);
+  min-height: 380px;
 }
 .brand-house.house-grayboe .brand-range-photo,
 .brand-house.house-ibi .brand-range-photo,
@@ -2746,9 +2768,7 @@
   box-sizing: border-box;
 }
 @media (max-width: 900px) {
-  .brand-house.house-grayboe .brand-cinematic-image,
   .brand-house.house-ibi .brand-cinematic-image,
-  .brand-house.house-grayboe.fit-contain .brand-cinematic-image,
   .brand-house.house-ibi.fit-contain .brand-cinematic-image {
     background: var(--cream, #f5f0e6) !important;
     object-fit: contain !important;
@@ -2886,7 +2906,12 @@
 .brand-house.house-voere .brand-photo-frame {
   background: var(--cream, #f5f0e6) !important;
 }
-.brand-house.house-voere .brand-cinematic-image,
+.brand-house.house-voere .brand-cinematic-image {
+  object-fit: cover !important;
+  object-position: center 42% !important;
+  padding: 0 !important;
+  background: #111814 !important;
+}
 .brand-house.house-voere .brand-range-photo img,
 .brand-house.house-voere .brand-gallery-item img,
 .brand-house.house-voere .brand-photo-frame img {
@@ -2974,11 +2999,11 @@
   overflow: hidden;
   background: #111814;
   /* TIGHT — not min(88svh) white/black void */
-  height: auto;
-  min-height: 0;
+  width: 100%;
+  height: min(68vh, 640px);
+  min-height: 420px;
+  aspect-ratio: auto;
   max-height: none;
-  aspect-ratio: 16 / 9;
-  max-height: min(62vh, 620px);
 }
 .mdt-hero-image {
   position: absolute;
@@ -3136,8 +3161,11 @@
 }
 @media (max-width: 720px) {
   .mdt-hero-band {
-    aspect-ratio: 4 / 5;
-    max-height: min(70vh, 560px);
+    width: 100%;
+    height: min(70vh, 520px);
+    min-height: 320px;
+    aspect-ratio: auto;
+    max-height: none;
   }
   .mdt-hero-copy {
     padding-bottom: 20px;

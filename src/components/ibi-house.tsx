@@ -1,57 +1,48 @@
+import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
-import { photoHouseFit } from "@/lib/brand-house";
 import {
+  ibiCentrefire,
+  ibiContours,
   ibiDeuce,
   ibiDifference,
   ibiHero,
   ibiHmb,
   ibiMindset,
+  ibiOpenPhoto,
   ibiRimfire,
+  ibiTabs,
 } from "@/lib/ibi-house";
 import type { Brand } from "@/lib/catalogue";
 
-const lines = [
-  {
-    id: "stainless",
-    name: ibiDifference.stainless.title,
-    copy: "Prefit and custom stainless barrels.",
-    image: ibiDifference.stainless.image,
-  },
-  {
-    id: "carbon",
-    name: ibiDifference.carbon.title,
-    copy: "Carbon-fibre barrels. Light and stiff.",
-    image: ibiDifference.carbon.image,
-  },
-  {
-    id: "rimfire",
-    name: ibiRimfire.title,
-    copy: "Prefit and drop-in rimfire barrels.",
-    image: ibiRimfire.stills[0]?.src ?? "",
-  },
-  {
-    id: "deuce",
-    name: ibiDeuce.title,
-    copy: "IBI action.",
-    image: ibiDeuce.photos[0]?.src ?? "",
-  },
-  {
-    id: "hmb",
-    name: ibiHmb.title,
-    copy: "Tactical action.",
-    image: ibiHmb.photos[0]?.src ?? "",
-  },
-];
-
 export function IbiHouse({ brand }: { brand: Brand }) {
-  const cta = { label: "Build with IBI", href: "/customise" };
+  const contours = ibiContours();
+  const stainless = contours.filter((row) => row.family === "stainless");
+  const carbon = contours.filter((row) => row.family === "carbon");
+  const [tab, setTab] = useState<(typeof ibiTabs)[number]["id"]>("rimfire");
+
+  useEffect(() => {
+    const hash = window.location.hash.replace("#", "");
+    if (hash === "rimfire" || hash === "centrefire" || hash === "actions") setTab(hash);
+  }, []);
+
+  function selectTab(id: (typeof ibiTabs)[number]["id"]) {
+    setTab(id);
+    window.history.replaceState(null, "", `#${id}`);
+  }
 
   return (
     <main id="main" className="brand-house house-ibi fit-contain">
       <section className="brand-cinematic">
-        <img className="brand-cinematic-image" src={ibiHero} alt={brand.heroAlt || brand.name} fetchPriority="high" />
+        <img
+          className="brand-cinematic-image"
+          src={ibiHero}
+          alt={brand.heroAlt || brand.name}
+          fetchPriority="high"
+        />
         <div className="brand-cinematic-shade" />
         <div className="wrap brand-cinematic-copy">
           <p className="eyebrow">
@@ -60,52 +51,149 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           </p>
           <h1>{brand.name}</h1>
           <p>{ibiMindset}</p>
-          <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
+          <Link className="button red" href="/customise">
+            Build with IBI <ArrowUpRight size={18} />
           </Link>
         </div>
       </section>
 
-      <div className="wrap brand-house-body">
-        <section className="brand-story">
-          <h2>Precision barrels.</h2>
+      <section className="house-open">
+        <div className="wrap house-open-grid">
           <div>
-            <p>{ibiMindset}</p>
+            <p className="eyebrow">
+              <span className="red-line" />
+              IBI
+            </p>
+            <h2>Precision barrels.</h2>
+          </div>
+          <figure className="house-open-photo house-frame">
+            <img src={ibiOpenPhoto} alt="IBI Deuce 2.0" />
+          </figure>
+        </div>
+      </section>
+
+      <div className="wrap brand-house-body">
+        <section className="house-difference">
+          <p className="eyebrow">
+            <span className="red-line" />
+            Materials
+          </p>
+          <div className="house-split-cards">
+            {([ibiDifference.stainless, ibiDifference.carbon] as const).map((block) => (
+              <article key={block.title}>
+                <div className="house-still house-frame">
+                  <img src={block.image} alt={block.title} />
+                </div>
+                <h3>{block.title}</h3>
+              </article>
+            ))}
           </div>
         </section>
 
-        <section id="the-rifles" className="house-rifles">
-          <h2>The barrels and actions.</h2>
-          {lines.map((model, index) => (
-            <article
-              key={model.id}
-              id={model.id}
-              className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}
-            >
-              {model.image ? (
-                <figure className={`house-still house-frame fit-${photoHouseFit(model.image)}`}>
-                  <img src={model.image} alt={model.name} />
-                </figure>
-              ) : null}
-              <div>
-                <p className="eyebrow">
-                  <span className="red-line" />
-                  IBI
-                </p>
-                <h3>{model.name}</h3>
-                <p>{model.copy}</p>
-              </div>
-            </article>
-          ))}
-        </section>
+        <section className="house-tabs" aria-label="IBI range">
+          <div className="house-tablist" role="tablist">
+            {ibiTabs.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                id={`tab-${item.id}`}
+                aria-selected={tab === item.id}
+                aria-controls={item.id}
+                className={tab === item.id ? "selected" : undefined}
+                onClick={() => selectTab(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
 
-        <div className="house-deals-actions">
-          <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
-          </Link>
-        </div>
+          {tab === "rimfire" ? (
+            <div className="house-tab-panel" role="tabpanel" id="rimfire" aria-labelledby="tab-rimfire">
+              <h2>{ibiRimfire.title}</h2>
+              <HousePhotoScroller photos={ibiRimfire.stills} label="Rimfire photos" />
+              <div className="house-fitment">
+                <article>
+                  <h3>Pre-fit</h3>
+                  <ul className="house-label-list">
+                    {ibiRimfire.prefit.map((name) => (
+                      <li key={name}>{name}</li>
+                    ))}
+                  </ul>
+                </article>
+                <article>
+                  <h3>Drop-in</h3>
+                  <ul className="house-label-list">
+                    {ibiRimfire.dropIn.map((name) => (
+                      <li key={name}>{name}</li>
+                    ))}
+                  </ul>
+                </article>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "centrefire" ? (
+            <div className="house-tab-panel" role="tabpanel" id="centrefire" aria-labelledby="tab-centrefire">
+              <h2>{ibiCentrefire.title}</h2>
+              <p className="house-label">Pre-fit Stainless Steel and Carbon Fiber</p>
+              <ul className="house-label-list">
+                {ibiCentrefire.partners.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+              <div className="house-contours">
+                <h3>Contours</h3>
+                <div className="house-contour-groups">
+                  {[
+                    { title: "Stainless Steel", rows: stainless },
+                    { title: "Carbon Fiber", rows: carbon },
+                  ].map((group) => (
+                    <article key={group.title}>
+                      <h4>{group.title}</h4>
+                      <ul>
+                        {group.rows.map((row) => (
+                          <li key={row.name}>
+                            <div>
+                              <strong>{row.name}</strong>
+                              <span>
+                                {row.muzzle} muzzle · {row.length}
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "actions" ? (
+            <div className="house-tab-panel" role="tabpanel" id="actions" aria-labelledby="tab-actions">
+              <div className="house-action">
+                <h2>{ibiDeuce.title}</h2>
+                <HousePhotoScroller photos={ibiDeuce.photos} label="Deuce 2.0 photos" />
+              </div>
+              <div className="house-action">
+                <h2>{ibiHmb.title}</h2>
+                <HousePhotoScroller photos={ibiHmb.photos} label="HMB Tactical photos" />
+              </div>
+              <div className="house-deals-actions">
+                <Link className="button red" href="/specials">
+                  Specials <ArrowUpRight size={18} />
+                </Link>
+                <Link className="button outline" href="/customise">
+                  Build with IBI
+                </Link>
+              </div>
+            </div>
+          ) : null}
+        </section>
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
-      <BrandHouseClose href={cta.href} />
+      <BrandHouseClose href="/customise" />
     </main>
   );
 }

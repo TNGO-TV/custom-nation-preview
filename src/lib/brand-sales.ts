@@ -189,7 +189,7 @@ export const brandSales: Record<string, BrandSales> = {
     heroImage: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
     collectionTitle: "The action and the chassis.",
     models: [
-      { slug: "arc-xylo", name: "Xylo", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
+      { slug: "arc-xylo", name: "Xylo", line: "One-piece 7075. Comb and length of pull move. Drop-in for the Coup de Grâce, and it takes a 700 clone.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
     ],
     cta: { label: "Build with ARC", href: "/customise" },
     captionFor: (src, fallback) => modelCaption(arcModels, src, fallback || "American Rifle Company"),

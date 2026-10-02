@@ -1,3 +1,33 @@
+# Checkpoint — brand hero alignment and ARC copy — 28 September 2026
+
+House heroes were letterboxed or sitting in a box that did not span the page, and the title block was a narrow centered column. American Rifle’s hero was a logo and a button.
+
+Hero titles now sit on the same left column as the page. Grayboe and VOERE field photos cover the frame. American Rifle and MDT heroes span the width. American Rifle shows the name, “Dispatching the competition.”, and the two story paragraphs. Xylo’s card has its line. Coming Soon stays on.
+
+Deployed from this tree with `--keep-vars`. Worker version: `7c69df24-ce74-4cff-8d0e-7d4dc0c1d6c2`.
+
+Staff sign-in is Google. The password supplied in chat was not used and is not stored. Operations was not entered.
+
+Milestone complete. Stop here.
+
+---
+
+# Checkpoint — restore brand houses after the selling-page cut — 28 September 2026
+
+Today's commit `8e71eb0` ("Cut brand houses to selling pages") stripped Hardy, Grayboe, IBI, ARC, Falcon, HST, and VOERE down to a hero, a short story, one photo per model, and one button. Factory films, the Hardy hybrid feature block, the IBI rimfire / centrefire / actions tabs, and the product-line quote block were gone on the live site.
+
+Those seven house components are restored to the pre-cut source (`9fe5e94`). MDT was not part of the cut and was left as it was. `COMING_SOON_ONLY` is still `true`. No public duty, VAT, or margin figures were added. Brand photography on disk was not touched.
+
+Production build used the Cloudflare preset. Deployed from this tree with `--keep-vars`. Worker version: `f6554d51-4496-49de-8361-4021f26a1bad`.
+
+Live checks: homepage is Coming Soon. `/news` returns to Coming Soon. Hardy shows Inside the factory, Class Hardy, and the product line. IBI Rimfire, Centrefire (contours), and Actions (Deuce 2.0 and HMB) respond. Grayboe, ARC, and MDT product lines are back. Local desktop and mobile house checks passed before deploy.
+
+The restore is in the working tree on `recover/launch-now-20260915-evening` and is not committed. HEAD is still `8e71eb0`.
+
+Milestone complete. Stop here.
+
+---
+
 # Ops Website staff preview — 21 September 2026
 
 The owner needs the Website link inside Ops to open the full site while public Coming Soon stays ON.

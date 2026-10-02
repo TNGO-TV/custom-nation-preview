@@ -1,16 +1,22 @@
 import { ArrowUpRight } from "lucide-react";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
 
-/** Selling page. One hero, short story, one photo + name + line per rifle, one build button. */
+/** Photography-first ARC house. Models from brand-sales. No SKU dump. */
 export function ArcHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
   const cta = sales?.cta ?? { label: "Build with ARC", href: "/customise" };
   const models = sales?.models ?? [];
+  const stills = models.filter((model) => model.image).map((model) => ({ src: model.image as string, caption: model.name }));
+  const galleryStills = (sales?.gallery ?? [])
+    .filter((photo) => photo.src && !stills.some((still) => still.src === photo.src))
+    .map((photo) => ({ src: photo.src, caption: photo.caption || "" }));
 
   return (
     <main id="main" className={`brand-house house-american-rifle-company fit-${brandHouseFit(brand.slug)}`}>
@@ -18,7 +24,13 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         {heroSrc ? <img className="arc-hero-image" src={heroSrc} alt="American Rifle Company" fetchPriority="high" /> : null}
         <div className="arc-hero-shade" aria-hidden="true" />
         <div className="wrap arc-hero-copy">
-          <img className="arc-hero-mark" src="/images/brands/american-rifle-company.png" alt="American Rifle Company" />
+          <img className="arc-hero-mark" src="/images/brands/american-rifle-company.png" alt="" />
+          <p className="eyebrow">
+            <span className="red-line" />
+            {brand.origin}
+          </p>
+          <h1>{brand.name}</h1>
+          <p>{sales?.headline || brand.description}</p>
           <Link className="button red" href={cta.href}>
             {cta.label} <ArrowUpRight size={18} />
           </Link>
@@ -29,39 +41,40 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           <section className="brand-story">
             <h2>{sales.headline || "The action and the chassis."}</h2>
             <div>
-              {sales.story.slice(0, 2).map((paragraph) => (
+              {sales.story.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </section>
         ) : null}
+        {stills.length || galleryStills.length ? (
+          <HousePhotoScroller photos={[...stills, ...galleryStills]} label="American Rifle Company" />
+        ) : null}
         {models.length ? (
           <section id="the-rifles" className="house-rifles">
             <h2>{sales?.collectionTitle || "The action and the chassis."}</h2>
-            {models.map((model, index) => (
-              <article key={model.slug} id={model.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
-                {model.image ? (
-                  <figure className={`house-still house-frame fit-${photoHouseFit(model.image)}`}>
-                    <img src={model.image} alt={model.name} />
+            {models.map((model, index) => {
+              const image = model.image;
+              if (!image) return null;
+              return (
+                <article key={model.slug} id={model.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
+                  <figure className={`house-still house-frame fit-${photoHouseFit(image)}`}>
+                    <img src={image} alt={model.name} />
                   </figure>
-                ) : null}
-                <div>
-                  <p className="eyebrow">
-                    <span className="red-line" />
-                    American Rifle Company
-                  </p>
-                  <h3>{model.name}</h3>
-                  {model.line ? <p>{model.line}</p> : null}
-                </div>
-              </article>
-            ))}
+                  <div>
+                    <p className="eyebrow">
+                      <span className="red-line" />
+                      American Rifle Company
+                    </p>
+                    <h3>{model.name}</h3>
+                    {model.line ? <p>{model.line}</p> : null}
+                  </div>
+                </article>
+              );
+            })}
           </section>
         ) : null}
-        <div className="house-deals-actions">
-          <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
-          </Link>
-        </div>
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

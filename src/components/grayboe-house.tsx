@@ -1,26 +1,18 @@
 import { ArrowUpRight } from "lucide-react";
-import { BrandHouseClose } from "@/components/brand-editorial";
+import { BrandProductLine } from "@/components/brand-product-line";
 import { GrayboeStockBlock } from "@/components/grayboe-stock-block";
+import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
-import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
+import { brandHouseFit, brandHousePhoto } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
-import { grayboeHero, grayboeIntro, grayboeModels, grayboeUmc } from "@/lib/grayboe-house";
+import {
+  grayboeHero,
+  grayboeModels,
+  grayboeUmc,
+  grayboeUmcFilms,
+} from "@/lib/grayboe-house";
 import type { Brand } from "@/lib/catalogue";
-
-const stocks = [
-  {
-    id: "umc",
-    name: grayboeUmc.title,
-    copy: "Mini chassis. Fits the common actions.",
-    image: grayboeUmc.image,
-  },
-  ...grayboeModels.map((model) => ({
-    id: model.id,
-    name: model.name,
-    copy: model.intro,
-    image: model.stills[0]?.src ?? "",
-  })),
-];
 
 export function GrayboeHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
@@ -48,47 +40,65 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
       </section>
 
       <div className="wrap brand-house-body">
-        <section className="brand-story">
-          <h2>The people's riflestock.</h2>
+        <GrayboeStockBlock />
+        <section id="umc" className="house-umc">
           <div>
-            {grayboeIntro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+            <p className="eyebrow">
+              <span className="red-line" />
+              UMC
+            </p>
+            <h2>{grayboeUmc.title}</h2>
+            <a className="text-link" href={grayboeUmc.moreHref}>
+              Films <ArrowUpRight size={16} />
+            </a>
+          </div>
+          <figure className="house-still house-frame">
+            <img src={grayboeUmc.image} alt="Universal Mini Chassis" />
+          </figure>
+        </section>
+
+        {grayboeModels.map((model) => (
+          <section key={model.id} id={model.id} className="house-model">
+            <div className="house-split">
+              <div>
+                <p className="eyebrow">
+                  <span className="red-line" />
+                  {model.name}
+                </p>
+                <h2>{model.name}</h2>
+                <p className="house-label">{model.intro}</p>
+              </div>
+              <FilmPlayer item={{ ...model.film, description: model.film.description }} />
+            </div>
+            <HousePhotoScroller photos={model.stills} label={`${model.name} photos`} />
+          </section>
+        ))}
+
+        <section id="umc-videos" className="house-films">
+          <p className="eyebrow">
+            <span className="red-line" />
+            UMC
+          </p>
+          <h2>Films</h2>
+          <div className="library-stage">
+            {grayboeUmcFilms.map((film) => (
+              <FilmPlayer item={film} key={film.url} />
             ))}
           </div>
         </section>
 
-        <GrayboeStockBlock />
-
-        <section id="the-rifles" className="house-rifles">
-          <h2>The stocks.</h2>
-          {stocks.map((model, index) => (
-            <article
-              key={model.id}
-              id={model.id}
-              className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}
-            >
-              {model.image ? (
-                <figure className={`house-still house-frame fit-${photoHouseFit(model.image)}`}>
-                  <img src={model.image} alt={model.name} />
-                </figure>
-              ) : null}
-              <div>
-                <p className="eyebrow">
-                  <span className="red-line" />
-                  Grayboe
-                </p>
-                <h3>{model.name}</h3>
-                <p>{model.copy}</p>
-              </div>
-            </article>
-          ))}
+        <section className="house-prices">
+          <h2>Build</h2>
+          <div className="house-deals-actions">
+            <Link className="button red" href="/specials">
+              Specials <ArrowUpRight size={18} />
+            </Link>
+            <Link className="button outline" href={cta.href}>
+              {cta.label}
+            </Link>
+          </div>
         </section>
-
-        <div className="house-deals-actions">
-          <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
-          </Link>
-        </div>
+        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

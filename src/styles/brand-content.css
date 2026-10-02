@@ -3158,6 +3158,7 @@ body:has(.house-mdt) {
 .house-mdt .mdt-included-text li,
 .house-mdt .mdt-dimensions,
 .house-mdt .mdt-range-card,
+.house-mdt .mdt-film-frame,
 .house-mdt .brand-product-slots li,
 .house-mdt .brand-product-visual:not(.has-photo) {
   background: #fff;

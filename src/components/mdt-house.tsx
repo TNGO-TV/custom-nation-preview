@@ -17,7 +17,7 @@ import type { Brand } from "@/lib/catalogue";
 
 /** Real YouTube embeds — never empty black rectangles. */
 function MdtFilms({ product }: { product: MdtProduct }) {
-  const embeds = product.films.flatMap((film) => {
+  const embeds = product.films.slice(0, 2).flatMap((film) => {
     const id = youtubeId(film.url);
     if (!id) return [];
     return [{ ...film, id, embed: `https://www.youtube-nocookie.com/embed/${id}` }];
@@ -318,23 +318,64 @@ function ChassisTabs({ product, benefits }: { product: MdtProduct; benefits: rea
   );
 }
 
+const CHASSIS_TITLE: Record<string, string> = {
+  "acc-elite": "ACC Elite",
+  "acc-premier-gen2": "ACC Premier Gen 2",
+};
+
+function chassisTitle(product: MdtProduct) {
+  return CHASSIS_TITLE[product.id] ?? product.name;
+}
+
+const FEATURE_SET = 4;
+const FEATURE_HOLD_MS = 5000;
+
+function ChassisFeatures({ features, label }: { features: MdtProduct["features"]; label: string }) {
+  const pages = Math.max(1, Math.ceil(features.length / FEATURE_SET));
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    if (pages < 2) return;
+    const timer = window.setInterval(() => {
+      setPage((current) => (current + 1) % pages);
+    }, FEATURE_HOLD_MS);
+    return () => window.clearInterval(timer);
+  }, [pages]);
+
+  const shown = features.slice(page * FEATURE_SET, page * FEATURE_SET + FEATURE_SET);
+  return (
+    <div className="mdt-feature-quad" role="region" aria-label={`${label} features`}>
+      {shown.map((tile) => (
+        <figure className="mdt-feature-quad-tile" key={tile.src}>
+          <div className="mdt-feature-quad-photo">
+            <img src={encodeURI(tile.src)} alt="" />
+          </div>
+          <figcaption>{tile.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 function ChassisProductBlock({ product }: { product: MdtProduct }) {
   const intro = CHASSIS_INTRO[product.id] ?? [];
   const benefits = CHASSIS_BENEFITS[product.id] ?? [];
+  const title = chassisTitle(product);
   return (
     <section id={product.id} className="mdt-product mdt-chassis">
       <div className="mdt-chassis-column">
-        <h2 className="mdt-chassis-name">
-          <span className="mdt-chassis-rule" aria-hidden="true" />
-          {product.name}
-        </h2>
         <div className="mdt-chassis-row">
+          <h2 className="mdt-chassis-name">
+            <span className="mdt-chassis-rule" aria-hidden="true" />
+            {title}
+          </h2>
           <div className="mdt-chassis-copy">
             {intro.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <ChassisSlider label={product.name} slides={chassisSlides(product)} />
+          <ChassisSlider label={title} slides={chassisSlides(product)} />
+          <ChassisFeatures features={product.features} label={title} />
         </div>
         <ChassisTabs product={product} benefits={benefits} />
         <MdtFilms product={product} />

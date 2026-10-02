@@ -3179,10 +3179,11 @@ body:has(.house-mdt) {
   padding-top: 56px;
 }
 .mdt-chassis-name {
+  grid-area: name;
   display: flex;
   align-items: stretch;
   gap: 14px;
-  margin: 0 0 28px;
+  margin: 0;
   max-width: none;
   color: var(--ink);
   font-size: clamp(2rem, 4vw, 3rem);
@@ -3196,16 +3197,31 @@ body:has(.house-mdt) {
 .mdt-chassis-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 28px 40px;
+  grid-template-areas:
+    "name slider"
+    "copy slider"
+    "features features";
+  column-gap: 40px;
+  row-gap: 28px;
   align-items: start;
 }
 .mdt-chassis-row > * {
   min-width: 0;
 }
 .mdt-chassis-copy {
+  grid-area: copy;
   display: grid;
   gap: 16px;
   max-width: none;
+}
+.mdt-chassis-copy p,
+.mdt-chassis .house-tab-panel,
+.mdt-chassis .mdt-chassis-benefit p,
+.mdt-chassis .mdt-spec-grid li,
+.mdt-chassis .mdt-included-text li {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
 }
 .mdt-chassis-copy p {
   margin: 0;
@@ -3214,11 +3230,60 @@ body:has(.house-mdt) {
   font-size: 1.02rem;
   line-height: 1.7;
 }
+.mdt-feature-quad {
+  grid-area: features;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin: 4px 0 0;
+}
+.mdt-feature-quad-tile {
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+.mdt-feature-quad-photo {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  background: #111814;
+}
+.mdt-feature-quad-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mdt-feature-quad-tile figcaption {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
 .mdt-chassis .mdt-product-tabs {
-  margin-top: 32px;
+  width: 75%;
+  max-width: 75%;
+  margin-top: 36px;
   padding: 0;
   border-top: 0;
   background: #fff;
+}
+.mdt-chassis .house-tablist button {
+  min-height: 48px;
+  padding: 11px 20px;
+  font-size: calc(0.95rem * 1.1);
+  border-color: var(--red);
+  color: var(--red);
+  background: #fff;
+}
+.mdt-chassis .house-tablist button.selected {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
 }
 .mdt-chassis-benefits {
   display: grid;
@@ -3244,6 +3309,8 @@ body:has(.house-mdt) {
   background: #fff;
 }
 .mdt-chassis-slider {
+  grid-area: slider;
+  align-self: start;
   min-width: 0;
 }
 .mdt-chassis-slider-frame {
@@ -3303,6 +3370,14 @@ body:has(.house-mdt) {
 @media (max-width: 800px) {
   .mdt-chassis-row {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "name"
+      "slider"
+      "copy"
+      "features";
+  }
+  .mdt-feature-quad {
+    gap: 20px 16px;
   }
 }
 /* Film load posters — never empty black shells site-wide */

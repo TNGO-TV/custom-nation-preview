@@ -3029,6 +3029,7 @@
   padding: 0 0 40px;
   color: var(--cream, #f5f0e6);
   display: block;
+  text-align: left;
 }
 .mdt-hero-logo {
   display: block;
@@ -3037,23 +3038,23 @@
   margin: 0;
   filter: drop-shadow(0 2px 8px #0008);
 }
-.mdt-hero-copy .eyebrow.light,
-.mdt-hero-copy .eyebrow {
-  color: var(--cream, #f5f0e6);
-}
-.house-mdt .mdt-hero-copy h1 {
-  margin: 0 0 14px;
-  max-width: 18ch;
-  color: var(--cream, #f5f0e6);
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
-  line-height: 0.98;
-}
-.house-mdt .mdt-hero-copy > p {
+.house-mdt .mdt-hero-copy .eyebrow {
   margin: 0;
-  max-width: 64ch;
+  max-width: none;
   color: #e7ebe3;
   font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   line-height: 1.55;
+}
+.house-mdt .mdt-hero-copy h1 {
+  margin: 12px 0 0;
+  max-width: none;
+  color: var(--cream, #f5f0e6);
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  text-align: left;
 }
 .mdt-founded {
   background: var(--cream, #f5f0e6);
@@ -3739,7 +3740,7 @@ body:has(.house-mdt) {
     max-height: none;
   }
   .mdt-hero-copy {
-    padding-bottom: 20px;
+    padding-bottom: 40px;
   }
 }
 
@@ -3874,9 +3875,6 @@ body:has(.house-mdt) {
   color: #3e493c;
   font-size: 1.05rem;
   line-height: 1.7;
-}
-.house-mdt .mdt-brand-story .mdt-story-lead {
-  margin-bottom: 40px;
 }
 .house-mdt .mdt-story-logo {
   display: block;

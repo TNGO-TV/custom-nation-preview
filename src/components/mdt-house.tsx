@@ -566,7 +566,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   );
 }
 
-const MDT_STORY_LEAD =
+const MDT_HERO_HEADLINE =
   "MDT was born out of a single purpose: to provide better value and better accuracy for precision rifles. The first MDT chassis was developed from the ground up based on the needs of shooters.";
 
 const MDT_STORY_TAGLINE = "A passion for precision & Innovation";
@@ -702,14 +702,16 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         <img className="mdt-hero-image" src={mdtHero.image} alt="" fetchPriority="high" />
         <div className="mdt-hero-shade" aria-hidden="true" />
         <div className="wrap mdt-hero-copy">
-          <h1>MDT</h1>
-          <p>Precision chassis, built for the shot.</p>
+          <p className="eyebrow">
+            <span className="red-line" />
+            MDT
+          </p>
+          <h1>{MDT_HERO_HEADLINE}</h1>
         </div>
       </section>
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">
-          <p className="mdt-story-lead">{MDT_STORY_LEAD}</p>
           <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
           <p className="mdt-story-tagline">{MDT_STORY_TAGLINE}</p>
           <div className="mdt-story-body">

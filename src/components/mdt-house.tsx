@@ -380,18 +380,32 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
             <span className="mdt-chassis-rule" aria-hidden="true" />
             {title}
           </h2>
-          <div className="mdt-chassis-main">
-            <div className="mdt-chassis-copy">
-              {intro.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            {tabsOnLeft ? <ChassisTabs product={product} benefits={benefits} pin /> : null}
-          </div>
-          <div className="mdt-chassis-side">
-            <ChassisSlider label={title} slides={chassisSlides(product)} />
-            <ChassisFeatures features={product.features} label={title} />
-          </div>
+          {tabsOnLeft ? (
+            <>
+              <div className="mdt-chassis-copy">
+                {intro.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+              <ChassisTabs product={product} benefits={benefits} pin />
+              <ChassisSlider label={title} slides={chassisSlides(product)} />
+              <ChassisFeatures features={product.features} label={title} />
+            </>
+          ) : (
+            <>
+              <div className="mdt-chassis-main">
+                <div className="mdt-chassis-copy">
+                  {intro.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+              <div className="mdt-chassis-side">
+                <ChassisSlider label={title} slides={chassisSlides(product)} />
+                <ChassisFeatures features={product.features} label={title} />
+              </div>
+            </>
+          )}
         </div>
         {tabsOnLeft ? null : <ChassisTabs product={product} benefits={benefits} />}
         <MdtFilms product={product} />

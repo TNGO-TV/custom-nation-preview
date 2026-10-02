@@ -3288,14 +3288,40 @@ body:has(.house-mdt) {
   border-top: 0;
   background: #fff;
 }
-.mdt-chassis-tabs-left .mdt-chassis-column {
-  container-type: inline-size;
+.mdt-chassis-tabs-left .mdt-chassis-row {
+  grid-template-areas:
+    "name slider"
+    "copy slider"
+    "tabs features";
+}
+.mdt-chassis-tabs-left .mdt-chassis-copy {
+  grid-area: copy;
+}
+.mdt-chassis-tabs-left .mdt-chassis-slider {
+  grid-area: slider;
 }
 .mdt-chassis-tabs-left .mdt-product-tabs {
-  width: 50cqw;
-  max-width: 50cqw;
-  margin-top: 0;
-  align-self: flex-start;
+  grid-area: tabs;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 20px;
+  align-self: start;
+}
+.mdt-chassis-tabs-left .mdt-feature-quad {
+  grid-area: features;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 20px;
+  justify-self: start;
+  grid-template-columns: repeat(2, 128px);
+  gap: 16px;
+}
+.mdt-chassis-tabs-left .mdt-feature-quad-photo {
+  width: 128px;
+  height: 128px;
+}
+.mdt-chassis-tabs-left .mdt-product-films {
+  margin-top: 56px;
 }
 .mdt-tab-stack {
   display: grid;
@@ -3414,9 +3440,20 @@ body:has(.house-mdt) {
       "side"
       "copy";
   }
-  .mdt-chassis-tabs-left .mdt-product-tabs {
-    width: 100%;
-    max-width: 100%;
+  .mdt-chassis-tabs-left .mdt-chassis-row {
+    grid-template-areas:
+      "name"
+      "slider"
+      "copy"
+      "tabs"
+      "features";
+  }
+  .mdt-chassis-tabs-left .mdt-product-tabs,
+  .mdt-chassis-tabs-left .mdt-feature-quad {
+    margin-top: 28px;
+  }
+  .mdt-chassis-tabs-left .mdt-product-films {
+    margin-top: 40px;
   }
   .mdt-feature-quad {
     gap: 16px 14px;

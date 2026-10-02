@@ -3198,12 +3198,20 @@ body:has(.house-mdt) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
-    "name slider"
-    "copy slider"
-    "features features";
+    "name side"
+    "copy side";
   column-gap: 40px;
   row-gap: 28px;
   align-items: start;
+}
+.mdt-chassis-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+  min-width: 0;
+  align-self: start;
 }
 .mdt-chassis-row > * {
   min-width: 0;
@@ -3231,11 +3239,12 @@ body:has(.house-mdt) {
   line-height: 1.7;
 }
 .mdt-feature-quad {
-  grid-area: features;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px 32px;
-  margin: 4px 0 0;
+  gap: 18px 16px;
+  width: 100%;
+  margin: 0;
+  align-content: start;
 }
 .mdt-feature-quad-tile {
   margin: 0;
@@ -3309,8 +3318,8 @@ body:has(.house-mdt) {
   background: #fff;
 }
 .mdt-chassis-slider {
-  grid-area: slider;
   align-self: start;
+  width: 100%;
   min-width: 0;
 }
 .mdt-chassis-slider-frame {
@@ -3372,12 +3381,11 @@ body:has(.house-mdt) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "name"
-      "slider"
-      "copy"
-      "features";
+      "side"
+      "copy";
   }
   .mdt-feature-quad {
-    gap: 20px 16px;
+    gap: 16px 14px;
   }
 }
 /* Film load posters — never empty black shells site-wide */

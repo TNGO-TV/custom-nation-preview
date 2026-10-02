@@ -374,8 +374,10 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
-          <ChassisSlider label={title} slides={chassisSlides(product)} />
-          <ChassisFeatures features={product.features} label={title} />
+          <div className="mdt-chassis-side">
+            <ChassisSlider label={title} slides={chassisSlides(product)} />
+            <ChassisFeatures features={product.features} label={title} />
+          </div>
         </div>
         <ChassisTabs product={product} benefits={benefits} />
         <MdtFilms product={product} />

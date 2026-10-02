@@ -3025,8 +3025,10 @@
   z-index: 2;
   left: 0;
   right: 0;
-  bottom: 0;
-  padding: 0 0 40px;
+  top: auto;
+  /* Same distance from the photo bottom as HARDY RIFLES, while staying clear of the header. */
+  bottom: min(410px, calc(100% - 128px - 1.581rem));
+  padding: 0;
   color: var(--cream, #f5f0e6);
   display: block;
   text-align: left;
@@ -3046,15 +3048,6 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1.55;
-}
-.house-mdt .mdt-hero-copy h1 {
-  margin: 12px 0 0;
-  max-width: none;
-  color: var(--cream, #f5f0e6);
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
-  font-weight: 700;
-  line-height: 0.98;
-  text-align: left;
 }
 .mdt-founded {
   background: var(--cream, #f5f0e6);
@@ -3740,7 +3733,7 @@ body:has(.house-mdt) {
     max-height: none;
   }
   .mdt-hero-copy {
-    padding-bottom: 40px;
+    padding: 0;
   }
 }
 
@@ -3902,28 +3895,29 @@ body:has(.house-mdt) {
   padding: 0;
   background: transparent;
   color: #000;
+  container-type: inline-size;
 }
 .house-mdt .mdt-values-inner {
-  width: 100%;
-  margin-inline: auto;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
   display: flex;
   flex-wrap: nowrap;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: baseline;
-  gap: 16px;
-  container-type: inline-size;
+  gap: clamp(12px, 1.8cqi, 20px);
 }
 .house-mdt .mdt-values h2 {
   margin: 0;
   color: #000;
-  font-size: clamp(0.78rem, 4.7cqi, 1.26rem);
+  font-size: clamp(0.84rem, 4.55cqi, 1.26rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.2;
   white-space: nowrap;
 }
 .house-mdt .mdt-values + .mdt-product.mdt-chassis .mdt-chassis-column {
-  padding-top: 40px;
+  padding-top: 80px;
   border-top: 0;
 }
 

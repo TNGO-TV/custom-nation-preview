@@ -9,6 +9,7 @@
 @import "./styles/cpq-shell.css";
 @import "./styles/grayboe-stock-block.css";
 @import "./styles/legal.css";
+@import "./styles/public-home.css";
 
 @layer base {
   button:not(:disabled),

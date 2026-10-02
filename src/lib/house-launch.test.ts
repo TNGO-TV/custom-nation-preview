@@ -28,7 +28,17 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
       /To reveal FullHome publicly: flip COMING_SOON_ONLY to false/,
     );
     const index = readSrc("../routes/index.tsx");
-    assert.match(index, /comingSoon \? <ComingSoonHome \/> : <FullHome \/>/);
+    const home = readSrc("../components/public-home.tsx");
+    assert.match(index, /comingSoon \? <PublicHome \/> : <FullHome \/>/);
+    assert.doesNotMatch(index, /Coming soon/);
+    assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
+    assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon\./);
+    assert.match(home, /href="\/customise"/);
+    assert.match(home, /href="\/brands"/);
+    assert.doesNotMatch(home, /coming soon/i);
+    assert.doesNotMatch(home, /while the public pages finish/);
+    assert.equal(comingSoonShouldRedirect("/news"), true);
+    assert.equal(comingSoonShouldRedirect("/"), false);
   });
 
   it("keeps the 63feb49 FullHome structure: hero, brand strips, SA–USA, specials, builder, news", () => {

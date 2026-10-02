@@ -79,6 +79,11 @@ const CHASSIS_INTRO: Record<string, readonly string[]> = {
     "An all-round refresh to the industry-defining ACC Premier. The ACC Premier GEN2 borrows improvements made with the ACC Elite, such as the taller integrated barricade stop, thicker and more rigid forend, and drilled holes along the top of the fore end to take advantage of our NV and Control Bridge system. Rimfire competition shooting is on the rise, so we made the fore end a compact 15\" long to better accommodate a wider variety of barrel sizes.",
     "An evolution of competitive shooting, the MDT ACC Premier GEN2 Chassis System offers superior precision, stability, rigidity, and customization, ensuring you have the edge needed to excel in every match.",
   ],
+  hnt26: [
+    "The MDT HNT26 Chassis System is our first truly purpose built hunting rifle chassis. This rifle stock provides you with all of the usual benefits that you expect from a chassis system such as v-block bedding, LOP and comb adjustment, AICS magazine compatibility etc, but weighs in starting at a mere 26oz (for our standard fixed version).",
+    "The MDT HNT26 Chassis is constructed of a magnesium alloy rifle stock/base, with a carbon fiber forend, a carbon fiber pistol grip and a foam filled carbon fiber buttstock. With the increased number of hunters using ARCA tripods, we have included an option to choose a carbon fiber forend with an integral ARCA rail, as well as a foldable buttstock version for compact storage.",
+    "We truly value the feedback that you have given us over the years, and we are proud to bring the MDT HNT26 Chassis System to the market, knowing that this is a product that we have all worked on together to give you the ultimate hunting rifle experience!",
+  ],
 };
 
 const CHASSIS_BENEFITS: Record<string, readonly ChassisBenefit[]> = {
@@ -153,6 +158,32 @@ const CHASSIS_BENEFITS: Record<string, readonly ChassisBenefit[]> = {
       title: "THE PERFECT FIT",
       paragraphs: [
         "The ability to finely tune your hand position, cheek weld, and length of pull provides a comfortable shooting experience tailored to you. A wide array of optional accessories that expand and enhance functionality are also available.",
+      ],
+    },
+  ],
+  hnt26: [
+    {
+      title: "LIGHTWEIGHT PLATFORM",
+      paragraphs: [
+        "Manufactured using magnesium and carbon fiber, two of the highest quality, and most lightweight materials around. The HNT26 Chassis total package weights in starting at just 26oz, with the folding and ARCA options going up to approx. 31oz.",
+      ],
+    },
+    {
+      title: "COMFORT IN ALL CONDITIONS",
+      paragraphs: [
+        "Carbon fiber touch points on the HNT26 Chassis System not only help with weight savings, but also remove the \"cold to the touch\" feeling that can be associated with some metal materials in extreme conditions.",
+      ],
+    },
+    {
+      title: "REDUCED FELT RECOIL",
+      paragraphs: [
+        "The foam filled carbon buttstock helps to dampen vibration and felt recoil, improving the steadiness of your follow up shots.",
+      ],
+    },
+    {
+      title: "SNAG FREE",
+      paragraphs: [
+        "The HNT26 rifle stock has been designed to drastically diminish snag points. From its smoother, less aggressive shape to the seamless integration of the magazine latch into the trigger guard, every part of this chassis system was truly designed with the hunter in mind.",
       ],
     },
   ],
@@ -331,6 +362,7 @@ function ChassisTabs({
 const CHASSIS_TITLE: Record<string, string> = {
   "acc-elite": "ACC Elite Chassis",
   "acc-premier-gen2": "ACC Premier Gen 2",
+  hnt26: "HNT26 Chassis",
 };
 
 function chassisTitle(product: MdtProduct) {
@@ -371,7 +403,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   const intro = CHASSIS_INTRO[product.id] ?? [];
   const benefits = CHASSIS_BENEFITS[product.id] ?? [];
   const title = chassisTitle(product);
-  const tabsOnLeft = product.id === "acc-elite" || product.id === "acc-premier-gen2";
+  const tabsOnLeft = product.id === "acc-elite" || product.id === "acc-premier-gen2" || product.id === "hnt26";
   return (
     <section id={product.id} className={tabsOnLeft ? "mdt-product mdt-chassis mdt-chassis-tabs-left" : "mdt-product mdt-chassis"}>
       <div className="mdt-chassis-column">

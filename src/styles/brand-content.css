@@ -3164,7 +3164,7 @@ body:has(.house-mdt) {
   background: #fff;
 }
 
-/* DRT, ACC Elite, and ACC Premier Gen 2. Width matches the Hardy banner. HNT26 and TMBR stay on the MDT wrap. */
+/* DRT, ACC Elite, ACC Premier Gen 2, and HNT26. Width matches the Hardy banner. TMBR stays off this block. */
 .mdt-product.mdt-chassis {
   border-top: 0;
   padding-top: 0;
@@ -3322,6 +3322,31 @@ body:has(.house-mdt) {
 }
 .mdt-chassis-tabs-left .mdt-product-films {
   margin-top: 56px;
+}
+/* HNT26 specification only. Nine facts, three by three, inside the half-width tab. */
+#hnt26 .mdt-spec-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin-top: 12px;
+}
+#hnt26 .mdt-spec-grid article {
+  min-width: 0;
+}
+#hnt26 .mdt-spec-grid h4 {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  line-height: 1.25;
+}
+#hnt26 .mdt-spec-grid ul {
+  padding-left: 0.95rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+#hnt26 .mdt-spec-grid li {
+  text-align: left;
+  overflow-wrap: anywhere;
+  hyphens: manual;
 }
 .mdt-tab-stack {
   display: grid;

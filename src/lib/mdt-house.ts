@@ -237,6 +237,53 @@ export const mdtProducts: MdtProduct[] = [
       { title: "ACC Premier GEN2", url: "https://youtu.be/Fs8CikYKTu8" },
     ],
   },
+  {
+    id: "hnt26",
+    slug: "mdt-hnt26",
+    name: "HNT26 Chassis",
+    heroImage: "/images/brands/mdt/hnt26/HNT26-Full-Build-Custom-Nation.webp",
+    heroAlt: "HNT26 Chassis",
+    cartImage: "/images/brands/mdt/hnt26/HNT26-Full-Build-Custom-Nation.webp",
+    quoteHref: "/customise?lock=mdt&product=hnt26",
+    features: [
+      { caption: "Vertical Adjustable Foam Cheek Riser", src: "/images/brands/mdt/hnt26/Vertical-Adjustable-Foam-Cheek-Riser.jpg" },
+      { caption: "AICS Magazine Compatible", src: "/images/brands/mdt/hnt26/AICS-Magazine-Compatible.avif" },
+      { caption: "Carbon Fiber Pistol Grip", src: "/images/brands/mdt/hnt26/Carbon-Fiber-Pistol-Grip.avif" },
+      { caption: "Foam Filled Carbon Fiber Buttstock", src: "/images/brands/mdt/hnt26/Foam-Filled-Carbon-Fiber-Buttstock.avif" },
+    ],
+    specs: [
+      { title: "Weight", lines: ["26–31 oz, buttstock and forend dependent"] },
+      { title: "Materials and finish", lines: ["AZ61A magnesium alloy chassis base. Carbon fiber buttstock, forend, and grip"] },
+      { title: "Length of pull", lines: ['12.5"–13.5"'] },
+      { title: "Length", lines: ['29.8" buttstock deployed. 20.6" buttstock folded'] },
+      { title: "Grip compatibility", lines: ["MDT pistol grips, MDT vertical grips, AR-15 style grips"] },
+      { title: "Magazine compatibility", lines: ["AICS"] },
+      { title: "Buttstock interface", lines: ["XTN"] },
+      { title: "Forend length", lines: ['11.9"'] },
+      { title: "Max barrel diameter", lines: ['1.250"'] },
+    ],
+    included: [
+      { name: "HNT26 chassis" },
+      { name: "enclosed carbon fiber forend" },
+      { name: "carbon fiber pistol grip" },
+      { name: "four buttstock spacers" },
+      { name: "buttstock" },
+      { name: "action hardware" },
+      { name: "sling studs" },
+    ],
+    lifestyle: [
+      { src: "/images/brands/mdt/hnt26/HNT26-Full-Build-Custom-Nation.webp", caption: "HNT26 Full Build Custom Nation" },
+      { src: "/images/brands/mdt/hnt26/HNT26-cutom-nation-chassis.webp", caption: "HNT26-cutom-nation-chassis" },
+      { src: "/images/brands/mdt/hnt26/HNT26_106129-BCF_5.webp", caption: "HNT26_106129-BCF_5" },
+      { src: "/images/brands/mdt/hnt26/HNT26_106129-BCF_6.webp", caption: "HNT26_106129-BCF_6" },
+      { src: "/images/brands/mdt/hnt26/HNT26_106129-BCF_8.webp", caption: "HNT26_106129-BCF_8" },
+      { src: "/images/brands/mdt/hnt26/HNT26-CKG_Folding-ARCA.webp", caption: "HNT26-CKG_Folding-ARCA" },
+    ],
+    films: [
+      { title: "HNT26", url: "https://youtu.be/CTyEpqMZ7Nc" },
+      { title: "HNT26", url: "https://youtu.be/S0AP9UAnvJI" },
+    ],
+  },
 ];
 
 

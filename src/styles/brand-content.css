@@ -3482,19 +3482,32 @@ body:has(.house-mdt) {
   aspect-ratio: 1;
   justify-self: start;
 }
+#drt .mdt-feature-quad-tile,
+#acc-elite .mdt-feature-quad-tile,
+#acc-premier-gen2 .mdt-feature-quad-tile,
 #hnt26 .mdt-feature-quad-tile,
 #timbr .mdt-feature-quad-tile {
   container-type: inline-size;
 }
+/* One shared caption size: the largest that keeps the longest caption,
+   the DRT materials line, on a single line inside the narrowest tile. */
+#drt .mdt-feature-quad-tile figcaption,
+#acc-elite .mdt-feature-quad-tile figcaption,
+#acc-premier-gen2 .mdt-feature-quad-tile figcaption,
 #hnt26 .mdt-feature-quad-tile figcaption,
 #timbr .mdt-feature-quad-tile figcaption {
-  height: 1.35em;
-  line-height: 1.35;
-  font-size: clamp(9px, 5.4cqi, 0.86rem);
-  letter-spacing: -0.02em;
+  height: 1.2em;
+  min-height: 1.2em;
+  max-height: 1.2em;
+  margin: 0;
+  line-height: 1.2;
+  font-size: 2.74cqi;
+  font-weight: 600;
+  letter-spacing: 0;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
+  text-align: center;
 }
 /* DRT only. Three films on the left, tabs on the right half. */
 #drt .mdt-drt-tab-row {

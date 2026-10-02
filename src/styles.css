@@ -11,6 +11,7 @@
 @import "./styles/grayboe-stock-block.css";
 @import "./styles/legal.css";
 @import "./styles/public-home.css";
+@import "./styles/age-splash.css";
 
 @layer base {
   button:not(:disabled),

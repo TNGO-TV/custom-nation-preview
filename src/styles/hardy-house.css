@@ -350,26 +350,53 @@
 }
 
 .hardy-class {
+  grid-column: 1 / -1;
   min-width: 0;
 }
 
 .hardy-films {
   display: grid;
-  gap: 18px;
+  grid-template-columns: repeat(3, 280px);
+  gap: 16px;
+  justify-content: start;
+  width: max-content;
+  max-width: 100%;
 }
 
 .house-hardy .hardy-films .library-film {
+  width: 280px;
+  max-width: 100%;
   margin: 0;
 }
 
 .house-hardy .hardy-films .library-player {
-  width: 100%;
-  aspect-ratio: 9 / 16 !important;
+  width: 280px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9 !important;
+}
+
+.house-hardy .hardy-films .library-player-copy h3 {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
 }
 
 .house-hardy .hardy-films .film-load {
+  min-height: 0;
   background-size: cover;
   background-position: center;
+}
+
+.house-hardy .hardy-films .film-load > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .hardy-quote-choice {
@@ -409,6 +436,13 @@
 .house-hardy .hardy-quote .field-help a {
   color: var(--red);
   font-weight: 600;
+}
+
+@media (max-width: 930px) {
+  .hardy-films {
+    grid-template-columns: repeat(auto-fill, 280px);
+    width: 100%;
+  }
 }
 
 @media (max-width: 800px) {

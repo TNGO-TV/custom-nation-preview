@@ -59,22 +59,37 @@ export type HardyModel = {
   photos: HardyFrame[];
 };
 
-/** Hardy clips from The Custom Nation channel. */
+/** Hardy clips from The Custom Nation channel. Titles are the YouTube titles. */
 export const hardyFilms: BrandFilm[] = [
   {
-    title: "Hardy Rifle launching in South Africa",
+    title: "Hardy Rifle launching in South Africa with the Custom Nation!  #customnation #southafrica #hunting",
     description: "",
     url: "https://www.youtube.com/shorts/eP-p1OvEj1o",
   },
   {
-    title: "Hardy Rifle Project X Hunter",
+    title: "Hardy Rifle Project X Hunter #hardyrifle #customnation #newzealand #hunting #thetacticalnation",
     description: "",
     url: "https://www.youtube.com/shorts/2KQNkY_yhZU",
   },
   {
-    title: "Hardy Rifle Project X Carbon Hunter",
+    title: "Hardy Rifle Project X Carbon Hunter #hardyrifle #customnation #projectx #thetacticalnation #hunting",
     description: "",
     url: "https://www.youtube.com/shorts/-UOdvwzb0AM",
+  },
+  {
+    title: "Hardy Rifle Project X  #hunting #hardy #deerhunting",
+    description: "",
+    url: "https://www.youtube.com/shorts/I2xbvEks5Us",
+  },
+  {
+    title: "Hardy Rifle HYBRID  #pewpew #hunting #hardyrifle #thetacticalnation #customnation #thetacticalnation",
+    description: "",
+    url: "https://www.youtube.com/shorts/3k8OCcZZyGI",
+  },
+  {
+    title: "WHY Hardy Rifle #hardyrifle #customnation #newzealand #hunting",
+    description: "",
+    url: "https://www.youtube.com/shorts/JatbLcw97Ac",
   },
 ];
 

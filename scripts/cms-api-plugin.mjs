@@ -666,6 +666,55 @@ function handleQuote(req, res) {
         send(res, 200, { ok: true, id, totalCents: 0 });
         return;
       }
+      if (json.source === "hardy-house") {
+        const lines = Array.isArray(json.lines)
+          ? json.lines
+              .filter((row) => row && row.name)
+              .map((row) => ({ name: String(row.name), qty: 1 }))
+          : [];
+        if (!lines.length) {
+          send(res, 400, { error: "Choose the rifle model." });
+          return;
+        }
+        const fullName = session.name;
+        const email = session.email;
+        const phone = session.phone;
+        let client = ws.clients.find((c) => c.email === email);
+        if (!client) {
+          client = { id: randomUUID(), name: fullName, email, phone, created_at: now };
+          ws.clients.push(client);
+        }
+        const id = randomUUID();
+        const quote = {
+          id,
+          kind: "hardy-house",
+          status: "new",
+          full_name: fullName,
+          email,
+          phone,
+          message: String(json.message || "").trim(),
+          spec_family: "hardy",
+          selection_json: JSON.stringify({ source: "hardy-house", lines }),
+          line_items_json: JSON.stringify(lines),
+          total_cents: 0,
+          currency: "ZAR",
+          client_id: client.id,
+          version: 1,
+          created_at: now,
+          updated_at: now,
+        };
+        ws.quoteRequests.unshift(quote);
+        ws.audit.unshift({
+          id: randomUUID(),
+          actor: email,
+          action: "Hardy quote request received",
+          target_id: id,
+          created_at: now,
+        });
+        writeJson(WS_FILE, ws);
+        send(res, 200, { ok: true, id, totalCents: 0 });
+        return;
+      }
       const fullName = session.name;
       const email = session.email;
       const phone = session.phone;

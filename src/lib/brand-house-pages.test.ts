@@ -167,10 +167,14 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(line, /Sign in to get a quote/);
     assert.match(line, /href="\/account"/);
     assert.match(line, /if \(!signedIn \|\| !code\) return/);
+    const hardy = readSrc("../components/hardy-house.tsx");
+    assert.match(hardy, /id="quote"/);
+    assert.match(hardy, /PRECISION CRAFTED HUNTING RIFLES/);
+    assert.doesNotMatch(hardy, /BrandProductLine|HardyStockBlock/);
     assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
     assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
-    for (const file of ["hardy-house", "grayboe-house", "ibi-house", "mdt-house"]) {
+    for (const file of ["grayboe-house", "ibi-house", "mdt-house"]) {
       assert.match(readSrc(`../components/${file}.tsx`), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
     }
     assert.doesNotMatch(readSrc("../archive/associated-brands/brands_.associated.tsx"), /BrandProductLine/);

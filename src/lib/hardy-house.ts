@@ -1,103 +1,212 @@
 import type { BrandFilm } from "./catalogue";
 
-export const hardyIntro = [
-  "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
-];
-
-export const hardyHybrid = {
-  kicker: "The Hybrid",
-  title: "The ultimate switch barrel rifle",
-  copy: [
-    "The pinnacle of modern firearm innovation combines cutting-edge engineering with uncompromising field performance. Its advanced buttress thread primary extraction feature ensures flawless cycling, while carbon-fibre construction provides the lightweight strength needed for long-range accuracy.",
-    "Built for versatility, it allows effortless barrel and calibre changes, enabling shooters to adapt to any environment or mission. Precision, adaptability, and performance without compromise.",
-  ],
-  photos: [
-    { src: "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg", caption: "The Hybrid" },
-    { src: "/images/brand-photography/hardy/hybrid-action.jpg", caption: "The Hybrid in country" },
-    { src: "/images/brand-photography/hardy/hybrid-alpine.jpg", caption: "Alpine country" },
-    { src: "/images/hardy-media/hardy-hero.jpg", caption: "Hardy in the ferns" },
-    { src: "/images/brand-photography/hardy/hybrid-forest.jpg", caption: "In country" },
-    { src: "/images/brand-photography/hardy/hybrid-studio.jpg", caption: "The Hybrid, studio" },
-  ],
-  features: [
-    {
-      title: "Next level adjustability",
-      line: "Cutting-edge engineering with uncompromising field performance.",
-    },
-    {
-      title: "Multi-caliber capability",
-      line: "Effortless barrel and calibre changes, so the rifle can adapt to the country.",
-    },
-    {
-      title: "Carbon fiber stock",
-      line: "Carbon-fibre construction. Lightweight strength for long-range accuracy.",
-    },
-  ],
+/** Copy is the supplied Hardy page text. Do not paraphrase it. */
+export const hardyHero = {
+  eyebrow: "HARDY RIFLES",
+  headline: "PRECISION CRAFTED HUNTING RIFLES",
+  body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftmanship, trusted by those who know the difference.",
 };
 
-export const hardyModels = [
+export const hardySlogan =
+  "Lead from the front, relentless innovation with a commitment to service & quality.";
+
+export const hardyDifference = [
+  {
+    id: "process",
+    label: "The Process",
+    body: "Every Hardy rifle starts with a conversation. Tell us about the game you want to hunt, the distance you want to shoot and the terrain you will be navigating. Once we understand your vision, we specify the optimal Hardy platform to suit your needs, then begin turning that vision into a precision-built reality.",
+  },
+  {
+    id: "machining",
+    label: "Machining",
+    body: "Nearly every component of a Hardy rifle is designed and manufactured in house, from the complexities of the receiver to the basics of the flush cup. Drawing on years of engineering and manufacturing expertise, we select and machine your components with unmatched precision in our New Zealand based factory.",
+  },
+  {
+    id: "assembly",
+    label: "Assembly",
+    body: "Our skilled machinists and gunsmiths meticulously assemble your rifle. From hand fitting components to chambering the barrel and applying expert finishing touches, every detail is crafted with care and purpose.",
+  },
+  {
+    id: "quality",
+    label: "Quality Control and Testing",
+    body: "From in process gauging and coordinate measuring machines to test firing and final inspection, your rifle is rigorously scrutinised at every stage. We do not just check for quality, we prove it.",
+  },
+] as const;
+
+export type HardyFrame = { src?: string; missing?: string };
+
+const ROOT = "/images/brands/hardy";
+
+function shot(folder: string, file: string): HardyFrame {
+  return { src: `${ROOT}/${folder}/${file}` };
+}
+
+function missing(file: string): HardyFrame {
+  return { missing: file };
+}
+
+export const hardyHeroImage = `${ROOT}/page/Hardy Rifle Hero Image.jpeg`;
+export const hardyHybridBanner = `${ROOT}/page/Hardy Rifle Hybrid Banner.png`;
+
+export type HardyFact = { label: string; value: string };
+export type HardyFeature = { title: string; body: string };
+
+export type HardyModel = {
+  id: string;
+  logo: string;
+  headline: string;
+  intro: string[];
+  circles?: string[];
+  specs: HardyFact[];
+  features: HardyFeature[];
+  photos: HardyFrame[];
+  film?: BrandFilm;
+};
+
+const hybridFilm: BrandFilm = {
+  title: "",
+  description: "",
+  url: "https://www.youtube.com/watch?v=Vkzh2UA4hSI",
+};
+
+export const hardyModels: HardyModel[] = [
+  {
+    id: "hybrid",
+    logo: `${ROOT}/logos/The Hybrid.jpeg`,
+    headline: "THE ULTIMATE SWITCH BARREL RIFLE",
+    intro: [
+      "The pinnacle of modern firearm innovation combines cutting-edge engineering with uncompromising field performance. Its advanced buttress thread primary extraction feature ensures flawless cycling, while carbon-fibre construction provides the lightweight strength needed for long-range accuracy.",
+      "Built for versatility, it allows effortless barrel and calibre changes, enabling shooters to adapt to any environment or mission. Precision, adaptability, and performance without compromise.",
+    ],
+    circles: ["NEXT LEVEL ADJUSTABILITY", "MULTI-CALIBER CAPABILITY", "CARBON FIBER STOCK"],
+    specs: [
+      {
+        label: "Weight",
+        value:
+          "24\" carbon wrapped barrel 6.7lbs. 24\" stainless steel barrel 9.6lbs. Includes bolt and magazine, excludes optic and bipod.",
+      },
+      { label: "Trigger", value: "TriggerTech Special, user adjustable from 1-3.5lbs." },
+      { label: "Caliber range", value: "a large range from .223 Rem to .338 Lapua." },
+    ],
+    features: [
+      {
+        title: "CARBON FIBER STOCK",
+        body: "New Zealand is at the forefront of carbon fiber innovation. The HYBRID utilizes this proven technology to bring you a stock that epitomizes our vision of bringing you the apex of revolutionary equipment. Made from moulded carbon fiber so there is no compromise in strength and integrity. We also assure an ergonomic, lightweight and rigid stock that performs flawlessly on recoil no matter the caliber, no matter the application.",
+      },
+      {
+        title: "NEXT LEVEL ADJUSTABILITY",
+        body: "The all new Hybrid Cheek Riser is perfect for the discerning marksman who needs that little something extra in their shooting life. It allows you to set up the rifle to suit your shooting, not changing your shooting to suit the rifle.",
+      },
+      {
+        title: "LIGHTWEIGHT OPTIMIZED DESIGN",
+        body: "The HYBRID blends cutting-edge materials like 4140 steel, H13 tool metal, 7075-T6 aluminum, chrome silicon, and carbon fiber. Each selected for purpose-built strength and weight. The result? A rifle that’s lighter, stronger, and performance-optimized at every level.",
+      },
+    ],
+    photos: [
+      missing("2Q7A9538.jpg"),
+      missing("2Q7A9587.jpg"),
+      missing("hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg"),
+      shot("hybrid", "Hardy_CASO_SamY_2024-129.jpg"),
+      shot("hybrid", "Hardy_CASO_SamY_2024-18.jpg"),
+    ],
+    film: hybridFilm,
+  },
   {
     id: "project-x",
-    name: "Project X",
-    copy: "Simple. There's nothing else out there that contains all the features that we wanted from a rifle of this kind. We wanted to use our cutting-edge Hybrid technology but incorporate it into a simplified version without the interchangeable barrel feature.",
-    image: "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg",
+    logo: `${ROOT}/logos/Project X.jpeg`,
+    headline: "INTRODUCING PROJECT X",
+    intro: [
+      "Purpose-built for shooters demanding uncompromising performance, the Project X shares advanced engineering with the Hybrid, featuring carbon-fibre construction for lightweight strength and long precision. It ensures flawless cycling with its buttress thread advanced primary extraction feature. For those seeking precision without barrel changes, this is the ultimate single-calibre solution.",
+    ],
+    specs: [
+      {
+        label: "Weight",
+        value:
+          "dependent on your specific build, from full carbon fibre to full chassis competition rifle, between 6-25lb.",
+      },
+      { label: "Trigger", value: "TriggerTech special, user adjustable from 1-3.5lbs." },
+      { label: "Caliber range", value: "from .223 Rem to .338 Lapua and everything in-between." },
+    ],
+    features: [
+      {
+        title: "WHY DID WE CREATE PROJECT X?",
+        body: "Simple. There's nothing else out there that contains all the features that we wanted from a rifle of this kind. We wanted to use our cutting-edge Hybrid technology but incorporate it into a simplified version without the interchangeable barrel feature. Here at Hardy Rifle, we pride ourselves on our courage to continually push the boundaries and to challenge and disrupt the market. We see failure only as an opportunity to learn, grow and better exceed your expectations. We are guided and stay true to our core values.",
+      },
+    ],
+    photos: [
+      missing("20241014-DSC_5789.jpg"),
+      shot("project-x", "8b10a8_3247a199782947d5a269444099ec00c7~mv2.avif"),
+      missing("DSC_3022.jpg"),
+      missing("PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg"),
+      missing("project-x-take-6-custom-nation-tactical-nation.jpg"),
+    ],
   },
   {
     id: "project-x-hunter",
-    name: "Project X Hunter",
-    copy: "Purpose-built for hunters who value accuracy, dependability, and weight, it is the lightest rifle we produce, perfect for long days in the field and challenging terrain. The Project X Hunter combines proven engineering with a streamlined, weight-conscious build for unmatched handling and performance in a conventional hunting platform.",
-    image: "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg",
+    logo: `${ROOT}/logos/Project X Hunter.jpeg`,
+    headline: "INTRODUCING PROJECT X HUNTER",
+    intro: [
+      "Purpose-built for hunters who value accuracy, dependability, and weight, it is the lightest rifle we produce, perfect for long days in the field and challenging terrain. The Project X Hunter combines proven engineering with streamlined, weight-conscious build for unmatched handling and performance in a conventional hunting platform.",
+    ],
+    specs: [
+      { label: "Weight", value: "dependent on your specific build, from 5.5 lbs." },
+      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5-4lbs." },
+      { label: "Caliber range", value: "from .223 Rem to .300 PRC and everything in-between." },
+    ],
+    features: [
+      {
+        title: "WEIGHT-CONSCIOUS ENGINEERING",
+        body: "Project X Hunter is engineered with purpose-selected materials like 4140 alloy steel, 7075-T6 aluminum, carbon fiber, and chrome silicon, delivering a rifle that’s lighter, stronger, and precision-optimized where it matters most.",
+      },
+      {
+        title: "HUNTER CARBON STOCK DESIGN",
+        body: "Lightweight yet feature-rich, the Project X Hunter features a conventional hunting stock with an adjustable cheek-riser for the optimum eye to optic alignment. Made from molded carbon fiber, it ensures strength and integrity, providing an ergonomic, rigid stock that performs flawlessly regardless of caliber or application.",
+      },
+      {
+        title: "FLUTED STEEL BARREL",
+        body: "The Hardy match grade barrel — contoured and fluted specifically for optimised weight while maintaining accuracy.",
+      },
+    ],
+    photos: [
+      missing("CamHenderson_GohuntNZ_2025-294.jpg"),
+      missing("CamHenderson_GohuntNZ_2025-342.jpg"),
+      missing("CamHenderson_GohuntNZ_2025-348.jpg"),
+      missing("CamHenderson_GohuntNZ_2025-389.jpg"),
+      missing("hadry-rilfe-project-hunter-custom-nation.jpg"),
+      missing("hardy-rifle-project-x-hunter-custom-nation.jpg"),
+    ],
   },
   {
     id: "project-x-carbon-hunter",
-    name: "Project X Carbon Hunter",
-    copy: "Born from the same spirit of innovation and precision that defined our previous rifles. This rifle refines these strengths into a rifle purpose-built for traditional hunting applications, delivering a firearm that is both rooted in our legacy and suited to real hunting environments.",
-    image: "/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter-custom-nation.jpg",
+    logo: `${ROOT}/logos/Project X Carbon Hunter.jpeg`,
+    headline: "INTRODUCING PROJECT X CARBON HUNTER",
+    intro: [
+      "Born from the same spirit of innovation and precision that defined our previous rifles. This rifle refines these strengths into a rifle purpose-built for traditional hunting applications delivering a firearm that is both rooted in our legacy and suited to real hunting environments.",
+    ],
+    specs: [
+      { label: "Weight", value: "dependent on your specific build, from 5.5 lbs." },
+      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5-4lbs." },
+      { label: "Caliber range", value: "from .223 Rem to .300 PRC and everything in-between." },
+    ],
+    features: [
+      {
+        title: "CARBON WRAPPED BARREL",
+        body: "The Hardy match-grade barrel features a carbon-wrapped design, specifically crafted to reduce weight while ensuring high levels of accuracy.",
+      },
+      {
+        title: "CARBON STOCK DESIGN",
+        body: "Lightweight yet feature-rich, the Project X Carbon Hunter features a conventional hunting stock with an adjustable cheek riser for the optimum eye to optic alignment. Made from molded carbon fiber, it ensures strength and integrity, providing an ergonomic, rigid stock that performs flawlessly regardless of caliber or application.",
+      },
+    ],
+    photos: [
+      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1.jpg"),
+      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2.jpg"),
+      missing("project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg"),
+    ],
   },
 ];
 
-export const hardyFactoryFilms: BrandFilm[] = [
-  {
-    title: "From CAD to finished product",
-    url: "https://www.youtube.com/watch?v=u6SYz10buv0",
-    description: "How a Hardy is designed and built in Palmerston North.",
-  },
-  {
-    title: "Assembling the Project X Carbon Hunter",
-    url: "https://www.youtube.com/watch?v=xLmQxa2EOck",
-    description: "Factory assembly of Hardy’s lightest rifle.",
-  },
-  {
-    title: "Gauging a Hardy bolt head",
-    url: "https://www.youtube.com/watch?v=DSQniEPrPi0",
-    description: "The shop standard, on the bench.",
-  },
-  {
-    title: "Quality control test firing",
-    url: "https://www.youtube.com/watch?v=NuvbFyMvT3I",
-    description: "Function and accuracy, from the Hardy floor.",
-  },
-];
-
-export const hardyClassFilms: BrandFilm[] = [
-  {
-    title: "Ian’s three fundamentals",
-    url: "https://www.youtube.com/watch?v=mcPTmOevm5s",
-    description: "Class Hardy with Ian Hughes. Body position, firing hand, trigger control.",
-  },
-  {
-    title: "Find bullet velocity without a chronograph",
-    url: "https://www.youtube.com/watch?v=hPpoKgJZ4dE",
-    description: "Class Hardy. Tightening groups at long range.",
-  },
-  {
-    title: "Hybrid walkthrough",
-    url: "https://www.youtube.com/watch?v=RjjRXvW_jSs",
-    description: "A Class Hardy look at the switch-barrel rifle.",
-  },
-  {
-    title: "Hybrid barrel swap",
-    url: "https://www.youtube.com/watch?v=vdXuhS38pPU",
-    description: "Class Hardy. Change the barrel, then re-zero.",
-  },
-];
+export const hardyQuoteModels = ["Hybrid", "Project X", "Project X Hunter", "Project X Carbon Hunter"] as const;
+export const hardyQuoteColours = ["Carbon Black", "Hybrid", "Tundra", "Forest", "Desert"] as const;
+export const hardyQuoteActions = ["Short", "Long"] as const;
+export const hardyQuoteAccessories = ["muzzle brake", "suppressor"] as const;

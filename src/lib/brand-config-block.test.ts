@@ -21,7 +21,9 @@ describe("brand page configurators", () => {
     assert.match(readSrc("../components/kroseg-house.tsx"), /<KrosegStockBlock \/>/);
     assert.match(readSrc("../components/mdt-house.tsx"), /<MdtChassisBlock \/>/);
     assert.match(readSrc("../components/mdt-house.tsx"), /mdtProducts\.map/);
-    assert.match(readSrc("../components/hardy-house.tsx"), /<HardyStockBlock \/>/);
+    assert.match(readSrc("../components/hardy-house.tsx"), /id="quote"/);
+    assert.match(readSrc("./hardy-house.ts"), /Project X Carbon Hunter/);
+    assert.doesNotMatch(readSrc("../components/hardy-house.tsx"), /HardyStockBlock/);
     assert.match(readSrc("../styles.css"), /grayboe-stock-block\.css/);
   });
 

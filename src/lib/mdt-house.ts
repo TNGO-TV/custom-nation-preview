@@ -101,6 +101,7 @@ export const mdtProducts: MdtProduct[] = [
     films: [
       { title: "DRT Chassis System", url: "https://youtu.be/y_lYtpV_pyM" },
       { title: "DRT", url: "https://youtu.be/6mY18OiiGOQ" },
+      { title: "DRT", url: "https://youtu.be/GnB6HAgEDds" },
     ],
   },
   {

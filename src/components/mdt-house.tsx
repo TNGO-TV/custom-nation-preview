@@ -16,12 +16,31 @@ import {
 import type { Brand } from "@/lib/catalogue";
 
 /** Real YouTube embeds — never empty black rectangles. */
-function MdtFilms({ product }: { product: MdtProduct }) {
-  const embeds = product.films.slice(0, 2).flatMap((film) => {
+function filmEmbeds(films: MdtProduct["films"]) {
+  return films.flatMap((film) => {
     const id = youtubeId(film.url);
     if (!id) return [];
     return [{ ...film, id, embed: `https://www.youtube-nocookie.com/embed/${id}` }];
   });
+}
+
+function FilmFrame({ film }: { film: ReturnType<typeof filmEmbeds>[number] }) {
+  return (
+    <div className="mdt-film-frame">
+      <iframe
+        src={film.embed}
+        title={film.title || "MDT film"}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  );
+}
+
+function MdtFilms({ product }: { product: MdtProduct }) {
+  const embeds = filmEmbeds(product.films.slice(0, 2));
   if (!embeds.length) return null;
   return (
     <section className="house-films mdt-product-films" aria-label={`${product.name} films`}>
@@ -33,21 +52,26 @@ function MdtFilms({ product }: { product: MdtProduct }) {
       <div className="mdt-film-grid">
         {embeds.map((film) => (
           <article className="mdt-film" key={film.id + film.title}>
-            <div className="mdt-film-frame">
-              <iframe
-                src={film.embed}
-                title={film.title || "MDT film"}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            </div>
+            <FilmFrame film={film} />
             {film.title ? <h4>{film.title}</h4> : null}
           </article>
         ))}
       </div>
     </section>
+  );
+}
+
+function DrtFilmStack({ product }: { product: MdtProduct }) {
+  const embeds = filmEmbeds(product.films);
+  if (!embeds.length) return null;
+  return (
+    <div className="mdt-drt-films" aria-label={`${product.name} films`}>
+      {embeds.map((film) => (
+        <article className="mdt-film" key={film.id}>
+          <FilmFrame film={film} />
+        </article>
+      ))}
+    </div>
   );
 }
 
@@ -236,6 +260,13 @@ function chassisSlides(product: MdtProduct): ChassisSlide[] {
       { src: photos.mdt.drtBlack, alt: "DRT Chassis System, Black" },
       { src: photos.mdt.drtFde, alt: "DRT Chassis System, FDE" },
       ...lifestyle,
+    ];
+  }
+  if (product.id === "acc-premier-gen2") {
+    return [
+      { src: photos.mdt.premierBlack, alt: "ACC Premier Gen 2, Black" },
+      { src: photos.mdt.premierFde, alt: "ACC Premier Gen 2, FDE" },
+      { src: photos.mdt.premierCharcoalGreen, alt: "ACC Premier Gen 2, Charcoal Green" },
     ];
   }
   if (lifestyle.length) return lifestyle;
@@ -528,9 +559,16 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
             </>
           )}
         </div>
-        {tabsOnLeft ? null : <ChassisTabs product={product} benefits={benefits} />}
+        {product.id === "drt" ? (
+          <div className="mdt-drt-tab-row">
+            <DrtFilmStack product={product} />
+            <ChassisTabs product={product} benefits={benefits} pin />
+          </div>
+        ) : tabsOnLeft ? null : (
+          <ChassisTabs product={product} benefits={benefits} />
+        )}
         {product.id === "timbr" ? <TimbrAfterTabs /> : null}
-        <MdtFilms product={product} />
+        {product.id === "drt" ? null : <MdtFilms product={product} />}
       </div>
     </section>
   );

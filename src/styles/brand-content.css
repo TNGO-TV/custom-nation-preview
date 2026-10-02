@@ -3442,6 +3442,101 @@ body:has(.house-mdt) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* ACC Elite and ACC Premier Gen 2 tiles only. Fill the tab row, stay square,
+   and stay inside the right column. HNT26 and TIMBR keep the 128px quad. */
+#acc-elite .mdt-feature-quad,
+#acc-premier-gen2 .mdt-feature-quad {
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+#acc-elite .mdt-feature-quad-tile,
+#acc-premier-gen2 .mdt-feature-quad-tile {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#acc-elite .mdt-feature-quad-photo,
+#acc-premier-gen2 .mdt-feature-quad-photo {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  justify-self: start;
+}
+/* DRT only. Three films on the left, tabs on the right half. */
+#drt .mdt-drt-tab-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 40px;
+  margin-top: 48px;
+  align-items: stretch;
+}
+#drt .mdt-drt-tab-row .mdt-product-tabs {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 0;
+}
+#drt .mdt-drt-films {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  height: 100%;
+}
+#drt .mdt-drt-films .mdt-film {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+#drt .mdt-drt-films .mdt-film-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  min-height: 0;
+}
+@media (max-width: 800px) {
+  #acc-elite .mdt-feature-quad,
+  #acc-premier-gen2 .mdt-feature-quad {
+    height: auto;
+    align-self: start;
+    grid-template-rows: auto auto;
+  }
+  #acc-elite .mdt-feature-quad-tile,
+  #acc-premier-gen2 .mdt-feature-quad-tile {
+    height: auto;
+    grid-template-rows: auto auto;
+  }
+  #acc-elite .mdt-feature-quad-photo,
+  #acc-premier-gen2 .mdt-feature-quad-photo {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 1;
+  }
+  #drt .mdt-drt-tab-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+  #drt .mdt-drt-films {
+    height: auto;
+  }
+  #drt .mdt-drt-films .mdt-film {
+    flex: none;
+  }
+  #drt .mdt-drt-films .mdt-film-frame {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
 .mdt-tab-stack {
   display: grid;
 }

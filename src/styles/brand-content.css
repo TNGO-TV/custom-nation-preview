@@ -2976,12 +2976,12 @@
 .house-mdt .house-photo-frame,
 .brand-house.house-mdt .house-photo-frame {
   aspect-ratio: 4 / 3;
-  background: var(--cream, #f5f0e6) !important;
+  background: #fff !important;
 }
 .house-mdt .house-photo-frame img,
 .brand-house.house-mdt .house-photo-frame img {
   object-fit: contain !important;
-  background: var(--cream, #f5f0e6) !important;
+  background: #fff !important;
 }
 
 /* ===== MDT gate 2026-09-20: tight Hero One, no white mile, lifestyle/included scrollers, real films ===== */
@@ -3138,6 +3138,29 @@
   margin: 10px 0 0;
   font-size: 1rem;
   color: var(--ink, #111814);
+}
+
+/* MDT page canvas is white. Other brand houses keep their own background. */
+body:has(.house-mdt) {
+  background: #fff;
+}
+.brand-house.house-mdt,
+.brand-house.house-mdt .brand-house-body {
+  background: #fff;
+}
+.house-mdt .brand-config-block,
+.house-mdt .brand-config-reserve,
+.house-mdt .brand-config-film,
+.house-mdt .brand-config-tile,
+.house-mdt .mdt-quote-cart,
+.house-mdt .mdt-quote-cart-visual,
+.house-mdt .mdt-quote-cart-visual img,
+.house-mdt .mdt-included-text li,
+.house-mdt .mdt-dimensions,
+.house-mdt .mdt-range-card,
+.house-mdt .brand-product-slots li,
+.house-mdt .brand-product-visual:not(.has-photo) {
+  background: #fff;
 }
 
 /* DRT block only. Width matches the Hardy banner column. Other chassis stay on the MDT wrap. */

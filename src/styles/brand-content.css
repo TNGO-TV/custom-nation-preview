@@ -3139,6 +3139,179 @@
   font-size: 1rem;
   color: var(--ink, #111814);
 }
+
+/* DRT block only. Width matches the Hardy banner column. Other chassis stay on the MDT wrap. */
+.mdt-product.mdt-product-drt {
+  border-top: 0;
+  padding-top: 0;
+}
+.mdt-drt-column {
+  width: min(1100px, calc(100vw - 48px));
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+  border-top: 1px solid var(--border);
+  padding-top: 56px;
+}
+.mdt-drt-name {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin: 0;
+  max-width: none;
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+.mdt-drt-rule {
+  width: 3px;
+  background: var(--red);
+  flex: none;
+}
+.mdt-drt-copy {
+  margin-top: 22px;
+  display: grid;
+  gap: 16px;
+  max-width: none;
+}
+.mdt-drt-copy p {
+  margin: 0;
+  max-width: none;
+  color: #3e493c;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+.mdt-drt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+  margin-top: 32px;
+}
+.mdt-drt-split > * {
+  min-width: 0;
+}
+.mdt-product-drt .mdt-product-tabs {
+  padding: 0;
+  border-top: 0;
+}
+.mdt-drt-slider {
+  min-width: 0;
+}
+.mdt-drt-slider-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 18 / 5;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+.mdt-drt-slider-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #fff;
+}
+.mdt-drt-slider-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111814d9;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.mdt-drt-slider-arrow.is-prev {
+  left: 12px;
+}
+.mdt-drt-slider-arrow.is-next {
+  right: 12px;
+}
+.mdt-drt-slider-count {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.mdt-drt-features {
+  margin-top: 36px;
+}
+.mdt-product-drt .mdt-feature-scroller {
+  container: mdt-drt-features / inline-size;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.mdt-product-drt .mdt-feature-scroller::-webkit-scrollbar {
+  display: none;
+}
+.mdt-product-drt .mdt-feature-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  overflow: visible;
+  padding: 0;
+  grid-template-columns: none;
+  grid-auto-flow: unset;
+  grid-auto-columns: unset;
+}
+.mdt-product-drt .mdt-feature-tile {
+  flex: 0 0 calc((100cqi - 36px) / 4);
+  width: calc((100cqi - 36px) / 4);
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@container mdt-drt-features (min-width: 760px) {
+  .mdt-product-drt .mdt-feature-tile {
+    flex-basis: calc((100cqi - 48px) / 5);
+    width: calc((100cqi - 48px) / 5);
+  }
+}
+.mdt-drt-feature-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mdt-drt-feature-nav button {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.mdt-product-drt .mdt-film-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.mdt-product-drt .mdt-film-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+@media (max-width: 800px) {
+  .mdt-drt-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Film load posters — never empty black shells site-wide */
 .film-load-poster {
   background-color: #1a201d;

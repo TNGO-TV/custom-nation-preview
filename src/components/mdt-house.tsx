@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useClientSession } from "@/components/client-auth";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
 import { MdtChassisBlock } from "@/components/mdt-chassis-block";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { youtubeId } from "@/lib/brand-editorial";
+import { photos } from "@/lib/configurator-photos";
 import {
   mdtChassisChooser,
   mdtHero,
@@ -249,6 +250,124 @@ function MdtFilms({ product }: { product: MdtProduct }) {
   );
 }
 
+const DRT_STORY = [
+  "Dead Right There. That's the only outcome you're hunting for tonight.",
+  "No wind. No distractions. Just the cold, dark night and the faint shape of a hog working the fence line two hundred yards out, its signature ghosting through your thermal. You've been sitting on this field for three hours, and your legs are stiff, but the rifle at your feet hasn't asked anything of you all night.",
+  "Get closer, and the ground turns to broken pasture and deadfall. A heavy rig punishes you here, every extra pound another reason to second-guess the stalk. The DRT doesn't. Magnesium construction keeps it light for the walk in, then locks down hard the second you settle into position. Fold it for the fence-line crossing. Drop into a tripod when the shot presents itself.",
+  "Behind the glass, the white heat washes in and everything else drops away. No noise. No stiff knees. Just the reticle and the shape moving through your scope. The DRT's NV bridge keeps your clip-on running true to that reticle, so the crosshair and the signature are always tracking on the same spot. There's no guessing here. You settle the shot, and you send it.",
+  "Dead Right There. Every time.",
+];
+
+const DRT_PHOTOS = [
+  { src: photos.mdt.drtBlack, alt: "DRT Chassis System, Black" },
+  { src: photos.mdt.drtFde, alt: "DRT Chassis System, FDE" },
+] as const;
+
+function DrtPhotoSlider() {
+  const [index, setIndex] = useState(0);
+  const count = DRT_PHOTOS.length;
+  const frame = DRT_PHOTOS[index] ?? DRT_PHOTOS[0];
+  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
+
+  return (
+    <div className="mdt-drt-slider" role="region" aria-roledescription="carousel" aria-label="DRT Chassis System">
+      <div className="mdt-drt-slider-frame">
+        <img src={encodeURI(frame.src)} alt={frame.alt} />
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              className="mdt-drt-slider-arrow is-prev"
+              aria-label="Previous photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className="mdt-drt-slider-arrow is-next"
+              aria-label="Next photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </>
+        ) : null}
+      </div>
+      <p className="mdt-drt-slider-count">
+        {index + 1} of {count}
+      </p>
+    </div>
+  );
+}
+
+function DrtFeatureStrip({ product }: { product: MdtProduct }) {
+  const scroller = useRef<HTMLDivElement>(null);
+
+  function slide(direction: number) {
+    const node = scroller.current;
+    if (!node) return;
+    const tile = node.querySelector<HTMLElement>(".mdt-feature-tile");
+    const track = node.querySelector<HTMLElement>(".mdt-feature-track");
+    if (!tile || !track) return;
+    const gap = Number.parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 12;
+    const stepWidth = tile.getBoundingClientRect().width + gap;
+    const visible = Math.max(1, Math.round(node.clientWidth / stepWidth));
+    node.scrollBy({ left: direction * stepWidth * visible, behavior: "smooth" });
+  }
+
+  return (
+    <div className="mdt-drt-features">
+      <div className="mdt-feature-scroller" ref={scroller} role="region" aria-label={`${product.name} features`}>
+        <div className="mdt-feature-track">
+          {product.features.map((tile) => (
+            <figure className="mdt-feature-tile" key={tile.caption}>
+              <div className="mdt-feature-photo">
+                <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
+              </div>
+              <figcaption>{tile.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+      <div className="mdt-drt-feature-nav">
+        <button type="button" aria-label="Previous features" onMouseDown={(event) => event.preventDefault()} onClick={() => slide(-1)}>
+          <ChevronLeft size={18} />
+        </button>
+        <button type="button" aria-label="Next features" onMouseDown={(event) => event.preventDefault()} onClick={() => slide(1)}>
+          <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DrtProductBlock({ product }: { product: MdtProduct }) {
+  return (
+    <section id={product.id} className="mdt-product mdt-product-drt">
+      <div className="mdt-drt-column">
+        <h2 className="mdt-drt-name">
+          <span className="mdt-drt-rule" aria-hidden="true" />
+          {product.name}
+        </h2>
+        <div className="mdt-drt-copy">
+          {DRT_STORY.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        <div className="mdt-drt-split">
+          <DrtPhotoSlider />
+          <ProductTabs product={product} />
+        </div>
+        <DrtFeatureStrip product={product} />
+        <MdtFilms product={product} />
+      </div>
+    </section>
+  );
+}
+
 function MdtProductBlock({ product }: { product: MdtProduct }) {
   return (
     <section id={product.id} className="mdt-product">
@@ -305,9 +424,13 @@ export function MdtHouse({ brand }: { brand: Brand }) {
 
         <MdtChassisBlock />
 
-        {mdtProducts.map((product) => (
-          <MdtProductBlock product={product} key={product.id} />
-        ))}
+        {mdtProducts.map((product) =>
+          product.id === "drt" ? (
+            <DrtProductBlock product={product} key={product.id} />
+          ) : (
+            <MdtProductBlock product={product} key={product.id} />
+          ),
+        )}
         <BrandProductLine brandSlug={brand.slug} />
       </div>
 

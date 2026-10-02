@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { BrandProductLine } from "@/components/brand-product-line";
+import { useClientSession } from "@/components/client-auth";
+import { Link } from "@/components/site-chrome";
 import { youtubeId } from "@/lib/brand-editorial";
 import { photos } from "@/lib/configurator-photos";
 import { mdtHero, mdtProducts, type MdtProduct } from "@/lib/mdt-house";
@@ -481,7 +482,7 @@ const TIMBR_METALS = [
 
 function TimbrAfterTabs() {
   return (
-    <>
+    <section className="mdt-timbr-charcoal">
       <figure className="mdt-timbr-dimensions">
         <img
           src="/images/brands/mdt/timbr/TMBR-Walnut-Dimensions.avif"
@@ -501,7 +502,7 @@ function TimbrAfterTabs() {
           ))}
         </div>
       </section>
-    </>
+    </section>
   );
 }
 
@@ -576,6 +577,120 @@ const MDT_STORY_BODY = [
   "We collaborate, question and verify our concepts with precision shooters from around the globe to ensure that every MDT product is designed with the same single purpose: to provide our customers with the absolute best product possible.",
 ] as const;
 
+const MDT_QUOTE_MODELS = [
+  "DRT Chassis System",
+  "ACC Elite Chassis",
+  "ACC Premier Gen 2",
+  "HNT26 Chassis",
+  "TIMBR CORE",
+] as const;
+
+function MdtQuote({ brandSlug }: { brandSlug: string }) {
+  const { user, loading } = useClientSession();
+  const signedIn = Boolean(user?.phone_verified);
+  const [model, setModel] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [doneId, setDoneId] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+    setName((current) => current || user.name || "");
+    setEmail((current) => current || user.email || "");
+    setMobile((current) => current || user.phone || "");
+  }, [user]);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!signedIn || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "mdt-house",
+          brandSlug,
+          specFamily: "mdt",
+          fullName: name.trim(),
+          email: email.trim(),
+          phone: mobile.trim(),
+          lines: [{ name: model, qty: 1 }],
+          message: [`Model: ${model}`, `Name: ${name.trim()}`, `Email: ${email.trim()}`, `Mobile: ${mobile.trim()}`, `Note: ${note.trim()}`].join("\n"),
+          acceptTerms: true,
+          website: "",
+        }),
+      });
+      const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
+      if (!response.ok || !data.id) throw new Error(data.error || "Please try again.");
+      setDoneId(data.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mdt-quote" id="quote" aria-label="Quote">
+      <h2>Quote</h2>
+      {doneId ? (
+        <p className="mdt-quote-status" role="status">
+          Quote received ({doneId.slice(0, 8).toUpperCase()}).
+        </p>
+      ) : (
+        <form onSubmit={(event) => void submit(event)}>
+          <label>
+            Model
+            <select value={model} required onChange={(event) => setModel(event.target.value)}>
+              <option value="">Choose a model</option>
+              {MDT_QUOTE_MODELS.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Name
+            <input value={name} required autoComplete="name" onChange={(event) => setName(event.target.value)} />
+          </label>
+          <label>
+            Email
+            <input type="email" value={email} required autoComplete="email" onChange={(event) => setEmail(event.target.value)} />
+          </label>
+          <label>
+            Mobile
+            <input type="tel" value={mobile} required autoComplete="tel" onChange={(event) => setMobile(event.target.value)} />
+          </label>
+          <label>
+            Note
+            <textarea value={note} rows={4} onChange={(event) => setNote(event.target.value)} />
+          </label>
+          {signedIn ? null : (
+            <p className="mdt-quote-help">
+              <Link href="/account">Sign in</Link> to submit.
+            </p>
+          )}
+          {error ? (
+            <p className="mdt-quote-status" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" className="button red" disabled={!signedIn || loading || busy}>
+            {busy ? "Sending…" : "Submit"}
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 const MDT_VALUES = [
   {
     title: "PURPOSEFUL",
@@ -600,7 +715,8 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         <img className="mdt-hero-image" src={mdtHero.image} alt="" fetchPriority="high" />
         <div className="mdt-hero-shade" aria-hidden="true" />
         <div className="wrap mdt-hero-copy">
-          <img className="mdt-hero-logo" src={mdtHero.logo} alt="MDT" />
+          <h1>MDT</h1>
+          <p>Precision chassis, built for the shot.</p>
         </div>
       </section>
 
@@ -629,7 +745,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         {mdtProducts.map((product) => (
           <ChassisProductBlock product={product} key={product.id} />
         ))}
-        <BrandProductLine brandSlug={brand.slug} cards={false} />
+        <MdtQuote brandSlug={brand.slug} />
       </div>
     </main>
   );

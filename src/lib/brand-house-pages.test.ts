@@ -174,9 +174,13 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
     assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
-    for (const file of ["grayboe-house", "ibi-house", "mdt-house"]) {
+    for (const file of ["grayboe-house", "ibi-house"]) {
       assert.match(readSrc(`../components/${file}.tsx`), /<BrandProductLine brandSlug=\{brand\.slug\}/);
     }
+    const mdtHouse = readSrc("../components/mdt-house.tsx");
+    assert.doesNotMatch(mdtHouse, /BrandProductLine|Talk to us/);
+    assert.match(mdtHouse, /source: "mdt-house"/);
+    assert.match(mdtHouse, /disabled=\{!signedIn \|\| loading \|\| busy\}/);
     assert.doesNotMatch(readSrc("../archive/associated-brands/brands_.associated.tsx"), /BrandProductLine/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /relationship === "associated"/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /throw notFound\(\)/);

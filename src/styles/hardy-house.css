@@ -350,28 +350,23 @@
 }
 
 .hardy-class {
-  grid-column: 1 / -1;
   min-width: 0;
 }
 
 .hardy-films {
   display: grid;
-  grid-template-columns: repeat(3, 280px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  justify-content: start;
-  width: max-content;
-  max-width: 100%;
 }
 
 .house-hardy .hardy-films .library-film {
-  width: 280px;
-  max-width: 100%;
+  width: 100%;
+  min-width: 0;
   margin: 0;
 }
 
 .house-hardy .hardy-films .library-player {
-  width: 280px;
-  max-width: 100%;
+  width: 100%;
   aspect-ratio: 16 / 9 !important;
 }
 
@@ -436,13 +431,6 @@
 .house-hardy .hardy-quote .field-help a {
   color: var(--red);
   font-weight: 600;
-}
-
-@media (max-width: 930px) {
-  .hardy-films {
-    grid-template-columns: repeat(auto-fill, 280px);
-    width: 100%;
-  }
 }
 
 @media (max-width: 800px) {

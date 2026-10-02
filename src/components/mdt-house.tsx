@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandProductLine } from "@/components/brand-product-line";
 import { MdtChassisBlock } from "@/components/mdt-chassis-block";
@@ -215,7 +215,15 @@ function ChassisSlider({ label, slides }: { label: string; slides: readonly Chas
   );
 }
 
-function ChassisTabs({ product, benefits }: { product: MdtProduct; benefits: readonly ChassisBenefit[] }) {
+function ChassisTabs({
+  product,
+  benefits,
+  pin = false,
+}: {
+  product: MdtProduct;
+  benefits: readonly ChassisBenefit[];
+  pin?: boolean;
+}) {
   const [tab, setTab] = useState<ChassisTab>("benefits");
 
   useEffect(() => {
@@ -230,52 +238,37 @@ function ChassisTabs({ product, benefits }: { product: MdtProduct; benefits: rea
     setTab(id);
   }
 
-  return (
-    <section className="house-tabs mdt-product-tabs" aria-label={`${product.name} details`}>
-      <div className="house-tablist" role="tablist">
-        {CHASSIS_TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            id={`tab-${product.id}-${item.id}`}
-            aria-selected={tab === item.id}
-            aria-controls={`panel-${product.id}-${item.id}`}
-            className={tab === item.id ? "selected" : undefined}
-            onClick={() => selectTab(item.id)}
-          >
-            {item.label}
-          </button>
-        ))}
+  function panel(id: ChassisTab, body: ReactNode) {
+    if (!pin && tab !== id) return null;
+    return (
+      <div
+        className="house-tab-panel"
+        role="tabpanel"
+        id={`panel-${product.id}-${id}`}
+        aria-labelledby={`tab-${product.id}-${id}`}
+        aria-hidden={pin && tab !== id ? true : undefined}
+      >
+        {body}
       </div>
+    );
+  }
 
-      {tab === "benefits" ? (
-        <div
-          className="house-tab-panel"
-          role="tabpanel"
-          id={`panel-${product.id}-benefits`}
-          aria-labelledby={`tab-${product.id}-benefits`}
-        >
-          <div className="mdt-chassis-benefits">
-            {benefits.map((item) => (
-              <article className="mdt-chassis-benefit" key={item.title}>
-                <h3>{item.title}</h3>
-                {item.paragraphs.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </article>
-            ))}
-          </div>
+  const panels = (
+    <>
+      {panel("benefits", (
+        <div className="mdt-chassis-benefits">
+          {benefits.map((item) => (
+            <article className="mdt-chassis-benefit" key={item.title}>
+              <h3>{item.title}</h3>
+              {item.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </article>
+          ))}
         </div>
-      ) : null}
-
-      {tab === "spec" ? (
-        <div
-          className="house-tab-panel"
-          role="tabpanel"
-          id={`panel-${product.id}-spec`}
-          aria-labelledby={`tab-${product.id}-spec`}
-        >
+      ))}
+      {panel("spec", (
+        <>
           <h3>Specifications</h3>
           <div className="mdt-spec-grid">
             {product.specs.map((group) => (
@@ -295,30 +288,48 @@ function ChassisTabs({ product, benefits }: { product: MdtProduct; benefits: rea
               {product.dimensionsLabel ? <figcaption>{product.dimensionsLabel}</figcaption> : null}
             </figure>
           ) : null}
-        </div>
-      ) : null}
-
-      {tab === "included" ? (
-        <div
-          className="house-tab-panel"
-          role="tabpanel"
-          id={`panel-${product.id}-included`}
-          aria-labelledby={`tab-${product.id}-included`}
-        >
+        </>
+      ))}
+      {panel("included", (
+        <>
           <h3>What's Included</h3>
           <ul className="mdt-included-text">
             {product.included.map((item) => (
               <li key={item.name}>{item.name}</li>
             ))}
           </ul>
-        </div>
-      ) : null}
+        </>
+      ))}
+    </>
+  );
+
+  return (
+    <section className="house-tabs mdt-product-tabs" aria-label={`${product.name} details`}>
+      <div className="house-tablist" role="tablist">
+        {CHASSIS_TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`tab-${product.id}-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`panel-${product.id}-${item.id}`}
+            className={tab === item.id ? "selected" : undefined}
+            onMouseDown={pin ? (event) => event.preventDefault() : undefined}
+            onClick={() => selectTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      {pin ? <div className="mdt-tab-stack">{panels}</div> : panels}
     </section>
   );
 }
 
 const CHASSIS_TITLE: Record<string, string> = {
-  "acc-elite": "ACC Elite",
+  "acc-elite": "ACC Elite Chassis",
   "acc-premier-gen2": "ACC Premier Gen 2",
 };
 
@@ -360,25 +371,29 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   const intro = CHASSIS_INTRO[product.id] ?? [];
   const benefits = CHASSIS_BENEFITS[product.id] ?? [];
   const title = chassisTitle(product);
+  const tabsOnLeft = product.id === "acc-elite" || product.id === "acc-premier-gen2";
   return (
-    <section id={product.id} className="mdt-product mdt-chassis">
+    <section id={product.id} className={tabsOnLeft ? "mdt-product mdt-chassis mdt-chassis-tabs-left" : "mdt-product mdt-chassis"}>
       <div className="mdt-chassis-column">
         <div className="mdt-chassis-row">
           <h2 className="mdt-chassis-name">
             <span className="mdt-chassis-rule" aria-hidden="true" />
             {title}
           </h2>
-          <div className="mdt-chassis-copy">
-            {intro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+          <div className="mdt-chassis-main">
+            <div className="mdt-chassis-copy">
+              {intro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            {tabsOnLeft ? <ChassisTabs product={product} benefits={benefits} pin /> : null}
           </div>
           <div className="mdt-chassis-side">
             <ChassisSlider label={title} slides={chassisSlides(product)} />
             <ChassisFeatures features={product.features} label={title} />
           </div>
         </div>
-        <ChassisTabs product={product} benefits={benefits} />
+        {tabsOnLeft ? null : <ChassisTabs product={product} benefits={benefits} />}
         <MdtFilms product={product} />
       </div>
     </section>

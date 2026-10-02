@@ -3216,8 +3216,15 @@ body:has(.house-mdt) {
 .mdt-chassis-row > * {
   min-width: 0;
 }
-.mdt-chassis-copy {
+.mdt-chassis-main {
   grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 28px;
+  min-width: 0;
+}
+.mdt-chassis-copy {
   display: grid;
   gap: 16px;
   max-width: none;
@@ -3280,6 +3287,29 @@ body:has(.house-mdt) {
   padding: 0;
   border-top: 0;
   background: #fff;
+}
+.mdt-chassis-tabs-left .mdt-chassis-column {
+  container-type: inline-size;
+}
+.mdt-chassis-tabs-left .mdt-product-tabs {
+  width: 50cqw;
+  max-width: 50cqw;
+  margin-top: 0;
+  align-self: flex-start;
+}
+.mdt-tab-stack {
+  display: grid;
+}
+.mdt-tab-stack > .house-tab-panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.mdt-tab-stack > .house-tab-panel[aria-hidden="true"] {
+  visibility: hidden;
+}
+.mdt-tab-stack .mdt-dimensions img {
+  aspect-ratio: 1620 / 404;
+  height: auto;
 }
 .mdt-chassis .house-tablist button {
   min-height: 48px;
@@ -3383,6 +3413,10 @@ body:has(.house-mdt) {
       "name"
       "side"
       "copy";
+  }
+  .mdt-chassis-tabs-left .mdt-product-tabs {
+    width: 100%;
+    max-width: 100%;
   }
   .mdt-feature-quad {
     gap: 16px 14px;

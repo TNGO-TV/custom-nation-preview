@@ -3143,6 +3143,15 @@ body:has(.house-mdt) {
 .brand-house.house-mdt,
 .brand-house.house-mdt .brand-house-body {
   background: #fff;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+.brand-house.house-mdt,
+.brand-house.house-mdt * {
+  hyphens: none;
+  -webkit-hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 .house-mdt .brand-config-block,
 .house-mdt .brand-config-reserve,
@@ -3232,7 +3241,7 @@ body:has(.house-mdt) {
 .mdt-chassis .mdt-included-text li {
   text-align: justify;
   text-justify: inter-word;
-  hyphens: auto;
+  hyphens: none;
 }
 .mdt-chassis-copy p {
   margin: 0;
@@ -3341,8 +3350,8 @@ body:has(.house-mdt) {
 }
 #hnt26 .mdt-spec-grid li {
   text-align: left;
-  overflow-wrap: anywhere;
-  hyphens: manual;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 /* TIMBR CORE only. The shared chassis row is unchanged. */
 #timbr .mdt-timbr-kicker {
@@ -3371,8 +3380,8 @@ body:has(.house-mdt) {
 }
 #timbr .mdt-spec-grid li {
   text-align: left;
-  overflow-wrap: anywhere;
-  hyphens: manual;
+  overflow-wrap: normal;
+  hyphens: none;
 }
 #timbr .mdt-timbr-charcoal {
   margin-top: 48px;
@@ -3894,46 +3903,30 @@ body:has(.house-mdt) {
   margin: 40px auto 0;
   padding: 0;
   background: transparent;
-  color: #fff;
+  color: #000;
 }
 .house-mdt .mdt-values-inner {
   width: 100%;
   margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 16px;
-  align-items: stretch;
-}
-.house-mdt .mdt-values article {
-  min-width: 0;
-  background: var(--red);
-  color: #fff;
-  padding: 22px 18px 24px;
+  container-type: inline-size;
 }
 .house-mdt .mdt-values h2 {
-  margin: 0 0 12px;
-  color: #fff;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-}
-.house-mdt .mdt-values p {
   margin: 0;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.65;
-  overflow: visible;
+  color: #000;
+  font-size: clamp(0.78rem, 4.7cqi, 1.26rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .house-mdt .mdt-values + .mdt-product.mdt-chassis .mdt-chassis-column {
   padding-top: 40px;
   border-top: 0;
-}
-@media (max-width: 800px) {
-  .house-mdt .mdt-values-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* /brands/mdt section spacing. Other brand houses keep their own gaps. */
@@ -3944,7 +3937,9 @@ body:has(.house-mdt) {
   padding-bottom: 0;
 }
 .house-mdt .mdt-product.mdt-chassis + .mdt-product.mdt-chassis .mdt-chassis-column {
-  padding-top: 95px;
+  margin-top: 60px;
+  padding-top: 59px;
+  border-top: 1px solid #c4c8c0;
 }
 .house-mdt .mdt-chassis-tabs-left .mdt-product-tabs {
   margin-top: 20px;

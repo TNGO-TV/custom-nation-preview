@@ -691,20 +691,7 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
   );
 }
 
-const MDT_VALUES = [
-  {
-    title: "PURPOSEFUL",
-    copy: "We do everything with a clear and defined purpose. Putting our best into each project that we’re a part of, continuously asking “How could this be better for our customer?”",
-  },
-  {
-    title: "CAPABLE",
-    copy: "We are extremely capable in our roles. It is an ongoing process of improvement, and we never stop learning",
-  },
-  {
-    title: "LEGENDARY",
-    copy: "To be Legendary is to be “celebrated or described in legend”. We go above and beyond, leaving a lasting impression in every product that we create, every customer interacted with, and every relationship we nurture.",
-  },
-] as const;
+const MDT_VALUES = ["PURPOSEFUL", "CAPABLE", "LEGENDARY"] as const;
 
 export function MdtHouse({ brand }: { brand: Brand }) {
   return (
@@ -733,11 +720,8 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         </section>
         <section className="mdt-values" aria-label="How MDT works">
           <div className="mdt-values-inner">
-            {MDT_VALUES.map((item) => (
-              <article key={item.title}>
-                <h2>{item.title}</h2>
-                <p>{item.copy}</p>
-              </article>
+            {MDT_VALUES.map((title) => (
+              <h2 key={title}>{title}</h2>
             ))}
           </div>
         </section>

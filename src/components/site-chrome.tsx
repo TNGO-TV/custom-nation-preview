@@ -61,6 +61,20 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
 type NavChild = { label: string; href: string };
 type NavItem = { label: string; href?: string; children?: NavChild[] };
 
+const ourBrands: NavItem = {
+  label: "Our Brands",
+  children: [
+    { label: "American Rifle Company", href: "/brands/american-rifle-company" },
+    { label: "Hardy Rifle", href: "/brands/hardy" },
+    { label: "Grayboe", href: "/brands/grayboe" },
+    { label: "IBI Precision Systems", href: "/brands/international-barrels" },
+    { label: "VOERE", href: "/brands/voere" },
+    { label: "HST Mechanik", href: "/brands/hst-mechanik" },
+    { label: "Falcon Optical Systems", href: "/brands/falcon-optics" },
+    { label: "MDT", href: "/brands/mdt" },
+    { label: "Kroseg Precision", href: "/brands/kroseg" },
+  ],
+};
 const barreledActions: NavItem = { label: "Barreled Actions", href: "/barreled-actions" };
 const accessories: NavItem = {
   label: "Accessories",
@@ -72,7 +86,7 @@ const accessories: NavItem = {
 };
 
 const fullNavigation: NavItem[] = [
-  { label: "Our Brands", href: "/brands" },
+  ourBrands,
   { label: "Specials", href: "/specials" },
   barreledActions,
   accessories,
@@ -90,7 +104,7 @@ const fullNavigation: NavItem[] = [
 ];
 
 const launchNavigation: NavItem[] = [
-  { label: "Our Brands", href: "/brands" },
+  ourBrands,
   barreledActions,
   accessories,
   { label: "Build Your Rifle", href: "/customise" },

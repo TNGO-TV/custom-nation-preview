@@ -4386,3 +4386,34 @@ body:has(.house-mdt) {
     width: min(160px, 100%);
   }
 }
+
+/* Kroseg hero: the Drive jpeg fills the same cinematic frame as Grayboe, IBI, ARC, and Voere.
+   No shade, no left title, no red button. The page under it is white, not cream. */
+body:has(.house-kroseg),
+.brand-house.house-kroseg,
+.brand-house.house-kroseg .brand-house-body,
+.brand-house.house-kroseg .brand-cinematic,
+.brand-house.house-kroseg .brand-cinematic-image {
+  background: #fff;
+}
+.brand-house.house-kroseg .brand-cinematic-shade,
+.brand-house.house-kroseg .brand-cinematic-copy {
+  display: none !important;
+}
+.house-kroseg .kroseg-verticals img,
+.house-kroseg .kroseg-colour-banner {
+  background: #fff;
+}
+.house-kroseg .kroseg-intro,
+.house-kroseg .kroseg-copy,
+.house-kroseg .kroseg-split h2 {
+  max-width: 100%;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.house-kroseg .kroseg-intro p,
+.house-kroseg .kroseg-copy p {
+  overflow-wrap: break-word;
+}

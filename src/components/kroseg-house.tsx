@@ -1,9 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
-import { brandHouseFit, brandHousePhoto } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
 import { krosegHero } from "@/lib/kroseg-house";
 import type { Brand } from "@/lib/catalogue";
@@ -255,27 +254,17 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
 
 export function KrosegHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
-  const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, krosegHero);
   const cta = sales?.cta ?? { label: "Build on a Kroseg", href: "/customise?lock=kroseg-precision" };
 
   return (
-    <main id="main" className={`brand-house house-kroseg fit-${brandHouseFit(brand.slug)}`}>
-      <section className="brand-cinematic">
-        {heroSrc ? (
-          <img className="brand-cinematic-image" src={heroSrc} alt={brand.heroAlt || brand.name} fetchPriority="high" />
-        ) : null}
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            {brand.origin}
-          </p>
-          <h1>Kroseg Precision</h1>
-          <p>{sales?.headline ?? "Premium carbon-fibre rifle stocks from New Zealand."}</p>
-          <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
-          </Link>
-        </div>
+    <main id="main" className="brand-house house-kroseg fit-cover">
+      <section className="brand-cinematic" aria-label="Kroseg Precision">
+        <img
+          className="brand-cinematic-image"
+          src={krosegHero}
+          alt={brand.heroAlt || brand.name}
+          fetchPriority="high"
+        />
       </section>
 
       <div className="wrap brand-house-body">

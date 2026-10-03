@@ -1,13 +1,82 @@
-import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
-import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { salesFor } from "@/lib/brand-sales";
-import { grayboeHero, grayboeIntro, grayboeModels } from "@/lib/grayboe-house";
+import {
+  grayboeHero,
+  grayboeIntro,
+  grayboeModels,
+  type GrayboeColour,
+} from "@/lib/grayboe-house";
 import type { Brand } from "@/lib/catalogue";
 
-function GrayboeModelBlock({ model }: { model: (typeof grayboeModels)[number] }) {
+function GrayboeColourSlider({
+  photos,
+  label,
+}: {
+  photos: readonly GrayboeColour[];
+  label: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const count = photos.length;
+  const frame = photos[index] ?? photos[0];
+  if (!frame) return null;
+  const step = (delta: number) =>
+    setIndex((current) => (current + delta + count) % count);
+
   return (
-    <section className="grayboe-model" id={`grayboe-${model.id}`} aria-labelledby={`grayboe-${model.id}-title`}>
+    <div
+      className="grayboe-colour-slider"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={label}
+    >
+      <div className="grayboe-colour-slider-frame">
+        <img src={frame.src} alt={frame.caption} />
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              className="grayboe-colour-slider-arrow is-prev"
+              aria-label="Previous colour"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className="grayboe-colour-slider-arrow is-next"
+              aria-label="Next colour"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </>
+        ) : null}
+      </div>
+      <p className="grayboe-colour-slider-caption">{frame.caption}</p>
+      {count > 1 ? (
+        <p className="grayboe-colour-slider-count">
+          {index + 1} of {count}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function GrayboeModelBlock({
+  model,
+}: {
+  model: (typeof grayboeModels)[number];
+}) {
+  return (
+    <section
+      className="grayboe-model"
+      id={`grayboe-${model.id}`}
+      aria-labelledby={`grayboe-${model.id}-title`}
+    >
       <div className="grayboe-model-info">
         <div className="grayboe-model-intro">
           <p className="eyebrow">
@@ -32,14 +101,23 @@ function GrayboeModelBlock({ model }: { model: (typeof grayboeModels)[number] })
       </div>
       <div className="grayboe-model-media">
         <div className="grayboe-model-video">
-          <FilmPlayer item={{ title: `${model.name} film`, url: model.video, description: `${model.name} film` }} />
+          <FilmPlayer
+            item={{
+              title: `${model.name} film`,
+              url: model.video,
+              description: `${model.name} film`,
+            }}
+          />
         </div>
         <div className="grayboe-model-colours">
           <p className="eyebrow">
             <span className="red-line" />
             Colours
           </p>
-          <HousePhotoScroller photos={model.colours} label={`${model.name} colours`} />
+          <GrayboeColourSlider
+            photos={model.colours}
+            label={`${model.name} colours`}
+          />
         </div>
       </div>
     </section>
@@ -49,12 +127,20 @@ function GrayboeModelBlock({ model }: { model: (typeof grayboeModels)[number] })
 export function GrayboeHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brand.heroImage || grayboeHero;
-  const cta = sales?.cta ?? { label: "Build on a Grayboe", href: "/customise?lock=grayboe" };
+  const cta = sales?.cta ?? {
+    label: "Build on a Grayboe",
+    href: "/customise?lock=grayboe",
+  };
 
   return (
     <main id="main" className="brand-house house-grayboe fit-cover">
       <section className="brand-cinematic grayboe-hero">
-        <img className="brand-cinematic-image" src={heroSrc} alt={brand.heroAlt || "Grayboe rifle stocks"} fetchPriority="high" />
+        <img
+          className="brand-cinematic-image"
+          src={heroSrc}
+          alt={brand.heroAlt || "Grayboe rifle stocks"}
+          fetchPriority="high"
+        />
         <div className="brand-cinematic-shade" />
         <div className="wrap brand-cinematic-copy">
           <p className="eyebrow">
@@ -67,7 +153,11 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
 
       <div className="wrap brand-house-body">
         <section className="grayboe-brand-story" aria-label="About Grayboe">
-          <img className="grayboe-story-logo" src={brand.logo} alt="Grayboe logo" />
+          <img
+            className="grayboe-story-logo"
+            src={brand.logo}
+            alt="Grayboe logo"
+          />
           <div className="grayboe-story-copy">
             {grayboeIntro.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

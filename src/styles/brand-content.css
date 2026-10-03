@@ -4259,16 +4259,19 @@ body:has(.house-mdt) {
 }
 .house-kroseg .kroseg-verticals {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+  gap: 16px;
   align-content: start;
 }
 .house-kroseg .kroseg-verticals img {
   display: block;
   width: 100%;
-  height: 148px;
+  height: auto;
+  max-height: none;
   object-fit: contain;
   object-position: center;
-  background: #f4f3ed;
+  background: #fff;
 }
 .house-kroseg .kroseg-sliders {
   display: grid;
@@ -4282,22 +4285,22 @@ body:has(.house-mdt) {
 }
 .house-kroseg .kroseg-slider-frame {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--border, #d8dfce);
   box-sizing: border-box;
-  padding: 12px;
 }
 .house-kroseg .kroseg-slider-frame img {
+  position: absolute;
+  inset: 12px;
   display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 100%;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  max-width: none;
+  max-height: none;
   object-fit: contain;
   object-position: center;
 }
@@ -4362,10 +4365,11 @@ body:has(.house-mdt) {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 420px;
-  object-fit: contain;
+  aspect-ratio: 1570 / 1032;
+  max-height: none;
+  object-fit: cover;
   object-position: center;
-  background: #f4f3ed;
+  background: #111;
 }
 .house-kroseg .kroseg-quote form {
   display: grid;
@@ -4392,7 +4396,7 @@ body:has(.house-mdt) {
     grid-template-columns: minmax(0, 1fr);
   }
   .house-kroseg .kroseg-verticals img {
-    height: 120px;
+    height: auto;
   }
   .house-kroseg .kroseg-actions img {
     width: min(160px, 100%);

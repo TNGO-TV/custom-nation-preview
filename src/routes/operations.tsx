@@ -416,6 +416,7 @@ function DeliveriesTab({ data, reload, setNotice, setError, busy, setBusy }: any
         ))}
       </div>
       {edit ? (
+        <>
         <section className="form-grid" style={{ marginTop: 24 }}>
           <h3>Update {edit.title}</h3>
           <p className="field-help full">Current: {edit.status}</p>
@@ -447,6 +448,120 @@ function DeliveriesTab({ data, reload, setNotice, setError, busy, setBusy }: any
             );
           })}
         </section>
+        <form
+          className="form-grid"
+          style={{ marginTop: 24 }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            void (async () => {
+              setBusy(true);
+              try {
+                await mutate({
+                  action: "update-journey",
+                  id: edit.id,
+                  note: form.get("note"),
+                  travelDate: form.get("travelDate"),
+                  dealerName: form.get("dealerName"),
+                  serials: form.get("serials"),
+                });
+                setEdit(null);
+                await reload();
+                setNotice("Note published to the client portal.");
+              } catch (err) {
+                setError((err as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        >
+          <label className="field">
+            Freight ETA
+            <input type="date" name="travelDate" defaultValue={edit.travel_date} />
+          </label>
+          <label className="field">
+            Dealer
+            <input name="dealerName" defaultValue={edit.dealer_name} placeholder="Store closest to the client" />
+          </label>
+          <label className="field full">
+            Serial numbers
+            <input name="serials" defaultValue={edit.serials} />
+          </label>
+          <label className="field full">
+            Update for the client
+            <textarea name="note" required placeholder="What has changed?" />
+          </label>
+          <button className="button red" disabled={busy}>
+            Publish note
+          </button>
+        </form>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 16 }}>
+          <button
+            className="button outline small"
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              void (async () => {
+                setBusy(true);
+                try {
+                  await mutate({ action: "send-purchase-order", journeyId: edit.id });
+                  await reload();
+                  setNotice("Purchase order queued for the USA team.");
+                } catch (err) {
+                  setError((err as Error).message);
+                } finally {
+                  setBusy(false);
+                }
+              })();
+            }}
+          >
+            Send purchase order to USA
+          </button>
+        </div>
+        <form
+          className="form-grid"
+          style={{ marginTop: 16 }}
+          onSubmit={(event) => {
+            event.preventDefault();
+            const form = new FormData(event.currentTarget);
+            void (async () => {
+              setBusy(true);
+              try {
+                await mutate({
+                  action: "record-usa-invoice",
+                  journeyId: edit.id,
+                  number: form.get("usaNumber"),
+                  serials: form.get("usaSerials"),
+                  amountCents: Math.round(Number(form.get("usaAmount") || 0) * 100),
+                });
+                await reload();
+                setNotice("USA invoice and serials saved.");
+              } catch (err) {
+                setError((err as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        >
+          <label className="field">
+            USA invoice number
+            <input name="usaNumber" required />
+          </label>
+          <label className="field">
+            Amount · USD/ZAR as on invoice
+            <input name="usaAmount" inputMode="decimal" defaultValue="0.00" />
+          </label>
+          <label className="field full">
+            Serial numbers
+            <input name="usaSerials" required />
+          </label>
+          <button className="button red small" disabled={busy}>
+            Save USA invoice + serials
+          </button>
+        </form>
+        </>
       ) : null}
     </>
   );

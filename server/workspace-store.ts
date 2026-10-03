@@ -107,6 +107,33 @@ function text(value: unknown) {
   return String(value ?? "").trim();
 }
 
+function pushJourneyCheck(journey: WorkspaceState["journeys"][number], checkId: string) {
+  if (!checkId || journey.checks.includes(checkId)) return;
+  journey.checks.push(checkId);
+  const index = stepIndexOf(journey.status);
+  const current = journeyGuide[index];
+  if (current && stepComplete(current, checksOf(journey)) && journeyGuide[index + 1]) {
+    journey.status = journeyGuide[index + 1].status;
+  }
+}
+
+function rememberUpdate(
+  state: WorkspaceState,
+  update: { journey_id: string; client_id: string; status: string; note: string },
+  now: string,
+) {
+  if (!Array.isArray(state.updates)) state.updates = [];
+  state.updates.unshift({
+    id: crypto.randomUUID(),
+    journey_id: update.journey_id,
+    client_id: update.client_id,
+    status: update.status,
+    note: update.note,
+    author: "Custom Nation staff",
+    created_at: now,
+  });
+}
+
 async function loadState(db: D1Database): Promise<WorkspaceState> {
   const row = await db
     .prepare("SELECT payload FROM cn_workspace_state WHERE id = 1")
@@ -188,19 +215,74 @@ export async function mutateWorkspace(
   } else if (action === "update-journey") {
     const journey = state.journeys.find((item) => item.id === text(body.id));
     if (!journey) throw new Error("Journey not found.");
-    const checkId = text(body.checkId);
-    if (checkId && !journey.checks.includes(checkId)) {
-      journey.checks.push(checkId);
-      const index = stepIndexOf(journey.status);
-      const current = journeyGuide[index];
-      if (current && stepComplete(current, checksOf(journey)) && journeyGuide[index + 1]) {
-        journey.status = journeyGuide[index + 1].status;
-      }
-    }
+    pushJourneyCheck(journey, text(body.checkId));
     if (body.note != null) journey.note = text(body.note);
     if (body.travelDate != null) journey.travel_date = text(body.travelDate);
     if (body.dealerName != null) journey.dealer_name = text(body.dealerName);
     if (body.serials != null) journey.serials = text(body.serials);
+  } else if (action === "send-purchase-order") {
+    // Record only. Do not email, SMS, WhatsApp, or call QuickBooks.
+    const journey = state.journeys.find((item) => item.id === text(body.journeyId));
+    if (!journey) throw new Error("Journey not found.");
+    const client = state.clients.find((item) => item.id === journey.client_id);
+    if (!client) throw new Error("Client not found.");
+    const purchaseOrder = {
+      id: crypto.randomUUID(),
+      client_id: client.id,
+      kind: "purchase-order",
+      number: `PO-${journey.id.slice(0, 8).toUpperCase()}`,
+      description: journey.title,
+      amount_cents: 0,
+      tax_cents: 0,
+      status: "issued",
+      due_date: "",
+      bank_snapshot: "",
+      created_at: now,
+      issued_at: now,
+    };
+    state.documents.unshift(purchaseOrder);
+    pushJourneyCheck(journey, "usa-order");
+    rememberUpdate(
+      state,
+      {
+        journey_id: journey.id,
+        client_id: client.id,
+        status: journey.status,
+        note: "Purchase order sent to the USA team.",
+      },
+      now,
+    );
+  } else if (action === "record-usa-invoice") {
+    const journey = state.journeys.find((item) => item.id === text(body.journeyId));
+    if (!journey) throw new Error("Journey not found.");
+    const serials = text(body.serials);
+    if (!serials) throw new Error("Enter the serial numbers from the USA invoice.");
+    journey.serials = serials;
+    state.documents.unshift({
+      id: crypto.randomUUID(),
+      client_id: journey.client_id,
+      kind: "usa-supplier-invoice",
+      number: text(body.number) || `US-${Date.now()}`,
+      description: `USA invoice · serials ${serials}`,
+      amount_cents: Number(body.amountCents || 0),
+      tax_cents: 0,
+      status: "issued",
+      due_date: "",
+      bank_snapshot: "",
+      serials,
+      created_at: now,
+      issued_at: now,
+    });
+    rememberUpdate(
+      state,
+      {
+        journey_id: journey.id,
+        client_id: journey.client_id,
+        status: journey.status,
+        note: `USA invoice captured. Serial numbers: ${serials}`,
+      },
+      now,
+    );
   } else if (action === "create-document") {
     state.documents.unshift({
       id: crypto.randomUUID(),

@@ -13,10 +13,17 @@ export type GrayboeModel = {
   colours: readonly GrayboeColour[];
 };
 
+function slideSrc(image: string) {
+  const file = image.split("/").pop()?.replace(/\.(png|jpe?g|webp)$/i, ".webp");
+  return file ? `/images/brand-photography/grayboe-slides/${file}` : image;
+}
+
 function colourSlides(modelId: string, modelName: string): GrayboeColour[] {
   const model = GRAYBOE_MODELS.find((item) => item.id === modelId);
   return (model?.colours ?? []).flatMap((colour) =>
-    colour.image ? [{ src: colour.image, caption: `${modelName} — ${colour.name}` }] : [],
+    colour.image
+      ? [{ src: slideSrc(colour.image), caption: `${modelName} — ${colour.name}` }]
+      : [],
   );
 }
 

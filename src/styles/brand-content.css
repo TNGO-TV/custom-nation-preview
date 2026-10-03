@@ -2885,6 +2885,18 @@
   padding-left: max(1.25rem, env(safe-area-inset-left));
   padding-right: max(1.25rem, env(safe-area-inset-right));
 }
+/* Grayboe films: title lives in the h3. Hide the duplicate play-button label, as Hardy does. */
+.house-grayboe .film-load > span:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .brand-house.house-grayboe .brand-cinematic-copy,
 .brand-house.house-ibi .brand-cinematic-copy {
   padding-left: max(1.25rem, env(safe-area-inset-left));

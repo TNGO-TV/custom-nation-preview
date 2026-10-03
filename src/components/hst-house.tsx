@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -77,7 +76,6 @@ export function HstHouse({ brand }: { brand: Brand }) {
             })}
           </section>
         ) : null}
-        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

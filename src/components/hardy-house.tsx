@@ -10,6 +10,7 @@ import {
   hardyHero,
   hardyHeroImage,
   hardyHybridBanner,
+  hardyImageSize,
   hardyModels,
   hardyQuoteAccessories,
   hardyQuoteActions,
@@ -34,7 +35,7 @@ function photoSrc(src: string) {
   return encodeURI(src);
 }
 
-function HardySlider({ frames, label }: { frames: readonly HardyFrame[]; label: string }) {
+function HardySlider({ frames, label, alt }: { frames: readonly HardyFrame[]; label: string; alt: string }) {
   const [index, setIndex] = useState(0);
   const count = frames.length;
   const frame = frames[Math.min(index, Math.max(count - 1, 0))];
@@ -45,7 +46,14 @@ function HardySlider({ frames, label }: { frames: readonly HardyFrame[]; label: 
     <div className="hardy-slider" role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="hardy-slider-frame">
         {frame.src ? (
-          <img src={photoSrc(frame.src)} alt="" />
+          <img
+            src={photoSrc(frame.src)}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            width={frame.width}
+            height={frame.height}
+          />
         ) : (
           <p className="hardy-missing">{frame.missing}</p>
         )}
@@ -85,7 +93,13 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
     <article id={model.id} className="hardy-model" aria-label={model.headline}>
       <div className="hardy-model-copy">
         <div className="hardy-logo-slot">
-          <img src={photoSrc(model.logo)} alt="" />
+          <img
+            src={photoSrc(model.logo)}
+            alt={model.headline}
+            loading="lazy"
+            decoding="async"
+            {...hardyImageSize(model.logo)}
+          />
         </div>
         <h3 className="hardy-name">
           <span className="hardy-rule" aria-hidden="true" />
@@ -152,7 +166,7 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
           ) : null}
         </div>
       </div>
-      <HardySlider frames={model.photos} label={model.headline} />
+      <HardySlider frames={model.photos} label={model.headline} alt={model.headline} />
     </article>
   );
 }
@@ -343,7 +357,13 @@ export function HardyHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-hardy">
       <section className="hardy-hero" aria-label={hardyHero.headline}>
-        <img className="hardy-hero-image" src={photoSrc(hardyHeroImage)} alt="" fetchPriority="high" />
+        <img
+          className="hardy-hero-image"
+          src={photoSrc(hardyHeroImage)}
+          alt={hardyHero.headline}
+          fetchPriority="high"
+          {...hardyImageSize(hardyHeroImage)}
+        />
         <div className="hardy-hero-shade" aria-hidden="true" />
         <div className="wrap hardy-hero-copy">
           <p className="eyebrow">
@@ -389,7 +409,13 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             <p>{panel.body}</p>
             <figure className="hardy-difference-photo">
               <div className="hardy-slider-frame">
-                <img src={photoSrc(hardyDifferencePhoto)} alt="" />
+                <img
+                  src={photoSrc(hardyDifferencePhoto)}
+                  alt="THE HARDY DIFFERENCE"
+                  loading="lazy"
+                  decoding="async"
+                  {...hardyImageSize(hardyDifferencePhoto)}
+                />
               </div>
             </figure>
           </div>
@@ -402,7 +428,13 @@ export function HardyHouse({ brand }: { brand: Brand }) {
               <HardyModelBlock model={model} />
               {model.id === "hybrid" ? (
                 <figure className="hardy-banner">
-                  <img src={photoSrc(hardyHybridBanner)} alt="" />
+                  <img
+                    src={photoSrc(hardyHybridBanner)}
+                    alt={model.headline}
+                    loading="lazy"
+                    decoding="async"
+                    {...hardyImageSize(hardyHybridBanner)}
+                  />
                 </figure>
               ) : null}
             </div>

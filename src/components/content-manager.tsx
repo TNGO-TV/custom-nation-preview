@@ -380,7 +380,7 @@ export function ContentManager() {
       )}
       {section === "brand" && (
         <p className="field-help cms-specials-note">
-          Exclusive partners each get a full public page. Associated brands share one Associated Brands page — change Brand group to move a manufacturer between those.
+          Exclusive partners each get a full public page. Associated brands stay off the public site. Change Brand group to move a manufacturer between those groups.
         </p>
       )}
       {section === "collection" && (
@@ -599,7 +599,7 @@ function ContentEditor({
                       <option value="exclusive">Our Brands · Exclusive partner</option>
                       <option value="associated">Associated Brands</option>
                     </select>
-                    <small className="field-help">Exclusive partners use one brand page: introduction, manufacturer story, photography, films, collection, and warranty if we have it. Empty slots stay off the page until content is added. Associated brands share Associated Brands.</small>
+                    <small className="field-help">Exclusive partners use one brand page: introduction, manufacturer story, photography, films, collection, and warranty if we have it. Empty slots stay off the page until content is added. Associated brands are not given a public page.</small>
                   </label>
                   <label className="field">
                     Display order

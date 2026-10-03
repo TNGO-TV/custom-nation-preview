@@ -1670,7 +1670,7 @@
       "slug": "crb-barrels",
       "draft": {
         "slug": "crb-barrels",
-        "name": "Rifle barrels",
+        "name": "CRB rifle barrels",
         "brand": "CRB",
         "brandSlug": "custom-rifle-barrels",
         "category": "Barrels",
@@ -1685,7 +1685,7 @@
       },
       "published": {
         "slug": "crb-barrels",
-        "name": "Rifle barrels",
+        "name": "CRB rifle barrels",
         "brand": "CRB",
         "brandSlug": "custom-rifle-barrels",
         "category": "Barrels",
@@ -2692,7 +2692,7 @@
       "slug": "lothar-walther-barrels",
       "draft": {
         "slug": "lothar-walther-barrels",
-        "name": "Rifle barrels",
+        "name": "Lothar Walther rifle barrels",
         "brand": "Lothar Walther",
         "brandSlug": "lothar-walther",
         "category": "Barrels",
@@ -2707,7 +2707,7 @@
       },
       "published": {
         "slug": "lothar-walther-barrels",
-        "name": "Rifle barrels",
+        "name": "Lothar Walther rifle barrels",
         "brand": "Lothar Walther",
         "brandSlug": "lothar-walther",
         "category": "Barrels",

@@ -1,18 +1,20 @@
 import { ArrowUpRight } from "lucide-react";
-import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
-import type { Brand } from "@/lib/catalogue";
+import { collection, type Brand } from "@/lib/catalogue";
 
-/** Photography-first VOERE house. Models from brand-sales. No SKU dump. */
+/** Photography-first VOERE house. Published catalogue rifles when the house has no model list. */
 export function VoereHouse({ brand }: { brand: Brand }) {
   const sales = salesFor(brand.slug);
   const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
   const cta = sales?.cta ?? { label: "Talk to us about a VOERE", href: "/customise" };
   const models = sales?.models ?? [];
+  const published = models.length
+    ? []
+    : collection.filter((item) => item.brandSlug === "voere" && item.name && item.image);
   const stills = models
     .filter((model) => model.image)
     .map((model) => ({ src: model.image as string, caption: model.name }));
@@ -76,8 +78,28 @@ export function VoereHouse({ brand }: { brand: Brand }) {
               );
             })}
           </section>
-        ) : null}
-        <BrandProductLine brandSlug={brand.slug} />
+        ) : published.length ? (
+          <section id="the-rifles" className="house-rifles">
+            <h2>The rifles.</h2>
+            {published.map((item, index) => (
+              <article key={item.slug} id={item.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
+                <figure className={`house-still house-frame fit-${photoHouseFit(item.image)}`}>
+                  <img src={item.image} alt={item.imageAlt || item.name} width={item.width} height={item.height} loading="lazy" decoding="async" />
+                </figure>
+                <div>
+                  <p className="eyebrow">
+                    <span className="red-line" />
+                    VOERE
+                  </p>
+                  <h3>{item.name}</h3>
+                  {item.description ? <p>{item.description}</p> : null}
+                </div>
+              </article>
+            ))}
+          </section>
+        ) : (
+          <p className="brand-product-note">VOERE quotations are arranged with Custom Nation.</p>
+        )}
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

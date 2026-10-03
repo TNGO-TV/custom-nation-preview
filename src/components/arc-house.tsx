@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -24,7 +23,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         {heroSrc ? <img className="arc-hero-image" src={heroSrc} alt="American Rifle Company" fetchPriority="high" /> : null}
         <div className="arc-hero-shade" aria-hidden="true" />
         <div className="wrap arc-hero-copy">
-          <img className="arc-hero-mark" src="/images/brands/american-rifle-company.png" alt="" />
+          <img className="arc-hero-mark" src="/images/brands/american-rifle-company.png" alt={brand.name} />
           <p className="eyebrow">
             <span className="red-line" />
             {brand.origin}
@@ -74,7 +73,6 @@ export function ArcHouse({ brand }: { brand: Brand }) {
             })}
           </section>
         ) : null}
-        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

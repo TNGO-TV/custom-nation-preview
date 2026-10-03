@@ -4,7 +4,7 @@ import type { BrandFilm } from "./catalogue";
 export const hardyHero = {
   eyebrow: "HARDY RIFLES",
   headline: "PRECISION CRAFTED HUNTING RIFLES",
-  body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftmanship, trusted by those who know the difference.",
+  body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
 };
 
 export const hardySlogan =
@@ -33,12 +33,47 @@ export const hardyDifference = [
   },
 ] as const;
 
-export type HardyFrame = { src?: string; missing?: string };
+export type HardyFrame = { src?: string; missing?: string; width?: number; height?: number };
 
 const ROOT = "/images/brands/hardy";
 
+/** Intrinsic pixels of the files already in the repo. Not a new derivative. */
+const HARDY_IMAGE_SIZE: Record<string, readonly [number, number]> = {
+  "/images/brands/hardy/page/Hardy Rifle Hero Image.jpeg": [2400, 1350],
+  "/images/brands/hardy/page/Hardy Rifle Hybrid Banner.png": [2400, 750],
+  "/images/brands/hardy/logos/The Hybrid.jpeg": [800, 200],
+  "/images/brands/hardy/logos/Project X.jpeg": [800, 200],
+  "/images/brands/hardy/logos/Project X Hunter.jpeg": [800, 200],
+  "/images/brands/hardy/logos/Project X Carbon Hunter.jpeg": [800, 200],
+  "/images/brands/hardy/hybrid/2Q7A9538.jpg": [6720, 4134],
+  "/images/brands/hardy/hybrid/2Q7A9587.jpg": [6720, 4480],
+  "/images/brands/hardy/hybrid/Hardy_CASO_SamY_2024-129.jpg": [1200, 800],
+  "/images/brands/hardy/hybrid/Hardy_CASO_SamY_2024-18.jpg": [1200, 800],
+  "/images/brands/hardy/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg": [5500, 3667],
+  "/images/brands/hardy/project-x/20241014-DSC_5789.jpg": [6048, 4024],
+  "/images/brands/hardy/project-x/8b10a8_3247a199782947d5a269444099ec00c7~mv2.avif": [2146, 752],
+  "/images/brands/hardy/project-x/DSC_3022.jpg": [8256, 5504],
+  "/images/brands/hardy/project-x/PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg": [5500, 3659],
+  "/images/brands/hardy/project-x/project-x-take-6-custom-nation-tactical-nation.jpg": [3000, 1595],
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-294.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-342.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-348.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-389.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-hunter/hadry-rilfe-project-hunter-custom-nation.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-hunter/hardy-rifle-project-x-hunter-custom-nation.jpg": [8192, 5464],
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1.jpg": [6720, 4480],
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2.jpg": [6720, 4480],
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg": [6720, 4480],
+};
+
+export function hardyImageSize(src: string) {
+  const size = HARDY_IMAGE_SIZE[src];
+  return size ? { width: size[0], height: size[1] } : {};
+}
+
 function shot(folder: string, file: string): HardyFrame {
-  return { src: `${ROOT}/${folder}/${file}` };
+  const src = `${ROOT}/${folder}/${file}`;
+  return { src, ...hardyImageSize(src) };
 }
 
 export const hardyHeroImage = `${ROOT}/page/Hardy Rifle Hero Image.jpeg`;

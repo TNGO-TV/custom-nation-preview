@@ -100,7 +100,7 @@ export function ConfigTiles({
             }}
           >
             <span className={shape === "colour" ? "brand-config-well is-colour" : "brand-config-well"}>
-              {item.image ? <img src={item.image} alt="" /> : null}
+              {item.image ? <img src={item.image} alt={item.name} /> : null}
             </span>
             <span className="brand-config-caption">
               <strong>{item.name}</strong>

@@ -49,7 +49,7 @@ export function BrandProductLine({ brandSlug, cards = true }: { brandSlug: strin
       ) : (
         <p className="brand-product-note">
           {brandSlug === "voere"
-            ? "VOERE has no company-2 product yet. Ask Operations when you want a quotation."
+            ? "VOERE quotations are arranged with Custom Nation."
             : "A quotation for this house goes through the builder once you are signed in."}
         </p>
       )}

@@ -116,7 +116,7 @@ export const mdtProducts: MdtProduct[] = [
   { caption: "Adjustable M-LOK Thumb Rest on Both Sides", src: "/images/brands/mdt/features/acc-elite/01-adjustable-m-lok-thumb-rest-on-both-sides.jpg" },
   { caption: "Full-Length ARCA Forend with M-LOK Slots", src: "/images/brands/mdt/features/acc-elite/02-full-length-arca-forend-with-m-lok-slots.jpg" },
   { caption: "Accessory Mounting Ports for M-LOK Accessories", src: "/images/brands/mdt/features/acc-elite/03-accessory-mounting-ports-for-m-lok-accessories.jpg" },
-  { caption: "Integrated Wide & Agressive Barricade Stop", src: "/images/brands/mdt/features/acc-elite/04-integrated-wide-agressive-barricade-stop.jpg" },
+  { caption: "Integrated Wide & Aggressive Barricade Stop", src: "/images/brands/mdt/features/acc-elite/04-integrated-wide-agressive-barricade-stop.jpg" },
   { caption: "Magnetic Hex Key Storage under Cheek Rest", src: "/images/brands/mdt/features/acc-elite/05-magnetic-hex-key-storage-under-cheek-rest.jpg" },
   { caption: "Ambidesxtrous & Adjustable Mag Latch", src: "/images/brands/mdt/features/acc-elite/06-ambidesxtrous-adjustable-mag-latch.jpg" },
   { caption: "QD Sling Cups on Forend & Buttstock", src: "/images/brands/mdt/features/acc-elite/07-qd-sling-cups-on-forend-buttstock.jpg" },

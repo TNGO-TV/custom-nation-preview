@@ -170,7 +170,7 @@ const CHASSIS_BENEFITS: Record<string, readonly ChassisBenefit[]> = {
       ],
     },
     {
-      title: "FAST TARGET AQUISITION",
+      title: "FAST TARGET ACQUISITION",
       paragraphs: [
         "Balancing your competition rifle is important for finding targets quickly and landing follow-up shots. The MDT ACC Premier GEN2 is compatible with a variety of weights to help you achieve that perfect balance.",
       ],
@@ -453,7 +453,7 @@ function ChassisFeatures({ features, label }: { features: MdtProduct["features"]
       {shown.map((tile) => (
         <figure className="mdt-feature-quad-tile" key={tile.src}>
           <div className="mdt-feature-quad-photo">
-            <img src={encodeURI(tile.src)} alt="" />
+            <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
           </div>
           <figcaption>{tile.caption}</figcaption>
         </figure>
@@ -495,7 +495,7 @@ function TimbrAfterTabs() {
         <div className="mdt-timbr-metal-grid">
           {TIMBR_METALS.map((metal) => (
             <article className="mdt-timbr-metal" key={metal.name}>
-              <img src={encodeURI(metal.src)} alt="" />
+              <img src={encodeURI(metal.src)} alt={metal.name} loading="lazy" decoding="async" />
               <h4>{metal.name}</h4>
               <p>{metal.copy}</p>
             </article>
@@ -569,7 +569,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
 const MDT_STORY_TAGLINE = "A passion for precision & Innovation";
 
 const MDT_STORY_BODY = [
-  "Our engineers verified every function and feature based on the input from competitive shooters. The end results was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",
+  "Our engineers verified every function and feature based on the input from competitive shooters. The end result was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",
   "Today, MDT chassis, magazines and accessories are still developed the same way.",
   "We collaborate, question and verify our concepts with precision shooters from around the globe to ensure that every MDT product is designed with the same single purpose: to provide our customers with the absolute best product possible.",
 ] as const;
@@ -696,7 +696,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
       {/* Tight Hero One — logo + copy on photography; no white mile */}
       {/* Jonathan HARD: photography-only hero — mark + short CTA; no heading/copy on photo */}
       <section className="mdt-hero-band" aria-label={brand.name}>
-        <img className="mdt-hero-image" src={mdtHero.image} alt="" fetchPriority="high" />
+        <img className="mdt-hero-image" src={mdtHero.image} alt={brand.name} fetchPriority="high" />
         <div className="mdt-hero-shade" aria-hidden="true" />
         <div className="wrap mdt-hero-copy">
           <p className="eyebrow">
@@ -708,6 +708,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">
+          <h1>MDT TAC chassis systems</h1>
           <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
           <p className="mdt-story-tagline">{MDT_STORY_TAGLINE}</p>
           <div className="mdt-story-body">

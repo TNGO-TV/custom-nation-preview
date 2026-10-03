@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { BrandProductLine } from "@/components/brand-product-line";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
@@ -191,7 +190,6 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             </div>
           ) : null}
         </section>
-        <BrandProductLine brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href="/customise" />
     </main>

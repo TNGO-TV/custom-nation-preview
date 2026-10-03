@@ -227,8 +227,9 @@ const SCOPES: FalconScope[] = [
       { src: "/images/brands/falcon/x60i/X60i-Ultra-Full-Rear-scaled.jpg", caption: "Eyepiece" },
       { src: "/images/brands/falcon/x60i/X60i-Ultra-Top-scaled.jpg", caption: "Top" },
     ],
-    reticles: [{ missing: "ECDi-Reticle-Image-T50i-copy-scaled.jpg", caption: "" }],
-    reticleNote: "ECDi-Reticle-Image-T50i-copy-scaled.jpg is a T50i reticle image, so it is not shown.",
+    reticles: [],
+    // The only file on hand is a T50i reticle image, so it is not shown.
+    reticleNote: "A T50i reticle image is on file, so it is not shown.",
   },
 ];
 
@@ -368,7 +369,12 @@ function FalconBlock({ scope }: { scope: FalconScope }) {
           {tab === "reticles" ? (
             <>
               {scope.reticleNote ? <p className="falcon-reticle-note">{scope.reticleNote}</p> : null}
-              <FalconFrames frames={scope.reticles} label={`${scope.name} reticles`} />
+              {scope.reticles.some((frame) => frame.src) ? (
+                <FalconFrames
+                  frames={scope.reticles.filter((frame) => frame.src)}
+                  label={`${scope.name} reticles`}
+                />
+              ) : null}
             </>
           ) : null}
         </div>
@@ -383,7 +389,7 @@ export function FalconHouse({ brand }: { brand: Brand }) {
     <main id="main" className="brand-house house-falcon-optics">
       <section className="falcon-hero" aria-label={brand.name}>
         <div className="falcon-hero-frame">
-          <img src={HERO} alt="" fetchPriority="high" />
+          <img src={HERO} alt="X40i Ultra" fetchPriority="high" />
           <div className="falcon-hero-shade" aria-hidden="true" />
         </div>
         <div className="falcon-hero-copy">

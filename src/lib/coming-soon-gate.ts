@@ -17,6 +17,8 @@ const ALLOWED_EXACT = new Set([
   "/sale",
   "/suppressors",
   "/optics",
+  "/barreled-actions",
+  "/get-triggered",
   "/favicon.ico",
   "/favicon.svg",
   "/robots.txt",

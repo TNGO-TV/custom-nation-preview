@@ -12,11 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as BarreledActionsRouteImport } from './routes/barreled-actions'
 import { Route as BrandsRouteImport } from './routes/brands'
 import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CustomiseRouteImport } from './routes/customise'
 import { Route as ExperienceRouteImport } from './routes/experience'
+import { Route as GetTriggeredRouteImport } from './routes/get-triggered'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as OpticsRouteImport } from './routes/optics'
@@ -49,6 +51,11 @@ const AccountRoute = AccountRouteImport.update({
   path: '/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BarreledActionsRoute = BarreledActionsRouteImport.update({
+  id: '/barreled-actions',
+  path: '/barreled-actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrandsRoute = BrandsRouteImport.update({
   id: '/brands',
   path: '/brands',
@@ -72,6 +79,11 @@ const CustomiseRoute = CustomiseRouteImport.update({
 const ExperienceRoute = ExperienceRouteImport.update({
   id: '/experience',
   path: '/experience',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetTriggeredRoute = GetTriggeredRouteImport.update({
+  id: '/get-triggered',
+  path: '/get-triggered',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsRoute = NewsRouteImport.update({
@@ -159,11 +171,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/barreled-actions': typeof BarreledActionsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -185,11 +199,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/barreled-actions': typeof BarreledActionsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -212,11 +228,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/account': typeof AccountRoute
+  '/barreled-actions': typeof BarreledActionsRoute
   '/brands': typeof BrandsRoute
   '/calculator': typeof CalculatorRoute
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -240,11 +258,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/barreled-actions'
     | '/brands'
     | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -266,11 +286,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/barreled-actions'
     | '/brands'
     | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -292,11 +314,13 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/account'
+    | '/barreled-actions'
     | '/brands'
     | '/calculator'
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -319,11 +343,13 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountRoute: typeof AccountRoute
+  BarreledActionsRoute: typeof BarreledActionsRoute
   BrandsRoute: typeof BrandsRoute
   CalculatorRoute: typeof CalculatorRoute
   ContactRoute: typeof ContactRoute
   CustomiseRoute: typeof CustomiseRoute
   ExperienceRoute: typeof ExperienceRoute
+  GetTriggeredRoute: typeof GetTriggeredRoute
   NewsRoute: typeof NewsRoute
   OperationsRoute: typeof OperationsRoute
   OpticsRoute: typeof OpticsRoute
@@ -365,6 +391,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/barreled-actions': {
+      id: '/barreled-actions'
+      path: '/barreled-actions'
+      fullPath: '/barreled-actions'
+      preLoaderRoute: typeof BarreledActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brands': {
       id: '/brands'
       path: '/brands'
@@ -398,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/experience'
       fullPath: '/experience'
       preLoaderRoute: typeof ExperienceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-triggered': {
+      id: '/get-triggered'
+      path: '/get-triggered'
+      fullPath: '/get-triggered'
+      preLoaderRoute: typeof GetTriggeredRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news': {
@@ -519,11 +559,13 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountRoute: AccountRoute,
+  BarreledActionsRoute: BarreledActionsRoute,
   BrandsRoute: BrandsRoute,
   CalculatorRoute: CalculatorRoute,
   ContactRoute: ContactRoute,
   CustomiseRoute: CustomiseRoute,
   ExperienceRoute: ExperienceRoute,
+  GetTriggeredRoute: GetTriggeredRoute,
   NewsRoute: NewsRoute,
   OperationsRoute: OperationsRoute,
   OpticsRoute: OpticsRoute,

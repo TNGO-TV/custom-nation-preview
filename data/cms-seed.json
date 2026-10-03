@@ -258,8 +258,8 @@
         "logoHeight": 100,
         "relationship": "exclusive",
         "sortOrder": 0,
-        "heroImage": "/images/brands/american-rifle-company.png",
-        "heroAlt": "American Rifle Company logo",
+        "heroImage": "/images/brand-heroes/american-rifle-company.jpeg",
+        "heroAlt": "American Rifle Company",
         "heroFit": "contain",
         "gallery": [
           {
@@ -300,8 +300,8 @@
         "logoHeight": 100,
         "relationship": "exclusive",
         "sortOrder": 0,
-        "heroImage": "/images/brands/american-rifle-company.png",
-        "heroAlt": "American Rifle Company logo",
+        "heroImage": "/images/brand-heroes/american-rifle-company.jpeg",
+        "heroAlt": "American Rifle Company",
         "heroFit": "contain",
         "gallery": [
           {
@@ -611,8 +611,8 @@
         "logoHeight": 100,
         "relationship": "exclusive",
         "sortOrder": 2,
-        "heroImage": "/images/brand-photography/grayboe/halo-field.jpg",
-        "heroAlt": "Grayboe Halo stock detail with a mounted optic.",
+        "heroImage": "/images/brand-heroes/grayboe-rifle-stocks.jpeg",
+        "heroAlt": "Grayboe rifle stocks",
         "heroFit": "cover",
         "gallery": [
           {
@@ -684,8 +684,8 @@
         "logoHeight": 100,
         "relationship": "exclusive",
         "sortOrder": 2,
-        "heroImage": "/images/brand-photography/grayboe/halo-field.jpg",
-        "heroAlt": "Grayboe Halo stock detail with a mounted optic.",
+        "heroImage": "/images/brand-heroes/grayboe-rifle-stocks.jpeg",
+        "heroAlt": "Grayboe rifle stocks",
         "heroFit": "cover",
         "gallery": [
           {
@@ -1033,8 +1033,8 @@
         "logoHeight": 160,
         "relationship": "exclusive",
         "sortOrder": 3,
-        "heroImage": "/images/brands/international-barrels.png",
-        "heroAlt": "IBI Precision Systems logo",
+        "heroImage": "/images/brand-heroes/ibi-precision-systems.jpeg",
+        "heroAlt": "IBI Precision Systems",
         "heroFit": "contain",
         "gallery": [
           {
@@ -1080,8 +1080,8 @@
         "logoHeight": 160,
         "relationship": "exclusive",
         "sortOrder": 3,
-        "heroImage": "/images/brands/international-barrels.png",
-        "heroAlt": "IBI Precision Systems logo",
+        "heroImage": "/images/brand-heroes/ibi-precision-systems.jpeg",
+        "heroAlt": "IBI Precision Systems",
         "heroFit": "contain",
         "gallery": [
           {
@@ -1415,8 +1415,8 @@
         "logoHeight": 200,
         "relationship": "exclusive",
         "sortOrder": 4,
-        "heroImage": "/images/brands/voere.png",
-        "heroAlt": "VOERE logo",
+        "heroImage": "/images/brand-heroes/voere-rifles.jpeg",
+        "heroAlt": "Voere rifles",
         "heroFit": "contain",
         "gallery": [
           {
@@ -1466,8 +1466,8 @@
         "logoHeight": 200,
         "relationship": "exclusive",
         "sortOrder": 4,
-        "heroImage": "/images/brands/voere.png",
-        "heroAlt": "VOERE logo",
+        "heroImage": "/images/brand-heroes/voere-rifles.jpeg",
+        "heroAlt": "Voere rifles",
         "heroFit": "contain",
         "gallery": [
           {

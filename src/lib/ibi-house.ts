@@ -14,7 +14,7 @@ export const ibiTabs = [
 
 export const ibiMindset = "Precision is a mindset.";
 
-export const ibiHero = `${I}/hmb-6.jpg`;
+export const ibiHero = "/images/brand-heroes/ibi-precision-systems.jpeg";
 
 export const ibiOpenPhoto = `${I}/deuce-left-ss.jpg`;
 

@@ -138,7 +138,7 @@ export const brandSales: Record<string, BrandSales> = {
     story: [
       "American stocks. Flagstaff, Phoenix 2, Halo, Core.",
     ],
-    heroImage: "/images/brand-photography/grayboe/flagstaff-hero.jpg",
+    heroImage: "/images/brand-heroes/grayboe-rifle-stocks.jpeg",
     collectionTitle: "The stocks.",
     models: [
       { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-hero.jpg" },
@@ -160,7 +160,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "When winning matters.",
     description: "Precision is a mindset.",
     story: ["Precision barrels and bolt actions."],
-    heroImage: "/images/brand-photography/international-barrels/hmb-6.jpg",
+    heroImage: "/images/brand-heroes/ibi-precision-systems.jpeg",
     collectionTitle: "Barrels and actions.",
     models: [
       { slug: "ibi-stainless-barrels", name: "Stainless Steel", image: "/images/brand-photography/international-barrels/deuce-left-ss.jpg" },
@@ -186,7 +186,7 @@ export const brandSales: Record<string, BrandSales> = {
       "American Rifle Company seeks truth about technical fundamentals, then engineers high performance and reliable quality from that. The Coup de Grâce bolt strips in the field without tools. Sixteen parts. Seventy-degree throw. Integral lug and a 20 MOA rail.",
       "Xylo: maximum shootability from superior ergonomics and rapid adjustability. One-piece 7075. Walnut grip. Comb and length of pull move. Drop-in for the Coup de Grâce. Also takes a 700 clone.",
     ],
-    heroImage: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg",
+    heroImage: "/images/brand-heroes/american-rifle-company.jpeg",
     collectionTitle: "The action and the chassis.",
     models: [
       { slug: "arc-xylo", name: "Xylo", line: "One-piece 7075. Comb and length of pull move. Drop-in for the Coup de Grâce, and it takes a 700 clone.", image: "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-custom-nation.jpg" },
@@ -206,7 +206,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "Tradition. Technology.",
     description: "Precision from Austria.",
     story: ["Kufstein rifles."],
-    heroImage: "/images/brand-photography/voere/voere-action-days-custom-nation.jpg",
+    heroImage: "/images/brand-heroes/voere-rifles.jpeg",
     collectionTitle: "Action Days.",
     models: [],
     cta: { label: "Talk to us about a VOERE", href: "/customise" },

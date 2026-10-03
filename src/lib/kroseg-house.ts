@@ -6,7 +6,7 @@ export const krosegIntro = [
 
 const IMG = "/images/configurator";
 
-export const krosegHero = `${IMG}/hy-01-kroseg-precision-hunter.png`;
+export const krosegHero = "/images/brand-heroes/kroseg-rifle-stocks.jpeg";
 
 export const krosegColours = [
   { id: "carbon-black", name: "Carbon Black", image: `${IMG}/kroseg-carbon-black.png` },

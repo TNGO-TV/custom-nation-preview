@@ -4035,3 +4035,95 @@ body:has(.house-mdt) {
 .house-mdt .mdt-quote button {
   justify-self: start;
 }
+
+/* Grayboe house copy and model presentation — four supplied stocks only. */
+.house-grayboe .grayboe-brand-story {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 0 0 28px;
+}
+.house-grayboe .grayboe-story-logo {
+  display: block;
+  width: min(200px, 46vw);
+  height: auto;
+  margin: 40px auto 0;
+}
+.house-grayboe .grayboe-story-copy {
+  display: grid;
+  gap: 16px;
+  max-width: 70ch;
+  margin: 28px auto 0;
+  color: #3e493c;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.house-grayboe .grayboe-story-copy p {
+  margin: 0;
+}
+.house-grayboe .grayboe-models {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+.house-grayboe .grayboe-model {
+  padding: 56px 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 1.5rem;
+}
+.house-grayboe .grayboe-model-info,
+.house-grayboe .grayboe-model-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 40px;
+  align-items: start;
+}
+.house-grayboe .grayboe-model-media {
+  margin-top: 36px;
+}
+.house-grayboe .grayboe-model-intro h2 {
+  margin: 10px 0 14px;
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.1;
+}
+.house-grayboe .grayboe-model-intro h3 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+}
+.house-grayboe .grayboe-model-intro > p:last-child {
+  max-width: 58ch;
+  line-height: 1.8;
+}
+.house-grayboe .grayboe-model-features ul {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.65;
+}
+.house-grayboe .grayboe-model-video,
+.house-grayboe .grayboe-model-colours {
+  min-width: 0;
+}
+.house-grayboe .grayboe-model-video .library-film,
+.house-grayboe .grayboe-model-video .library-player {
+  width: 100%;
+}
+.house-grayboe .grayboe-model-colours .house-photo-scroller {
+  padding-top: 0;
+}
+.house-grayboe .grayboe-model-colours .house-photo-track {
+  grid-auto-columns: minmax(220px, 100%);
+}
+.house-grayboe .grayboe-model-colours .house-photo-frame {
+  aspect-ratio: 4 / 3;
+}
+@media (max-width: 800px) {
+  .house-grayboe .grayboe-model-info,
+  .house-grayboe .grayboe-model-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .house-grayboe .grayboe-model-media {
+    margin-top: 28px;
+  }
+}

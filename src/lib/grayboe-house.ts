@@ -1,105 +1,97 @@
 import { GRAYBOE_MODELS } from "./rifle-builder";
-import type { BrandFilm } from "./catalogue";
 
 const G = "/images/brand-photography/grayboe";
 
-export const grayboeIntro = ["American stocks. Built for the hill."] as const;
-
-export const grayboeUmc = {
-  title: "Universal Mini Chassis",
-  copy: [] as string[],
-  image: `${G}/eagle-detail-a.jpg`,
-  moreHref: "#umc-videos",
+export type GrayboeColour = { src: string; caption: string };
+export type GrayboeModel = {
+  id: string;
+  name: string;
+  kicker?: string;
+  intro: string;
+  features: readonly string[];
+  video: string;
+  colours: readonly GrayboeColour[];
 };
 
-export const grayboeModels = [
+function colourSlides(modelId: string, modelName: string): GrayboeColour[] {
+  const model = GRAYBOE_MODELS.find((item) => item.id === modelId);
+  return (model?.colours ?? []).flatMap((colour) =>
+    colour.image ? [{ src: colour.image, caption: `${modelName} — ${colour.name}` }] : [],
+  );
+}
+
+export const grayboeHero = "/images/brand-heroes/grayboe-rifle-stocks.jpeg";
+
+export const grayboeIntro = [
+  "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. You'll find we are synonymous with bald eagles, Chuck Norris's beard, fresh rocky mountain brewed Coors Original and Ronald freaking Reagan! Why you ask? Because we represent the American dream.",
+  "It's more than just a rifle stock, it's The People's Riflestock.",
+] as const;
+
+export const grayboeModels: readonly GrayboeModel[] = [
   {
     id: "flagstaff",
-    name: "Flagstaff",
-    intro: "Hunting stock.",
-    film: {
-      title: "The Flagstaff",
-      url: "https://www.youtube.com/watch?v=erb2nUCVGmo",
-      description: "Grayboe Flagstaff",
-    },
-    stills: [
-      { src: `${G}/flagstaff-hero.jpg`, caption: "Flagstaff" },
-      { src: `${G}/flagstaff-field-a.jpg`, caption: "Field" },
-      { src: `${G}/flagstaff-field-b.jpg`, caption: "Carry" },
+    name: "FLAGSTAFF",
+    kicker: "A RIFLESTOCK BUILT TO LAST",
+    intro:
+      "Robust material composition that is engineered to endure the toughest environmental conditions, this stock resists warping and maintains its structural integrity even in extreme temperatures. The stock material is trusted in military and industrial applications, is weather resistant, trail tested and built to perform season after season.",
+    features: [
+      "Weight is just under 1.2kg WITH the Universal Mini Chassis included",
+      "Grip and recoil: A 35° degree grip angle with texture to provide a positive grip in the elements with muzzle rise mitigation recoil pad.",
+      "Fits all AICS magazines, no bottom metal required.",
+      "Traditional ergonomics and feel.",
+      "Quick target acquisition.",
+      "MLOK rail and 4 flush cups.",
     ],
-  },
-  {
-    id: "phoenix-2",
-    name: "Phoenix 2",
-    intro: "Adjustable. Light.",
-    film: {
-      title: "Phoenix 2",
-      url: "https://www.youtube.com/watch?v=heabYpKh-Qs",
-      description: "Phoenix 2",
-    },
-    stills: [
-      { src: `${G}/phoenix-hero.jpg`, caption: "Phoenix 2" },
-      { src: `${G}/phoenix-field-a.jpg`, caption: "Field" },
-      { src: `${G}/phoenix-bench.jpg`, caption: "Bench" },
-    ],
+    video: "https://youtu.be/uuAT1JfrU_E",
+    colours: colourSlides("flagstaff", "Flagstaff"),
   },
   {
     id: "halo",
-    name: "Halo",
-    intro: "Long-range hunting.",
-    film: {
-      title: "Halo",
-      url: "https://www.youtube.com/watch?v=OenwxCAI6OY",
-      description: "Halo",
-    },
-    stills: [
-      { src: `${G}/halo-hero.jpg`, caption: "Halo" },
-      { src: `${G}/halo-field-a.jpg`, caption: "Field" },
-      { src: `${G}/halo-field-b.jpg`, caption: "Glass" },
+    name: "HALO",
+    kicker: "BUILT FOR DISTANCE",
+    intro:
+      "The Halo combines strength, balance and comfort in a modern precision driven design. Engineered for long range shooters, it offers consistent performance shot after shot. Interchangeable with the Universal Mini Chassis. The Halo is molded from impact-resistant polymer, weatherproof and tough. Refined ergonomics and modern long-range features, gives hunters a rugged, confident platform for stretching shots in any terrain",
+    features: [
+      "Weight with Universal Mini Chassis weighs 1.5kg",
+      "Comfortable vertical grip with palm swell and trigger finger groove.",
+      "Built tough made of impact resistant polymer.",
+      "Length of pull Minimum is 13.75\" with all spacers removed.",
+      "Fits all AICS magazines, no bottom metal required.",
+      "MLOK rail and 4 flush cups.",
     ],
+    video: "https://youtu.be/xpSbci6pUU8",
+    colours: colourSlides("halo", "Halo"),
+  },
+  {
+    id: "phoenix-2",
+    name: "PHOENIX 2",
+    intro:
+      "The Grayboe Phoenix 2 is the latest marvel in rifle stock innovation. With Enhanced ergonomics, cutting-edge features and exceptional durability and performance makes The Phoenix 2 the leading rifle stock for long-range hunting and is built for shooters who demand strength, precision and adaptability. The Phoenix 2 stands as a testament to Grayboe's reputation as a leader in rifle stock innovation.",
+    features: [
+      "Adjustable Cheek Piece with a quick adjustable knob.",
+      "Adjustable Length of Pull (LOP) ranging from 12.5\" to 13.5\"",
+      "Grayboe \"G\" Recoil Pad",
+      "Unbeatable weight to performance ratio weighing in at just over 1kg.",
+      "Fits all Rem 700 / clone actions",
+      "Barrel contours up to and including a 1.250\" straight barrel.",
+      "Vertical grip, MLOK rail & 4 flush cups",
+    ],
+    video: "https://youtu.be/hCA6N8onm8M",
+    colours: colourSlides("phoenix-2", "Phoenix 2"),
   },
   {
     id: "core",
-    name: "The Core",
-    intro: "Rigid. True.",
-    film: {
-      title: "The Core",
-      url: "https://www.youtube.com/watch?v=ptymm-dW6Ls",
-      description: "The Core",
-    },
-    stills: [
-      { src: `${G}/eagle-hero.jpg`, caption: "Core" },
-      { src: `${G}/eagle-field-a.jpg`, caption: "Field" },
-      { src: `${G}/eagle-pair.jpg`, caption: "Pair" },
+    name: "THE CORE",
+    intro:
+      "The strongest carbon fiber rifle stock ever built, by far. Forged from advanced carbon fiber, the Core delivers unmatched strength, rigidity and balance. Perfectly engineered for long range precision and competition. The ultimate fusion of durability and accuracy.",
+    features: [
+      "Weighing in at 2.7kg with UMC installed",
+      "adjustable cheek piece w/side to side adjustment",
+      "Techno gel grayboe recoil pad w/ adjustable lop spacers",
+      "full length mlok rail on bottom of forend for attachments",
+      "7 quick detach inserts for rifle sling attachment",
     ],
-  },
-] as const;
-
-export const grayboeUmcFilms: BrandFilm[] = [
-  {
-    title: "Universal Mini Chassis",
-    url: "https://www.youtube.com/watch?v=-jtm-PEKtAs",
-    description: "UMC",
-  },
-  {
-    title: "UMC installation",
-    url: "https://www.youtube.com/watch?v=YsdcQuFaVnE",
-    description: "Install",
-  },
-  {
-    title: "Rem 700 UMC",
-    url: "https://www.youtube.com/watch?v=MJ3JV5OFaTo",
-    description: "Rem 700",
+    video: "https://youtu.be/ptymm-dW6Ls",
+    colours: colourSlides("core", "The Core"),
   },
 ];
-
-export function grayboeColours(modelId: string) {
-  return GRAYBOE_MODELS.find((model) => model.id === modelId)?.colours ?? [];
-}
-
-export const grayboePrices = grayboeModels.map((model) => ({
-  name: model.name,
-  price: "Quoted in the build",
-}));
-
-export const grayboeHero = `${G}/flagstaff-hero.jpg`;

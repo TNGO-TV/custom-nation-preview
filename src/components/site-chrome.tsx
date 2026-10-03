@@ -58,10 +58,26 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
   return <RouterLink to={dest as "/"} onClick={onClick} {...rest} />;
 }
 
-type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
+type NavChild = { label: string; href: string };
+type NavItem = { label: string; href?: string; children?: NavChild[] };
+
+const ourBrands: NavItem = {
+  label: "Our Brands",
+  children: [
+    { label: "American Rifle Company", href: "/brands/american-rifle-company" },
+    { label: "Hardy Rifle", href: "/brands/hardy" },
+    { label: "Grayboe", href: "/brands/grayboe" },
+    { label: "IBI Precision Systems", href: "/brands/international-barrels" },
+    { label: "VOERE", href: "/brands/voere" },
+    { label: "HST Mechanik", href: "/brands/hst-mechanik" },
+    { label: "Falcon Optical Systems", href: "/brands/falcon-optics" },
+    { label: "MDT", href: "/brands/mdt" },
+    { label: "Kroseg Precision", href: "/brands/kroseg" },
+  ],
+};
 
 const fullNavigation: NavItem[] = [
-  { label: "Our Brands", href: "/brands" },
+  ourBrands,
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
@@ -77,7 +93,7 @@ const fullNavigation: NavItem[] = [
 ];
 
 const launchNavigation: NavItem[] = [
-  { label: "Our Brands", href: "/brands" },
+  ourBrands,
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
 ];
@@ -98,13 +114,14 @@ const footerLinks = (comingSoon: boolean) => comingSoon
       { label: "Connect", href: "/contact" },
     ];
 
-function navActive(path: string, href: string, children?: { href: string }[]) {
+function navActive(path: string, href?: string, children?: { href: string }[]) {
   if (
     children?.some(
       (child) => path === child.href || path.startsWith(`${child.href}/`),
     )
   )
     return true;
+  if (!href) return false;
   return path === href || path.startsWith(`${href}/`);
 }
 
@@ -113,7 +130,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const navigation = comingSoon ? launchNavigation : fullNavigation;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
-  const [connectOpen, setConnectOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <a className="skip-link" href="#main">
@@ -135,18 +152,20 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <div
                   key={item.label}
                   className="nav-dropdown"
-                  onMouseLeave={() => setConnectOpen(false)}
+                  onMouseLeave={() =>
+                    setOpenMenu((value) => (value === item.label ? null : value))
+                  }
                   onBlur={(event) => {
                     if (
                       !event.currentTarget.contains(
                         event.relatedTarget as Node | null,
                       )
                     )
-                      setConnectOpen(false);
+                      setOpenMenu((value) => (value === item.label ? null : value));
                   }}
                   onKeyDown={(event) => {
                     if (event.key === "Escape") {
-                      setConnectOpen(false);
+                      setOpenMenu((value) => (value === item.label ? null : value));
                       event.currentTarget.querySelector("button")?.focus();
                     }
                   }}
@@ -159,12 +178,14 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                         : "nav-parent"
                     }
                     aria-haspopup="true"
-                    aria-expanded={connectOpen}
-                    onClick={() => setConnectOpen((value) => !value)}
+                    aria-expanded={openMenu === item.label}
+                    onClick={() =>
+                      setOpenMenu((value) => (value === item.label ? null : item.label))
+                    }
                   >
                     {item.label}
                   </button>
-                  <div className="nav-sub" hidden={!connectOpen}>
+                  <div className="nav-sub" hidden={openMenu !== item.label}>
                     {item.children.map((child) => (
                       <Link
                         key={child.href}
@@ -179,7 +200,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               ) : (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={item.href!}
                   className={navActive(path, item.href) ? "active" : ""}
                 >
                   {item.label}
@@ -250,7 +271,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 ) : (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={item.href!}
                     onClick={() => setOpen(false)}
                   >
                     {item.label}

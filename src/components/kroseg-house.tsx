@@ -31,39 +31,39 @@ const MODELS = [
     id: "hunter",
     label: "HUNTER",
     photos: [
-      { src: "/images/kroseg/hunter/hunter-rem-700-right.avif", alt: "Kroseg Precision Rem 700 Hunter Right" },
-      { src: "/images/kroseg/hunter/hunter-rem-700-front-side.avif", alt: "Kroseg Precision Hunter Rem 700 Front Side" },
-      { src: "/images/kroseg/hunter/hunter-rem-700-back-side.avif", alt: "Kroseg Precision Hunter Rem 700 Back Side" },
-      { src: "/images/kroseg/hunter/hunter-rem-700-top-side.avif", alt: "Kroseg Precision Hunter Rem 700 Top Side" },
-      { src: "/images/kroseg/hunter/hunter-rem-700-bottom.avif", alt: "Kroseg Precision Hunter Rem 700 Bottom" },
-      { src: "/images/kroseg/hunter/hunter-tikka-black.avif", alt: "Kroseg Precision TIKKA HUNTER Black" },
-      { src: "/images/kroseg/hunter/hunter-detail.avif", alt: "Kroseg Precision Hunter" },
+      { src: "/images/kroseg/hunter/hunter-rem-700-right.jpg", alt: "Kroseg Precision Rem 700 Hunter Right" },
+      { src: "/images/kroseg/hunter/hunter-rem-700-front-side.jpg", alt: "Kroseg Precision Hunter Rem 700 Front Side" },
+      { src: "/images/kroseg/hunter/hunter-rem-700-back-side.jpg", alt: "Kroseg Precision Hunter Rem 700 Back Side" },
+      { src: "/images/kroseg/hunter/hunter-rem-700-top-side.jpg", alt: "Kroseg Precision Hunter Rem 700 Top Side" },
+      { src: "/images/kroseg/hunter/hunter-rem-700-bottom.jpg", alt: "Kroseg Precision Hunter Rem 700 Bottom" },
+      { src: "/images/kroseg/hunter/hunter-tikka-black.jpg", alt: "Kroseg Precision TIKKA HUNTER Black" },
+      { src: "/images/kroseg/hunter/hunter-detail.jpg", alt: "Kroseg Precision Hunter" },
     ],
   },
   {
     id: "tactical",
     label: "TACTICAL",
     photos: [
-      { src: "/images/kroseg/tactical/tactical-remington-black.avif", alt: "Kroseg Precision REMINGTON TACTICAL Black" },
-      { src: "/images/kroseg/tactical/tactical-tikka-black.avif", alt: "Kroseg Precision TIKKA TACTICAL Black" },
-      { src: "/images/kroseg/tactical/tactical-rem-700-left-side-black.avif", alt: "Kroseg Precision Rem 700 Left Side Black" },
-      { src: "/images/kroseg/tactical/tactical-rem-700-top.avif", alt: "Kroseg Precision Rem 700 Top View" },
-      { src: "/images/kroseg/tactical/tactical-rem-700-bottom-black.avif", alt: "Kroseg Precision rem 700 Bottom View Black" },
-      { src: "/images/kroseg/tactical/tactical-rem-700-back-side-black.avif", alt: "Kroseg Precision Rem 700 Back side Black" },
+      { src: "/images/kroseg/tactical/tactical-remington-black.jpg", alt: "Kroseg Precision REMINGTON TACTICAL Black" },
+      { src: "/images/kroseg/tactical/tactical-tikka-black.jpg", alt: "Kroseg Precision TIKKA TACTICAL Black" },
+      { src: "/images/kroseg/tactical/tactical-rem-700-left-side-black.jpg", alt: "Kroseg Precision Rem 700 Left Side Black" },
+      { src: "/images/kroseg/tactical/tactical-rem-700-top.jpg", alt: "Kroseg Precision Rem 700 Top View" },
+      { src: "/images/kroseg/tactical/tactical-rem-700-bottom-black.jpg", alt: "Kroseg Precision rem 700 Bottom View Black" },
+      { src: "/images/kroseg/tactical/tactical-rem-700-back-side-black.jpg", alt: "Kroseg Precision Rem 700 Back side Black" },
     ],
   },
   {
     id: "competition",
     label: "COMPETITION",
     photos: [
-      { src: "/images/kroseg/competition/competition-remington-black.avif", alt: "Kroseg Precision REMINGTON COMPETITION Black" },
-      { src: "/images/kroseg/competition/competition-tikka-side.avif", alt: "Kroseg Precision Competition Tikka Side" },
-      { src: "/images/kroseg/competition/competition-tikka-front-right.avif", alt: "Kroseg Precision Competition Tikka Front Right Side" },
-      { src: "/images/kroseg/competition/competition-tikka-back-side.avif", alt: "Kroseg Precision Competition Tikka Back Side" },
-      { src: "/images/kroseg/competition/competition-tikka-top.avif", alt: "Kroseg Precision Competition Tikka Top" },
-      { src: "/images/kroseg/competition/competition-tikka-bottom.avif", alt: "Kroseg Precision Competition Tikka Bottom" },
-      { src: "/images/kroseg/competition/competition-tikka-cheek-rise-right.avif", alt: "Kroseg Precision Competition Tikka Cheek Rise Right" },
-      { src: "/images/kroseg/competition/competition-tikka-cheek-riser-top-right.avif", alt: "Kroseg Precision Competition Tikka Cheek Riser Top Right" },
+      { src: "/images/kroseg/competition/competition-remington-black.jpg", alt: "Kroseg Precision REMINGTON COMPETITION Black" },
+      { src: "/images/kroseg/competition/competition-tikka-side.jpg", alt: "Kroseg Precision Competition Tikka Side" },
+      { src: "/images/kroseg/competition/competition-tikka-front-right.jpg", alt: "Kroseg Precision Competition Tikka Front Right Side" },
+      { src: "/images/kroseg/competition/competition-tikka-back-side.jpg", alt: "Kroseg Precision Competition Tikka Back Side" },
+      { src: "/images/kroseg/competition/competition-tikka-top.jpg", alt: "Kroseg Precision Competition Tikka Top" },
+      { src: "/images/kroseg/competition/competition-tikka-bottom.jpg", alt: "Kroseg Precision Competition Tikka Bottom" },
+      { src: "/images/kroseg/competition/competition-tikka-cheek-rise-right.jpg", alt: "Kroseg Precision Competition Tikka Cheek Rise Right" },
+      { src: "/images/kroseg/competition/competition-tikka-cheek-riser-top-right.jpg", alt: "Kroseg Precision Competition Tikka Cheek Riser Top Right" },
     ],
   },
 ] as const;
@@ -121,7 +121,7 @@ function KrosegSlider({
     <div className="kroseg-model-slider" role="region" aria-roledescription="carousel" aria-label={label}>
       <h3>{label}</h3>
       <div className="kroseg-slider-frame">
-        <img src={frame.src} alt={frame.alt} />
+        <img src={frame.src} alt={frame.alt} width={1200} height={690} />
         {count > 1 ? (
           <>
             <button
@@ -270,8 +270,10 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
       <div className="wrap brand-house-body">
         <img
           className="kroseg-emblem"
-          src="/images/kroseg/kroseg-precision-emblem.avif"
+          src="/images/kroseg/kroseg-precision-emblem.png"
           alt="Kroseg Precision emblem"
+          width={743}
+          height={710}
         />
 
         <section className="kroseg-intro" aria-label="KROSEG PRECISION">
@@ -324,8 +326,10 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
             <h2>COLOURS AVAILABLE</h2>
             <img
               className="kroseg-colour-banner"
-              src="/images/kroseg/kroseg-precision-stock-colour-hero.avif"
+              src="/images/kroseg/kroseg-precision-stock-colour-hero.jpg"
               alt="Kroseg Precision stock colours"
+              width={1570}
+              height={1032}
             />
           </div>
           <KrosegQuote brandSlug={brand.slug} />

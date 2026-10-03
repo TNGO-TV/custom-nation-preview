@@ -4287,22 +4287,24 @@ body:has(.house-mdt) {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--border, #d8dfce);
   box-sizing: border-box;
 }
 .house-kroseg .kroseg-slider-frame img {
-  position: absolute;
-  inset: 12px;
+  position: static;
   display: block;
-  width: calc(100% - 24px);
-  height: calc(100% - 24px);
-  max-width: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
   max-height: none;
+  padding: 12px;
   object-fit: contain;
   object-position: center;
+  background: #fff;
 }
 .house-kroseg .kroseg-slider-arrow {
   position: absolute;

@@ -434,6 +434,8 @@ export async function createCnSalesQuotation(input: {
           product_id: resolved.productId,
           name: resolved.label || "Custom Nation build",
           product_uom_qty: lines[0]?.qty && lines[0].qty > 0 ? lines[0].qty : 1,
+          // VAT is already in landed/sales prices. Do not add exclusive sale tax (Odoo 20 field is tax_ids).
+          tax_ids: [[6, 0, []]],
         },
       ],
     ];
@@ -456,6 +458,9 @@ export async function createCnSalesQuotation(input: {
   if (!row || !Array.isArray(row.company_id) || row.company_id[0] !== CN_COMPANY_ID) {
     throw new CnOdooError(500, "SALE_COMPANY_MISMATCH", "Created quotation failed company check.");
   }
+
+  // Product onchange can put company default sale tax back on the line. Force empty for company 2.
+  await clearCnQuotationLineTaxes(saleOrderId);
 
   let state = row.state || "draft";
   // Jonathan lock: quotes stay on-site until client registered+signed-in. Never mark sent.
@@ -502,6 +507,22 @@ export async function createCnSalesQuotation(input: {
     activityId,
     opportunityLinked,
   };
+}
+
+
+/** Custom Nation prices are VAT-inclusive. Quotation/order lines must not carry exclusive customer tax. */
+async function clearCnQuotationLineTaxes(saleOrderId: number): Promise<void> {
+  const lines = await cnOdooCall<Array<{ id: number; tax_ids?: number[] }>>("sale.order.line", "search_read", {
+    domain: [["order_id", "=", saleOrderId]],
+    fields: ["id", "tax_ids"],
+    limit: 80,
+  });
+  const ids = (lines || []).filter((line) => (line.tax_ids || []).length > 0).map((line) => line.id);
+  if (!ids.length) return;
+  await cnOdooCall("sale.order.line", "write", {
+    ids,
+    vals: { tax_ids: [[6, 0, []]] },
+  });
 }
 
 async function cnSaleOrderHasOpportunityField(): Promise<boolean> {

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ClientAuthGate } from "@/components/client-auth";
 import { ClientPortal } from "@/components/client-portal";
 
 export const Route = createFileRoute("/account")({
@@ -8,5 +9,13 @@ export const Route = createFileRoute("/account")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: ClientPortal,
+  component: AccountPage,
 });
+
+function AccountPage() {
+  return (
+    <ClientAuthGate>
+      <ClientPortal />
+    </ClientAuthGate>
+  );
+}

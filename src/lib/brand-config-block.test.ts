@@ -18,7 +18,10 @@ describe("brand page configurators", () => {
 
   it("mounts a config block on Grayboe, Kroseg, and Hardy", () => {
     assert.match(readSrc("../components/grayboe-house.tsx"), /<GrayboeStockBlock \/>/);
-    assert.match(readSrc("../components/kroseg-house.tsx"), /<KrosegStockBlock \/>/);
+    const kroseg = readSrc("../components/kroseg-house.tsx");
+    assert.match(kroseg, /id="quote"/);
+    assert.match(kroseg, /COLOURS AVAILABLE/);
+    assert.doesNotMatch(kroseg, /KrosegStockBlock|KrosegPrice|totalZar|listPrice/);
     assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /MdtChassisBlock|Talk to us about MDT|HousePhotoScroller|BrandProductLine/);
     assert.match(readSrc("../components/mdt-house.tsx"), /<span className="red-line" \/>\s*MDT/);
     assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /Precision chassis, built for the shot/);

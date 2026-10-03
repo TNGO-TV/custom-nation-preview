@@ -4190,3 +4190,199 @@ body:has(.house-mdt) {
     margin-top: 28px;
   }
 }
+
+/* Kroseg Precision house — equal columns under the existing hero. */
+.house-kroseg .kroseg-emblem {
+  display: block;
+  width: min(180px, 42vw);
+  height: auto;
+  margin: 40px auto 0;
+}
+.house-kroseg .kroseg-intro {
+  width: min(70ch, 100%);
+  margin: 28px auto 0;
+}
+.house-kroseg .kroseg-intro h2,
+.house-kroseg .kroseg-split h2,
+.house-kroseg .kroseg-quote h2 {
+  margin: 0 0 18px;
+  color: var(--ink, #111814);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+}
+.house-kroseg .kroseg-intro h2 {
+  text-align: center;
+}
+.house-kroseg .kroseg-intro p,
+.house-kroseg .kroseg-copy p,
+.house-kroseg .kroseg-actions-intro {
+  margin: 0 0 16px;
+  color: #3e493c;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+.house-kroseg .kroseg-intro p:last-child {
+  margin-bottom: 0;
+}
+.house-kroseg .kroseg-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px 48px;
+  align-items: start;
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--border, #d8dfce);
+}
+.house-kroseg .kroseg-split > * {
+  min-width: 0;
+}
+.house-kroseg .kroseg-copy {
+  display: grid;
+  gap: 16px;
+}
+.house-kroseg .kroseg-copy p {
+  margin: 0;
+  max-width: 62ch;
+}
+.house-kroseg .kroseg-verticals {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.house-kroseg .kroseg-verticals img {
+  display: block;
+  width: 100%;
+  height: 148px;
+  object-fit: contain;
+  object-position: center;
+  background: #f4f3ed;
+}
+.house-kroseg .kroseg-sliders {
+  display: grid;
+  gap: 22px;
+}
+.house-kroseg .kroseg-model-slider h3 {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+}
+.house-kroseg .kroseg-slider-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border, #d8dfce);
+  box-sizing: border-box;
+  padding: 12px;
+}
+.house-kroseg .kroseg-slider-frame img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.house-kroseg .kroseg-slider-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #111814d9;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.house-kroseg .kroseg-slider-arrow.is-prev { left: 12px; }
+.house-kroseg .kroseg-slider-arrow.is-next { right: 12px; }
+.house-kroseg .kroseg-slider-count {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.house-kroseg .kroseg-actions-intro {
+  margin-top: 0.35rem;
+}
+.house-kroseg .kroseg-actions {
+  display: grid;
+  gap: 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.house-kroseg .kroseg-actions li {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.house-kroseg .kroseg-actions img {
+  display: block;
+  width: 160px;
+  height: 64px;
+  object-fit: contain;
+  object-position: left center;
+  background: #fff;
+}
+.house-kroseg .kroseg-actions p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.house-kroseg .kroseg-colour-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+  object-position: center;
+  background: #f4f3ed;
+}
+.house-kroseg .kroseg-quote form {
+  display: grid;
+  gap: 14px;
+}
+.house-kroseg .kroseg-quote .field,
+.house-kroseg .kroseg-quote select {
+  width: 100%;
+  max-width: 100%;
+}
+.house-kroseg .kroseg-quote button {
+  justify-self: start;
+}
+.house-kroseg .kroseg-quote-help a {
+  color: var(--red);
+  font-weight: 600;
+}
+.house-kroseg .kroseg-quote-status {
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .house-kroseg .kroseg-split,
+  .house-kroseg .kroseg-actions li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .house-kroseg .kroseg-verticals img {
+    height: 120px;
+  }
+  .house-kroseg .kroseg-actions img {
+    width: min(160px, 100%);
+  }
+}

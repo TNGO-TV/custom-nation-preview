@@ -643,7 +643,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
           </label>
           <label className="field full">
             USA email addresses
-            <input value={auto.usaEmails || ""} onChange={(e) => setAuto({ ...auto, usaEmails: e.target.value })} placeholder="orders@…  (comma if more than one)" />
+            <input value={auto.usaEmails || ""} onChange={(e) => setAuto({ ...auto, usaEmails: e.target.value })} placeholder="accounts@customnation.co.za" />
           </label>
           <label className="field">
             USA WhatsApp

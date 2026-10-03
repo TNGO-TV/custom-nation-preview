@@ -6,6 +6,10 @@ declare namespace Cloudflare {
     GOOGLE_CLIENT_SECRET?: string;
     /** Private Custom Nation company-2 JSON/2 key. Never log or return this value. */
     CN_ODOO_API_KEY?: string;
+    /** Hostinger Agentic Mail bearer token. Never log or commit. */
+    HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
+    /** Mailbox resource id from GET /api/v1/me (not the address). */
+    HOSTINGER_MAILBOX_RESOURCE_ID?: string;
     // QBO_* secrets may still exist on the Worker until deleted in the dashboard.
   }
 }

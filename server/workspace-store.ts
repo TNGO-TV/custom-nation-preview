@@ -5,6 +5,8 @@ import {
   stepIndexOf,
 } from "../src/lib/workspace";
 import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
+import { env } from "cloudflare:workers";
+import { deliverUsaPoEmail } from "./hostinger-mail.mjs";
 
 export type StaffActor = { name: string; email: string };
 
@@ -44,6 +46,16 @@ type OutboxJob = {
   updated_at?: string;
   [key: string]: unknown;
 };
+
+
+type MailEnv = {
+  HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
+  HOSTINGER_MAILBOX_RESOURCE_ID?: string;
+};
+
+function envMail(): MailEnv {
+  return env as Cloudflare.Env & MailEnv;
+}
 
 const defaultAutomation = () => ({
   autoOpenJourneyOnPayment: true,
@@ -300,6 +312,25 @@ export async function mutateWorkspace(
       } else if (kind.startsWith("quickbooks.") || kind === "quickbooks-estimate") {
         job.status = "blocked";
         job.error = "QuickBooks Online has been removed. Use Send to Odoo.";
+      } else if (kind === "email.usa-po") {
+        const payload =
+          job.payload && typeof job.payload === "object"
+            ? (job.payload as Record<string, unknown>)
+            : (job as Record<string, unknown>);
+        const mail = envMail();
+        const sent = await deliverUsaPoEmail({
+          apiKey: mail.HOSTINGER_AGENTIC_EMAIL_API_KEY,
+          mailboxResourceId: mail.HOSTINGER_MAILBOX_RESOURCE_ID,
+          payload,
+        });
+        if (sent.ok) {
+          job.status = "done";
+          job.note = sent.note;
+          job.error = undefined;
+        } else {
+          job.status = "blocked";
+          job.error = sent.error;
+        }
       } else if (kind.startsWith("email.")) {
         job.status = "blocked";
         job.error = "Email delivery is not connected yet.";

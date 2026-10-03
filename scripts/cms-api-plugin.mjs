@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 import { readDevUsaPrices } from "./usa-prices-dev.mjs";
+import { deliverUsaPoEmail, usaPoAddresses } from "../server/hostinger-mail.mjs";
 
 const PRIVATE_DIR = process.env.CUSTOM_NATION_DATA_DIR || join(process.cwd(), ".local-data");
 const CMS_FILE = join(PRIVATE_DIR, "cms-ledger.json");
@@ -325,10 +326,7 @@ function notifyUsaTeam(ws, client, extra, now) {
     build: items.map((i) => i.name).join(" · "),
     ...extra,
   };
-  const emails = String(ws.automation.usaEmails || "")
-    .split(/[,;\s]+/)
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+  const emails = usaPoAddresses(ws.automation.usaEmails);
   for (const to of emails) enqueue(ws, "email.usa-po", { to, ...summary }, now);
   if (ws.automation.usaWhatsapp) enqueue(ws, "whatsapp.usa-po", { to: ws.automation.usaWhatsapp, ...summary }, now);
 }
@@ -834,6 +832,37 @@ function clientSlice(ws, client) {
   };
 }
 
+
+async function deliverQueuedMail(ws, now) {
+  for (const job of ws.outbox.filter((j) => j.status === "queued")) {
+    if (job.type.startsWith("quickbooks.")) {
+      job.status = "blocked";
+      job.error = "QuickBooks is not connected.";
+    } else if (job.type === "email.usa-po") {
+      const sent = await deliverUsaPoEmail({
+        apiKey: process.env.HOSTINGER_AGENTIC_EMAIL_API_KEY,
+        mailboxResourceId: process.env.HOSTINGER_MAILBOX_RESOURCE_ID,
+        payload: job.payload || {},
+      });
+      if (sent.ok) {
+        job.status = "done";
+        job.error = "";
+        job.note = sent.note || "";
+      } else {
+        job.status = "blocked";
+        job.error = sent.error;
+      }
+    } else if (job.type.startsWith("email.")) {
+      job.status = "blocked";
+      job.error = "Email delivery is not connected yet.";
+    } else if (job.type.startsWith("whatsapp.") || job.type.startsWith("sms.")) {
+      job.status = "blocked";
+      job.error = "WhatsApp / SMS is not connected yet.";
+    }
+    job.updated_at = now;
+  }
+}
+
 function handleWorkspace(req, res) {
   const url = new URL(req.url || "/", "http://local");
   const ws = readJson(WS_FILE);
@@ -925,22 +954,10 @@ function handleWorkspace(req, res) {
         return;
       }
       if (action === "process-outbox") {
-        for (const job of ws.outbox.filter((j) => j.status === "queued")) {
-          if (job.type.startsWith("quickbooks.")) {
-            job.status = "blocked";
-            job.error = "QuickBooks is not connected.";
-          } else if (job.type.startsWith("email.")) {
-            job.status = "blocked";
-            job.error = "Email delivery is not connected yet.";
-          } else if (job.type.startsWith("whatsapp.") || job.type.startsWith("sms.")) {
-            job.status = "blocked";
-            job.error = "WhatsApp / SMS is not connected yet.";
-          }
-          job.updated_at = now;
-        }
-        writeJson(WS_FILE, ws);
-        send(res, 200, { ok: true });
-        return;
+        return deliverQueuedMail(ws, now).then(() => {
+          writeJson(WS_FILE, ws);
+          send(res, 200, { ok: true });
+        });
       }
       if (action === "create-journey") {
         const client = ws.clients.find((c) => c.id === json.clientId);

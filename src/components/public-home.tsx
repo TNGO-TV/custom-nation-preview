@@ -34,7 +34,7 @@ const TILES = [
   {
     slug: "mdt",
     name: "MDT",
-    line: "DRT, ACC Elite, and ACC Premier GEN2.",
+    line: "DRT, ACC Elite, ACC Premier GEN2, HNT26, and TIMBR CORE.",
     photo: mdtHero.image,
   },
   {

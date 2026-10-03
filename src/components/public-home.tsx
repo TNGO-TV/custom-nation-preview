@@ -1,7 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
-import { HOUSE_HERO, photoHouseFit } from "@/lib/brand-house";
+import { HOUSE_HERO } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
+import { homeMediaFit } from "@/lib/home-media";
 import { ibiHero, ibiMindset } from "@/lib/ibi-house";
 import { KROSEG_BRAND } from "@/lib/kroseg-brand";
 import { krosegHero } from "@/lib/kroseg-house";
@@ -9,11 +10,6 @@ import { mdtHero } from "@/lib/mdt-house";
 
 export const PUBLIC_HEADLINE = "Custom Nation. Precision rifles. South Africa.";
 export const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon.";
-
-function firstSentence(text: string) {
-  const sentence = text.split(/(?<=\.)\s/)[0];
-  return sentence || text;
-}
 
 /** House heroes already on each brand page. Falcon uses the X40i front on that page. */
 const TILES = [
@@ -32,13 +28,13 @@ const TILES = [
   {
     slug: "kroseg",
     name: "Kroseg",
-    line: firstSentence(KROSEG_BRAND.description),
+    line: KROSEG_BRAND.headline,
     photo: krosegHero,
   },
   {
     slug: "mdt",
     name: "MDT",
-    line: firstSentence(salesFor("mdt")?.description ?? ""),
+    line: "DRT, ACC Elite, and ACC Premier GEN2.",
     photo: mdtHero.image,
   },
   {
@@ -101,7 +97,7 @@ export function PublicHome() {
             <div className="public-brands-grid">
               {TILES.map((tile) => (
                 <Link key={tile.slug} className="public-brand" href={`/brands/${tile.slug}`}>
-                  <span className={`public-brand-photo fit-${photoHouseFit(tile.photo)}`}>
+                  <span className={`public-brand-photo fit-${homeMediaFit(tile.photo)}`}>
                     <img src={tile.photo} alt="" width={640} height={400} />
                   </span>
                   <h2>{tile.name}</h2>

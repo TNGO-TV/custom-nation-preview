@@ -86,6 +86,10 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.equal(homeMediaFit("/images/brands/mdt.svg"), "contain");
     assert.equal(homeMediaFit("/images/collection/hst-a30.png"), "contain");
     assert.equal(homeMediaFit("/images/voere/lbw-hunter.png"), "contain");
+    assert.equal(homeMediaFit("/images/brands/mdt/root/MDT-Hero-One.jpg"), "cover");
+    assert.equal(homeMediaFit("/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg"), "contain");
+    assert.equal(homeMediaFit("/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg"), "contain");
+    assert.equal(homeMediaFit("/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg"), "cover");
   });
 
   it("wires the FullHome news desk to published Ops articles for launch day", () => {

@@ -1,5 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json" with { type: "json" };
 import { brandSlugForTileCode, canonicalBrandTileLines, quoteLineCode } from "../src/lib/brand-tile-skus";
+import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices";
 import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 
@@ -501,6 +502,16 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     });
   }
 
+  // Shelf cards quote one company-2 product. No checkout and no client price.
+  const shelfQuote = String(body.source || "") === "shelf";
+  const shelfLine = shelfQuote ? canonicalShelfQuoteLine(body.lines) : null;
+  if (shelfQuote && !shelfLine) {
+    return json(400, {
+      error: "This product is not available to quote.",
+      code: "SHELF_SKU_REQUIRED",
+    });
+  }
+
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
     full_name: (portal.name || String(body.fullName || "").trim()) || "Build request",
@@ -508,9 +519,13 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     phone: (portal.phone || String(body.phone || "").trim()),
     status: "new",
     total_cents: 0,
-    line_items_json: JSON.stringify(tileLines ?? body.lines ?? []),
+    line_items_json: JSON.stringify(shelfLine ? [shelfLine] : (tileLines ?? body.lines ?? [])),
     message: String(body.message || ""),
-    spec_family: tileLines?.[0] ? brandSlugForTileCode(tileLines[0].code) || "" : String(body.specFamily || ""),
+    spec_family: shelfLine
+      ? shelfSpecFamily(body.specFamily)
+      : tileLines?.[0]
+        ? brandSlugForTileCode(tileLines[0].code) || ""
+        : String(body.specFamily || ""),
     created_at: now,
     updated_at: now,
   };

@@ -18,7 +18,8 @@ function Page() {
     <CategoryShelfPage
       number="Go Custom"
       title="Barreled actions."
-      intro="An action and a barrel, quoted as one piece. Tiles below are the barreled actions already in the catalogue."
+      kind="barreled-actions"
+      intro="An action and a barrel, quoted as one piece. A product for sale in this category appears here, and its price is the sales price."
       items={shelfItems("barreled-actions")}
     />
   );

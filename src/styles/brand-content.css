@@ -4774,3 +4774,25 @@ body:has(.house-kroseg),
 .product-card.shelf-quote {
   color: inherit;
 }
+.product-card.is-quote {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+}
+.product-price {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #4f6740;
+}
+.product-quote,
+.product-card.is-quote .button {
+  margin-top: 12px;
+}
+.product-quote-note {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 28ch;
+}

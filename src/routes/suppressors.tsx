@@ -18,7 +18,8 @@ function Page() {
     <CategoryShelfPage
       number="Cans"
       title="Suppressors."
-      intro="Cans from the catalogue, quoted with the rifle. The tiles are the published suppressor line."
+      kind="suppressors"
+      intro="Suppressors we quote with a rifle. A product for sale in this category appears here, and its price is the sales price."
       items={shelfItems("suppressors")}
     />
   );

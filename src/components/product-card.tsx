@@ -3,16 +3,22 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
+import type { ShelfLive } from "@/lib/category-shelf";
+
+const zar = new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR" });
 
 export function ProductCard({
   item,
   index = 0,
   quote = false,
+  live = null,
 }: {
   item: CollectionItem;
   index?: number;
   quote?: boolean;
+  live?: ShelfLive | null;
 }) {
+  const quoting = quote || Boolean(live);
   const visual = (
     <>
       <div className="product-visual">
@@ -20,13 +26,13 @@ export function ProductCard({
           {String(index + 1).padStart(2, "0")} / {item.brand.toUpperCase()}
         </span>
         {item.imageKind === "brand" && <span className="product-media-label">Brand mark</span>}
-        <ArrowUpRight className="product-arrow" size={20} />
+        {live ? null : <ArrowUpRight className="product-arrow" size={20} />}
         {item.image ? (
           <img
             src={item.image}
             alt={item.imageAlt || `${item.brand} ${item.name}`}
-            width={item.width}
-            height={item.height}
+            width={item.width || undefined}
+            height={item.height || undefined}
             loading="lazy"
           />
         ) : (
@@ -35,11 +41,12 @@ export function ProductCard({
       </div>
       <div className="product-description">
         <div>
-          <span className="eyebrow">{item.category}</span>
+          <span className="eyebrow">{live?.category || item.category}</span>
           <h3>{item.name}</h3>
           <span className="product-brand-name">{item.brand}</span>
+          {live ? <span className="product-price">{zar.format(live.listPriceZar)}</span> : null}
         </div>
-        {quote ? null : (
+        {quoting ? null : (
           <span className="round-arrow">
             <ArrowRight size={18} />
           </span>
@@ -48,7 +55,7 @@ export function ProductCard({
     </>
   );
 
-  if (!quote) {
+  if (!quoting) {
     return (
       <Link
         className={`product-card range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
@@ -61,16 +68,16 @@ export function ProductCard({
 
   return (
     <article
-      className={`product-card shelf-quote range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
+      className={`product-card shelf-quote${live ? " is-quote" : ""} range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
     >
       {visual}
-      <ShelfQuote item={item} />
+      <ShelfQuote item={item} live={live} />
     </article>
   );
 }
 
 /** Quote request only. Nothing is added to a basket. */
-function ShelfQuote({ item }: { item: CollectionItem }) {
+function ShelfQuote({ item, live }: { item: CollectionItem; live?: ShelfLive | null }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
   const [busy, setBusy] = useState(false);
@@ -79,21 +86,31 @@ function ShelfQuote({ item }: { item: CollectionItem }) {
 
   async function requestQuote() {
     if (!signedIn || busy) return;
+    if (live && !live.code) return;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/quote", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "shelf-card",
-          brandSlug: item.brandSlug,
-          specFamily: item.brandSlug,
-          lines: [{ name: `${item.brand} ${item.name}`.trim(), ...(item.sku ? { code: item.sku } : {}), qty: 1 }],
-          message: `Shelf quote (${item.category}): ${item.brand} ${item.name}.`,
-          acceptTerms: true,
-          website: "",
-        }),
+        body: JSON.stringify(
+          live
+            ? {
+                source: "shelf",
+                specFamily: live.shelf,
+                lines: [{ name: item.name, code: live.code, qty: 1 }],
+                message: "Shelf product quote.",
+              }
+            : {
+                source: "shelf-card",
+                brandSlug: item.brandSlug,
+                specFamily: item.brandSlug,
+                lines: [{ name: `${item.brand} ${item.name}`.trim(), ...(item.sku ? { code: item.sku } : {}), qty: 1 }],
+                message: `Shelf quote (${item.category}): ${item.brand} ${item.name}.`,
+                acceptTerms: true,
+                website: "",
+              },
+        ),
       });
       const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
       if (!response.ok || !data.id) throw new Error(data.error || "Please try again.");

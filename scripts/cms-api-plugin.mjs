@@ -3,6 +3,7 @@ import { crmApiResult } from "./crm-api.mjs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
+import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices.mjs";
 import { readDevUsaPrices } from "./usa-prices-dev.mjs";
 import { deliverUsaPoEmail, usaPoAddresses } from "../server/hostinger-mail.mjs";
 
@@ -666,6 +667,54 @@ function handleQuote(req, res) {
           id: randomUUID(),
           actor: email,
           action: "Brand tile quote request received",
+          target_id: id,
+          created_at: now,
+        });
+        writeJson(WS_FILE, ws);
+        send(res, 200, { ok: true, id, totalCents: 0 });
+        return;
+      }
+      if (json.source === "shelf") {
+        const shelfLine = canonicalShelfQuoteLine(json.lines);
+        if (!shelfLine) {
+          send(res, 400, {
+            error: "This product is not available to quote.",
+            code: "SHELF_SKU_REQUIRED",
+          });
+          return;
+        }
+        const fullName = session.name;
+        const email = session.email;
+        const phone = session.phone;
+        let client = ws.clients.find((c) => c.email === email);
+        if (!client) {
+          client = { id: randomUUID(), name: fullName, email, phone, created_at: now };
+          ws.clients.push(client);
+        }
+        const id = randomUUID();
+        const quote = {
+          id,
+          kind: "shelf",
+          status: "new",
+          full_name: fullName,
+          email,
+          phone,
+          message: String(json.message || "").trim(),
+          spec_family: shelfSpecFamily(json.specFamily),
+          selection_json: JSON.stringify({ source: "shelf", lines: [shelfLine] }),
+          line_items_json: JSON.stringify([shelfLine]),
+          total_cents: 0,
+          currency: "ZAR",
+          client_id: client.id,
+          version: 1,
+          created_at: now,
+          updated_at: now,
+        };
+        ws.quoteRequests.unshift(quote);
+        ws.audit.unshift({
+          id: randomUUID(),
+          actor: email,
+          action: "Shelf quote request received",
           target_id: id,
           created_at: now,
         });

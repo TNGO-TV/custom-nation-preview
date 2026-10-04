@@ -543,4 +543,52 @@ test("accept stops when books_invoice_id is already linked", async () => {
   assert.equal(saved.odoo_sale_order_id, 22);
 });
 
+
+test("shelf quote stores a new company-2 code and does not check out", async () => {
+  const db = memoryDb();
+  const registered = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: { ...client, email: "shelf.client@example.com", phone: "082 000 0001" } }));
+  const { previewCode } = await registered.json();
+  const verified = await handleClientAuthApi(
+    db,
+    req("/api/auth/verify", { method: "POST", origin: ORIGIN, body: { phone: "082 000 0001", code: previewCode } }),
+  );
+  const cookie = cookiePair(verified);
+  const missing = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: { source: "shelf", lines: [{ name: "Mission First Tactical", code: "NF-ATACR-735" }] },
+    }),
+    null,
+  );
+  assert.equal(missing.status, 400);
+  assert.equal((await missing.json()).code, "SHELF_SKU_REQUIRED");
+
+  const created = await handleQuoteApi(
+    db,
+    req("/api/quote", {
+      method: "POST",
+      origin: ORIGIN,
+      cookie,
+      body: {
+        source: "shelf",
+        specFamily: "optics",
+        lines: [{ name: "Nightforce ATACR 7-35", code: "NF-ATACR-735", qty: 4 }],
+        totalCents: 1,
+      },
+    }),
+    null,
+  );
+  assert.equal(created.status, 200);
+  const saved = db.snapshot().quoteRequests[0];
+  assert.equal(saved.spec_family, "optics");
+  assert.equal(saved.total_cents, 0);
+  assert.deepEqual(JSON.parse(saved.line_items_json), [
+    { name: "Nightforce ATACR 7-35", code: "NF-ATACR-735", qty: 1 },
+  ]);
+  assert.equal(saved.books_invoice_id, undefined);
+});
+
 });

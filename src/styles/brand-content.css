@@ -4435,3 +4435,167 @@ body:has(.house-kroseg),
 .house-kroseg .kroseg-copy p {
   overflow-wrap: break-word;
 }
+
+
+/* Wide desktop gutters for the page shell, brand heroes, and contact. */
+@media (min-width: 1200px) {
+  .wrap,
+  .page-intro.wrap,
+  .directory-page .section.wrap,
+  .brand-house .wrap,
+  .brand-house .brand-house-body,
+  .brand-house .brand-cinematic-copy,
+  .brand-house .brand-index-hero .hero-content,
+  .brand-house.house-hst-mechanik .brand-cinematic-copy,
+  .brand-house.house-voere .brand-cinematic-copy,
+  .brand-house.house-ibi .brand-cinematic-copy,
+  .brand-house.house-grayboe .brand-cinematic-copy {
+    width: min(1180px, calc(100% - 160px)) !important;
+    max-width: min(1180px, calc(100% - 160px)) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box;
+  }
+}
+
+/* HST, VOERE, IBI, Grayboe: full-bleed cover and a readable shade. */
+.brand-house.house-hst-mechanik .brand-cinematic,
+.brand-house.house-voere .brand-cinematic,
+.brand-house.house-ibi .brand-cinematic,
+.brand-house.house-grayboe .brand-cinematic,
+.brand-house.house-ibi.fit-cover .brand-cinematic,
+.brand-house.house-hst-mechanik.fit-cover .brand-cinematic {
+  background: #111814 !important;
+  height: min(78svh, 760px);
+  min-height: 480px;
+  display: block;
+}
+.brand-house.house-hst-mechanik .brand-cinematic-image,
+.brand-house.house-voere .brand-cinematic-image,
+.brand-house.house-ibi .brand-cinematic-image,
+.brand-house.house-grayboe .brand-cinematic-image,
+.brand-house.house-ibi.fit-cover .brand-cinematic-image,
+.brand-house.house-ibi.fit-contain .brand-cinematic-image {
+  object-fit: cover !important;
+  object-position: center 42% !important;
+  background: #111814 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+.brand-house.house-hst-mechanik .brand-cinematic-shade,
+.brand-house.house-voere .brand-cinematic-shade,
+.brand-house.house-ibi .brand-cinematic-shade,
+.brand-house.house-grayboe .brand-cinematic-shade {
+  display: block !important;
+  background:
+    linear-gradient(180deg, #111814c4 0%, #11181440 28%, transparent 46%),
+    linear-gradient(0deg, #111814f2 0%, #111814b0 38%, transparent 72%) !important;
+}
+.brand-house.house-ibi .brand-house-body,
+.brand-house.house-hst-mechanik .brand-house-body,
+.brand-house.house-voere .brand-house-body {
+  display: block;
+}
+
+.contact-enquiry {
+  width: min(1180px, calc(100% - 112px));
+  margin: 0 auto 88px;
+}
+.contact-enquiry h2 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0 0 12px;
+}
+.contact-enquiry > p {
+  max-width: 62ch;
+  margin-bottom: 22px;
+}
+.enquiry-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.enquiry-consent {
+  margin-top: 8px;
+}
+.enquiry-consent input {
+  width: auto;
+  min-height: 0;
+  margin-right: 8px;
+}
+.category-empty {
+  padding: 28px 0 72px;
+  max-width: 62ch;
+  line-height: 1.7;
+}
+
+.journey-strip {
+  background: #f3f1ea;
+  color: #111814;
+  padding: 72px 0 80px;
+  border-top: 1px solid rgba(17, 24, 20, 0.12);
+}
+.journey-strip-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 48px 64px;
+  align-items: start;
+}
+.journey-copy h2 {
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  line-height: 0.98;
+  margin: 12px 0 18px;
+}
+.journey-copy p {
+  max-width: 46ch;
+  line-height: 1.7;
+  margin: 0 0 14px;
+}
+.journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+.journey-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.journey-steps li {
+  background: #fff;
+  border: 1px solid rgba(17, 24, 20, 0.12);
+  padding: 22px 20px 18px;
+  min-height: 160px;
+}
+.journey-steps span {
+  display: block;
+  color: #ad322c;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+.journey-steps strong {
+  display: block;
+  margin: 8px 0 8px;
+  font-size: 1.35rem;
+}
+.journey-steps p {
+  margin: 0;
+  line-height: 1.55;
+  color: #3d4838;
+}
+@media (max-width: 900px) {
+  .journey-strip-grid,
+  .journey-steps {
+    grid-template-columns: 1fr;
+  }
+  .contact-enquiry {
+    width: calc(100% - 40px);
+  }
+}

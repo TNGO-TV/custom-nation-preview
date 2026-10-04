@@ -1,23 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { InnerPage } from "@/components/inner-page";
+import { CategoryShelfPage } from "@/components/category-shelf-page";
+import { shelfItems } from "@/lib/category-shelf";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/suppressors")({
   head: () =>
     pageHead(
       "Suppressors | Custom Nation",
-      "Suppressor pages open after launch. Ask for a can with your rifle quote.",
+      "Suppressors we quote with a Custom Nation rifle.",
       "/suppressors",
     ),
-  component: SuppressorsPage,
+  component: Page,
 });
 
-function SuppressorsPage() {
+function Page() {
   return (
-    <InnerPage
+    <CategoryShelfPage
       number="Cans"
       title="Suppressors."
-      description="This page opens after launch. Put the can you want in the quote note for now."
+      intro="Cans from the catalogue, quoted with the rifle. The tiles are the published suppressor line."
+      items={shelfItems("suppressors")}
     />
   );
 }

@@ -1,23 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { InnerPage } from "@/components/inner-page";
+import { CategoryShelfPage } from "@/components/category-shelf-page";
+import { shelfItems } from "@/lib/category-shelf";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/optics")({
   head: () =>
     pageHead(
       "Optics | Custom Nation",
-      "Optics pages open after launch. Falcon and other glass will sit here.",
+      "Optics we quote with a Custom Nation rifle.",
       "/optics",
     ),
-  component: OpticsPage,
+  component: Page,
 });
 
-function OpticsPage() {
+function Page() {
   return (
-    <InnerPage
+    <CategoryShelfPage
       number="Glass"
       title="Optics."
-      description="This page opens after launch. Falcon and other glass will sit here. Put the optic you want in the quote note for now."
+      intro="Glass from the catalogue. Put the optic on the quote with the rifle. More models appear as they are mapped."
+      items={shelfItems("optics")}
     />
   );
 }

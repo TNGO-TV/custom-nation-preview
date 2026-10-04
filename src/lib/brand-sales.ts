@@ -227,7 +227,7 @@ export const brandSales: Record<string, BrandSales> = {
       "HST machines the whole action in one German shop. Wire-EDM raceways. Plasma-nitrided receiver. DLC on the sliding surfaces. Headspace held to ±0.025 mm.",
       "The A30 is a Remington 700-footprint short action: 60° throw, 880 grams, integral lug and a 20 MOA rail. A30S is the same action with the gold bolt. Lock time 1.6 ms. AICS magazines.",
     ],
-    heroImage: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
+    heroImage: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
     gallery: [
       { src: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", caption: "HST in the field" },
       { src: "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg", caption: "A30" },

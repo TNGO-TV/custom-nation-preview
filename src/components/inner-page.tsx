@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { GeneralEnquiryForm } from "@/components/general-enquiry-form";
 import {
   Link,
   PageIntro,
@@ -50,6 +51,7 @@ export function InnerPage({
           </section>
         )}
         {number === "CONNECT" && (
+          <>
           <section className="wrap section brand-background">
             <div>
               <div className="eyebrow">South Africa</div>
@@ -66,7 +68,7 @@ export function InnerPage({
                 +27 68 637 3249
               </a>
               <Link className="button red" href="/customise">Build this rifle</Link>
-              <Link className="button dark" href="/enquiries">Send a general enquiry</Link>
+              <a className="button dark" href="#enquiry">Send a general enquiry</a>
               <a
                 className="text-link"
                 href="https://www.instagram.com/customnationsa/"
@@ -77,6 +79,8 @@ export function InnerPage({
               </a>
             </div>
           </section>
+          <GeneralEnquiryForm />
+          </>
         )}
       </main>
       <SiteFooter />

@@ -24,6 +24,10 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
 import { Route as SuppressorsRouteImport } from './routes/suppressors'
+import { Route as GetTriggeredRouteImport } from './routes/get-triggered'
+import { Route as GoCustomActionsRouteImport } from './routes/go-custom_.actions'
+import { Route as GoCustomBarrelsRouteImport } from './routes/go-custom_.barrels'
+import { Route as GoCustomBarreledActionsRouteImport } from './routes/go-custom_.barreled-actions'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
 import { Route as UsaRouteImport } from './routes/usa'
@@ -109,6 +113,26 @@ const SuppressorsRoute = SuppressorsRouteImport.update({
   path: '/suppressors',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GetTriggeredRoute = GetTriggeredRouteImport.update({
+  id: '/get-triggered',
+  path: '/get-triggered',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomActionsRoute = GoCustomActionsRouteImport.update({
+  id: '/go-custom_/actions',
+  path: '/go-custom/actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomBarrelsRoute = GoCustomBarrelsRouteImport.update({
+  id: '/go-custom_/barrels',
+  path: '/go-custom/barrels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomBarreledActionsRoute = GoCustomBarreledActionsRouteImport.update({
+  id: '/go-custom_/barreled-actions',
+  path: '/go-custom/barreled-actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -171,6 +195,10 @@ export interface FileRoutesByFullPath {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
+  '/get-triggered': typeof GetTriggeredRoute
+  '/go-custom/actions': typeof GoCustomActionsRoute
+  '/go-custom/barrels': typeof GoCustomBarrelsRoute
+  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -197,6 +225,10 @@ export interface FileRoutesByTo {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
+  '/get-triggered': typeof GetTriggeredRoute
+  '/go-custom/actions': typeof GoCustomActionsRoute
+  '/go-custom/barrels': typeof GoCustomBarrelsRoute
+  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -224,6 +256,10 @@ export interface FileRoutesById {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
+  '/get-triggered': typeof GetTriggeredRoute
+  '/go-custom_/actions': typeof GoCustomActionsRoute
+  '/go-custom_/barrels': typeof GoCustomBarrelsRoute
+  '/go-custom_/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
@@ -252,6 +288,10 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
+    | '/get-triggered'
+    | '/go-custom/actions'
+    | '/go-custom/barrels'
+    | '/go-custom/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -278,6 +318,10 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
+    | '/get-triggered'
+    | '/go-custom/actions'
+    | '/go-custom/barrels'
+    | '/go-custom/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -304,6 +348,10 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
+    | '/get-triggered'
+    | '/go-custom_/actions'
+    | '/go-custom_/barrels'
+    | '/go-custom_/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
@@ -331,6 +379,10 @@ export interface RootRouteChildren {
   SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
   SuppressorsRoute: typeof SuppressorsRoute
+  GetTriggeredRoute: typeof GetTriggeredRoute
+  GoCustomActionsRoute: typeof GoCustomActionsRoute
+  GoCustomBarrelsRoute: typeof GoCustomBarrelsRoute
+  GoCustomBarreledActionsRoute: typeof GoCustomBarreledActionsRoute
   TermsRoute: typeof TermsRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
   UsaRoute: typeof UsaRoute
@@ -449,6 +501,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuppressorsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/get-triggered': {
+      id: '/get-triggered'
+      path: '/get-triggered'
+      fullPath: '/get-triggered'
+      preLoaderRoute: typeof GetTriggeredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/actions': {
+      id: '/go-custom_/actions'
+      path: '/go-custom/actions'
+      fullPath: '/go-custom/actions'
+      preLoaderRoute: typeof GoCustomActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/barrels': {
+      id: '/go-custom_/barrels'
+      path: '/go-custom/barrels'
+      fullPath: '/go-custom/barrels'
+      preLoaderRoute: typeof GoCustomBarrelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/barreled-actions': {
+      id: '/go-custom_/barreled-actions'
+      path: '/go-custom/barreled-actions'
+      fullPath: '/go-custom/barreled-actions'
+      preLoaderRoute: typeof GoCustomBarreledActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -531,6 +611,10 @@ const rootRouteChildren: RootRouteChildren = {
   SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
   SuppressorsRoute: SuppressorsRoute,
+  GetTriggeredRoute: GetTriggeredRoute,
+  GoCustomActionsRoute: GoCustomActionsRoute,
+  GoCustomBarrelsRoute: GoCustomBarrelsRoute,
+  GoCustomBarreledActionsRoute: GoCustomBarreledActionsRoute,
   TermsRoute: TermsRoute,
   TermsOfUseRoute: TermsOfUseRoute,
   UsaRoute: UsaRoute,

@@ -192,6 +192,34 @@ const configuratorOption = z.object({
   clearsContour: z.boolean(),
   image: media.optional().or(z.literal("")),
 }).strict();
+const pinHref = z.string().max(2048).refine(
+  (value) => {
+    if (!value) return true;
+    if (value.startsWith("/") && !value.startsWith("//") && !value.includes("..") && !value.includes("\\") && !value.includes("?") && !value.includes("#"))
+      return true;
+    return safeMedia(value) && value.startsWith("https://");
+  },
+  "Use a site path or a complete HTTPS URL.",
+);
+const hotspotPin = z.object({
+  id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(40),
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  name: short.min(1).max(120),
+  price: short.max(40),
+  href: pinHref,
+  image: media.optional().or(z.literal("")),
+}).strict();
+const hotspotBanner = z.object({
+  slug: slugSchema,
+  name: short.min(1).max(120),
+  artwork: media.optional().or(z.literal("")),
+  width: z.literal(1600),
+  height: z.literal(500),
+  active: z.boolean(),
+  sortOrder: z.number().int().min(0).max(100000),
+  pins: z.array(hotspotPin).max(24),
+}).strict();
 export const schemas = {
   brand,
   collection,
@@ -200,8 +228,9 @@ export const schemas = {
   special,
   "configurator-group": configuratorGroup,
   "configurator-option": configuratorOption,
+  "hotspot-banner": hotspotBanner,
 };
-export const kindSchema = z.enum(["brand", "collection", "article", "page", "special", "configurator-group", "configurator-option"]);
+export const kindSchema = z.enum(["brand", "collection", "article", "page", "special", "configurator-group", "configurator-option", "hotspot-banner"]);
 export type EditorialKind = z.infer<typeof kindSchema>;
 export type EditorialContent = z.infer<(typeof schemas)[EditorialKind]>;
 export const actionSchema = z

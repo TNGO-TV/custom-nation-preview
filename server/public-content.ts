@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { readPublished } from "../scripts/cms-store.ts";
 import { editorialSeeds } from "./editorial";
 import { staticPublishedContent } from "../src/lib/static-published-content";
+import { asPublishedHotspotBanners } from "../src/lib/hotspot-banner";
 import type { Article } from "../src/lib/news";
 import type { PublishedContent } from "../src/lib/published-content";
 
@@ -16,7 +17,14 @@ export async function publicPublishedContent(): Promise<PublishedContent> {
       .sort((a, b) =>
         String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")),
       );
-    return { ...files, articles: articles.length ? articles : files.articles };
+    const hotspotBanners = asPublishedHotspotBanners(
+      rows.filter((row) => row.kind === "hotspot-banner").map((row) => row.content),
+    );
+    return {
+      ...files,
+      articles: articles.length ? articles : files.articles,
+      hotspotBanners,
+    };
   } catch {
     return files;
   }

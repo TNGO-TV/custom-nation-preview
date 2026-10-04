@@ -1,0 +1,129 @@
+.hotspot-band {
+  background: var(--cream);
+  padding: 28px 0 8px;
+}
+
+.hotspot-banner + .hotspot-banner {
+  margin-top: 28px;
+}
+
+.hotspot-banner-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.hotspot-banner-bar p {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+.hotspot-banner-bar button,
+.hotspot-label button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.hotspot-canvas {
+  position: relative;
+  width: min(100%, 1600px);
+  margin-inline: auto;
+  background: #111814;
+  overflow: hidden;
+}
+
+.hotspot-canvas img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hotspot-canvas-editor {
+  cursor: crosshair;
+  border: 1px solid var(--border);
+}
+
+.hotspot-canvas-empty {
+  display: grid;
+  place-items: center;
+  min-height: 100%;
+  color: #f9f8f5;
+  padding: 24px;
+  text-align: center;
+}
+
+.hotspot-spot,
+.hotspot-canvas-editor .hotspot-pin {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+}
+
+.hotspot-spot.open { z-index: 2; }
+
+.hotspot-pin {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.hotspot-pin span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 5px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 6px #ad322c33;
+}
+
+.hotspot-label {
+  position: absolute;
+  top: 26px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  max-width: 220px;
+  padding: 12px;
+  background: #f9f8f5;
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 10px 28px #1a201d33;
+  cursor: auto;
+}
+
+.hotspot-label.align-start { left: 0; }
+.hotspot-label.align-end { right: 0; }
+
+.hotspot-label img {
+  width: 100%;
+  height: 92px;
+  object-fit: cover;
+}
+
+.hotspot-label strong { font-size: 15px; }
+.hotspot-label span { font-size: 14px; color: var(--red); }
+.hotspot-label a { color: var(--ink); font-size: 14px; }
+
+.cms-editor .hotspot-pin-fields {
+  display: grid;
+  gap: 12px;
+}

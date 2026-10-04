@@ -7,6 +7,12 @@ import type { UsaPage } from "@/lib/usa";
 import { normalizeSearch } from "@/lib/catalogue";
 import { money, parseZar } from "@/lib/money";
 import { configuratorStepKeys, configuratorStepLabels } from "@/lib/sellable-catalogue";
+import { HotspotBannerFields } from "@/components/hotspot-banner";
+import {
+  HOTSPOT_BANNER_HEIGHT,
+  HOTSPOT_BANNER_WIDTH,
+  type HotspotBanner,
+} from "@/lib/hotspot-banner";
 import type {
   ContentKind,
   ContentRecord,
@@ -18,9 +24,13 @@ import type {
   SitePage,
 } from "@/lib/content-types";
 
-type Section = "brand" | "collection" | "special" | "configurator" | "article" | "page";
+type Section = "brand" | "collection" | "special" | "configurator" | "article" | "page" | "banner";
 const sectionOf = (kind: ContentKind): Section =>
-  kind === "configurator-group" || kind === "configurator-option" ? "configurator" : kind;
+  kind === "configurator-group" || kind === "configurator-option"
+    ? "configurator"
+    : kind === "hotspot-banner"
+      ? "banner"
+      : kind;
 const kindLabel = (kind: ContentKind) =>
   kind === "brand"
     ? "brand"
@@ -32,6 +42,8 @@ const kindLabel = (kind: ContentKind) =>
           ? "news article"
           : kind === "page"
             ? "site page"
+          : kind === "hotspot-banner"
+            ? "hotspot banner"
           : kind === "configurator-group"
             ? "configurator group"
             : "configurator option";
@@ -126,6 +138,17 @@ function newRecord(kind: ContentKind): ContentRecord {
       active: true,
       helpText: "",
     });
+  if (kind === "hotspot-banner")
+    return emptyRecord(kind, {
+      slug: "",
+      name: "",
+      artwork: "",
+      width: HOTSPOT_BANNER_WIDTH,
+      height: HOTSPOT_BANNER_HEIGHT,
+      active: true,
+      sortOrder: 10,
+      pins: [],
+    });
   if (kind === "article")
     return emptyRecord(kind, {
       slug: "",
@@ -197,6 +220,10 @@ function recordMeta(record: ContentRecord) {
     const article = record.draft as Article;
     return article.publishedAt ? `News · ${article.publishedAt}` : "News article";
   }
+  if (record.kind === "hotspot-banner") {
+    const banner = record.draft as HotspotBanner;
+    return `Hotspot banner · ${banner.width}×${banner.height} · ${banner.pins.length} pin${banner.pins.length === 1 ? "" : "s"}`;
+  }
   if (record.kind === "page") {
     const page = record.draft as SitePage | UsaPage;
     return page.slug === "usa" ? "Site page · SA–USA pipeline" : "Site page · homepage copy";
@@ -213,6 +240,7 @@ function recordImage(record: ContentRecord) {
   if (record.kind === "collection") return (record.draft as CollectionItem).image;
   if (record.kind === "special") return (record.draft as Special).image;
   if (record.kind === "article") return (record.draft as Article).image;
+  if (record.kind === "hotspot-banner") return (record.draft as HotspotBanner).artwork;
   if (record.kind === "configurator-option") return (record.draft as ConfiguratorOption).image;
   return "";
 }
@@ -282,6 +310,8 @@ export function ContentManager() {
       }
       if (section === "special")
         return (a.draft as Special).sortOrder - (b.draft as Special).sortOrder || recordName(a).localeCompare(recordName(b));
+      if (section === "banner")
+        return (a.draft as HotspotBanner).sortOrder - (b.draft as HotspotBanner).sortOrder || recordName(a).localeCompare(recordName(b));
       return recordName(a).localeCompare(recordName(b));
     });
   const exclusive = data.records.filter((r) => r.kind === "brand" && r.visible && (r.draft as Brand).relationship === "exclusive").length;
@@ -309,7 +339,7 @@ export function ContentManager() {
       </div>
       <div className="cms-toolbar">
         <div className="cms-tabs" role="tablist">
-          {(["page", "brand", "collection", "special", "article", "configurator"] as Section[]).map((id) => (
+          {(["page", "banner", "brand", "collection", "special", "article", "configurator"] as Section[]).map((id) => (
             <button
               key={id}
               type="button"
@@ -322,6 +352,8 @@ export function ContentManager() {
             >
               {id === "page"
                 ? "Pages"
+                : id === "banner"
+                  ? "Hotspot banner"
                 : id === "brand"
                 ? "Brands"
                 : id === "collection"
@@ -346,9 +378,9 @@ export function ContentManager() {
             </button>
           </div>
         ) : section === "page" ? null : (
-          <button className="button red small" type="button" onClick={() => setEditor(newRecord(section))}>
+          <button className="button red small" type="button" onClick={() => setEditor(newRecord(section === "banner" ? "hotspot-banner" : section))}>
             <Plus size={16} />
-            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "article" ? "article" : "special"}
+            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "article" ? "article" : section === "banner" ? "banner" : "special"}
           </button>
         )}
       </div>
@@ -391,6 +423,11 @@ export function ContentManager() {
       {section === "special" && (
         <p className="field-help cms-specials-note">
           Published active specials appear on the public Specials page. Drafts stay off the public site. Leave the price at 0 for Quoted later.
+        </p>
+      )}
+      {section === "banner" && (
+        <p className="field-help cms-specials-note">
+          One standard canvas: 1600×500. Choose artwork, drop pins, and set each label. Publish an active banner to show it on the homepage. Coming Soon stays on.
         </p>
       )}
       {section === "article" && (
@@ -481,7 +518,9 @@ function ContentEditor({
   const usaPage = draft as UsaPage;
   const group = draft as ConfiguratorGroup;
   const option = draft as ConfiguratorOption;
+  const banner = draft as HotspotBanner;
   const isBrand = record.kind === "brand";
+  const isBanner = record.kind === "hotspot-banner";
   const isCollection = record.kind === "collection";
   const isSpecial = record.kind === "special";
   const isArticle = record.kind === "article";
@@ -517,7 +556,7 @@ function ContentEditor({
           slug: draft.slug,
           revision: current,
           create: !record.slug && !slug,
-          content: draft,
+          content: record.kind === "hotspot-banner" ? { ...draft, width: HOTSPOT_BANNER_WIDTH, height: HOTSPOT_BANNER_HEIGHT } : draft,
         });
         current = result.revision;
         setRevision(current);
@@ -643,6 +682,11 @@ function ContentEditor({
                     <p className="field-help full">Arrived from the US product feed as a draft. Publish only when the desk has checked it.</p>
                   ) : null}
                 </>
+              ) : isBanner ? (
+                <HotspotBannerFields
+                  banner={banner}
+                  onChange={(value) => patch({ ...value, width: HOTSPOT_BANNER_WIDTH, height: HOTSPOT_BANNER_HEIGHT })}
+                />
               ) : isSpecial ? (
                 <>
                   <PriceInput cents={special.priceCents} onChange={(value) => patch({ priceCents: value, currency: "ZAR" })} />
@@ -890,7 +934,7 @@ function ContentEditor({
                   </label>
                 </>
               )}
-              {!isPage && (
+              {!isPage && !isBanner && (
               <label className="field full">
                 {isBrand ? "Short introduction" : isSpecial ? "Package description" : isArticle ? "Short excerpt" : "Description"}
                 <textarea value={"description" in draft ? draft.description : ""} onChange={(e) => patch({ description: e.target.value })} required={isBrand || isCollection || isSpecial || isArticle} rows={4} />
@@ -1011,6 +1055,11 @@ function ContentEditor({
                   Additional editorial text
                   <textarea value={item.editorial || ""} onChange={(e) => patch({ editorial: e.target.value })} rows={5} />
                 </label>
+              ) : isBanner ? (
+                <HotspotBannerFields
+                  banner={banner}
+                  onChange={(value) => patch({ ...value, width: HOTSPOT_BANNER_WIDTH, height: HOTSPOT_BANNER_HEIGHT })}
+                />
               ) : isSpecial ? (
                 <>
                   <label className="field full">
@@ -1038,7 +1087,7 @@ function ContentEditor({
                   <textarea value={group.helpText} onChange={(e) => patch({ helpText: e.target.value })} rows={3} />
                 </label>
               ) : null}
-              {(isBrand || isCollection || isSpecial || isOption || isArticle) && (
+              {!isBanner && (isBrand || isCollection || isSpecial || isOption || isArticle) && (
                 <label className="field full">
                   {isBrand ? "Logo image address" : "Image address"}
                   <input
@@ -1058,7 +1107,7 @@ function ContentEditor({
               </div>
               <small>{recordMeta({ ...record, draft })}</small>
               <h3>{draft.name || "Your title"}</h3>
-              <p>{"description" in draft ? draft.description : page.heroBody || "Your introduction will appear here."}</p>
+              <p>{isBanner ? `${banner.pins.length} pins · ${HOTSPOT_BANNER_WIDTH}×${HOTSPOT_BANNER_HEIGHT}` : "description" in draft ? draft.description : page.heroBody || "Your introduction will appear here."}</p>
               {(isSpecial || isOption) && <p>{money(("priceCents" in draft ? draft.priceCents : 0) as number)}</p>}
             </aside>
           </div>

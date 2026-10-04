@@ -1,3 +1,4 @@
+import { HomeHotspotBanners } from "@/components/hotspot-banner";
 import { JourneyStrip } from "@/components/journey-strip";
 import { Link, SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -66,6 +67,8 @@ export function FullHome() {
             </div>
           </div>
         </section>
+
+        <HomeHotspotBanners />
 
         <section id="collection" className="brand-strips home-houses" aria-label="Our brands">
           <div className="wrap">

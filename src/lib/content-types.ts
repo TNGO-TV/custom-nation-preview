@@ -1,4 +1,5 @@
 import type { Brand, CollectionItem } from "@/lib/catalogue";
+import type { HotspotBanner } from "@/lib/hotspot-banner";
 import type { UsaPage } from "@/lib/usa";
 
 export type ConfiguratorStepKey =
@@ -85,8 +86,8 @@ export type SitePage = {
   closingEyebrow: string;
 };
 
-export type ContentDraft = Brand | CollectionItem | Special | ConfiguratorGroup | ConfiguratorOption | Article | SitePage | UsaPage;
-export type ContentKind = "brand" | "collection" | "special" | "configurator-group" | "configurator-option" | "article" | "page";
+export type ContentDraft = Brand | CollectionItem | Special | ConfiguratorGroup | ConfiguratorOption | Article | SitePage | UsaPage | HotspotBanner;
+export type ContentKind = "brand" | "collection" | "special" | "configurator-group" | "configurator-option" | "article" | "page" | "hotspot-banner";
 export type ContentRecord = {
   kind: ContentKind;
   slug: string;

@@ -2,6 +2,7 @@ import { associatedBrands, brands, collection, exclusiveBrands, specials } from 
 import { homepage } from "./homepage";
 import { articles } from "./news";
 import type { PublishedContent } from "./published-content";
+import { staticHotspotBanners } from "./hotspot-banner";
 import { salesPage } from "./sales-page";
 import { usa } from "./usa";
 
@@ -17,5 +18,6 @@ export function staticPublishedContent(): PublishedContent {
     usa,
     specials,
     sales: salesPage,
+    hotspotBanners: staticHotspotBanners(),
   };
 }

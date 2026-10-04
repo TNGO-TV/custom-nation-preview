@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { HomeHotspotBanners } from "@/components/hotspot-banner";
 import { JourneyStrip } from "@/components/journey-strip";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
@@ -92,6 +93,8 @@ export function PublicHome() {
             </div>
           </div>
         </section>
+
+        <HomeHotspotBanners />
 
         <section className="public-brands" aria-label="Brands">
           <div className="wrap">

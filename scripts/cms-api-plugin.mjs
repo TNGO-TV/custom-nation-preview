@@ -197,7 +197,16 @@ function writePublishedUsa(ledger) {
   writeJson(join(process.cwd(), "src/lib/usa-data.json"), copy);
 }
 
+
+function writePublishedHotspots(ledger) {
+  const banners = publishedOf(ledger, "hotspot-banner")
+    .filter((banner) => banner && banner.active !== false && banner.width === 1600 && banner.height === 500 && banner.artwork)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || String(a.name || "").localeCompare(String(b.name || "")));
+  writeJson(join(process.cwd(), "src/lib/hotspot-banner-data.json"), { banners });
+}
+
 function writePublishedSite(ledger) {
+  writePublishedHotspots(ledger);
   writePublishedNews(ledger);
   writePublishedCatalogue(ledger);
   writePublishedHomepage(ledger);

@@ -23,6 +23,8 @@ type QuoteRow = {
   books_opportunity_id?: number;
   books_invoice_id?: number;
   books_invoice_state?: string;
+  /** Rifle builder selection. Shopper create stores it and does not call Odoo. */
+  build_json?: string;
 };
 
 type AcceptInvoiceOutcome =
@@ -321,6 +323,29 @@ async function acceptQuoteWithBooksInvoice(
   };
 }
 
+
+const RIFLE_LINE_KEYS = ["stepKey", "name", "id", "qty", "code", "default_code", "sku"] as const;
+
+/** Keep codes already on the line. Never invent a SKU. */
+function linesKeepingCodes(lines: unknown): unknown[] {
+  if (!Array.isArray(lines)) return [];
+  return lines.map((line) => {
+    if (!line || typeof line !== "object" || Array.isArray(line)) return line;
+    const row = line as Record<string, unknown>;
+    const kept: Record<string, unknown> = {};
+    for (const key of RIFLE_LINE_KEYS) {
+      const value = row[key];
+      if (value !== undefined && value !== null && value !== "") kept[key] = value;
+    }
+    return Object.keys(kept).length ? kept : row;
+  });
+}
+
+function buildJson(value: unknown): string | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return JSON.stringify(value);
+}
+
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
   if (request.method === "GET") {
     const state = await loadState(db);
@@ -512,6 +537,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     });
   }
 
+  const rifleLines = linesKeepingCodes(body.lines);
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
     full_name: (portal.name || String(body.fullName || "").trim()) || "Build request",
@@ -519,7 +545,8 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     phone: (portal.phone || String(body.phone || "").trim()),
     status: "new",
     total_cents: 0,
-    line_items_json: JSON.stringify(shelfLine ? [shelfLine] : (tileLines ?? body.lines ?? [])),
+    line_items_json: JSON.stringify(shelfLine ? [shelfLine] : (tileLines ?? rifleLines)),
+    build_json: buildJson(body.build),
     message: String(body.message || ""),
     spec_family: shelfLine
       ? shelfSpecFamily(body.specFamily)

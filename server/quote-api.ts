@@ -25,7 +25,7 @@ type QuoteRow = {
 };
 
 type AcceptInvoiceOutcome =
-  | { ok: true; invoiceSkipped?: boolean; invoiceSkipReason?: string; invoice?: Awaited<ReturnType<typeof ensureCnInvoiceAfterAccept>> }
+  | { ok: true; unchanged?: boolean; invoiceSkipped?: boolean; invoiceSkipReason?: string; invoice?: Awaited<ReturnType<typeof ensureCnInvoiceAfterAccept>> }
   | { ok: false; status: number; error: string; code: string };
 
 type ClientRow = { id: string; name: string; email: string; phone: string };
@@ -235,29 +235,17 @@ async function acceptQuoteWithBooksInvoice(
 
   const existingInvoiceId = positiveId(quote.books_invoice_id);
   if (existingInvoiceId) {
-    const invoiceState = String(quote.books_invoice_state || "");
-    // Already linked. Do not create another sale order or invoice, and do not overwrite the id.
-    if (invoiceState !== "posted") {
-      return {
-        ok: false,
-        status: 409,
-        error: "Invoice is already linked and is not posted. The quote was not accepted again.",
-        code: "INVOICE_ALREADY_LINKED",
-      };
-    }
-    if (quote.status !== "accepted") {
-      quote.status = "accepted";
-      quote.updated_at = now;
-      openJourneyOnAccept(state, quote, now);
-    }
+    // No-op. Do not call Books, do not create another order or invoice, do not overwrite the id,
+    // and do not change quote status. Caller must not save.
     return {
       ok: true,
+      unchanged: true,
       invoice: {
         saleOrderId: linkedSaleOrderId(quote) ?? 0,
         invoiceId: existingInvoiceId,
         invoiceIds: [existingInvoiceId],
         saleState: "",
-        invoiceStates: [invoiceState],
+        invoiceStates: [String(quote.books_invoice_state || "")],
         created: false,
         companyId: 2,
       },
@@ -379,11 +367,12 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (!outcome.ok) {
       return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
     }
-    await saveState(db, state);
+    if (!outcome.unchanged) await saveState(db, state);
     return scrubbed(200, {
       ok: true,
+      alreadyInvoiced: outcome.unchanged === true,
       quote,
-      accepted: true,
+      accepted: outcome.unchanged ? quote.status === "accepted" : true,
       invoiceSkipped: outcome.invoiceSkipped ?? false,
       invoiceSkipReason: outcome.invoiceSkipReason,
       invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,
@@ -460,17 +449,19 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         return json(503, { error: "Could not create the Sales quotation. Please try again." });
       }
     } else if (action === "accept" || (action === "update-status" && String(body.status || "") === "accepted")) {
-      // Staff Ops Accept (action accept or update-status→accepted). Invoice only after this accept signal.
-      if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
+      // Staff Ops Accept. If an invoice id is already stored, this is a no-op (no Books call, no save).
+      // A first accept answers accepted: true. A stored books_invoice_id does not call Books.
+      if (!positiveId(quote.books_invoice_id) && typeof body.totalCents === "number") quote.total_cents = body.totalCents;
       const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
       if (!outcome.ok) {
         return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
       }
-      await saveState(db, state);
+      if (!outcome.unchanged) await saveState(db, state);
       return scrubbed(200, {
         ok: true,
+        alreadyInvoiced: outcome.unchanged === true,
         quote,
-        accepted: true,
+        accepted: outcome.unchanged ? quote.status === "accepted" : true,
         invoiceSkipped: outcome.invoiceSkipped ?? false,
         invoiceSkipReason: outcome.invoiceSkipReason,
         invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,

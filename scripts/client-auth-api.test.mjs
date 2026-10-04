@@ -515,23 +515,29 @@ test("accept stops when books_invoice_id is already linked", async () => {
     req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "accept", id: "q-inv" } }),
     staff,
   );
-  assert.equal(draft.status, 409);
-  assert.equal((await draft.json()).code, "INVOICE_ALREADY_LINKED");
+  assert.equal(draft.status, 200);
+  const draftBody = await draft.json();
+  assert.equal(draftBody.alreadyInvoiced, true);
+  assert.equal(draftBody.invoiceId, 9);
+  assert.equal(draftBody.accepted, false);
   assert.equal(db.snapshot().quoteRequests[0].status, "quoted");
   assert.equal(db.snapshot().quoteRequests[0].books_invoice_id, 9);
+  assert.equal(db.snapshot().quoteRequests[0].books_invoice_state, "draft");
 
   db.restore({ quoteRequests: [{ ...base, books_invoice_state: "posted" }] });
   const posted = await handleQuoteApi(
     db,
-    req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "accept", id: "q-inv" } }),
+    req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "accept", id: "q-inv", totalCents: 1 } }),
     staff,
   );
   assert.equal(posted.status, 200);
   const postedBody = await posted.json();
+  assert.equal(postedBody.alreadyInvoiced, true);
   assert.equal(postedBody.invoiceId, 9);
-  assert.equal(postedBody.accepted, true);
+  assert.equal(postedBody.accepted, false);
   const saved = db.snapshot().quoteRequests[0];
-  assert.equal(saved.status, "accepted");
+  assert.equal(saved.status, "quoted");
+  assert.equal(saved.total_cents, 150000);
   assert.equal(saved.books_invoice_id, 9);
   assert.equal(saved.books_invoice_state, "posted");
   assert.equal(saved.odoo_sale_order_id, 22);

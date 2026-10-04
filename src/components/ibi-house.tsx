@@ -34,7 +34,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
   }
 
   return (
-    <main id="main" className="brand-house house-ibi fit-contain">
+    <main id="main" className="brand-house house-ibi fit-cover">
       <section className="brand-cinematic">
         <img
           className="brand-cinematic-image"

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { JourneyStrip } from "@/components/journey-strip";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { salesFor } from "@/lib/brand-sales";
@@ -107,6 +108,7 @@ export function PublicHome() {
             </div>
           </div>
         </section>
+        <JourneyStrip />
       </main>
       <SiteFooter />
     </div>

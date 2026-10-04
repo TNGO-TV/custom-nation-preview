@@ -11,7 +11,7 @@ const lead: Record<string, string> = {
   "international-barrels": "/images/brand-heroes/ibi-precision-systems.jpeg",
   "american-rifle-company": "/images/brand-heroes/american-rifle-company.jpeg",
   voere: "/images/brand-heroes/voere-rifles.jpeg",
-  "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg",
+  "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",
   mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",
 };
@@ -23,6 +23,8 @@ const fieldShot = new Set([
   "mdt",
   "american-rifle-company",
   "falcon-optics",
+  "hst-mechanik",
+  "international-barrels",
 ]);
 
 export function brandHouseFit(slug: string): "cover" | "contain" {

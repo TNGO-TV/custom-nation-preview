@@ -1,3 +1,4 @@
+import { JourneyStrip } from "@/components/journey-strip";
 import { Link, SiteHeader, SiteFooter } from "@/components/site-chrome";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { specials } from "@/lib/catalogue";
@@ -172,6 +173,8 @@ export function FullHome() {
         <section className="section wrap news-home">
           <NewsSidebar />
         </section>
+
+        <JourneyStrip />
 
         <section className="closing">
           <div className="wrap closing-inner">

@@ -55,7 +55,9 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
       />
     );
   }
-  return <RouterLink to={dest as "/"} onClick={onClick} {...rest} />;
+  return (
+    <RouterLink to={(path || "/") as "/"} hash={hash || undefined} onClick={onClick} {...rest} />
+  );
 }
 
 type NavChild = { label: string; href: string };
@@ -76,8 +78,28 @@ const ourBrands: NavItem = {
   ],
 };
 
+const goCustom: NavItem = {
+  label: "Go Custom",
+  children: [
+    { label: "Actions", href: "/go-custom/actions" },
+    { label: "Barrels", href: "/go-custom/barrels" },
+    { label: "Barreled Actions", href: "/go-custom/barreled-actions" },
+  ],
+};
+
+const accessories: NavItem = {
+  label: "Accessories",
+  children: [
+    { label: "Optics", href: "/optics" },
+    { label: "Suppressors", href: "/suppressors" },
+    { label: "Get Triggered", href: "/get-triggered" },
+  ],
+};
+
 const fullNavigation: NavItem[] = [
   ourBrands,
+  goCustom,
+  accessories,
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
@@ -87,13 +109,15 @@ const fullNavigation: NavItem[] = [
     children: [
       { label: "Our World", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "General enquiries", href: "/enquiries" },
+      { label: "General enquiries", href: "/contact#enquiry" },
     ],
   },
 ];
 
 const launchNavigation: NavItem[] = [
   ourBrands,
+  goCustom,
+  accessories,
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
 ];
@@ -319,7 +343,7 @@ export function SiteFooter() {
           {!comingSoon ? <Link href="/account">Client Login</Link> : null}
           {!comingSoon ? <Link href="/news">News</Link> : null}
           <a href="mailto:info@customnation.co.za">Contact the team</a>
-          {!comingSoon && <Link href="/enquiries">Send a general enquiry</Link>}
+          {!comingSoon && <Link href="/contact#enquiry">Send a general enquiry</Link>}
           {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
         </div>
         <div>

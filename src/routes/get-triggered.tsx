@@ -18,7 +18,8 @@ function Page() {
     <CategoryShelfPage
       number="Triggers"
       title="Get Triggered."
-      intro="Triggers from the catalogue. Choose one in the builder, or ask and we will quote the model you want."
+      kind="triggers"
+      intro="Triggers we quote with a rifle. A product for sale in this category appears here, and its price is the sales price."
       items={shelfItems("triggers")}
     />
   );

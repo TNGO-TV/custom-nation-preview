@@ -18,7 +18,8 @@ function Page() {
     <CategoryShelfPage
       number="Glass"
       title="Optics."
-      intro="Glass from the catalogue. Put the optic on the quote with the rifle. More models appear as they are mapped."
+      kind="optics"
+      intro="Optics we quote with a rifle. A product for sale in this category appears here, and its price is the sales price."
       items={shelfItems("optics")}
     />
   );

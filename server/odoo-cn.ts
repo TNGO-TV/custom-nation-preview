@@ -4,7 +4,7 @@
  * CRM attaches on Send→Books. Invoice runs only after an explicit accept signal.
  */
 import { env } from "cloudflare:workers";
-import { USA_TILE_PRICE_FIELDS } from "../src/lib/usa-live-prices.mjs";
+import { SHELF_PRODUCT_FIELDS, USA_TILE_PRICE_FIELDS } from "../src/lib/usa-live-prices.mjs";
 
 export const CN_COMPANY_ID = 2 as const;
 /** Private back-office host — do not expose in API JSON/HTML. */
@@ -254,6 +254,78 @@ export async function listCnUsaTilePrices(codes: string[]): Promise<CnUsaTilePri
     limit: unique.length,
   });
   return (rows || []).filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID);
+}
+
+export type CnShelfProductRow = {
+  name: string;
+  default_code: string | false;
+  list_price: number;
+  company_id: Many2one;
+  sale_ok?: boolean;
+  categ_id?: Many2one;
+  public_categ_ids?: number[];
+};
+
+export type CnPublicCategoryRow = { id: number; name: string };
+
+const SHELF_PRODUCT_LIMIT = 400;
+
+/**
+ * Company-2 products that can be sold. Sales fields only.
+ * eCommerce category is public_categ_ids. If that field is unavailable, the
+ * internal category still comes back on categ_id. Never requests cost.
+ */
+export async function listCnShelfProducts(): Promise<{
+  products: CnShelfProductRow[];
+  categories: CnPublicCategoryRow[];
+}> {
+  await assertCustomNationCompany();
+  const domain = [
+    ["company_id", "=", CN_COMPANY_ID],
+    ["sale_ok", "=", true],
+  ];
+  const fields = [...SHELF_PRODUCT_FIELDS];
+  let products: CnShelfProductRow[] = [];
+  try {
+    products =
+      (await cnOdooCall<CnShelfProductRow[]>("product.product", "search_read", {
+        domain,
+        fields,
+        limit: SHELF_PRODUCT_LIMIT,
+        order: "name asc",
+      })) || [];
+  } catch {
+    products =
+      (await cnOdooCall<CnShelfProductRow[]>("product.product", "search_read", {
+        domain,
+        fields: fields.filter((field) => field !== "public_categ_ids"),
+        limit: SHELF_PRODUCT_LIMIT,
+        order: "name asc",
+      })) || [];
+  }
+  const rows = products.filter(
+    (row) => companyIdOf(row.company_id) === CN_COMPANY_ID && row.sale_ok === true,
+  );
+  const ids = [
+    ...new Set(
+      rows.flatMap((row) => (Array.isArray(row.public_categ_ids) ? row.public_categ_ids : [])).filter(
+        (id) => typeof id === "number" && id > 0,
+      ),
+    ),
+  ];
+  let categories: CnPublicCategoryRow[] = [];
+  if (ids.length) {
+    try {
+      categories =
+        (await cnOdooCall<CnPublicCategoryRow[]>("product.public.category", "read", {
+          ids,
+          fields: ["id", "name"],
+        })) || [];
+    } catch {
+      categories = [];
+    }
+  }
+  return { products: rows, categories };
 }
 
 type PartnerRow = { id: number; name: string; email: string | false; phone?: string | false; company_id: Many2one };

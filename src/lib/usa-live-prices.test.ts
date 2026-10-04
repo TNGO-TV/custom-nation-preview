@@ -15,9 +15,16 @@ import {
   publicUsaPriceFailure,
   sellableUsaTiles,
   shapePublicUsaPriceItems,
+  canonicalShelfQuoteLine,
+  extendBooksPriceAllowlist,
   shapeUsaLivePrices,
+  shelfKindForCategory,
+  shelfProductsFromOdoo,
+  shelfSpecFamily,
+  SHELF_PRODUCT_FIELDS,
   usaProductShells,
   USA_TILE_PRICE_FIELDS,
+  withShelfLabels,
 } from "./usa-live-prices.ts";
 import { matrixDefaultCodes } from "./builder-books-matrix.ts";
 
@@ -422,5 +429,168 @@ describe("curated /usa live prices", () => {
       readSrc("../../src/lib/coming-soon-gate.ts"),
       /export const COMING_SOON_ONLY = true/,
     );
+  });
+});
+
+describe("shelf products from company 2", () => {
+  it("keeps Coming Soon on and does not read cost", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.equal(SHELF_PRODUCT_FIELDS.includes("standard_price"), false);
+    assert.equal(
+      SHELF_PRODUCT_FIELDS.some((field) => /cost/i.test(field)),
+      false,
+    );
+    assert.ok(SHELF_PRODUCT_FIELDS.includes("list_price"));
+    assert.ok(SHELF_PRODUCT_FIELDS.includes("public_categ_ids"));
+    assert.ok(SHELF_PRODUCT_FIELDS.includes("sale_ok"));
+    const api = readSrc("../../server/usa-prices-api.ts");
+    assert.match(api, /listCnShelfProducts/);
+    assert.match(api, /extendBooksPriceAllowlist/);
+    assert.match(api, /booksPriceAllowlist/);
+    assert.doesNotMatch(api, /standard_price|checkout|add to cart/i);
+    const card = readSrc("../components/product-card.tsx");
+    const shelf = readSrc("../components/category-shelf-page.tsx");
+    assert.match(card, /Request a quote/);
+    assert.match(card, /source: "shelf"/);
+    assert.doesNotMatch(`${card}\n${shelf}`, /add to cart|checkout|pay online|payfast|stripe/i);
+  });
+
+  it("places a new saleable product by eCommerce category and ignores the static catalogue", () => {
+    const rows = [
+      {
+        name: "Nightforce ATACR 7-35",
+        default_code: "NF-ATACR-735",
+        list_price: 84500.5,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [9],
+        categ_id: [3, "All / Triggers"],
+      },
+      {
+        name: "TriggerTech Diamond",
+        default_code: "TT-DIAMOND",
+        list_price: 4200,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [],
+        categ_id: [4, "All / Saleable / Triggers"],
+      },
+      {
+        name: "Service labour",
+        default_code: "CN-LABOUR",
+        list_price: 500,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [8],
+        categ_id: [5, "All / Optics"],
+      },
+      {
+        name: "Not for sale optic",
+        default_code: "NF-HIDDEN",
+        list_price: 100,
+        sale_ok: false,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [9],
+      },
+      {
+        name: "Other company optic",
+        default_code: "OTHER-OPTIC",
+        list_price: 100,
+        sale_ok: true,
+        company_id: [1, "Other"],
+        public_categ_ids: [9],
+      },
+      {
+        name: "Mission First Tactical optic",
+        default_code: "MFT-OPTIC",
+        list_price: 100,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [9],
+      },
+      {
+        name: "Zero price optic",
+        default_code: "NF-ZERO",
+        list_price: 0,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [9],
+      },
+    ];
+    const categories = [
+      { id: 9, name: "Optics" },
+      { id: 8, name: "Services" },
+    ];
+    const shelf = shelfProductsFromOdoo(rows, categories);
+    assert.deepEqual(
+      shelf.map((item) => [item.defaultCode, item.shelf, item.listPriceZar, item.category]),
+      [
+        ["NF-ATACR-735", "optics", 84500.5, "Optics"],
+        ["TT-DIAMOND", "triggers", 4200, "Triggers"],
+      ],
+    );
+    assert.equal(shelfKindForCategory("Barreled Actions"), "barreled-actions");
+    assert.equal(shelfKindForCategory("All / Barrels"), "barrels");
+    assert.equal(shelfKindForCategory("Go Custom"), null);
+
+    const extended = extendBooksPriceAllowlist(shelf);
+    assert.equal(extended[0]?.defaultCode, "M12-R700SR");
+    assert.equal(extended.at(-1)?.defaultCode, "TT-DIAMOND");
+    assert.equal(extended.filter((tile) => tile.defaultCode === "X40iA").length, 1);
+    assert.deepEqual(
+      booksPriceAllowlist().map((tile) => tile.defaultCode).includes("NF-ATACR-735"),
+      false,
+    );
+
+    const priced = shapeUsaLivePrices(
+      [
+        {
+          name: "Nightforce ATACR 7-35",
+          default_code: "NF-ATACR-735",
+          list_price: 86000,
+          company_id: [2, "Custom Nation"],
+        },
+      ],
+      extended,
+    );
+    assert.equal(
+      priced.find((item) => item.defaultCode === "NF-ATACR-735")?.listPriceZar,
+      86000,
+    );
+    assert.equal(
+      shapeUsaLivePrices([
+        {
+          name: "Nightforce ATACR 7-35",
+          default_code: "NF-ATACR-735",
+          list_price: 86000,
+          company_id: [2, "Custom Nation"],
+        },
+      ]).some((item) => item.defaultCode === "NF-ATACR-735"),
+      false,
+    );
+    const body = publicUsaPriceBody(priced, extended);
+    const tagged = withShelfLabels(body.items, shelf);
+    const card = tagged.find((item) => item.defaultCode === "NF-ATACR-735");
+    assert.equal(card?.shelf, "optics");
+    assert.equal(card?.listPriceZar, 86000);
+    assert.doesNotMatch(JSON.stringify(tagged), /standard_price|odoo\.com/i);
+
+    const line = canonicalShelfQuoteLine([
+      { name: "Nightforce ATACR 7-35", code: "NF-ATACR-735", qty: 9 },
+    ]);
+    assert.deepEqual(line, { name: "Nightforce ATACR 7-35", code: "NF-ATACR-735", qty: 1 });
+    assert.equal(canonicalShelfQuoteLine([{ name: "Mission First Tactical", code: "NF-ATACR-735" }]), null);
+    assert.equal(canonicalShelfQuoteLine([{ name: "Nightforce", code: "NF-ATACR-735" }, { name: "extra", code: "X" }]), null);
+    assert.equal(shelfSpecFamily("optics"), "optics");
+    assert.equal(shelfSpecFamily("checkout"), "");
+  });
+
+  it("merges a priced Odoo card onto the shelf without a checkout", () => {
+    const shelf = readSrc("./category-shelf.ts");
+    const page = readSrc("../components/category-shelf-page.tsx");
+    assert.match(shelf, /export function mergeShelfCards/);
+    assert.match(page, /\/api\/usa\/prices/);
+    assert.match(page, /kind/);
+    assert.doesNotMatch(`${shelf}\n${page}`, /add to cart|checkout|pay online|payfast|stripe/i);
   });
 });

@@ -18,7 +18,8 @@ function Page() {
     <CategoryShelfPage
       number="Go Custom"
       title="Actions."
-      intro="The actions in the catalogue. Names and photos come from the published line. More land here as the CRM maps them."
+      kind="actions"
+      intro="Actions we quote with a rifle. A product for sale in this category appears here, and its price is the sales price."
       items={shelfItems("actions")}
     />
   );

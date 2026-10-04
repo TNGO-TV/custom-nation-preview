@@ -1,6 +1,6 @@
 /**
- * Public prices. Curated /usa seeds, plus company-2 saleable products whose
- * eCommerce category (or internal category, when eCommerce is empty) is a shelf.
+ * Public prices. Curated /usa seeds, plus company-2 saleable products assigned
+ * to a shelf eCommerce category. No public category means the product stays off.
  * list_price in ZAR only. Fail closed. Never cost, never a formula, never an Odoo host.
  */
 import {

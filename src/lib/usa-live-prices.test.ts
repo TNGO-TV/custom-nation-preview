@@ -476,6 +476,42 @@ describe("shelf products from company 2", () => {
         categ_id: [4, "All / Saleable / Triggers"],
       },
       {
+        name: "Precision barrel blank",
+        default_code: "INT-BARREL",
+        list_price: 9100,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [],
+        categ_id: [11, "All / Saleable / Barrels"],
+      },
+      {
+        name: "Carbon barrel",
+        default_code: "PUB-BARREL",
+        list_price: 12500,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [12],
+        categ_id: [3, "All / Triggers"],
+      },
+      {
+        name: "Ultimatum Deadline Gen 2",
+        default_code: "LATE-ACTION",
+        list_price: 31000,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [13],
+        categ_id: [14, "All / Saleable"],
+      },
+      {
+        name: "Ultimatum Deadline Gen 2 spare",
+        default_code: "NAME-ONLY-ACTION",
+        list_price: 31000,
+        sale_ok: true,
+        company_id: [2, "Custom Nation"],
+        public_categ_ids: [],
+        categ_id: [14, "All / Saleable"],
+      },
+      {
         name: "Service labour",
         default_code: "CN-LABOUR",
         list_price: 500,
@@ -520,14 +556,21 @@ describe("shelf products from company 2", () => {
     const categories = [
       { id: 9, name: "Optics" },
       { id: 8, name: "Services" },
+      { id: 12, name: "Barrels" },
+      { id: 13, name: "Actions" },
     ];
     const shelf = shelfProductsFromOdoo(rows, categories);
     assert.deepEqual(
       shelf.map((item) => [item.defaultCode, item.shelf, item.listPriceZar, item.category]),
       [
         ["NF-ATACR-735", "optics", 84500.5, "Optics"],
-        ["TT-DIAMOND", "triggers", 4200, "Triggers"],
+        ["PUB-BARREL", "barrels", 12500, "Barrels"],
+        ["LATE-ACTION", "actions", 31000, "Actions"],
       ],
+    );
+    assert.equal(
+      shelf.some((item) => item.defaultCode === "TT-DIAMOND" || item.defaultCode === "INT-BARREL" || item.defaultCode === "NAME-ONLY-ACTION"),
+      false,
     );
     assert.equal(shelfKindForCategory("Barreled Actions"), "barreled-actions");
     assert.equal(shelfKindForCategory("All / Barrels"), "barrels");
@@ -535,7 +578,7 @@ describe("shelf products from company 2", () => {
 
     const extended = extendBooksPriceAllowlist(shelf);
     assert.equal(extended[0]?.defaultCode, "M12-R700SR");
-    assert.equal(extended.at(-1)?.defaultCode, "TT-DIAMOND");
+    assert.equal(extended.at(-1)?.defaultCode, "LATE-ACTION");
     assert.equal(extended.filter((tile) => tile.defaultCode === "X40iA").length, 1);
     assert.deepEqual(
       booksPriceAllowlist().map((tile) => tile.defaultCode).includes("NF-ATACR-735"),
@@ -583,6 +626,44 @@ describe("shelf products from company 2", () => {
     assert.equal(canonicalShelfQuoteLine([{ name: "Nightforce", code: "NF-ATACR-735" }, { name: "extra", code: "X" }]), null);
     assert.equal(shelfSpecFamily("optics"), "optics");
     assert.equal(shelfSpecFamily("checkout"), "");
+  });
+
+  it("keeps a late eCommerce Actions product and ignores an internal barrel category", () => {
+    const early = Array.from({ length: 400 }, (_, index) => ({
+      name: `Alpha product ${String(index).padStart(3, "0")}`,
+      default_code: `EARLY-${index}`,
+      list_price: 100,
+      sale_ok: true,
+      company_id: [2, "Custom Nation"],
+      public_categ_ids: [] as number[],
+      categ_id: [11, "All / Saleable / Barrels"],
+    }));
+    const late = {
+      name: "Ultimatum Deadline Gen 2",
+      default_code: "LATE-ACTION",
+      list_price: 31000,
+      sale_ok: true,
+      company_id: [2, "Custom Nation"] as [number, string],
+      public_categ_ids: [13],
+      categ_id: [14, "All / Saleable"],
+    };
+    const shelf = shelfProductsFromOdoo([...early, late], [{ id: 13, name: "Actions" }]);
+    assert.deepEqual(
+      shelf.map((item) => item.defaultCode),
+      ["LATE-ACTION"],
+    );
+    assert.equal(shelf[0]?.shelf, "actions");
+    const loader = readSrc("../../server/odoo-cn.ts");
+    const shelfStart = loader.indexOf("async function listShelfEcommerceCategories");
+    const shelfLoader = loader.slice(shelfStart, loader.indexOf("type PartnerRow", shelfStart));
+    assert.match(shelfLoader, /public_categ_ids", "in", categoryIds/);
+    assert.match(shelfLoader, /offset: page \* SHELF_PAGE_SIZE/);
+    assert.doesNotMatch(shelfLoader, /order: "name asc"/);
+    assert.doesNotMatch(shelfLoader, /fields\.filter\(\(\(field\) => field !== "public_categ_ids"\)/);
+    const dev = readSrc("../../scripts/usa-prices-dev.mjs");
+    const devShelf = dev.slice(dev.indexOf("async function readShelf"));
+    assert.match(devShelf, /public_categ_ids", "in"/);
+    assert.doesNotMatch(devShelf, /order: "name asc"/);
   });
 
   it("merges a priced Odoo card onto the shelf without a checkout", () => {

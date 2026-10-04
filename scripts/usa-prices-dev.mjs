@@ -8,6 +8,7 @@ import {
   publicUsaPriceBody,
   publicUsaPriceFailure,
   shapeUsaLivePrices,
+  shelfKindForCategory,
   shelfProductsFromOdoo,
   SHELF_PRODUCT_FIELDS,
   USA_TILE_PRICE_FIELDS,
@@ -37,46 +38,57 @@ async function odooCall(key, model, method, params) {
   return body;
 }
 
+const SHELF_PAGE_SIZE = 400;
+const SHELF_MAX_PAGES = 25;
+
 async function readShelf(key) {
+  const categories = [];
+  for (let page = 0; page < SHELF_MAX_PAGES; page++) {
+    let rows;
+    try {
+      rows = await odooCall(key, "product.public.category", "search_read", {
+        domain: [["id", ">", 0]],
+        fields: ["id", "name"],
+        limit: SHELF_PAGE_SIZE,
+        offset: page * SHELF_PAGE_SIZE,
+        order: "id asc",
+      });
+    } catch {
+      if (page === 0) return { products: [], categories: [] };
+      break;
+    }
+    if (!Array.isArray(rows)) break;
+    for (const row of rows) {
+      if (!row || typeof row.id !== "number" || row.id <= 0) continue;
+      if (!shelfKindForCategory(row.name)) continue;
+      categories.push({ id: row.id, name: row.name });
+    }
+    if (rows.length < SHELF_PAGE_SIZE) break;
+  }
+  if (!categories.length) return { products: [], categories: [] };
   const domain = [
     ["company_id", "=", 2],
     ["sale_ok", "=", true],
+    ["public_categ_ids", "in", categories.map((row) => row.id)],
   ];
-  let products;
-  try {
-    products = await odooCall(key, "product.product", "search_read", {
-      domain,
-      fields: SHELF_PRODUCT_FIELDS,
-      limit: 400,
-      order: "name asc",
-    });
-  } catch {
-    products = await odooCall(key, "product.product", "search_read", {
-      domain,
-      fields: SHELF_PRODUCT_FIELDS.filter((field) => field !== "public_categ_ids"),
-      limit: 400,
-      order: "name asc",
-    });
-  }
-  if (!Array.isArray(products)) return { products: [], categories: [] };
-  const ids = [
-    ...new Set(
-      products.flatMap((row) =>
-        Array.isArray(row && row.public_categ_ids) ? row.public_categ_ids : [],
-      ),
-    ),
-  ].filter((id) => typeof id === "number" && id > 0);
-  let categories = [];
-  if (ids.length) {
+  const products = [];
+  for (let page = 0; page < SHELF_MAX_PAGES; page++) {
+    let batch;
     try {
-      const read = await odooCall(key, "product.public.category", "read", {
-        ids,
-        fields: ["id", "name"],
+      batch = await odooCall(key, "product.product", "search_read", {
+        domain,
+        fields: SHELF_PRODUCT_FIELDS,
+        limit: SHELF_PAGE_SIZE,
+        offset: page * SHELF_PAGE_SIZE,
+        order: "id asc",
       });
-      if (Array.isArray(read)) categories = read;
     } catch {
-      categories = [];
+      if (page === 0) return { products: [], categories: [] };
+      break;
     }
+    if (!Array.isArray(batch)) break;
+    products.push(...batch);
+    if (batch.length < SHELF_PAGE_SIZE) break;
   }
   return { products, categories };
 }

@@ -4,7 +4,11 @@
  * CRM attaches on Send→Books. Invoice runs only after an explicit accept signal.
  */
 import { env } from "cloudflare:workers";
-import { SHELF_PRODUCT_FIELDS, USA_TILE_PRICE_FIELDS } from "../src/lib/usa-live-prices.mjs";
+import {
+  SHELF_PRODUCT_FIELDS,
+  USA_TILE_PRICE_FIELDS,
+  shelfKindForCategory,
+} from "../src/lib/usa-live-prices.mjs";
 
 export const CN_COMPANY_ID = 2 as const;
 /** Private back-office host — do not expose in API JSON/HTML. */
@@ -268,64 +272,86 @@ export type CnShelfProductRow = {
 
 export type CnPublicCategoryRow = { id: number; name: string };
 
-const SHELF_PRODUCT_LIMIT = 400;
+/** Page size only. Shelf membership is the eCommerce category, not this number. */
+const SHELF_PAGE_SIZE = 400;
+const SHELF_MAX_PAGES = 25;
 
 /**
- * Company-2 products that can be sold. Sales fields only.
- * eCommerce category is public_categ_ids. If that field is unavailable, the
- * internal category still comes back on categ_id. Never requests cost.
+ * Public categories whose names are a shelf (Actions, Barrels, and the rest).
+ * No matching eCommerce category means that shelf stays empty. Never uses the
+ * internal product category.
+ */
+async function listShelfEcommerceCategories(): Promise<CnPublicCategoryRow[]> {
+  const kept: CnPublicCategoryRow[] = [];
+  for (let page = 0; page < SHELF_MAX_PAGES; page++) {
+    let rows: CnPublicCategoryRow[] = [];
+    try {
+      rows =
+        (await cnOdooCall<CnPublicCategoryRow[]>("product.public.category", "search_read", {
+          domain: [["id", ">", 0]],
+          fields: ["id", "name"],
+          limit: SHELF_PAGE_SIZE,
+          offset: page * SHELF_PAGE_SIZE,
+          order: "id asc",
+        })) || [];
+    } catch {
+      if (page === 0) return [];
+      break;
+    }
+    for (const row of rows) {
+      if (!row || typeof row.id !== "number" || row.id <= 0) continue;
+      if (!shelfKindForCategory(row.name)) continue;
+      kept.push({ id: row.id, name: row.name });
+    }
+    if (rows.length < SHELF_PAGE_SIZE) break;
+  }
+  return kept;
+}
+
+/**
+ * Company-2 products that can be sold and are assigned to a shelf eCommerce
+ * category. Sales fields only. Pages through that allow-list so a later name
+ * is not dropped. Products with no public category are not read. Never cost.
+ * Never the internal category.
  */
 export async function listCnShelfProducts(): Promise<{
   products: CnShelfProductRow[];
   categories: CnPublicCategoryRow[];
 }> {
   await assertCustomNationCompany();
+  const categories = await listShelfEcommerceCategories();
+  if (!categories.length) return { products: [], categories: [] };
+  const categoryIds = categories.map((row) => row.id);
   const domain = [
     ["company_id", "=", CN_COMPANY_ID],
     ["sale_ok", "=", true],
+    ["public_categ_ids", "in", categoryIds],
   ];
   const fields = [...SHELF_PRODUCT_FIELDS];
-  let products: CnShelfProductRow[] = [];
-  try {
-    products =
-      (await cnOdooCall<CnShelfProductRow[]>("product.product", "search_read", {
-        domain,
-        fields,
-        limit: SHELF_PRODUCT_LIMIT,
-        order: "name asc",
-      })) || [];
-  } catch {
-    products =
-      (await cnOdooCall<CnShelfProductRow[]>("product.product", "search_read", {
-        domain,
-        fields: fields.filter((field) => field !== "public_categ_ids"),
-        limit: SHELF_PRODUCT_LIMIT,
-        order: "name asc",
-      })) || [];
-  }
-  const rows = products.filter(
-    (row) => companyIdOf(row.company_id) === CN_COMPANY_ID && row.sale_ok === true,
-  );
-  const ids = [
-    ...new Set(
-      rows.flatMap((row) => (Array.isArray(row.public_categ_ids) ? row.public_categ_ids : [])).filter(
-        (id) => typeof id === "number" && id > 0,
-      ),
-    ),
-  ];
-  let categories: CnPublicCategoryRow[] = [];
-  if (ids.length) {
+  const products: CnShelfProductRow[] = [];
+  for (let page = 0; page < SHELF_MAX_PAGES; page++) {
+    let batch: CnShelfProductRow[] = [];
     try {
-      categories =
-        (await cnOdooCall<CnPublicCategoryRow[]>("product.public.category", "read", {
-          ids,
-          fields: ["id", "name"],
+      batch =
+        (await cnOdooCall<CnShelfProductRow[]>("product.product", "search_read", {
+          domain,
+          fields,
+          limit: SHELF_PAGE_SIZE,
+          offset: page * SHELF_PAGE_SIZE,
+          order: "id asc",
         })) || [];
     } catch {
-      categories = [];
+      if (page === 0) return { products: [], categories: [] };
+      break;
     }
+    for (const row of batch) {
+      if (companyIdOf(row.company_id) === CN_COMPANY_ID && row.sale_ok === true) {
+        products.push(row);
+      }
+    }
+    if (batch.length < SHELF_PAGE_SIZE) break;
   }
-  return { products: rows, categories };
+  return { products, categories };
 }
 
 type PartnerRow = { id: number; name: string; email: string | false; phone?: string | false; company_id: Many2one };

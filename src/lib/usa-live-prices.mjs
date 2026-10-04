@@ -333,10 +333,12 @@ function publicCategoryNames(categories) {
 /**
  * Saleable company-2 products for the shelves.
  * Staff add a card in Odoo on company Custom Nation: Can be Sold, a positive
- * list_price, an internal reference, and an eCommerce category (or, when that
- * is empty, a product category) named Actions, Barrels, Barreled Actions,
- * Optics, Suppressors, or Triggers. Changing list_price changes the card.
- * catalogue-data.json is not required. The card is a quote, not a checkout.
+ * list_price, an internal reference, and an eCommerce category (public_categ_ids)
+ * named Actions, Barrels, Barreled Actions, Optics, Suppressors, or Triggers.
+ * No eCommerce assignment means the product stays off every shelf. The internal
+ * product category and the product name are not a shelf. Changing list_price
+ * changes the card. catalogue-data.json is not required. The card is a quote,
+ * not a checkout.
  * @param {unknown} rows
  * @param {unknown} [categories]
  */
@@ -368,6 +370,8 @@ export function shelfProductsFromOdoo(rows, categories) {
       if (label) publicLabels.push(label);
     }
     let shelf = null;
+    // eCommerce category assignment only. An empty public_categ_ids stays off
+    // the shelf even when categ_id (internal) is named Barrel or Action.
     if (publicLabels.length) {
       for (const label of publicLabels) {
         if (blocked(label)) {
@@ -380,10 +384,6 @@ export function shelfProductsFromOdoo(rows, categories) {
           break;
         }
       }
-    } else {
-      const categ = record.categ_id;
-      const label = Array.isArray(categ) ? textOf(categ[1]) : "";
-      if (!blocked(label)) shelf = shelfKindForCategory(label);
     }
     if (!shelf || !SHELF_KINDS.includes(shelf)) continue;
     seen.add(code);

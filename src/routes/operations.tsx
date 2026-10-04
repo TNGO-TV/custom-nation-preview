@@ -275,7 +275,7 @@ function QuoteRow({
         </small>
       </span>
       <span className="badge">{quote.status}</span>
-      {quote.odoo_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
+      {quote.odoo_sale_order_id || quote.books_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
       <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Quoted later"}</strong>
       <div className="form-grid" style={{ flex: "1 1 100%", marginTop: 12 }}>
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
@@ -295,9 +295,9 @@ function QuoteRow({
           </select>
         </label>
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
-          quote.odoo_sale_order_id ? (
-            <button className="button outline small" type="button" disabled title={`Odoo quotation #${quote.odoo_sale_order_id}`}>
-              Sent to Odoo · #{quote.odoo_sale_order_id}
+          quote.odoo_sale_order_id || quote.books_sale_order_id ? (
+            <button className="button outline small" type="button" disabled title={`Odoo quotation #${quote.odoo_sale_order_id || quote.books_sale_order_id}`}>
+              Sent to Odoo · #{quote.odoo_sale_order_id || quote.books_sale_order_id}
             </button>
           ) : (
             <button

@@ -16,6 +16,8 @@ type QuoteRow = {
   created_at: string;
   updated_at: string;
   books_sale_order_id?: number;
+  /** Same Custom Nation sale.order as books_sale_order_id. Ops reads this field. */
+  odoo_sale_order_id?: number;
   books_partner_id?: number;
   books_opportunity_id?: number;
   books_invoice_id?: number;
@@ -168,6 +170,22 @@ function ensureClient(state: Awaited<ReturnType<typeof loadState>>, quote: Quote
 }
 
 
+
+function positiveId(value: unknown): number | null {
+  const id = Number(value);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
+/** Either stored id is the link. Never treat a missing Ops field as "not sent". */
+function linkedSaleOrderId(quote: QuoteRow): number | null {
+  return positiveId(quote.odoo_sale_order_id) ?? positiveId(quote.books_sale_order_id);
+}
+
+function rememberSaleOrder(quote: QuoteRow, saleOrderId: number) {
+  quote.odoo_sale_order_id = saleOrderId;
+  quote.books_sale_order_id = saleOrderId;
+}
+
 function quoteAutomation(state: Awaited<ReturnType<typeof loadState>>) {
   const raw = (state as { automation?: Record<string, unknown> }).automation || {};
   return {
@@ -211,8 +229,43 @@ async function acceptQuoteWithBooksInvoice(
   const auto = quoteAutomation(state);
   const needsInvoice = auto.invoiceOnAccepted && !(auto.invoiceSkipZero && !(quote.total_cents > 0));
 
+  // Invoice mail is not sent from this path. process-outbox delivers email.usa-po only
+  // and blocks every other email.* ("Email delivery is not connected yet.").
+  // Do not enqueue a client invoice email here.
+
+  const existingInvoiceId = positiveId(quote.books_invoice_id);
+  if (existingInvoiceId) {
+    const invoiceState = String(quote.books_invoice_state || "");
+    // Already linked. Do not create another sale order or invoice, and do not overwrite the id.
+    if (invoiceState !== "posted") {
+      return {
+        ok: false,
+        status: 409,
+        error: "Invoice is already linked and is not posted. The quote was not accepted again.",
+        code: "INVOICE_ALREADY_LINKED",
+      };
+    }
+    if (quote.status !== "accepted") {
+      quote.status = "accepted";
+      quote.updated_at = now;
+      openJourneyOnAccept(state, quote, now);
+    }
+    return {
+      ok: true,
+      invoice: {
+        saleOrderId: linkedSaleOrderId(quote) ?? 0,
+        invoiceId: existingInvoiceId,
+        invoiceIds: [existingInvoiceId],
+        saleState: "",
+        invoiceStates: [invoiceState],
+        created: false,
+        companyId: 2,
+      },
+    };
+  }
+
   if (needsInvoice) {
-    const saleOrderId = Number(quote.books_sale_order_id);
+    const saleOrderId = linkedSaleOrderId(quote) ?? 0;
     const partnerId = Number(quote.books_partner_id);
     if (
       !Number.isInteger(saleOrderId) ||
@@ -230,25 +283,32 @@ async function acceptQuoteWithBooksInvoice(
 
     // Explicit accept signal in-process (accepted:true equivalent) before Books invoice.
     // Persist only after invoice succeeds (caller saveState on ok).
+    const previousStatus = quote.status;
     quote.status = "accepted";
     quote.updated_at = now;
     try {
       const invoice = await ensureCnInvoiceAfterAccept({ saleOrderId, partnerId });
-      if (!invoice.invoiceId) {
-        quote.status = "quoted";
+      const states = invoice.invoiceStates || [];
+      const stillDraft = !invoice.invoiceId || !states.length || states.some((state) => !state || state === "draft");
+      if (stillDraft) {
+        // Post failed or Books left the move draft. Do not keep accepted.
+        quote.status = previousStatus;
+        quote.updated_at = now;
         return {
           ok: false,
           status: 502,
-          error: "Could not create the Books invoice after accept.",
-          code: "INVOICE_CREATE_FAILED",
+          error: "Invoice stayed draft. The quote was not accepted.",
+          code: "INVOICE_STILL_DRAFT",
         };
       }
-      quote.books_invoice_id = invoice.invoiceId;
-      quote.books_invoice_state = invoice.invoiceStates[0] || "";
+      if (!positiveId(quote.books_invoice_id)) {
+        quote.books_invoice_id = invoice.invoiceId;
+        quote.books_invoice_state = states[0] || "";
+      }
       openJourneyOnAccept(state, quote, now);
       return { ok: true, invoice };
     } catch (error) {
-      quote.status = "quoted";
+      quote.status = previousStatus;
       if (error instanceof CnOdooError) {
         return { ok: false, status: error.status, error: error.message, code: error.code };
       }
@@ -351,6 +411,20 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           code: "MARK_SENT_LOCKED",
         });
       }
+      const existingId = linkedSaleOrderId(quote);
+      if (existingId) {
+        rememberSaleOrder(quote, existingId);
+        quote.updated_at = now;
+        await saveState(db, state);
+        return scrubbed(200, {
+          ok: true,
+          alreadySent: true,
+          saleOrderId: existingId,
+          partnerId: positiveId(quote.books_partner_id),
+          odoo: { saleOrderId: existingId },
+          companyId: 2,
+        });
+      }
       try {
         const result = await createCnSalesQuotation({
           name: quote.full_name,
@@ -360,13 +434,14 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           message: quote.message,
           clientOrderRef: quote.id,
         });
-        quote.books_sale_order_id = result.saleOrderId;
+        rememberSaleOrder(quote, result.saleOrderId);
         quote.books_partner_id = result.partnerId;
         if (result.opportunityId) quote.books_opportunity_id = result.opportunityId;
         quote.updated_at = now;
         await saveState(db, state);
         return scrubbed(200, {
           ok: true,
+          alreadySent: false,
           saleOrderId: result.saleOrderId,
           partnerId: result.partnerId,
           opportunityId: result.opportunityId ?? null,
@@ -375,6 +450,7 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           opportunityLinked: result.opportunityLinked ?? false,
           companyId: result.companyId,
           state: result.state,
+          odoo: { saleOrderId: result.saleOrderId },
         });
       } catch (error) {
         if (error instanceof CnOdooError) {

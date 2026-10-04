@@ -383,12 +383,15 @@ export async function mutateWorkspace(
         const quote = (state.quoteRequests as Array<Record<string, unknown>>).find(
           (row) => String(row.id) === quoteId,
         );
+        const linkedOrder = Number(quote?.odoo_sale_order_id || quote?.books_sale_order_id || 0);
         if (!quote) {
           job.status = "blocked";
           job.error = "Quote not found for Odoo Send.";
-        } else if (quote.odoo_sale_order_id) {
+        } else if (Number.isInteger(linkedOrder) && linkedOrder > 0) {
+          quote.odoo_sale_order_id = linkedOrder;
+          quote.books_sale_order_id = linkedOrder;
           job.status = "done";
-          job.note = `Already sent — sale.order ${quote.odoo_sale_order_id}`;
+          job.note = `Already sent — sale.order ${linkedOrder}`;
           job.error = undefined;
         } else {
           try {
@@ -410,6 +413,7 @@ export async function mutateWorkspace(
             });
             quote.status = "quoted";
             quote.odoo_sale_order_id = odoo.saleOrderId;
+            quote.books_sale_order_id = odoo.saleOrderId;
             quote.updated_at = now;
             job.status = "done";
             job.note = `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`;

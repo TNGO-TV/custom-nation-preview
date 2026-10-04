@@ -450,4 +450,91 @@ test("http requests omit the Secure cookie flag", async () => {
   assert.match(header, /HttpOnly/);
   assert.equal(header.includes("Secure"), false);
 });
+
+test("send-to-odoo stores the sale order id Ops reads and does not create another", async () => {
+  const db = memoryDb();
+  const staff = { name: "Editor", email: "editor@example.com" };
+  db.restore({
+    quoteRequests: [
+      {
+        id: "q-books-only",
+        full_name: "Jane Client",
+        email: "jane.client@example.com",
+        phone: "0820000000",
+        status: "quoted",
+        total_cents: 150000,
+        line_items_json: "[]",
+        message: "",
+        spec_family: "",
+        created_at: "2026-10-04T00:00:00.000Z",
+        updated_at: "2026-10-04T00:00:00.000Z",
+        books_sale_order_id: 22,
+        books_partner_id: 5,
+      },
+    ],
+  });
+  const sent = await handleQuoteApi(
+    db,
+    req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "send-to-odoo", id: "q-books-only" } }),
+    staff,
+  );
+  assert.equal(sent.status, 200);
+  const body = await sent.json();
+  assert.equal(body.alreadySent, true);
+  assert.equal(body.saleOrderId, 22);
+  assert.equal(body.odoo.saleOrderId, 22);
+  const row = db.snapshot().quoteRequests[0];
+  assert.equal(row.odoo_sale_order_id, 22);
+  assert.equal(row.books_sale_order_id, 22);
+  assert.equal(row.status, "quoted");
+});
+
+test("accept stops when books_invoice_id is already linked", async () => {
+  const db = memoryDb();
+  const staff = { name: "Editor", email: "editor@example.com" };
+  const base = {
+    id: "q-inv",
+    full_name: "Jane Client",
+    email: "jane.client@example.com",
+    phone: "0820000000",
+    status: "quoted",
+    total_cents: 150000,
+    line_items_json: "[]",
+    message: "",
+    spec_family: "",
+    created_at: "2026-10-04T00:00:00.000Z",
+    updated_at: "2026-10-04T00:00:00.000Z",
+    books_sale_order_id: 22,
+    odoo_sale_order_id: 22,
+    books_partner_id: 5,
+    books_invoice_id: 9,
+  };
+  db.restore({ quoteRequests: [{ ...base, books_invoice_state: "draft" }] });
+  const draft = await handleQuoteApi(
+    db,
+    req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "accept", id: "q-inv" } }),
+    staff,
+  );
+  assert.equal(draft.status, 409);
+  assert.equal((await draft.json()).code, "INVOICE_ALREADY_LINKED");
+  assert.equal(db.snapshot().quoteRequests[0].status, "quoted");
+  assert.equal(db.snapshot().quoteRequests[0].books_invoice_id, 9);
+
+  db.restore({ quoteRequests: [{ ...base, books_invoice_state: "posted" }] });
+  const posted = await handleQuoteApi(
+    db,
+    req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "accept", id: "q-inv" } }),
+    staff,
+  );
+  assert.equal(posted.status, 200);
+  const postedBody = await posted.json();
+  assert.equal(postedBody.invoiceId, 9);
+  assert.equal(postedBody.accepted, true);
+  const saved = db.snapshot().quoteRequests[0];
+  assert.equal(saved.status, "accepted");
+  assert.equal(saved.books_invoice_id, 9);
+  assert.equal(saved.books_invoice_state, "posted");
+  assert.equal(saved.odoo_sale_order_id, 22);
+});
+
 });

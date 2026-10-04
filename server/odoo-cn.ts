@@ -1069,12 +1069,13 @@ export async function ensureCnInvoiceAfterAccept(input: {
     invoiceIds = cnOnly.map((inv) => inv.id);
     invoiceStates = cnOnly.map((inv) => inv.state || "");
 
+    let postFailed = false;
     for (const inv of cnOnly) {
       if (inv.state === "draft") {
         try {
           await cnOdooCall("account.move", "action_post", { ids: [inv.id] });
         } catch {
-          // Leave draft — staff can post in Books.
+          postFailed = true;
         }
       }
     }
@@ -1091,6 +1092,11 @@ export async function ensureCnInvoiceAfterAccept(input: {
       throw new CnOdooError(500, "INVOICE_COMPANY_MISMATCH", "Invoice failed Custom Nation company check.");
     }
     invoiceStates = stillCn.map((inv) => inv.state || "");
+    // Our Worker must not report success while the move is still draft.
+    if (postFailed || invoiceStates.some((state) => !state || state === "draft")) {
+      console.error("[odoo-cn] invoice stayed draft after accept");
+      throw new CnOdooError(502, "INVOICE_POST_FAILED", "Invoice stayed draft. The quote was not accepted.");
+    }
   }
 
   if (!invoiceIds.length) {

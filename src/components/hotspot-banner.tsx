@@ -3,6 +3,7 @@ import { Eye, EyeOff } from "lucide-react";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
+  SALES_HOTSPOT_SLOTS,
   asPublishedHotspotBanners,
   type HotspotBanner,
   type HotspotPin,
@@ -66,6 +67,35 @@ export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
           : null}
       </div>
     </div>
+  );
+}
+
+/** Sale page. Five 1600×500 slots. Published banners fill them in sort order; the rest stay empty. */
+export function SalesHotspotSlots() {
+  const { hotspotBanners } = usePublishedContent();
+  const banners = asPublishedHotspotBanners(hotspotBanners ?? []).slice(0, SALES_HOTSPOT_SLOTS);
+  return (
+    <section className="hotspot-band sale-hotspot-band" aria-label="Sales banners">
+      <div className="wrap">
+        {Array.from({ length: SALES_HOTSPOT_SLOTS }, (_, index) => {
+          const banner = banners[index];
+          if (banner) return <HotspotBannerView key={banner.slug} banner={banner} />;
+          return (
+            <div className="hotspot-banner" key={`sale-slot-${index + 1}`}>
+              <div className="hotspot-banner-bar">
+                <p>Banner {index + 1}</p>
+              </div>
+              <div
+                className="hotspot-canvas"
+                style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
+              >
+                <span className="hotspot-canvas-empty">1600×500</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -163,7 +193,7 @@ export function HotspotBannerFields({
       </label>
       <label className="cms-switch">
         <input type="checkbox" checked={banner.active} onChange={(e) => onChange({ active: e.target.checked, width: HOTSPOT_BANNER_WIDTH, height: HOTSPOT_BANNER_HEIGHT })} />
-        <span>Show on the homepage when published</span>
+        <span>Show on the homepage and in a sale-page slot when published</span>
       </label>
       <div className="field full">
         <strong>1600 × 500</strong>

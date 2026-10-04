@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
@@ -73,6 +74,14 @@ export function ArcHouse({ brand }: { brand: Brand }) {
             })}
           </section>
         ) : null}
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="arc-house"
+          specFamily="american-rifle-company"
+          models={[...models.map((model) => model.name), "Coup de Grâce"]}
+          builderHref={cta.href}
+          builderLabel="Build your rifle"
+        />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

@@ -4,6 +4,8 @@ import { safeMedia } from "./cms-media";
 /** Standard hotspot banner. Not a preference — the only canvas. */
 export const HOTSPOT_BANNER_WIDTH = 1600;
 export const HOTSPOT_BANNER_HEIGHT = 500;
+/** The sale page always reserves this many 1600×500 canvases. */
+export const SALES_HOTSPOT_SLOTS = 5;
 
 export type HotspotPin = {
   id: string;

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SalesHotspotSlots } from "@/components/hotspot-banner";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { CpqShell } from "@/components/cpq-shell";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
@@ -28,6 +29,7 @@ function SalePage() {
           <h1>Configure the rifle.</h1>
           <p className="sale-lead">Stock, action, barrel, glass. The price is in rand. Request the quote when you are ready.</p>
         </div>
+        <SalesHotspotSlots />
         <div className="wrap">
           <CpqShell />
         </div>

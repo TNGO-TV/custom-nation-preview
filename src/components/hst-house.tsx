@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
@@ -76,6 +77,14 @@ export function HstHouse({ brand }: { brand: Brand }) {
             })}
           </section>
         ) : null}
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="hst-house"
+          specFamily="hst-mechanik"
+          models={models.map((model) => model.name)}
+          builderHref={cta.href}
+          builderLabel="Build your rifle"
+        />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

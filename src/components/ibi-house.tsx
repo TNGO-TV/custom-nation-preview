@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
+import { salesFor } from "@/lib/brand-sales";
 import {
   ibiCentrefire,
   ibiContours,
@@ -190,6 +192,14 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             </div>
           ) : null}
         </section>
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="ibi-house"
+          specFamily="international-barrels"
+          models={(salesFor(brand.slug)?.models ?? []).map((model) => model.name)}
+          builderHref="/customise"
+          builderLabel="Build your rifle"
+        />
       </div>
       <BrandHouseClose href="/customise" />
     </main>

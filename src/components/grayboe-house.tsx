@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { HouseQuote } from "@/components/house-quote";
 import { salesFor } from "@/lib/brand-sales";
 import {
   grayboeHero,
@@ -170,6 +171,14 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
             <GrayboeModelBlock key={model.id} model={model} />
           ))}
         </section>
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="grayboe-house"
+          specFamily="grayboe"
+          models={grayboeModels.map((model) => model.name)}
+          builderHref={cta.href}
+          builderLabel="Build your rifle"
+        />
       </div>
       <BrandHouseClose href={cta.href} label={cta.label} />
     </main>

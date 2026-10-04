@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { FilmPlayer } from "@/components/brand-editorial";
+import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import {
@@ -456,6 +456,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           </aside>
         </section>
       </div>
+      <BrandHouseClose href="/customise" label="Build your rifle" />
     </main>
   );
 }

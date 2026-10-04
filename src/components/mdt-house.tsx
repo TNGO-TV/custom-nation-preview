@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BrandHouseClose } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { youtubeId } from "@/lib/brand-editorial";
@@ -730,6 +731,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
         ))}
         <MdtQuote brandSlug={brand.slug} />
       </div>
+      <BrandHouseClose href="/customise?lock=mdt" label="Build your rifle" />
     </main>
   );
 }

@@ -1,13 +1,20 @@
+import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
 
-export function ProductCard({ item, index = 0 }: { item: CollectionItem; index?: number }) {
-  return (
-    <Link
-      className={`product-card range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
-      href={`/collection/${item.slug}`}
-    >
+export function ProductCard({
+  item,
+  index = 0,
+  quote = false,
+}: {
+  item: CollectionItem;
+  index?: number;
+  quote?: boolean;
+}) {
+  const visual = (
+    <>
       <div className="product-visual">
         <span className="product-index">
           {String(index + 1).padStart(2, "0")} / {item.brand.toUpperCase()}
@@ -32,10 +39,96 @@ export function ProductCard({ item, index = 0 }: { item: CollectionItem; index?:
           <h3>{item.name}</h3>
           <span className="product-brand-name">{item.brand}</span>
         </div>
-        <span className="round-arrow">
-          <ArrowRight size={18} />
-        </span>
+        {quote ? null : (
+          <span className="round-arrow">
+            <ArrowRight size={18} />
+          </span>
+        )}
       </div>
-    </Link>
+    </>
+  );
+
+  if (!quote) {
+    return (
+      <Link
+        className={`product-card range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
+        href={`/collection/${item.slug}`}
+      >
+        {visual}
+      </Link>
+    );
+  }
+
+  return (
+    <article
+      className={`product-card shelf-quote range-${item.imageKind || "product"}-image ${item.imageDark ? "product-image-dark" : ""}`}
+    >
+      {visual}
+      <ShelfQuote item={item} />
+    </article>
+  );
+}
+
+/** Quote request only. Nothing is added to a basket. */
+function ShelfQuote({ item }: { item: CollectionItem }) {
+  const { user, loading } = useClientSession();
+  const signedIn = Boolean(user?.phone_verified);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [doneId, setDoneId] = useState("");
+
+  async function requestQuote() {
+    if (!signedIn || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "shelf-card",
+          brandSlug: item.brandSlug,
+          specFamily: item.brandSlug,
+          lines: [{ name: `${item.brand} ${item.name}`.trim(), ...(item.sku ? { code: item.sku } : {}), qty: 1 }],
+          message: `Shelf quote (${item.category}): ${item.brand} ${item.name}.`,
+          acceptTerms: true,
+          website: "",
+        }),
+      });
+      const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
+      if (!response.ok || !data.id) throw new Error(data.error || "Please try again.");
+      setDoneId(data.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="shelf-quote-actions">
+      {doneId ? (
+        <p className="shelf-quote-status" role="status">
+          Quote received ({doneId.slice(0, 8).toUpperCase()}).
+        </p>
+      ) : signedIn ? (
+        <button type="button" className="button red small" disabled={busy} onClick={() => void requestQuote()}>
+          Request a quote <ArrowUpRight size={16} />
+        </button>
+      ) : loading ? (
+        <button type="button" className="button red small" disabled>
+          Sign in to get a quote <ArrowUpRight size={16} />
+        </button>
+      ) : (
+        <Link className="button red small" href="/account">
+          Sign in to get a quote <ArrowUpRight size={16} />
+        </Link>
+      )}
+      {error ? (
+        <p className="shelf-quote-status" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -19,7 +19,7 @@ export function CategoryShelfPage({
         {items.length ? (
           <div className="collection-grid">
             {items.map((item, index) => (
-              <ProductCard key={item.slug} item={item} index={index} />
+              <ProductCard key={item.slug} item={item} index={index} quote />
             ))}
           </div>
         ) : (

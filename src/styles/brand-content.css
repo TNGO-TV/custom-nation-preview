@@ -4725,3 +4725,52 @@ body:has(.house-kroseg),
     width: calc(100% - 40px);
   }
 }
+
+.house-quote {
+  margin: 48px 0 12px;
+  max-width: 640px;
+}
+.house-quote h2 {
+  margin: 0 0 18px;
+  color: var(--ink, #111814);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.1;
+}
+.house-quote form {
+  display: grid;
+  gap: 14px;
+}
+.house-quote .field,
+.house-quote select,
+.house-quote textarea,
+.house-quote input {
+  width: 100%;
+  max-width: 100%;
+}
+.house-quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.house-quote-help a {
+  color: var(--red);
+  font-weight: 600;
+}
+.house-quote-status {
+  margin: 0;
+}
+.shelf-quote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding-top: 12px;
+}
+.shelf-quote-status {
+  margin: 0;
+  font-size: 14px;
+}
+.product-card.shelf-quote {
+  color: inherit;
+}

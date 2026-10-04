@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseContent } from "../../scripts/cms-schema.ts";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
+  SALES_HOTSPOT_SLOTS,
   asHotspotBanner,
   asPublishedHotspotBanners,
 } from "./hotspot-banner.ts";
@@ -43,4 +45,15 @@ test("hotspot banner canvas is only 1600x500", () => {
   assert.equal(asPublishedHotspotBanners([{ ...banner, active: false }]).length, 0);
   assert.equal(asPublishedHotspotBanners([{ ...banner, artwork: "" }]).length, 0);
   assert.equal(asPublishedHotspotBanners([banner])[0]?.pins[0]?.name, "ACC Elite");
+});
+
+test("sale page reserves five 1600x500 hotspot slots", () => {
+  assert.equal(COMING_SOON_ONLY, true);
+  assert.equal(SALES_HOTSPOT_SLOTS, 5);
+  const sale = readFileSync(new URL("../routes/sale.tsx", import.meta.url), "utf8");
+  const view = readFileSync(new URL("../components/hotspot-banner.tsx", import.meta.url), "utf8");
+  assert.match(sale, /SalesHotspotSlots/);
+  assert.match(view, /SALES_HOTSPOT_SLOTS/);
+  assert.match(view, /1600/);
+  assert.doesNotMatch(sale, /add to cart|cart/i);
 });

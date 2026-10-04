@@ -127,3 +127,12 @@
   display: grid;
   gap: 12px;
 }
+
+.sale-hotspot-band {
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.sale-hotspot-band .hotspot-canvas {
+  aspect-ratio: 1600 / 500;
+}

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
 
@@ -410,6 +411,14 @@ export function FalconHouse({ brand }: { brand: Brand }) {
         {SCOPES.map((scope) => (
           <FalconBlock key={scope.id} scope={scope} />
         ))}
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="falcon-house"
+          specFamily="falcon-optics"
+          models={SCOPES.map((scope) => scope.name)}
+          builderHref="/customise"
+          builderLabel="Build your rifle"
+        />
       </div>
     </main>
   );

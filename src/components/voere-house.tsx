@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { Link } from "@/components/site-chrome";
 import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
@@ -97,9 +98,15 @@ export function VoereHouse({ brand }: { brand: Brand }) {
               </article>
             ))}
           </section>
-        ) : (
-          <p className="brand-product-note">VOERE quotations are arranged with Custom Nation.</p>
-        )}
+        ) : null}
+        <HouseQuote
+          brandSlug={brand.slug}
+          source="voere-house"
+          specFamily="voere"
+          models={models.length ? models.map((model) => model.name) : published.map((item) => item.name)}
+          builderHref={cta.href}
+          builderLabel="Build your rifle"
+        />
       </div>
       <BrandHouseClose href={cta.href} />
     </main>

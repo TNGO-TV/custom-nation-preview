@@ -210,6 +210,31 @@ export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
   };
 }
 
+
+function quoteBuildJson(
+  state: WorkspaceState,
+  journey: WorkspaceState["journeys"][number],
+  client: { email: string },
+  quoteId: string,
+): string | undefined {
+  const quotes = state.quoteRequests as Array<Record<string, unknown>>;
+  const stored = (row: Record<string, unknown> | undefined) => {
+    const value = row?.build_json;
+    return typeof value === "string" && value.trim() ? value : undefined;
+  };
+  if (quoteId) return stored(quotes.find((row) => String(row.id || "") === quoteId));
+  const email = client.email.toLowerCase();
+  const titled = quotes.find((row) => {
+    const id = String(row.id || "");
+    if (!id) return false;
+    return (
+      journey.title === `Build ${id.slice(0, 8).toUpperCase()}` &&
+      String(row.email || "").toLowerCase() === email
+    );
+  });
+  return stored(titled);
+}
+
 export async function mutateWorkspace(
   db: D1Database,
   _user: StaffActor,
@@ -284,6 +309,7 @@ export async function mutateWorkspace(
       },
       now,
     );
+    const build = quoteBuildJson(state, journey, client, text(body.quoteId));
     enqueueOutbox(
       state,
       "email.usa-po",
@@ -294,6 +320,7 @@ export async function mutateWorkspace(
         client: client.name,
         email: client.email,
         phone: client.phone,
+        ...(build ? { build } : {}),
       },
       now,
     );

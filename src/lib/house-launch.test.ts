@@ -41,19 +41,22 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
   });
 
-  it("keeps the 63feb49 FullHome structure: hero, brand strips, SA–USA, specials, builder, news", () => {
+  it("keeps FullHome hero untouched and ships the 2026-10-05 brief section stack", () => {
     const home = readSrc("../components/full-home.tsx");
     assert.match(home, /className="hero house-hero"/);
-    assert.match(home, /className="brand-strips home-houses"/);
-    assert.match(home, /className="usa-home"/);
-    assert.match(home, /specials-home-band/);
-    assert.match(home, /<HomeBuilder \/>/);
+    assert.match(home, /<HomeArcBand \/>/);
+    assert.match(home, /<HomeBrandsBand \/>/);
+    assert.match(home, /<HomeVisionBand \/>/);
+    assert.match(home, /<HomeWhyUsBand \/>/);
+    assert.match(home, /<HomeSaUsaBand \/>/);
+    assert.match(home, /<JourneyStrip \/>/);
     assert.match(home, /<NewsSidebar \/>/);
+    assert.match(home, /<NewsletterSignup \/>/);
     assert.match(home, /Build a rifle/);
     assert.doesNotMatch(home, /Why Choose Us|THE LATEST TRENDS|paint matching/i);
   });
 
-  it("keeps homepage news as one featured-plus-list desk wired to Ops articles", () => {
+  it("keeps homepage news as featured-left plus stacked-right wired to Ops articles", () => {
     const home = readSrc("../components/full-home.tsx");
     const desk = readSrc("../components/news-sidebar.tsx");
     assert.equal(home.split("<NewsSidebar").length - 1, 1);
@@ -61,23 +64,25 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(desk, /className="news-desk"/);
     assert.match(desk, /className="news-desk-grid"/);
     assert.match(desk, /className="news-feature"/);
-    assert.match(desk, /className="news-feature-shade"/);
+    assert.match(desk, /articles\.slice\(1, 4\)/);
     assert.match(desk, /className="news-desk-list"/);
     assert.match(desk, /className="news-list-copy"/);
     assert.doesNotMatch(desk, /article\.body/);
   });
 
-  it("puts FullHome photos in fixed home-frame wells", () => {
-    const home = readSrc("../components/full-home.tsx");
-    const builder = readSrc("../components/home-builder.tsx");
+  it("puts home photos in fixed frame wells", () => {
+    const desk = readSrc("../components/news-sidebar.tsx");
+    const brands = readSrc("../components/home-brands-band.tsx");
     const css = readSrc("../styles.css");
     const frames = readSrc("../styles/full-home.css");
-    assert.match(home, /<HomeFrame /);
-    assert.match(builder, /home-frame home-frame-cover/);
+    const brief = readSrc("../styles/home-brief.css");
+    assert.match(desk, /<HomeFrame/);
+    assert.match(brands, /home-brand-photo/);
     assert.match(css, /@import "\.\/styles\/full-home\.css"/);
+    assert.match(css, /@import "\.\/styles\/home-brief\.css"/);
     assert.match(frames, /aspect-ratio: 16 \/ 10/);
     assert.match(frames, /\.home-frame-cover img \{\s*object-fit: cover;/);
-    assert.match(frames, /\.home-frame-contain img \{\s*object-fit: contain;/);
+    assert.match(brief, /aspect-ratio: 16 \/ 10/);
   });
 
   it("covers field stills and contains marks or cutouts", () => {
@@ -96,7 +101,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     const desk = readSrc("../components/news-sidebar.tsx");
     const loader = readSrc("../../server/public-content.ts");
     assert.match(desk, /usePublishedContent/);
-    assert.match(desk, /articles\.slice\(0, 3\)/);
+    assert.match(desk, /articles\.slice\(1, 4\)/);
     assert.match(desk, /href=\{`\/news\/\$\{featured\.slug\}`\}/);
     assert.match(loader, /Published news comes from Operations/);
     assert.match(loader, /row\.kind === "article"/);
@@ -109,6 +114,30 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
     const gate = readSrc("./coming-soon-gate.ts");
     assert.doesNotMatch(gate, /"\/news"/);
+  });
+
+  it("enables newsletter signup while Coming Soon stays on", () => {
+    const gate = readSrc("./coming-soon-gate.ts");
+    assert.match(gate, /export const NEWSLETTER_SIGNUP_AVAILABLE = true/);
+    assert.match(gate, /export const COMING_SOON_ONLY = true/);
+    const worker = readSrc("../../server/newsletter-api.ts");
+    assert.match(worker, /findOrCreateCnPartner/);
+    assert.match(worker, /odooConfigured/);
+    assert.match(worker, /\/api\/newsletter/);
+  });
+
+  it("ships PublicHome brief stack with brands×3 and untouched hero", () => {
+    const home = readSrc("../components/public-home.tsx");
+    const brands = readSrc("../components/home-brands-band.tsx");
+    const css = readSrc("../styles/home-brief.css");
+    assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
+    assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon\./);
+    assert.match(home, /<HomeArcBand \/>/);
+    assert.match(home, /<HomeBrandsBand \/>/);
+    assert.match(home, /<HomeVisionBand \/>/);
+    assert.match(brands, /slug: "voere"/);
+    assert.match(css, /grid-template-columns: repeat\(3,/);
+    assert.doesNotMatch(home, /coming soon/i);
   });
 
   it("keeps paint matching studio gone — no route or house CTA", () => {

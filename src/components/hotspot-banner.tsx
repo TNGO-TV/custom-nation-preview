@@ -30,14 +30,17 @@ function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
 export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
   const [shown, setShown] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
+  const hasPins = banner.pins.length > 0;
   return (
     <div className="hotspot-banner">
       <div className="hotspot-banner-bar">
         <p>{banner.name}</p>
-        <button type="button" aria-pressed={shown} onClick={() => { setShown((value) => !value); setOpenId(null); }}>
-          {shown ? <EyeOff size={16} /> : <Eye size={16} />}
-          {shown ? "Hide products" : "Show products"}
-        </button>
+        {hasPins ? (
+          <button type="button" aria-pressed={shown} onClick={() => { setShown((value) => !value); setOpenId(null); }}>
+            {shown ? <EyeOff size={16} /> : <Eye size={16} />}
+            {shown ? "Hide products" : "Show products"}
+          </button>
+        ) : null}
       </div>
       <div
         className="hotspot-canvas"

@@ -4707,13 +4707,14 @@ body:has(.house-kroseg),
 .journey-step.is-finale {
   margin-top: 4px;
   padding: 12px 12px;
-  background: #111814;
+  background: #fff;
+  border: 1px solid rgba(173, 50, 44, 0.35);
 }
 .journey-step.is-finale .journey-step-num {
-  color: #e07a72;
+  color: #ad322c;
 }
 .journey-step.is-finale .journey-step-title {
-  color: #f4f1ea;
+  color: #111814;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   font-size: 0.95rem;

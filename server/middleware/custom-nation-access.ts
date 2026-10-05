@@ -17,6 +17,7 @@ import { handleClientAuthApi } from "../client-auth-api";
 import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
+import { handleNewsletterApi } from "../newsletter-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -126,6 +127,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     if (path === "/api/usa/prices") {
       return handleUsaPricesApi(request);
+    }
+    {
+      const newsletter = await handleNewsletterApi(request);
+      if (newsletter) return newsletter;
     }
     {
       const crm = await handleCrmApi(path, request, staffUser(request, authEnv));

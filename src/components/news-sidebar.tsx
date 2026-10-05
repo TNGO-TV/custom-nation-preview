@@ -3,21 +3,21 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { HomeFrame } from "@/components/home-frame";
 import { articleDate } from "@/lib/news";
-import { NewsletterSignup } from "@/components/newsletter-signup";
 
+/** Featured headline left; up to three stacked articles right. Wired to published Ops articles. */
 export function NewsSidebar() {
   const { articles } = usePublishedContent();
-  const shown = articles.slice(0, 3);
-  const [featured, ...rest] = shown;
-  const more = articles.length > 3;
+  const featured = articles[0];
+  const stacked = articles.slice(1, 4);
+  const more = articles.length > 4;
   return (
     <aside className="news-desk" aria-labelledby="news-desk-title">
       <header className="news-desk-head">
         <div className="eyebrow">
           <span className="red-line" />
-          From the desk
+          IN THE NEWS
         </div>
-        <h2 id="news-desk-title">Notes from the house.</h2>
+        <h2 id="news-desk-title">In the news.</h2>
       </header>
       {featured ? (
         <div className="news-desk-grid">
@@ -33,14 +33,13 @@ export function NewsSidebar() {
             ) : (
               <span className="home-frame news-feature-photo" />
             )}
-            <span className="news-feature-shade" aria-hidden="true" />
             <span className="news-feature-copy">
               <small>{articleDate(featured.publishedAt)}</small>
               <strong>{featured.name}</strong>
             </span>
           </Link>
           <ul className="news-desk-list">
-            {rest.map((article) => (
+            {stacked.map((article) => (
               <li key={article.slug}>
                 <Link href={`/news/${article.slug}`}>
                   {article.image ? (
@@ -70,7 +69,6 @@ export function NewsSidebar() {
         <Link className="text-link" href="/news">
           {more ? "All news" : "News"} <ArrowUpRight size={16} />
         </Link>
-        <NewsletterSignup compact />
       </div>
     </aside>
   );

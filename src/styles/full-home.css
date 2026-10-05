@@ -51,12 +51,12 @@
 
 .brand-strips.home-houses {
   padding: 72px 0 56px;
-  background: var(--cream);
+  background: #fff;
 }
 
 .home-houses-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px 24px;
   align-items: stretch;
 }
@@ -115,7 +115,7 @@
 .specials-home-band {
   padding-top: 24px;
   padding-bottom: 72px;
-  background: var(--cream);
+  background: #fff;
 }
 
 .specials-home-band .home-specials-grid {
@@ -176,7 +176,7 @@
   display: block;
   padding-block: 72px;
   border-top: 1px solid #d8dfce;
-  background: var(--cream);
+  background: #fff;
   color: var(--ink);
 }
 
@@ -231,40 +231,34 @@
 }
 
 .news-home .news-feature-shade {
-  position: absolute;
-  inset: auto 0 0;
-  height: 58%;
-  background: linear-gradient(180deg, transparent 0%, #1a201dc8 55%, #1a201df0 100%);
-  pointer-events: none;
+  display: none;
 }
 
 .news-home .news-feature-copy {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: clamp(1.1rem, 2.5vw, 1.85rem);
+  padding: 18px 0 0;
   z-index: 1;
+  background: #fff;
 }
 
 .news-home .news-feature-copy small {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #f0c4b8;
+  color: #6c7c5d;
 }
 
 .news-home .news-feature-copy strong {
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
+  font-size: clamp(1.45rem, 2.8vw, 2.15rem);
   line-height: 1.08;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: var(--cream);
+  color: var(--ink);
   overflow-wrap: anywhere;
-  max-width: 18ch;
+  max-width: 22ch;
 }
 
 .news-home .news-feature-copy span {
@@ -295,12 +289,16 @@
 }
 
 .news-home .news-desk-list a {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
   min-width: 0;
-  height: 100%;
+  height: auto;
   background: transparent;
   border: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e6e8e1;
 }
 
 .news-home .news-desk-list a:hover .news-list-copy strong {
@@ -308,15 +306,16 @@
 }
 
 .news-home .news-list-photo {
-  aspect-ratio: 16 / 10;
-  background: #eeede7;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  border: 1px solid #e6e8e1;
 }
 
 .news-home .news-list-copy {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 0 0;
+  padding: 0;
 }
 
 .news-home .news-list-copy small {

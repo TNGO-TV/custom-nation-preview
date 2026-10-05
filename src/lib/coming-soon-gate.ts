@@ -53,4 +53,4 @@ export function comingSoonShouldRedirect(pathname: string, staffPreview = false)
   return !isComingSoonAllowedPath(pathname);
 }
 
-export const NEWSLETTER_SIGNUP_AVAILABLE = false;
+export const NEWSLETTER_SIGNUP_AVAILABLE = true;

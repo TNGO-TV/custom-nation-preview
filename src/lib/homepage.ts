@@ -9,21 +9,20 @@ const defaults: HomepageCopy = {
   heroTitleLine2: "Built on excellence.",
   heroBody:
     "Exclusive manufacturers in this country. Actions, barrels, stocks, chassis and glass. We quote the rifle.",
-  brandsEyebrow: "The family",
+  brandsEyebrow: "OUR BRANDS",
   brandsTitle: "Our brands.",
   brandsSubtitle: "",
-  brandsIntro: "Each house has its own page.",
-  experienceEyebrow: "The trade",
-  experienceTitle: "You deal with the source.",
+  brandsIntro: "",
+  experienceEyebrow: "OUR VISION",
+  experienceTitle: "Break the market. Positively.",
   experienceBody1:
-    "A licensed US FFL and a licensed South African company. Direct access. No extra dealer stack.",
-  experienceBody2:
-    "Direct access. One South African company on this side. Expected 20–30% under the usual shelf.",
-  usaEyebrow: "SA → USA",
-  usaTitle: "Our product feeds are live from the USA.",
+    "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.",
+  experienceBody2: "ZERO MIDDLE ANYONE!",
+  usaEyebrow: "SA – USA",
+  usaTitle: "SA – USA",
   usaSubtitle: "",
   usaBody:
-    "Fair priced, less wait time, and the only direct sales pipeline between South Africa and the USA.",
+    "The Custom Nation spent 18 months in pursuit of cutting out the middlemen like Easy Export and get our very own FFL registered. We did this so we are able to drive down the costs of goods and continue our pursuit of bringing this market genuinely fair pricing. We now have our own API keys straight from the USA’s biggest distributors and these feeds will soon be live on the SA – USA page where customers will be able to purchase ANY brand they wish and we will facilitate the import from start to finish.",
   closingEyebrow: "Custom Nation.",
 };
 

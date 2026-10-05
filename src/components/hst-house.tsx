@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
@@ -35,7 +34,7 @@ export function HstHouse({ brand }: { brand: Brand }) {
           <h1>{brand.name}</h1>
           <p>{sales?.headline ?? "We don’t just talk about precision — we deliver it."}</p>
           <Link className="button red" href={cta.href}>
-            {cta.label} <ArrowUpRight size={18} />
+            {cta.label}
           </Link>
         </div>
       </section>

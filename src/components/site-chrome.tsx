@@ -1,9 +1,4 @@
-import { useState, type ReactNode } from "react";
-import * as Dialog from "@radix-ui/react-dialog";
-import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
-import { useComingSoon } from "@/lib/use-coming-soon";
-import { NewsletterSignup } from "@/components/newsletter-signup";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 type LinkProps = {
   href?: string;
@@ -122,8 +117,6 @@ const launchNavigation: NavItem[] = [
   { label: "SA-USA", href: "/usa" },
 ];
 
-
-
 const footerLinks = (comingSoon: boolean) => comingSoon
   ? [
       { label: "Our Brands", href: "/brands" },
@@ -240,7 +233,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 aria-label="Client login"
               >
                 <span>Client Login</span>
-                <ArrowUpRight size={15} />
               </Link>
             ) : null}
             <Dialog.Trigger asChild>
@@ -288,7 +280,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                         onClick={() => setOpen(false)}
                       >
                         {child.label}
-                        <ArrowUpRight />
                       </Link>
                     ))}
                   </div>
@@ -299,14 +290,12 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                     onClick={() => setOpen(false)}
                   >
                     {item.label}
-                    <ArrowUpRight />
                   </Link>
                 ),
               )}
               {!comingSoon ? (
                 <Link href="/account" onClick={() => setOpen(false)}>
                   Client Login
-                  <ArrowUpRight />
                 </Link>
               ) : null}
             </nav>
@@ -349,7 +338,7 @@ export function SiteFooter() {
         <div>
           <span className="eyebrow">LET’S CONNECT</span>
           <a href="mailto:info@customnation.co.za">
-            info@customnation.co.za <ArrowUpRight size={14} />
+            info@customnation.co.za
           </a>
           <a href="tel:+27686373249">+27 68 637 3249</a>
           <a
@@ -357,7 +346,7 @@ export function SiteFooter() {
             target="_blank"
             rel="noreferrer"
           >
-            Instagram <ArrowUpRight size={14} />
+            Instagram
           </a>
           {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
@@ -413,7 +402,6 @@ export function ComingSoonHeader() {
           <nav className="desktop-nav coming-soon-header-nav" aria-label="Coming soon">
             <Link href="/account" className="portal-link">
               <span>Client login</span>
-              <ArrowUpRight size={15} />
             </Link>
           </nav>
         </div>
@@ -443,7 +431,7 @@ export function ComingSoonFooter() {
         <div>
           <span className="eyebrow">LET’S CONNECT</span>
           <a href="mailto:info@customnation.co.za">
-            info@customnation.co.za <ArrowUpRight size={14} />
+            info@customnation.co.za
           </a>
           <a href="tel:+27686373249">+27 68 637 3249</a>
           <a
@@ -451,7 +439,7 @@ export function ComingSoonFooter() {
             target="_blank"
             rel="noreferrer"
           >
-            Instagram <ArrowUpRight size={14} />
+            Instagram
           </a>
         </div>
       </div>

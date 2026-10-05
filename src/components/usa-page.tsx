@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import "@/styles/usa-launch.css";
 import { usaCopy } from "@/lib/usa";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -19,10 +18,10 @@ export function UsaBuyPage() {
             <p className="usa-lead">{copy.heroBody}</p>
             <div className="usa-hero-actions">
               <a className="button red" href="#usa-live-prices">
-                View prices <ArrowUpRight size={18} />
+                View prices
               </a>
               <Link className="button outline usa-hero-secondary" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                Build a rifle
               </Link>
             </div>
           </div>
@@ -60,7 +59,7 @@ export function UsaBuyPage() {
             <h2>{copy.contactTitle}</h2>
             <p className="usa-lead">{copy.contactIntro}</p>
             <a className="button red" href="#usa-live-prices">
-              View prices <ArrowUpRight size={18} />
+              View prices
             </a>
           </section>
         </div>

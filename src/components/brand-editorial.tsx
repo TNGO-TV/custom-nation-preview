@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { youtubeId } from "@/lib/brand-editorial";
 import type { BrandFilm, BrandPhoto } from "@/lib/catalogue";
 import { Link } from "@/components/site-chrome";
@@ -22,7 +21,6 @@ export function BrandHouseClose({
         <div className="eyebrow">Custom Nation.</div>
         <Link href={href}>
           <h2>{label}</h2>
-          <ArrowUpRight strokeWidth={1} />
         </Link>
       </div>
     </section>

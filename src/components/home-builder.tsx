@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { HOUSE_BUILDER } from "@/lib/brand-house";
 
@@ -27,7 +26,7 @@ export function HomeBuilder() {
             Pick the parts. We quote the build. A quote is not an order.
           </p>
           <Link className="button red" href="/customise">
-            Open the builder <ArrowUpRight size={19} />
+            Open the builder
           </Link>
         </div>
       </div>

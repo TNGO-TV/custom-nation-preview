@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   ACCESSORIES,
   ACTION_BOLT_FACE,
@@ -83,7 +82,6 @@ export function BuilderStepFields({
     <>
       {!beside && !onScreen && view.depth > 0 ? (
         <button type="button" className="text-link choice-back" onClick={() => open(view.depth - 1)}>
-          <ArrowLeft size={16} />
           Back
         </button>
       ) : null}
@@ -522,7 +520,6 @@ function ScreenNav({
 }) {
   const backButton = back ? (
     <button type="button" className="text-link choice-line-back" onMouseDown={(event) => event.preventDefault()} onClick={back}>
-      <ArrowLeft size={16} />
       Back
     </button>
   ) : null;
@@ -539,7 +536,7 @@ function ScreenNav({
       {backButton}
       <div className="choice-line-pick">{children}</div>
       <button type="button" className="button dark choice-next" onMouseDown={(event) => event.preventDefault()} onClick={next}>
-        Next <ArrowRight size={18} />
+        Next
       </button>
     </div>
   );

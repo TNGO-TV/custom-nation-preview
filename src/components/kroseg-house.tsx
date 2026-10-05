@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  useState,
+  type FormEvent } from "react";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
@@ -131,7 +132,6 @@ function KrosegSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -140,7 +140,6 @@ function KrosegSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}

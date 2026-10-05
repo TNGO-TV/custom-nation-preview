@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import {
-  ArrowUpRight,
   LayoutDashboard,
   Truck,
   FileText,
@@ -78,7 +77,7 @@ export function PortalShell({
           <span className="eyebrow light">YOUR CUSTOM NATION TEAM</span>
           <p>A conversation away.</p>
           <a href="mailto:info@customnation.co.za">
-            Get in touch <ArrowUpRight size={16} />
+            Get in touch
           </a>
         </div>
         <div className="sidebar-profile">
@@ -103,7 +102,7 @@ export function PortalShell({
               {staff ? "Authorised staff" : "Private workspace"}
             </span>
             <a href="/">
-              Back to the website <ArrowUpRight size={14} />
+              Back to the website
             </a>
           </div>
         </header>

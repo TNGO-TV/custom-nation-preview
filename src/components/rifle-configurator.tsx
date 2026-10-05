@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
@@ -201,7 +200,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             ))}
           </dl>
           <Link className="button dark" href="/account">
-            Client portal <ArrowRight size={18} />
+            Client portal
           </Link>
         </div>
       </div>
@@ -263,7 +262,6 @@ export function RifleConfigurator({ terms, client }: Props) {
                     ))}
                   </ol>
                   <button type="button" className="text-link" disabled={busy} onMouseDown={(event) => event.preventDefault()} onClick={goBack}>
-                    <ArrowLeft size={16} />
                     Back
                   </button>
                 </div>
@@ -312,7 +310,6 @@ export function RifleConfigurator({ terms, client }: Props) {
                   </label>
                   <button type="submit" className="button red" disabled={quoteReason !== "" || busy}>
                     {busy ? "Sending…" : "Submit"}
-                    <ArrowUpRight size={18} />
                   </button>
                 </form>
                   </div>
@@ -326,7 +323,6 @@ export function RifleConfigurator({ terms, client }: Props) {
               {error}
             </div>
           ) : null}
-
 
         </section>
       </div>

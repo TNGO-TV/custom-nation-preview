@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HouseQuote } from "@/components/house-quote";
 import {
   voereBody,
@@ -59,7 +58,6 @@ function VoerePhotoSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -68,7 +66,6 @@ function VoerePhotoSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}

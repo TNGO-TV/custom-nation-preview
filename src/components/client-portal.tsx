@@ -1,5 +1,10 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, FileText, FolderUp, MessagesSquare, RefreshCw, Truck } from "lucide-react";
+import {
+  FileText,
+  FolderUp,
+  MessagesSquare,
+  RefreshCw,
+  Truck,
+} from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
 import { DeliveryCard } from "@/components/delivery-card";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
@@ -237,7 +242,7 @@ export function ClientPortal() {
               </span>
               <strong>{String(data.journeys.filter((j: any) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
               <small>
-                View your progress <ArrowUpRight size={14} />
+                View your progress
               </small>
             </button>
             <button type="button" onClick={() => setTab("documents")}>
@@ -262,7 +267,7 @@ export function ClientPortal() {
               <div className="subheading">
                 <h3>{data.journeys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
                 <button className="text-link" type="button" onClick={() => setTab("deliveries")}>
-                  View all <ArrowRight size={16} />
+                  View all
                 </button>
               </div>
               <JourneyTabs journeys={data.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
@@ -280,7 +285,6 @@ export function ClientPortal() {
                     <strong>Your documents</strong>
                     <small>Quotations & invoices</small>
                   </span>
-                  <ArrowUpRight size={18} />
                 </button>
                 <button type="button" onClick={() => setTab("paperwork")}>
                   <FolderUp />
@@ -288,7 +292,6 @@ export function ClientPortal() {
                     <strong>Paperwork</strong>
                     <small>ID, competency, proof of submissions</small>
                   </span>
-                  <ArrowUpRight size={18} />
                 </button>
                 <button type="button" onClick={() => setTab("messages")}>
                   <MessagesSquare />
@@ -296,7 +299,6 @@ export function ClientPortal() {
                     <strong>Speak to the team</strong>
                     <small>Your direct conversation</small>
                   </span>
-                  <ArrowUpRight size={18} />
                 </button>
               </div>
               {outstanding > 0 ? <p className="field-help">Outstanding invoices: {money(outstanding)}. Paid by local bank transfer when staff issue an invoice.</p> : null}
@@ -365,7 +367,7 @@ export function ClientPortal() {
                   </button>
                 ) : null}
                 <a className="text-link" href={`/account/documents/${d.id}`}>
-                  Open document <ArrowUpRight size={16} />
+                  Open document
                 </a>
               </article>
             ))}
@@ -477,7 +479,6 @@ export function ClientPortal() {
               <span>The team can read and reply from Operations.</span>
               <button className="button red small" disabled={busy}>
                 {busy ? "Sending…" : "Send message"}
-                <ArrowUpRight size={16} />
               </button>
             </div>
           </form>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { salesFor } from "@/lib/brand-sales";
@@ -104,7 +103,7 @@ function BrandTileQuote({ brandSlug, tile }: { brandSlug: string; tile: BrandTil
       ) : signedIn ? (
         <>
           <button type="button" className="button red" disabled={busy} onClick={() => void requestQuote()}>
-            Request a quote <ArrowUpRight size={18} />
+            Request a quote
           </button>
           {error ? (
             <p className="brand-product-note" role="alert">
@@ -114,11 +113,11 @@ function BrandTileQuote({ brandSlug, tile }: { brandSlug: string; tile: BrandTil
         </>
       ) : loading ? (
         <button type="button" className="button red" disabled>
-          Sign in to get a quote <ArrowUpRight size={18} />
+          Sign in to get a quote
         </button>
       ) : (
         <Link className="button red" href="/account">
-          Sign in to get a quote <ArrowUpRight size={18} />
+          Sign in to get a quote
         </Link>
       )}
     </div>

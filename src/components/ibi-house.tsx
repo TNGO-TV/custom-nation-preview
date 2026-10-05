@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { ProductCard } from "@/components/product-card";
@@ -287,7 +286,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
         <section className="house-deals-actions ibi-cta-row" aria-label="IBI next steps">
           {ibiCtaButtons.map((cta) => (
             <Link key={cta.href} className="button red" href={cta.href}>
-              {cta.label} <ArrowUpRight size={18} />
+              {cta.label}
             </Link>
           ))}
         </section>

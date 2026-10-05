@@ -1,7 +1,13 @@
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
-import { safeMedia } from "@/lib/cms-media";
-import { useEffect, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, FileText, Globe, Plus, RefreshCw, Search, Save, EyeOff } from "lucide-react";
+import {
+  Check,
+  FileText,
+  Globe,
+  Plus,
+  RefreshCw,
+  Search,
+  Save,
+  EyeOff,
+} from "lucide-react";
 import type { Brand, CollectionItem } from "@/lib/catalogue";
 import type { UsaPage } from "@/lib/usa";
 import { normalizeSearch } from "@/lib/catalogue";
@@ -463,7 +469,6 @@ export function ContentManager() {
               <span className={`badge ${record.hasDraft ? "warm" : "neutral"}`}>
                 {record.visible ? (record.hasDraft ? "Published · draft changes" : "Published") : "Unpublished draft"}
               </span>
-              <ArrowUpRight size={18} />
             </button>
           );
         })}

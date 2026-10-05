@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { ArrowUpRight } from "lucide-react";
+import {
+  useState,
+  type FormEvent } from "react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 
@@ -107,7 +108,7 @@ export function HouseQuote({
               {busy ? "Sending…" : "Request a quote"}
             </button>
             <Link className="button outline" href={builderHref}>
-              {builderLabel} <ArrowUpRight size={18} />
+              {builderLabel}
             </Link>
           </div>
         </form>

@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { HomeArcBand } from "@/components/home-arc-band";
 import { HomeBrandsBand } from "@/components/home-brands-band";
 import { HomeSaUsaBand, HomeVisionBand, HomeWhyUsBand } from "@/components/home-story-bands";
@@ -62,7 +61,7 @@ export function FullHome() {
             ) : null}
             <div className="actions">
               <Link className="button red" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                Build a rifle
               </Link>
             </div>
           </div>

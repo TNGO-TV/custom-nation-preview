@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
 import { HouseQuote } from "@/components/house-quote";
 import { salesFor } from "@/lib/brand-sales";
@@ -43,7 +42,6 @@ function GrayboeColourSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -52,7 +50,6 @@ function GrayboeColourSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}

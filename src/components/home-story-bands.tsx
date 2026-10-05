@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { HOME_SA_USA, HOME_VISION, HOME_WHY_US } from "@/lib/home-brief";
 
@@ -52,7 +51,7 @@ export function HomeSaUsaBand() {
         ))}
         <div className="actions">
           <Link className="button red" href={HOME_SA_USA.cta.href}>
-            {HOME_SA_USA.cta.label} <ArrowUpRight size={18} />
+            {HOME_SA_USA.cta.label}
           </Link>
         </div>
       </div>

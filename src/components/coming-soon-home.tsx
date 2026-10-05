@@ -1,4 +1,4 @@
-import { Mail, Phone, ArrowUpRight } from "lucide-react";
+import {Mail, Phone} from "lucide-react";
 import { ComingSoonFooter, ComingSoonHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
 
@@ -47,7 +47,7 @@ export function ComingSoonHome() {
                 rel="noreferrer"
                 className="coming-soon-portal"
               >
-                Instagram <ArrowUpRight size={15} />
+                Instagram
               </a>
             </div>
           </div>

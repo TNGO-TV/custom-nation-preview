@@ -1,5 +1,5 @@
-import { usePublishedContent } from "@/lib/use-published-content";
-import { ArrowUpRight } from "lucide-react";
+import {
+  usePublishedContent } from "@/lib/use-published-content";
 import { Link } from "@/components/site-chrome";
 import { HomeFrame } from "@/components/home-frame";
 import { articleDate } from "@/lib/news";
@@ -67,7 +67,7 @@ export function NewsSidebar() {
       )}
       <div className="news-desk-foot">
         <Link className="text-link" href="/news">
-          {more ? "All news" : "News"} <ArrowUpRight size={16} />
+          {more ? "All news" : "News"}
         </Link>
       </div>
     </aside>

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
@@ -25,7 +24,7 @@ export function ProductCard({
         <span className="product-index">
           {String(index + 1).padStart(2, "0")} / {item.brand.toUpperCase()}
         </span>
-        {live ? null : <ArrowUpRight className="product-arrow" size={20} />}
+        {live ? null :}
         {item.image ? (
           <img
             src={item.image}
@@ -47,7 +46,6 @@ export function ProductCard({
         </div>
         {quoting ? null : (
           <span className="round-arrow">
-            <ArrowRight size={18} />
           </span>
         )}
       </div>
@@ -140,7 +138,7 @@ function ShelfQuote({ item, live }: { item: CollectionItem; live?: ShelfLive | n
             disabled={!signedIn || loading || busy}
             onClick={() => void requestQuote()}
           >
-            {busy ? "Sending…" : "Request a quote"} <ArrowUpRight size={16} />
+            {busy ? "Sending…" : "Request a quote"}
           </button>
           {error ? (
             <p className="shelf-quote-status" role="alert">

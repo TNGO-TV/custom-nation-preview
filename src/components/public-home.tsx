@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { HomeArcBand } from "@/components/home-arc-band";
 import { HomeBrandsBand } from "@/components/home-brands-band";
 import { HomeSaUsaBand, HomeVisionBand, HomeWhyUsBand } from "@/components/home-story-bands";
@@ -31,10 +30,10 @@ export function PublicHome() {
             <p>{PUBLIC_BRAND_LINE}</p>
             <div className="public-hero-actions">
               <Link className="button red" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                Build a rifle
               </Link>
               <Link className="button white" href="/brands">
-                See the brands <ArrowUpRight size={18} />
+                See the brands
               </Link>
             </div>
           </div>

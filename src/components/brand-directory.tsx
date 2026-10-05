@@ -1,6 +1,4 @@
-import { usePublishedContent } from "@/lib/use-published-content";
-import { useState } from "react";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";
 import { associatedLine } from "@/lib/associated-sales";
@@ -125,11 +123,11 @@ function BrandCardInner({
         <p>{line}</p>
         {linked ? (
           <span>
-            Meet {b.shortName} <ArrowUpRight size={14} />
+            Meet {b.shortName}
           </span>
         ) : (
           <Link href="/customise">
-            Fit it in the build <ArrowUpRight size={14} />
+            Fit it in the build
           </Link>
         )}
       </div>

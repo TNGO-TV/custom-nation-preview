@@ -1,5 +1,8 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode } from "react";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
@@ -286,7 +289,6 @@ function ChassisSlider({ label, slides }: { label: string; slides: readonly Chas
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -295,7 +297,6 @@ function ChassisSlider({ label, slides }: { label: string; slides: readonly Chas
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}

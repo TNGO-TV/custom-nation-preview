@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
@@ -274,7 +273,6 @@ function FalconSlider({ frames, label }: { frames: readonly Frame[]; label: stri
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -283,7 +281,6 @@ function FalconSlider({ frames, label }: { frames: readonly Frame[]; label: stri
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}
@@ -403,7 +400,7 @@ export function FalconHouse({ brand }: { brand: Brand }) {
             built to be in medal position.
           </p>
           <Link className="button red" href="/customise">
-            Build a rifle <ArrowUpRight size={18} />
+            Build a rifle
           </Link>
         </div>
       </section>

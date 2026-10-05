@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import {
@@ -98,7 +97,6 @@ function ArcPhotoSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(-1)}
             >
-              <ChevronLeft size={22} />
             </button>
             <button
               type="button"
@@ -107,7 +105,6 @@ function ArcPhotoSlider({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => step(1)}
             >
-              <ChevronRight size={22} />
             </button>
           </>
         ) : null}

@@ -1,4 +1,3 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { specialPriceLabel, type SpecialPublic } from "@/lib/catalogue";
 import { salesPage, type SalesPageLayout } from "@/lib/sales-page";
@@ -16,10 +15,10 @@ export function SalesIndex({
         <p>{layout.emptyBody}</p>
         <div className="actions">
           <Link className="button red" href={layout.ctaHref}>
-            {layout.ctaLabel} <ArrowUpRight size={19} />
+            {layout.ctaLabel}
           </Link>
           <Link className="text-link" href={layout.secondaryHref}>
-            {layout.secondaryLabel} <ArrowUpRight size={18} />
+            {layout.secondaryLabel}
           </Link>
         </div>
       </section>
@@ -54,7 +53,6 @@ export function SalesOfferCard({ offer }: { offer: SpecialPublic }) {
           <span className="special-price">{specialPriceLabel(offer.priceCents)}</span>
         </div>
         <span className="round-arrow">
-          <ArrowRight size={18} />
         </span>
       </div>
     </Link>
@@ -90,7 +88,7 @@ export function SalesOfferDetail({ offer }: { offer: SpecialPublic }) {
           ) : null}
           {offer.terms ? <p className="special-terms">{offer.terms}</p> : null}
           <Link className="button red" href="/customise">
-            Build Your Rifle <ArrowUpRight size={19} />
+            Build Your Rifle
           </Link>
         </div>
       </div>

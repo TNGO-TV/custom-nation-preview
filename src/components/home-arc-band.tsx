@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { Link } from "@/components/site-chrome";
 import { ARC_HOME_BANNER } from "@/lib/home-brief";
@@ -31,7 +30,7 @@ export function HomeArcBand() {
         ))}
         <div className="home-arc-specials">
           <Link className="button red" href="/specials">
-            See specials <ArrowUpRight size={18} />
+            See specials
           </Link>
         </div>
       </div>

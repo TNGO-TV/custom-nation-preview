@@ -58,10 +58,9 @@ export const ibiRimfireDropInCopy = [
 
 export const ibiRimfireDropInLogos: HousePartner[] = [
   { name: "Tikka", logo: `${IBI_LOGOS}/tikka.jpg` },
-  { name: "CZ", logo: `${IBI_LOGOS}/cz.png` },
-  { name: "Ruger", logo: `${IBI_LOGOS}/ruger.png` },
   { name: "Bergara" },
-  { name: "Ruger 10/22" },
+  { name: "CZ", logo: `${IBI_LOGOS}/cz.png` },
+  { name: "Ruger 10/22", logo: `${IBI_LOGOS}/ruger.png` },
 ];
 
 export const ibiRimfirePrefit = ["Deuce 2.0", "RimX"] as const;

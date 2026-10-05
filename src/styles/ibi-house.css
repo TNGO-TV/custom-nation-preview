@@ -1,5 +1,21 @@
 /* IBI Precision Systems house — Zenas sheet 2026-10-05 */
 
+/* Hero: image + mindset line only — no shade/title/CTA */
+.house-ibi .ibi-hero .brand-cinematic-copy.ibi-hero-line {
+  padding-top: 48px;
+  padding-bottom: 36px;
+  max-width: 48rem;
+}
+
+.house-ibi .ibi-hero .ibi-hero-line p {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f3ed;
+  text-shadow: 0 1px 2px #111814cc, 0 0 18px #11181499;
+}
+
 .house-ibi .ibi-body {
   display: flex;
   flex-direction: column;

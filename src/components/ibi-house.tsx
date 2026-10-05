@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { BrandHouseClose } from "@/components/brand-editorial";
 import { HouseQuote } from "@/components/house-quote";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { ProductCard } from "@/components/product-card";
@@ -107,25 +106,16 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
   return (
     <main id="main" className="brand-house house-ibi fit-cover">
-      {/* 1. Hero */}
-      <section className="brand-cinematic">
+      {/* 1. Hero — image + line only (no shade / origin / title / CTA) */}
+      <section className="brand-cinematic ibi-hero" aria-label="IBI hero">
         <img
           className="brand-cinematic-image"
           src={ibiHero}
           alt={brand.heroAlt || brand.name}
           fetchPriority="high"
         />
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            {brand.origin}
-          </p>
-          <h1>{brand.name}</h1>
+        <div className="wrap brand-cinematic-copy ibi-hero-line">
           <p>{ibiMindset}</p>
-          <Link className="button red" href="/customise">
-            Build with IBI <ArrowUpRight size={18} />
-          </Link>
         </div>
       </section>
 
@@ -148,15 +138,9 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           ))}
         </section>
 
-        {/* 6. Deuce banner */}
+        {/* 6. Deuce 2.0 banner (new pack only) */}
         <figure className="ibi-banner">
-          {ibiDeuceBanner.src ? (
-            <img src={ibiDeuceBanner.src} alt={ibiDeuceBanner.alt} loading="lazy" decoding="async" />
-          ) : (
-            <div className="ibi-placeholder-frame" role="img" aria-label="IBI Deuce 2.0 banner pending">
-              PLACEHOLDER — IBI Deuce 2.0 banner
-            </div>
-          )}
+          <img src={ibiDeuceBanner.src} alt={ibiDeuceBanner.alt} loading="lazy" decoding="async" />
         </figure>
 
         {/* 7. | BARRELS */}
@@ -309,7 +293,6 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           builderLabel="Build your rifle"
         />
       </div>
-      <BrandHouseClose href="/customise" />
     </main>
   );
 }

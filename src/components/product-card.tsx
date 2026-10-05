@@ -24,7 +24,6 @@ export function ProductCard({
         <span className="product-index">
           {String(index + 1).padStart(2, "0")} / {item.brand.toUpperCase()}
         </span>
-        {live ? null :}
         {item.image ? (
           <img
             src={item.image}

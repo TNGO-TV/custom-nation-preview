@@ -77,11 +77,10 @@ function GrayboeModelBlock({
     >
       <div className="grayboe-model-info">
         <div className="grayboe-model-intro">
-          <p className="eyebrow">
-            <span className="red-line" />
-            Grayboe
-          </p>
-          <h2 id={`grayboe-${model.id}-title`}>| {model.name}</h2>
+          <h2 id={`grayboe-${model.id}-title`} className="grayboe-model-title">
+            <span className="title-rule" aria-hidden="true" />
+            {model.name}
+          </h2>
           {model.kicker ? <h3>{model.kicker}</h3> : null}
           <p>{model.intro}</p>
         </div>

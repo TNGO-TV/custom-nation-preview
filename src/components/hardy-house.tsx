@@ -91,7 +91,7 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
   return (
     <article id={model.id} className="hardy-model" aria-label={model.headline}>
       <div className="hardy-model-copy">
-        <div className="hardy-logo-slot">
+        <h3 className="hardy-logo-title">
           <img
             src={photoSrc(model.logo)}
             alt={model.headline}
@@ -99,10 +99,6 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
             decoding="async"
             {...hardyImageSize(model.logo)}
           />
-        </div>
-        <h3 className="hardy-name">
-          <span className="hardy-rule" aria-hidden="true" />
-          {model.headline}
         </h3>
         <div className="house-tablist" role="tablist" aria-label={`${model.headline} details`}>
           {MODEL_TABS.map((item) => (

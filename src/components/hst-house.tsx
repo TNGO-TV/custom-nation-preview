@@ -64,11 +64,10 @@ export function HstHouse({ brand }: { brand: Brand }) {
                     <img src={image} alt={model.name} />
                   </figure>
                   <div>
-                    <p className="eyebrow">
-                      <span className="red-line" />
-                      HST Mechanik
-                    </p>
-                    <h3>{model.name}</h3>
+                    <h3 className="hst-model-title">
+                      <span className="title-rule" aria-hidden="true" />
+                      {model.name}
+                    </h3>
                     {model.line ? <p>{model.line}</p> : null}
                   </div>
                 </article>

@@ -19,17 +19,15 @@ export function HomeVisionBand() {
 export function HomeWhyUsBand() {
   return (
     <section className="home-why-band" aria-label="Why us">
-      <div className="wrap">
+      <div className="wrap home-why-inner">
         <div className="eyebrow">
           <span className="red-line" />
           {HOME_WHY_US.eyebrow}
         </div>
-        <ul className="home-why-list">
-          {HOME_WHY_US.bullets.map((item) => (
-            <li key={item}>
-              <span className="home-why-mark" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
+        <p className="home-why-lead">{HOME_WHY_US.lead}</p>
+        <ul className="home-why-facts">
+          {HOME_WHY_US.facts.map((item) => (
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </div>

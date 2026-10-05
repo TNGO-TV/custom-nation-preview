@@ -1,0 +1,142 @@
+/* American Rifle Company house — Zenas sheet 2026-10-05 */
+
+/* Hero: image + overlay line only */
+.house-arc .arc-hero .brand-cinematic-copy.arc-hero-line {
+  padding-top: 48px;
+  padding-bottom: 36px;
+  max-width: 48rem;
+}
+
+.house-arc .arc-hero .arc-hero-line p {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f3ed;
+  text-shadow: 0 1px 2px #111814cc, 0 0 18px #11181499;
+}
+
+.house-arc .arc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 40px gap below hero → logo */
+.house-arc .arc-logo-slot {
+  margin-top: 40px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+
+.house-arc .arc-logo-slot img {
+  max-width: 220px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.house-arc .arc-mission,
+.house-arc .arc-product,
+.house-arc .arc-hotspot-shell,
+.house-arc .arc-lifestyle {
+  margin-top: 36px;
+}
+
+.house-arc .arc-mission p,
+.house-arc .arc-product > p {
+  max-width: 46rem;
+  line-height: 1.7;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.house-arc .arc-product h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Split rows: media + tabs */
+.house-arc .arc-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 28px;
+}
+
+/* Coup tabs limited to half page width (left column) */
+.house-arc .arc-coup-tabs {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.house-arc .arc-split-media .house-photo-scroller {
+  margin: 0;
+}
+
+.house-arc .arc-split-tabs.house-tabs {
+  padding: 0;
+  border-top: none;
+}
+
+.house-arc .arc-spec-list {
+  list-style: disc;
+  margin: 12px 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 48rem;
+}
+
+.house-arc .arc-spec-list li {
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.house-arc .arc-bolt-face {
+  margin: 0;
+  background: #eeede7;
+  padding: 16px;
+  border: 1px solid var(--border, rgba(17, 24, 20,.12));
+}
+
+.house-arc .arc-bolt-face img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+}
+
+.house-arc .arc-hotspot-shell .hotspot-banner + .hotspot-banner {
+  margin-top: 24px;
+}
+
+@media (max-width: 960px) {
+  /* Stack: slider first, then tabs (Coup uses order so right media comes first) */
+  .house-arc .arc-split {
+    grid-template-columns: 1fr;
+  }
+
+  .house-arc .arc-split-xylo .arc-split-media {
+    order: 1;
+  }
+
+  .house-arc .arc-split-xylo .arc-split-tabs {
+    order: 2;
+  }
+
+  .house-arc .arc-split-coup .arc-split-media {
+    order: 1;
+  }
+
+  .house-arc .arc-split-coup .arc-split-tabs {
+    order: 2;
+  }
+}

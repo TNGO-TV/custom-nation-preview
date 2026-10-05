@@ -17,6 +17,7 @@ import { Route as CalculatorRouteImport } from './routes/calculator'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CustomiseRouteImport } from './routes/customise'
 import { Route as ExperienceRouteImport } from './routes/experience'
+import { Route as GetTriggeredRouteImport } from './routes/get-triggered'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as OperationsRouteImport } from './routes/operations'
 import { Route as OpticsRouteImport } from './routes/optics'
@@ -24,15 +25,14 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
 import { Route as SuppressorsRouteImport } from './routes/suppressors'
-import { Route as GetTriggeredRouteImport } from './routes/get-triggered'
-import { Route as GoCustomActionsRouteImport } from './routes/go-custom_.actions'
-import { Route as GoCustomBarrelsRouteImport } from './routes/go-custom_.barrels'
-import { Route as GoCustomBarreledActionsRouteImport } from './routes/go-custom_.barreled-actions'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
 import { Route as UsaRouteImport } from './routes/usa'
 import { Route as BrandsSlugRouteImport } from './routes/brands_.$slug'
 import { Route as CollectionSlugRouteImport } from './routes/collection.$slug'
+import { Route as GoCustomActionsRouteImport } from './routes/go-custom_.actions'
+import { Route as GoCustomBarreledActionsRouteImport } from './routes/go-custom_.barreled-actions'
+import { Route as GoCustomBarrelsRouteImport } from './routes/go-custom_.barrels'
 import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
 import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
 import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
@@ -78,6 +78,11 @@ const ExperienceRoute = ExperienceRouteImport.update({
   path: '/experience',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GetTriggeredRoute = GetTriggeredRouteImport.update({
+  id: '/get-triggered',
+  path: '/get-triggered',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NewsRoute = NewsRouteImport.update({
   id: '/news',
   path: '/news',
@@ -113,26 +118,6 @@ const SuppressorsRoute = SuppressorsRouteImport.update({
   path: '/suppressors',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GetTriggeredRoute = GetTriggeredRouteImport.update({
-  id: '/get-triggered',
-  path: '/get-triggered',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GoCustomActionsRoute = GoCustomActionsRouteImport.update({
-  id: '/go-custom_/actions',
-  path: '/go-custom/actions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GoCustomBarrelsRoute = GoCustomBarrelsRouteImport.update({
-  id: '/go-custom_/barrels',
-  path: '/go-custom/barrels',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GoCustomBarreledActionsRoute = GoCustomBarreledActionsRouteImport.update({
-  id: '/go-custom_/barreled-actions',
-  path: '/go-custom/barreled-actions',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -156,6 +141,21 @@ const BrandsSlugRoute = BrandsSlugRouteImport.update({
 const CollectionSlugRoute = CollectionSlugRouteImport.update({
   id: '/collection/$slug',
   path: '/collection/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomActionsRoute = GoCustomActionsRouteImport.update({
+  id: '/go-custom_/actions',
+  path: '/go-custom/actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomBarreledActionsRoute = GoCustomBarreledActionsRouteImport.update({
+  id: '/go-custom_/barreled-actions',
+  path: '/go-custom/barreled-actions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoCustomBarrelsRoute = GoCustomBarrelsRouteImport.update({
+  id: '/go-custom_/barrels',
+  path: '/go-custom/barrels',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NewsSlugRoute = NewsSlugRouteImport.update({
@@ -188,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -195,15 +196,14 @@ export interface FileRoutesByFullPath {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
-  '/get-triggered': typeof GetTriggeredRoute
-  '/go-custom/actions': typeof GoCustomActionsRoute
-  '/go-custom/barrels': typeof GoCustomBarrelsRoute
-  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/go-custom/actions': typeof GoCustomActionsRoute
+  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
+  '/go-custom/barrels': typeof GoCustomBarrelsRoute
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
@@ -218,6 +218,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -225,15 +226,14 @@ export interface FileRoutesByTo {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
-  '/get-triggered': typeof GetTriggeredRoute
-  '/go-custom/actions': typeof GoCustomActionsRoute
-  '/go-custom/barrels': typeof GoCustomBarrelsRoute
-  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/go-custom/actions': typeof GoCustomActionsRoute
+  '/go-custom/barreled-actions': typeof GoCustomBarreledActionsRoute
+  '/go-custom/barrels': typeof GoCustomBarrelsRoute
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
@@ -249,6 +249,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/customise': typeof CustomiseRoute
   '/experience': typeof ExperienceRoute
+  '/get-triggered': typeof GetTriggeredRoute
   '/news': typeof NewsRoute
   '/operations': typeof OperationsRoute
   '/optics': typeof OpticsRoute
@@ -256,15 +257,14 @@ export interface FileRoutesById {
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
   '/suppressors': typeof SuppressorsRoute
-  '/get-triggered': typeof GetTriggeredRoute
-  '/go-custom_/actions': typeof GoCustomActionsRoute
-  '/go-custom_/barrels': typeof GoCustomBarrelsRoute
-  '/go-custom_/barreled-actions': typeof GoCustomBarreledActionsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/usa': typeof UsaRoute
   '/brands_/$slug': typeof BrandsSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
+  '/go-custom_/actions': typeof GoCustomActionsRoute
+  '/go-custom_/barreled-actions': typeof GoCustomBarreledActionsRoute
+  '/go-custom_/barrels': typeof GoCustomBarrelsRoute
   '/news_/$slug': typeof NewsSlugRoute
   '/operations_/sa-usa': typeof OperationsSaUsaRoute
   '/specials_/$slug': typeof SpecialsSlugRoute
@@ -281,6 +281,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -288,15 +289,14 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
-    | '/get-triggered'
-    | '/go-custom/actions'
-    | '/go-custom/barrels'
-    | '/go-custom/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
     | '/brands/$slug'
     | '/collection/$slug'
+    | '/go-custom/actions'
+    | '/go-custom/barreled-actions'
+    | '/go-custom/barrels'
     | '/news/$slug'
     | '/operations/sa-usa'
     | '/specials/$slug'
@@ -311,6 +311,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -318,15 +319,14 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
-    | '/get-triggered'
-    | '/go-custom/actions'
-    | '/go-custom/barrels'
-    | '/go-custom/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
     | '/brands/$slug'
     | '/collection/$slug'
+    | '/go-custom/actions'
+    | '/go-custom/barreled-actions'
+    | '/go-custom/barrels'
     | '/news/$slug'
     | '/operations/sa-usa'
     | '/specials/$slug'
@@ -341,6 +341,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/customise'
     | '/experience'
+    | '/get-triggered'
     | '/news'
     | '/operations'
     | '/optics'
@@ -348,15 +349,14 @@ export interface FileRouteTypes {
     | '/sale'
     | '/specials'
     | '/suppressors'
-    | '/get-triggered'
-    | '/go-custom_/actions'
-    | '/go-custom_/barrels'
-    | '/go-custom_/barreled-actions'
     | '/terms'
     | '/terms-of-use'
     | '/usa'
     | '/brands_/$slug'
     | '/collection/$slug'
+    | '/go-custom_/actions'
+    | '/go-custom_/barreled-actions'
+    | '/go-custom_/barrels'
     | '/news_/$slug'
     | '/operations_/sa-usa'
     | '/specials_/$slug'
@@ -372,6 +372,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CustomiseRoute: typeof CustomiseRoute
   ExperienceRoute: typeof ExperienceRoute
+  GetTriggeredRoute: typeof GetTriggeredRoute
   NewsRoute: typeof NewsRoute
   OperationsRoute: typeof OperationsRoute
   OpticsRoute: typeof OpticsRoute
@@ -379,15 +380,14 @@ export interface RootRouteChildren {
   SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
   SuppressorsRoute: typeof SuppressorsRoute
-  GetTriggeredRoute: typeof GetTriggeredRoute
-  GoCustomActionsRoute: typeof GoCustomActionsRoute
-  GoCustomBarrelsRoute: typeof GoCustomBarrelsRoute
-  GoCustomBarreledActionsRoute: typeof GoCustomBarreledActionsRoute
   TermsRoute: typeof TermsRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
   UsaRoute: typeof UsaRoute
   BrandsSlugRoute: typeof BrandsSlugRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
+  GoCustomActionsRoute: typeof GoCustomActionsRoute
+  GoCustomBarreledActionsRoute: typeof GoCustomBarreledActionsRoute
+  GoCustomBarrelsRoute: typeof GoCustomBarrelsRoute
   NewsSlugRoute: typeof NewsSlugRoute
   OperationsSaUsaRoute: typeof OperationsSaUsaRoute
   SpecialsSlugRoute: typeof SpecialsSlugRoute
@@ -452,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperienceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/get-triggered': {
+      id: '/get-triggered'
+      path: '/get-triggered'
+      fullPath: '/get-triggered'
+      preLoaderRoute: typeof GetTriggeredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/news': {
       id: '/news'
       path: '/news'
@@ -501,34 +508,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuppressorsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/get-triggered': {
-      id: '/get-triggered'
-      path: '/get-triggered'
-      fullPath: '/get-triggered'
-      preLoaderRoute: typeof GetTriggeredRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/go-custom_/actions': {
-      id: '/go-custom_/actions'
-      path: '/go-custom/actions'
-      fullPath: '/go-custom/actions'
-      preLoaderRoute: typeof GoCustomActionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/go-custom_/barrels': {
-      id: '/go-custom_/barrels'
-      path: '/go-custom/barrels'
-      fullPath: '/go-custom/barrels'
-      preLoaderRoute: typeof GoCustomBarrelsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/go-custom_/barreled-actions': {
-      id: '/go-custom_/barreled-actions'
-      path: '/go-custom/barreled-actions'
-      fullPath: '/go-custom/barreled-actions'
-      preLoaderRoute: typeof GoCustomBarreledActionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -562,6 +541,27 @@ declare module '@tanstack/react-router' {
       path: '/collection/$slug'
       fullPath: '/collection/$slug'
       preLoaderRoute: typeof CollectionSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/actions': {
+      id: '/go-custom_/actions'
+      path: '/go-custom/actions'
+      fullPath: '/go-custom/actions'
+      preLoaderRoute: typeof GoCustomActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/barreled-actions': {
+      id: '/go-custom_/barreled-actions'
+      path: '/go-custom/barreled-actions'
+      fullPath: '/go-custom/barreled-actions'
+      preLoaderRoute: typeof GoCustomBarreledActionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/go-custom_/barrels': {
+      id: '/go-custom_/barrels'
+      path: '/go-custom/barrels'
+      fullPath: '/go-custom/barrels'
+      preLoaderRoute: typeof GoCustomBarrelsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/news_/$slug': {
@@ -604,6 +604,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CustomiseRoute: CustomiseRoute,
   ExperienceRoute: ExperienceRoute,
+  GetTriggeredRoute: GetTriggeredRoute,
   NewsRoute: NewsRoute,
   OperationsRoute: OperationsRoute,
   OpticsRoute: OpticsRoute,
@@ -611,15 +612,14 @@ const rootRouteChildren: RootRouteChildren = {
   SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
   SuppressorsRoute: SuppressorsRoute,
-  GetTriggeredRoute: GetTriggeredRoute,
-  GoCustomActionsRoute: GoCustomActionsRoute,
-  GoCustomBarrelsRoute: GoCustomBarrelsRoute,
-  GoCustomBarreledActionsRoute: GoCustomBarreledActionsRoute,
   TermsRoute: TermsRoute,
   TermsOfUseRoute: TermsOfUseRoute,
   UsaRoute: UsaRoute,
   BrandsSlugRoute: BrandsSlugRoute,
   CollectionSlugRoute: CollectionSlugRoute,
+  GoCustomActionsRoute: GoCustomActionsRoute,
+  GoCustomBarreledActionsRoute: GoCustomBarreledActionsRoute,
+  GoCustomBarrelsRoute: GoCustomBarrelsRoute,
   NewsSlugRoute: NewsSlugRoute,
   OperationsSaUsaRoute: OperationsSaUsaRoute,
   SpecialsSlugRoute: SpecialsSlugRoute,

@@ -61,9 +61,7 @@ export const ibiCentrefireContours = [
   },
 ] as const;
 
-/** Custom-action list not supplied — empty labeled placeholder only. */
-export const ibiCentrefirePrefitPlaceholder =
-  "Custom-action logos — list not supplied (ask Zenas)";
+/** Centrefire Prefit custom-action logos: list not supplied yet — strip is hidden on the page until it is. */
 
 export const ibiRimfireDropInCopy = [
   "Premium 416R German stainless steel, each barrel is rigorously honed and hand-lapped for custom-level shot-to-shot consistency—no compromise needed.",

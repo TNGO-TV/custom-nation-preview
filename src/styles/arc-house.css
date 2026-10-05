@@ -1,19 +1,56 @@
 /* American Rifle Company house — Zenas sheet 2026-10-05 */
 
-/* Hero: image + overlay line only */
-.house-arc .arc-hero .brand-cinematic-copy.arc-hero-line {
-  padding-top: 48px;
-  padding-bottom: 36px;
-  max-width: 48rem;
+/* Hero: hotspot banner shell at the top (full-bleed dark band), line strip below — no chrome label. */
+.house-arc .arc-hero.arc-hotspot-shell {
+  margin: 0;
+  background: #0b0c0c;
+}
+
+.house-arc .arc-hero .hotspot-canvas {
+  width: min(100%, 1600px);
+  aspect-ratio: 1600 / 500;
+  background: #0b0c0c;
+}
+
+/* Published arc/arc-* banners: hide the banner-name label; keep the pin toggle overlaid on the canvas. */
+.house-arc .arc-hero .hotspot-banner {
+  position: relative;
+  width: min(100%, 1600px);
+  margin-inline: auto;
+}
+
+.house-arc .arc-hero .hotspot-banner-bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  margin: 0;
+}
+
+.house-arc .arc-hero .hotspot-banner-bar p {
+  display: none;
+}
+
+.house-arc .arc-hero .hotspot-banner-bar button {
+  border-color: #f4f3ed99;
+  color: #f4f3ed;
+  background: #0b0c0ccc;
+}
+
+.house-arc .arc-hero .hotspot-banner + .hotspot-banner {
+  margin-top: 0;
+}
+
+.house-arc .arc-hero .arc-hero-line {
+  padding: 18px 0 22px;
 }
 
 .house-arc .arc-hero .arc-hero-line p {
   margin: 0;
-  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-size: clamp(0.95rem, 2.2vw, 1.35rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #f4f3ed;
-  text-shadow: 0 1px 2px #111814cc, 0 0 18px #11181499;
 }
 
 .house-arc .arc-body {
@@ -40,7 +77,6 @@
 
 .house-arc .arc-mission,
 .house-arc .arc-product,
-.house-arc .arc-hotspot-shell,
 .house-arc .arc-lifestyle {
   margin-top: 36px;
 }
@@ -99,8 +135,21 @@
   color: var(--ink);
 }
 
+.house-arc .arc-split > * {
+  min-width: 0;
+}
+
+.house-arc .house-tab-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Bolt Face chart: never clip mid-word — scroll sideways when the panel is narrower than the chart. */
 .house-arc .arc-bolt-face {
   margin: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   background: #eeede7;
   padding: 16px;
   border: 1px solid var(--border, rgba(17, 24, 20,.12));
@@ -114,19 +163,12 @@
   background: #fff;
 }
 
-.house-arc .arc-hotspot-shell .hotspot-banner + .hotspot-banner {
-  margin-top: 24px;
-}
-
-/* Reserve 1600×500 even when unpublished (same canvas as sales-page hotspots). */
-.house-arc .arc-hotspot-shell .hotspot-canvas {
-  aspect-ratio: 1600 / 500;
-}
 
 @media (max-width: 960px) {
-  /* Stack: slider first, then tabs (Coup uses order so right media comes first) */
+  /* Stack: slider first, then tabs (Coup uses order so right media comes first).
+     minmax(0, 1fr) so a wide photo track can't blow the column past the viewport. */
   .house-arc .arc-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .house-arc .arc-split-xylo .arc-split-media {
@@ -143,5 +185,17 @@
 
   .house-arc .arc-split-coup .arc-split-tabs {
     order: 2;
+  }
+}
+
+/* Phone: keep the 812px Bolt Face chart at a legible size and let the figure scroll horizontally. */
+@media (max-width: 720px) {
+  .house-arc .arc-bolt-face {
+    padding: 10px;
+  }
+
+  .house-arc .arc-bolt-face img {
+    width: 812px;
+    max-width: none;
   }
 }

@@ -2,8 +2,19 @@ import { collection, type CollectionItem } from "@/lib/catalogue";
 
 const barreled = /barrelled|barreled/i;
 
+/** Combined action cards already cover these singles — keep the shelf to one card per family. */
+const ACTIONS_SHELF_HIDE = new Set([
+  "lone-peak-fuzion",
+  "lone-peak-razor",
+  "terminus-zeus",
+  "terminus-apollo-lite",
+]);
+
 export function shelfItems(kind: "actions" | "barrels" | "barreled-actions" | "optics" | "suppressors" | "triggers") {
-  return collection.filter((item) => matches(kind, item));
+  return collection.filter((item) => matches(kind, item)).filter((item) => {
+    if (kind !== "actions") return true;
+    return !ACTIONS_SHELF_HIDE.has(item.slug);
+  });
 }
 
 function matches(kind: string, item: CollectionItem) {

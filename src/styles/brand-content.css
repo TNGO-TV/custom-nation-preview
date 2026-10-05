@@ -2268,9 +2268,21 @@
   mix-blend-mode: normal;
 }
 
+/* Brand-photography cards: keep index/arrow readable on both light and dark product shots. */
 .product-visual:has(img[src*="brand-photography"]) .product-index,
 .product-visual:has(img[src*="brand-photography"]) .product-arrow {
-  color: #c2ccb7;
+  background: #f9f8f5e8;
+  color: #253129;
+  padding: 7px;
+  box-sizing: content-box;
+}
+.product-visual:has(img[src*="brand-photography"]) .product-index {
+  left: 17px;
+  top: 16px;
+}
+.product-visual:has(img[src*="brand-photography"]) .product-arrow {
+  right: 16px;
+  top: 15px;
 }
 
 /* MDT TAC product house — price cart left, feature tiles right, tabs */

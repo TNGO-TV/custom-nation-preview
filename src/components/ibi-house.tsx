@@ -11,7 +11,6 @@ import {
   ibiBarrelsHeading,
   ibiCentrefireContours,
   ibiCentrefireDropIn,
-  ibiCentrefirePrefitPlaceholder,
   ibiTechnicalSpecsHeading,
   ibiCtaButtons,
   ibiDeuce,
@@ -88,13 +87,7 @@ function ActionRow({
         ))}
       </div>
       <div className="ibi-action-media">
-        {photos.length ? (
-          <HousePhotoScroller photos={photos} label={sliderLabel} />
-        ) : (
-          <div className="ibi-placeholder-frame" role="img" aria-label={`${title} photos pending`}>
-            Photo slider placeholder — {title}
-          </div>
-        )}
+        {photos.length ? <HousePhotoScroller photos={photos} label={sliderLabel} /> : null}
       </div>
     </article>
   );
@@ -160,12 +153,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             <h4>Drop In Barrels available for the following</h4>
             <PartnerLogos partners={ibiCentrefireDropIn} label="Centrefire drop-in fitments" />
           </article>
-          <article>
-            <h4>Prefit Barrels</h4>
-            <div className="ibi-placeholder-logos" role="group" aria-label="Custom-action logos pending">
-              <p className="ibi-placeholder-note">{ibiCentrefirePrefitPlaceholder}</p>
-            </div>
-          </article>
+          {/* Centrefire Prefit custom-action logos hidden until Zenas supplies the list (no placeholder copy). */}
           <div className="ibi-tech-specs">
             <h2 id="ibi-tech-specs-heading">{ibiTechnicalSpecsHeading}</h2>
             <ul className="ibi-contour-row" aria-label="Centrefire technical contour charts">

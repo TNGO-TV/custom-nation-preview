@@ -8,7 +8,6 @@ import {
   arcCoupIntro,
   arcCoupPhotos,
   arcCoupTabs,
-  arcHero,
   arcHeroLine,
   arcHotspotReviewArtwork,
   arcLifestylePhotos,
@@ -30,35 +29,40 @@ import type { Brand } from "@/lib/catalogue";
 type XyloTab = (typeof arcXyloTabs)[number]["id"];
 type CoupTab = (typeof arcCoupTabs)[number]["id"];
 
-/** One 1600×500 slot. Published arc/arc-* banners win; else the static review JPEG fills the canvas (no pins). */
-function ArcHotspotShell() {
+/**
+ * ARC hero = the 1600×500 hotspot shell at the top of the page (no "Hero banner" chrome label).
+ * Published arc/arc-* banners win (pins stay live); else the static review JPEG fills the canvas.
+ * The live-and-let-live line sits in a dark strip directly under the banner so it never covers pins.
+ */
+function ArcHeroHotspot({ alt }: { alt: string }) {
   const { hotspotBanners } = usePublishedContent();
   const banners = asPublishedHotspotBanners(hotspotBanners ?? []).filter(
     (banner) =>
       banner.slug === ARC_HOTSPOT_SLUG_PREFIX || banner.slug.startsWith(`${ARC_HOTSPOT_SLUG_PREFIX}-`),
   );
   return (
-    <section className="arc-hotspot-shell" aria-label="American Rifle Company featured">
+    <section className="arc-hero arc-hotspot-shell" aria-label="American Rifle Company hero">
       {banners.length ? (
         banners.map((banner) => <HotspotBannerView key={banner.slug} banner={banner} />)
       ) : (
         <div className="hotspot-banner">
-          <div className="hotspot-banner-bar">
-            <p>Hero banner</p>
-          </div>
           <div
             className="hotspot-canvas"
             style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
           >
             <img
               src={arcHotspotReviewArtwork}
-              alt=""
+              alt={alt}
               width={HOTSPOT_BANNER_WIDTH}
               height={HOTSPOT_BANNER_HEIGHT}
+              fetchPriority="high"
             />
           </div>
         </div>
       )}
+      <div className="wrap arc-hero-line">
+        <p>{arcHeroLine}</p>
+      </div>
     </section>
   );
 }
@@ -71,18 +75,8 @@ export function ArcHouse({ brand }: { brand: Brand }) {
 
   return (
     <main id="main" className="brand-house house-arc fit-cover">
-      {/* 1. Hero — image + overlay line */}
-      <section className="brand-cinematic arc-hero" aria-label="American Rifle Company hero">
-        <img
-          className="brand-cinematic-image"
-          src={arcHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-        <div className="wrap brand-cinematic-copy arc-hero-line">
-          <p>{arcHeroLine}</p>
-        </div>
-      </section>
+      {/* 1. Hero — hotspot banner shell at top + live-and-let-live line */}
+      <ArcHeroHotspot alt={brand.heroAlt || brand.name} />
 
       <div className="wrap brand-house-body arc-body">
         {/* 2. 40px below: logo + mission */}
@@ -194,10 +188,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
 
-        {/* 5. Hero hotspot banner — static review JPEG until published arc/arc-* banner exists */}
-        <ArcHotspotShell />
-
-        {/* 6. Lifestyle image scroller (one image now; array accepts more later) */}
+        {/* 5. Lifestyle image scroller (one image now; array accepts more later) */}
         <section className="arc-lifestyle" aria-label="American Rifle Company lifestyle">
           <HousePhotoScroller photos={arcLifestylePhotos} label="American Rifle Company lifestyle" />
         </section>

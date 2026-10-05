@@ -25,7 +25,6 @@ export function ProductCard({
         <span className="product-index">
           {String(index + 1).padStart(2, "0")} / {item.brand.toUpperCase()}
         </span>
-        {item.imageKind === "brand" && <span className="product-media-label">Brand mark</span>}
         {live ? null : <ArrowUpRight className="product-arrow" size={20} />}
         {item.image ? (
           <img
@@ -128,24 +127,28 @@ function ShelfQuote({ item, live }: { item: CollectionItem; live?: ShelfLive | n
         <p className="shelf-quote-status" role="status">
           Quote received ({doneId.slice(0, 8).toUpperCase()}).
         </p>
-      ) : signedIn ? (
-        <button type="button" className="button red small" disabled={busy} onClick={() => void requestQuote()}>
-          Request a quote <ArrowUpRight size={16} />
-        </button>
-      ) : loading ? (
-        <button type="button" className="button red small" disabled>
-          Sign in to get a quote <ArrowUpRight size={16} />
-        </button>
       ) : (
-        <Link className="button red small" href="/account">
-          Sign in to get a quote <ArrowUpRight size={16} />
-        </Link>
+        <>
+          {signedIn ? null : (
+            <p className="shelf-quote-status">
+              <Link href="/account">Sign in</Link> to submit.
+            </p>
+          )}
+          <button
+            type="button"
+            className="button red small"
+            disabled={!signedIn || loading || busy}
+            onClick={() => void requestQuote()}
+          >
+            {busy ? "Sending…" : "Request a quote"} <ArrowUpRight size={16} />
+          </button>
+          {error ? (
+            <p className="shelf-quote-status" role="alert">
+              {error}
+            </p>
+          ) : null}
+        </>
       )}
-      {error ? (
-        <p className="shelf-quote-status" role="alert">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }

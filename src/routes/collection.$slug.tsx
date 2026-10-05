@@ -60,7 +60,7 @@ function CollectionItemPage() {
           )}
           <span className="image-caption">
             {item.imageKind === "brand"
-              ? `${item.brand.toUpperCase()} / BRAND MARK`
+              ? item.brand.toUpperCase()
               : item.imageKind === "editorial"
                 ? item.imageAlt
                 : `${item.brand.toUpperCase()} / ${item.category.toUpperCase()}`}

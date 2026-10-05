@@ -9,8 +9,10 @@ import {
   ibiBarrelCards,
   ibiBarrelsCopy,
   ibiBarrelsHeading,
+  ibiCentrefireContours,
   ibiCentrefireDropIn,
   ibiCentrefirePrefitPlaceholder,
+  ibiTechnicalSpecsHeading,
   ibiCtaButtons,
   ibiDeuce,
   ibiDeuceBanner,
@@ -164,6 +166,18 @@ export function IbiHouse({ brand }: { brand: Brand }) {
               <p className="ibi-placeholder-note">{ibiCentrefirePrefitPlaceholder}</p>
             </div>
           </article>
+          <div className="ibi-tech-specs">
+            <h2 id="ibi-tech-specs-heading">{ibiTechnicalSpecsHeading}</h2>
+            <ul className="ibi-contour-row" aria-label="Centrefire technical contour charts">
+              {ibiCentrefireContours.map((chart) => (
+                <li key={chart.src}>
+                  <a href={chart.src} target="_blank" rel="noopener noreferrer">
+                    <img src={chart.src} alt={chart.alt} loading="lazy" decoding="async" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         {/* 9. Rimfire */}

@@ -47,6 +47,20 @@ export const ibiCentrefireDropIn: HousePartner[] = [
   { name: "Bergara" },
 ];
 
+export const ibiTechnicalSpecsHeading = "| Technical Specs";
+
+/** Contour charts for Centrefire — unique assets only (no Mountain Lite). */
+export const ibiCentrefireContours = [
+  {
+    src: `${IBI}/contours/ibi-centrefire-contours-diameters.png`,
+    alt: "IBI Centrefire contours diameters",
+  },
+  {
+    src: `${IBI}/contours/ibi-carbon-blanks-contour-sizes.png`,
+    alt: "IBI carbon blanks contour sizes",
+  },
+] as const;
+
 /** Custom-action list not supplied — empty labeled placeholder only. */
 export const ibiCentrefirePrefitPlaceholder =
   "Custom-action logos — list not supplied (ask Zenas)";

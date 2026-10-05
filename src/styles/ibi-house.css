@@ -1,0 +1,214 @@
+/* IBI Precision Systems house — Zenas sheet 2026-10-05 */
+
+.house-ibi .ibi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 40px gap below hero → logo */
+.house-ibi .ibi-logo-slot {
+  margin-top: 40px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.house-ibi .ibi-logo-slot img {
+  max-width: 160px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.house-ibi .ibi-intro,
+.house-ibi .ibi-story,
+.house-ibi .ibi-barrels,
+.house-ibi .ibi-fitment,
+.house-ibi .ibi-actions,
+.house-ibi .ibi-spec-tabs,
+.house-ibi .ibi-deuce-split,
+.house-ibi .ibi-product-cards,
+.house-ibi .ibi-cta-row,
+.house-ibi .ibi-banner {
+  margin-top: 36px;
+}
+
+.house-ibi .ibi-intro p,
+.house-ibi .ibi-story p,
+.house-ibi .ibi-barrels p,
+.house-ibi .ibi-fitment p {
+  max-width: 46rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.house-ibi .ibi-story h2,
+.house-ibi .ibi-barrels h2,
+.house-ibi .ibi-product-cards h2,
+.house-ibi .ibi-deuce-left h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.house-ibi .ibi-fitment h3 {
+  margin: 0 0 16px;
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.house-ibi .ibi-fitment h4 {
+  margin: 20px 0 12px;
+  font-size: 1.05rem;
+}
+
+.house-ibi .ibi-fitment article + article {
+  margin-top: 28px;
+}
+
+.house-ibi .ibi-banner {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.house-ibi .ibi-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: cover;
+  object-position: center;
+  background: #eeede7;
+}
+
+.house-ibi .ibi-placeholder-frame,
+.house-ibi .ibi-placeholder-logos {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #eeede7;
+  border: 1px dashed #c5cdbb;
+  color: #6c7c5d;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.house-ibi .ibi-placeholder-note {
+  margin: 0;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #6c7c5d;
+}
+
+/* Actions — left text / right slider, justified paragraphs */
+.house-ibi .ibi-action-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: 36px;
+}
+
+.house-ibi .ibi-action-copy h3 {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+}
+
+.house-ibi .ibi-action-copy p {
+  text-align: justify;
+  text-justify: inter-word;
+  line-height: 1.7;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.house-ibi .ibi-action-media .house-photo-scroller {
+  margin: 0;
+}
+
+.house-ibi .ibi-spec-list {
+  list-style: disc;
+  margin: 12px 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 48rem;
+}
+
+.house-ibi .ibi-spec-list li {
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Deuce split: left copy+slider / right FEATURES */
+.house-ibi .ibi-deuce-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.house-ibi .ibi-deuce-left p {
+  max-width: 40rem;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.house-ibi .ibi-deuce-features ul {
+  list-style: disc;
+  margin: 12px 0 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.house-ibi .ibi-deuce-features li {
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.house-ibi .ibi-cards-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.house-ibi .ibi-cards-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.house-ibi .ibi-product-cards .product-card.is-quote .product-price,
+.house-ibi .ibi-product-cards .product-price {
+  display: none;
+}
+
+.house-ibi .ibi-cta-row {
+  margin-top: 40px;
+}
+
+@media (max-width: 960px) {
+  .house-ibi .ibi-action-row,
+  .house-ibi .ibi-deuce-split {
+    grid-template-columns: 1fr;
+  }
+
+  .house-ibi .ibi-cards-3,
+  .house-ibi .ibi-cards-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .house-ibi .ibi-cards-3,
+  .house-ibi .ibi-cards-4 {
+    grid-template-columns: 1fr;
+  }
+}

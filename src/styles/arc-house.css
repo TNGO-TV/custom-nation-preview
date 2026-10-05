@@ -118,6 +118,11 @@
   margin-top: 24px;
 }
 
+/* Reserve 1600×500 even when unpublished (same canvas as sales-page hotspots). */
+.house-arc .arc-hotspot-shell .hotspot-canvas {
+  aspect-ratio: 1600 / 500;
+}
+
 @media (max-width: 960px) {
   /* Stack: slider first, then tabs (Coup uses order so right media comes first) */
   .house-arc .arc-split {

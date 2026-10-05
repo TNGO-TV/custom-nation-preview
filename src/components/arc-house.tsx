@@ -18,26 +18,41 @@ import {
   arcXyloPhotos,
   arcXyloTabs,
 } from "@/lib/arc-house";
-import { asPublishedHotspotBanners } from "@/lib/hotspot-banner";
+import {
+  HOTSPOT_BANNER_HEIGHT,
+  HOTSPOT_BANNER_WIDTH,
+  asPublishedHotspotBanners,
+} from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 import type { Brand } from "@/lib/catalogue";
 
 type XyloTab = (typeof arcXyloTabs)[number]["id"];
 type CoupTab = (typeof arcCoupTabs)[number]["id"];
 
-/** Shell only — renders nothing until a published ARC hotspot banner exists. */
+/** One 1600×500 slot. Published ARC banners fill it; otherwise a visible empty shell reserves the space. */
 function ArcHotspotShell() {
   const { hotspotBanners } = usePublishedContent();
   const banners = asPublishedHotspotBanners(hotspotBanners ?? []).filter(
     (banner) =>
       banner.slug === ARC_HOTSPOT_SLUG_PREFIX || banner.slug.startsWith(`${ARC_HOTSPOT_SLUG_PREFIX}-`),
   );
-  if (!banners.length) return null;
   return (
     <section className="arc-hotspot-shell" aria-label="American Rifle Company featured">
-      {banners.map((banner) => (
-        <HotspotBannerView key={banner.slug} banner={banner} />
-      ))}
+      {banners.length ? (
+        banners.map((banner) => <HotspotBannerView key={banner.slug} banner={banner} />)
+      ) : (
+        <div className="hotspot-banner">
+          <div className="hotspot-banner-bar">
+            <p>Hero banner</p>
+          </div>
+          <div
+            className="hotspot-canvas"
+            style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
+          >
+            <span className="hotspot-canvas-empty">1600×500</span>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -173,7 +188,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
 
-        {/* 5. Hero hotspot banner shell — empty until backend configures ARC slots */}
+        {/* 5. Hero hotspot banner — one reserved 1600×500 slot (fills when backend publishes) */}
         <ArcHotspotShell />
 
         {/* 6. Lifestyle image scroller (one image now; array accepts more later) */}

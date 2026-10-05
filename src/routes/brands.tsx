@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
 import { BrandHouseClose } from "@/components/brand-editorial";
@@ -42,7 +41,7 @@ function BrandsPage() {
             <p>Exclusive manufacturers represented in South Africa.</p>
             <div className="actions">
               <Link className="button red" href="/customise">
-                Build a rifle <ArrowUpRight size={18} />
+                Build a rifle
               </Link>
             </div>
           </div>

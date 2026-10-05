@@ -52,8 +52,6 @@ export function SalesOfferCard({ offer }: { offer: SpecialPublic }) {
           {offer.summary ? <span className="product-brand-name">{offer.summary}</span> : null}
           <span className="special-price">{specialPriceLabel(offer.priceCents)}</span>
         </div>
-        <span className="round-arrow">
-        </span>
       </div>
     </Link>
   );

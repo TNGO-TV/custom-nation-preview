@@ -43,10 +43,6 @@ export function ProductCard({
           <span className="product-brand-name">{item.brand}</span>
           {live ? <span className="product-price">{zar.format(live.listPriceZar)}</span> : null}
         </div>
-        {quoting ? null : (
-          <span className="round-arrow">
-          </span>
-        )}
       </div>
     </>
   );

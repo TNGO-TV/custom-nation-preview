@@ -1,6 +1,5 @@
 import { usePublishedContent } from "@/lib/use-published-content";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductCard } from "@/components/product-card";
 import { brandPath } from "@/lib/catalogue";
@@ -94,8 +93,7 @@ function CollectionItemPage() {
             <Link className="text-link" href={brandPath(brand.slug)}>
               {brand.relationship === "associated"
                 ? `See ${brand.shortName} on Associated Brands`
-                : `Explore ${brand.shortName}`}{" "}
-              <ArrowUpRight size={18} />
+                : `Explore ${brand.shortName}`}
             </Link>
           </div>
         </div>
@@ -104,7 +102,7 @@ function CollectionItemPage() {
             <div className="directory-heading">
               <h2>MORE FROM {brand.shortName.toUpperCase()}.</h2>
               <Link className="text-link" href={brandPath(brand.slug)}>
-                View this brand <ArrowUpRight size={17} />
+                View this brand
               </Link>
             </div>
             <div className="collection-grid">

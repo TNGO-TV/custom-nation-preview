@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SalesOfferDetail } from "@/components/sales-template";
 import { pageHead } from "@/lib/seo";
@@ -32,10 +31,10 @@ function SpecialPage() {
             <p>This package is not on the public list.</p>
             <div className="actions">
               <Link className="button red" href="/specials">
-                Current specials <ArrowUpRight size={19} />
+                Current specials
               </Link>
               <Link className="text-link" href="/customise">
-                Build Your Rifle <ArrowUpRight size={18} />
+                Build Your Rifle
               </Link>
             </div>
           </section>

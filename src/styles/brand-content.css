@@ -4875,15 +4875,19 @@ body:has(.house-kroseg),
 .brand-house.house-kroseg .brand-cinematic,
 .brand-house.house-grayboe .brand-cinematic,
 .brand-house.house-ibi .brand-cinematic,
+.brand-house.house-voere .brand-cinematic,
 .brand-house.house-kroseg .brand-cinematic-image,
 .brand-house.house-grayboe .brand-cinematic-image,
-.brand-house.house-ibi .brand-cinematic-image {
+.brand-house.house-ibi .brand-cinematic-image,
+.brand-house.house-voere .brand-cinematic-image {
   background: #fff;
 }
 .brand-house.house-grayboe .brand-cinematic-shade,
 .brand-house.house-grayboe .brand-cinematic-copy,
 .brand-house.house-ibi .brand-cinematic-copy,
-.brand-house.house-ibi .ibi-hero-line {
+.brand-house.house-ibi .ibi-hero-line,
+.brand-house.house-voere .brand-cinematic-shade,
+.brand-house.house-voere .brand-cinematic-copy {
   display: none !important;
 }
 .house-mdt .mdt-story-tagline {

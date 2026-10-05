@@ -14,6 +14,7 @@
 @import "./styles/public-home.css";
 @import "./styles/hotspot-banner.css";
 @import "./styles/arc-house.css";
+@import "./styles/voere-house.css";
 @import "./styles/age-splash.css";
 
 @layer base {

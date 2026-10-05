@@ -62,8 +62,10 @@ function ArcHeroHotspot({ alt }: { alt: string }) {
           </div>
         </div>
       )}
-      <div className="wrap arc-hero-line">
-        <p>{arcHeroLine}</p>
+      <div className="arc-hero-line">
+        <div className="wrap">
+          <p>{arcHeroLine}</p>
+        </div>
       </div>
     </section>
   );

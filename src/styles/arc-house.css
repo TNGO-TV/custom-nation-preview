@@ -1,13 +1,25 @@
-/* American Rifle Company house — Zenas sheet 2026-10-05 */
+/* American Rifle Company house — Zenas sheet 2026-10-05 (hardened) */
 
 /*
  * Hero: hotspot banner at top + live-and-let-live line under it.
- * White canvas — no #0b0c0c shell/band (black line rejected).
- * Full-bleed banner so the image is not shoved up inside a dark frame.
+ * HARD: ZERO intentional black / near-black full-bleed UI bands
+ * (shell, canvas letterbox, tagline strip). Photo content may be dark;
+ * UI chrome must not paint #000 / #0b0c0c / #111814 as page bands.
+ * Loaded after hotspot-banner.css so ARC overrides always win.
  */
 .house-arc .arc-hero.arc-hotspot-shell {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+}
+
+.house-arc .arc-hero .hotspot-banner {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
   background: #fff;
 }
 
@@ -16,6 +28,7 @@
   max-width: 100%;
   margin-inline: 0;
   aspect-ratio: 1600 / 500;
+  /* Never letterbox into a dark gutter — white only if pixels ever show */
   background: #fff;
 }
 
@@ -28,14 +41,7 @@
   background: #fff;
 }
 
-/* Published arc/arc-* banners: hide the banner-name label; keep the pin toggle overlaid on the canvas. */
-.house-arc .arc-hero .hotspot-banner {
-  position: relative;
-  width: 100%;
-  max-width: 100%;
-  margin-inline: 0;
-}
-
+/* Published arc/arc-* banners: hide the banner-name label; keep the pin toggle. */
 .house-arc .arc-hero .hotspot-banner-bar {
   position: absolute;
   top: 12px;
@@ -48,21 +54,34 @@
   display: none;
 }
 
+/* HARD: no leftover #0b0c0ccc black chip on the pin toggle */
 .house-arc .arc-hero .hotspot-banner-bar button {
-  border-color: #f4f3ed99;
-  color: #f4f3ed;
-  background: #0b0c0ccc;
+  border-color: rgba(17, 24, 20, 0.28);
+  color: var(--ink, #111814);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(17, 24, 20, 0.12);
 }
 
 .house-arc .arc-hero .hotspot-banner + .hotspot-banner {
   margin-top: 0;
 }
 
+/*
+ * Tagline under hero: full-bleed WHITE strip, ink uppercase text,
+ * left-aligned at the wrap/container edge — NOT white-on-black, NOT centred.
+ */
 .house-arc .arc-hero .arc-hero-line {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   padding: 18px 0 22px;
   background: #fff;
   border: 0;
   box-shadow: none;
+}
+
+.house-arc .arc-hero .arc-hero-line .wrap {
+  background: transparent;
 }
 
 .house-arc .arc-hero .arc-hero-line p {
@@ -70,6 +89,7 @@
   font-size: clamp(0.95rem, 2.2vw, 1.35rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  text-align: left;
   color: var(--ink, #111814);
 }
 
@@ -79,7 +99,7 @@
   gap: 0;
 }
 
-/* 40px gap below hero → logo */
+/* 40px gap below hero → centred logo */
 .house-arc .arc-logo-slot {
   margin-top: 40px;
   margin-bottom: 28px;
@@ -142,11 +162,11 @@
   margin-bottom: 0;
 }
 
-/* XYLO: three equal showcase cells — not a scroller */
+/* XYLO: three equal large showcase cells — not a scroller, not postage stamps */
 .house-arc .arc-xylo-showcase {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 22px;
   margin-top: 32px;
   width: 100%;
 }
@@ -162,9 +182,9 @@
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: clamp(220px, 28vw, 360px);
-  height: clamp(220px, 28vw, 360px);
-  padding: 16px;
+  min-height: clamp(260px, 32vw, 420px);
+  height: clamp(260px, 32vw, 420px);
+  padding: 18px;
   box-sizing: border-box;
   background: #fff;
   border: 1px solid var(--border, rgba(17, 24, 20, 0.12));
@@ -188,10 +208,10 @@
   text-align: center;
 }
 
-/* Split rows: media + tabs (Coupe) */
+/* Split rows: tabs + large media (Coupe) */
 .house-arc .arc-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
   gap: 28px;
   align-items: start;
   margin-top: 28px;
@@ -231,7 +251,7 @@
   max-width: 100%;
 }
 
-/* Coupe large featured slider — one tall image, clear prev/next */
+/* Coupe large featured slider — generous frame, not tiny scroller cards */
 .house-arc .arc-photo-slider {
   min-width: 0;
   max-width: 100%;
@@ -243,12 +263,12 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 4 / 3;
-  min-height: clamp(280px, 36vw, 480px);
+  min-height: clamp(340px, 44vw, 560px);
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--border, rgba(17, 24, 20, 0.12));
   box-sizing: border-box;
-  padding: 16px;
+  padding: 20px;
 }
 
 .house-arc .arc-photo-slider-frame img {
@@ -267,15 +287,16 @@
   top: 50%;
   translate: 0 -50%;
   z-index: 1;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   min-height: 0;
   margin: 0;
   padding: 0;
-  border: 0;
+  border: 1px solid rgba(17, 24, 20, 0.18);
   border-radius: 50%;
-  background: #111814d9;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink, #111814);
+  box-shadow: 0 2px 8px rgba(17, 24, 20, 0.14);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -310,7 +331,7 @@
   -webkit-overflow-scrolling: touch;
   background: #eeede7;
   padding: 16px;
-  border: 1px solid var(--border, rgba(17, 24, 20,.12));
+  border: 1px solid var(--border, rgba(17, 24, 20, 0.12));
 }
 
 .house-arc .arc-bolt-face img {
@@ -331,7 +352,8 @@
   }
 
   .house-arc .arc-xylo-showcase-frame {
-    height: clamp(240px, 55vw, 360px);
+    height: clamp(260px, 58vw, 400px);
+    min-height: clamp(260px, 58vw, 400px);
   }
 
   .house-arc .arc-split {
@@ -344,6 +366,10 @@
 
   .house-arc .arc-split-coup .arc-split-tabs {
     order: 2;
+  }
+
+  .house-arc .arc-photo-slider-frame {
+    min-height: clamp(300px, 70vw, 480px);
   }
 }
 

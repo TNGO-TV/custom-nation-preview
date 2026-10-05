@@ -1,3 +1,8 @@
+import { useState, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
+import { useComingSoon } from "@/lib/use-coming-soon";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Menu, X } from "lucide-react";
 
 type LinkProps = {

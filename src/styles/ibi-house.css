@@ -58,8 +58,10 @@
 .house-ibi .ibi-barrels p,
 .house-ibi .ibi-fitment p {
   max-width: 46rem;
+  margin: 0 0 14px;
   line-height: 1.7;
   color: var(--ink);
+  text-align: left;
 }
 
 .house-ibi .ibi-story h2,
@@ -335,4 +337,13 @@
   height: 48px;
   font-size: 0.78rem;
   line-height: 1.2;
+}
+
+.house-ibi .ibi-intro.house-opening,
+.house-ibi .house-opening {
+  max-width: 60%;
+  width: min(46rem, 60%);
+}
+.house-ibi .ibi-hero {
+  position: relative;
 }

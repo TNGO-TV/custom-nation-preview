@@ -193,7 +193,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
 
   return (
     <div className="kroseg-quote" id="quote">
-      <h2>Quote</h2>
+      <h2>| Quote</h2>
       {doneId ? (
         <p className="kroseg-quote-status" role="status">
           Quote received ({doneId.slice(0, 8).toUpperCase()}).
@@ -267,17 +267,22 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
         />
       </section>
 
-      <div className="wrap brand-house-body">
-        <img
-          className="kroseg-emblem"
-          src="/images/kroseg/kroseg-precision-emblem.png"
-          alt="Kroseg Precision emblem"
-          width={743}
-          height={710}
-        />
+      <p className="house-tagline-band">
+        <span className="wrap">The new standard in carbon fibre rifle stocks.</span>
+      </p>
 
-        <section className="kroseg-intro" aria-label="KROSEG PRECISION">
-          <h2>KROSEG PRECISION</h2>
+      <div className="wrap brand-house-body">
+        <div className="house-logo-slot">
+          <img
+            className="kroseg-emblem"
+            src="/images/kroseg/kroseg-precision-emblem.png"
+            alt="Kroseg Precision emblem"
+            width={743}
+            height={710}
+          />
+        </div>
+
+        <section className="kroseg-intro house-opening" aria-label="KROSEG PRECISION">
           <div>
             {INTRO.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
@@ -292,7 +297,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
             ))}
           </div>
           <div className="kroseg-copy">
-            <h2>LEADING TECHNOLOGY</h2>
+            <h2>| LEADING TECHNOLOGY</h2>
             {TECHNOLOGY.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

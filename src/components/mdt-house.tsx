@@ -694,24 +694,27 @@ const MDT_VALUES = ["PURPOSEFUL", "CAPABLE", "LEGENDARY"] as const;
 export function MdtHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-mdt fit-cover">
-      {/* Tight Hero One — logo + copy on photography; no white mile */}
-      {/* Jonathan HARD: photography-only hero — mark + short CTA; no heading/copy on photo */}
+      {/* ARC header standard: photography + small BR wordmark; no floating chrome on photo */}
       <section className="mdt-hero-band" aria-label={brand.name}>
         <img className="mdt-hero-image" src={mdtHero.image} alt={brand.name} fetchPriority="high" />
-        <div className="mdt-hero-shade" aria-hidden="true" />
-        <div className="wrap mdt-hero-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            MDT
-          </p>
-        </div>
+        <img
+          className="house-hero-wordmark is-light"
+          src={mdtHero.logo}
+          alt=""
+          aria-hidden="true"
+        />
       </section>
+
+      <p className="house-tagline-band">
+        <span className="wrap">{MDT_STORY_TAGLINE}</span>
+      </p>
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">
-          <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
-          <p className="mdt-story-tagline">{MDT_STORY_TAGLINE}</p>
-          <div className="mdt-story-body">
+          <div className="house-logo-slot">
+            <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
+          </div>
+          <div className="mdt-story-body house-opening">
             {MDT_STORY_BODY.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

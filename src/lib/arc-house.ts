@@ -23,7 +23,7 @@ export const arcXyloIntro = [
   "When you see the detail in this chassis it is striking to comprehend that it is machined from a single piece of 7075 aluminum for exceptional strength. The walnut grip just adds a touch of class and ultimate comfort.",
 ] as const;
 
-/** XYLO photo slider — order from Zenas pack. */
+/** Full XYLO pack (kept for reference / future use). */
 export const arcXyloPhotos = [
   { src: `${ARC}/xylo-chassis.png`, caption: "XYLO Chassis" },
   { src: `${ARC}/xylo-chassis-level.png`, caption: "Internal level" },
@@ -31,6 +31,13 @@ export const arcXyloPhotos = [
   { src: `${ARC}/xylo-chassis-fore-end.png`, caption: "Fore-end" },
   { src: `${ARC}/xylo-chassis-lop.png`, caption: "Length of pull" },
   { src: `${ARC}/xylo-chassis-magazine-well.png`, caption: "Magazine well" },
+  { src: `${ARC}/xylo-chassis-walnut-grip.png`, caption: "Walnut grip" },
+] satisfies HousePhoto[];
+
+/** Three equal showcase shots — horizontal row, not a scroller. */
+export const arcXyloShowcaseRow = [
+  { src: `${ARC}/xylo-chassis.png`, caption: "XYLO Chassis" },
+  { src: `${ARC}/xylo-chassis-level.png`, caption: "Internal level" },
   { src: `${ARC}/xylo-chassis-walnut-grip.png`, caption: "Walnut grip" },
 ] satisfies HousePhoto[];
 

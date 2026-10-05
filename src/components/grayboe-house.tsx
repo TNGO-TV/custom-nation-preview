@@ -84,7 +84,7 @@ function GrayboeModelBlock({
             <span className="red-line" />
             Grayboe
           </p>
-          <h2 id={`grayboe-${model.id}-title`}>{model.name}</h2>
+          <h2 id={`grayboe-${model.id}-title`}>| {model.name}</h2>
           {model.kicker ? <h3>{model.kicker}</h3> : null}
           <p>{model.intro}</p>
         </div>
@@ -142,24 +142,28 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           alt={brand.heroAlt || "Grayboe rifle stocks"}
           fetchPriority="high"
         />
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            {brand.origin}
-          </p>
-          <h1>GRAYBOE RIFLE STOCKS</h1>
-        </div>
+        <img
+          className="house-hero-wordmark is-light"
+          src={brand.logo}
+          alt=""
+          aria-hidden="true"
+        />
       </section>
+
+      <p className="house-tagline-band">
+        <span className="wrap">The People's Riflestock.</span>
+      </p>
 
       <div className="wrap brand-house-body">
         <section className="grayboe-brand-story" aria-label="About Grayboe">
-          <img
-            className="grayboe-story-logo"
-            src={brand.logo}
-            alt="Grayboe logo"
-          />
-          <div className="grayboe-story-copy">
+          <div className="house-logo-slot">
+            <img
+              className="grayboe-story-logo"
+              src={brand.logo}
+              alt="Grayboe logo"
+            />
+          </div>
+          <div className="grayboe-story-copy house-opening">
             {grayboeIntro.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

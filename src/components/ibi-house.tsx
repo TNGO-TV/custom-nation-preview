@@ -101,7 +101,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
   return (
     <main id="main" className="brand-house house-ibi fit-cover">
-      {/* 1. Hero — image + line only (no shade / origin / title / CTA) */}
+      {/* 1. Hero — photography + small BR wordmark (ARC header standard) */}
       <section className="brand-cinematic ibi-hero" aria-label="IBI hero">
         <img
           className="brand-cinematic-image"
@@ -109,25 +109,32 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           alt={brand.heroAlt || brand.name}
           fetchPriority="high"
         />
-        <div className="wrap brand-cinematic-copy ibi-hero-line">
-          <h1>{ibiMindset}</h1>
-        </div>
+        <img
+          className="house-hero-wordmark"
+          src={ibiLogo}
+          alt=""
+          aria-hidden="true"
+        />
       </section>
+
+      <p className="house-tagline-band">
+        <span className="wrap">{ibiMindset}</span>
+      </p>
 
       <div className="wrap brand-house-body ibi-body">
         {/* 2. 40px gap → logo */}
-        <div className="ibi-logo-slot">
+        <div className="ibi-logo-slot house-logo-slot">
           <img src={ibiLogo} alt="IBI Precision Systems" width={brand.logoWidth || 160} height={brand.logoHeight || 160} />
         </div>
 
-        {/* 3. Intro */}
-        <section className="ibi-intro" aria-label="About IBI">
+        {/* 3. Intro — left narrow column */}
+        <section className="ibi-intro house-opening" aria-label="About IBI">
           <p>{ibiIntro}</p>
         </section>
 
         {/* 4–5. Headline + story */}
         <section className="ibi-story" aria-label="IBI story">
-          <h2>{ibiHeadline}</h2>
+          <h2>| {ibiHeadline}</h2>
           {ibiStory.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

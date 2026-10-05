@@ -6,7 +6,7 @@
 
 .hardy-hero {
   position: relative;
-  background: #111814;
+  background: #fff; /* no black UI band — photo is cover */
   color: var(--cream);
   overflow: hidden;
 }
@@ -66,14 +66,15 @@
 }
 
 .hardy-slogan {
-  margin: 0 auto;
-  padding: 72px 0;
-  text-align: center;
+  margin: 40px 0 0;
+  padding: 0 0 28px;
+  max-width: 46rem;
+  text-align: left;
   color: var(--ink);
-  font-size: clamp(1.2rem, 2.1vw, 1.65rem);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  font-size: 1.05rem;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0;
 }
 
 .house-hardy .hardy-slogan {
@@ -439,4 +440,15 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+}
+
+.house-hardy .hardy-hero-shade,
+.house-hardy .hardy-hero-copy {
+  display: none !important; /* ARC header standard: intro moved below hero */
+}
+.house-hardy .hardy-brand-logo-slot img {
+  max-width: 200px;
+}
+.house-hardy .hardy-opening {
+  margin: 0 0 36px;
 }

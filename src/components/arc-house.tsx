@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import {
@@ -15,8 +16,9 @@ import {
   arcMission,
   arcXyloHeading,
   arcXyloIntro,
-  arcXyloPhotos,
+  arcXyloShowcaseRow,
   arcXyloTabs,
+  type HousePhoto,
 } from "@/lib/arc-house";
 import {
   HOTSPOT_BANNER_HEIGHT,
@@ -32,7 +34,7 @@ type CoupTab = (typeof arcCoupTabs)[number]["id"];
 /**
  * ARC hero = the 1600×500 hotspot shell at the top of the page (no "Hero banner" chrome label).
  * Published arc/arc-* banners win (pins stay live); else the static review JPEG fills the canvas.
- * The live-and-let-live line sits in a dark strip directly under the banner so it never covers pins.
+ * The live-and-let-live line sits directly under the banner (white canvas — no black band).
  */
 function ArcHeroHotspot({ alt }: { alt: string }) {
   const { hotspotBanners } = usePublishedContent();
@@ -67,6 +69,57 @@ function ArcHeroHotspot({ alt }: { alt: string }) {
   );
 }
 
+/** Large featured product slider for Coupe — one full-column image at a time. ARC-only. */
+function ArcPhotoSlider({
+  photos,
+  label,
+}: {
+  photos: readonly HousePhoto[];
+  label: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const count = photos.length;
+  const frame = photos[index] ?? photos[0];
+  if (!frame) return null;
+  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
+
+  return (
+    <div className="arc-photo-slider" role="region" aria-roledescription="carousel" aria-label={label}>
+      <div className="arc-photo-slider-frame">
+        <img src={frame.src} alt={frame.caption} loading="lazy" decoding="async" />
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              className="arc-photo-slider-arrow is-prev"
+              aria-label="Previous photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={22} />
+            </button>
+            <button
+              type="button"
+              className="arc-photo-slider-arrow is-next"
+              aria-label="Next photo"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={22} />
+            </button>
+          </>
+        ) : null}
+      </div>
+      {frame.caption ? <p className="arc-photo-slider-caption">{frame.caption}</p> : null}
+      {count > 1 ? (
+        <p className="arc-photo-slider-count">
+          {index + 1} of {count}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function ArcHouse({ brand }: { brand: Brand }) {
   const [xyloTab, setXyloTab] = useState<XyloTab>("general-info");
   const [coupTab, setCoupTab] = useState<CoupTab>("bolt-face");
@@ -94,15 +147,17 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           <p>{arcMission}</p>
         </section>
 
-        {/* 3. | XYLO Chassis — intro, then slider left / tabs right */}
-        <section className="arc-product" aria-labelledby="arc-xylo-heading">
+        {/* 3. XYLO Chassis — red-line, intro+tabs same row, three equal showcase images */}
+        <section className="arc-product arc-xylo" aria-labelledby="arc-xylo-heading">
+          <p className="eyebrow">
+            <span className="red-line" />
+          </p>
           <h2 id="arc-xylo-heading">{arcXyloHeading}</h2>
-          {arcXyloIntro.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          <div className="arc-split arc-split-xylo">
-            <div className="arc-split-media">
-              <HousePhotoScroller photos={arcXyloPhotos} label="XYLO Chassis photos" />
+          <div className="arc-xylo-top">
+            <div className="arc-xylo-intro">
+              {arcXyloIntro.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
             </div>
             <div className="arc-split-tabs house-tabs">
               <div className="house-tablist" role="tablist" aria-label="XYLO specifications">
@@ -136,10 +191,23 @@ export function ArcHouse({ brand }: { brand: Brand }) {
               </div>
             </div>
           </div>
+          <div className="arc-xylo-showcase" role="list" aria-label="XYLO Chassis photos">
+            {arcXyloShowcaseRow.map((photo) => (
+              <figure className="arc-xylo-showcase-tile" role="listitem" key={`${photo.caption}::${photo.src}`}>
+                <div className="arc-xylo-showcase-frame">
+                  <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
+                </div>
+                {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
+              </figure>
+            ))}
+          </div>
         </section>
 
-        {/* 4. | Coupe De Grâce — intro, then tabs left (half width) / slider right */}
-        <section className="arc-product" aria-labelledby="arc-coup-heading">
+        {/* 4. Coupe De Grâce — red-line, tabs + large featured slider */}
+        <section className="arc-product arc-coup" aria-labelledby="arc-coup-heading">
+          <p className="eyebrow">
+            <span className="red-line" />
+          </p>
           <h2 id="arc-coup-heading">{arcCoupHeading}</h2>
           {arcCoupIntro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
@@ -183,7 +251,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
               </div>
             </div>
             <div className="arc-split-media">
-              <HousePhotoScroller photos={arcCoupPhotos} label="Coup De Grâce photos" />
+              <ArcPhotoSlider photos={arcCoupPhotos} label="Coup De Grâce photos" />
             </div>
           </div>
         </section>

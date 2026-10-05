@@ -3033,8 +3033,7 @@ body:has(.brand-house),
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #111814;
-  /* TIGHT — not min(88svh) white/black void */
+  background: #fff; /* no black UI band — photo is cover */
   width: 100%;
   height: min(68vh, 640px);
   min-height: 420px;
@@ -3078,6 +3077,10 @@ body:has(.brand-house),
   height: auto;
   margin: 0;
   filter: drop-shadow(0 2px 8px #0008);
+}
+.house-mdt .mdt-hero-shade,
+.house-mdt .mdt-hero-copy {
+  display: none !important; /* ARC header standard: no floating chrome on photo */
 }
 .house-mdt .mdt-hero-copy .eyebrow {
   margin: 0;
@@ -3923,16 +3926,17 @@ body:has(.house-mdt) {
 
 /* Brand story under the MDT hero. Other houses keep their own story blocks. */
 .house-mdt .mdt-brand-story {
-  width: min(1100px, calc(100vw - 48px));
+  width: 100%;
   max-width: 100%;
-  margin: 40px auto 0;
+  margin: 40px 0 0;
   box-sizing: border-box;
 }
 .house-mdt .mdt-brand-story p {
   margin: 0;
-  color: #3e493c;
+  color: var(--ink, #111814);
   font-size: 1.05rem;
   line-height: 1.7;
+  text-align: left;
 }
 .house-mdt .mdt-story-logo {
   display: block;
@@ -3941,18 +3945,20 @@ body:has(.house-mdt) {
   margin: 0 auto;
 }
 .house-mdt .mdt-brand-story .mdt-story-tagline {
-  margin-top: 16px;
+  margin-top: 0;
+  max-width: 46rem;
   color: var(--ink);
   font-size: clamp(1.2rem, 2vw, 1.45rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.3;
-  text-align: center;
+  text-align: left;
 }
 .house-mdt .mdt-story-body {
   display: grid;
   gap: 16px;
   margin-top: 28px;
+  max-width: 46rem;
 }
 .house-mdt .mdt-values {
   width: min(1100px, 100%);
@@ -4065,27 +4071,30 @@ body:has(.house-mdt) {
 
 /* Grayboe house copy and model presentation — four supplied stocks only. */
 .house-grayboe .grayboe-brand-story {
-  width: min(1100px, 100%);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   padding: 0 0 28px;
 }
 .house-grayboe .grayboe-story-logo {
   display: block;
   width: min(200px, 46vw);
   height: auto;
-  margin: 40px auto 0;
+  margin: 0 auto;
 }
 .house-grayboe .grayboe-story-copy {
   display: grid;
   gap: 16px;
-  max-width: 70ch;
-  margin: 28px auto 0;
-  color: #3e493c;
+  max-width: 46rem;
+  margin: 0;
+  color: var(--ink, #111814);
   font-size: 1.05rem;
   line-height: 1.7;
+  text-align: left;
 }
 .house-grayboe .grayboe-story-copy p {
   margin: 0;
+  text-align: left;
+  color: var(--ink, #111814);
 }
 .house-grayboe .grayboe-models {
   width: min(1100px, 100%);
@@ -4237,8 +4246,8 @@ body:has(.house-mdt) {
   display: block;
   width: min(180px, 42vw);
   height: auto;
-  margin: 40px auto 0;
-  background: #000;
+  margin: 0;
+  background: transparent;
 }
 .house-kroseg .kroseg-intro {
   width: 100%;
@@ -4255,7 +4264,7 @@ body:has(.house-mdt) {
   letter-spacing: 0.04em;
 }
 .house-kroseg .kroseg-intro h2 {
-  text-align: center;
+  text-align: left;
 }
 .house-kroseg .kroseg-intro p,
 .house-kroseg .kroseg-copy p,
@@ -4266,7 +4275,9 @@ body:has(.house-mdt) {
   line-height: 1.75;
 }
 .house-kroseg .kroseg-intro p {
-  text-align: justify;
+  max-width: 46rem;
+  text-align: left;
+  color: var(--ink, #111814);
 }
 .house-kroseg .kroseg-intro p:last-child {
   margin-bottom: 0;
@@ -4793,4 +4804,88 @@ body:has(.house-kroseg),
   font-size: 14px;
   line-height: 1.5;
   max-width: 28ch;
+}
+
+
+/* CN HEADER STANDARD 20261005 — ARC pattern, no black bands */
+.house-tagline-band {
+  margin: 0;
+  padding: 18px 0 22px;
+  background: #fff;
+  border: 0;
+  box-shadow: none;
+}
+.house-tagline-band > .wrap,
+.house-tagline-band-inner {
+  margin: 0;
+  font-size: clamp(0.95rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink, #111814);
+  text-align: left;
+  line-height: 1.35;
+}
+.house-hero-wordmark {
+  position: absolute;
+  z-index: 3;
+  right: clamp(16px, 3vw, 40px);
+  bottom: clamp(14px, 2.5vw, 28px);
+  display: block;
+  width: min(148px, 28vw);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 8px #0006);
+}
+.house-hero-wordmark.is-light {
+  filter: brightness(0) invert(1) drop-shadow(0 1px 8px #0008);
+}
+.brand-house .house-opening {
+  max-width: 60%;
+  width: min(46rem, 60%);
+  margin: 0;
+  text-align: left;
+  color: var(--ink, #111814);
+}
+.brand-house .house-opening p {
+  margin: 0 0 14px;
+  line-height: 1.7;
+  color: var(--ink, #111814);
+  text-align: left;
+}
+.brand-house .house-opening p:last-child {
+  margin-bottom: 0;
+}
+.brand-house .house-logo-slot {
+  margin-top: 40px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+}
+.brand-house .house-logo-slot img {
+  max-width: 220px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+}
+
+/* Header-standard houses: no near-black cinematic letterbox bands */
+.brand-house.house-kroseg .brand-cinematic,
+.brand-house.house-grayboe .brand-cinematic,
+.brand-house.house-ibi .brand-cinematic,
+.brand-house.house-kroseg .brand-cinematic-image,
+.brand-house.house-grayboe .brand-cinematic-image,
+.brand-house.house-ibi .brand-cinematic-image {
+  background: #fff;
+}
+.brand-house.house-grayboe .brand-cinematic-shade,
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy,
+.brand-house.house-ibi .ibi-hero-line {
+  display: none !important;
+}
+.house-mdt .mdt-story-tagline {
+  display: none; /* tagline moved to house-tagline-band under hero */
 }

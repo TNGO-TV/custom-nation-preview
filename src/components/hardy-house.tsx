@@ -357,25 +357,27 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           fetchPriority="high"
           {...hardyImageSize(hardyHeroImage)}
         />
-        <div className="hardy-hero-shade" aria-hidden="true" />
-        <div className="wrap hardy-hero-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            {hardyHero.eyebrow}
-          </p>
-          <h1>{hardyHero.headline}</h1>
-          <p>{hardyHero.body}</p>
-          <a className="button red" href="#quote">
-            Get a quote →
-          </a>
-        </div>
+        <img
+          className="house-hero-wordmark is-light"
+          src="/images/brands/hardy.png"
+          alt=""
+          aria-hidden="true"
+        />
       </section>
 
-      <p className="hardy-slogan">{hardySlogan}</p>
+      <p className="house-tagline-band">
+        <span className="wrap">{hardySlogan}</span>
+      </p>
 
       <div className="hardy-column hardy-body">
+        <div className="house-logo-slot hardy-brand-logo-slot">
+          <img src="/images/brands/hardy.png" alt="Hardy Rifles" width={220} height={80} />
+        </div>
+        <section className="hardy-opening house-opening" aria-label="About Hardy Rifles">
+          <p>{hardyHero.body}</p>
+        </section>
         <section className="hardy-section" aria-label="THE HARDY DIFFERENCE">
-          <h2>THE HARDY DIFFERENCE</h2>
+          <h2>| THE HARDY DIFFERENCE</h2>
           <div className="house-tablist" role="tablist" aria-label="THE HARDY DIFFERENCE">
             {hardyDifference.map((item) => (
               <button

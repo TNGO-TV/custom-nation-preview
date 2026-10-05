@@ -3058,19 +3058,6 @@ body:has(.brand-house),
     linear-gradient(180deg, #111814a8 0%, #11181430 34%, transparent 52%),
     linear-gradient(0deg, #111814f0 0%, #11181490 42%, transparent 70%);
 }
-.mdt-hero-copy {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  top: auto;
-  /* Same distance from the photo bottom as HARDY RIFLES, while staying clear of the header. */
-  bottom: min(410px, calc(100% - 128px - 1.581rem));
-  padding: 0;
-  color: var(--cream, #f5f0e6);
-  display: block;
-  text-align: left;
-}
 .mdt-hero-logo {
   display: block;
   width: min(140px, 28vw);
@@ -3078,18 +3065,8 @@ body:has(.brand-house),
   margin: 0;
   filter: drop-shadow(0 2px 8px #0008);
 }
-.house-mdt .mdt-hero-shade,
-.house-mdt .mdt-hero-copy {
+.house-mdt .mdt-hero-shade {
   display: none !important; /* ARC header standard: no floating chrome on photo */
-}
-.house-mdt .mdt-hero-copy .eyebrow {
-  margin: 0;
-  max-width: none;
-  color: #e7ebe3;
-  font-size: 1.02rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1.55;
 }
 .mdt-founded {
   background: var(--cream, #f5f0e6);
@@ -3212,7 +3189,7 @@ body:has(.house-mdt) {
   background: #fff;
 }
 .mdt-chassis-column {
-  width: min(1100px, calc(100vw - 48px));
+  width: min(1100px, calc(100% - 48px));
   max-width: 100%;
   margin-inline: auto;
   box-sizing: border-box;
@@ -3799,9 +3776,6 @@ body:has(.house-mdt) {
     min-height: 320px;
     aspect-ratio: auto;
     max-height: none;
-  }
-  .mdt-hero-copy {
-    padding: 0;
   }
 }
 

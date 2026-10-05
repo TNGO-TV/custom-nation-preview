@@ -44,7 +44,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
   it("keeps FullHome hero untouched and ships the 2026-10-05 brief section stack", () => {
     const home = readSrc("../components/full-home.tsx");
     assert.match(home, /className="hero house-hero"/);
-    assert.match(home, /<HomeArcBand \/>/);
+    assert.doesNotMatch(home, /HomeArcBand|HomeHotspotBanners/);
     assert.match(home, /<HomeBrandsBand \/>/);
     assert.match(home, /<HomeVisionBand \/>/);
     assert.match(home, /<HomeWhyUsBand \/>/);
@@ -132,7 +132,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     const css = readSrc("../styles/home-brief.css");
     assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon\./);
-    assert.match(home, /<HomeArcBand \/>/);
+    assert.doesNotMatch(home, /HomeArcBand|HomeHotspotBanners/);
     assert.match(home, /<HomeBrandsBand \/>/);
     assert.match(home, /<HomeVisionBand \/>/);
     assert.match(brands, /slug: "voere"/);

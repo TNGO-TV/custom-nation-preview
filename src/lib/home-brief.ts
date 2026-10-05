@@ -11,18 +11,18 @@ export const HOME_VISION = {
 
 export const HOME_WHY_US = {
   eyebrow: "WHY US?",
-  bullets: [
+  lead: "ZERO MIDDLE ANYONE!",
+  facts: [
     "Registered Firearm Dealers in South Africa",
     "Approved FFL in the USA",
     "1000 Import Permits registered",
     "4 Year US Export Permit",
-    "ZERO MIDDLE ANYONE!",
   ],
 } as const;
 
 export const HOME_SA_USA = {
   eyebrow: "SA – USA",
-  title: "SA – USA",
+  title: "Cutting out the middlemen.",
   body: [
     "The Custom Nation spent 18 months in pursuit of cutting out the middlemen like Easy Export and get our very own FFL registered. We did this so we are able to drive down the costs of goods and continue our pursuit of bringing this market genuinely fair pricing.",
     "We now have our own API keys straight from the USA’s biggest distributors and these feeds will soon be live on the SA – USA page where customers will be able to purchase ANY brand they wish and we will facilitate the import from start to finish.",

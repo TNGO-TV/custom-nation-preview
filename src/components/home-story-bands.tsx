@@ -17,19 +17,18 @@ export function HomeVisionBand() {
 }
 
 export function HomeWhyUsBand() {
+  const facts = HOME_WHY_US.facts;
   return (
     <section className="home-why-band" aria-label="Why us">
-      <div className="wrap">
+      <div className="wrap home-why-inner">
         <div className="eyebrow">
           <span className="red-line" />
           {HOME_WHY_US.eyebrow}
         </div>
-        <ul className="home-why-list">
-          {HOME_WHY_US.bullets.map((item) => (
-            <li key={item}>
-              <span className="home-why-mark" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
+        <p className="home-why-lead">{HOME_WHY_US.lead}</p>
+        <ul className="home-why-facts">
+          {facts.map((item) => (
+            <li key={item}>{item}</li>
           ))}
         </ul>
       </div>
@@ -38,6 +37,7 @@ export function HomeWhyUsBand() {
 }
 
 export function HomeSaUsaBand() {
+  const paragraphs = HOME_SA_USA.body;
   return (
     <section className="home-sa-usa-band" aria-label="SA to USA">
       <div className="wrap home-sa-usa-inner">
@@ -46,8 +46,8 @@ export function HomeSaUsaBand() {
           {HOME_SA_USA.eyebrow}
         </div>
         <h2>{HOME_SA_USA.title}</h2>
-        {HOME_SA_USA.body.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+        {paragraphs.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
         ))}
         <div className="actions">
           <Link className="button red" href={HOME_SA_USA.cta.href}>

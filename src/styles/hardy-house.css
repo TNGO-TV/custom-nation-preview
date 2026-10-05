@@ -6,7 +6,8 @@
 
 .hardy-hero {
   position: relative;
-  background: #fff; /* no black UI band — photo is cover */
+  aspect-ratio: 16 / 9; /* approved 2400×1350 frame */
+  background: #111814;
   color: var(--cream);
   overflow: hidden;
 }
@@ -14,8 +15,9 @@
 .hardy-hero-image {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
 .hardy-hero-shade {
@@ -100,10 +102,32 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px 40px;
   align-items: start;
+  isolation: isolate;
+}
+
+.hardy-difference-copy {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .hardy-difference-photo {
   margin: 0;
+  min-width: 0;
+  position: relative;
+  z-index: 0;
+  align-self: start;
+}
+
+.hardy-section-title {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 22px;
+  max-width: none;
+  color: var(--ink);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  line-height: 1.12;
 }
 
 .hardy-quote-choice input {
@@ -139,6 +163,19 @@
   align-items: start;
   padding: 42px 0 36px;
   border-top: 1px solid var(--border);
+  isolation: isolate;
+}
+
+.hardy-model-copy {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.hardy-model > .hardy-slider {
+  min-width: 0;
+  position: relative;
+  z-index: 0;
 }
 
 .hardy-name {
@@ -406,19 +443,29 @@
     padding: 48px 0;
   }
 
+  .hardy-hero {
+    aspect-ratio: auto;
+    overflow: visible;
+  }
+
+  .hardy-hero-image {
+    aspect-ratio: 16 / 9;
+    height: auto;
+  }
+
   .hardy-hero-shade {
     display: none;
   }
 
   .hardy-hero-copy {
-    position: static;
-    padding: 28px 0 8px;
+    position: relative;
+    padding: 24px 0 8px;
+    background: #111814;
   }
 
-  .house-hardy .hardy-hero-copy h1,
-  .house-hardy .hardy-hero-copy p,
-  .house-hardy .hardy-hero-copy .eyebrow {
+  .house-hardy .hardy-hero-copy h1 {
     color: var(--cream);
+    max-width: none;
   }
 
   .hardy-difference,
@@ -434,9 +481,9 @@
   }
 }
 
-.house-hardy .hardy-hero-shade,
-.house-hardy .hardy-hero-copy {
-  display: none !important; /* ARC header standard: intro moved below hero */
+/* Hero title restored — image + title only (no CTA). */
+.house-hardy .hardy-hero-copy .button {
+  display: none !important;
 }
 .house-hardy .hardy-brand-logo-slot img {
   max-width: 200px;

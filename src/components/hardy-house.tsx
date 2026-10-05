@@ -352,12 +352,10 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           fetchPriority="high"
           {...hardyImageSize(hardyHeroImage)}
         />
-        <img
-          className="house-hero-wordmark is-light"
-          src="/images/brands/hardy.png"
-          alt=""
-          aria-hidden="true"
-        />
+        <div className="hardy-hero-shade" aria-hidden="true" />
+        <div className="wrap hardy-hero-copy">
+          <h1>{hardyHero.headline}</h1>
+        </div>
       </section>
 
       <p className="house-tagline-band">
@@ -372,7 +370,10 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           <p>{hardyHero.body}</p>
         </section>
         <section className="hardy-section" aria-label="THE HARDY DIFFERENCE">
-          <h2>| THE HARDY DIFFERENCE</h2>
+          <h2 className="hardy-section-title">
+            <span className="hardy-rule" aria-hidden="true" />
+            THE HARDY DIFFERENCE
+          </h2>
           <div className="house-tablist" role="tablist" aria-label="THE HARDY DIFFERENCE">
             {hardyDifference.map((item) => (
               <button
@@ -396,7 +397,9 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             id={`hardy-difference-${panel.id}-panel`}
             aria-labelledby={`hardy-difference-${panel.id}-tab`}
           >
-            <p>{panel.body}</p>
+            <div className="hardy-difference-copy">
+              <p>{panel.body}</p>
+            </div>
             <figure className="hardy-difference-photo">
               <div className="hardy-slider-frame">
                 <img

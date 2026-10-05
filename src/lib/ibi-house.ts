@@ -11,7 +11,7 @@ export const ibiMindset = "PRECISION IS NOT JUST A STANDARD....IT'S A MINDSET";
 
 export const ibiHero = "/images/brand-heroes/ibi-precision-systems.jpeg";
 
-export const ibiLogo = "/images/brands/international-barrels.png";
+export const ibiLogo = `${IBI}/ibi-logo-circle-teal.png`;
 
 export const ibiIntro =
   "Founded by shooters, for shooters, IBI is a Canadian company that designs, engineers and produces precision barrels and bolt actions driven by a relentless pursuit of excellence. Whether you're on the competition line, in the field, or refining your skills at the range, we build barrels and actions for those who know that every shot counts.";
@@ -184,18 +184,18 @@ export const ibiActionCards: IbiProductCard[] = [
   },
 ];
 
-/** Barrel card images not supplied — leave empty (wordmark placeholder). */
+/** Rimfire barrel cards wired; Centrefire Drop In / Prefit stay empty. */
 export const ibiBarrelCards: IbiProductCard[] = [
   {
     name: "Rimfire Drop In",
     category: "Barrels",
-    image: "",
+    image: `${IBI}/ibi-rimfire-drop-in-barrel.png`,
     imageAlt: "IBI Rimfire Drop In",
   },
   {
     name: "Rimfire Prefit",
     category: "Barrels",
-    image: "",
+    image: `${IBI}/ibi-rimfire-prefit.png`,
     imageAlt: "IBI Rimfire Prefit",
   },
   {

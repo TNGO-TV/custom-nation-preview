@@ -228,3 +228,37 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Uniform rifle-fitment logos — equal size cells */
+.house-ibi .house-partners {
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.house-ibi .house-partners li {
+  width: 100%;
+  height: 88px;
+  min-height: 88px;
+  max-height: 88px;
+  box-sizing: border-box;
+  padding: 12px;
+}
+
+.house-ibi .house-partners img {
+  width: 96px;
+  height: 48px;
+  max-width: 96px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.house-ibi .house-partners span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 48px;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}

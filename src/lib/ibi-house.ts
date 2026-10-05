@@ -3,8 +3,8 @@
 export type HousePartner = { name: string; logo?: string };
 export type HousePhoto = { src: string; caption: string };
 
-const I = "/images/brand-photography/international-barrels";
-const KROSEG_LOGOS = "/images/kroseg/logos";
+const IBI = "/images/ibi";
+const IBI_LOGOS = "/images/ibi/logos";
 
 /** Hero line (verbatim). Also used on public-home tile. */
 export const ibiMindset = "PRECISION IS NOT JUST A STANDARD....IT'S A MINDSET";
@@ -24,9 +24,9 @@ export const ibiStory = [
   "The Custom Nation spent time at Shot Show 2026 which allowed us to have great conversations on the future expansion of their company. The IBI management and ownership consisting of current shooters including Olympians and World Champions so we knew they would be a perfect fit for our plans for the industry in South Africa.",
 ] as const;
 
-/** Banner-shaped Deuce art already in repo (2000×800). */
+/** Deuce 2.0 banner from Zenas asset pack (2400×750). */
 export const ibiDeuceBanner = {
-  src: "/images/ibi/deuce-hero.jpg",
+  src: `${IBI}/deuce-2-0-banner.png`,
   alt: "IBI Deuce 2.0",
 } as const;
 
@@ -37,13 +37,13 @@ export const ibiBarrelsCopy = [
   "IBI Barrels and actions are currently used by the world’s elite shooting professionals and they continue to build on their expertise by rapidly expanding their production capability to meet a growing demand. The Custom Nation provides an unwavering and committed endorsement for IBI Precision Systems and will stand firm on our belief that IBI Barrels is the new leader in precision barrels.",
 ] as const;
 
-/** Existing fitment logos where present; otherwise text / empty slot. */
+/** Supplied rifle logos; Winchester + Bergara stay empty. */
 export const ibiCentrefireDropIn: HousePartner[] = [
-  { name: "Tikka", logo: `${KROSEG_LOGOS}/tikka.jpg` },
-  { name: "Sako", logo: `${KROSEG_LOGOS}/sako.png` },
-  { name: "Ruger" },
+  { name: "Tikka", logo: `${IBI_LOGOS}/tikka.jpg` },
+  { name: "Sako", logo: `${IBI_LOGOS}/sako.png` },
+  { name: "Ruger", logo: `${IBI_LOGOS}/ruger.png` },
   { name: "Winchester" },
-  { name: "Remington", logo: `${KROSEG_LOGOS}/remington.png` },
+  { name: "Remington", logo: `${IBI_LOGOS}/remington.png` },
   { name: "Bergara" },
 ];
 
@@ -57,9 +57,10 @@ export const ibiRimfireDropInCopy = [
 ] as const;
 
 export const ibiRimfireDropInLogos: HousePartner[] = [
-  { name: "Tikka", logo: `${KROSEG_LOGOS}/tikka.jpg` },
+  { name: "Tikka", logo: `${IBI_LOGOS}/tikka.jpg` },
+  { name: "CZ", logo: `${IBI_LOGOS}/cz.png` },
+  { name: "Ruger", logo: `${IBI_LOGOS}/ruger.png` },
   { name: "Bergara" },
-  { name: "CZ" },
   { name: "Ruger 10/22" },
 ];
 
@@ -72,9 +73,9 @@ export const ibiHmbTactical = {
     "Every HMB action is machined in-house, featuring wire-EDM’d raceways for ultra-smooth cycling and a precision-engineered design. Whether you’re chasing podiums or big game, the HMB is the foundation you can trust.",
   ] as const,
   photos: [
-    { src: `${I}/ultimatum-hmb-tactical.jpg`, caption: "HMB Tactical" },
-    { src: `${I}/hmb-6.jpg`, caption: "HMB" },
-    { src: "/images/ibi/hmb-nitride.png", caption: "HMB Nitride" },
+    { src: `${IBI}/hmb-tactical-left.png`, caption: "HMB Tactical Left" },
+    { src: `${IBI}/hmb-tactical-nitride.png`, caption: "HMB Tactical Nitride" },
+    { src: `${IBI}/hmb-tactical-satin-blast-right.png`, caption: "HMB Tactical Satin Blast" },
   ] satisfies HousePhoto[],
 };
 
@@ -85,9 +86,8 @@ export const ibiHmbHunter = {
     "A Remington 700 footprint action",
   ] as const,
   photos: [
-    { src: `${I}/ultimatum-hmb-ss.jpg`, caption: "HMB Hunter" },
-    { src: `${I}/ibi-hmb-action-custom-nation.jpg`, caption: "HMB Action" },
-    { src: "/images/ibi/hmb-satin.png", caption: "HMB Satin" },
+    { src: `${IBI}/hmb-hunter.png`, caption: "HMB Hunter" },
+    { src: `${IBI}/hmb-hunter-nitride.png`, caption: "HMB Hunter Nitride" },
   ] satisfies HousePhoto[],
 };
 
@@ -149,10 +149,10 @@ export const ibiDeuce = {
     "Custom Fit: Supports AICS pattern rimfire magazines.",
   ] as const,
   photos: [
-    { src: `${I}/deuce-left-ss.jpg`, caption: "Stainless Steel" },
-    { src: `${I}/deuce-left-nitride.jpg`, caption: "Nitride" },
-    { src: `${I}/deuce-right-ss.jpg`, caption: "Right · Stainless Steel" },
-    { src: `${I}/deuce-right-nitride.jpg`, caption: "Right · Nitride" },
+    { src: `${IBI}/deuce-2-0-nitride.png`, caption: "Deuce 2.0 Nitride" },
+    { src: `${IBI}/deuce-2-0-nitride-side.png`, caption: "Deuce 2.0 Nitride side" },
+    { src: `${IBI}/deuce-2-0-satin.png`, caption: "Deuce 2.0 Satin" },
+    { src: `${IBI}/deuce-2-0-satin-bolt-side.png`, caption: "Deuce 2.0 Satin Bolt side" },
   ] satisfies HousePhoto[],
 };
 
@@ -167,46 +167,47 @@ export const ibiActionCards: IbiProductCard[] = [
   {
     name: "IBI HMB Hunter",
     category: "Actions",
-    image: `${I}/ultimatum-hmb-ss.jpg`,
+    image: `${IBI}/hmb-hunter.png`,
     imageAlt: "IBI HMB Hunter",
   },
   {
     name: "IBI HMB Tactical",
     category: "Actions",
-    image: `${I}/ultimatum-hmb-tactical.jpg`,
+    image: `${IBI}/hmb-tactical-left.png`,
     imageAlt: "IBI HMB Tactical",
   },
   {
     name: "IBI Rimfire Deuce 2.0",
     category: "Actions",
-    image: `${I}/deuce-left-ss.jpg`,
+    image: `${IBI}/deuce-2-0-nitride.png`,
     imageAlt: "IBI Rimfire Deuce 2.0",
   },
 ];
 
+/** Barrel card images not supplied — leave empty (wordmark placeholder). */
 export const ibiBarrelCards: IbiProductCard[] = [
   {
     name: "Rimfire Drop In",
     category: "Barrels",
-    image: `${I}/rimfire-drop-in.jpg`,
+    image: "",
     imageAlt: "IBI Rimfire Drop In",
   },
   {
     name: "Rimfire Prefit",
     category: "Barrels",
-    image: `${I}/rimfire-prefit.jpg`,
+    image: "",
     imageAlt: "IBI Rimfire Prefit",
   },
   {
     name: "Centrefire Drop In",
     category: "Barrels",
-    image: `${I}/ibi-carbon-fiber-custom-nation.jpg`,
+    image: "",
     imageAlt: "IBI Centrefire Drop In",
   },
   {
     name: "Centrefire Prefit",
     category: "Barrels",
-    image: `${I}/ibi-rimfire-prefit-custom-nation.jpg`,
+    image: "",
     imageAlt: "IBI Centrefire Prefit",
   },
 ];

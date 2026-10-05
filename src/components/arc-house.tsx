@@ -10,6 +10,7 @@ import {
   arcCoupTabs,
   arcHero,
   arcHeroLine,
+  arcHotspotReviewArtwork,
   arcLifestylePhotos,
   arcLogo,
   arcMission,
@@ -29,7 +30,7 @@ import type { Brand } from "@/lib/catalogue";
 type XyloTab = (typeof arcXyloTabs)[number]["id"];
 type CoupTab = (typeof arcCoupTabs)[number]["id"];
 
-/** One 1600×500 slot. Published ARC banners fill it; otherwise a visible empty shell reserves the space. */
+/** One 1600×500 slot. Published arc/arc-* banners win; else the static review JPEG fills the canvas (no pins). */
 function ArcHotspotShell() {
   const { hotspotBanners } = usePublishedContent();
   const banners = asPublishedHotspotBanners(hotspotBanners ?? []).filter(
@@ -49,7 +50,12 @@ function ArcHotspotShell() {
             className="hotspot-canvas"
             style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
           >
-            <span className="hotspot-canvas-empty">1600×500</span>
+            <img
+              src={arcHotspotReviewArtwork}
+              alt=""
+              width={HOTSPOT_BANNER_WIDTH}
+              height={HOTSPOT_BANNER_HEIGHT}
+            />
           </div>
         </div>
       )}
@@ -188,7 +194,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
 
-        {/* 5. Hero hotspot banner — one reserved 1600×500 slot (fills when backend publishes) */}
+        {/* 5. Hero hotspot banner — static review JPEG until published arc/arc-* banner exists */}
         <ArcHotspotShell />
 
         {/* 6. Lifestyle image scroller (one image now; array accepts more later) */}

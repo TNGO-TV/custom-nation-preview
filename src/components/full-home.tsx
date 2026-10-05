@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { HomeArcBand } from "@/components/home-arc-band";
 import { HomeBrandsBand } from "@/components/home-brands-band";
 import { HomeSaUsaBand, HomeVisionBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { JourneyStrip } from "@/components/journey-strip";
@@ -68,7 +67,6 @@ export function FullHome() {
           </div>
         </section>
 
-        <HomeArcBand />
         <HomeBrandsBand />
         <HomeVisionBand />
         <HomeWhyUsBand />

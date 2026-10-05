@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { BrandHouseHero, HouseAccentTitle } from "@/components/brand-house-hero";
 import { HouseQuote } from "@/components/house-quote";
 import { salesFor } from "@/lib/brand-sales";
 import {
@@ -57,12 +58,6 @@ function GrayboeColourSlider({
           </>
         ) : null}
       </div>
-      <p className="grayboe-colour-slider-caption">{frame.caption}</p>
-      {count > 1 ? (
-        <p className="grayboe-colour-slider-count">
-          {index + 1} of {count}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -84,7 +79,7 @@ function GrayboeModelBlock({
             <span className="red-line" />
             Grayboe
           </p>
-          <h2 id={`grayboe-${model.id}-title`}>| {model.name}</h2>
+          <HouseAccentTitle id={`grayboe-${model.id}-title`}>{model.name}</HouseAccentTitle>
           {model.kicker ? <h3>{model.kicker}</h3> : null}
           <p>{model.intro}</p>
         </div>
@@ -135,24 +130,16 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
 
   return (
     <main id="main" className="brand-house house-grayboe fit-cover">
-      <section className="brand-cinematic grayboe-hero">
-        <img
-          className="brand-cinematic-image"
-          src={heroSrc}
-          alt={brand.heroAlt || "Grayboe rifle stocks"}
-          fetchPriority="high"
-        />
-        <img
-          className="house-hero-wordmark is-light"
-          src={brand.logo}
-          alt=""
-          aria-hidden="true"
-        />
-      </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">The People's Riflestock.</span>
-      </p>
+      <BrandHouseHero
+        src={heroSrc}
+        alt={brand.heroAlt || "Grayboe rifle stocks"}
+        title={brand.name}
+        origin={brand.origin}
+        blurb={sales?.headline ?? "The People's Riflestock."}
+        ctaHref={cta.href}
+        ctaLabel="Build a rifle"
+        label="Grayboe hero"
+      />
 
       <div className="wrap brand-house-body">
         <section className="grayboe-brand-story" aria-label="About Grayboe">

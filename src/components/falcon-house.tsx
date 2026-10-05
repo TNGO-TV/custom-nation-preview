@@ -288,9 +288,6 @@ function FalconSlider({ frames, label }: { frames: readonly Frame[]; label: stri
           </>
         ) : null}
       </div>
-      <p className="falcon-slider-count">
-        {index + 1} of {count}
-      </p>
     </div>
   );
 }
@@ -310,7 +307,6 @@ function FalconFrames({ frames, label }: { frames: readonly Frame[]; label: stri
                   <p className="falcon-missing">{frame.missing}</p>
                 )}
               </div>
-              {frame.src && frame.caption ? <figcaption>{frame.caption}</figcaption> : null}
             </figure>
           );
         })}

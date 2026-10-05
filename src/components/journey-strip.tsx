@@ -1,7 +1,7 @@
 import { Link } from "@/components/site-chrome";
-import { HOME_JOURNEY, HOME_JOURNEY_STAGES } from "@/lib/home-brief";
+import { HOME_JOURNEY } from "@/lib/home-brief";
 
-/** Fifteen-step rifle path — kept for Ops/docs references; homepage uses stage graphic below. */
+/** Fifteen-step rifle path — kept for Ops/docs references. */
 export const HOME_JOURNEY_STEPS = [
   "Build Confirmed",
   "US / EU Order",
@@ -20,7 +20,46 @@ export const HOME_JOURNEY_STEPS = [
   "GET YOUR DREAM RIFLE",
 ] as const;
 
-/** Homepage Client Journey — portal copy left, stage graphic right with CN red flash at LAX. */
+/** Distinct HQ stage photos — Hardy CASO/fill pack; each src once only on homepage. */
+const JOURNEY_STAGES = [
+  {
+    id: "phoenix-export",
+    label: "Export Permit Approved",
+    place: "Phoenix, Arizona",
+    photo: "/images/home-journey/01-phoenix-export.jpg",
+    alt: "Rifle in open country — export from the source",
+  },
+  {
+    id: "lax-order",
+    label: "Order at LAX",
+    place: "Los Angeles",
+    photo: "/images/home-journey/02-lax-order.jpg",
+    alt: "Rifle in the field — order at LAX",
+  },
+  {
+    id: "awaiting-flights",
+    label: "Awaiting Flights",
+    place: "",
+    photo: "/images/home-journey/03-awaiting-flights.jpg",
+    alt: "Hunter with rifle — awaiting flights",
+  },
+  {
+    id: "or-tambo",
+    label: "OR Tambo International",
+    place: "Johannesburg",
+    photo: "/images/home-journey/04-or-tambo.jpg",
+    alt: "Marksman portrait — inbound via OR Tambo",
+  },
+  {
+    id: "arrival",
+    label: "Waiting for Order Arrival",
+    place: "South Africa",
+    photo: "/images/home-journey/05-arrival.webp",
+    alt: "Project X in the field — arrival in South Africa",
+  },
+] as const;
+
+/** Homepage Client Journey — portal copy left, premium photo stages right. */
 export function JourneyStrip() {
   return (
     <section className="journey-strip" aria-label="The Client Journey">
@@ -33,32 +72,29 @@ export function JourneyStrip() {
           <h2>{HOME_JOURNEY.title}</h2>
           <p>{HOME_JOURNEY.body}</p>
           <div className="journey-actions">
-            <Link className="button red" href="/account">
+            <Link className="button red" href="/customise">
+              Build a rifle
+            </Link>
+            <Link className="button dark" href="/account">
               Client portal
             </Link>
-            <Link className="button dark" href="/customise">
-              Build a rifle
+            <Link className="button outline" href="/contact">
+              Contact
             </Link>
           </div>
         </div>
 
-        <div className="journey-stages" aria-label="Order tracking stages">
-          <ol className="journey-stage-list">
-            {HOME_JOURNEY_STAGES.map((stage, index) => (
-              <li
-                key={stage.id}
-                className={stage.flash ? "journey-stage is-flash" : "journey-stage"}
-              >
-                <span className="journey-stage-rail" aria-hidden="true">
-                  <span className={stage.flash ? "journey-stage-dot is-flash" : "journey-stage-dot"} />
-                  {index < HOME_JOURNEY_STAGES.length - 1 ? (
-                    <span className="journey-stage-line" />
-                  ) : null}
-                </span>
-                <span className="journey-stage-copy">
+        <div className="journey-photo-stages" aria-label="Order tracking stages">
+          <ol className="journey-photo-list">
+            {JOURNEY_STAGES.map((stage) => (
+              <li key={stage.id} className="journey-photo-card">
+                <div className="journey-photo-frame">
+                  <img src={stage.photo} alt={stage.alt} loading="lazy" decoding="async" />
+                </div>
+                <div className="journey-photo-copy">
                   <strong>{stage.label}</strong>
                   {stage.place ? <small>{stage.place}</small> : null}
-                </span>
+                </div>
               </li>
             ))}
           </ol>

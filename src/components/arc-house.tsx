@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BrandHouseHero, HouseAccentTitle } from "@/components/brand-house-hero";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import {
@@ -9,7 +10,6 @@ import {
   arcCoupIntro,
   arcCoupPhotos,
   arcCoupTabs,
-  arcHeroLine,
   arcHotspotReviewArtwork,
   arcLifestylePhotos,
   arcLogo,
@@ -25,25 +25,23 @@ import {
   HOTSPOT_BANNER_WIDTH,
   asPublishedHotspotBanners,
 } from "@/lib/hotspot-banner";
+import { brandHousePhoto } from "@/lib/brand-house";
+import { salesFor } from "@/lib/brand-sales";
 import { usePublishedContent } from "@/lib/use-published-content";
 import type { Brand } from "@/lib/catalogue";
 
 type XyloTab = (typeof arcXyloTabs)[number]["id"];
 type CoupTab = (typeof arcCoupTabs)[number]["id"];
 
-/**
- * ARC hero = the 1600×500 hotspot shell at the top of the page (no "Hero banner" chrome label).
- * Published arc/arc-* banners win (pins stay live); else the static review JPEG fills the canvas.
- * The live-and-let-live line sits directly under the banner (white canvas — no black band).
- */
-function ArcHeroHotspot({ alt }: { alt: string }) {
+/** ARC hotspot strip — below the restored 16:9 pack hero. Not the page hero. */
+function ArcHotspotBelow({ alt }: { alt: string }) {
   const { hotspotBanners } = usePublishedContent();
   const banners = asPublishedHotspotBanners(hotspotBanners ?? []).filter(
     (banner) =>
       banner.slug === ARC_HOTSPOT_SLUG_PREFIX || banner.slug.startsWith(`${ARC_HOTSPOT_SLUG_PREFIX}-`),
   );
   return (
-    <section className="arc-hero arc-hotspot-shell" aria-label="American Rifle Company hero">
+    <section className="arc-hotspot-shell" aria-label="American Rifle Company featured">
       {banners.length ? (
         banners.map((banner) => <HotspotBannerView key={banner.slug} banner={banner} />)
       ) : (
@@ -57,16 +55,11 @@ function ArcHeroHotspot({ alt }: { alt: string }) {
               alt={alt}
               width={HOTSPOT_BANNER_WIDTH}
               height={HOTSPOT_BANNER_HEIGHT}
-              fetchPriority="high"
+              loading="lazy"
             />
           </div>
         </div>
       )}
-      <div className="arc-hero-line">
-        <div className="wrap">
-          <p>{arcHeroLine}</p>
-        </div>
-      </div>
     </section>
   );
 }
@@ -112,12 +105,7 @@ function ArcPhotoSlider({
           </>
         ) : null}
       </div>
-      {frame.caption ? <p className="arc-photo-slider-caption">{frame.caption}</p> : null}
-      {count > 1 ? (
-        <p className="arc-photo-slider-count">
-          {index + 1} of {count}
-        </p>
-      ) : null}
+      {/* captions / N of M removed — alt text only */}
     </div>
   );
 }
@@ -128,10 +116,23 @@ export function ArcHouse({ brand }: { brand: Brand }) {
   const activeXylo = arcXyloTabs.find((tab) => tab.id === xyloTab) ?? arcXyloTabs[0];
   const activeCoup = arcCoupTabs.find((tab) => tab.id === coupTab) ?? arcCoupTabs[0];
 
+  const sales = salesFor(brand.slug);
+  const heroSrc = brandHousePhoto(brand.slug, "/images/brand-heroes/american-rifle-company.jpeg");
+  const blurb = sales?.description || sales?.headline || "";
+
   return (
     <main id="main" className="brand-house house-arc fit-cover">
-      {/* 1. Hero — hotspot banner shell at top + live-and-let-live line */}
-      <ArcHeroHotspot alt={brand.heroAlt || brand.name} />
+      <BrandHouseHero
+        src={heroSrc}
+        alt={brand.heroAlt || brand.name}
+        title={brand.name}
+        origin={brand.origin}
+        blurb={sales?.headline || blurb}
+        ctaHref={sales?.cta?.href || "/customise"}
+        ctaLabel="Build a rifle"
+        label="American Rifle Company hero"
+      />
+      <ArcHotspotBelow alt={brand.heroAlt || brand.name} />
 
       <div className="wrap brand-house-body arc-body">
         {/* 2. 40px below: logo + mission */}
@@ -151,10 +152,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
 
         {/* 3. XYLO Chassis — red-line, intro+tabs same row, three equal showcase images */}
         <section className="arc-product arc-xylo" aria-labelledby="arc-xylo-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="arc-xylo-heading">{arcXyloHeading}</h2>
+          <HouseAccentTitle id="arc-xylo-heading">{arcXyloHeading}</HouseAccentTitle>
           <div className="arc-xylo-top">
             <div className="arc-xylo-intro">
               {arcXyloIntro.map((paragraph) => (
@@ -199,7 +197,6 @@ export function ArcHouse({ brand }: { brand: Brand }) {
                 <div className="arc-xylo-showcase-frame">
                   <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
                 </div>
-                {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
               </figure>
             ))}
           </div>
@@ -207,10 +204,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
 
         {/* 4. Coupe De Grâce — red-line, tabs + large featured slider */}
         <section className="arc-product arc-coup" aria-labelledby="arc-coup-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="arc-coup-heading">{arcCoupHeading}</h2>
+          <HouseAccentTitle id="arc-coup-heading">{arcCoupHeading}</HouseAccentTitle>
           {arcCoupIntro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

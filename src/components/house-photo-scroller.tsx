@@ -14,12 +14,9 @@ export function HousePhotoScroller({
       <div className="house-photo-track">
         {photos.map((photo) => {
           const inner = (
-            <>
-              <div className="house-photo-frame">
-                <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
-              </div>
-              {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-            </>
+            <div className="house-photo-frame">
+              <img src={photo.src} alt={photo.caption || ""} loading="lazy" decoding="async" />
+            </div>
           );
           return (
             <figure className="house-photo-tile" key={`${photo.caption}::${photo.src}`}>

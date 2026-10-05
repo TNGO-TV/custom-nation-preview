@@ -342,3 +342,64 @@
     padding: 48px 0;
   }
 }
+
+/* Premium photo journey stages (visual rollback 20261005) */
+.journey-photo-stages {
+  min-width: 0;
+}
+.journey-photo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.journey-photo-card {
+  display: grid;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid rgba(17, 24, 20, 0.12);
+  overflow: hidden;
+}
+.journey-photo-card:last-child {
+  grid-column: 1 / -1;
+}
+.journey-photo-frame {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #efece4;
+}
+.journey-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.journey-photo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 14px 14px;
+}
+.journey-photo-copy strong {
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.journey-photo-copy small {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6c7c5d;
+}
+@media (max-width: 640px) {
+  .journey-photo-list {
+    grid-template-columns: 1fr;
+  }
+  .journey-photo-card:last-child {
+    grid-column: auto;
+  }
+}

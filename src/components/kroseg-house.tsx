@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose } from "@/components/brand-editorial";
+import { BrandHouseHero, HouseAccentTitle } from "@/components/brand-house-hero";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { salesFor } from "@/lib/brand-sales";
@@ -145,9 +146,6 @@ function KrosegSlider({
           </>
         ) : null}
       </div>
-      <p className="kroseg-slider-count">
-        {index + 1} of {count}
-      </p>
     </div>
   );
 }
@@ -193,7 +191,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
 
   return (
     <div className="kroseg-quote" id="quote">
-      <h2>| Quote</h2>
+      <HouseAccentTitle>Quote</HouseAccentTitle>
       {doneId ? (
         <p className="kroseg-quote-status" role="status">
           Quote received ({doneId.slice(0, 8).toUpperCase()}).
@@ -258,18 +256,16 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
 
   return (
     <main id="main" className="brand-house house-kroseg fit-cover">
-      <section className="brand-cinematic" aria-label="Kroseg Precision">
-        <img
-          className="brand-cinematic-image"
-          src={krosegHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-      </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">The new standard in carbon fibre rifle stocks.</span>
-      </p>
+      <BrandHouseHero
+        src={krosegHero}
+        alt={brand.heroAlt || brand.name}
+        title={brand.name}
+        origin={brand.origin}
+        blurb={sales?.headline ?? "The new standard in carbon fibre rifle stocks."}
+        ctaHref={cta.href}
+        ctaLabel="Build a rifle"
+        label="Kroseg Precision"
+      />
 
       <div className="wrap brand-house-body">
         <div className="house-logo-slot">
@@ -297,7 +293,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
             ))}
           </div>
           <div className="kroseg-copy">
-            <h2>| LEADING TECHNOLOGY</h2>
+            <HouseAccentTitle>LEADING TECHNOLOGY</HouseAccentTitle>
             {TECHNOLOGY.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

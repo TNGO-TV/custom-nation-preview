@@ -300,9 +300,6 @@ function ChassisSlider({ label, slides }: { label: string; slides: readonly Chas
           </>
         ) : null}
       </div>
-      <p className="mdt-chassis-slider-count">
-        {index + 1} of {count}
-      </p>
     </div>
   );
 }
@@ -377,7 +374,6 @@ function ChassisTabs({
           {product.dimensionsImage ? (
             <figure className="mdt-dimensions">
               <img src={encodeURI(product.dimensionsImage)} alt={product.dimensionsLabel || product.name} />
-              {product.dimensionsLabel ? <figcaption>{product.dimensionsLabel}</figcaption> : null}
             </figure>
           ) : null}
         </>
@@ -456,7 +452,6 @@ function ChassisFeatures({ features, label }: { features: MdtProduct["features"]
           <div className="mdt-feature-quad-photo">
             <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
           </div>
-          <figcaption>{tile.caption}</figcaption>
         </figure>
       ))}
     </div>
@@ -704,10 +699,6 @@ export function MdtHouse({ brand }: { brand: Brand }) {
           aria-hidden="true"
         />
       </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">{MDT_STORY_TAGLINE}</span>
-      </p>
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">

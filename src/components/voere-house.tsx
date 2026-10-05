@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BrandHouseHero } from "@/components/brand-house-hero";
 import { HouseQuote } from "@/components/house-quote";
 import {
   voereBody,
@@ -73,12 +74,6 @@ function VoerePhotoSlider({
           </>
         ) : null}
       </div>
-      {frame.caption ? <p className="voere-photo-slider-caption">{frame.caption}</p> : null}
-      {count > 1 ? (
-        <p className="voere-photo-slider-count">
-          {index + 1} of {count}
-        </p>
-      ) : null}
     </div>
   );
 }
@@ -92,7 +87,6 @@ function VoereTileRow({ photos, label }: { photos: readonly HousePhoto[]; label:
           <div className="voere-tile-frame">
             <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
           </div>
-          {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
         </figure>
       ))}
     </div>
@@ -108,18 +102,16 @@ function VoereTileRow({ photos, label }: { photos: readonly HousePhoto[]; label:
 export function VoereHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-voere fit-cover">
-      <section className="brand-cinematic voere-hero" aria-label="VOERE hero">
-        <img
-          className="brand-cinematic-image"
-          src={voereHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-      </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">{voereHeroLine}</span>
-      </p>
+      <BrandHouseHero
+        src={voereHero}
+        alt={brand.heroAlt || brand.name}
+        title={brand.name}
+        origin={brand.origin}
+        blurb={voereHeroLine}
+        ctaHref="/customise"
+        ctaLabel="Build a rifle"
+        label="VOERE hero"
+      />
 
       <div className="wrap brand-house-body voere-body">
         <div className="voere-logo-slot house-logo-slot">

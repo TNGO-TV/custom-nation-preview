@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { HouseAccentTitle } from "@/components/brand-house-hero";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import {
@@ -80,9 +81,6 @@ function HardySlider({ frames, label, alt }: { frames: readonly HardyFrame[]; la
           </>
         ) : null}
       </div>
-      <p className="hardy-slider-count">
-        {index + 1} of {count}
-      </p>
     </div>
   );
 }
@@ -365,10 +363,6 @@ export function HardyHouse({ brand }: { brand: Brand }) {
         />
       </section>
 
-      <p className="house-tagline-band">
-        <span className="wrap">{hardySlogan}</span>
-      </p>
-
       <div className="hardy-column hardy-body">
         <div className="house-logo-slot hardy-brand-logo-slot">
           <img src="/images/brands/hardy.png" alt="Hardy Rifles" width={220} height={80} />
@@ -377,7 +371,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           <p>{hardyHero.body}</p>
         </section>
         <section className="hardy-section" aria-label="THE HARDY DIFFERENCE">
-          <h2>| THE HARDY DIFFERENCE</h2>
+          <HouseAccentTitle>THE HARDY DIFFERENCE</HouseAccentTitle>
           <div className="house-tablist" role="tablist" aria-label="THE HARDY DIFFERENCE">
             {hardyDifference.map((item) => (
               <button

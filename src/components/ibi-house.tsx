@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { HouseQuote } from "@/components/house-quote";
+import { BrandHouseHero, HouseAccentTitle } from "@/components/brand-house-hero";
 import { HousePhotoScroller } from "@/components/house-photo-scroller";
 import { ProductCard } from "@/components/product-card";
 import { Link } from "@/components/site-chrome";
@@ -102,24 +103,16 @@ export function IbiHouse({ brand }: { brand: Brand }) {
   return (
     <main id="main" className="brand-house house-ibi fit-cover">
       {/* 1. Hero — photography + small BR wordmark (ARC header standard) */}
-      <section className="brand-cinematic ibi-hero" aria-label="IBI hero">
-        <img
-          className="brand-cinematic-image"
-          src={ibiHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-        <img
-          className="house-hero-wordmark"
-          src={ibiLogo}
-          alt=""
-          aria-hidden="true"
-        />
-      </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">{ibiMindset}</span>
-      </p>
+      <BrandHouseHero
+        src={ibiHero}
+        alt={brand.heroAlt || brand.name}
+        title={brand.name}
+        origin={brand.origin}
+        blurb={ibiMindset}
+        ctaHref="/customise"
+        ctaLabel="Build a rifle"
+        label="IBI hero"
+      />
 
       <div className="wrap brand-house-body ibi-body">
         {/* 2. 40px gap → logo */}
@@ -134,7 +127,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
         {/* 4–5. Headline + story */}
         <section className="ibi-story" aria-label="IBI story">
-          <h2>| {ibiHeadline}</h2>
+          <HouseAccentTitle>{ibiHeadline}</HouseAccentTitle>
           {ibiStory.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -147,7 +140,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
         {/* 7. | BARRELS */}
         <section className="ibi-barrels" aria-labelledby="ibi-barrels-heading">
-          <h2 id="ibi-barrels-heading">{ibiBarrelsHeading}</h2>
+          <HouseAccentTitle id="ibi-barrels-heading">{ibiBarrelsHeading.replace(/^\|\s*/, "")}</HouseAccentTitle>
           {ibiBarrelsCopy.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -162,7 +155,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           </article>
           {/* Centrefire Prefit custom-action logos hidden until Zenas supplies the list (no placeholder copy). */}
           <div className="ibi-tech-specs">
-            <h2 id="ibi-tech-specs-heading">{ibiTechnicalSpecsHeading}</h2>
+            <HouseAccentTitle id="ibi-tech-specs-heading">{ibiTechnicalSpecsHeading.replace(/^\|\s*/, "")}</HouseAccentTitle>
             <ul className="ibi-contour-row" aria-label="Centrefire technical contour charts">
               {ibiCentrefireContours.map((chart) => (
                 <li key={chart.src}>

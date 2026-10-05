@@ -1,6 +1,6 @@
 /* Hardy brand page. Scoped so other houses keep their own layout. */
 .house-hardy {
-  background: var(--cream);
+  background: #fff;
   color: var(--ink);
 }
 
@@ -182,32 +182,7 @@
   margin-top: 14px;
 }
 
-.hardy-circles {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 20px 0 0;
-  padding: 0;
-}
 
-.hardy-circles li {
-  aspect-ratio: 1;
-  margin: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 12px;
-  color: var(--ink);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1.25;
-}
 
 .hardy-features {
   display: grid;
@@ -459,10 +434,6 @@
     grid-template-columns: 1fr;
   }
 
-  .hardy-circles li {
-    font-size: 0.58rem;
-    padding: 8px;
-  }
 
   .hardy-spec div {
     grid-template-columns: 1fr;

@@ -709,7 +709,6 @@ export function MdtHouse({ brand }: { brand: Brand }) {
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">
-          <h1>MDT TAC chassis systems</h1>
           <img className="mdt-story-logo" src={mdtHero.logo} alt="MDT" />
           <p className="mdt-story-tagline">{MDT_STORY_TAGLINE}</p>
           <div className="mdt-story-body">

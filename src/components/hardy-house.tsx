@@ -135,13 +135,6 @@ function HardyModelBlock({ model }: { model: HardyModel }) {
                   <p key={paragraph}>{paragraph}</p>
                 ))}
               </div>
-              {model.circles?.length ? (
-                <ul className="hardy-circles">
-                  {model.circles.map((circle) => (
-                    <li key={circle}>{circle}</li>
-                  ))}
-                </ul>
-              ) : null}
             </>
           ) : null}
           {tab === "specs" ? (

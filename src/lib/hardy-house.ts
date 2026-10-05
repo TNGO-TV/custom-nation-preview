@@ -88,7 +88,6 @@ export type HardyModel = {
   logo: string;
   headline: string;
   intro: string[];
-  circles?: string[];
   specs: HardyFact[];
   features: HardyFeature[];
   photos: HardyFrame[];
@@ -137,7 +136,6 @@ export const hardyModels: HardyModel[] = [
       "The pinnacle of modern firearm innovation combines cutting-edge engineering with uncompromising field performance. Its advanced buttress thread primary extraction feature ensures flawless cycling, while carbon-fibre construction provides the lightweight strength needed for long-range accuracy.",
       "Built for versatility, it allows effortless barrel and calibre changes, enabling shooters to adapt to any environment or mission. Precision, adaptability, and performance without compromise.",
     ],
-    circles: ["NEXT LEVEL ADJUSTABILITY", "MULTI-CALIBER CAPABILITY", "CARBON FIBER STOCK"],
     specs: [
       {
         label: "Weight",

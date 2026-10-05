@@ -110,7 +110,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           fetchPriority="high"
         />
         <div className="wrap brand-cinematic-copy ibi-hero-line">
-          <p>{ibiMindset}</p>
+          <h1>{ibiMindset}</h1>
         </div>
       </section>
 

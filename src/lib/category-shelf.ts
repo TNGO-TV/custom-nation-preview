@@ -41,13 +41,13 @@ function norm(value: string) {
     .trim();
 }
 
-/** Catalogue cards stay. Odoo is the price and the way a new product appears. */
+/** Hand-picked cards stay. A live row can price a matching card. Unmatched catalogue rows are not added. */
 export function mergeShelfCards(items: CollectionItem[], live: LiveShelfCard[] | null, kind: string) {
   const pool = (live ?? []).filter(
     (row) => row.shelf === kind && row.defaultCode && typeof row.listPriceZar === "number" && row.listPriceZar > 0,
   );
   const used = new Set<string>();
-  const cards = items.map((item) => {
+  return items.map((item) => {
     const hit = pool.find((row) => !used.has(row.defaultCode) && norm(row.name) === norm(item.name));
     if (!hit) return { item, live: null as ShelfLive | null };
     used.add(hit.defaultCode);
@@ -59,39 +59,4 @@ export function mergeShelfCards(items: CollectionItem[], live: LiveShelfCard[] |
     };
     return { item, live: priced };
   });
-  for (const row of pool) {
-    if (used.has(row.defaultCode)) continue;
-    used.add(row.defaultCode);
-    const slug = `sale-${row.defaultCode.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
-    cards.push({
-      item: {
-        slug: slug || "sale-item",
-        name: row.name,
-        brand: "Custom Nation",
-        brandSlug: "custom-nation",
-        category: row.category || itemCategory(kind),
-        image: "",
-        width: 0,
-        height: 0,
-        description: "",
-      },
-      live: {
-        code: row.defaultCode,
-        listPriceZar: row.listPriceZar,
-        category: row.category || itemCategory(kind),
-        shelf: kind,
-      } satisfies ShelfLive,
-    });
-  }
-  return cards;
-}
-
-function itemCategory(kind: string) {
-  if (kind === "barreled-actions") return "Barreled actions";
-  if (kind === "actions") return "Actions";
-  if (kind === "barrels") return "Barrels";
-  if (kind === "optics") return "Optics";
-  if (kind === "suppressors") return "Suppressors";
-  if (kind === "triggers") return "Triggers";
-  return "Product";
 }

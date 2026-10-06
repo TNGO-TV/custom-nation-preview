@@ -38,22 +38,32 @@ const PUBLIC_JOURNEY =
   "We have implemented a complete tracking system right into your own client portal! Every order made will have a trackable journey from the USA, Europe or New Zealand to South Africa. The journey will include immediate updates as we get them so clients are kept up to date. We have also added a stage where client’s can upload ALL paperwork to get your licence applications paperwork going too!";
 
 const PUBLIC_JOURNEY_STAGES = [
-  { id: "export-permit", label: "Export Permit Approved, Phoenix, Arizona", flash: false },
-  { id: "order-lax", label: "Order at LAX", flash: true },
-  { id: "awaiting-flights", label: "Awaiting Flights", flash: false },
-  { id: "or-tambo", label: "OR Tambo International", flash: false },
-  { id: "waiting-arrival", label: "Waiting for Order Arrival", flash: false },
+  "Export Permit Approved, Phoenix, Arizona",
+  "Order at LAX",
+  "Awaiting Flights",
+  "OR Tambo International",
+  "Waiting for Order Arrival",
 ] as const;
 
 const PUBLIC_NEWS_SLOTS = 3;
-const PUBLIC_SA_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
-const PUBLIC_MEANS_PHOTO = "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg";
+const PUBLIC_SA_PHOTO = "/images/homepage/sa-usa-gohunt-342.jpg";
 const PUBLIC_TILE_PHOTO: Record<string, string> = {
   kroseg: "/images/kroseg/kroseg-precision-stock-colour-hero.jpg",
 };
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
+}
+
+function HouseTitle({ lead, rest }: { lead: string; rest?: string }) {
+  return (
+    <h2 className="public-section-title">
+      {lead}
+      {" "}
+      <span className="public-pipe">|</span>
+      {rest ? ` ${rest}` : null}
+    </h2>
+  );
 }
 
 export function PublicHome() {
@@ -104,7 +114,7 @@ export function PublicHome() {
             </div>
 
             <section className="public-section public-brands" aria-label="Our brands">
-              <SectionTitle>OUR BRANDS</SectionTitle>
+              <HouseTitle lead="BRANDS" />
               <div className="public-brand-grid">
                 {HOME_BRAND_TILES.map((tile) => (
                   <Link
@@ -123,16 +133,16 @@ export function PublicHome() {
 
             <section className="public-section" aria-label="Why us">
               <SectionTitle>WHY US?</SectionTitle>
-              <div className="public-cards public-cards-red">
+              <div className="public-facts">
                 {PUBLIC_WHY_US.map((item) => (
-                  <p key={item} className="public-card">{item}</p>
+                  <p key={item}>{item}</p>
                 ))}
               </div>
             </section>
 
             <section className="public-section public-sa" aria-label="SA to USA">
               <div className="public-sa-copy">
-                <SectionTitle>SA – USA</SectionTitle>
+                <HouseTitle lead={"SA\u2013USA"} rest="A Direct Path" />
                 {PUBLIC_SA_USA.map((paragraph) => (
                   <p key={paragraph.slice(0, 24)}>{paragraph}</p>
                 ))}
@@ -142,32 +152,21 @@ export function PublicHome() {
               </div>
             </section>
 
-            <section
-              className="public-section public-means"
-              aria-label="What this means"
-              style={{ "--means-photo": `url("${PUBLIC_MEANS_PHOTO}")` } as React.CSSProperties}
-            >
-              <SectionTitle>WHAT THIS MEANS</SectionTitle>
-              <div className="public-cards public-cards-black">
+            <section className="public-section public-means" aria-label="What this means">
+              <HouseTitle lead="WHAT THIS MEANS" />
+              <div className="public-facts public-facts-four">
                 {PUBLIC_MEANS.map((item) => (
-                  <p key={item} className="public-card">{item}</p>
+                  <p key={item}>{item}</p>
                 ))}
               </div>
             </section>
 
-            <section className="public-section public-split" aria-label="The Client Journey">
-              <div>
-                <SectionTitle>THE CLIENT JOURNEY</SectionTitle>
-                <p>{PUBLIC_JOURNEY}</p>
-              </div>
-              <div className="public-journey-stages">
+            <section className="public-section public-journey" aria-label="The Client Journey">
+              <SectionTitle>THE CLIENT JOURNEY</SectionTitle>
+              <p>{PUBLIC_JOURNEY}</p>
+              <div className="public-journey-route">
                 {PUBLIC_JOURNEY_STAGES.map((stage) => (
-                  <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
-                    <span className="public-stage-mark" aria-hidden="true">
-                      {stage.flash ? <span className="public-flash-dot" /> : null}
-                    </span>
-                    <span>{stage.label}</span>
-                  </div>
+                  <p key={stage} className="public-stage">{stage}</p>
                 ))}
               </div>
             </section>

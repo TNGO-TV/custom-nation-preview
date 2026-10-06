@@ -183,7 +183,8 @@
 
 .public-home .public-mantra p,
 .public-home .public-sa-copy p,
-.public-home .public-split p {
+.public-home .public-split p,
+.public-home .public-journey > p {
   max-width: none;
   color: #f7f4ee;
   font-size: 1.0625rem;
@@ -212,9 +213,17 @@
 .public-home .public-section-title {
   margin: 0 0 20px;
   color: #f7f4ee;
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
-  line-height: 1.05;
+  font-family: "CN Sans", "CN Display";
+  font-size: clamp(26px, 2.55vw, 42px);
+  font-weight: 700;
+  line-height: 1.08;
   letter-spacing: -0.03em;
+}
+
+.public-home .public-pipe {
+  color: var(--red);
+  font-family: inherit;
+  font-weight: inherit;
 }
 
 .public-home .public-brands {
@@ -274,40 +283,29 @@
   white-space: normal;
 }
 
-.public-home .public-cards {
+.public-home .public-facts {
   display: grid;
-  align-items: stretch;
-  gap: 12px;
-}
-
-.public-home .public-cards-red {
   grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px 18px;
+  margin: 0;
 }
 
-.public-home .public-cards-black {
+.public-home .public-facts-four {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.public-home .public-card {
-  display: flex;
-  align-items: center;
-  min-height: 0;
+.public-home .public-facts p {
   margin: 0;
-  padding: 32px 20px;
-  color: #fff;
-  font-size: clamp(1.35rem, 1.7vw, 1.85rem);
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: #f7f4ee;
+  font-family: "CN Sans", "CN Display";
   font-weight: 700;
-  line-height: 1.08;
+  font-size: clamp(1.2rem, 1.55vw, 1.55rem);
+  line-height: 1.15;
   letter-spacing: -0.03em;
-}
-
-.public-home .public-cards-red .public-card {
-  background: var(--red);
-}
-
-.public-home .public-cards-black .public-card {
-  background: #000;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
 }
 
 .public-home .public-sa {
@@ -361,35 +359,16 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 34% 58%;
+  object-position: 72% 48%;
 }
 
 .public-home .public-means {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
   width: auto;
   max-width: 100%;
-  min-height: 84vh;
   margin-top: 0;
   margin-left: 0;
-  padding: 48px 0 40px;
-  box-sizing: border-box;
-  background-color: #0c0e0d;
-  background-image:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.62) 0%, rgba(8, 10, 9, 0.08) 26%, rgba(8, 10, 9, 0.12) 48%, rgba(8, 10, 9, 0.78) 100%),
-    var(--means-photo);
-  background-position: center, center top;
-  background-size: cover, cover;
-  background-repeat: no-repeat;
-}
-
-.public-home .public-means .public-section-title {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
-}
-
-.public-home .public-means .public-cards {
-  margin-top: auto;
+  padding-top: 88px;
+  background: none;
 }
 
 .public-home .public-split {
@@ -399,74 +378,25 @@
   align-items: start;
 }
 
-.public-home .public-journey-stages {
-  position: relative;
-  margin: 6px 0 0;
-  padding: 0;
-}
-
-.public-home .public-journey-stages::before {
-  content: "";
-  position: absolute;
-  top: 26px;
-  bottom: 26px;
-  left: 7px;
-  width: 2px;
-  background: var(--red);
+.public-home .public-journey-route {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px 16px;
+  margin-top: 36px;
 }
 
 .public-home .public-stage {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
   margin: 0;
-  padding: 18px 0;
+  padding: 0;
   border: 0;
+  background: none;
+  box-shadow: none;
   color: #f7f4ee;
-  font-size: 1.2rem;
+  font-family: "CN Sans", "CN Display";
   font-weight: 700;
-  line-height: 1.25;
+  font-size: clamp(0.95rem, 1.2vw, 1.15rem);
+  line-height: 1.2;
   letter-spacing: -0.02em;
-}
-
-.public-home .public-stage + .public-stage {
-  border-top: 0;
-}
-
-.public-home .public-stage-mark {
-  position: relative;
-  z-index: 1;
-  width: 16px;
-  height: 16px;
-}
-
-.public-home .public-stage-mark::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 5px #0c0e0d;
-}
-
-.public-home .public-stage.is-flash .public-stage-mark::before {
-  content: none;
-}
-
-.public-home .public-flash-dot {
-  position: absolute;
-  top: 1px;
-  left: 1px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 5px #0c0e0d, 0 0 0 8px rgba(173, 50, 44, 0.45);
-  animation: public-red-flash 1.15s ease-in-out infinite;
 }
 
 .public-home .public-news-list {
@@ -500,26 +430,7 @@
   border-top: 1px solid #2c3330;
 }
 
-@keyframes public-red-flash {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 0 5px #0c0e0d, 0 0 0 8px rgba(173, 50, 44, 0.45);
-  }
-  50% {
-    opacity: 0.4;
-    transform: scale(1.28);
-    box-shadow: 0 0 0 5px #0c0e0d, 0 0 0 16px rgba(173, 50, 44, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .public-home .public-flash-dot {
-    animation: none;
-    opacity: 1;
-  }
-
   .public-home .home-brand-photo img,
   .public-home .home-brand-tile:hover .home-brand-photo img {
     transition: none;
@@ -562,20 +473,14 @@
     background: linear-gradient(180deg, #0c0e0d 0%, transparent 24%);
   }
 
-  .public-home .public-means {
-    min-height: 92vh;
-    padding-top: 28px;
-  }
-
-  .public-home .public-card {
-    min-height: 0;
-    padding: 22px 20px;
-    font-size: 1.35rem;
-  }
-
-  .public-home .public-cards-red,
-  .public-home .public-cards-black {
+  .public-home .public-facts,
+  .public-home .public-facts-four,
+  .public-home .public-journey-route {
     grid-template-columns: 1fr;
+  }
+
+  .public-home .public-facts p {
+    font-size: 1.35rem;
   }
 
   .public-home .public-news-list li {

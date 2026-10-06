@@ -4919,7 +4919,7 @@ body:has(.house-kroseg),
   right: 0 !important;
   bottom: 0;
   top: auto;
-  text-align: left;
+  text-align: left !important;
   background: transparent;
   overflow-wrap: normal;
   pointer-events: none;
@@ -4928,8 +4928,10 @@ body:has(.house-kroseg),
 .brand-house.house-kroseg .brand-cinematic-copy h1,
 .brand-house.house-ibi .brand-cinematic-copy h1,
 .brand-house.house-voere .brand-cinematic-copy h1 {
-  margin: 0;
-  max-width: 100%;
+  margin: 0 auto 0 0;
+  width: auto;
+  max-width: min(32ch, 100%) !important;
+  text-align: left !important;
   font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;
@@ -4942,10 +4944,6 @@ body:has(.house-kroseg),
   white-space: normal;
   hyphens: none;
 }
-.brand-house.house-grayboe .brand-cinematic-copy h1,
-.brand-house.house-ibi .brand-cinematic-copy h1 {
-  max-width: calc(100% - 180px);
-}
 .house-mdt .mdt-hero-shade,
 .house-mdt .mdt-hero-copy {
   display: block !important;
@@ -4957,14 +4955,16 @@ body:has(.house-kroseg),
   top: auto;
   bottom: 0;
   padding: 0 0 40px;
-  text-align: left;
+  text-align: left !important;
   background: transparent;
   pointer-events: none;
   overflow-wrap: normal;
 }
 .house-mdt .mdt-hero-copy h1 {
-  margin: 0;
-  max-width: calc(100% - 180px);
+  margin: 0 auto 0 0;
+  width: auto;
+  max-width: min(32ch, 100%) !important;
+  text-align: left !important;
   font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
   line-height: 1.2 !important;
   letter-spacing: 0 !important;

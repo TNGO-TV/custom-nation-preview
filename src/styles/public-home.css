@@ -174,9 +174,10 @@
 }
 
 .public-home .public-column {
-  width: min(1280px, calc(100% - 64px));
+  width: min(1100px, calc(100% - 48px));
   max-width: 100%;
   margin: 36px auto 0;
+  margin-inline: auto;
   box-sizing: border-box;
 }
 
@@ -217,17 +218,12 @@
 }
 
 .public-home .public-brands {
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+  width: auto;
+  max-width: 100%;
+  margin-left: 0;
   padding-top: 92px;
   padding-bottom: 0;
   background: transparent;
-}
-
-.public-home .public-brands .public-section-title {
-  width: min(1280px, calc(100% - 64px));
-  margin-right: auto;
-  margin-left: auto;
 }
 
 .public-home .public-brand-grid {
@@ -319,10 +315,11 @@
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 0;
   align-items: stretch;
-  width: 100vw;
+  width: auto;
+  max-width: 100%;
   min-height: 78vh;
   margin-top: 88px;
-  margin-left: calc(50% - 50vw);
+  margin-left: 0;
   padding-top: 0;
 }
 
@@ -330,7 +327,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 72px 56px 72px max(32px, calc((100vw - 1280px) / 2));
+  padding: 0 40px 0 0;
   box-sizing: border-box;
 }
 
@@ -371,10 +368,11 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  width: 100vw;
+  width: auto;
+  max-width: 100%;
   min-height: 84vh;
   margin-top: 0;
-  margin-left: calc(50% - 50vw);
+  margin-left: 0;
   padding: 48px 0 40px;
   box-sizing: border-box;
   background-color: #0c0e0d;
@@ -388,13 +386,6 @@
 
 .public-home .public-means .public-section-title {
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
-}
-
-.public-home .public-means .public-section-title,
-.public-home .public-means .public-cards {
-  width: min(1280px, calc(100% - 64px));
-  margin-right: auto;
-  margin-left: auto;
 }
 
 .public-home .public-means .public-cards {
@@ -541,18 +532,8 @@
     margin-top: 36px;
   }
 
-  .public-home .public-column {
-    width: min(1280px, calc(100% - 40px));
-  }
-
   .public-home .public-mantra p:first-child {
     font-size: clamp(1.85rem, 8.4vw, 2.6rem);
-  }
-
-  .public-home .public-brands .public-section-title,
-  .public-home .public-means .public-section-title,
-  .public-home .public-means .public-cards {
-    width: min(1280px, calc(100% - 40px));
   }
 
   .public-home .home-brand-tile h3 {
@@ -570,7 +551,7 @@
   }
 
   .public-home .public-sa-copy {
-    padding: 4px 20px 28px;
+    padding: 4px 0 28px;
   }
 
   .public-home .public-sa-frame {

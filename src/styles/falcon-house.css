@@ -1,4 +1,4 @@
-/* Falcon Optical Systems — full-bleed 16:9 hero and two-column scope blocks. */
+/* Falcon Optical Systems — full square hero, uncropped, and two-column scope blocks. */
 .house-falcon-optics {
   background: #fff;
   color: var(--ink);
@@ -14,7 +14,7 @@
 .falcon-hero-frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: #111814;
 }
@@ -24,8 +24,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 64%;
+  object-fit: contain;
+  object-position: center;
   display: block;
 }
 
@@ -55,7 +55,7 @@
 .falcon-hero-copy h1 {
   margin: 0 auto 0 0;
   width: auto;
-  max-width: min(32ch, 100%) !important;
+  max-width: 100% !important;
   text-align: left !important;
   font-size: clamp(1.15rem, 2.35vw, 2.05rem) !important;
   line-height: 1.2 !important;
@@ -70,8 +70,15 @@
   hyphens: none;
 }
 
+.falcon-logo {
+  display: block;
+  width: min(280px, 70%);
+  height: auto;
+  margin: 36px auto 8px;
+}
+
 .falcon-lede {
-  padding-top: 28px;
+  padding-top: 8px;
   color: var(--ink);
 }
 

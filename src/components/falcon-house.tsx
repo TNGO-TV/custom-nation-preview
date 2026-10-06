@@ -395,6 +395,13 @@ export function FalconHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
       <div className="wrap falcon-lede">
+        <img
+          className="falcon-logo"
+          src={brand.logo}
+          alt={brand.name}
+          width={brand.logoWidth}
+          height={brand.logoHeight}
+        />
         <p>
           From 3-Gun to PRS and HFT to FT and Bench, we make optics that are built to compete. They do exactly that
           but with no gimmicks or fanfare. The priority is great glass and a robust, understated design. Honest

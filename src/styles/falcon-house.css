@@ -52,23 +52,32 @@
 }
 
 .falcon-hero-copy h1 {
-  margin: 0 0 12px;
-  max-width: 16ch;
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
-  line-height: 1.02;
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(1.15rem, 2.35vw, 2.05rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
   color: var(--cream);
+  text-shadow: 0 1px 2px #111814cc;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
 }
 
-.falcon-hero-copy p {
-  margin: 0;
+.falcon-lede {
+  padding-top: 28px;
+  color: var(--ink);
+}
+
+.falcon-lede p {
+  margin: 0 0 18px;
   max-width: 68ch;
-  color: #e8ebe4;
+  color: var(--ink);
   font-size: 1.02rem;
   line-height: 1.55;
-}
-
-.falcon-hero-copy .button {
-  margin-top: 18px;
 }
 
 .falcon-range {
@@ -271,20 +280,29 @@
   color: var(--quiet);
 }
 
+@media (min-width: 1200px) {
+  .falcon-hero-copy {
+    width: min(1180px, calc(100% - 160px));
+  }
+}
+
 @media (max-width: 900px) {
   .falcon-hero {
-    overflow: visible;
+    overflow: hidden;
   }
 
   .falcon-hero-copy {
-    position: relative;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     width: min(1360px, calc(100% - 32px));
-    padding: 22px 0 32px;
-    background: #111814;
+    padding: 0 0 20px;
+    background: transparent;
   }
 
-  .falcon-hero-shade {
-    background: linear-gradient(180deg, #11181488 0%, transparent 36%);
+  .falcon-hero-copy h1 {
+    white-space: normal;
   }
 
   .falcon-block,

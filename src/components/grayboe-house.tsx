@@ -138,6 +138,10 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           alt={brand.heroAlt || "Grayboe rifle stocks"}
           fetchPriority="high"
         />
+        <div className="brand-cinematic-shade" aria-hidden="true" />
+        <div className="wrap brand-cinematic-copy">
+          <h1>THE PEOPLE'S RIFLESTOCK.</h1>
+        </div>
         <img
           className="house-hero-wordmark is-light"
           src={brand.logo}
@@ -145,10 +149,6 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           aria-hidden="true"
         />
       </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">The People's Riflestock.</span>
-      </p>
 
       <div className="wrap brand-house-body">
         <section className="grayboe-brand-story" aria-label="About Grayboe">

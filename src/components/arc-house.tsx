@@ -33,7 +33,7 @@ type CoupTab = (typeof arcCoupTabs)[number]["id"];
 /**
  * ARC hero = the 1600×500 hotspot shell at the top of the page (no "Hero banner" chrome label).
  * Published arc/arc-* banners win (pins stay live); else the static review JPEG fills the canvas.
- * The live-and-let-live line sits directly under the banner (white canvas — no black band).
+ * The live-and-let-live line sits on the photo, lower left.
  */
 function ArcHeroHotspot({ alt }: { alt: string }) {
   const { hotspotBanners } = usePublishedContent();
@@ -61,9 +61,10 @@ function ArcHeroHotspot({ alt }: { alt: string }) {
           </div>
         </div>
       )}
+      <div className="arc-hero-shade" aria-hidden="true" />
       <div className="arc-hero-line">
         <div className="wrap">
-          <p>{arcHeroLine}</p>
+          <h1>{arcHeroLine}</h1>
         </div>
       </div>
     </section>

@@ -1,13 +1,11 @@
 /* American Rifle Company house — Zenas sheet 2026-10-05 (hardened) */
 
 /*
- * Hero: hotspot banner at top + live-and-let-live line under it.
- * HARD: ZERO intentional black / near-black full-bleed UI bands
- * (shell, canvas letterbox, tagline strip). Photo content may be dark;
- * UI chrome must not paint #000 / #0b0c0c / #111814 as page bands.
+ * Hero: hotspot banner. The title sits on the photo, lower left.
  * Loaded after hotspot-banner.css so ARC overrides always win.
  */
 .house-arc .arc-hero.arc-hotspot-shell {
+  position: relative;
   margin: 0;
   padding: 0;
   width: 100%;
@@ -66,31 +64,50 @@
   margin-top: 0;
 }
 
-/*
- * Tagline under hero: full-bleed WHITE strip, ink uppercase text,
- * left-aligned at the wrap/container edge — NOT white-on-black, NOT centred.
- */
+.house-arc .arc-hero .arc-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(0deg, #111814e6 0%, #11181488 32%, transparent 62%);
+}
+
 .house-arc .arc-hero .arc-hero-line {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
   width: 100%;
   max-width: 100%;
   margin: 0;
-  padding: 18px 0 22px;
-  background: #fff;
+  padding: 0 0 40px;
+  background: transparent;
   border: 0;
   box-shadow: none;
+  pointer-events: none;
+  text-align: left;
 }
 
 .house-arc .arc-hero .arc-hero-line .wrap {
   background: transparent;
 }
 
-.house-arc .arc-hero .arc-hero-line p {
+.house-arc .arc-hero .arc-hero-line h1 {
   margin: 0;
-  font-size: clamp(0.95rem, 2.2vw, 1.35rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  max-width: 100%;
+  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
   text-align: left;
-  color: var(--ink, #111814);
+  color: var(--cream, #f4f3ed);
+  text-shadow: 0 1px 2px #111814cc;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
 }
 
 .house-arc .arc-body {

@@ -392,18 +392,20 @@ export function FalconHouse({ brand }: { brand: Brand }) {
         </div>
         <div className="falcon-hero-copy">
           <h1>Competition optics are Falcon Optical Systems.</h1>
-          <p>
-            From 3-Gun to PRS and HFT to FT and Bench, we make optics that are built to compete. They do exactly that
-            but with no gimmicks or fanfare. The priority is great glass and a robust, understated design. Honest
-            product, honest price. Best glass we can build, at the best price we can, with service and aftercare
-            beyond a standard warranty. From the X50 10-50×60 Field Target scope to the Endura S10i, these scopes are
-            built to be in medal position.
-          </p>
-          <Link className="button red" href="/customise">
-            Build a rifle
-          </Link>
         </div>
       </section>
+      <div className="wrap falcon-lede">
+        <p>
+          From 3-Gun to PRS and HFT to FT and Bench, we make optics that are built to compete. They do exactly that
+          but with no gimmicks or fanfare. The priority is great glass and a robust, understated design. Honest
+          product, honest price. Best glass we can build, at the best price we can, with service and aftercare
+          beyond a standard warranty. From the X50 10-50×60 Field Target scope to the Endura S10i, these scopes are
+          built to be in medal position.
+        </p>
+        <Link className="button red" href="/customise">
+          Build a rifle
+        </Link>
+      </div>
       <div className="wrap falcon-range">
         {SCOPES.map((scope) => (
           <FalconBlock key={scope.id} scope={scope} />

@@ -30,7 +30,7 @@ describe("brand page configurators", () => {
     assert.match(readSrc("../components/mdt-house.tsx"), /mdtProducts\.map/);
     assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /better value and better accuracy/);
     assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /MDT TAC chassis systems/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /A passion for precision & Innovation/);
+    assert.match(readSrc("../components/mdt-house.tsx"), /A PASSION FOR PRECISION & INNOVATION/);
     assert.match(readSrc("../components/mdt-house.tsx"), /The end result was/);
     assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /The end results was/);
     assert.match(readSrc("../components/hardy-house.tsx"), /id="quote"/);

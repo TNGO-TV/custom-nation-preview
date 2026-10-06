@@ -14,7 +14,7 @@
 
 .house-voere .brand-cinematic-shade,
 .house-voere .brand-cinematic-copy {
-  display: none !important;
+  display: block !important;
 }
 
 .house-voere .voere-body {

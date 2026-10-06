@@ -264,11 +264,11 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
           alt={brand.heroAlt || brand.name}
           fetchPriority="high"
         />
+        <div className="brand-cinematic-shade" aria-hidden="true" />
+        <div className="wrap brand-cinematic-copy">
+          <h1>THE NEW STANDARD IN CARBON FIBRE RIFLE STOCKS.</h1>
+        </div>
       </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">The new standard in carbon fibre rifle stocks.</span>
-      </p>
 
       <div className="wrap brand-house-body">
         <div className="house-logo-slot">

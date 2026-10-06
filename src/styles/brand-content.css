@@ -3078,10 +3078,7 @@ body:has(.brand-house),
   margin: 0;
   filter: drop-shadow(0 2px 8px #0008);
 }
-.house-mdt .mdt-hero-shade,
-.house-mdt .mdt-hero-copy {
-  display: none !important; /* ARC header standard: no floating chrome on photo */
-}
+
 .house-mdt .mdt-hero-copy .eyebrow {
   margin: 0;
   max-width: none;
@@ -4477,8 +4474,7 @@ body:has(.house-mdt) {
   }
 }
 
-/* Kroseg hero: the Drive jpeg fills the same cinematic frame as Grayboe, IBI, ARC, and Voere.
-   No shade, no left title, no red button. The page under it is white, not cream. */
+/* Kroseg hero frame. The page under it is white, not cream. The title sits on the photo. */
 body:has(.house-kroseg),
 .brand-house.house-kroseg,
 .brand-house.house-kroseg .brand-house-body,
@@ -4486,10 +4482,7 @@ body:has(.house-kroseg),
 .brand-house.house-kroseg .brand-cinematic-image {
   background: #fff;
 }
-.brand-house.house-kroseg .brand-cinematic-shade,
-.brand-house.house-kroseg .brand-cinematic-copy {
-  display: none !important;
-}
+
 .house-kroseg .kroseg-verticals img,
 .house-kroseg .kroseg-colour-banner {
   background: #fff;
@@ -4900,14 +4893,117 @@ body:has(.house-kroseg),
 .brand-house.house-voere .brand-cinematic-image {
   background: #fff;
 }
-.brand-house.house-grayboe .brand-cinematic-shade,
-.brand-house.house-grayboe .brand-cinematic-copy,
-.brand-house.house-ibi .brand-cinematic-copy,
-.brand-house.house-ibi .ibi-hero-line,
-.brand-house.house-voere .brand-cinematic-shade,
-.brand-house.house-voere .brand-cinematic-copy {
-  display: none !important;
-}
+
 .house-mdt .mdt-story-tagline {
   display: none; /* tagline moved to house-tagline-band under hero */
+}
+
+
+/* Titles on the photo, lower left. HST is not in this list. */
+.brand-house.house-grayboe .brand-cinematic-shade,
+.brand-house.house-kroseg .brand-cinematic-shade,
+.brand-house.house-ibi .brand-cinematic-shade,
+.brand-house.house-voere .brand-cinematic-shade,
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-kroseg .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy,
+.brand-house.house-voere .brand-cinematic-copy {
+  display: block !important;
+}
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-kroseg .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy,
+.brand-house.house-voere .brand-cinematic-copy {
+  position: absolute;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0;
+  top: auto;
+  text-align: left;
+  background: transparent;
+  overflow-wrap: normal;
+  pointer-events: none;
+}
+.brand-house.house-grayboe .brand-cinematic-copy h1,
+.brand-house.house-kroseg .brand-cinematic-copy h1,
+.brand-house.house-ibi .brand-cinematic-copy h1,
+.brand-house.house-voere .brand-cinematic-copy h1 {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
+  color: var(--cream, #f4f3ed);
+  text-shadow: 0 1px 2px #111814cc;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
+}
+.brand-house.house-grayboe .brand-cinematic-copy h1,
+.brand-house.house-ibi .brand-cinematic-copy h1 {
+  max-width: calc(100% - 180px);
+}
+.house-mdt .mdt-hero-shade,
+.house-mdt .mdt-hero-copy {
+  display: block !important;
+}
+.house-mdt .mdt-hero-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  padding: 0 0 40px;
+  text-align: left;
+  background: transparent;
+  pointer-events: none;
+  overflow-wrap: normal;
+}
+.house-mdt .mdt-hero-copy h1 {
+  margin: 0;
+  max-width: calc(100% - 180px);
+  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
+  color: var(--cream, #f5f0e6);
+  text-shadow: 0 1px 2px #111814cc;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
+}
+@media (min-width: 1200px) {
+  .brand-house.house-kroseg .brand-cinematic-copy {
+    width: min(1180px, calc(100% - 160px)) !important;
+    max-width: min(1180px, calc(100% - 160px)) !important;
+  }
+}
+@media (max-width: 900px) {
+  .brand-house.house-grayboe .brand-cinematic-copy,
+  .brand-house.house-kroseg .brand-cinematic-copy,
+  .brand-house.house-ibi .brand-cinematic-copy,
+  .brand-house.house-voere .brand-cinematic-copy {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    top: auto !important;
+    width: min(1360px, calc(100% - 32px)) !important;
+    max-width: min(1360px, calc(100% - 32px)) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 0 0 20px !important;
+    background: transparent !important;
+  }
+  .brand-house.house-grayboe .brand-cinematic-shade,
+  .brand-house.house-kroseg .brand-cinematic-shade,
+  .brand-house.house-ibi .brand-cinematic-shade,
+  .brand-house.house-voere .brand-cinematic-shade {
+    display: block !important;
+  }
 }

@@ -568,7 +568,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   );
 }
 
-const MDT_STORY_TAGLINE = "A passion for precision & Innovation";
+const MDT_STORY_TAGLINE = "A PASSION FOR PRECISION & INNOVATION";
 
 const MDT_STORY_BODY = [
   "Our engineers verified every function and feature based on the input from competitive shooters. The end result was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",
@@ -698,6 +698,10 @@ export function MdtHouse({ brand }: { brand: Brand }) {
       {/* ARC header standard: photography + small BR wordmark; no floating chrome on photo */}
       <section className="mdt-hero-band" aria-label={brand.name}>
         <img className="mdt-hero-image" src={mdtHero.image} alt={brand.name} fetchPriority="high" />
+        <div className="mdt-hero-shade" aria-hidden="true" />
+        <div className="wrap mdt-hero-copy">
+          <h1>{MDT_STORY_TAGLINE}</h1>
+        </div>
         <img
           className="house-hero-wordmark is-light"
           src={mdtHero.logo}
@@ -705,10 +709,6 @@ export function MdtHouse({ brand }: { brand: Brand }) {
           aria-hidden="true"
         />
       </section>
-
-      <p className="house-tagline-band">
-        <span className="wrap">{MDT_STORY_TAGLINE}</span>
-      </p>
 
       <div className="wrap brand-house-body">
         <section className="mdt-brand-story" aria-label="MDT">

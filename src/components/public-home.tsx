@@ -58,9 +58,9 @@ function SectionTitle({ children }: { children: string }) {
 function HouseTitle({ lead, rest }: { lead: string; rest?: string }) {
   return (
     <h2 className="public-section-title">
-      {lead}
-      {" "}
       <span className="public-pipe">|</span>
+      {" "}
+      {lead}
       {rest ? ` ${rest}` : null}
     </h2>
   );

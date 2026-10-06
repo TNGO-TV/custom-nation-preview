@@ -146,7 +146,16 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);
-    assert.match(publicCss, /\.public-points \{[\s\S]*flex-direction: row/);
+    assert.match(home, /public-cards-red/);
+    assert.match(home, /public-cards-black/);
+    assert.match(publicCss, /\.public-cards-red \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /\.public-cards-black \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /\.public-cards-red \.public-card \{\s*background: var\(--red\);/);
+    assert.match(publicCss, /\.public-cards-black \.public-card \{\s*background: #000;/);
+    assert.match(home, /public-sa-photo/);
+    assert.match(home, /\/images\/brand-heroes\/american-rifle-company\.jpeg/);
+    assert.doesNotMatch(home, /<ol className="public-journey-stages"/);
+    assert.match(home, /public-flash-dot/);
     assert.match(brands, /salesFor\("international-barrels"\)\?\.headline/);
     assert.match(sales, /headline: "When winning matters\."/);
     assert.doesNotMatch(brands, /ibiMindset/);

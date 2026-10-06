@@ -46,14 +46,10 @@ const PUBLIC_JOURNEY_STAGES = [
 ] as const;
 
 const PUBLIC_NEWS_SLOTS = 3;
+const PUBLIC_SA_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
 
 function SectionTitle({ children }: { children: string }) {
-  return (
-    <h2 className="public-section-title">
-      <span className="public-rule" aria-hidden="true" />
-      {children}
-    </h2>
-  );
+  return <h2 className="public-section-title">{children}</h2>;
 }
 
 export function PublicHome() {
@@ -123,27 +119,32 @@ export function PublicHome() {
 
             <section className="public-section" aria-label="Why us">
               <SectionTitle>WHY US?</SectionTitle>
-              <ul className="public-points">
+              <div className="public-cards public-cards-red">
                 {PUBLIC_WHY_US.map((item) => (
-                  <li key={item}>{item}</li>
+                  <p key={item} className="public-card">{item}</p>
                 ))}
-              </ul>
+              </div>
             </section>
 
-            <section className="public-section" aria-label="SA to USA">
-              <SectionTitle>SA – USA</SectionTitle>
-              {PUBLIC_SA_USA.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-              ))}
+            <section className="public-section public-sa" aria-label="SA to USA">
+              <div className="public-sa-copy">
+                <SectionTitle>SA – USA</SectionTitle>
+                {PUBLIC_SA_USA.map((paragraph) => (
+                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                ))}
+              </div>
+              <div className="public-sa-frame">
+                <img className="public-sa-photo" src={PUBLIC_SA_PHOTO} alt="" />
+              </div>
             </section>
 
             <section className="public-section" aria-label="What this means">
               <SectionTitle>WHAT THIS MEANS</SectionTitle>
-              <ul className="public-points">
+              <div className="public-cards public-cards-black">
                 {PUBLIC_MEANS.map((item) => (
-                  <li key={item}>{item}</li>
+                  <p key={item} className="public-card">{item}</p>
                 ))}
-              </ul>
+              </div>
             </section>
 
             <section className="public-section public-split" aria-label="The Client Journey">
@@ -151,14 +152,14 @@ export function PublicHome() {
                 <SectionTitle>THE CLIENT JOURNEY</SectionTitle>
                 <p>{PUBLIC_JOURNEY}</p>
               </div>
-              <ol className="public-journey-stages">
+              <div className="public-journey-stages">
                 {PUBLIC_JOURNEY_STAGES.map((stage) => (
-                  <li key={stage.id} className={stage.flash ? "is-flash" : undefined}>
+                  <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
                     {stage.flash ? <span className="public-flash-dot" aria-hidden="true" /> : null}
                     <span>{stage.label}</span>
-                  </li>
+                  </div>
                 ))}
-              </ol>
+              </div>
             </section>
 
             <section className="public-section public-split" aria-label="In the news">

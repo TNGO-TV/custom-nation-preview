@@ -2,6 +2,8 @@ import { HOME_BRAND_TILES } from "@/components/home-brands-band";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { homeMediaFit } from "@/lib/home-media";
+import { articleDate } from "@/lib/news";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 export const PUBLIC_HEADLINE = "Custom Nation. Precision rifles. South Africa.";
 export const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon.";
@@ -44,11 +46,7 @@ const PUBLIC_JOURNEY_STAGES = [
   { id: "waiting-arrival", label: "Waiting for Order Arrival", flash: false },
 ] as const;
 
-const PUBLIC_NEWS = [
-  "1. Article one. Date. One line.",
-  "2. Article two. Date. One line.",
-  "3. Article three. Date. One line.",
-] as const;
+const PUBLIC_NEWS_SLOTS = 3;
 
 function SectionTitle({ children }: { children: string }) {
   return (
@@ -60,6 +58,8 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 export function PublicHome() {
+  const { articles } = usePublishedContent();
+  const newsSlots = Array.from({ length: PUBLIC_NEWS_SLOTS }, (_, index) => articles[index] ?? null);
   return (
     <div className="public-home">
       <SiteHeader overlay />
@@ -166,8 +166,15 @@ export function PublicHome() {
             <section className="public-section public-split" aria-label="In the news">
               <SectionTitle>In the news.</SectionTitle>
               <ol className="public-news-list">
-                {PUBLIC_NEWS.map((line) => (
-                  <li key={line}>{line}</li>
+                {newsSlots.map((article, index) => (
+                  <li key={article?.slug ?? `empty-${index}`}>
+                    {article ? (
+                      <>
+                        <time dateTime={article.publishedAt}>{articleDate(article.publishedAt)}</time>
+                        <span>{article.name}</span>
+                      </>
+                    ) : null}
+                  </li>
                 ))}
               </ol>
             </section>

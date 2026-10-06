@@ -7,7 +7,7 @@ export const loadPublishedContent = createServerFn({ method: "GET" }).handler(
       const { publicPublishedContent } = await import("../../server/public-content");
       return await publicPublishedContent();
     } catch {
-      return staticPublishedContent();
+      return { ...staticPublishedContent(), articles: [] };
     }
   },
 );

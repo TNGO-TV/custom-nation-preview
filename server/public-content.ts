@@ -10,7 +10,10 @@ import type { PublishedContent } from "../src/lib/published-content";
 export async function publicPublishedContent(): Promise<PublishedContent> {
   const files = staticPublishedContent();
   try {
-    const rows = await readPublished(env.DB, editorialSeeds());
+    const rows = await readPublished(
+      env.DB,
+      editorialSeeds().filter((seed) => seed.kind !== "article"),
+    );
     const articles = rows
       .filter((row) => row.kind === "article")
       .map((row) => row.content as Article)
@@ -22,10 +25,10 @@ export async function publicPublishedContent(): Promise<PublishedContent> {
     );
     return {
       ...files,
-      articles: articles.length ? articles : files.articles,
+      articles,
       hotspotBanners,
     };
   } catch {
-    return files;
+    return { ...files, articles: [] };
   }
 }

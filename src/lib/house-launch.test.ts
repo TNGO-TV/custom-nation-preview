@@ -105,7 +105,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(desk, /href=\{`\/news\/\$\{featured\.slug\}`\}/);
     assert.match(loader, /Published news comes from Operations/);
     assert.match(loader, /row\.kind === "article"/);
-    assert.match(loader, /articles: articles\.length \? articles : files\.articles/);
+    assert.match(loader, /seed\.kind !== "article"/);
+    assert.doesNotMatch(loader, /files\.articles/);
   });
 
   it("does not allowlist public /news while Coming Soon is on", () => {
@@ -141,7 +142,11 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     assert.match(home, /distirbutors/);
     assert.match(home, /ZERO MIDDLE ANYONE/);
-    assert.match(home, /Article one\. Date\. One line\./);
+    assert.match(home, /In the news\./);
+    assert.match(home, /usePublishedContent/);
+    assert.match(home, /articleDate\(article\.publishedAt\)/);
+    assert.match(home, /article\.name/);
+    assert.doesNotMatch(home, /Article one/);
     assert.match(brands, /slug: "voere"/);
     assert.match(css, /grid-template-columns: repeat\(3,/);
     assert.doesNotMatch(home, /coming soon/i);

@@ -116,7 +116,6 @@ export function PublicHome() {
                       <img src={tile.photo} alt="" width={640} height={400} loading="lazy" />
                     </span>
                     <h3>{tile.name}</h3>
-                    <p>{tile.line}</p>
                   </Link>
                 ))}
               </div>

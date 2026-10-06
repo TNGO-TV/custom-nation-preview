@@ -141,6 +141,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /HomeArcBand/);
     assert.doesNotMatch(home, /HomeVisionBand/);
     assert.match(home, /OUR BRANDS/);
+    assert.match(home, /\{tile\.name\}/);
+    assert.doesNotMatch(home, /tile\.line/);
     assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);

@@ -47,6 +47,7 @@ const PUBLIC_JOURNEY_STAGES = [
 
 const PUBLIC_NEWS_SLOTS = 3;
 const PUBLIC_SA_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
+const PUBLIC_MEANS_PHOTO = "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg";
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
@@ -99,7 +100,7 @@ export function PublicHome() {
               ))}
             </div>
 
-            <section className="public-section" aria-label="Our brands">
+            <section className="public-section public-brands" aria-label="Our brands">
               <SectionTitle>OUR BRANDS</SectionTitle>
               <div className="public-brand-grid">
                 {HOME_BRAND_TILES.map((tile) => (
@@ -138,7 +139,11 @@ export function PublicHome() {
               </div>
             </section>
 
-            <section className="public-section" aria-label="What this means">
+            <section
+              className="public-section public-means"
+              aria-label="What this means"
+              style={{ "--means-photo": `url("${PUBLIC_MEANS_PHOTO}")` } as React.CSSProperties}
+            >
               <SectionTitle>WHAT THIS MEANS</SectionTitle>
               <div className="public-cards public-cards-black">
                 {PUBLIC_MEANS.map((item) => (
@@ -155,7 +160,9 @@ export function PublicHome() {
               <div className="public-journey-stages">
                 {PUBLIC_JOURNEY_STAGES.map((stage) => (
                   <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
-                    {stage.flash ? <span className="public-flash-dot" aria-hidden="true" /> : null}
+                    <span className="public-stage-mark" aria-hidden="true">
+                      {stage.flash ? <span className="public-flash-dot" /> : null}
+                    </span>
                     <span>{stage.label}</span>
                   </div>
                 ))}

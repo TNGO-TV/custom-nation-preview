@@ -48,6 +48,9 @@ const PUBLIC_JOURNEY_STAGES = [
 const PUBLIC_NEWS_SLOTS = 3;
 const PUBLIC_SA_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
 const PUBLIC_MEANS_PHOTO = "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg";
+const PUBLIC_TILE_PHOTO: Record<string, string> = {
+  kroseg: "/images/kroseg/kroseg-precision-stock-colour-hero.jpg",
+};
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
@@ -110,7 +113,7 @@ export function PublicHome() {
                     href={`/brands/${tile.slug}`}
                   >
                     <span className="home-brand-photo">
-                      <img src={tile.photo} alt="" width={640} height={400} loading="lazy" />
+                      <img src={PUBLIC_TILE_PHOTO[tile.slug] ?? tile.photo} alt="" width={640} height={400} loading="lazy" />
                     </span>
                     <h3>{tile.name}</h3>
                   </Link>

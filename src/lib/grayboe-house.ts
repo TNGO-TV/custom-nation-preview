@@ -27,7 +27,7 @@ function colourSlides(modelId: string, modelName: string): GrayboeColour[] {
   );
 }
 
-export const grayboeHero = "/images/brand-heroes/grayboe-rifle-stocks.jpeg";
+export const grayboeHero = "/images/brands/heroes/Grayboe.jpeg";
 
 export const grayboeIntro = [
   "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. You'll find we are synonymous with bald eagles, Chuck Norris's beard, fresh rocky mountain brewed Coors Original and Ronald freaking Reagan! Why you ask? Because we represent the American dream.",

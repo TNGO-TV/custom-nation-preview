@@ -48,7 +48,7 @@ export const HOME_BRAND_TILES = [
     slug: "voere",
     name: "VOERE",
     line: salesFor("voere")?.headline ?? "Tradition. Technology.",
-    photo: salesFor("voere")?.heroImage ?? "/images/brand-heroes/voere-rifles.jpeg",
+    photo: salesFor("voere")?.heroImage ?? "/images/brands/heroes/Voere Rifles.jpeg",
   },
   {
     slug: "hst-mechanik",

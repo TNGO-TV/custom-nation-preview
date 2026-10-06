@@ -138,7 +138,7 @@ export const brandSales: Record<string, BrandSales> = {
     story: [
       "American stocks. Flagstaff, Phoenix 2, Halo, Core.",
     ],
-    heroImage: "/images/brand-heroes/grayboe-rifle-stocks.jpeg",
+    heroImage: "/images/brands/heroes/Grayboe.jpeg",
     collectionTitle: "The stocks.",
     models: [
       { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-hero.jpg" },
@@ -160,7 +160,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "When winning matters.",
     description: "Precision is a mindset.",
     story: ["Precision barrels and bolt actions."],
-    heroImage: "/images/brand-heroes/ibi-precision-systems.jpeg",
+    heroImage: "/images/brands/heroes/IBI Precision Systems.jpeg",
     collectionTitle: "Barrels and actions.",
     models: [
       { slug: "ibi-stainless-barrels", name: "Stainless Steel", image: "/images/brand-photography/international-barrels/deuce-left-ss.jpg" },
@@ -206,7 +206,7 @@ export const brandSales: Record<string, BrandSales> = {
     headline: "Tradition. Technology.",
     description: "Precision from Austria.",
     story: ["Kufstein rifles."],
-    heroImage: "/images/brand-heroes/voere-rifles.jpeg",
+    heroImage: "/images/brands/heroes/Voere Rifles.jpeg",
     collectionTitle: "Action Days.",
     models: [],
     cta: { label: "Talk to us about a VOERE", href: "/customise" },

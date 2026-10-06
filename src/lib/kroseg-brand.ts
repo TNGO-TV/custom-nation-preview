@@ -20,6 +20,6 @@ export const KROSEG_BRAND: Brand = {
   sources: ["https://www.krosegprecision.com/"],
   relationship: "exclusive",
   sortOrder: 25,
-  heroImage: "/images/brand-heroes/kroseg-rifle-stocks.jpeg",
+  heroImage: "/images/brands/heroes/Kroseg Rifle Stocks.jpeg",
   heroAlt: "Kroseg rifle stocks",
 };

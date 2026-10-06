@@ -140,5 +140,5 @@ export const arcLifestylePhotos = [
 /** Published hotspot banners whose slug is `arc` or starts with `arc-`. */
 export const ARC_HOTSPOT_SLUG_PREFIX = "arc";
 
-/** Static review-tip hero hotspot artwork (16:5). Used until a published arc/arc-* banner exists. */
-export const arcHotspotReviewArtwork = `${ARC}/american-rifle-company-hotspot-banner.jpg`;
+/** Approved hero, 2400×1350. Used until a published arc/arc-* banner exists. */
+export const arcHotspotReviewArtwork = "/images/brands/heroes/American Rifle Company.jpeg";

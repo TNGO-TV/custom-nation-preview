@@ -19,11 +19,7 @@ import {
   arcXyloTabs,
   type HousePhoto,
 } from "@/lib/arc-house";
-import {
-  HOTSPOT_BANNER_HEIGHT,
-  HOTSPOT_BANNER_WIDTH,
-  asPublishedHotspotBanners,
-} from "@/lib/hotspot-banner";
+import { asPublishedHotspotBanners } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 import type { Brand } from "@/lib/catalogue";
 
@@ -47,15 +43,12 @@ function ArcHeroHotspot({ alt }: { alt: string }) {
         banners.map((banner) => <HotspotBannerView key={banner.slug} banner={banner} />)
       ) : (
         <div className="hotspot-banner">
-          <div
-            className="hotspot-canvas"
-            style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
-          >
+          <div className="hotspot-canvas arc-hero-still">
             <img
               src={arcHotspotReviewArtwork}
               alt={alt}
-              width={HOTSPOT_BANNER_WIDTH}
-              height={HOTSPOT_BANNER_HEIGHT}
+              width={2400}
+              height={1350}
               fetchPriority="high"
             />
           </div>

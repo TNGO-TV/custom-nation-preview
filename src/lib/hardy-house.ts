@@ -40,6 +40,7 @@ const ROOT = "/images/brands/hardy";
 /** Intrinsic pixels of the files already in the repo. Not a new derivative. */
 const HARDY_IMAGE_SIZE: Record<string, readonly [number, number]> = {
   "/images/brands/hardy/page/Hardy Rifle Hero Image.jpeg": [2400, 1350],
+  "/images/brands/heroes/Hardy Rifle.jpeg": [2400, 1350],
   "/images/brands/hardy/page/Hardy Rifle Hybrid Banner.png": [2400, 750],
   "/images/brands/hardy/logos/The Hybrid.jpeg": [800, 200],
   "/images/brands/hardy/logos/Project X.jpeg": [800, 200],
@@ -76,7 +77,7 @@ function shot(folder: string, file: string): HardyFrame {
   return { src, ...hardyImageSize(src) };
 }
 
-export const hardyHeroImage = `${ROOT}/page/Hardy Rifle Hero Image.jpeg`;
+export const hardyHeroImage = "/images/brands/heroes/Hardy Rifle.jpeg";
 export const hardyHybridBanner = `${ROOT}/page/Hardy Rifle Hybrid Banner.png`;
 export const hardyDifferencePhoto = `${ROOT}/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg`;
 

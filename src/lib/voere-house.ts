@@ -4,7 +4,7 @@ export type HousePhoto = { src: string; caption: string };
 
 const VOERE = "/images/voere";
 
-export const voereHero = "/images/brand-heroes/voere-rifles.jpeg";
+export const voereHero = "/images/brands/heroes/Voere Rifles.jpeg";
 export const voereLogo = "/images/brands/voere.png";
 
 /** Hero title, on the photo (verbatim). */

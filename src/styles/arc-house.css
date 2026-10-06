@@ -30,6 +30,11 @@
   background: #fff;
 }
 
+/* Approved 2400×1350 still. Same cover fit, matching frame, so the file is not sliced. */
+.house-arc .arc-hero .hotspot-canvas.arc-hero-still {
+  aspect-ratio: 2400 / 1350;
+}
+
 .house-arc .arc-hero .hotspot-canvas img {
   display: block;
   width: 100%;

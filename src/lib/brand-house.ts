@@ -6,11 +6,11 @@ export const HOUSE_RIFLE = "/images/custom-nation-logo.png";
 
 const lead: Record<string, string> = {
   hardy: "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg",
-  grayboe: "/images/brand-heroes/grayboe-rifle-stocks.jpeg",
-  kroseg: "/images/brand-heroes/kroseg-rifle-stocks.jpeg",
-  "international-barrels": "/images/brand-heroes/ibi-precision-systems.jpeg",
+  grayboe: "/images/brands/heroes/Grayboe.jpeg",
+  kroseg: "/images/brands/heroes/Kroseg Rifle Stocks.jpeg",
+  "international-barrels": "/images/brands/heroes/IBI Precision Systems.jpeg",
   "american-rifle-company": "/images/brand-heroes/american-rifle-company.jpeg",
-  voere: "/images/brand-heroes/voere-rifles.jpeg",
+  voere: "/images/brands/heroes/Voere Rifles.jpeg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",
   mdt: "/images/brands/mdt/root/MDT-Hero-One.jpg",

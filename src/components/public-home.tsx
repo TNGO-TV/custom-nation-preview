@@ -1,7 +1,6 @@
 import { HOME_BRAND_TILES } from "@/components/home-brands-band";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
-import { homeMediaFit } from "@/lib/home-media";
 import { articleDate } from "@/lib/news";
 import { usePublishedContent } from "@/lib/use-published-content";
 
@@ -113,7 +112,7 @@ export function PublicHome() {
                     className="home-brand-tile"
                     href={`/brands/${tile.slug}`}
                   >
-                    <span className={`home-brand-photo fit-${homeMediaFit(tile.photo)}`}>
+                    <span className="home-brand-photo">
                       <img src={tile.photo} alt="" width={640} height={400} loading="lazy" />
                     </span>
                     <h3>{tile.name}</h3>

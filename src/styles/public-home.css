@@ -219,19 +219,43 @@
   gap: 28px 18px;
 }
 
+.public-home .home-brand-photo {
+  aspect-ratio: 16 / 9;
+  background: #111814;
+}
+
+.public-home .home-brand-photo img,
+.public-home .home-brand-tile:hover .home-brand-photo img {
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+  transform: none;
+}
+
+.public-home .home-brand-tile h3,
+.public-home .home-brand-tile p {
+  overflow: visible;
+  white-space: normal;
+}
+
 .public-home .public-points {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 18px 28px;
 }
 
 .public-home .public-points li {
+  flex: 1 1 0;
+  min-width: 0;
   color: var(--ink);
   font-size: 1.08rem;
   font-weight: 600;
   line-height: 1.35;
+  white-space: normal;
 }
 
 .public-home .public-split {
@@ -321,6 +345,10 @@
 @media (max-width: 800px) {
   .public-home .public-split {
     grid-template-columns: 1fr;
+  }
+
+  .public-home .public-points {
+    flex-direction: column;
   }
 
   .public-home .public-news-list li {

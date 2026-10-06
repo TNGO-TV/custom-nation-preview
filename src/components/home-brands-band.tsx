@@ -1,6 +1,6 @@
 import { Link } from "@/components/site-chrome";
 import { homeMediaFit } from "@/lib/home-media";
-import { ibiHero, ibiMindset } from "@/lib/ibi-house";
+import { ibiHero } from "@/lib/ibi-house";
 import { KROSEG_BRAND } from "@/lib/kroseg-brand";
 import { krosegHero } from "@/lib/kroseg-house";
 import { mdtHero } from "@/lib/mdt-house";
@@ -41,7 +41,7 @@ export const HOME_BRAND_TILES = [
   {
     slug: "international-barrels",
     name: "IBI",
-    line: ibiMindset,
+    line: salesFor("international-barrels")?.headline ?? "",
     photo: ibiHero,
   },
   {
@@ -60,7 +60,7 @@ export const HOME_BRAND_TILES = [
     slug: "falcon-optics",
     name: "Falcon",
     line: salesFor("falcon-optics")?.headline ?? "",
-    photo: "/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg",
+    photo: salesFor("falcon-optics")?.heroImage ?? "",
   },
 ].filter((tile) => tile.photo && tile.line);
 

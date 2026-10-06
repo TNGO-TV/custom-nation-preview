@@ -30,6 +30,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     const index = readSrc("../routes/index.tsx");
     const home = readSrc("../components/public-home.tsx");
     assert.match(index, /comingSoon \? <PublicHome \/> : <FullHome \/>/);
+    assert.doesNotMatch(index, /AgeSplash/);
     assert.doesNotMatch(index, /Coming soon/);
     assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon\./);
@@ -130,6 +131,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
   it("ships PublicHome brief stack with brands×3 and untouched hero", () => {
     const home = readSrc("../components/public-home.tsx");
     const brands = readSrc("../components/home-brands-band.tsx");
+    const sales = readSrc("./brand-sales.ts");
     const css = readSrc("../styles/home-brief.css");
     const publicCss = readSrc("../styles/public-home.css");
     assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
@@ -140,6 +142,14 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /HomeVisionBand/);
     assert.match(home, /OUR BRANDS/);
     assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
+    assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);
+    assert.match(publicCss, /\.public-points \{[\s\S]*flex-direction: row/);
+    assert.match(brands, /salesFor\("international-barrels"\)\?\.headline/);
+    assert.match(sales, /headline: "When winning matters\."/);
+    assert.doesNotMatch(brands, /ibiMindset/);
+    assert.doesNotMatch(brands, /PRECISION IS NOT JUST A STANDARD/);
+    assert.match(brands, /DRT, ACC Elite, ACC Premier GEN2, HNT26, and TIMBR CORE\./);
     assert.match(home, /distirbutors/);
     assert.match(home, /ZERO MIDDLE ANYONE/);
     assert.match(home, /In the news\./);

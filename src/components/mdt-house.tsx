@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useState,
   type FormEvent,
@@ -690,6 +691,201 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
   );
 }
 
+const LSS_TABS = [
+  { id: "features", label: "Features" },
+  { id: "specifications", label: "Specifications" },
+  { id: "kit", label: "What’s In The Kit" },
+] as const;
+
+type LssTab = (typeof LSS_TABS)[number]["id"];
+
+const LSS_COMPETITION_SLIDES: readonly ChassisSlide[] = [
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor1.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor3.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor4.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor_01.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor_06.jpeg", alt: "LSS GEN 3 Competition Kit" },
+  { src: "/images/brands/mdt/lss/LSS-GEN3-Competitor_07.jpeg", alt: "LSS GEN 3 Competition Kit" },
+];
+
+function LssPlayer({ id, title, kind }: { id: string; title: string; kind: "film" | "short" | "wide" }) {
+  const frame = kind === "film" ? "mdt-film-frame" : `mdt-lss-frame ${kind === "short" ? "is-short" : "is-wide"}`;
+  return (
+    <div className={frame}>
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${id}`}
+        title={title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </div>
+  );
+}
+
+function LssKitTabs({
+  id,
+  label,
+  features,
+  specifications,
+  kit,
+}: {
+  id: string;
+  label: string;
+  features: readonly { title: string; body: string }[];
+  specifications: readonly string[];
+  kit: string;
+}) {
+  const [tab, setTab] = useState<LssTab>("features");
+
+  return (
+    <section className="house-tabs mdt-product-tabs" aria-label={label}>
+      <div className="house-tablist" role="tablist">
+        {LSS_TABS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`tab-${id}-${item.id}`}
+            aria-selected={tab === item.id}
+            aria-controls={`panel-${id}-${item.id}`}
+            className={tab === item.id ? "selected" : undefined}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setTab(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {tab === "features" ? (
+        <div className="house-tab-panel" role="tabpanel" id={`panel-${id}-features`} aria-labelledby={`tab-${id}-features`}>
+          <div className="mdt-chassis-benefits">
+            {features.map((item) => (
+              <article className="mdt-chassis-benefit" key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {tab === "specifications" ? (
+        <div className="house-tab-panel" role="tabpanel" id={`panel-${id}-specifications`} aria-labelledby={`tab-${id}-specifications`}>
+          <div className="mdt-lss-specs">
+            {specifications.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        </div>
+      ) : null}
+      {tab === "kit" ? (
+        <div className="house-tab-panel" role="tabpanel" id={`panel-${id}-kit`} aria-labelledby={`tab-${id}-kit`}>
+          <p className="mdt-lss-prose">{kit}</p>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function LssGen3Block() {
+  return (
+    <section id="lss-gen3" className="mdt-product mdt-chassis mdt-lss">
+      <div className="mdt-chassis-column">
+        <h2 className="mdt-chassis-name">
+          <span className="mdt-chassis-rule" aria-hidden="true" />
+          LSS GEN 3
+        </h2>
+        <div className="mdt-lss-intro">
+          <div className="mdt-chassis-copy">
+            <p>The LSS Gen 3 was launched by MDT at Shot Shot 2025 and in under 18 months has become one of the most popular chassis kits in the USA.</p>
+            <p>The Custom Nation will be building a number of full rifles using both the Tactical and Competition kit and we look forward to bringing these rifles that have been built on the quality of chassis MDT represents.</p>
+          </div>
+          <LssPlayer id="m7hCc_gLIP8" title="LSS GEN 3" kind="film" />
+        </div>
+        <section className="mdt-lss-kit" aria-label="TACTICAL KIT">
+          <div className="mdt-lss-fit">
+            <div className="mdt-chassis-copy">
+              <h3 className="mdt-lss-kicker">TACTICAL KIT</h3>
+              <p>Need one rifle that can do it all? Start here. The MDT LSS GEN3 Tactical Kit is built around flexibility, reliability, and rugged performance. Whether it’s your go-to truck gun, your backcountry bolt rig, or something you just want to trick out at the range—this kit is your answer.</p>
+              <p>Sporting a similar AR-15 feel that you’re used to, with bolt-action precision. Fully capable, and fully upgradeable</p>
+              <LssKitTabs
+                id="lss-tactical"
+                label="TACTICAL KIT"
+                features={[
+                  {
+                    title: "BUILT FOR ANYTHING",
+                    body: "Forget the label—this isn’t a lightweight kit or a minimalist build. This is about rugged reliability and endless flexibility. Whether you’re setting up for tactical use, truck carry, or just want a build that can do a bit of everything—this is the chassis system for the job.",
+                  },
+                  {
+                    title: "ROOM TO CUSTOMIZE",
+                    body: "The Tactical Forend features M-LOK slots on all 5 faces. Mount a bipod, weights, a sling, a light, spare rounds—whatever your mission calls for.",
+                  },
+                  {
+                    title: "A MODULAR MONSTER",
+                    body: "This may be a pre-configured kit, but it’s built on the LSS GEN3 Chassis platform. That means you can swap parts down the line. New grip? New forend? Different stock for a different job? All doable.",
+                  },
+                ]}
+                specifications={[
+                  "Max barrel diameter — 1.25” contour barrel",
+                  "Forend length from recoil lug pocket — 13.7\"",
+                  "Weight — 4.3 lbs",
+                  "Material / finish — 6061 aluminum, Cerakote finish",
+                ]}
+                kit="LSS GEN3 Chassis Body. Trigger Guard. Carbine Buttstock Interface. Tactical Forend. Elite Pistol Grip. SCS Buttstock."
+              />
+            </div>
+            <div className="mdt-lss-stage">
+              <LssPlayer id="pWVJJs5YPzU" title="TACTICAL KIT" kind="short" />
+            </div>
+          </div>
+        </section>
+        <section className="mdt-lss-kit" aria-label="LSS GEN 3 COMPETITION KIT">
+          <div className="mdt-lss-fit">
+            <div className="mdt-chassis-copy">
+              <h3 className="mdt-lss-kicker">LSS GEN 3 COMPETITION KIT</h3>
+              <p>If you're building a match rifle and want to skip the guesswork, this is it. The MDT LSS GEN3 Competition Kit takes the most modular rifle chassis system on the market and dials it in for one thing: winning stages.</p>
+              <p>No picking parts. No mismatched accessories. Just a rock-solid, competition-ready rifle foundation—straight out of the box.</p>
+              <LssKitTabs
+                id="lss-competition"
+                label="LSS GEN 3 COMPETITION KIT"
+                features={[
+                  {
+                    title: "PURPOSE-BUILT TO COMPETE",
+                    body: "Every piece in this kit is selected for one thing: to give you a leg up in PRS, NRL, and precision competitions. It’s not just modular. It’s optimized.",
+                  },
+                  {
+                    title: "SHOOT FAST, STAY STEADY",
+                    body: "The flat, wide Competition Forend with an integrated ARCA rail makes running barricades feel automatic. Lock in a tripod, clamp your bipod, and go.",
+                  },
+                  {
+                    title: "NO FLEX, NO GUESSWORK",
+                    body: "This may be a pre-built kit, but it’s certainly not a compromise. You get the same rock-solid fitment and zero-retention the GEN3 is known for—with competition-ready parts already installed.",
+                  },
+                ]}
+                specifications={[
+                  "Max barrel diameter — 1.25” straight diameter barrel",
+                  "Forend length from recoil lug pocket — 14.32\"",
+                  "Weight — 4.6 lbs (73.6 oz)",
+                  "Material — 6061 aluminum, Cerakote finish",
+                ]}
+                kit="LSS GEN3 Chassis Body. Trigger Guard. Carbine Buttstock Interface. Competition Forend. Elite Vertical Grip. SRS-X Lite Buttstock."
+              />
+            </div>
+            <div className="mdt-lss-stage">
+              <LssPlayer id="wWKl5b1iTZ4" title="LSS GEN 3 COMPETITION KIT" kind="wide" />
+            </div>
+          </div>
+          <div className="mdt-lss-slider">
+            <ChassisSlider label="LSS GEN 3 COMPETITION KIT" slides={LSS_COMPETITION_SLIDES} />
+          </div>
+        </section>
+      </div>
+    </section>
+  );
+}
+
 const MDT_VALUES = ["PURPOSEFUL", "CAPABLE", "LEGENDARY"] as const;
 
 export function MdtHouse({ brand }: { brand: Brand }) {
@@ -729,9 +925,16 @@ export function MdtHouse({ brand }: { brand: Brand }) {
           </div>
         </section>
 
-        {mdtProducts.map((product) => (
-          <ChassisProductBlock product={product} key={product.id} />
-        ))}
+        {mdtProducts.map((product) =>
+          product.id === "hnt26" ? (
+            <Fragment key={product.id}>
+              <LssGen3Block />
+              <ChassisProductBlock product={product} />
+            </Fragment>
+          ) : (
+            <ChassisProductBlock product={product} key={product.id} />
+          ),
+        )}
         <MdtQuote brandSlug={brand.slug} />
       </div>
       <BrandHouseClose href="/customise?lock=mdt" label="Build your rifle" />

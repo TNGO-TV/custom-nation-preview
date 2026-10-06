@@ -4898,7 +4898,6 @@ body:has(.house-kroseg),
   display: none; /* tagline moved to house-tagline-band under hero */
 }
 
-
 /* Titles on the photo, lower left. HST is not in this list. */
 .brand-house.house-grayboe .brand-cinematic-shade,
 .brand-house.house-kroseg .brand-cinematic-shade,
@@ -5005,5 +5004,132 @@ body:has(.house-kroseg),
   .brand-house.house-ibi .brand-cinematic-shade,
   .brand-house.house-voere .brand-cinematic-shade {
     display: block !important;
+  }
+}
+
+/* LSS GEN 3 only. Sits before HNT26 and does not restyle the later chassis. */
+.house-mdt .mdt-lss,
+.house-mdt .mdt-lss .mdt-chassis-column {
+  background: #fff;
+}
+.house-mdt .mdt-lss-intro,
+.house-mdt .mdt-lss-fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 40px;
+  align-items: start;
+}
+.house-mdt .mdt-lss-intro {
+  margin-top: 28px;
+  align-items: start;
+}
+.house-mdt .mdt-lss-kit {
+  margin-top: 56px;
+}
+.house-mdt .mdt-lss-kicker {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-align: left;
+}
+.house-mdt .mdt-lss .mdt-product-tabs {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  border-top: 0;
+  background: #fff;
+}
+.house-mdt .mdt-lss .house-tablist {
+  margin-bottom: 22px;
+}
+.house-mdt .mdt-lss .mdt-chassis-benefit h3,
+.house-mdt .mdt-lss .mdt-lss-specs p {
+  text-align: left;
+}
+.house-mdt .mdt-lss .mdt-chassis-copy p,
+.house-mdt .mdt-lss .mdt-chassis-benefit p,
+.house-mdt .mdt-lss .mdt-lss-prose {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+.house-mdt .mdt-lss-specs {
+  display: grid;
+  gap: 8px;
+}
+.house-mdt .mdt-lss-specs p,
+.house-mdt .mdt-lss-prose {
+  margin: 0;
+  color: #3e493c;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+.house-mdt .mdt-lss-fit {
+  align-items: stretch;
+}
+.house-mdt .mdt-lss-stage {
+  container-type: size;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.house-mdt .mdt-lss-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(17, 24, 20, 0.12);
+}
+.house-mdt .mdt-lss-frame.is-short {
+  width: min(100cqw, calc(100cqh * 9 / 16));
+  aspect-ratio: 9 / 16;
+}
+.house-mdt .mdt-lss-frame.is-wide {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+.house-mdt .mdt-lss-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.house-mdt .mdt-lss-slider {
+  margin-top: 28px;
+}
+.house-mdt .mdt-lss-slider .mdt-chassis-slider-frame img {
+  object-fit: contain;
+}
+@media (max-width: 800px) {
+  .house-mdt .mdt-lss-intro,
+  .house-mdt .mdt-lss-fit {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+  }
+  .house-mdt .mdt-lss-stage {
+    container-type: normal;
+    height: auto;
+  }
+  .house-mdt .mdt-lss-frame {
+    position: relative;
+    max-height: none;
+  }
+  .house-mdt .mdt-lss-frame.is-short {
+    width: min(240px, 100%);
+    height: auto;
+    aspect-ratio: 9 / 16;
+  }
+  .house-mdt .mdt-lss-frame.is-wide {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 }

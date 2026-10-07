@@ -227,6 +227,14 @@ describe("Falcon house body", () => {
     assert.match(css, /hyphens: none/);
     assert.match(css, /background: #ffffff/);
     assert.match(css, /\.house-falcon-optics \.house-quote \{[\s\S]*width: 50%/);
+    assert.doesNotMatch(falcon, /createServerFn|_serverFn/);
+  });
+
+  it("does not throw when a Falcon click hits the gated server function", () => {
+    const loader = readSrc("./published-content-loader.ts");
+    assert.match(loader, /export async function loadPublishedContent/);
+    assert.match(loader, /Anonymous server-function requests are gated while Coming Soon is on/);
+    assert.match(loader, /return staticPublishedContent\(\)/);
   });
 });
 

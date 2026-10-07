@@ -233,6 +233,13 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /coming soon/i);
   });
 
+  it("falls back when Coming Soon gates the published-content server function", () => {
+    const loader = readSrc("./published-content-loader.ts");
+    assert.match(loader, /export async function loadPublishedContent/);
+    assert.match(loader, /Anonymous server-function requests are gated while Coming Soon is on/);
+    assert.match(loader, /return staticPublishedContent\(\)/);
+  });
+
   it("keeps paint matching studio gone — no route or house CTA", () => {
     for (const source of houseSweep) {
       assert.doesNotMatch(source, /paint matching studio|matching studio|\/paint-matching/i);

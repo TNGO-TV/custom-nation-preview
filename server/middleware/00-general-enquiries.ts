@@ -10,11 +10,9 @@ export default async function generalEnquiries(
 ) {
   let path = new URL(event.req.url).pathname;
   try { path = decodeURIComponent(path).replace(/\/+$/, '') || '/'; } catch { /* Main access middleware rejects malformed paths. */ }
-  if (COMING_SOON_ONLY && (path === '/enquiries' || path === '/api/enquiries') && !staffUser(event.req, staffEnvironment())) {
+  if (COMING_SOON_ONLY && path === '/enquiries' && !staffUser(event.req, staffEnvironment())) {
     await discardRequestBody(event.req);
-    return path === '/enquiries'
-      ? new Response(null, { status: 303, headers: { location: '/', 'cache-control': 'private, no-store' } })
-      : Response.json({ error: 'Online enquiries are not available yet. Please email info@customnation.co.za.' }, { status: 503, headers: { 'cache-control': 'private, no-store' } });
+    return new Response(null, { status: 303, headers: { location: '/', 'cache-control': 'private, no-store' } });
   }
   const response = await enquiriesResponse(event.req, event.req.runtime?.cloudflare?.env ?? process.env);
   if (response) {

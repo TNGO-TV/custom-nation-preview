@@ -5,10 +5,13 @@ import { Link, SiteFooter, SiteHeader, SiteSocials } from "@/components/site-chr
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { usePublishedContent } from "@/lib/use-published-content";
 
-export const PUBLIC_HEADLINE = "Custom Nation. Precision rifles. South Africa.";
-export const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon.";
+export const PUBLIC_HEADLINE = "CUSTOM NATION. BUILT ON EXCELLENCE.";
+export const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.";
 
-const PUBLIC_MARK = "/images/custom-nation-logo.png";
+const PUBLIC_MANTRA = [
+  "Our mantra has not changed no matter who tries to deter us: Break the market. Positively.",
+  "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.",
+] as const;
 
 const PUBLIC_JOURNEY =
   "We have implemented a complete tracking system right into your own client portal! Every order made will have a trackable journey from the USA, Europe or New Zealand to South Africa. The journey will include immediate updates as we get them so clients are kept up to date. We have also added a stage where client’s can upload ALL paperwork to get your licence applications paperwork going too!";
@@ -28,8 +31,8 @@ const PUBLIC_MARKET = [
 ] as const;
 
 const PUBLIC_MARKET_PUNCH = "NO MIDDLE ANYONE. NO PRICE GOUGING. NO MONOPOLY.";
-
 const PUBLIC_NEWS_SLOTS = 3;
+const PUBLIC_PRETORIA = "71 Louis Trichardt Street, Parktown Estates, Pretoria";
 
 function photoFor(slug: string) {
   return HOME_BRAND_TILES.find((tile) => tile.slug === slug)?.photo ?? "";
@@ -40,6 +43,9 @@ const READY_TILES = [
   { name: "Barrelled Actions", href: "/go-custom/barreled-actions", photo: photoFor("international-barrels") },
   { name: "Rifle Stocks", href: "", photo: photoFor("grayboe") },
 ] as const;
+
+const JOURNEY_PHOTO = photoFor("american-rifle-company");
+const CONNECT_PHOTO = photoFor("hardy");
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
@@ -89,128 +95,144 @@ export function PublicHome() {
             height={1067}
           />
           <div className="public-hero-shade" />
-          <div className="public-hero-copy wrap">
-            <h1>{PUBLIC_HEADLINE}</h1>
-            <p>{PUBLIC_BRAND_LINE}</p>
-            <div className="public-hero-actions">
-              <Link className="button red" href="/customise">
-                Build a rifle
-              </Link>
-              <Link className="button white" href="/brands">
-                See the brands
-              </Link>
-            </div>
+          <div className="public-hero-copy">
+            <h1>
+              CUSTOM NATION.
+              <br />
+              BUILT ON
+              <br />
+              EXCELLENCE.
+            </h1>
+            <Link className="button red" href="/customise">
+              Build a rifle
+            </Link>
           </div>
         </section>
 
-        <div className="public-below">
-          <img
-            className="public-mark"
-            src={PUBLIC_MARK}
-            alt="Custom Nation"
-            width={360}
-            height={173}
-          />
-
-          <div className="public-column">
-            <section className="public-section public-brands" aria-label="A world of know-how">
-              <SectionTitle>A WORLD OF KNOW-HOW</SectionTitle>
-              <div className="public-brand-grid">
-                {HOME_BRAND_TILES.map((tile) => (
-                  <PhotoTile
-                    key={tile.slug}
-                    name={tile.name}
-                    photo={tile.photo}
-                    href={`/brands/${tile.slug}`}
-                  />
-                ))}
-              </div>
-            </section>
-
-            <section className="public-section public-ready" aria-label="Get ready for 2027">
-              <SectionTitle>GET READY FOR 2027.</SectionTitle>
-              <div className="public-brand-grid">
-                {READY_TILES.map((tile) => (
-                  <PhotoTile
-                    key={tile.name}
-                    name={tile.name}
-                    photo={tile.photo}
-                    href={tile.href || undefined}
-                  />
-                ))}
-              </div>
-            </section>
-
-            <section className="public-section public-split" aria-label="The client journey">
-              <div>
-                <SectionTitle>CLIENT JOURNEY.</SectionTitle>
-                <p>{PUBLIC_JOURNEY}</p>
-              </div>
-              <div className="public-journey-stages">
-                {PUBLIC_JOURNEY_STAGES.map((stage) => (
-                  <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
-                    <span className="public-stage-mark" aria-hidden="true">
-                      {stage.flash ? <span className="public-flash-dot" /> : null}
-                    </span>
-                    <span>{stage.label}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="public-section public-market" aria-label="A market now open">
-              <SectionTitle>A MARKET NOW OPEN.</SectionTitle>
-              {PUBLIC_MARKET.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-              ))}
-              <p className="public-market-punch">{PUBLIC_MARKET_PUNCH}</p>
-              <Link className="button red" href="/news">
-                READ MORE
-              </Link>
-            </section>
-
-            <section className="public-section public-connect" aria-label="Let’s build a connection">
-              <SectionTitle>LETS BUILD A CONNECTION.</SectionTitle>
-              <GeneralEnquiryForm embedded />
-            </section>
-
-            <section className="public-section public-beyond" hidden aria-hidden="true">
-              <SectionTitle>BEYOND THE GEAR</SectionTitle>
-            </section>
-
-            <section className="public-section public-everyday" aria-label="Out there. In everyday">
-              <SectionTitle>OUT THERE. IN EVERYDAY</SectionTitle>
-              <div className="public-brand-grid">
-                {newsSlots.map((article, index) =>
-                  article ? (
-                    <Link
-                      key={article.slug}
-                      className="home-brand-tile"
-                      href={`/news/${article.slug}`}
-                    >
-                      <span className="home-brand-photo">
-                        {article.image ? (
-                          <img src={article.image} alt="" width={640} height={400} loading="lazy" />
-                        ) : null}
-                      </span>
-                      <h3>{article.name}</h3>
-                    </Link>
-                  ) : (
-                    <div key={`empty-${index}`} className="home-brand-tile is-empty" aria-hidden="true">
-                      <span className="home-brand-photo" />
-                    </div>
-                  ),
-                )}
-              </div>
-            </section>
-
-            <section className="public-section public-newsletter" aria-label="Your next connection">
-              <SectionTitle>YOUR NEXT CONNECTION</SectionTitle>
-              <NewsletterSignup hideCopy />
-              <SiteSocials />
-            </section>
+        <section className="public-section public-standard" aria-label="A shared standard">
+          <SectionTitle>A SHARED STANDARD.</SectionTitle>
+          <div className="public-standard-copy">
+            {PUBLIC_MANTRA.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
           </div>
-        </div>
+        </section>
+
+        <section className="public-section public-brands" aria-label="Our brands">
+          <SectionTitle>OUR BRANDS</SectionTitle>
+          <div className="public-brand-grid">
+            {HOME_BRAND_TILES.map((tile) => (
+              <PhotoTile
+                key={tile.slug}
+                name={tile.name}
+                photo={tile.photo}
+                href={`/brands/${tile.slug}`}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="public-section public-ready" aria-label="Get ready for 2027">
+          <SectionTitle>GET READY FOR 2027</SectionTitle>
+          <div className="public-brand-grid">
+            {READY_TILES.map((tile) => (
+              <PhotoTile
+                key={tile.name}
+                name={tile.name}
+                photo={tile.photo}
+                href={tile.href || undefined}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="public-section public-journey" aria-label="The client journey">
+          <div className="public-journey-copy">
+            <SectionTitle>CLIENT JOURNEY</SectionTitle>
+            <p>{PUBLIC_JOURNEY}</p>
+            <div className="public-journey-stages">
+              {PUBLIC_JOURNEY_STAGES.map((stage) => (
+                <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
+                  <span className="public-stage-mark" aria-hidden="true">
+                    {stage.flash ? <span className="public-flash-dot" /> : null}
+                  </span>
+                  <span>{stage.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="public-journey-frame">
+            {JOURNEY_PHOTO ? (
+              <img className="public-journey-photo" src={JOURNEY_PHOTO} alt="" width={960} height={640} />
+            ) : null}
+          </div>
+        </section>
+
+        <section className="public-section public-market" aria-label="A market now open">
+          <div className="public-market-inner">
+            <SectionTitle>A MARKET NOW OPEN</SectionTitle>
+            {PUBLIC_MARKET.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
+            <p className="public-market-punch">{PUBLIC_MARKET_PUNCH}</p>
+            <Link className="button red" href="/news">
+              READ MORE
+            </Link>
+          </div>
+        </section>
+
+        <section className="public-section public-connect" aria-label="Let’s build a connection">
+          <div className="public-connect-copy">
+            <SectionTitle>LETS BUILD A CONNECTION</SectionTitle>
+            <GeneralEnquiryForm compact />
+          </div>
+          <div className="public-connect-frame">
+            {CONNECT_PHOTO ? (
+              <img className="public-connect-photo" src={CONNECT_PHOTO} alt="" width={960} height={640} />
+            ) : null}
+          </div>
+        </section>
+
+        <section className="public-section public-beyond" hidden aria-hidden="true">
+          <SectionTitle>BEYOND THE GEAR</SectionTitle>
+        </section>
+
+        <section className="public-section public-everyday" aria-label="Out there. In everyday">
+          <SectionTitle>OUT THERE. IN EVERYDAY</SectionTitle>
+          <div className="public-brand-grid">
+            {newsSlots.map((article, index) =>
+              article ? (
+                <Link key={article.slug} className="home-brand-tile" href={`/news/${article.slug}`}>
+                  <span className="home-brand-photo">
+                    {article.image ? (
+                      <img src={article.image} alt="" width={640} height={400} loading="lazy" />
+                    ) : null}
+                  </span>
+                  <h3>{article.name}</h3>
+                </Link>
+              ) : (
+                <div key={`empty-${index}`} className="home-brand-tile is-empty" aria-hidden="true">
+                  <span className="home-brand-photo" />
+                </div>
+              ),
+            )}
+          </div>
+        </section>
+
+        <section className="public-section public-next" aria-label="Your next connection">
+          <div className="public-next-inner">
+            <SectionTitle>YOUR NEXT CONNECTION</SectionTitle>
+            <div className="public-next-grid">
+              <NewsletterSignup hideCopy />
+              <div className="public-next-contact">
+                <a href="tel:+27686373249">+27 68 637 3249</a>
+                <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+                <address>{PUBLIC_PRETORIA}</address>
+                <SiteSocials />
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </div>

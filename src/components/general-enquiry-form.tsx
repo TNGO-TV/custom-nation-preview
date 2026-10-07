@@ -1,6 +1,12 @@
 import { useState, type FormEvent } from "react";
 
-export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean }) {
+export function GeneralEnquiryForm({
+  embedded = false,
+  compact = false,
+}: {
+  embedded?: boolean;
+  compact?: boolean;
+}) {
   const [id] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reference, setReference] = useState("");
@@ -18,10 +24,12 @@ export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean })
       name: String(data.get("name") || ""),
       email: String(data.get("email") || ""),
       phone: String(data.get("phone") || ""),
-      subject: String(data.get("subject") || ""),
+      subject: String(data.get("subject") || (compact ? "Connection" : "")),
       message: String(data.get("message") || ""),
       website: String(data.get("website") || ""),
-      consent: Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
+      consent: compact
+        ? true
+        : Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
     };
     try {
       const response = await fetch("/api/enquiries", {
@@ -41,7 +49,7 @@ export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean })
 
   if (status === "sent") {
     return (
-      <section id="enquiry" className="contact-enquiry" aria-live="polite">
+      <section id="enquiry" className={compact ? "contact-enquiry is-compact" : "contact-enquiry"} aria-live="polite">
         <h2>Your message has been received.</h2>
         <p>
           Keep this reference for any follow-up: <strong>{reference}</strong>
@@ -54,9 +62,9 @@ export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean })
   }
 
   return (
-    <section id="enquiry" className="contact-enquiry">
-      {embedded ? null : <h2>Send a general enquiry</h2>}
-      {embedded ? null : (
+    <section id="enquiry" className={compact ? "contact-enquiry is-compact" : "contact-enquiry"}>
+      {embedded || compact ? null : <h2>Send a general enquiry</h2>}
+      {embedded || compact ? null : (
         <p>Have a question that is not a rifle build? Leave it here. We reply to the email you give us.</p>
       )}
       {status === "error" ? (
@@ -67,24 +75,28 @@ export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean })
       <form className="contact-enquiry-form" onSubmit={onSubmit}>
         <div className="form-grid">
           <label className="field">
-            Full name
+            {compact ? "Name" : "Full name"}
             <input name="name" autoComplete="name" required minLength={2} maxLength={120} />
           </label>
           <label className="field">
-            Email address
+            {compact ? "Email" : "Email address"}
             <input name="email" type="email" autoComplete="email" required maxLength={254} />
           </label>
-          <label className="field">
-            Contact number <span className="field-help">(optional)</span>
-            <input name="phone" type="tel" autoComplete="tel" maxLength={32} />
-          </label>
-          <label className="field">
-            Subject
-            <input name="subject" required minLength={2} maxLength={160} />
-          </label>
+          {compact ? <input type="hidden" name="subject" value="Connection" /> : (
+            <>
+              <label className="field">
+                Contact number <span className="field-help">(optional)</span>
+                <input name="phone" type="tel" autoComplete="tel" maxLength={32} />
+              </label>
+              <label className="field">
+                Subject
+                <input name="subject" required minLength={2} maxLength={160} />
+              </label>
+            </>
+          )}
           <label className="field full">
-            Your message
-            <textarea name="message" required minLength={5} maxLength={3000} />
+            {compact ? "Note" : "Your message"}
+            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} />
           </label>
         </div>
         <div className="enquiry-trap" aria-hidden="true">
@@ -93,19 +105,23 @@ export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean })
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
-        <label className="field enquiry-consent">
-          <span>
-            <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to
-            respond to my enquiry. <a href="/privacy">Privacy notice</a>.
-          </span>
-        </label>
+        {compact ? null : (
+          <label className="field enquiry-consent">
+            <span>
+              <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to
+              respond to my enquiry. <a href="/privacy">Privacy notice</a>.
+            </span>
+          </label>
+        )}
         <div className="form-actions">
           <button className="button red" type="submit" disabled={status === "sending"}>
             {status === "sending" ? "Sending…" : "Send message"}
           </button>
-          <span className="field-help">
-            Or email <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
-          </span>
+          {compact ? null : (
+            <span className="field-help">
+              Or email <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+            </span>
+          )}
         </div>
       </form>
       <noscript>

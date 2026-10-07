@@ -20,9 +20,9 @@ for(const path of ['/api/public/content','/_serverFn/non-public-transport']) {
  response=await fetch(origin+path);assert.equal(response.status,503);assert(!String(await response.text()).includes(content.body));
 }
 checks.push('Anonymous JSON and framework RPC publication transports stay closed');
-response=await fetch(origin+'/api/enquiries',{method:'POST',headers:{origin,'content-type':'application/json'},body:'{}'});assert.equal(response.status,503);await response.arrayBuffer();
+response=await fetch(origin+'/api/enquiries',{method:'POST',headers:{origin,'content-type':'application/json'},body:'{}'});assert.equal(response.status,400);await response.arrayBuffer();
 response=await fetch(origin+'/enquiries',{redirect:'manual'});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/');
-checks.push('Public enquiry form and submission remain behind Coming Soon');
+checks.push('Homepage enquiry POST reaches the existing chain; /enquiries stays behind Coming Soon');
 response=await fetch(origin+'/api/staff/enquiries',{headers:{cookie}});assert.equal(response.status,200);await response.arrayBuffer();
 checks.push('Protected staff enquiry inbox remains available');
 response=await post({action:'unpublish',kind:'article',slug,revision:2});assert.equal(response.status,200);await response.arrayBuffer();

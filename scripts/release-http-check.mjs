@@ -20,7 +20,7 @@ async function check(path, expected, options = {}) {
 }
 try {
   const home = await check('/', [200]);
-  if (mode === 'coming-soon') home.result.ok &&= /coming\s+soon/i.test(home.body);
+  if (mode === 'coming-soon') home.result.ok &&= /CUSTOM NATION/i.test(home.body) && /OUR BRANDS/i.test(home.body);
   for (const path of ['/privacy', '/auth/staff']) await check(path, [200]);
   const operations = await check('/operations', [302, 303, 307]);
   operations.result.ok &&= operations.result.location === '/auth/staff';
@@ -31,7 +31,7 @@ try {
   const me = await check('/api/auth/me', [200]);
   me.result.ok &&= /no-store/.test(me.result.cache || '') && /"user"\s*:\s*null/.test(me.body);
   await check('/enquiries', mode === 'full' ? [200] : [303]);
-  await check('/api/enquiries', mode === 'full' ? [405] : [503]);
+  await check('/api/enquiries', [405]);
   await check('/api/public/content', mode === 'full' ? [200] : [503]);
   if (mode === 'coming-soon') {
     for (const path of ['/account', '/account/documents/local-fixture', '/customise', '/experience']) await check(path, [302, 303, 307]);

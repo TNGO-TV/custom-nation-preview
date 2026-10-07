@@ -7,18 +7,29 @@ import {
   arcCoupSpecs,
   arcCta,
   arcGallery,
+  arcGalleryEyebrow,
+  arcGalleryHeading,
   arcHero,
   arcHeroLabel,
   arcHeroLede,
   arcHeroLine,
+  arcJourneyCta,
+  arcJourneyLine,
+  arcJourneyTitle,
   arcLogo,
   arcMission,
+  arcNewsletterEyebrow,
+  arcNewsletterHeading,
+  arcNewsletterLine,
   arcStoryHeading,
+  arcStoryLabel,
+  arcStoryOrigin,
+  arcTitleBandEyebrow,
   arcTitleBandLine,
   arcXyloHeading,
   arcXyloIntro,
   arcXyloPhotos,
-  arcXyloSpecs,
+  arcXyloSpecGroups,
   type HousePhoto,
 } from "@/lib/arc-house";
 import type { Brand } from "@/lib/catalogue";
@@ -78,7 +89,11 @@ export function ArcHouse({ brand }: { brand: Brand }) {
       <section className="arc-title-band" aria-label="American Rifle Company">
         <div className="wrap arc-title-band-inner">
           <div className="arc-title-band-copy">
-            <h2>AMERICAN RIFLE COMPANY</h2>
+            <p className="arc-kicker">{arcTitleBandEyebrow}</p>
+            <h2>
+              <span>American Rifle</span>
+              <span>Company.</span>
+            </h2>
             <p>{arcTitleBandLine}</p>
           </div>
           <div className="arc-logo-card">
@@ -88,8 +103,14 @@ export function ArcHouse({ brand }: { brand: Brand }) {
       </section>
 
       <section className="arc-story wrap" aria-label={arcStoryHeading}>
-        <h2>{arcStoryHeading}</h2>
-        <p>{arcMission}</p>
+        <div className="arc-story-copy">
+          <p className="arc-kicker">{arcStoryLabel}</p>
+          <h2>{arcStoryHeading}</h2>
+        </div>
+        <div className="arc-story-body">
+          <p>{arcMission}</p>
+          <p className="arc-story-origin">{arcStoryOrigin}</p>
+        </div>
       </section>
 
       <section className="arc-model wrap" aria-labelledby="arc-xylo-heading">
@@ -101,16 +122,31 @@ export function ArcHouse({ brand }: { brand: Brand }) {
           {arcXyloIntro.map((paragraph) => (
             <p key={paragraph.slice(0, 24)}>{paragraph}</p>
           ))}
-          <ul className="arc-spec-list">
-            {arcXyloSpecs.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+          {arcXyloSpecGroups.map((group) => (
+            <div className="arc-spec-group" key={group.label}>
+              <h3>{group.label}</h3>
+              <ul className="arc-spec-list">
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
         <ArcModelSlider photos={arcXyloPhotos} label="Xylo photos" />
       </section>
 
-      <div className="arc-charcoal-strip wrap" aria-hidden="true" />
+      <section className="arc-journey wrap" aria-label={arcJourneyTitle}>
+        <div className="arc-journey-card">
+          <div>
+            <h2>{arcJourneyTitle}</h2>
+            <p>{arcJourneyLine}</p>
+          </div>
+          <Link className="button sage" href={arcJourneyCta.href}>
+            {arcJourneyCta.label}
+          </Link>
+        </div>
+      </section>
 
       <section className="arc-model arc-model-flip wrap" aria-labelledby="arc-coup-heading">
         <ArcModelSlider photos={arcCoupPhotos} label="Coup de Grâce photos" />
@@ -132,7 +168,9 @@ export function ArcHouse({ brand }: { brand: Brand }) {
 
       <section className="arc-hotspot-slot wrap" aria-label="Hotspot" />
 
-      <section className="arc-gallery wrap" aria-label="American Rifle Company models">
+      <section className="arc-gallery wrap" aria-label={arcGalleryHeading}>
+        <p className="arc-kicker">{arcGalleryEyebrow}</p>
+        <h2>{arcGalleryHeading}</h2>
         <div className="arc-gallery-grid">
           {arcGallery.map((photo) => (
             <figure className="arc-gallery-tile" key={`${photo.caption}::${photo.src}`}>
@@ -145,10 +183,19 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
 
-      <section className="arc-newsletter" aria-label="Contact">
+      <section className="arc-newsletter" aria-label={arcNewsletterHeading}>
         <div className="wrap arc-newsletter-inner">
-          <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
-          <a href="tel:+27686373249">+27 68 637 3249</a>
+          <div className="arc-newsletter-copy">
+            <p className="arc-kicker">{arcNewsletterEyebrow}</p>
+            <h2>{arcNewsletterHeading}</h2>
+            <p>{arcNewsletterLine}</p>
+          </div>
+          <div className="arc-newsletter-contact">
+            <p className="arc-kicker">Write to us</p>
+            <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+            <p className="arc-kicker">Call us</p>
+            <a href="tel:+27686373249">+27 68 637 3249</a>
+          </div>
         </div>
       </section>
     </main>

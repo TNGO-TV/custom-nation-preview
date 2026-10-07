@@ -1,4 +1,4 @@
-/* American Rifle Company — homepage column, 64px inset, HST hero. */
+/* American Rifle Company — Figma layout, homepage column, HST hero. */
 
 .brand-house.house-arc,
 .house-arc {
@@ -20,6 +20,15 @@
   margin-right: auto !important;
   margin-left: auto !important;
   box-sizing: border-box;
+}
+
+.brand-house.house-arc .arc-kicker {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .brand-house.house-arc .brand-cinematic {
@@ -129,12 +138,13 @@
   border-color: #74785b;
 }
 
-.brand-house.house-arc .brand-cinematic-copy .button:hover {
+.brand-house.house-arc .brand-cinematic-copy .button:hover,
+.brand-house.house-arc .arc-journey-card .button:hover {
   background: #5f6350;
 }
 
 .brand-house.house-arc .arc-title-band {
-  margin-top: 96px;
+  margin-top: 0;
   background: #242722;
   color: #fcfaf4;
 }
@@ -144,22 +154,32 @@
   grid-template-columns: minmax(0, 1fr) 280px;
   gap: 64px;
   align-items: center;
-  padding: 48px 0;
+  padding: 64px 0;
+}
+
+.brand-house.house-arc .arc-title-band-copy .arc-kicker {
+  color: #fcfaf4;
+  opacity: 0.7;
 }
 
 .brand-house.house-arc .arc-title-band-copy h2 {
   margin: 0;
   color: #fcfaf4;
-  font-size: clamp(28px, 4vw, 48px);
+  font-size: clamp(40px, 6.2vw, 72px);
   font-weight: 600;
   font-stretch: condensed;
   letter-spacing: -0.045em;
-  line-height: 1.05;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.brand-house.house-arc .arc-title-band-copy h2 span {
+  display: block;
 }
 
 .brand-house.house-arc .arc-title-band-copy p {
   max-width: none;
-  margin: 12px 0 0;
+  margin: 16px 0 0;
   color: #fcfaf4;
 }
 
@@ -190,6 +210,10 @@
   background: #f2efe7;
 }
 
+.brand-house.house-arc .arc-story-copy .arc-kicker {
+  color: #242722;
+}
+
 .brand-house.house-arc .arc-story h2 {
   margin: 0;
   color: #242722;
@@ -197,10 +221,11 @@
   font-weight: 600;
   font-stretch: condensed;
   letter-spacing: -0.045em;
-  line-height: 0.96;
+  line-height: 0.92;
+  text-transform: uppercase;
 }
 
-.brand-house.house-arc .arc-story p {
+.brand-house.house-arc .arc-story-body p {
   max-width: none;
   margin: 0;
   color: #686b60;
@@ -209,20 +234,32 @@
   text-align: justify;
 }
 
+.brand-house.house-arc .arc-story-origin {
+  margin-top: 24px !important;
+  font-weight: 600;
+  text-align: left !important;
+}
+
 .brand-house.house-arc .arc-model {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 640px;
-  gap: 48px;
+  gap: 0;
   align-items: stretch;
   margin-top: 96px;
-  padding: 48px;
-  background: #242722;
+  padding: 0;
+  background: transparent;
   color: #fcfaf4;
 }
 
 .brand-house.house-arc .arc-model-flip {
   grid-template-columns: 640px minmax(0, 1fr);
   margin-top: 0;
+}
+
+.brand-house.house-arc .arc-model-copy {
+  background: #242722;
+  color: #fcfaf4;
+  padding: 48px;
 }
 
 .brand-house.house-arc .arc-model-copy h2 {
@@ -246,6 +283,19 @@
   line-height: 1.55;
 }
 
+.brand-house.house-arc .arc-spec-group {
+  margin-top: 20px;
+}
+
+.brand-house.house-arc .arc-spec-group h3 {
+  margin: 0 0 8px;
+  color: #fcfaf4;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .brand-house.house-arc .arc-spec-list {
   margin: 8px 0 0;
   padding-left: 1.2rem;
@@ -257,6 +307,10 @@
 .brand-house.house-arc .arc-model-slider {
   width: 640px;
   max-width: 100%;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  background: #ffffff;
 }
 
 .brand-house.house-arc .arc-model-slider-frame {
@@ -275,11 +329,45 @@
   background: #ffffff;
 }
 
-.brand-house.house-arc .arc-charcoal-strip {
-  height: 96px;
-  margin-top: 0;
-  margin-bottom: 0;
-  background: #2c2f2a;
+.brand-house.house-arc .arc-journey {
+  margin-top: 32px;
+  margin-bottom: 32px;
+  background: #f2efe7;
+}
+
+.brand-house.house-arc .arc-journey-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px 48px;
+  align-items: center;
+  padding: 28px 32px;
+  background: #fcfaf4;
+  color: #242722;
+}
+
+.brand-house.house-arc .arc-journey-card h2 {
+  margin: 0;
+  color: #242722;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.brand-house.house-arc .arc-journey-card p {
+  max-width: none;
+  margin: 8px 0 0;
+  color: #686b60;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.brand-house.house-arc .arc-journey-card .button {
+  background: #74785b;
+  color: #fcfaf4;
+  border-color: #74785b;
+  white-space: nowrap;
 }
 
 .brand-house.house-arc .arc-hotspot-slot {
@@ -292,6 +380,21 @@
   margin-top: 96px;
   margin-bottom: 0;
   background: #f2efe7;
+}
+
+.brand-house.house-arc .arc-gallery .arc-kicker {
+  color: #242722;
+}
+
+.brand-house.house-arc .arc-gallery h2 {
+  margin: 0 0 36px;
+  color: #242722;
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  text-transform: uppercase;
 }
 
 .brand-house.house-arc .arc-gallery-grid {
@@ -326,6 +429,9 @@
   padding: 12px 0 0;
   color: #242722;
   font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .brand-house.house-arc .arc-newsletter {
@@ -336,11 +442,47 @@
 }
 
 .brand-house.house-arc .arc-newsletter-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 48px;
+  align-items: start;
+  padding: 64px 0;
+}
+
+.brand-house.house-arc .arc-newsletter .arc-kicker {
+  color: #fcfaf4;
+}
+
+.brand-house.house-arc .arc-newsletter h2 {
+  margin: 0 0 12px;
+  color: #fcfaf4;
+  font-size: clamp(32px, 4.4vw, 56px);
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  text-transform: uppercase;
+}
+
+.brand-house.house-arc .arc-newsletter-copy p {
+  max-width: 36em;
+  margin: 0;
+  color: #fcfaf4;
+}
+
+.brand-house.house-arc .arc-newsletter-contact {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px 48px;
-  align-items: center;
-  padding: 36px 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.brand-house.house-arc .arc-newsletter-contact .arc-kicker {
+  margin: 12px 0 0;
+}
+
+.brand-house.house-arc .arc-newsletter-contact .arc-kicker:first-child {
+  margin-top: 0;
 }
 
 .brand-house.house-arc .arc-newsletter a {
@@ -356,7 +498,9 @@ body:has(.house-arc) .site-footer {
   .brand-house.house-arc .arc-title-band-inner,
   .brand-house.house-arc .arc-story,
   .brand-house.house-arc .arc-model,
-  .brand-house.house-arc .arc-model-flip {
+  .brand-house.house-arc .arc-model-flip,
+  .brand-house.house-arc .arc-journey-card,
+  .brand-house.house-arc .arc-newsletter-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }

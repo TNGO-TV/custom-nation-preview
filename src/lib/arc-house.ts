@@ -18,15 +18,21 @@ export const arcHero = "/images/brands/heroes/American Rifle Company.jpeg";
 /** Existing brand menu logo; no logo in the ARC asset pack. */
 export const arcLogo = "/images/brands/american-rifle-company.png";
 
+export const arcTitleBandEyebrow = "Partner brand / Actions and chassis";
+
 export const arcTitleBandLine = "The Coup de Grâce and the Xylo.";
 
-export const arcStoryHeading = "The action and the chassis.";
+export const arcStoryLabel = "American Rifle Company";
+
+export const arcStoryHeading = "Defining the American dream";
+
+export const arcStoryOrigin = "Made in Mukilteo, WA, USA";
 
 /** Mission paragraph (verbatim). */
 export const arcMission =
   "American Rifle Company's mission is offering a means for securing your right to life, liberty, and the pursuit of happiness.  To that end, we seek truth about technical fundamentals from which we engineer high performance and reliable quality products.";
 
-export const arcXyloHeading = "Xylo";
+export const arcXyloHeading = "XYLO Chassis";
 
 export const arcXyloIntro = [
   "The Custom Nation is very excited that our vision for the American Rifle Company brand is coming to life, slowly but surely. The XYLO Chassis is not just eye catching, it is packed full of features from their internal level to the ultimate adjustibility that provides shooters a level of comfort not seen in any other chassis on the market.",
@@ -39,6 +45,11 @@ export const arcXyloSpecs = [
   "Long action chassis weighs 4.7 pounds",
   "Aluminum bag rider is included",
   "All American Rifle Company actions, Remington M700 actions and clones",
+] as const;
+
+export const arcXyloSpecGroups = [
+  { label: "General information", items: arcXyloSpecs.slice(0, 4) },
+  { label: "Compatibility", items: arcXyloSpecs.slice(4) },
 ] as const;
 
 export const arcXyloPhotos = [
@@ -69,10 +80,28 @@ export const arcCoupPhotos = [
   { src: `${ARC}/coup-de-grace-render-a.png`, caption: "Coup de Grâce" },
 ] satisfies HousePhoto[];
 
+export const arcGalleryEyebrow = "Explore the essentials";
+
+export const arcGalleryHeading = "In the field across the world";
+
 export const arcGallery = [
   { src: `${ARC_PHOTO}/american-rifle-company-xylo-chassis-custom-nation.jpg`, caption: "Xylo" },
   { src: `${ARC_PHOTO}/american-rifle-company-coup-de-grace-a-custom-nation.jpg`, caption: "Coup de Grâce" },
   { src: `${ARC_PHOTO}/american-rifle-company-xylo-lifestyle-custom-nation.jpg`, caption: "Xylo" },
 ] satisfies HousePhoto[];
+
+export const arcJourneyTitle = "Sign up to track your order journey";
+
+export const arcJourneyLine =
+  "Already a customer? Follow your Order Journey in the client portal, with milestones and progress updates as we receive them.";
+
+export const arcJourneyCta = { label: "Client login", href: "/account" } as const;
+
+export const arcNewsletterEyebrow = "Start a conversation";
+
+export const arcNewsletterHeading = "Newsletter strip";
+
+export const arcNewsletterLine =
+  "A question about gear, a partner brand or your business? Tell us what you have in mind.";
 
 export const arcCta = { label: "Build with ARC", href: "/customise" } as const;

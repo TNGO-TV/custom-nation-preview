@@ -89,6 +89,9 @@
 }
 
 .public-hero h1 {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
   max-width: none;
   margin: 0;
   color: #fcfaf4;
@@ -101,12 +104,33 @@
   white-space: nowrap;
 }
 
+.public-hero h1 .title-rule {
+  width: 3px;
+  background: var(--red);
+  flex: none;
+  align-self: stretch;
+}
+
+.public-home .public-hero-lede {
+  max-width: none;
+  margin: 12px 0 0;
+  padding-left: 15px;
+  color: #fcfaf4;
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 400;
+  font-stretch: condensed;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
 .public-hero .button {
   margin-top: 28px;
+  margin-left: 15px;
 }
 
 .public-section {
-  padding-top: 72px;
+  padding-top: 96px;
 }
 
 .public-section-title {
@@ -472,7 +496,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: stretch;
   width: calc(100% - 128px);
-  margin: 72px auto 0;
+  margin: 96px auto 0;
   padding-top: 0;
   background: transparent;
 }
@@ -494,10 +518,11 @@
 
 .public-next {
   width: 100%;
-  margin-top: 72px;
+  margin-top: 96px;
+  margin-bottom: 48px;
   padding-top: 0;
-  background: #242722;
-  color: #fcfaf4;
+  background: #e8e4da;
+  color: #242722;
 }
 
 .public-market-inner {
@@ -517,10 +542,16 @@
 }
 
 .public-market .public-section-title,
-.public-next .public-section-title,
-.public-market p,
-.public-next p {
+.public-market p {
   color: #fcfaf4;
+}
+
+.public-next .public-section-title {
+  color: #242722;
+}
+
+.public-next p {
+  color: #686b60;
 }
 
 .public-market p + p {
@@ -592,17 +623,37 @@
 .public-home .public-next .newsletter-signup {
   margin-top: 0;
   max-width: none;
-  color: #fcfaf4;
+  color: #242722;
+}
+
+.public-home .public-next .newsletter-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.public-home .public-next .field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
 }
 
 .public-home .public-next .field,
 .public-home .public-next label {
-  color: #fcfaf4;
+  color: #242722;
 }
 
 .public-home .public-next .field input {
+  height: 48px;
   color: #242722;
   background: #fcfaf4;
+}
+
+.public-home .public-next .newsletter-fields .button {
+  height: 48px;
+  align-self: end;
 }
 
 .public-next-contact {
@@ -610,12 +661,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  color: #fcfaf4;
+  color: #242722;
 }
 
 .public-next-contact a,
 .public-next-contact address {
-  color: #fcfaf4;
+  color: #242722;
   font-style: normal;
   text-align: left;
 }
@@ -644,6 +695,7 @@
 }
 
 .public-home .site-footer {
+  margin-top: 0;
   background: #242722;
   color: #fcfaf4;
 }
@@ -704,6 +756,10 @@
 
   .public-hero h1 {
     font-size: clamp(28px, 8.4vw, 40px);
+  }
+
+  .public-hero-lede {
+    font-size: clamp(16px, 4.2vw, 20px);
   }
 
   .public-standard,

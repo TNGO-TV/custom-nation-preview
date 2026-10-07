@@ -163,12 +163,10 @@ export function PublicHome() {
           <div className="public-hero-shade" />
           <div className="public-hero-copy">
             <h1>
+              <span className="title-rule" aria-hidden="true" />
               CUSTOM NATION.
-              <br />
-              BUILT ON
-              <br />
-              EXCELLENCE.
             </h1>
+            <p className="public-hero-lede">Built on excellence.</p>
             <Link className="button sage" href="/customise">
               Build a rifle
             </Link>
@@ -230,7 +228,6 @@ export function PublicHome() {
                   <dd>Order at LAX</dd>
                 </div>
               </dl>
-              <JourneyStages className="public-portal-stages" />
               <dl className="public-portal-next">
                 <div>
                   <dt>Next update</dt>

@@ -33,7 +33,9 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(index, /ComingSoonHome/);
     assert.doesNotMatch(index, /AgeSplash/);
     assert.doesNotMatch(index, /Coming soon/);
-    assert.match(home, /CUSTOM NATION\.\s*<br \/>\s*BUILT ON\s*<br \/>\s*EXCELLENCE\./);
+    assert.match(home, /<span className="title-rule" aria-hidden="true" \/>\s*CUSTOM NATION\./);
+    assert.match(home, /className="public-hero-lede">Built on excellence\.<\/p>/);
+    assert.doesNotMatch(home, /BUILT ON\s*<br \/>\s*EXCELLENCE\./);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon\./);
     assert.match(home, /href="\/customise"/);
     assert.match(home, /href=\{`\/brands\/\$\{tile\.slug\}`\}/);
@@ -138,7 +140,12 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     const sales = readSrc("./brand-sales.ts");
     const css = readSrc("../styles/home-brief.css");
     const publicCss = readSrc("../styles/public-home.css");
-    assert.match(home, /CUSTOM NATION\.\s*<br \/>\s*BUILT ON\s*<br \/>\s*EXCELLENCE\./);
+    const root = readSrc("../routes/__root.tsx");
+    assert.match(root, /\/images\/custom-nation-precision-rifle-works\.png/);
+    assert.doesNotMatch(root, /favicon\.svg/);
+    assert.match(home, /<span className="title-rule" aria-hidden="true" \/>\s*CUSTOM NATION\./);
+    assert.match(home, /className="public-hero-lede">Built on excellence\.<\/p>/);
+    assert.doesNotMatch(home, /BUILT ON\s*<br \/>\s*EXCELLENCE\./);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon\./);
     assert.match(home, /className="public-hero"/);
     assert.match(home, /HOUSE_HERO/);
@@ -206,6 +213,9 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /\/images\/brand-photography\/grayboe\/halo-field\.jpg/);
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*background: #74785b/);
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*color: #fcfaf4/);
+    assert.match(publicCss, /\.public-section \{[\s\S]*padding-top: 96px;/);
+    assert.match(publicCss, /\.public-next \{[\s\S]*margin-bottom: 48px;[\s\S]*background: #e8e4da;/);
+    assert.match(publicCss, /\.public-home \.site-footer \{[\s\S]*background: #242722;/);
     assert.match(publicCss, /\.public-section-title \{[\s\S]*color: #242722;[\s\S]*font-weight: 600;[\s\S]*font-stretch: condensed;/);
     assert.match(home, /className="title-rule"/);
     assert.match(publicCss, /\.public-section-title \.title-rule \{[\s\S]*width: 3px;[\s\S]*background: var\(--red\);/);
@@ -226,6 +236,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /Next update/);
     assert.match(home, /public-portal-card/);
     assert.doesNotMatch(home, /<ol className="public-journey-stages"/);
+    assert.doesNotMatch(home, /public-portal-stages/);
+    assert.match(home, /<JourneyStages \/>/);
     assert.match(home, /public-flash-dot/);
     assert.doesNotMatch(home, /public-journey-photo/);
     assert.match(home, /public-connect-photo/);

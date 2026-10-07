@@ -99,12 +99,12 @@
 }
 
 .house-arc .arc-hero .arc-hero-line h1 {
-  margin: 0 auto 0 0;
+  margin: 12px auto 14px 0;
   width: auto;
-  max-width: min(32ch, 100%) !important;
-  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0 !important;
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: 0;
   text-indent: 0;
   text-align: left !important;
   color: var(--cream, #f4f3ed);

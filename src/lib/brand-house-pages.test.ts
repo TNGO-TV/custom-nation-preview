@@ -64,6 +64,12 @@ describe("CN M15: brand pages house redesign", () => {
     assert.match(css, /margin-left:\s*auto\s*!important/);
     assert.match(css, /overflow-wrap:\s*anywhere/);
     assert.doesNotMatch(css, /\.brand-house\.house-hardy \.brand-cinematic-copy\s*\{[^}]*margin-left:\s*0/);
+    assert.match(css, /Brand hero titles match HST/);
+    assert.match(css, /\.brand-house \.brand-cinematic-copy h1 \{[\s\S]*text-align: left !important;[\s\S]*font-size: clamp\(2\.2rem, 6vw, 4rem\)/);
+    assert.match(
+      css,
+      /@media \(max-width: 900px\) \{[\s\S]*\.brand-house \.brand-cinematic-copy \{[\s\S]*position: absolute !important;[\s\S]*bottom: 0 !important;/,
+    );
   });
 
   it("fits cutouts on ink and field photographs in the frame", () => {

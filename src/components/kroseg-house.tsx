@@ -5,7 +5,6 @@ import { BrandHouseClose } from "@/components/brand-editorial";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { salesFor } from "@/lib/brand-sales";
-import { krosegHero } from "@/lib/kroseg-house";
 import type { Brand } from "@/lib/catalogue";
 
 const INTRO = [
@@ -260,7 +259,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
       <section className="brand-cinematic" aria-label="Kroseg Precision">
         <img
           className="brand-cinematic-image"
-          src={krosegHero}
+          src="/images/kroseg/kroseg-precision-stock-colour-hero.jpg"
           alt={brand.heroAlt || brand.name}
           fetchPriority="high"
         />

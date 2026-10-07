@@ -1,41 +1,98 @@
-/* Falcon Optical Systems — HST cinematic hero, tabbed scope blocks, white JPEG frames. */
+/* Falcon Optical Systems — full square hero, uncropped, and two-column scope blocks. */
 .house-falcon-optics {
   background: #fff;
   color: var(--ink);
 }
 
-.house-falcon-optics .brand-cinematic-copy {
-  max-width: min(40rem, 100%);
+.falcon-hero {
+  position: relative;
+  background: #111814;
+  color: var(--cream);
+  overflow: hidden;
 }
 
-.house-falcon-optics .brand-cinematic-copy h1 {
-  margin: 0;
-  max-width: 18ch;
-  color: #f4f3ed;
+.falcon-hero-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #111814;
+}
+
+.falcon-hero-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.falcon-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #111814b8 0%, #11181433 22%, transparent 40%),
+    linear-gradient(0deg, #111814f7 0%, #111814d0 28%, #11181466 52%, transparent 74%);
+}
+
+.falcon-hero-copy {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: min(1360px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: 0 0 36px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.falcon-hero-copy h1 {
+  margin: 0 auto 0 0;
+  width: auto;
+  max-width: 100% !important;
+  text-align: left !important;
+  font-size: clamp(1.15rem, 2.35vw, 2.05rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
+  color: var(--cream);
   text-shadow: 0 1px 2px #111814cc;
+  overflow: visible;
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+  hyphens: none;
 }
 
-.falcon-body {
-  padding-bottom: 72px;
+.falcon-logo {
+  display: block;
+  width: min(280px, 70%);
+  height: auto;
+  margin: 36px auto 8px;
 }
 
 .falcon-lede {
-  margin: 0;
-  padding: 64px 0 28px;
-  font-size: 1.08rem;
-  line-height: 1.8;
+  padding-top: 8px;
+  color: var(--ink);
+}
+
+.falcon-lede p {
+  margin: 0 0 18px;
   max-width: 68ch;
   color: var(--ink);
-  text-align: justify;
-  hyphens: none;
-  -webkit-hyphens: none;
+  font-size: 1.02rem;
+  line-height: 1.55;
 }
 
 .falcon-range {
-  display: flex;
-  flex-direction: column;
-  gap: 72px;
-  padding: 48px 0 24px;
+  padding-top: 12px;
+  padding-bottom: 72px;
 }
 
 .falcon-block {
@@ -43,15 +100,15 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 28px 40px;
   align-items: start;
+  padding: 40px 0 36px;
+  border-top: 1px solid var(--border);
 }
 
 .falcon-block h2 {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
   margin: 0 0 16px;
   font-size: clamp(1.45rem, 2.2vw, 2rem);
   line-height: 1.15;
+  max-width: 22ch;
 }
 
 .falcon-block h2 a {
@@ -73,9 +130,6 @@
 
 .falcon-block .house-tab-panel p {
   margin: 0;
-  max-width: 46rem;
-  line-height: 1.7;
-  color: var(--ink);
 }
 
 .falcon-marks {
@@ -127,6 +181,12 @@
   margin: 0;
 }
 
+.falcon-reticle-note {
+  margin: 0 0 14px;
+  max-width: 42ch;
+  color: #4d5848;
+}
+
 .falcon-slider {
   min-width: 0;
   max-width: 100%;
@@ -137,7 +197,7 @@
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid var(--border);
 }
 
@@ -149,7 +209,7 @@
   object-position: center;
   padding: 8%;
   box-sizing: border-box;
-  background: #ffffff;
+  background: #fff;
 }
 
 .falcon-slider-arrow {
@@ -199,12 +259,12 @@
   width: 220px;
   height: 220px;
   aspect-ratio: 1;
-  background: #ffffff;
+  background: #fff;
 }
 
 .house-falcon-optics .falcon-scroller .house-photo-frame img {
   padding: 6%;
-  background: #ffffff;
+  background: #fff;
   object-fit: contain;
 }
 
@@ -215,36 +275,49 @@
   font-size: 0.85rem;
 }
 
-.house-falcon-optics .house-quote {
-  width: 50%;
-  max-width: 50%;
-  margin: 48px 0 12px;
-}
-
-.falcon-also {
+.falcon-missing {
+  margin: 0;
+  height: 100%;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  margin: 48px 0 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--quiet);
 }
 
-.falcon-also a {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.falcon-also a:hover {
-  color: var(--red);
+@media (min-width: 1200px) {
+  .falcon-hero-copy {
+    width: min(1180px, calc(100% - 160px));
+  }
 }
 
 @media (max-width: 900px) {
-  .falcon-block {
-    grid-template-columns: minmax(0, 1fr);
+  .falcon-hero {
+    overflow: hidden;
   }
 
-  .falcon-range {
-    gap: 56px;
+  .falcon-hero-copy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: min(1360px, calc(100% - 32px));
+    padding: 0 0 20px;
+    background: transparent;
+  }
+
+  .falcon-hero-copy h1 {
+    white-space: normal;
+  }
+
+  .falcon-block,
+  .falcon-marks {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .falcon-marks {
@@ -254,10 +327,5 @@
   .falcon-marks li {
     aspect-ratio: 1;
     max-width: 180px;
-  }
-
-  .house-falcon-optics .house-quote {
-    width: 100%;
-    max-width: 100%;
   }
 }

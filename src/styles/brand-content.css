@@ -4898,30 +4898,43 @@ body:has(.house-kroseg),
   display: none; /* tagline moved to house-tagline-band under hero */
 }
 
-/* Brand hero titles match HST: lower left on the photo. Never under it. Never a centred line. */
-.brand-house .brand-cinematic-shade,
-.brand-house .brand-cinematic-copy {
+/* Titles on the photo, lower left. HST is not in this list. */
+.brand-house.house-grayboe .brand-cinematic-shade,
+.brand-house.house-kroseg .brand-cinematic-shade,
+.brand-house.house-ibi .brand-cinematic-shade,
+.brand-house.house-voere .brand-cinematic-shade,
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-kroseg .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy,
+.brand-house.house-voere .brand-cinematic-copy {
   display: block !important;
 }
-.brand-house .brand-cinematic-copy {
+.brand-house.house-grayboe .brand-cinematic-copy,
+.brand-house.house-kroseg .brand-cinematic-copy,
+.brand-house.house-ibi .brand-cinematic-copy,
+.brand-house.house-voere .brand-cinematic-copy {
   position: absolute;
   left: 0 !important;
   right: 0 !important;
   bottom: 0;
   top: auto;
-  align-self: end;
-  justify-self: start;
   text-align: left !important;
   background: transparent;
   overflow-wrap: normal;
+  pointer-events: none;
 }
-.brand-house .brand-cinematic-copy h1 {
-  margin: 12px auto 14px 0;
+.brand-house.house-grayboe .brand-cinematic-copy h1,
+.brand-house.house-kroseg .brand-cinematic-copy h1,
+.brand-house.house-ibi .brand-cinematic-copy h1,
+.brand-house.house-voere .brand-cinematic-copy h1 {
+  margin: 0 auto 0 0;
   width: auto;
-  max-width: 16ch;
+  max-width: min(32ch, 100%) !important;
   text-align: left !important;
-  font-size: clamp(2.2rem, 6vw, 4rem);
-  line-height: 1.04;
+  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
   color: var(--cream, #f4f3ed);
   text-shadow: 0 1px 2px #111814cc;
   overflow: visible;
@@ -4943,15 +4956,18 @@ body:has(.house-kroseg),
   padding: 0 0 40px;
   text-align: left !important;
   background: transparent;
+  pointer-events: none;
   overflow-wrap: normal;
 }
 .house-mdt .mdt-hero-copy h1 {
-  margin: 12px auto 14px 0;
+  margin: 0 auto 0 0;
   width: auto;
-  max-width: 16ch;
+  max-width: min(32ch, 100%) !important;
   text-align: left !important;
-  font-size: clamp(2.2rem, 6vw, 4rem);
-  line-height: 1.04;
+  font-size: clamp(1.05rem, 2.15vw, 1.85rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  text-indent: 0;
   color: var(--cream, #f5f0e6);
   text-shadow: 0 1px 2px #111814cc;
   overflow: visible;
@@ -4967,17 +4983,10 @@ body:has(.house-kroseg),
   }
 }
 @media (max-width: 900px) {
-  .brand-house .brand-cinematic {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "hero";
-  }
-  .brand-house .brand-cinematic-image,
-  .brand-house .brand-cinematic-shade,
-  .brand-house .brand-cinematic-copy {
-    grid-area: hero;
-  }
-  .brand-house .brand-cinematic-copy {
+  .brand-house.house-grayboe .brand-cinematic-copy,
+  .brand-house.house-kroseg .brand-cinematic-copy,
+  .brand-house.house-ibi .brand-cinematic-copy,
+  .brand-house.house-voere .brand-cinematic-copy {
     position: absolute !important;
     left: 0 !important;
     right: 0 !important;
@@ -4987,23 +4996,14 @@ body:has(.house-kroseg),
     max-width: min(1360px, calc(100% - 32px)) !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    padding: 0 0 24px !important;
+    padding: 0 0 20px !important;
     background: transparent !important;
-    text-align: left !important;
   }
-  .brand-house .brand-cinematic-shade {
+  .brand-house.house-grayboe .brand-cinematic-shade,
+  .brand-house.house-kroseg .brand-cinematic-shade,
+  .brand-house.house-ibi .brand-cinematic-shade,
+  .brand-house.house-voere .brand-cinematic-shade {
     display: block !important;
-  }
-  .house-mdt .mdt-hero-copy,
-  .house-hardy .hardy-hero-copy,
-  .house-arc .arc-hero .arc-hero-line {
-    position: absolute !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    top: auto !important;
-    background: transparent !important;
-    text-align: left !important;
   }
 }
 

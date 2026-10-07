@@ -1,18 +1,15 @@
 import { useState } from "react";
 import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
-import { brandPath, exclusiveBrands, type Brand } from "@/lib/catalogue";
+import type { Brand } from "@/lib/catalogue";
 
 const HERO = "/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg";
-
-const FALCON_PARAGRAPH =
-  "From 3-Gun to PRS and HFT to FT and Bench, we make optics that are built to compete. They do exactly that but with no gimmicks or fanfare, our priority is great glass and robust, yet understated design. Honest product, honest price. We build the best optics that we can, at the very best prices that we can, with a commitment to service and aftercare that goes beyond standard warranty coverage. Be it the X50 10-50×60 Field Target scope, through to the Endura S10i, watch out for these accomplished performers to be in medal position at your next match.";
 
 function shot(folder: "endura" | "s40i", file: string, caption: string): Frame {
   return { src: `/images/brands/falcon/${folder}/${file}`, caption };
 }
 
-type Frame = { src: string; caption: string };
+type Frame = { src?: string; caption: string; missing?: string };
 type Fact = { label: string; value: string };
 type FalconTab = "intro" | "specs" | "dimensions" | "reticles";
 
@@ -26,6 +23,7 @@ type FalconScope = {
   dimensions: Fact[];
   photos: Frame[];
   reticles: Frame[];
+  reticleNote?: string;
 };
 
 const TABS: { id: FalconTab; label: string }[] = [
@@ -38,25 +36,20 @@ const TABS: { id: FalconTab; label: string }[] = [
 const SCOPES: FalconScope[] = [
   {
     id: "x40i-ultra",
-    name: "X40i Ultra ELR 5-40x56i FFP ED Riflescope MRAD",
+    name: "X40i Ultra ELR 5-40x56i FFP ED MRAD",
     href: "https://www.falconoptics.com/x40i-ultra-elr-5-40x56i-ffp-ed-riflescope-mrad",
     intro:
-      "Long Range / Extreme Long Range / Benchrest / PRS. Our top tier optical system paired with Dense Fluo-Crown ED Glass, developed in the United Kingdom and hand-built to our tolerances in Japan.",
-    marks: [
-      "JAPANESE ED GLASS",
-      "NO TIME LIMIT WARRANTY",
-      "40mm Tube, 40 X Magnification, 40+MRAD",
-      "42 MRAD ZERO STOP",
-    ],
+      "Long Range / Extreme Long Range / Benchrest / PRS. Top tier optical system with Dense Fluo-Crown ED Glass, developed in the United Kingdom and hand-built in Japan.",
+    marks: ["Japanese ED glass", "No time limit warranty", "40mm tube, 40x, 40+ MRAD", "42 MRAD zero stop"],
     specs: [
       { label: "Magnification", value: "5-40x" },
       { label: "Field of view at 100m", value: "7.2m–0.9m" },
       { label: "Eye relief", value: "95mm" },
-      { label: "Minimum parallax", value: "10.0m" },
+      { label: "Parallax", value: "from 10m" },
       { label: "Elevation", value: "+42.0 MRAD" },
       { label: "Windage", value: "+20.0 MRAD" },
       { label: "Click", value: "0.1 MRAD" },
-      { label: "Per turn", value: "10.0 MRAD" },
+      { label: "Turn", value: "10.0 MRAD" },
     ],
     dimensions: [
       { label: "Length", value: "425mm" },
@@ -81,10 +74,9 @@ const SCOPES: FalconScope[] = [
   },
   {
     id: "endura-s10i",
-    name: "Endura S10i+ 1-10×24 MRAD with Side Focus",
+    name: "Endura S10i+ 1-10×24 MRAD with side focus",
     href: "https://www.falconoptics.com/endura-s10i-plus-1-10x24i-sfp-riflescope-mrad",
-    intro:
-      "Competition crossover scope with side focus. 3-Gun, HFT, Gallery Rifle. Backed by a no charge, no time limit warranty and service commitment.",
+    intro: "Competition crossover with side focus. 3-Gun, HFT, Gallery Rifle. No charge, no time limit warranty.",
     specs: [
       { label: "Magnification", value: "1-10x" },
       { label: "Field of view at 100m", value: "37.2m–3.8m" },
@@ -92,7 +84,7 @@ const SCOPES: FalconScope[] = [
       { label: "Parallax", value: "7m to infinity" },
       { label: "Elevation", value: "30.0 MRAD" },
       { label: "Click", value: "0.1 MRAD" },
-      { label: "Per turn", value: "10.0 MRAD" },
+      { label: "Turn", value: "10.0 MRAD" },
     ],
     dimensions: [
       { label: "Length", value: "282mm" },
@@ -122,18 +114,18 @@ const SCOPES: FalconScope[] = [
   },
   {
     id: "s30i",
-    name: "S30i+ 3-30x56i FFP ED Riflescope",
+    name: "S30i+ 3-30x56i FFP ED",
     href: "https://www.falconoptics.com/s30i-3-30x56i-ed-riflescope-mrad",
     intro:
-      "3-30 magnification FFP precision scope with HOYA FCD1A ED Glass and fully illuminated reticle. Built around a 34mm main-tube with unrestricted zero stop and over 39 MRAD elevation travel. Side parallax from 10m to infinity.",
+      "3-30x FFP with HOYA FCD1A ED glass and a fully illuminated reticle. 34mm tube, unrestricted zero stop, over 39 MRAD elevation. Side parallax 10m to infinity.",
     specs: [
       { label: "Magnification", value: "3-30x" },
       { label: "Field of view at 100m", value: "13.1–1.31m" },
       { label: "Eye relief", value: "103mm at 3x, 99mm at 30x" },
-      { label: "Minimum parallax", value: "10m" },
+      { label: "Parallax", value: "from 10m" },
       { label: "Elevation", value: "+39.0 MRAD" },
       { label: "Click", value: "0.1 MRAD" },
-      { label: "Per turn", value: "10.0 MRAD" },
+      { label: "Turn", value: "10.0 MRAD" },
     ],
     dimensions: [
       { label: "Length", value: "365mm" },
@@ -157,18 +149,18 @@ const SCOPES: FalconScope[] = [
   },
   {
     id: "s40i",
-    name: "S40i+ 4-40x58i FFP ED Riflescope",
+    name: "S40i+ 4-40x58i FFP ED",
     href: "https://www.falconoptics.com/s40i-4-40x58i-ed-riflescope-mrad",
     intro:
-      "Very high magnification FFP competition scope with HOYA FCD1A ED Glass. Built around a 34mm main-tube with unrestricted zero stop and 30 MRAD elevation travel. Side parallax from 10m to infinity.",
+      "High magnification FFP with HOYA FCD1A ED glass. 34mm tube, unrestricted zero stop, 30 MRAD elevation. Side parallax 10m to infinity.",
     specs: [
       { label: "Magnification", value: "4-40x" },
       { label: "Field of view at 100m", value: "9.72m–0.99m" },
       { label: "Eye relief", value: "112mm at 4x, 100mm at 40x" },
-      { label: "Minimum parallax", value: "10m" },
+      { label: "Parallax", value: "from 10m" },
       { label: "Elevation", value: "29.0 MRAD" },
       { label: "Click", value: "0.1 MRAD" },
-      { label: "Per turn", value: "10.0 MRAD" },
+      { label: "Turn", value: "10.0 MRAD" },
     ],
     dimensions: [
       { label: "Length", value: "356mm" },
@@ -206,17 +198,17 @@ const SCOPES: FalconScope[] = [
   },
   {
     id: "x60i-ultra",
-    name: "X60i Ultra 10-60x56i SFP ED Riflescope",
+    name: "X60i Ultra 10-60x56i SFP ED",
     href: "https://www.falconoptics.com/x60i-ultra-10-60x56i-sfp-ed-riflescope-moa",
     intro: "Long Range / Field Target / Benchrest. Built in Japan. 4th generation competition optic.",
     specs: [
       { label: "Magnification", value: "10-60x" },
       { label: "Field of view at 100m", value: "3.47–0.64m" },
       { label: "Eye relief", value: "100–87mm" },
-      { label: "Minimum parallax", value: "8.0m" },
+      { label: "Parallax", value: "from 8.0m" },
       { label: "Elevation", value: "+70 MOA" },
       { label: "Click", value: "1/8 MOA" },
-      { label: "Per turn", value: "10.0 MOA" },
+      { label: "Turn", value: "10.0 MOA" },
     ],
     dimensions: [
       { label: "Length", value: "424mm" },
@@ -236,6 +228,8 @@ const SCOPES: FalconScope[] = [
       { src: "/images/brands/falcon/x60i/X60i-Ultra-Top-scaled.jpg", caption: "Top" },
     ],
     reticles: [],
+    // The only file on hand is a T50i reticle image, so it is not shown.
+    reticleNote: "A T50i reticle image is on file, so it is not shown.",
   },
 ];
 
@@ -265,7 +259,11 @@ function FalconSlider({ frames, label }: { frames: readonly Frame[]; label: stri
   return (
     <div className="falcon-slider" role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="falcon-slider-frame">
-        <img src={frame.src} alt={frame.caption} />
+        {frame.src ? (
+          <img src={frame.src} alt={frame.caption} />
+        ) : (
+          <p className="falcon-missing">{frame.missing}</p>
+        )}
         {count > 1 ? (
           <>
             <button
@@ -298,14 +296,21 @@ function FalconFrames({ frames, label }: { frames: readonly Frame[]; label: stri
   return (
     <div className="house-photo-scroller falcon-scroller" role="region" aria-label={label}>
       <div className="house-photo-track">
-        {frames.map((frame) => (
-          <figure className="house-photo-tile" key={frame.src}>
-            <div className="house-photo-frame">
-              <img src={frame.src} alt={frame.caption} loading="lazy" decoding="async" />
-            </div>
-            {frame.caption ? <figcaption>{frame.caption}</figcaption> : null}
-          </figure>
-        ))}
+        {frames.map((frame) => {
+          const key = frame.src || frame.missing || frame.caption;
+          return (
+            <figure className="house-photo-tile" key={key}>
+              <div className="house-photo-frame">
+                {frame.src ? (
+                  <img src={frame.src} alt={frame.caption} loading="lazy" decoding="async" />
+                ) : (
+                  <p className="falcon-missing">{frame.missing}</p>
+                )}
+              </div>
+              {frame.src && frame.caption ? <figcaption>{frame.caption}</figcaption> : null}
+            </figure>
+          );
+        })}
       </div>
     </div>
   );
@@ -316,9 +321,8 @@ function FalconBlock({ scope }: { scope: FalconScope }) {
 
   return (
     <section id={scope.id} className="falcon-block" aria-label={scope.name}>
-      <div className="falcon-block-copy">
+      <div>
         <h2>
-          <span className="title-rule" aria-hidden="true" />
           <a href={scope.href} rel="noreferrer">
             {scope.name}
           </a>
@@ -360,8 +364,16 @@ function FalconBlock({ scope }: { scope: FalconScope }) {
           ) : null}
           {tab === "specs" ? <FactList facts={scope.specs} /> : null}
           {tab === "dimensions" ? <FactList facts={scope.dimensions} /> : null}
-          {tab === "reticles" && scope.reticles.length ? (
-            <FalconFrames frames={scope.reticles} label={`${scope.name} reticles`} />
+          {tab === "reticles" ? (
+            <>
+              {scope.reticleNote ? <p className="falcon-reticle-note">{scope.reticleNote}</p> : null}
+              {scope.reticles.some((frame) => frame.src) ? (
+                <FalconFrames
+                  frames={scope.reticles.filter((frame) => frame.src)}
+                  label={`${scope.name} reticles`}
+                />
+              ) : null}
+            </>
           ) : null}
         </div>
       </div>
@@ -371,24 +383,40 @@ function FalconBlock({ scope }: { scope: FalconScope }) {
 }
 
 export function FalconHouse({ brand }: { brand: Brand }) {
-  const also = exclusiveBrands.filter((item) => item.slug !== brand.slug).slice(0, 3);
-
   return (
     <main id="main" className="brand-house house-falcon-optics">
-      <section className="brand-cinematic" aria-label={brand.name}>
-        <img className="brand-cinematic-image" src={HERO} alt="X40i Ultra" fetchPriority="high" />
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
+      <section className="falcon-hero" aria-label={brand.name}>
+        <div className="falcon-hero-frame">
+          <img src={HERO} alt="X40i Ultra" fetchPriority="high" />
+          <div className="falcon-hero-shade" aria-hidden="true" />
+        </div>
+        <div className="falcon-hero-copy">
           <h1>Competition optics are Falcon Optical Systems.</h1>
         </div>
       </section>
-      <div className="wrap falcon-body">
-        <p className="falcon-lede">{FALCON_PARAGRAPH}</p>
-        <div className="falcon-range">
-          {SCOPES.map((scope) => (
-            <FalconBlock key={scope.id} scope={scope} />
-          ))}
-        </div>
+      <div className="wrap falcon-lede">
+        <img
+          className="falcon-logo"
+          src={brand.logo}
+          alt={brand.name}
+          width={brand.logoWidth}
+          height={brand.logoHeight}
+        />
+        <p>
+          From 3-Gun to PRS and HFT to FT and Bench, we make optics that are built to compete. They do exactly that
+          but with no gimmicks or fanfare. The priority is great glass and a robust, understated design. Honest
+          product, honest price. Best glass we can build, at the best price we can, with service and aftercare
+          beyond a standard warranty. From the X50 10-50×60 Field Target scope to the Endura S10i, these scopes are
+          built to be in medal position.
+        </p>
+        <Link className="button red" href="/customise">
+          Build a rifle
+        </Link>
+      </div>
+      <div className="wrap falcon-range">
+        {SCOPES.map((scope) => (
+          <FalconBlock key={scope.id} scope={scope} />
+        ))}
         <HouseQuote
           brandSlug={brand.slug}
           source="falcon-house"
@@ -397,13 +425,6 @@ export function FalconHouse({ brand }: { brand: Brand }) {
           builderHref="/customise"
           builderLabel="Build your rifle"
         />
-        <nav className="falcon-also" aria-label="Other brands">
-          {also.map((item) => (
-            <Link key={item.slug} href={brandPath(item.slug)}>
-              {item.shortName}
-            </Link>
-          ))}
-        </nav>
       </div>
     </main>
   );

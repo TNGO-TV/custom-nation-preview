@@ -3,9 +3,11 @@ import { useState, type FormEvent } from "react";
 export function GeneralEnquiryForm({
   embedded = false,
   compact = false,
+  defaultSubject,
 }: {
   embedded?: boolean;
   compact?: boolean;
+  defaultSubject?: string;
 }) {
   const [id] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -24,7 +26,7 @@ export function GeneralEnquiryForm({
       name: String(data.get("name") || ""),
       email: String(data.get("email") || ""),
       phone: String(data.get("phone") || ""),
-      subject: String(data.get("subject") || (compact ? "Connection" : "")),
+      subject: String(data.get("subject") || (compact ? defaultSubject || "Connection" : "")),
       message: String(data.get("message") || ""),
       website: String(data.get("website") || ""),
       consent: compact
@@ -82,7 +84,7 @@ export function GeneralEnquiryForm({
             {compact ? "Email" : "Email address"}
             <input name="email" type="email" autoComplete="email" required maxLength={254} />
           </label>
-          {compact ? <input type="hidden" name="subject" value="Connection" /> : (
+          {compact ? <input type="hidden" name="subject" value={defaultSubject || "Connection"} /> : (
             <>
               <label className="field">
                 Contact number <span className="field-help">(optional)</span>

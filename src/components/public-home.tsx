@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { GeneralEnquiryForm } from "@/components/general-enquiry-form";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link, SiteFooter, SiteHeader, SiteSocials } from "@/components/site-chrome";
@@ -51,12 +52,64 @@ const READY_TILES = [
   { name: "Rifle Stocks", href: "", photo: "/images/brands/heroes/Grayboe.jpeg" },
 ] as const;
 
-const JOURNEY_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
 const MARKET_PHOTO = "/images/brand-photography/grayboe/halo-field.jpg";
 const CONNECT_PHOTO = "/images/brand-photography/hardy/carbon-hunter.jpg";
+const PUBLIC_CONNECT =
+  "Exclusive partnerships. A South African identity.";
+const PUBLIC_PORTAL_NEXT = "Awaiting Flights";
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
+}
+
+function JourneyStages({ className }: { className?: string }) {
+  return (
+    <div className={className ? `public-journey-stages ${className}` : "public-journey-stages"}>
+      {PUBLIC_JOURNEY_STAGES.map((stage) => (
+        <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
+          <span className="public-stage-mark" aria-hidden="true">
+            {stage.flash ? <span className="public-flash-dot" /> : null}
+          </span>
+          <span>{stage.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PartnershipTalk() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="button sage" type="button" onClick={() => setOpen(true)}>
+        Talk partnerships
+      </button>
+      {open ? (
+        <div className="public-enquiry-layer">
+          <button
+            className="public-enquiry-scrim"
+            type="button"
+            aria-label="Close enquiry"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            className="public-enquiry-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="partnership-enquiry-title"
+          >
+            <div className="public-enquiry-head">
+              <h3 id="partnership-enquiry-title">Talk partnerships</h3>
+              <button className="text-link" type="button" onClick={() => setOpen(false)}>
+                Close
+              </button>
+            </div>
+            <GeneralEnquiryForm compact embedded defaultSubject="Partnerships" />
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 function PhotoTile({
@@ -158,21 +211,28 @@ export function PublicHome() {
           <div className="public-journey-copy">
             <SectionTitle>CLIENT JOURNEY</SectionTitle>
             <p>{PUBLIC_JOURNEY}</p>
-            <div className="public-journey-stages">
-              {PUBLIC_JOURNEY_STAGES.map((stage) => (
-                <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
-                  <span className="public-stage-mark" aria-hidden="true">
-                    {stage.flash ? <span className="public-flash-dot" /> : null}
-                  </span>
-                  <span>{stage.label}</span>
-                </div>
-              ))}
-            </div>
+            <JourneyStages />
           </div>
           <div className="public-journey-frame">
-            {JOURNEY_PHOTO ? (
-              <img className="public-journey-photo" src={JOURNEY_PHOTO} alt="" width={960} height={640} />
-            ) : null}
+            <article className="public-portal-card" aria-label="Client portal">
+              <dl className="public-portal-meta">
+                <div>
+                  <dt>Order number</dt>
+                  <dd>CN-0001</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>Order at LAX</dd>
+                </div>
+              </dl>
+              <JourneyStages className="public-portal-stages" />
+              <dl className="public-portal-next">
+                <div>
+                  <dt>Next update</dt>
+                  <dd>{PUBLIC_PORTAL_NEXT}</dd>
+                </div>
+              </dl>
+            </article>
           </div>
         </section>
 
@@ -195,7 +255,12 @@ export function PublicHome() {
         <section className="public-section public-connect" aria-label="Let’s build a connection">
           <div className="public-connect-copy">
             <SectionTitle>LETS BUILD A CONNECTION</SectionTitle>
-            <GeneralEnquiryForm compact />
+            <p>{PUBLIC_CONNECT}</p>
+            <ul className="public-connect-lines">
+              <li>Brand and distribution enquiries</li>
+              <li>Retail and business enquiries</li>
+            </ul>
+            <PartnershipTalk />
           </div>
           <div className="public-connect-frame">
             {CONNECT_PHOTO ? (

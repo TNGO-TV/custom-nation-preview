@@ -262,8 +262,16 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
 
   it("falls back when Coming Soon gates the published-content server function", () => {
     const loader = readSrc("./published-content-loader.ts");
-    assert.match(loader, /export const loadPublishedContent/);
+    const staff = readSrc("./staff-preview.ts");
+    const root = readSrc("../routes/__root.tsx");
+    assert.match(loader, /export async function loadPublishedContent/);
     assert.match(loader, /staticPublishedContent\(\)/);
+    assert.doesNotMatch(loader, /createServerFn/);
+    assert.doesNotMatch(loader, /publicPublishedContent/);
+    assert.match(staff, /createIsomorphicFn/);
+    assert.doesNotMatch(staff, /createServerFn/);
+    assert.match(root, /loadPublishedContent/);
+    assert.match(root, /loadStaffPreview/);
   });
 
   it("keeps paint matching studio gone — no route or house CTA", () => {

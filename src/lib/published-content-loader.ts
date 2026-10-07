@@ -1,13 +1,6 @@
-import { createServerFn } from "@tanstack/react-start";
 import { staticPublishedContent } from "./static-published-content";
 
-export const loadPublishedContent = createServerFn({ method: "GET" }).handler(
-  async () => {
-    try {
-      const { publicPublishedContent } = await import("../../server/public-content");
-      return await publicPublishedContent();
-    } catch {
-      return { ...staticPublishedContent(), articles: [] };
-    }
-  },
-);
+/** Public pages read files only. Do not call /_serverFn or /api/public/content. */
+export async function loadPublishedContent() {
+  return staticPublishedContent();
+}

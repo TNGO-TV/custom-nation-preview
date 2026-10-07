@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-export function GeneralEnquiryForm() {
+export function GeneralEnquiryForm({ embedded = false }: { embedded?: boolean }) {
   const [id] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reference, setReference] = useState("");
@@ -55,8 +55,10 @@ export function GeneralEnquiryForm() {
 
   return (
     <section id="enquiry" className="contact-enquiry">
-      <h2>Send a general enquiry</h2>
-      <p>Have a question that is not a rifle build? Leave it here. We reply to the email you give us.</p>
+      {embedded ? null : <h2>Send a general enquiry</h2>}
+      {embedded ? null : (
+        <p>Have a question that is not a rifle build? Leave it here. We reply to the email you give us.</p>
+      )}
       {status === "error" ? (
         <p className="notice error" role="alert">
           {error}

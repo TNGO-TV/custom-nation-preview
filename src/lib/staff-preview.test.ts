@@ -20,7 +20,8 @@ for (const [name, token, allowed] of [
     const request = new Request("https://customnation.co.za/news?preview=true", { headers: { cookie: `cn_staff_session=${token}` } });
     const preview = Boolean(staffUser(request, env));
     assert.equal(preview, allowed);
-    for (const path of ["/news", "/about", "/contact", "/enquiries"]) {
+    assert.equal(comingSoonShouldRedirect("/news", preview), false);
+    for (const path of ["/about", "/contact", "/enquiries"]) {
       assert.equal(comingSoonShouldRedirect(path, preview), !allowed);
     }
   });

@@ -38,7 +38,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /href="\/brands"/);
     assert.doesNotMatch(home, /coming soon/i);
     assert.doesNotMatch(home, /while the public pages finish/);
-    assert.equal(comingSoonShouldRedirect("/news"), true);
+    assert.equal(comingSoonShouldRedirect("/news"), false);
     assert.equal(comingSoonShouldRedirect("/"), false);
   });
 
@@ -110,12 +110,13 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(loader, /files\.articles/);
   });
 
-  it("does not allowlist public /news while Coming Soon is on", () => {
-    assert.equal(comingSoonShouldRedirect("/news"), true);
-    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), true);
+  it("allows public /news for published articles", () => {
+    assert.equal(comingSoonShouldRedirect("/news"), false);
+    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), false);
     assert.equal(comingSoonShouldRedirect("/"), false);
     const gate = readSrc("./coming-soon-gate.ts");
-    assert.doesNotMatch(gate, /"\/news"/);
+    assert.match(gate, /"\/news"/);
+    assert.match(gate, /"\/news\/"/);
   });
 
   it("enables newsletter signup while Coming Soon stays on", () => {
@@ -140,20 +141,27 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /HOUSE_HERO/);
     assert.doesNotMatch(home, /HomeArcBand/);
     assert.doesNotMatch(home, /HomeVisionBand/);
-    assert.match(home, /OUR BRANDS/);
+    assert.match(home, /A WORLD OF KNOW-HOW/);
+    assert.match(home, /GET READY FOR 2027\./);
+    assert.match(home, /CLIENT JOURNEY\./);
+    assert.match(home, /A MARKET NOW OPEN\./);
+    assert.match(home, /LETS BUILD A CONNECTION\./);
+    assert.match(home, /BEYOND THE GEAR/);
+    assert.match(home, /hidden/);
+    assert.match(home, /OUT THERE\. IN EVERYDAY/);
+    assert.match(home, /YOUR NEXT CONNECTION/);
     assert.match(home, /\{tile\.name\}/);
     assert.doesNotMatch(home, /tile\.line/);
     assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);
-    assert.match(home, /public-cards-red/);
-    assert.match(home, /public-cards-black/);
-    assert.match(publicCss, /\.public-cards-red \{\s*grid-template-columns: repeat\(5, minmax\(0, 1fr\)\);/);
-    assert.match(publicCss, /\.public-cards-black \{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
-    assert.match(publicCss, /\.public-cards-red \.public-card \{\s*background: var\(--red\);/);
-    assert.match(publicCss, /\.public-cards-black \.public-card \{\s*background: #000;/);
-    assert.match(home, /public-sa-photo/);
-    assert.match(home, /\/images\/brand-heroes\/american-rifle-company\.jpeg/);
+    assert.match(home, /\/go-custom\/barreled-actions/);
+    assert.match(home, /Rifle Stocks/);
+    assert.doesNotMatch(home, /href="\/go-custom\/stocks"/);
+    assert.match(home, /href="\/news"/);
+    assert.match(home, /GeneralEnquiryForm/);
+    assert.match(home, /NewsletterSignup/);
+    assert.match(home, /SiteSocials/);
     assert.doesNotMatch(home, /<ol className="public-journey-stages"/);
     assert.match(home, /public-flash-dot/);
     assert.match(brands, /salesFor\("international-barrels"\)\?\.headline/);
@@ -161,11 +169,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(brands, /ibiMindset/);
     assert.doesNotMatch(brands, /PRECISION IS NOT JUST A STANDARD/);
     assert.match(brands, /DRT, ACC Elite, ACC Premier GEN2, HNT26, and TIMBR CORE\./);
-    assert.match(home, /distirbutors/);
-    assert.match(home, /ZERO MIDDLE ANYONE/);
-    assert.match(home, /In the news\./);
+    assert.match(home, /NO MIDDLE ANYONE\. NO PRICE GOUGING\. NO MONOPOLY\./);
     assert.match(home, /usePublishedContent/);
-    assert.match(home, /articleDate\(article\.publishedAt\)/);
     assert.match(home, /article\.name/);
     assert.doesNotMatch(home, /Article one/);
     assert.match(brands, /slug: "voere"/);

@@ -601,3 +601,84 @@
     white-space: normal;
   }
 }
+
+.public-home .public-market p,
+.public-home .public-split p {
+  max-width: 46rem;
+  color: #ddd8cf;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.public-home .public-market p + p {
+  margin-top: 18px;
+}
+
+.public-home .public-market-punch {
+  margin-top: 22px;
+  color: #f7f4ee;
+  font-size: clamp(1.2rem, 1.8vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.public-home .public-market .button {
+  margin-top: 28px;
+}
+
+.public-home .home-brand-tile.is-empty {
+  pointer-events: none;
+}
+
+.public-home .contact-enquiry {
+  width: 100%;
+  margin: 0;
+}
+
+.public-home .contact-enquiry-form,
+.public-home .newsletter-signup,
+.public-home .field,
+.public-home .enquiry-consent,
+.public-home .field-help {
+  color: #f7f4ee;
+}
+
+.public-home .enquiry-consent a,
+.public-home .field-help a {
+  color: #f7f4ee;
+  text-decoration: underline;
+}
+
+.public-home .field input,
+.public-home .field textarea {
+  color: #111814;
+  background: #f7f4ee;
+}
+
+.public-home .newsletter-signup {
+  margin-top: 0;
+  max-width: none;
+}
+
+.site-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin-top: 22px;
+}
+
+.site-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  font-size: 14px;
+}
+
+.site-socials a:hover {
+  color: #fff;
+}
+
+.public-home .site-footer .site-socials {
+  margin-top: 4px;
+}

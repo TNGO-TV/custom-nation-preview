@@ -87,7 +87,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/sale"), false);
-    assert.equal(comingSoonShouldRedirect("/news"), true);
+    assert.equal(comingSoonShouldRedirect("/news"), false);
   });
 
   it("adds Configurator and CRM as Ops tabs without configurator placeholder chrome", () => {

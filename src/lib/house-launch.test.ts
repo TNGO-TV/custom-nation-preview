@@ -176,7 +176,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /\/images\/brand-photography\/hst-mechanik\/hst-field-hero-custom-nation\.jpg/);
     assert.match(home, /\/images\/brand-photography\/falcon\/falcon-s10i-leaves-custom-nation\.jpg/);
     assert.match(home, /Hardy_CASO_SamY_2024-18\.jpg/);
-    assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /\.public-brand-grid,\s*\.public-ready-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*position: absolute/);
@@ -192,6 +192,12 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /Rifle Stocks/);
     assert.doesNotMatch(home, /href="\/go-custom\/stocks"/);
     assert.match(home, /href="\/news"/);
+    assert.match(home, /className="button sage"/);
+    assert.doesNotMatch(home, /button red/);
+    assert.match(home, /public-market-photo/);
+    assert.match(home, /\/images\/brand-photography\/grayboe\/halo-field\.jpg/);
+    assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*background: #74785b/);
+    assert.match(publicCss, /\.public-market \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/);
     assert.match(home, /GeneralEnquiryForm compact/);
     assert.match(home, /NewsletterSignup hideCopy/);
     assert.match(home, /SiteSocials/);

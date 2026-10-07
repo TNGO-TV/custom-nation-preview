@@ -33,6 +33,18 @@
   align-self: flex-start;
 }
 
+.public-home .button.sage,
+.public-home .button.red {
+  background: #74785b;
+  color: #fcfaf4;
+  border-color: #74785b;
+}
+
+.public-home .button.sage:hover,
+.public-home .button.red:hover {
+  background: #5f6350;
+}
+
 .public-hero {
   position: relative;
   height: 100svh;
@@ -127,7 +139,8 @@
   margin-top: 18px;
 }
 
-.public-brand-grid {
+.public-brand-grid,
+.public-ready-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
@@ -288,7 +301,31 @@
   animation: public-red-flash 1.15s ease-in-out infinite;
 }
 
-.public-market,
+.public-market {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  width: calc(100% - 128px);
+  margin: 72px auto 0;
+  padding-top: 0;
+  background: transparent;
+}
+
+.public-market-frame {
+  position: relative;
+  min-height: 420px;
+  overflow: hidden;
+  background: #242722;
+}
+
+.public-market-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .public-next {
   width: 100%;
   margin-top: 72px;
@@ -297,7 +334,15 @@
   color: #fcfaf4;
 }
 
-.public-market-inner,
+.public-market-inner {
+  width: 100%;
+  margin: 0;
+  padding: 56px 48px;
+  box-sizing: border-box;
+  background: #242722;
+  color: #fcfaf4;
+}
+
 .public-next-inner {
   width: calc(100% - 128px);
   margin: 0 auto;
@@ -480,7 +525,7 @@
   .public-everyday,
   .public-journey,
   .public-connect,
-  .public-market-inner,
+  .public-market,
   .public-next-inner {
     width: calc(100% - 40px);
   }
@@ -488,13 +533,23 @@
   .public-standard,
   .public-journey,
   .public-connect,
+  .public-market,
   .public-next-grid {
     grid-template-columns: 1fr;
     gap: 24px;
   }
 
-  .public-brand-grid {
+  .public-brand-grid,
+  .public-ready-grid {
     grid-template-columns: 1fr;
+  }
+
+  .public-market-inner {
+    padding: 36px 24px;
+  }
+
+  .public-market-frame {
+    min-height: 52vh;
   }
 
   .public-home .home-brand-tile h3 {

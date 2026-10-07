@@ -52,6 +52,7 @@ const READY_TILES = [
 ] as const;
 
 const JOURNEY_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
+const MARKET_PHOTO = "/images/brand-photography/grayboe/halo-field.jpg";
 const CONNECT_PHOTO = "/images/brand-photography/hardy/carbon-hunter.jpg";
 
 function SectionTitle({ children }: { children: string }) {
@@ -110,7 +111,7 @@ export function PublicHome() {
               <br />
               EXCELLENCE.
             </h1>
-            <Link className="button red" href="/customise">
+            <Link className="button sage" href="/customise">
               Build a rifle
             </Link>
           </div>
@@ -141,7 +142,7 @@ export function PublicHome() {
 
         <section className="public-section public-ready" aria-label="Get ready for 2027">
           <SectionTitle>GET READY FOR 2027</SectionTitle>
-          <div className="public-brand-grid">
+          <div className="public-brand-grid public-ready-grid">
             {READY_TILES.map((tile) => (
               <PhotoTile
                 key={tile.name}
@@ -176,13 +177,16 @@ export function PublicHome() {
         </section>
 
         <section className="public-section public-market" aria-label="A market now open">
+          <div className="public-market-frame">
+            <img className="public-market-photo" src={MARKET_PHOTO} alt="" width={960} height={640} />
+          </div>
           <div className="public-market-inner">
             <SectionTitle>A MARKET NOW OPEN</SectionTitle>
             {PUBLIC_MARKET.map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>{paragraph}</p>
             ))}
             <p className="public-market-punch">{PUBLIC_MARKET_PUNCH}</p>
-            <Link className="button red" href="/news">
+            <Link className="button sage" href="/news">
               READ MORE
             </Link>
           </div>
@@ -200,9 +204,8 @@ export function PublicHome() {
           </div>
         </section>
 
-        <section className="public-section public-beyond" hidden aria-hidden="true">
-          <SectionTitle>BEYOND THE GEAR</SectionTitle>
-        </section>
+        {/* BEYOND THE GEAR stays off the page. */}
+        <section className="public-section public-beyond" hidden aria-hidden="true" />
 
         <section className="public-section public-everyday" aria-label="Out there. In everyday">
           <SectionTitle>OUT THERE. IN EVERYDAY</SectionTitle>

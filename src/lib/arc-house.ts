@@ -3,69 +3,51 @@
 export type HousePhoto = { src: string; caption: string };
 
 const ARC = "/images/arc";
+const ARC_PHOTO = "/images/brand-photography/american-rifle-company";
 
 /** Hero title, on the photo. */
 export const arcHeroLine = "American Rifle Company";
 
-export const arcHero = `${ARC}/xylo-lifestyle.jpg`;
+export const arcHeroLabel = "United States";
+
+export const arcHeroLede = "Dispatching the competition.";
+
+/** Existing American Rifle Company.jpeg — wide enough for the 1440 by 682 hero. */
+export const arcHero = "/images/brands/heroes/American Rifle Company.jpeg";
 
 /** Existing brand menu logo; no logo in the ARC asset pack. */
 export const arcLogo = "/images/brands/american-rifle-company.png";
+
+export const arcTitleBandLine = "The Coup de Grâce and the Xylo.";
+
+export const arcStoryHeading = "The action and the chassis.";
 
 /** Mission paragraph (verbatim). */
 export const arcMission =
   "American Rifle Company's mission is offering a means for securing your right to life, liberty, and the pursuit of happiness.  To that end, we seek truth about technical fundamentals from which we engineer high performance and reliable quality products.";
 
-export const arcXyloHeading = "| XYLO Chassis";
+export const arcXyloHeading = "Xylo";
 
 export const arcXyloIntro = [
   "The Custom Nation is very excited that our vision for the American Rifle Company brand is coming to life, slowly but surely. The XYLO Chassis is not just eye catching, it is packed full of features from their internal level to the ultimate adjustibility that provides shooters a level of comfort not seen in any other chassis on the market.",
   "When you see the detail in this chassis it is striking to comprehend that it is machined from a single piece of 7075 aluminum for exceptional strength. The walnut grip just adds a touch of class and ultimate comfort.",
 ] as const;
 
-/** Full XYLO pack (kept for reference / future use). */
-export const arcXyloPhotos = [
-  { src: `${ARC}/xylo-chassis.png`, caption: "XYLO Chassis" },
-  { src: `${ARC}/xylo-chassis-level.png`, caption: "Internal level" },
-  { src: `${ARC}/xylo-chassis-cheek-adjustment.png`, caption: "Cheek adjustment" },
-  { src: `${ARC}/xylo-chassis-fore-end.png`, caption: "Fore-end" },
-  { src: `${ARC}/xylo-chassis-lop.png`, caption: "Length of pull" },
-  { src: `${ARC}/xylo-chassis-magazine-well.png`, caption: "Magazine well" },
-  { src: `${ARC}/xylo-chassis-walnut-grip.png`, caption: "Walnut grip" },
-] satisfies HousePhoto[];
-
-/** Three equal showcase shots — horizontal row, not a scroller. */
-export const arcXyloShowcaseRow = [
-  { src: `${ARC}/xylo-chassis.png`, caption: "XYLO Chassis" },
-  { src: `${ARC}/xylo-chassis-level.png`, caption: "Internal level" },
-  { src: `${ARC}/xylo-chassis-walnut-grip.png`, caption: "Walnut grip" },
-] satisfies HousePhoto[];
-
-export const arcXyloTabs = [
-  {
-    id: "general-info" as const,
-    label: "General Info",
-    items: [
-      "Machined from a single piece of 7075 aluminum for exceptional strength",
-      "Short action chassis weighs 4.6 pounds",
-      "Long action chassis weighs 4.7 pounds",
-      "Aluminum bag rider is included",
-    ],
-  },
-  {
-    id: "compatibility" as const,
-    label: "Compatibility",
-    items: [
-      "All American Rifle Company actions, Remington M700 actions and clones",
-      'Short action chassis takes AICS magazines | Long action takes 3.850" (CIP) length mags',
-      'Clearance for up to 1.25" diameter straight barrel',
-      "Max weight is about 10.4 pounds with full weight kit",
-    ],
-  },
+export const arcXyloSpecs = [
+  "Machined from a single piece of 7075 aluminum for exceptional strength",
+  "Short action chassis weighs 4.6 pounds",
+  "Long action chassis weighs 4.7 pounds",
+  "Aluminum bag rider is included",
+  "All American Rifle Company actions, Remington M700 actions and clones",
 ] as const;
 
-/** Heading uses Coupe; body paragraphs use Coup — both verbatim from the sheet. */
-export const arcCoupHeading = "| Coupe De Grâce";
+export const arcXyloPhotos = [
+  { src: `${ARC_PHOTO}/american-rifle-company-xylo-chassis-custom-nation.jpg`, caption: "Xylo" },
+  { src: `${ARC_PHOTO}/american-rifle-company-xylo-lifestyle-custom-nation.jpg`, caption: "Xylo" },
+  { src: `${ARC}/xylo-lifestyle.jpg`, caption: "Xylo" },
+] satisfies HousePhoto[];
+
+export const arcCoupHeading = "Coup de Grâce";
 
 export const arcCoupIntro = [
   "Whether it puts competitors out of their misery or puts an end to the confusion resulting from the myriad of other bolt actions with little or nothing to distinguish one from the other, American Rifle Company's Coup De Grâce is certainly worthy of its name.",
@@ -73,72 +55,24 @@ export const arcCoupIntro = [
   "The Coup De Grâce is explosively tested for safety at pressures that greatly exceed standard proof loads.",
 ] as const;
 
-export const arcBoltFaceImage = {
-  src: `${ARC}/arc-bolt-face-dimensions.png`,
-  alt: "ARC Bolt Face Dimensions",
-} as const;
-
-export const arcCoupTabs = [
-  {
-    id: "bolt-face" as const,
-    label: "Bolt Face",
-    kind: "image" as const,
-  },
-  {
-    id: "receiver" as const,
-    label: "Receiver",
-    kind: "list" as const,
-    items: [
-      "Remington 700 footprint",
-      '.1875"  thick Integral recoil lug',
-      "Integral 20 or 30 MOA Picatinny rail",
-      'Center of bore to top of Picatinny rail 1.036"',
-      "1.0625-20 UN 2B barrel thread",
-      "AIAW optimized - no mag latch modifications necessary (short action)",
-      "AICS compatible with optional forward hard stop piece (short action)",
-      'AICS 3.850"/CIP magazine compatibility (long action)',
-      "DLC coated",
-    ],
-  },
-  {
-    id: "bolt" as const,
-    label: "Bolt",
-    kind: "list" as const,
-    items: [
-      "Tool-less bolt assembly",
-      '3 lug interchangeable floating bolt heads 0.378" to 0.588"',
-      "70° bolt rotation",
-      "Controlled-round-feed extractor with ability to push/single feed",
-      "Pivoting handle primary extraction",
-      "Fixed handle option for conventional cam extraction",
-      "Dual cocking cams",
-      "Toroidal bolt-lug bearing surfaces",
-      "Standard 5/16-24 UNF 2A bolt knob thread",
-      "Black nitride finish",
-    ],
-  },
+export const arcCoupSpecs = [
+  "Remington 700 footprint",
+  "Tool-less bolt assembly",
+  "70° bolt rotation",
+  "Integral 20 or 30 MOA Picatinny rail",
+  "DLC coated",
 ] as const;
 
-/** Coup De Grace slider — renders A–F (skip D/PDF), then bolt-action still. */
 export const arcCoupPhotos = [
-  { src: `${ARC}/coup-de-grace-render-a.png`, caption: "Coup De Grâce A" },
-  { src: `${ARC}/coup-de-grace-render-b.png`, caption: "Coup De Grâce B" },
-  { src: `${ARC}/coup-de-grace-render-c.png`, caption: "Coup De Grâce C" },
-  { src: `${ARC}/coup-de-grace-render-e.png`, caption: "Coup De Grâce E" },
-  { src: `${ARC}/coup-de-grace-render-f.png`, caption: "Coup De Grâce F" },
-  { src: `${ARC}/coup-de-grace-bolt-action.webp`, caption: "Coup De Grâce bolt action" },
+  { src: `${ARC_PHOTO}/american-rifle-company-coup-de-grace-a-custom-nation.jpg`, caption: "Coup de Grâce" },
+  { src: `${ARC_PHOTO}/american-rifle-company-coup-de-grace-custom-nation.jpg`, caption: "Coup de Grâce" },
+  { src: `${ARC}/coup-de-grace-render-a.png`, caption: "Coup de Grâce" },
 ] satisfies HousePhoto[];
 
-/**
- * Lifestyle scroller photos. Only the hero lifestyle image exists in the pack;
- * add more paths here when further lifestyle shots arrive.
- */
-export const arcLifestylePhotos = [
-  { src: `${ARC}/xylo-lifestyle.jpg`, caption: "XYLO lifestyle" },
+export const arcGallery = [
+  { src: `${ARC_PHOTO}/american-rifle-company-xylo-chassis-custom-nation.jpg`, caption: "Xylo" },
+  { src: `${ARC_PHOTO}/american-rifle-company-coup-de-grace-a-custom-nation.jpg`, caption: "Coup de Grâce" },
+  { src: `${ARC_PHOTO}/american-rifle-company-xylo-lifestyle-custom-nation.jpg`, caption: "Xylo" },
 ] satisfies HousePhoto[];
 
-/** Published hotspot banners whose slug is `arc` or starts with `arc-`. */
-export const ARC_HOTSPOT_SLUG_PREFIX = "arc";
-
-/** Approved hero, 2400×1350. Used until a published arc/arc-* banner exists. */
-export const arcHotspotReviewArtwork = "/images/brands/heroes/American Rifle Company.jpeg";
+export const arcCta = { label: "Build with ARC", href: "/customise" } as const;

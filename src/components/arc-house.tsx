@@ -1,71 +1,29 @@
-import { useState } from "react";
-import { HousePhotoScroller } from "@/components/house-photo-scroller";
-import { HotspotBannerView } from "@/components/hotspot-banner";
+import { useEffect, useState } from "react";
+import { Link } from "@/components/site-chrome";
 import {
-  ARC_HOTSPOT_SLUG_PREFIX,
-  arcBoltFaceImage,
   arcCoupHeading,
   arcCoupIntro,
   arcCoupPhotos,
-  arcCoupTabs,
+  arcCoupSpecs,
+  arcCta,
+  arcGallery,
+  arcHero,
+  arcHeroLabel,
+  arcHeroLede,
   arcHeroLine,
-  arcHotspotReviewArtwork,
-  arcLifestylePhotos,
   arcLogo,
   arcMission,
+  arcStoryHeading,
+  arcTitleBandLine,
   arcXyloHeading,
   arcXyloIntro,
-  arcXyloShowcaseRow,
-  arcXyloTabs,
+  arcXyloPhotos,
+  arcXyloSpecs,
   type HousePhoto,
 } from "@/lib/arc-house";
-import { asPublishedHotspotBanners } from "@/lib/hotspot-banner";
-import { usePublishedContent } from "@/lib/use-published-content";
 import type { Brand } from "@/lib/catalogue";
 
-type XyloTab = (typeof arcXyloTabs)[number]["id"];
-type CoupTab = (typeof arcCoupTabs)[number]["id"];
-
-/**
- * ARC hero = the 1600×500 hotspot shell at the top of the page (no "Hero banner" chrome label).
- * Published arc/arc-* banners win (pins stay live); else the static review JPEG fills the canvas.
- * The live-and-let-live line sits on the photo, lower left.
- */
-function ArcHeroHotspot({ alt }: { alt: string }) {
-  const { hotspotBanners } = usePublishedContent();
-  const banners = asPublishedHotspotBanners(hotspotBanners ?? []).filter(
-    (banner) =>
-      banner.slug === ARC_HOTSPOT_SLUG_PREFIX || banner.slug.startsWith(`${ARC_HOTSPOT_SLUG_PREFIX}-`),
-  );
-  return (
-    <section className="arc-hero arc-hotspot-shell" aria-label="American Rifle Company hero">
-      {banners.length ? (
-        banners.map((banner) => <HotspotBannerView key={banner.slug} banner={banner} />)
-      ) : (
-        <div className="hotspot-banner">
-          <div className="hotspot-canvas arc-hero-still">
-            <img
-              src={arcHotspotReviewArtwork}
-              alt={alt}
-              width={2400}
-              height={1350}
-              fetchPriority="high"
-            />
-          </div>
-        </div>
-      )}
-      <div className="arc-hero-shade" aria-hidden="true" />
-      <div className="arc-hero-line">
-        <div className="wrap">
-          <h1>{arcHeroLine}</h1>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Large featured product slider for Coupe — one full-column image at a time. ARC-only. */
-function ArcPhotoSlider({
+function ArcModelSlider({
   photos,
   label,
 }: {
@@ -73,187 +31,126 @@ function ArcPhotoSlider({
   label: string;
 }) {
   const [index, setIndex] = useState(0);
-  const count = photos.length;
+  useEffect(() => {
+    if (photos.length < 2) return;
+    const timer = window.setInterval(() => {
+      setIndex((current) => (current + 1) % photos.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [photos.length]);
   const frame = photos[index] ?? photos[0];
   if (!frame) return null;
-  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
-
   return (
-    <div className="arc-photo-slider" role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="arc-photo-slider-frame">
-        <img src={frame.src} alt={frame.caption} loading="lazy" decoding="async" />
-        {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className="arc-photo-slider-arrow is-prev"
-              aria-label="Previous photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(-1)}
-            >
-            </button>
-            <button
-              type="button"
-              className="arc-photo-slider-arrow is-next"
-              aria-label="Next photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(1)}
-            >
-            </button>
-          </>
-        ) : null}
+    <div className="arc-model-slider" role="region" aria-label={label}>
+      <div className="arc-model-slider-frame">
+        <img src={frame.src} alt={frame.caption} width={640} height={480} />
       </div>
-      {frame.caption ? <p className="arc-photo-slider-caption">{frame.caption}</p> : null}
-      {count > 1 ? (
-        <p className="arc-photo-slider-count">
-          {index + 1} of {count}
-        </p>
-      ) : null}
     </div>
   );
 }
 
 export function ArcHouse({ brand }: { brand: Brand }) {
-  const [xyloTab, setXyloTab] = useState<XyloTab>("general-info");
-  const [coupTab, setCoupTab] = useState<CoupTab>("bolt-face");
-  const activeXylo = arcXyloTabs.find((tab) => tab.id === xyloTab) ?? arcXyloTabs[0];
-  const activeCoup = arcCoupTabs.find((tab) => tab.id === coupTab) ?? arcCoupTabs[0];
-
   return (
-    <main id="main" className="brand-house house-arc fit-cover">
-      {/* 1. Hero — hotspot banner shell at top + live-and-let-live line */}
-      <ArcHeroHotspot alt={brand.heroAlt || brand.name} />
-
-      <div className="wrap brand-house-body arc-body">
-        {/* 2. 40px below: logo + mission */}
-        <div className="arc-logo-slot">
-          {arcLogo ? (
-            <img
-              src={arcLogo}
-              alt={brand.name}
-              width={brand.logoWidth || 200}
-              height={brand.logoHeight || 100}
-            />
-          ) : null}
+    <main id="main" className="brand-house house-arc">
+      <section className="brand-cinematic" aria-label={brand.name}>
+        <img
+          className="brand-cinematic-image"
+          src={arcHero}
+          alt={brand.heroAlt || brand.name}
+          fetchPriority="high"
+          width={1440}
+          height={682}
+        />
+        <div className="brand-cinematic-shade" />
+        <div className="wrap brand-cinematic-copy">
+          <p className="eyebrow">
+            <span className="red-line" />
+            {arcHeroLabel}
+          </p>
+          <h1>{arcHeroLine}</h1>
+          <p className="arc-hero-lede">{arcHeroLede}</p>
+          <Link className="button sage" href={arcCta.href}>
+            {arcCta.label}
+          </Link>
         </div>
-        <section className="arc-mission" aria-label="American Rifle Company mission">
-          <p>{arcMission}</p>
-        </section>
+      </section>
 
-        {/* 3. XYLO Chassis — red-line, intro+tabs same row, three equal showcase images */}
-        <section className="arc-product arc-xylo" aria-labelledby="arc-xylo-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="arc-xylo-heading">{arcXyloHeading}</h2>
-          <div className="arc-xylo-top">
-            <div className="arc-xylo-intro">
-              {arcXyloIntro.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="arc-split-tabs house-tabs">
-              <div className="house-tablist" role="tablist" aria-label="XYLO specifications">
-                {arcXyloTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`arc-xylo-tab-${tab.id}`}
-                    aria-selected={xyloTab === tab.id}
-                    aria-controls={`arc-xylo-panel-${tab.id}`}
-                    className={xyloTab === tab.id ? "selected" : undefined}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setXyloTab(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="house-tab-panel"
-                role="tabpanel"
-                id={`arc-xylo-panel-${activeXylo.id}`}
-                aria-labelledby={`arc-xylo-tab-${activeXylo.id}`}
-              >
-                <ul className="arc-spec-list">
-                  {activeXylo.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+      <section className="arc-title-band" aria-label="American Rifle Company">
+        <div className="wrap arc-title-band-inner">
+          <div className="arc-title-band-copy">
+            <h2>AMERICAN RIFLE COMPANY</h2>
+            <p>{arcTitleBandLine}</p>
           </div>
-          <div className="arc-xylo-showcase" role="list" aria-label="XYLO Chassis photos">
-            {arcXyloShowcaseRow.map((photo) => (
-              <figure className="arc-xylo-showcase-tile" role="listitem" key={`${photo.caption}::${photo.src}`}>
-                <div className="arc-xylo-showcase-frame">
-                  <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
-                </div>
-                {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-              </figure>
-            ))}
+          <div className="arc-logo-card">
+            <img src={arcLogo} alt={brand.name} width={280} height={140} />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* 4. Coupe De Grâce — red-line, tabs + large featured slider */}
-        <section className="arc-product arc-coup" aria-labelledby="arc-coup-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="arc-coup-heading">{arcCoupHeading}</h2>
-          {arcCoupIntro.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+      <section className="arc-story wrap" aria-label={arcStoryHeading}>
+        <h2>{arcStoryHeading}</h2>
+        <p>{arcMission}</p>
+      </section>
+
+      <section className="arc-model wrap" aria-labelledby="arc-xylo-heading">
+        <div className="arc-model-copy">
+          <h2 id="arc-xylo-heading">
+            <span className="title-rule" aria-hidden="true" />
+            {arcXyloHeading}
+          </h2>
+          {arcXyloIntro.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
           ))}
-          <div className="arc-split arc-split-coup">
-            <div className="arc-split-tabs arc-coup-tabs house-tabs">
-              <div className="house-tablist" role="tablist" aria-label="Coup De Grâce specifications">
-                {arcCoupTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`arc-coup-tab-${tab.id}`}
-                    aria-selected={coupTab === tab.id}
-                    aria-controls={`arc-coup-panel-${tab.id}`}
-                    className={coupTab === tab.id ? "selected" : undefined}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => setCoupTab(tab.id)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="house-tab-panel"
-                role="tabpanel"
-                id={`arc-coup-panel-${activeCoup.id}`}
-                aria-labelledby={`arc-coup-tab-${activeCoup.id}`}
-              >
-                {activeCoup.kind === "image" ? (
-                  <figure className="arc-bolt-face">
-                    <img src={arcBoltFaceImage.src} alt={arcBoltFaceImage.alt} loading="lazy" decoding="async" />
-                  </figure>
-                ) : (
-                  <ul className="arc-spec-list">
-                    {activeCoup.items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-            <div className="arc-split-media">
-              <ArcPhotoSlider photos={arcCoupPhotos} label="Coup De Grâce photos" />
-            </div>
-          </div>
-        </section>
+          <ul className="arc-spec-list">
+            {arcXyloSpecs.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        <ArcModelSlider photos={arcXyloPhotos} label="Xylo photos" />
+      </section>
 
-        {/* 5. Lifestyle image scroller (one image now; array accepts more later) */}
-        <section className="arc-lifestyle" aria-label="American Rifle Company lifestyle">
-          <HousePhotoScroller photos={arcLifestylePhotos} label="American Rifle Company lifestyle" />
-        </section>
-      </div>
+      <div className="arc-charcoal-strip wrap" aria-hidden="true" />
+
+      <section className="arc-model arc-model-flip wrap" aria-labelledby="arc-coup-heading">
+        <ArcModelSlider photos={arcCoupPhotos} label="Coup de Grâce photos" />
+        <div className="arc-model-copy">
+          <h2 id="arc-coup-heading">
+            <span className="title-rule" aria-hidden="true" />
+            {arcCoupHeading}
+          </h2>
+          {arcCoupIntro.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          ))}
+          <ul className="arc-spec-list">
+            {arcCoupSpecs.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="arc-hotspot-slot wrap" aria-label="Hotspot" />
+
+      <section className="arc-gallery wrap" aria-label="American Rifle Company models">
+        <div className="arc-gallery-grid">
+          {arcGallery.map((photo) => (
+            <figure className="arc-gallery-tile" key={`${photo.caption}::${photo.src}`}>
+              <div className="arc-gallery-photo">
+                <img src={photo.src} alt="" width={419} height={390} />
+              </div>
+              <figcaption>{photo.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="arc-newsletter" aria-label="Contact">
+        <div className="wrap arc-newsletter-inner">
+          <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+          <a href="tel:+27686373249">+27 68 637 3249</a>
+        </div>
+      </section>
     </main>
   );
 }

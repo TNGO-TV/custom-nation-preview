@@ -29,10 +29,9 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     );
     const index = readSrc("../routes/index.tsx");
     const home = readSrc("../components/public-home.tsx");
-    assert.match(index, /comingSoon \? <ComingSoonHome \/> : <FullHome \/>/);
-    assert.match(index, /Coming soon \| Custom Nation/);
+    assert.match(index, /comingSoon \? <PublicHome \/> : <FullHome \/>/);
     assert.doesNotMatch(index, /AgeSplash/);
-    assert.doesNotMatch(index, /PublicHome/);
+    assert.doesNotMatch(index, /Coming soon/);
     assert.match(home, /Custom Nation\. Precision rifles\. South Africa\./);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, HST, Falcon\./);
     assert.match(home, /href="\/customise"/);

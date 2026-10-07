@@ -205,3 +205,28 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(devQuote, /odoo\.com|workers\.dev/i);
   });
 });
+
+describe("Falcon house body", () => {
+  it("organises the Falcon body under an untouched hero", () => {
+    const falcon = readSrc("../components/falcon-house.tsx");
+    const css = readSrc("../styles/falcon-house.css");
+    assert.match(falcon, /className="falcon-hero"/);
+    assert.match(falcon, /Competition optics are Falcon Optical Systems\./);
+    assert.match(falcon, /From 3-Gun to PRS and HFT to FT and Bench/);
+    assert.match(falcon, /className="falcon-intro"/);
+    assert.match(falcon, /className="title-rule"/);
+    assert.match(falcon, /FalconSlider/);
+    assert.match(falcon, /HouseQuote/);
+    assert.match(falcon, /className="falcon-also"/);
+    assert.match(falcon, /exclusiveBrands/);
+    assert.doesNotMatch(falcon, /house-tablist|Specifications|Dimensions|Reticles|falcon-marks/);
+    assert.doesNotMatch(falcon, /British optics house|Built to compete/);
+    assert.doesNotMatch(falcon, /BrandProductLine/);
+    assert.match(css, /grid-template-columns: minmax\(0, 0\.85fr\) minmax\(0, 1\.15fr\)/);
+    assert.match(css, /text-align: justify/);
+    assert.match(css, /hyphens: none/);
+    assert.match(css, /background: #ffffff/);
+    assert.match(css, /\.house-falcon-optics \.house-quote \{[\s\S]*width: 50%/);
+  });
+});
+

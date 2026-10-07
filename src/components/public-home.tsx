@@ -1,5 +1,4 @@
 import { GeneralEnquiryForm } from "@/components/general-enquiry-form";
-import { HOME_BRAND_TILES } from "@/components/home-brands-band";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link, SiteFooter, SiteHeader, SiteSocials } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
@@ -34,18 +33,26 @@ const PUBLIC_MARKET_PUNCH = "NO MIDDLE ANYONE. NO PRICE GOUGING. NO MONOPOLY.";
 const PUBLIC_NEWS_SLOTS = 3;
 const PUBLIC_PRETORIA = "71 Louis Trichardt Street, Parktown Estates, Pretoria";
 
-function photoFor(slug: string) {
-  return HOME_BRAND_TILES.find((tile) => tile.slug === slug)?.photo ?? "";
-}
-
-const READY_TILES = [
-  { name: "Full Rifle", href: "/customise", photo: photoFor("hardy") },
-  { name: "Barrelled Actions", href: "/go-custom/barreled-actions", photo: photoFor("international-barrels") },
-  { name: "Rifle Stocks", href: "", photo: photoFor("grayboe") },
+const PUBLIC_BRAND_TILES = [
+  { slug: "hardy", name: "Hardy", photo: "/images/brand-photography/hardy/carbon-hunter.jpg" },
+  { slug: "grayboe", name: "Grayboe", photo: "/images/brands/heroes/Grayboe.jpeg" },
+  { slug: "kroseg", name: "Kroseg", photo: "/images/kroseg/kroseg-precision-stock-colour-hero.jpg" },
+  { slug: "mdt", name: "MDT", photo: "/images/brands/mdt/drt/DRT-Lifestyle.webp" },
+  { slug: "american-rifle-company", name: "ARC", photo: "/images/brand-heroes/american-rifle-company.jpeg" },
+  { slug: "international-barrels", name: "IBI", photo: "/images/ibi/deuce-hero.jpg" },
+  { slug: "voere", name: "VOERE", photo: "/images/brand-heroes/voere-rifles.jpeg" },
+  { slug: "hst-mechanik", name: "HST", photo: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg" },
+  { slug: "falcon-optics", name: "Falcon", photo: "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg" },
 ] as const;
 
-const JOURNEY_PHOTO = photoFor("american-rifle-company");
-const CONNECT_PHOTO = photoFor("hardy");
+const READY_TILES = [
+  { name: "Full Rifle", href: "/customise", photo: "/images/brands/hardy/hybrid/Hardy_CASO_SamY_2024-18.jpg" },
+  { name: "Barrelled Actions", href: "/go-custom/barreled-actions", photo: "/images/ibi/deuce-hero.jpg" },
+  { name: "Rifle Stocks", href: "", photo: "/images/brands/heroes/Grayboe.jpeg" },
+] as const;
+
+const JOURNEY_PHOTO = "/images/brand-heroes/american-rifle-company.jpeg";
+const CONNECT_PHOTO = "/images/brand-photography/hardy/carbon-hunter.jpg";
 
 function SectionTitle({ children }: { children: string }) {
   return <h2 className="public-section-title">{children}</h2>;
@@ -63,7 +70,7 @@ function PhotoTile({
   const inner = (
     <>
       <span className="home-brand-photo">
-        {photo ? <img src={photo} alt="" width={640} height={400} loading="lazy" /> : null}
+        <img src={photo} alt="" width={640} height={400} />
       </span>
       <h3>{name}</h3>
     </>
@@ -121,7 +128,7 @@ export function PublicHome() {
         <section className="public-section public-brands" aria-label="Our brands">
           <SectionTitle>OUR BRANDS</SectionTitle>
           <div className="public-brand-grid">
-            {HOME_BRAND_TILES.map((tile) => (
+            {PUBLIC_BRAND_TILES.map((tile) => (
               <PhotoTile
                 key={tile.slug}
                 name={tile.name}

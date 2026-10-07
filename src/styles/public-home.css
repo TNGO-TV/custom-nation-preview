@@ -138,9 +138,13 @@
   display: block;
   min-width: 0;
   color: #fcfaf4;
+  opacity: 1;
+  transform: none;
+  animation: none;
 }
 
 .public-home .home-brand-photo {
+  position: relative;
   display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -149,6 +153,8 @@
 }
 
 .public-home .home-brand-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

@@ -145,7 +145,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /HomeVisionBand/);
     assert.match(home, /A SHARED STANDARD\./);
     assert.doesNotMatch(home, /A WORLD OF KNOW-HOW/);
-    assert.match(home, /GET READY FOR 2027/);
+    assert.match(home, /GET READY FOR 2027: Great Specials Now Available/);
+    assert.match(publicCss, /\.public-ready \.home-brand-tile h3 \{[\s\S]*position: static;/);
     assert.match(home, /CLIENT JOURNEY/);
     assert.match(home, /A MARKET NOW OPEN/);
     assert.match(home, /LETS BUILD A CONNECTION/);

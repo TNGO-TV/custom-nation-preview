@@ -198,8 +198,8 @@ export function PublicHome() {
           </div>
         </section>
 
-        <section className="public-section public-ready" aria-label="Get ready for 2027">
-          <SectionTitle>GET READY FOR 2027</SectionTitle>
+        <section className="public-section public-ready" aria-label="Get ready for 2027: Great Specials Now Available">
+          <SectionTitle>GET READY FOR 2027: Great Specials Now Available</SectionTitle>
           <div className="public-brand-grid public-ready-grid">
             {READY_TILES.map((tile) => (
               <PhotoTile

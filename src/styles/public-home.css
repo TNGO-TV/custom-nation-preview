@@ -216,6 +216,18 @@
   white-space: normal;
 }
 
+.public-ready .home-brand-tile {
+  color: #242722;
+}
+
+.public-ready .home-brand-tile h3 {
+  position: static;
+  z-index: auto;
+  padding: 12px 0 0;
+  background: none;
+  color: #242722;
+}
+
 .public-home .home-brand-tile.is-empty {
   pointer-events: none;
   visibility: hidden;

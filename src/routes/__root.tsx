@@ -28,9 +28,8 @@ export const Route = createRootRoute({
       { name: "application-name", content: APP_NAME },
     ],
     links: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", href: "/images/custom-nation-logo.png" },
-      { rel: "apple-touch-icon", href: "/images/custom-nation-logo.png" },
+      { rel: "icon", type: "image/png", href: "/images/custom-nation-precision-rifle-works.png" },
+      { rel: "apple-touch-icon", href: "/images/custom-nation-precision-rifle-works.png" },
       { rel: "stylesheet", href: appCss.includes("?") ? `${appCss}&direct` : `${appCss}?direct` },
     ],
   }),

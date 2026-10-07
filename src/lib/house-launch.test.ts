@@ -199,6 +199,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*background: #74785b/);
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*color: #fcfaf4/);
     assert.match(publicCss, /\.public-section-title \{[\s\S]*color: #242722;[\s\S]*font-weight: 600;[\s\S]*font-stretch: condensed;/);
+    assert.match(home, /className="title-rule"/);
+    assert.match(publicCss, /\.public-section-title \.title-rule \{[\s\S]*width: 3px;[\s\S]*background: var\(--red\);/);
     assert.match(publicCss, /\.public-portal-card dt \{[\s\S]*color: #74785b;[\s\S]*font-size: 11px;/);
     assert.match(publicCss, /\.public-market \{\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/);
     assert.match(home, /Talk partnerships/);

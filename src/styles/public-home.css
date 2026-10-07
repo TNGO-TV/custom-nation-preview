@@ -110,6 +110,9 @@
 }
 
 .public-section-title {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
   margin: 0 0 24px;
   color: #242722;
   font-size: clamp(1.65rem, 2.5vw, 2.25rem);
@@ -118,6 +121,13 @@
   line-height: 1.05;
   letter-spacing: -0.045em;
   text-align: left;
+}
+
+.public-section-title .title-rule {
+  width: 3px;
+  background: var(--red);
+  flex: none;
+  align-self: stretch;
 }
 
 .public-standard,

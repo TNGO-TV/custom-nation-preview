@@ -59,7 +59,12 @@ const PUBLIC_CONNECT =
 const PUBLIC_PORTAL_NEXT = "Awaiting Flights";
 
 function SectionTitle({ children }: { children: string }) {
-  return <h2 className="public-section-title">{children}</h2>;
+  return (
+    <h2 className="public-section-title">
+      <span className="title-rule" aria-hidden="true" />
+      {children}
+    </h2>
+  );
 }
 
 function JourneyStages({ className }: { className?: string }) {

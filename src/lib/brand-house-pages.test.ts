@@ -207,27 +207,43 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
 });
 
 describe("Falcon house body", () => {
-  it("organises the Falcon body under an untouched hero", () => {
+  it("puts the Falcon title on the HST hero and keeps local tabs on the page", () => {
     const falcon = readSrc("../components/falcon-house.tsx");
     const css = readSrc("../styles/falcon-house.css");
-    assert.match(falcon, /className="falcon-hero"/);
+    assert.match(falcon, /className="brand-cinematic"/);
+    assert.match(falcon, /className="wrap brand-cinematic-copy"/);
     assert.match(falcon, /Competition optics are Falcon Optical Systems\./);
-    assert.match(falcon, /From 3-Gun to PRS and HFT to FT and Bench/);
-    assert.match(falcon, /className="falcon-intro"/);
+    assert.match(falcon, /className="falcon-lede"/);
+    assert.match(
+      falcon,
+      /We build the best optics that we can, at the very best prices that we can/,
+    );
+    assert.doesNotMatch(falcon, /className="falcon-intro"/);
+    assert.doesNotMatch(falcon, /className="falcon-hero"/);
     assert.match(falcon, /className="title-rule"/);
+    assert.match(falcon, /house-tablist/);
+    assert.match(falcon, /label: "Intro"/);
+    assert.match(falcon, /label: "Specifications"/);
+    assert.match(falcon, /label: "Dimensions"/);
+    assert.match(falcon, /label: "Reticles"/);
+    assert.match(falcon, /useState<FalconTab>\("intro"\)/);
+    assert.match(falcon, /type="button"/);
+    assert.match(falcon, /onClick=\{\(\) => setTab\(item\.id\)\}/);
+    assert.match(falcon, /falcon-marks/);
+    assert.match(falcon, /JAPANESE ED GLASS/);
     assert.match(falcon, /FalconSlider/);
     assert.match(falcon, /HouseQuote/);
     assert.match(falcon, /className="falcon-also"/);
     assert.match(falcon, /exclusiveBrands/);
-    assert.doesNotMatch(falcon, /house-tablist|Specifications|Dimensions|Reticles|falcon-marks/);
+    assert.doesNotMatch(falcon, /T50i|reticleNote/);
     assert.doesNotMatch(falcon, /British optics house|Built to compete/);
     assert.doesNotMatch(falcon, /BrandProductLine/);
-    assert.match(css, /grid-template-columns: minmax\(0, 0\.85fr\) minmax\(0, 1\.15fr\)/);
+    assert.doesNotMatch(falcon, /createServerFn|_serverFn/);
     assert.match(css, /text-align: justify/);
     assert.match(css, /hyphens: none/);
     assert.match(css, /background: #ffffff/);
+    assert.match(css, /gap: 72px/);
     assert.match(css, /\.house-falcon-optics \.house-quote \{[\s\S]*width: 50%/);
-    assert.doesNotMatch(falcon, /createServerFn|_serverFn/);
   });
 
   it("does not throw when a Falcon click hits the gated server function", () => {

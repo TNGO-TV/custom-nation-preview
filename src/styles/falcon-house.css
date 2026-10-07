@@ -1,100 +1,30 @@
-/* Falcon Optical Systems — full square hero, uncropped, and two-column scope blocks. */
+/* Falcon Optical Systems — HST cinematic hero, tabbed scope blocks, white JPEG frames. */
 .house-falcon-optics {
   background: #fff;
   color: var(--ink);
 }
 
-.falcon-hero {
-  position: relative;
-  background: #111814;
-  color: var(--cream);
-  overflow: hidden;
+.house-falcon-optics .brand-cinematic-copy {
+  max-width: min(40rem, 100%);
 }
 
-.falcon-hero-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: #111814;
-}
-
-.falcon-hero-frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-}
-
-.falcon-hero-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, #111814b8 0%, #11181433 22%, transparent 40%),
-    linear-gradient(0deg, #111814f7 0%, #111814d0 28%, #11181466 52%, transparent 74%);
-}
-
-.falcon-hero-copy {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: min(1360px, calc(100% - 48px));
-  margin-inline: auto;
-  padding: 0 0 36px;
-  box-sizing: border-box;
-  text-align: left;
-}
-
-.falcon-hero-copy h1 {
-  margin: 0 auto 0 0;
-  width: auto;
-  max-width: 100% !important;
-  text-align: left !important;
-  font-size: clamp(1.15rem, 2.35vw, 2.05rem) !important;
-  line-height: 1.2 !important;
-  letter-spacing: 0 !important;
-  text-indent: 0;
-  color: var(--cream);
+.house-falcon-optics .brand-cinematic-copy h1 {
+  margin: 0;
+  max-width: 18ch;
+  color: #f4f3ed;
   text-shadow: 0 1px 2px #111814cc;
-  overflow: visible;
-  overflow-wrap: normal;
-  word-break: normal;
-  white-space: normal;
-  hyphens: none;
 }
 
 .falcon-body {
   padding-bottom: 72px;
 }
 
-.falcon-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 32px 56px;
+.falcon-lede {
+  margin: 0;
   padding: 64px 0 28px;
-  align-items: start;
-}
-
-.falcon-intro h2 {
-  margin: 0;
-  max-width: 14ch;
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-  line-height: 1.15;
-  color: var(--ink);
-}
-
-.falcon-intro p {
-  margin: 0;
   font-size: 1.08rem;
   line-height: 1.8;
-  max-width: 58ch;
+  max-width: 68ch;
   color: var(--ink);
   text-align: justify;
   hyphens: none;
@@ -124,11 +54,77 @@
   line-height: 1.15;
 }
 
-.falcon-block-copy p {
+.falcon-block h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.falcon-block h2 a:hover {
+  color: var(--red);
+}
+
+.falcon-block .house-tablist {
+  margin-bottom: 16px;
+}
+
+.falcon-block .house-tab-panel {
+  min-width: 0;
+}
+
+.falcon-block .house-tab-panel p {
   margin: 0;
   max-width: 46rem;
   line-height: 1.7;
   color: var(--ink);
+}
+
+.falcon-marks {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.falcon-marks li {
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.falcon-spec {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 0;
+}
+
+.falcon-spec div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.falcon-spec dt {
+  margin: 0;
+  font-weight: 600;
+}
+
+.falcon-spec dd {
+  margin: 0;
 }
 
 .falcon-slider {
@@ -191,6 +187,34 @@
   color: var(--ink);
 }
 
+.house-falcon-optics .falcon-scroller {
+  min-width: 0;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-track {
+  grid-auto-columns: 220px;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-frame {
+  width: 220px;
+  height: 220px;
+  aspect-ratio: 1;
+  background: #ffffff;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-frame img {
+  padding: 6%;
+  background: #ffffff;
+  object-fit: contain;
+}
+
+.house-falcon-optics .falcon-scroller .house-photo-tile figcaption {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
 .house-falcon-optics .house-quote {
   width: 50%;
   max-width: 50%;
@@ -214,38 +238,22 @@
   color: var(--red);
 }
 
-@media (min-width: 1200px) {
-  .falcon-hero-copy {
-    width: min(1180px, calc(100% - 160px));
-  }
-}
-
 @media (max-width: 900px) {
-  .falcon-hero {
-    overflow: hidden;
-  }
-
-  .falcon-hero-copy {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: min(1360px, calc(100% - 32px));
-    padding: 0 0 20px;
-    background: transparent;
-  }
-
-  .falcon-hero-copy h1 {
-    white-space: normal;
-  }
-
-  .falcon-intro,
   .falcon-block {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .falcon-range {
     gap: 56px;
+  }
+
+  .falcon-marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .falcon-marks li {
+    aspect-ratio: 1;
+    max-width: 180px;
   }
 
   .house-falcon-optics .house-quote {

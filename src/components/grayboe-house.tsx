@@ -140,7 +140,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
         />
         <div className="brand-cinematic-shade" aria-hidden="true" />
         <div className="wrap brand-cinematic-copy">
-          <h1>THE PEOPLE'S RIFLESTOCK.</h1>
+          <h1>Grayboe</h1>
         </div>
         <img
           className="house-hero-wordmark is-light"

@@ -1,12 +1,24 @@
 import { useState, type FormEvent } from "react";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 
-export function NewsletterSignup({ compact = false }: { compact?: boolean }) {
+export function NewsletterSignup({
+  compact = false,
+  hideCopy = false,
+}: {
+  compact?: boolean;
+  hideCopy?: boolean;
+}) {
   if (!NEWSLETTER_SIGNUP_AVAILABLE) return null;
-  return <ConnectedNewsletterSignup compact={compact} />;
+  return <ConnectedNewsletterSignup compact={compact} hideCopy={hideCopy} />;
 }
 
-function ConnectedNewsletterSignup({ compact = false }: { compact?: boolean }) {
+function ConnectedNewsletterSignup({
+  compact = false,
+  hideCopy = false,
+}: {
+  compact?: boolean;
+  hideCopy?: boolean;
+}) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,8 +50,8 @@ function ConnectedNewsletterSignup({ compact = false }: { compact?: boolean }) {
 
   return (
     <form className={`newsletter-signup${compact ? " compact" : ""}`} onSubmit={submit}>
-      {compact ? <strong>Newsletter</strong> : <h2>NEWSLETTER.</h2>}
-      <p>Factory notes and published specials. No weekly filler.</p>
+      {hideCopy ? null : compact ? <strong>Newsletter</strong> : <h2>NEWSLETTER.</h2>}
+      {hideCopy ? null : <p>Factory notes and published specials. No weekly filler.</p>}
       <div className="newsletter-fields">
         <label className="field">
           Name

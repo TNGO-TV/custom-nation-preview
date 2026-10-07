@@ -6,8 +6,8 @@ export type HousePhoto = { src: string; caption: string };
 const IBI = "/images/ibi";
 const IBI_LOGOS = "/images/ibi/logos";
 
-/** Hero line (verbatim). Also used on public-home tile. */
-export const ibiMindset = "PRECISION IS NOT JUST A STANDARD....IT'S A MINDSET";
+/** Hero title, on the photo. */
+export const ibiMindset = "IBI Precision Systems";
 
 export const ibiHero = "/images/brands/heroes/IBI Precision Systems.jpeg";
 

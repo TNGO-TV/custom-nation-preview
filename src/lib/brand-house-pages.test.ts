@@ -87,7 +87,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/sale"), false);
-    assert.equal(comingSoonShouldRedirect("/news"), true);
+    assert.equal(comingSoonShouldRedirect("/news"), false);
   });
 
   it("adds Configurator and CRM as Ops tabs without configurator placeholder chrome", () => {
@@ -169,7 +169,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(line, /if \(!signedIn \|\| !code\) return/);
     const hardy = readSrc("../components/hardy-house.tsx");
     assert.match(hardy, /id="quote"/);
-    assert.match(hardy, /PRECISION CRAFTED HUNTING RIFLES/);
+    assert.match(hardy, /hardyHero\.headline/);
     assert.doesNotMatch(hardy, /BrandProductLine|HardyStockBlock/);
     assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
     assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
@@ -203,5 +203,25 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(devQuote, /canonicalBrandTileLines/);
     assert.match(devQuote, /json\.source === "brand-tile"/);
     assert.doesNotMatch(devQuote, /odoo\.com|workers\.dev/i);
+  });
+
+  it("puts a short brand name on each house hero", () => {
+    assert.match(readSrc("../components/kroseg-house.tsx"), /<h1>Kroseg Precision<\/h1>/);
+    assert.doesNotMatch(readSrc("../components/kroseg-house.tsx"), /THE NEW STANDARD IN CARBON FIBRE/);
+    assert.match(readSrc("./voere-house.ts"), /voereHeroLine = "VOERE"/);
+    assert.doesNotMatch(readSrc("./voere-house.ts"), /FOR DECADES, THE VOERE BRAND/);
+    assert.match(readSrc("./hardy-house.ts"), /headline: "Hardy Rifle"/);
+    assert.doesNotMatch(readSrc("../components/hardy-house.tsx"), /PRECISION CRAFTED HUNTING RIFLES|HARDY RIFLES/);
+    assert.match(readSrc("../components/grayboe-house.tsx"), /<h1>Grayboe<\/h1>/);
+    assert.doesNotMatch(readSrc("../components/grayboe-house.tsx"), /THE PEOPLE'S RIFLESTOCK/);
+    assert.match(readSrc("./arc-house.ts"), /arcHeroLine = "American Rifle Company"/);
+    assert.doesNotMatch(readSrc("./arc-house.ts"), /WE ENCOURAGE YOU TO LIVE AND LET LIVE/);
+    assert.match(readSrc("./ibi-house.ts"), /ibiMindset = "IBI Precision Systems"/);
+    assert.doesNotMatch(readSrc("./ibi-house.ts"), /PRECISION IS NOT JUST A STANDARD/);
+    assert.match(readSrc("../components/falcon-house.tsx"), /<h1>Falcon Optical Systems<\/h1>/);
+    assert.doesNotMatch(readSrc("../components/falcon-house.tsx"), /Competition optics are Falcon/);
+    assert.match(readSrc("../components/mdt-house.tsx"), /MDT_STORY_TAGLINE = "MDT"/);
+    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /A PASSION FOR PRECISION/);
+    assert.match(readSrc("../components/hst-house.tsx"), /<h1>\{brand\.name\}<\/h1>/);
   });
 });

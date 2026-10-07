@@ -569,7 +569,7 @@ function ChassisProductBlock({ product }: { product: MdtProduct }) {
   );
 }
 
-const MDT_STORY_TAGLINE = "A PASSION FOR PRECISION & INNOVATION";
+const MDT_STORY_TAGLINE = "MDT";
 
 const MDT_STORY_BODY = [
   "Our engineers verified every function and feature based on the input from competitive shooters. The end result was a game-changing product called the TAC21 that continues to perform at the range, in the field and in competitions around the world.",

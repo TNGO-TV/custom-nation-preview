@@ -4,8 +4,8 @@ export type HousePhoto = { src: string; caption: string };
 
 const ARC = "/images/arc";
 
-/** Hero overlay line (verbatim). */
-export const arcHeroLine = "WE ENCOURAGE YOU TO LIVE AND LET LIVE.";
+/** Hero title, on the photo. */
+export const arcHeroLine = "American Rifle Company";
 
 export const arcHero = `${ARC}/xylo-lifestyle.jpg`;
 

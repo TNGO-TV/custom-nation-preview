@@ -3,7 +3,26 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { useComingSoon } from "@/lib/use-coming-soon";
 import { NewsletterSignup } from "@/components/newsletter-signup";
-import { Menu, X } from "lucide-react";
+import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
+
+export const SITE_SOCIALS = [
+  { label: "Facebook", href: "https://www.facebook.com/thecustomnation", Icon: Facebook },
+  { label: "Instagram", href: "https://www.instagram.com/customnationsa", Icon: Instagram },
+  { label: "YouTube", href: "https://www.youtube.com/@customnationsa", Icon: Youtube },
+] as const;
+
+export function SiteSocials() {
+  return (
+    <nav className="site-socials" aria-label="Social">
+      {SITE_SOCIALS.map(({ label, href, Icon }) => (
+        <a key={label} href={href} target="_blank" rel="noreferrer">
+          <Icon size={18} aria-hidden="true" />
+          <span>{label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 type LinkProps = {
   href?: string;
@@ -346,13 +365,7 @@ export function SiteFooter() {
             info@customnation.co.za
           </a>
           <a href="tel:+27686373249">+27 68 637 3249</a>
-          <a
-            href="https://www.instagram.com/customnationsa/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Instagram
-          </a>
+          <SiteSocials />
           {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
       </div>

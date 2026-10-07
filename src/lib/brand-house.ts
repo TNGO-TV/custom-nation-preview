@@ -9,7 +9,7 @@ const lead: Record<string, string> = {
   grayboe: "/images/brands/heroes/Grayboe.jpeg",
   kroseg: "/images/brands/heroes/Kroseg Rifle Stocks.jpeg",
   "international-barrels": "/images/brands/heroes/IBI Precision Systems.jpeg",
-  "american-rifle-company": "/images/brand-heroes/american-rifle-company.jpeg",
+  "american-rifle-company": "/images/brands/heroes/American Rifle Company.jpeg",
   voere: "/images/brands/heroes/Voere Rifles.jpeg",
   "hst-mechanik": "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg",
   "falcon-optics": "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg",

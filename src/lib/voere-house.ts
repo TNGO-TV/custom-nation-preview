@@ -7,9 +7,8 @@ const VOERE = "/images/voere";
 export const voereHero = "/images/brands/heroes/Voere Rifles.jpeg";
 export const voereLogo = "/images/brands/voere.png";
 
-/** Hero title, on the photo (verbatim). */
-export const voereHeroLine =
-  "FOR DECADES, THE VOERE BRAND HAS STOOD FOR QUALITY, RELIABILITY, AND PRECISION.";
+/** Hero title, on the photo. */
+export const voereHeroLine = "VOERE";
 
 export const voereTagline = "Tradition, technology, future – VOERE";
 

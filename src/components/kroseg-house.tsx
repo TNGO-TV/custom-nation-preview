@@ -266,7 +266,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
         />
         <div className="brand-cinematic-shade" aria-hidden="true" />
         <div className="wrap brand-cinematic-copy">
-          <h1>THE NEW STANDARD IN CARBON FIBRE RIFLE STOCKS.</h1>
+          <h1>Kroseg Precision</h1>
         </div>
       </section>
 

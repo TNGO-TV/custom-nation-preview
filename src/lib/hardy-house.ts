@@ -3,7 +3,7 @@ import type { BrandFilm } from "./catalogue";
 /** Copy is the supplied Hardy page text. Do not paraphrase it. */
 export const hardyHero = {
   eyebrow: "HARDY RIFLES",
-  headline: "PRECISION CRAFTED HUNTING RIFLES",
+  headline: "Hardy Rifle",
   body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
 };
 

@@ -391,7 +391,7 @@ export function FalconHouse({ brand }: { brand: Brand }) {
           <div className="falcon-hero-shade" aria-hidden="true" />
         </div>
         <div className="falcon-hero-copy">
-          <h1>Competition optics are Falcon Optical Systems.</h1>
+          <h1>Falcon Optical Systems</h1>
         </div>
       </section>
       <div className="wrap falcon-lede">

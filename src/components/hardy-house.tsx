@@ -354,11 +354,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
         />
         <div className="hardy-hero-shade" aria-hidden="true" />
         <div className="wrap hardy-hero-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            HARDY RIFLES
-          </p>
-          <h1>PRECISION CRAFTED HUNTING RIFLES</h1>
+          <h1>{hardyHero.headline}</h1>
         </div>
       </section>
 

@@ -51,8 +51,9 @@
 
 .public-hero {
   position: relative;
-  height: 100svh;
-  height: 100dvh;
+  width: 1440px;
+  max-width: 100%;
+  height: 682px;
   overflow: hidden;
   background: #242722;
   color: #fcfaf4;
@@ -130,7 +131,7 @@
 }
 
 .public-section {
-  padding-top: 96px;
+  padding-top: 88px;
 }
 
 .public-section-title {
@@ -139,7 +140,7 @@
   gap: 12px;
   margin: 0 0 24px;
   color: #242722;
-  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  font-size: 64px;
   font-weight: 600;
   font-stretch: condensed;
   line-height: 1.05;
@@ -169,21 +170,35 @@
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 48px 72px;
   align-items: start;
+  padding-top: 88px;
+  padding-bottom: 88px;
 }
 
 .public-standard .public-section-title {
   margin-bottom: 0;
+  font-size: 64px;
+}
+
+.public-home .public-standard p {
+  font-size: 16px;
 }
 
 .public-standard-copy p + p {
   margin-top: 18px;
 }
 
-.public-brand-grid,
-.public-ready-grid {
+.public-brand-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.public-ready-grid,
+.public-everyday .public-brand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 419px);
+  justify-content: space-between;
+  gap: 12px 0;
 }
 
 .public-home .home-brand-tile {
@@ -206,11 +221,14 @@
 }
 
 .public-home .public-ready-grid .home-brand-photo {
-  aspect-ratio: 1200 / 1500;
+  width: 419px;
+  height: 390px;
+  aspect-ratio: 419 / 390;
 }
 
 .public-home .public-everyday .home-brand-photo {
-  aspect-ratio: 1200 / 800;
+  width: 419px;
+  aspect-ratio: 16 / 9;
 }
 
 .public-home .home-brand-photo img {
@@ -222,6 +240,11 @@
   object-position: center;
   padding: 0;
   transition: transform 0.7s ease;
+}
+
+.public-home .public-ready-grid .home-brand-photo img {
+  object-fit: contain;
+  object-position: center;
 }
 
 .public-home .home-brand-tile:hover .home-brand-photo img {
@@ -268,7 +291,7 @@
 
 .public-journey {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1fr) 852px;
   gap: 0 48px;
   align-items: stretch;
   width: calc(100% - 128px);
@@ -277,12 +300,15 @@
 }
 
 .public-journey-frame {
-  min-height: 420px;
+  width: 852px;
+  height: 570px;
+  min-height: 570px;
 }
 
 .public-connect-frame {
   position: relative;
-  min-height: 420px;
+  height: 710px;
+  min-height: 710px;
   overflow: hidden;
   background: #242722;
 }
@@ -298,8 +324,9 @@
 .public-portal-card {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  min-height: 420px;
+  width: 852px;
+  height: 570px;
+  min-height: 570px;
   padding: 28px 28px 24px;
   background: #fcfaf4;
   border: 1px solid #d8d9d0;
@@ -494,16 +521,19 @@
 .public-market {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 710px;
   align-items: stretch;
   width: calc(100% - 128px);
-  margin: 96px auto 0;
+  height: 710px;
+  margin: 88px auto 0;
   padding-top: 0;
   background: transparent;
 }
 
 .public-market-frame {
   position: relative;
-  min-height: 420px;
+  height: 710px;
+  min-height: 0;
   overflow: hidden;
   background: #242722;
 }
@@ -518,7 +548,7 @@
 
 .public-next {
   width: 100%;
-  margin-top: 96px;
+  margin-top: 88px;
   margin-bottom: 48px;
   padding-top: 0;
   background: #e8e4da;
@@ -527,6 +557,9 @@
 
 .public-market-inner {
   width: 100%;
+  height: 710px;
+  min-height: 0;
+  overflow: hidden;
   margin: 0;
   padding: 56px 48px;
   box-sizing: border-box;
@@ -575,11 +608,13 @@
 .public-connect {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 710px;
   gap: 0 48px;
   align-items: stretch;
   width: calc(100% - 128px);
-  margin-right: auto;
-  margin-left: auto;
+  height: 710px;
+  margin: 88px auto 0;
+  padding-top: 0;
 }
 
 .public-home .contact-enquiry {
@@ -782,16 +817,38 @@
     gap: 24px;
   }
 
+  .public-hero {
+    width: 100%;
+    height: 682px;
+  }
+
   .public-brand-grid,
-  .public-ready-grid {
+  .public-ready-grid,
+  .public-everyday .public-brand-grid {
     grid-template-columns: 1fr;
   }
 
+  .public-home .public-ready-grid .home-brand-photo,
+  .public-home .public-everyday .home-brand-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 419 / 390;
+  }
+
+  .public-market,
+  .public-connect {
+    height: auto;
+    grid-template-rows: auto;
+  }
+
   .public-market-inner {
+    height: auto;
+    min-height: 52vh;
     padding: 36px 24px;
   }
 
   .public-market-frame {
+    height: auto;
     min-height: 52vh;
   }
 
@@ -803,6 +860,8 @@
   .public-journey-frame,
   .public-connect-frame,
   .public-portal-card {
+    width: 100%;
+    height: auto;
     min-height: 52vh;
   }
 

@@ -158,8 +158,11 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(publicCss, /\.public-home \.home-brand-tile h3 \{[\s\S]*position: static;/);
     assert.match(publicCss, /\.public-ready \.home-brand-tile h3 \{[\s\S]*position: static;/);
     assert.match(publicCss, /\.public-home \.home-brand-photo \{[\s\S]*background: #ffffff;/);
-    assert.match(publicCss, /aspect-ratio: 1200 \/ 1500/);
-    assert.match(publicCss, /aspect-ratio: 1200 \/ 800/);
+    assert.match(publicCss, /height: 682px/);
+    assert.match(publicCss, /width: 419px/);
+    assert.match(publicCss, /height: 390px/);
+    assert.match(publicCss, /aspect-ratio: 419 \/ 390/);
+    assert.match(publicCss, /height: 710px/);
     assert.doesNotMatch(publicCss, /linear-gradient\(180deg, transparent, rgba\(36, 39, 34/);
     assert.match(home, /CLIENT JOURNEY/);
     assert.match(home, /A MARKET NOW OPEN/);
@@ -191,7 +194,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /\/images\/brand-photography\/hst-mechanik\/hst-field-hero-custom-nation\.jpg/);
     assert.match(home, /\/images\/brand-photography\/falcon\/falcon-s10i-leaves-custom-nation\.jpg/);
     assert.match(home, /Hardy_CASO_SamY_2024-18\.jpg/);
-    assert.match(publicCss, /\.public-brand-grid,\s*\.public-ready-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /\.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
+    assert.match(publicCss, /\.public-ready-grid,\s*\.public-everyday \.public-brand-grid \{\s*display: grid;\s*grid-template-columns: repeat\(3, 419px\);/);
     assert.match(publicCss, /aspect-ratio: 16 \/ 9/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*object-fit: cover/);
     assert.match(publicCss, /\.public-home \.home-brand-photo img[\s\S]*position: absolute/);
@@ -213,7 +217,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(home, /\/images\/brand-photography\/grayboe\/halo-field\.jpg/);
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*background: #74785b/);
     assert.match(publicCss, /\.public-home \.button\.sage[\s\S]*color: #fcfaf4/);
-    assert.match(publicCss, /\.public-section \{[\s\S]*padding-top: 96px;/);
+    assert.match(publicCss, /\.public-section \{[\s\S]*padding-top: 88px;/);
     assert.match(publicCss, /\.public-next \{[\s\S]*margin-bottom: 48px;[\s\S]*background: #e8e4da;/);
     assert.match(publicCss, /\.public-home \.site-footer \{[\s\S]*background: #242722;/);
     assert.match(publicCss, /\.public-section-title \{[\s\S]*color: #242722;[\s\S]*font-weight: 600;[\s\S]*font-stretch: condensed;/);

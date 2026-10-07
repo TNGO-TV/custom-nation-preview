@@ -24,13 +24,17 @@
 
 .public-home h1,
 .public-home h2,
-.public-home h3,
-.public-home .button {
+.public-home h3 {
+  color: #242722;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 
 .public-home .button {
   align-self: flex-start;
+  text-align: left;
 }
 
 .public-home .button.sage,
@@ -89,9 +93,10 @@
   margin: 0;
   color: #fcfaf4;
   font-size: clamp(32px, 5.4vw, 72px);
-  font-weight: 700;
+  font-weight: 600;
+  font-stretch: condensed;
   line-height: 0.96;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   text-align: left;
   white-space: nowrap;
 }
@@ -106,11 +111,12 @@
 
 .public-section-title {
   margin: 0 0 24px;
-  color: #74785b;
+  color: #242722;
   font-size: clamp(1.65rem, 2.5vw, 2.25rem);
-  font-weight: 700;
+  font-weight: 600;
+  font-stretch: condensed;
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 
@@ -192,9 +198,10 @@
   background: linear-gradient(180deg, transparent, rgba(36, 39, 34, 0.82));
   color: #fcfaf4;
   font-size: clamp(15px, 1.35vw, 22px);
-  font-weight: 700;
+  font-weight: 600;
+  font-stretch: condensed;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
   text-align: left;
   white-space: normal;
 }
@@ -263,9 +270,9 @@
 
 .public-portal-card dt {
   margin: 0 0 6px;
-  color: #686b60;
-  font-size: 12px;
-  font-weight: 700;
+  color: #74785b;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-align: left;
@@ -275,8 +282,9 @@
   margin: 0;
   color: #242722;
   font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 
@@ -311,9 +319,10 @@
   border-top: 1px solid #d8d9d0;
   color: #242722;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-stretch: condensed;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 
@@ -357,10 +366,11 @@
 
 .public-enquiry-head h3 {
   margin: 0;
-  color: #74785b;
+  color: #242722;
   font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
 }
 
 .public-journey-stages {
@@ -388,9 +398,10 @@
   padding: 14px 0;
   color: #242722;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
+  font-stretch: condensed;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 
@@ -493,8 +504,9 @@
   margin-top: 22px;
   color: #fcfaf4;
   font-size: clamp(1.2rem, 1.8vw, 1.65rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: -0.045em;
   text-align: left;
 }
 

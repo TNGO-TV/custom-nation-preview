@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { usePublishedContent } from "@/lib/use-published-content";
 import { Search, X } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import { brandPath, normalizeSearch, type Brand } from "@/lib/catalogue";

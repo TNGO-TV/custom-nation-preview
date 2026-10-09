@@ -5,10 +5,11 @@ Locked rules for every future agent. Do not weaken these without Jonathan saying
 ## 1. LIVE site = this tree only
 
 - **Repo:** `zenascapetown-code/custom-nation-preview` (this checkout)
-- **Branch:** `recover/launch-now-20260915-evening`
-- **VPS path:** `/srv/ammosync/workspaces/custom-nation/work/launch-now`
-- **Deploy ONLY from here** unless Jonathan says otherwise.
+- **Live branch:** `grok/launch-20261007`
+- **Deploys go through GitHub Actions** (`.github/workflows/deploy-live.yml`), as Jonathan decided on 9 October 2026. Merging into the live branch builds, deploys, smoke-tests key pages on desktop and mobile, and auto-rolls back if the deploy broke pages that worked before. Pull requests into the live branch are build-checked. Do not deploy by hand from the VPS unless Jonathan asks.
+- Rollback: Actions → "Build and deploy live site" → Run workflow → `rollback`.
 - Cloudflare Worker: `custom-nation`. Build with Nitro Cloudflare preset; deploy `.output/server/wrangler.json` with `--keep-vars`.
+- The deploy token lives only in the GitHub secret `CLOUDFLARE_API_TOKEN`.
 
 ## 2. vinext `custom-nation` is NOT live
 

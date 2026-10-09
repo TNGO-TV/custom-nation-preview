@@ -1,0 +1,136 @@
+name: Build and deploy live site
+
+# Pull requests into the live branch: build only, so a change that does not
+# compile is caught before anyone merges it.
+# Merge (push) into the live branch: build, deploy to the custom-nation Worker,
+# then load the key pages in a real browser. If that check fails after a deploy
+# that was passing before, roll back to the previous version automatically.
+# Manual run (Actions tab → Run workflow): deploy, smoke test, or roll back.
+
+on:
+  pull_request:
+    branches: [grok/launch-20261007]
+  push:
+    branches: [grok/launch-20261007]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [deploy, smoke, rollback]
+        default: smoke
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live-site' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  LIVE_URL: https://customnation.co.za
+  WORKER_NAME: custom-nation
+  CLOUDFLARE_ACCOUNT_ID: d7000a5708fdeb67be6e21ee40e9105e
+  VITE_AUTH_ENABLED: "true"
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_dispatch' || inputs.action == 'deploy'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Make sure every referenced photo ships
+        run: node scripts/ensure-images.mjs "$LIVE_URL"
+      - name: Build
+        run: npm run build
+      - name: Check the Worker bundle (dry run)
+        run: npm run deploy:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: output
+          path: .output
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: output
+          path: .output
+      - name: Install browser for page checks
+        run: npx playwright install --with-deps chromium
+      - name: Check the live site before deploying
+        id: before
+        continue-on-error: true
+        run: node scripts/route-smoke.mjs "$LIVE_URL"
+      - name: Deploy to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx wrangler deploy --config .output/server/wrangler.json --keep-vars \
+            --message "GitHub ${GITHUB_SHA::7}: $(git log -1 --format=%s | cut -c1-80)"
+          echo "::notice title=Deployed::${GITHUB_SHA::7} is live on $LIVE_URL"
+      - name: Wait for the new version to propagate
+        run: sleep 20
+      - name: Check the live site after deploying
+        id: after
+        continue-on-error: true
+        run: node scripts/route-smoke.mjs "$LIVE_URL"
+      - name: Roll back if this deploy broke pages that worked before
+        if: steps.after.outcome == 'failure' && steps.before.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx wrangler rollback --name "$WORKER_NAME" --message "Auto-rollback: ${GITHUB_SHA::7} failed the page check"
+          echo "::error title=Rolled back::${GITHUB_SHA::7} broke pages that worked before, so the previous version was restored."
+          exit 1
+      - name: Report pages still failing
+        if: steps.after.outcome == 'failure' && steps.before.outcome != 'success'
+        run: |
+          echo "::warning title=Deployed, but some pages still fail::They were already failing before this deploy, so it was kept. See the errors above."
+
+  smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'smoke'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/route-smoke.mjs "$LIVE_URL"
+
+  rollback:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Restore the previous version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          npx --yes wrangler@4 rollback --name "$WORKER_NAME" --message "Manual rollback from GitHub Actions"
+          echo "::notice title=Rolled back::The previous version of $WORKER_NAME is live again."

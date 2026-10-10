@@ -43,7 +43,12 @@
   text-align: center;
 }
 
-/* Our brands — three per line */
+/* Our brands — three per line, on white so studio shots on white never read as stickers */
+.public-home .home-brands {
+  background: #fff;
+  padding-top: 64px;
+  padding-bottom: 72px;
+}
 .home-brands-grid {
   list-style: none;
   margin: 0;

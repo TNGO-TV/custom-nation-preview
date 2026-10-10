@@ -1,0 +1,444 @@
+/* Public homepage — Jonathan's Figma brief (9–10 Oct 2026).
+   Sections: mantra, brands ×3, why us (dark), SA–USA, what this means, client journey tracker, in the news.
+   Colours: CN red #ad322c, ink #242722, cream #fcfaf4, light #f2efe7, muted #686b60. */
+
+.home-mantra,
+.home-brands,
+.home-why,
+.home-sa-usa,
+.home-means,
+.home-journey,
+.home-news {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: max(64px, calc((100% - 1312px) / 2));
+}
+
+/* Mantra — red CN icon 40px below the hero */
+.home-mantra {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding-top: 40px;
+  padding-bottom: 24px;
+  text-align: center;
+}
+.home-mantra-icon {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.public-home .home-mantra h2 {
+  max-width: 22ch;
+  margin: 0;
+  color: #242722;
+  font-size: clamp(32px, 4.4vw, 56px);
+  line-height: 1.02;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.public-home .home-mantra p {
+  max-width: 68ch;
+  text-align: center;
+}
+
+/* Our brands — three per line */
+.home-brands-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+.home-brand-card {
+  display: grid;
+  gap: 12px;
+  color: inherit;
+}
+.home-brand-card-photo {
+  aspect-ratio: 421 / 280;
+}
+.public-home .home-brand-card h3 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.public-home .home-brand-card p {
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+}
+.home-brand-card:hover h3,
+.home-brand-card:focus-visible h3 {
+  color: #ad322c;
+}
+.home-brand-card:hover .home-well img {
+  transform: scale(1.03);
+}
+
+/* Image wells: fixed shape, image covers; empty wells hold the space until files arrive */
+.home-well {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: #d1ccc2;
+}
+.home-well img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.home-well.is-empty {
+  background: repeating-linear-gradient(135deg, #d8d3c9 0 12px, #d1ccc2 12px 24px);
+}
+
+/* Why us — dark band */
+.home-why {
+  margin-top: 96px;
+  padding-top: 88px;
+  padding-bottom: 88px;
+  background: #242722;
+}
+.public-home .home-why .public-section-title {
+  color: #fcfaf4;
+}
+.home-why-list,
+.home-means-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+.home-why-list {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.home-why-list li,
+.home-means-list li {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+  font-size: 26px;
+  font-weight: 600;
+  font-stretch: condensed;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.home-why-list li {
+  color: #fcfaf4;
+}
+.home-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(173, 50, 44, 0.1);
+  color: #ad322c;
+}
+.home-icon.is-solid {
+  background: #ad322c;
+  color: #fcfaf4;
+}
+
+/* SA – USA */
+.home-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+}
+
+/* What this means */
+.home-means-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.home-means-list li {
+  padding: 32px 28px;
+  background: #fcfaf4;
+  color: #242722;
+  font-size: 30px;
+}
+
+/* Client journey */
+.home-journey-copy {
+  max-width: 68ch;
+  margin-bottom: 32px !important;
+}
+.journey-tracker {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 4px;
+  background: #242722;
+  color: #fcfaf4;
+}
+.journey-tracker-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.journey-tracker-order {
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.journey-tracker-order small {
+  margin-left: 8px;
+  color: rgba(252, 250, 244, 0.55);
+  font-size: 13px;
+  font-weight: 400;
+  font-stretch: normal;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.journey-tracker-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #e07b74;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.journey-tracker-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ad322c;
+  animation: journey-beat 1.6s infinite;
+}
+.journey-tracker-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.journey-place {
+  fill: #fcfaf4;
+  font-size: 15px;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: 0.06em;
+}
+.journey-sub {
+  fill: rgba(252, 250, 244, 0.55);
+  font-size: 11px;
+}
+.journey-tracker-feed {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding-block: 16px;
+  border-block: 1px solid rgba(252, 250, 244, 0.22);
+}
+.journey-tracker-milestone {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.journey-tracker-milestone span {
+  color: rgba(252, 250, 244, 0.55);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.journey-tracker-milestone b {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 600;
+  font-stretch: condensed;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.journey-tracker-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 15px;
+}
+.journey-tracker-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ad322c;
+}
+.journey-tracker-tick svg {
+  width: 14px;
+  height: 14px;
+}
+.journey-tracker-step.is-flash {
+  animation: journey-flash 0.9s ease both;
+}
+.journey-tracker-step.is-big span:last-child {
+  color: #e07b74;
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: condensed;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.journey-tracker-step.is-move .journey-tracker-tick {
+  border: 2px solid #ad322c;
+  background: transparent;
+}
+.journey-tracker-miles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.journey-tracker-miles li {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 3px solid rgba(252, 250, 244, 0.22);
+  color: rgba(252, 250, 244, 0.55);
+  font-size: 15px;
+  font-weight: 600;
+  font-stretch: condensed;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition: color 0.4s, border-color 0.4s;
+}
+.journey-tracker-miles li.is-done {
+  border-color: #ad322c;
+  color: #fcfaf4;
+}
+.journey-tracker-miles li.is-now {
+  border-color: #e07b74;
+  color: #e07b74;
+}
+
+/* In the news — lead left, three stacked right */
+.home-news-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 760fr) minmax(0, 504fr);
+  gap: 48px;
+}
+.home-news-lead {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  color: inherit;
+}
+.home-news-lead-photo {
+  aspect-ratio: 16 / 9;
+}
+.home-news time {
+  color: #ad322c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.public-home .home-news-lead h3 {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.home-news-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.home-news-stack a {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  color: inherit;
+}
+.home-news-stack a > span {
+  display: grid;
+  gap: 8px;
+}
+.home-news-thumb {
+  aspect-ratio: 200 / 134;
+}
+.public-home .home-news-stack h3 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.home-news a:hover h3,
+.home-news a:focus-visible h3 {
+  color: #ad322c;
+}
+
+@keyframes journey-beat {
+  0% { box-shadow: 0 0 0 0 rgba(173, 50, 44, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(173, 50, 44, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(173, 50, 44, 0); }
+}
+@keyframes journey-flash {
+  0% { opacity: 0; transform: translateY(8px); }
+  18% { opacity: 1; transform: none; }
+  82% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (max-width: 1100px) {
+  .home-why-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
+  .home-means-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-news-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 800px) {
+  .home-mantra,
+  .home-brands,
+  .home-why,
+  .home-sa-usa,
+  .home-means,
+  .home-journey,
+  .home-news {
+    padding-inline: 20px;
+  }
+  .home-why { padding-top: 56px; padding-bottom: 56px; margin-top: 64px; }
+  .public-home .public-section-title { font-size: 40px; }
+  .home-brands-grid { grid-template-columns: 1fr; gap: 32px; }
+  .home-why-list { grid-template-columns: 1fr; gap: 20px; }
+  .home-why-list li,
+  .home-means-list li { grid-template-columns: 56px minmax(0, 1fr); align-items: center; font-size: 24px; }
+  .home-means-list { grid-template-columns: 1fr; }
+  .home-means-list li { padding: 20px; }
+  .home-two-col { grid-template-columns: 1fr; gap: 20px; }
+  .journey-tracker-feed { grid-template-columns: 1fr; }
+  .journey-tracker-miles { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .public-home .home-news-lead h3 { font-size: 34px; }
+  .home-news-stack a { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
+  .public-home .home-news-stack h3 { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-tracker-live i,
+  .journey-tracker-step.is-flash { animation: none; }
+  .home-well img { transition: none; }
+}

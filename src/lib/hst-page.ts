@@ -4,8 +4,8 @@ import type { HouseImg } from "@/components/house-blocks";
  * HST Mechanik page — layout from the Figma draft "HST Mechanik • Desktop" (node 306:306, ARC template);
  * copy from Jonathan's HST brief, 10 Oct 2026, with the typo fixes he approved. Hero lines stay as in Figma.
  *
- * Image slots: provisional picks from photography already on the site.
- * src: null keeps an empty slot until the file is supplied (barreled action photo, contour diagram).
+ * Images: Jonathan's HST Drive folder (10 Oct 2026), cropped square for tiles; white-backed shots
+ * whitened to pure white so they sit flush on white panels (no "sticker" edges).
  */
 
 const HST = "/images/brand-photography/hst-mechanik";
@@ -72,9 +72,9 @@ export const hstPage = {
     ],
     main: { src: `${HST}/hst-a30-white-custom-nation.jpg`, alt: "HST A30 action" } satisfies HouseImg,
     tiles: [
-      { src: `${HST}/hst-a30-rail-custom-nation.jpg`, alt: "HST A30 integral rail" },
-      { src: "/images/configurator/ac-03-hst-tecnik-germany.png", alt: "HST action in its case" },
-      { src: null, alt: "HST A30 detail" },
+      { src: `${HST}/hst-precision-manufacturing-custom-nation.jpg`, alt: "5-axis machining of an HST receiver" },
+      { src: `${HST}/hst-wire-edm-raceways-custom-nation.jpg`, alt: "Wire EDM cutting the A30 raceways" },
+      { src: `${HST}/hst-plasma-nitriding-custom-nation.jpg`, alt: "Plasma nitrided A30 receiver" },
     ] satisfies HouseImg[],
   },
 
@@ -119,9 +119,9 @@ export const hstPage = {
     main: { src: `${HST}/hst-a30s-white-custom-nation.jpg`, alt: "HST A30S action with gold TiN bolt" } satisfies HouseImg,
     tiles: [
       { src: `${HST}/hst-a30s-hand-custom-nation.jpg`, alt: "HST A30S in hand" },
-      { src: null, alt: "HST A30S detail" },
-      { src: null, alt: "HST A30S detail" },
-      { src: null, alt: "HST A30S detail" },
+      { src: `${HST}/hst-a30s-inspection-custom-nation.jpg`, alt: "Inspecting the A30S TiN-coated bolt" },
+      { src: `${HST}/hst-precision-extractor-custom-nation.jpg`, alt: "A30S bolt with precision extractor" },
+      { src: `${HST}/hst-precision-engineered-custom-nation.jpg`, alt: "HST machinist at work" },
     ] satisfies HouseImg[],
     ctas: [
       { label: "Build with A30S", href: "/customise", tone: "sage" },
@@ -134,8 +134,13 @@ export const hstPage = {
     heading: "BARRELED ACTIONS",
     intro:
       "When it comes to recommendations we have listed not just our most popular builds but the exact specifications used by active professional shooters and hunters across Europe and our international dealer network. Using this data we have designed what we believe is the perfect barrel to complement your HST action.\n\nOur barreled actions are supplied as a system with Barrel CIP Proof.",
-    photo: { src: null, alt: "HST barreled action" } satisfies HouseImg,
-    diagram: { src: null, alt: "HST barrel contour diagram", fit: "contain" } satisfies HouseImg,
+    photo: { src: `${HST}/hst-barreled-action-custom-nation.jpg`, alt: "HST barreled action", fit: "contain" } satisfies HouseImg,
+    tiles: [
+      { src: `${HST}/hst-barrel-breach-custom-nation.jpg`, alt: "Sectioned barrel breach with chambered round", fit: "contain" },
+      { src: `${HST}/hst-barrel-inspection-custom-nation.jpg`, alt: "Barrel bore inspection" },
+      { src: `${HST}/hst-lothar-walther-barrels-custom-nation.jpg`, alt: "Lothar Walther barrel blanks", fit: "contain" },
+    ] satisfies HouseImg[],
+    diagram: { src: `${HST}/hst-barrel-contour-diagram.jpg`, alt: "HST barrel contour diagram", fit: "contain" } satisfies HouseImg,
     lead: "HST recommends Lothar Walther who remain the preferred choice for shooters across Europe. We hand inspect, polish and fit the HST A30 or A30s perfectly.",
     groups: [
       {

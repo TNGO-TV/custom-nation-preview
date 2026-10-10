@@ -87,7 +87,12 @@ export function HstHouse({ brand }: { brand: Brand }) {
             <RichCopy text={barreled.intro} className="is-justified" />
           </>
         }
-        media={<HouseWell img={barreled.photo} className="hb-media-main" />}
+        media={
+          <>
+            <HouseWell img={barreled.photo} className="hb-media-main" />
+            <TileRow tiles={barreled.tiles} cols={3} ratio="1 / 1" />
+          </>
+        }
       />
 
       {/* Grey area: contour diagram left, Lothar Walther contours right */}

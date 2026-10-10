@@ -7,15 +7,14 @@ import {
 } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 
+/** The homepage band is the ARC banner only; the other brand banners live on /specials. */
 function bannersForHome(published: HotspotBanner[]): HotspotBanner[] {
-  const live = asPublishedHotspotBanners(published);
-  if (!live.length) return [ARC_HOME_BANNER];
-  const hasArc = live.some(
+  const arc = asPublishedHotspotBanners(published).filter(
     (banner) =>
       banner.artwork.includes("american-rifle-company-hotspot-banner") ||
       banner.slug.includes("american-rifle-company"),
   );
-  return hasArc ? live : [ARC_HOME_BANNER, ...live];
+  return arc.length ? arc : [ARC_HOME_BANNER];
 }
 
 /** Homepage ARC hotspot band — always shows artwork; pins when published. Specials CTA below. */

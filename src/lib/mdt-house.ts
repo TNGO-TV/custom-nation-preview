@@ -1,6 +1,7 @@
 /** MDT TAC brand house — copy from Jonathan brief 2026-09-19. Features scraped from mdttac.com. Do not invent kit/copy. */
 
-export type MdtFeatureTile = { caption: string; src: string };
+/** `video` is a short silent loop (webm) that plays in the tile; `src` stays as its still poster. */
+export type MdtFeatureTile = { caption: string; src: string; video?: string };
 export type MdtIncludedItem = { name: string; image?: string };
 export type MdtSpecGroup = { title: string; lines: string[] };
 export type MdtFilm = { title: string; url: string };
@@ -41,8 +42,10 @@ export const mdtProducts: MdtProduct[] = [
     cartImage: "/images/brands/mdt/drt/DRT-Hero-One.jpg",
     quoteHref: "/customise?lock=mdt&product=drt",
     features: [
+  { caption: "Adjustable Length of Pull", src: "/images/brands/mdt/features/drt/13-adjustable-length-of-pull.jpg", video: "/videos/mdt/drt/drt-adjustable-length-of-pull.webm" },
+  { caption: "Integral Adjustable Cheekpiece", src: "/images/brands/mdt/features/drt/10-integral-adjustable-cheekpiece.jpg", video: "/videos/mdt/drt/drt-adjustable-cheek-piece.webm" },
+  { caption: "Integrated Adjustable Friction Folder", src: "/images/brands/mdt/features/drt/02-integrated-adjustable-friction-folder.jpg", video: "/videos/mdt/drt/drt-folding-stock.webm" },
   { caption: "Skeletonized Magnesium Chassis & Buttstock", src: "/images/brands/mdt/features/drt/01-skeletonized-magnesium-chassis-buttstock.jpg" },
-  { caption: "Integrated Adjustable Friction Folder", src: "/images/brands/mdt/features/drt/02-integrated-adjustable-friction-folder.jpg" },
   { caption: "Skeletonized 20 MOA NV Bridge", src: "/images/brands/mdt/features/drt/03-skeletonized-20-moa-nv-bridge.jpg" },
   { caption: "Integrated Barricade Stop", src: "/images/brands/mdt/features/drt/04-integrated-barricade-stop.jpg" },
   { caption: "Structurally Designed Rigid Forend", src: "/images/brands/mdt/features/drt/05-structurally-designed-rigid-forend.jpg" },
@@ -50,10 +53,8 @@ export const mdtProducts: MdtProduct[] = [
   { caption: "Adjustable Mag Latch with Delrin Dowel Pins", src: "/images/brands/mdt/features/drt/07-adjustable-mag-latch-with-delrin-dowel-pins.jpg" },
   { caption: "Fold-Over Bolt Design", src: "/images/brands/mdt/features/drt/08-fold-over-bolt-design.jpg" },
   { caption: "Lockable Mag Latch", src: "/images/brands/mdt/features/drt/09-lockable-mag-latch.jpg" },
-  { caption: "Integral Adjustable Cheekpiece", src: "/images/brands/mdt/features/drt/10-integral-adjustable-cheekpiece.jpg" },
   { caption: "Textured Adjustable Carbon Fiber Vertical Grip", src: "/images/brands/mdt/features/drt/11-textured-adjustable-carbon-fiber-vertical-grip.jpg" },
   { caption: "Multifunction ARCA Rail with ARCALock & RRS Lock", src: "/images/brands/mdt/features/drt/12-multifunction-arca-rail-with-arcalock-rrs-lock.jpg" },
-  { caption: "Adjustable Length of Pull", src: "/images/brands/mdt/features/drt/13-adjustable-length-of-pull.jpg" },
   { caption: "Offset Picatinny Rail Accessory Mount", src: "/images/brands/mdt/features/drt/14-offset-picatinny-rail-accessory-mount.jpg" },
   { caption: "M-LOK Compatible Forend", src: "/images/brands/mdt/features/drt/15-m-lok-compatible-forend.jpg" },
   { caption: "Adjustable M-LOK Thumbshelf", src: "/images/brands/mdt/features/drt/16-adjustable-m-lok-thumbshelf.jpg" },

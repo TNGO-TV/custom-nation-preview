@@ -1,90 +1,133 @@
-import { BrandHouseClose } from "@/components/brand-editorial";
+import {
+  BarHeading,
+  GearBand,
+  HouseButton,
+  HouseHero,
+  HouseNewsletter,
+  HouseOverview,
+  HousePageIndex,
+  HouseWell,
+  OrderJourneyBand,
+  RichCopy,
+  SpecTabs,
+  TileRow,
+  useHashScroll,
+} from "@/components/house-blocks";
 import { HouseQuote } from "@/components/house-quote";
-import { HousePhotoScroller } from "@/components/house-photo-scroller";
-import { Link } from "@/components/site-chrome";
-import { brandHouseFit, brandHousePhoto, photoHouseFit } from "@/lib/brand-house";
-import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
+import { HST_SLUG, hstPage } from "@/lib/hst-page";
 
-/** Photography-first HST house. Models from brand-sales. No SKU dump. */
+/** HST Mechanik — Figma draft 306:306 (ARC template) with Jonathan's HST brief, 10 Oct 2026. */
 export function HstHouse({ brand }: { brand: Brand }) {
-  const sales = salesFor(brand.slug);
-  const heroSrc = sales?.heroImage || brandHousePhoto(brand.slug, brand.heroImage);
-  const cta = sales?.cta ?? { label: "Build with an HST action", href: "/customise" };
-  const models = sales?.models ?? [];
-  const stills = models
-    .filter((model) => model.image)
-    .map((model) => ({ src: model.image as string, caption: model.name }));
-  const galleryStills = (sales?.gallery ?? [])
-    .filter((photo) => photo.src && !stills.some((still) => still.src === photo.src))
-    .map((photo) => ({ src: photo.src, caption: photo.caption || "" }));
-
+  useHashScroll();
+  const { hero, overview, a30, a30s, barreled } = hstPage;
+  const slug = brand.slug || HST_SLUG;
   return (
-    <main id="main" className={`brand-house house-hst-mechanik fit-${brandHouseFit(brand.slug)}`}>
-      <section className="brand-cinematic">
-        {heroSrc ? (
-          <img className="brand-cinematic-image" src={heroSrc} alt={brand.heroAlt || brand.name} fetchPriority="high" />
-        ) : null}
-        <div className="brand-cinematic-shade" />
-        <div className="wrap brand-cinematic-copy">
-          <p className="eyebrow">
-            <span className="red-line" />
-            {brand.origin}
-          </p>
-          <h1>{brand.name}</h1>
-          <p>{sales?.headline ?? "We don’t just talk about precision — we deliver it."}</p>
-          <Link className="button red" href={cta.href}>
-            {cta.label}
-          </Link>
-        </div>
-      </section>
-      <div className="wrap brand-house-body">
-        {sales?.story?.length ? (
-          <section className="brand-story">
-            <h2>{sales.headline || "The actions."}</h2>
-            <div>
-              {sales.story.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
+    <main id="main" className="hb-page hb-hst">
+      <HouseHero {...hero} />
+      <HousePageIndex slug={slug} current={hero.title} />
+      <HouseOverview {...overview} />
+
+      <GearBand
+        id={a30.id}
+        tone="dark"
+        label={a30.heading}
+        copy={
+          <>
+            <BarHeading>{a30.heading}</BarHeading>
+            <RichCopy text={a30.intro} className="is-justified" />
+            <SpecTabs label={`${a30.heading} details`} tabs={a30.tabs} />
+          </>
+        }
+        media={
+          <>
+            <HouseWell img={a30.main} className="hb-media-main" />
+            <TileRow tiles={a30.tiles} cols={3} ratio="1 / 1" />
+          </>
+        }
+      />
+
+      <OrderJourneyBand />
+
+      <GearBand
+        id={a30s.id}
+        tone="dark"
+        flip
+        label={a30s.heading}
+        copy={
+          <>
+            <BarHeading>{a30s.heading}</BarHeading>
+            <RichCopy text={a30s.intro} className="is-justified hb-lead-first" />
+            <SpecTabs label={`${a30s.heading} details`} tabs={a30s.tabs} />
+            <div className="hb-ctas">
+              {a30s.ctas.map((c) => (
+                <HouseButton key={c.label} href={c.href} tone={c.tone}>
+                  {c.label}
+                </HouseButton>
               ))}
             </div>
-          </section>
-        ) : null}
-        {stills.length || galleryStills.length ? (
-          <HousePhotoScroller photos={[...stills, ...galleryStills]} label="HST Mechanik" />
-        ) : null}
-        {models.length ? (
-          <section id="the-rifles" className="house-rifles">
-            <h2>{sales?.collectionTitle || "The actions."}</h2>
-            {models.map((model, index) => {
-              const image = model.image;
-              if (!image) return null;
-              return (
-                <article key={model.slug} id={model.slug} className={`house-rifle-row${index % 2 ? " house-rifle-row-flip" : ""}`}>
-                  <figure className={`house-still house-frame fit-${photoHouseFit(image)}`}>
-                    <img src={image} alt={model.name} />
-                  </figure>
-                  <div>
-                    <h3 className="hst-model-title">
-                      <span className="title-rule" aria-hidden="true" />
-                      {model.name}
-                    </h3>
-                    {model.line ? <p>{model.line}</p> : null}
-                  </div>
-                </article>
-              );
-            })}
-          </section>
-        ) : null}
+          </>
+        }
+        media={
+          <>
+            <HouseWell img={a30s.main} className="hb-media-main" />
+            <TileRow tiles={a30s.tiles} cols={2} ratio="1 / 1" />
+          </>
+        }
+      />
+
+      {/* New product card: barreled actions, photo on the right */}
+      <GearBand
+        id={barreled.id}
+        tone="white"
+        label="Barreled actions"
+        copy={
+          <>
+            <BarHeading>{barreled.heading}</BarHeading>
+            <RichCopy text={barreled.intro} className="is-justified" />
+          </>
+        }
+        media={<HouseWell img={barreled.photo} className="hb-media-main" />}
+      />
+
+      {/* Grey area: contour diagram left, Lothar Walther contours right */}
+      <GearBand
+        tone="light"
+        flip
+        label="Recommended barrel contours"
+        copy={
+          <div className="hb-contours">
+            <p className="hb-contours-lead">{barreled.lead}</p>
+            {barreled.groups.map((group) => (
+              <section key={group.title} aria-label={group.title}>
+                <h3>{group.title}</h3>
+                {group.contours.map((c) => (
+                  <article key={c.name}>
+                    <p className="hb-contour-name">
+                      <strong>{c.name}</strong> <span>{c.nickname}</span>
+                    </p>
+                    <p>{c.text}</p>
+                    {"note" in c && c.note ? <p className="hb-contour-note">{c.note}</p> : null}
+                  </article>
+                ))}
+              </section>
+            ))}
+          </div>
+        }
+        media={<HouseWell img={barreled.diagram} className="hb-contour-diagram" />}
+      />
+
+      <div className="hb-quote-wrap">
         <HouseQuote
-          brandSlug={brand.slug}
+          brandSlug={slug}
           source="hst-house"
           specFamily="hst-mechanik"
-          models={models.map((model) => model.name)}
-          builderHref={cta.href}
+          models={hstPage.quoteModels}
+          builderHref={hero.cta.href}
           builderLabel="Build your rifle"
         />
       </div>
-      <BrandHouseClose href={cta.href} />
+      <HouseNewsletter />
     </main>
   );
 }

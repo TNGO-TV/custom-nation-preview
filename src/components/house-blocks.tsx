@@ -99,6 +99,24 @@ export function RichCopy({ text, className }: { text: string; className?: string
             </ul>
           );
         }
+        const firstBullet = lines.findIndex((l) => l.startsWith("•"));
+        if (firstBullet > 0 && lines.slice(firstBullet).every((l) => l.startsWith("•"))) {
+          /* A lead-in line followed by its list, e.g. "Available in three bolt face sizes:" */
+          return (
+            <div key={i} className="hb-list-group">
+              {lines.slice(0, firstBullet).map((l) => (
+                <p key={l} className="hb-list-lead">
+                  {l}
+                </p>
+              ))}
+              <ul>
+                {lines.slice(firstBullet).map((l) => (
+                  <li key={l}>{l.replace(/^•\s*/, "")}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
         if (lines.length === 1 && lines[0].length < 64 && /[A-Z]/.test(lines[0]) && lines[0] === lines[0].toUpperCase()) {
           return <h4 key={i}>{lines[0]}</h4>;
         }

@@ -1,3 +1,15 @@
+# Checkpoint — HST Mechanik page on the Figma blocks — 10 October 2026
+
+HST now uses the shared Figma house blocks (stacked on the ARC/MDT branch, PR #39). Layout follows the Figma HST draft (306:306, ARC template); copy is Jonathan's HST brief verbatim. Hero lines stay as in Figma.
+
+Sections: hero, brand index, "Hahn Systems and Technology" overview, A30 (Specifications / Manufacturing tabs), client-portal band, A30S (Specifications with bolt faces, smooth repeating and coatings / Manufacturing; Build with A30S + Current Specials), new Barreled Actions card (photo slot on the right), grey contour band (diagram slot left, Lothar Walther contours right), the existing HST quote form (`source="hst-house"`), newsletter. Long spec lists run in two columns on desktop.
+
+Waiting on files: HST barreled action photo and HST contour diagram (not in Drive or on the site); empty slots hold their space. Copy kept verbatim; suggested fixes sent to Jonathan for approval.
+
+Draft PR only; not merged or deployed. Milestone complete. Stop here.
+
+---
+
 # Checkpoint — ARC and MDT pages built to the Figma masters — 10 October 2026
 
 The American Rifle Company and MDT brand pages now follow Jonathan's Figma masters (ARC 10:2, MDT 106:26 in file YvT9CpFZxa1eXdwHxzrvtS). Copy is verbatim from Figma, including the tab panels held in the spec-tab component variants.

@@ -183,7 +183,7 @@ export const mdtLss = {
   intro:
     "The LSS Gen 3 was launched by MDT at Shot Shot 2025 and in under 18 months has become one of the most popular chassis kits in the USA.\n\nThe Custom Nation will be building a number of full rifles using both the Tactical Kit and the Competitors Kit and we look forward to bringing these rifles that have been built on the quality of chassis MDT represents.\n\nThe Tactical Kit and Competitors Kit for the LSS Gen 3 remain the most popular models on the PRS circuit and below we introduce both of these options.",
   slides: [
-    img(`${LSS}/LSS-GEN3-Competitor.jpeg`, "MDT LSS GEN 3 chassis"),
+    img(`${LSS}/LSS-GEN3-Competitor-white.jpeg`, "MDT LSS GEN 3 chassis"),
     img(`${LSS}/LSS-GEN3-Competitor_01.jpeg`, "MDT LSS GEN 3 chassis"),
     img(`${LSS}/LSS-GEN3-Competitor_06.jpeg`, "MDT LSS GEN 3 chassis"),
   ],
@@ -219,8 +219,8 @@ export const mdtLss = {
       ],
       tiles: [
         img(`${LSS}/LSS-GEN3-Competitor1.jpeg`, "LSS GEN 3 Competitors Kit detail"),
-        img(`${LSS}/LSS-GEN3-Competitor3.jpeg`, "LSS GEN 3 Competitors Kit detail"),
-        img(`${LSS}/LSS-GEN3-Competitor4.jpeg`, "LSS GEN 3 Competitors Kit detail"),
+        img(`${LSS}/LSS-GEN3-Competitor3-white.jpeg`, "LSS GEN 3 Competitors Kit detail"),
+        img(`${LSS}/LSS-GEN3-Competitor4-white.jpeg`, "LSS GEN 3 Competitors Kit detail"),
         img(null, "LSS GEN 3 Competitors Kit detail"),
       ],
     },
@@ -356,8 +356,9 @@ export const MDT_ORDER = ["drt", "acc-elite", "acc-premier", "lss-gen3", "hnt26"
 
 export const mdtHotspots = ["mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot", "mdt-hnt26-hotspot"];
 
+/** Field photos come with the image pass; the studio shots on white are not field photos. */
 export const mdtField: HouseImg[] = [
-  img(`${M}/acc-premier/ACCPremierGEN2_10.webp`, "MDT chassis in the field"),
-  img(`${M}/acc-premier/ACCPremierGEN2_12.webp`, "MDT chassis in the field"),
-  img(`${M}/acc-premier/ACCPremierGEN2_09.webp`, "MDT chassis in the field"),
+  img(null, "MDT chassis in the field"),
+  img(null, "MDT chassis in the field"),
+  img(null, "MDT chassis in the field"),
 ];

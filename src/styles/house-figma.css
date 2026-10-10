@@ -215,7 +215,7 @@
 .hb-gear.is-light .hb-gear-media { padding: 64px var(--hb-pad) 64px 0; gap: 16px; }
 .hb-gear.is-white.is-flip .hb-gear-media { padding: 64px 0 64px var(--hb-pad); }
 .hb-media-main { aspect-ratio: 2 / 1; }
-.hb-media-main.is-contain-soft { background: var(--hb-light); }
+.hb-media-main.is-contain-soft { background: #fff; }
 .hb-media-main.is-contain-soft img { object-fit: contain; }
 
 /* ---------- tiles ---------- */
@@ -241,7 +241,7 @@
 .hb-diagram { aspect-ratio: 686 / 360; background: #000; }
 .hb-diagram img { object-fit: contain; }
 .hb-diagram.is-framed { border: 2px solid #fff; }
-.hb-tabs .hb-diagram { background: transparent; aspect-ratio: auto; margin-top: 8px; }
+.hb-tabs .hb-diagram { background: #fff; aspect-ratio: auto; margin-top: 8px; padding: 20px; }
 .hb-tabs .hb-diagram img { height: auto; max-height: 280px; }
 
 /* ---------- tabs ---------- */
@@ -421,3 +421,12 @@
   .hb-quote-wrap .mdt-quote form { grid-template-columns: minmax(0, 1fr); }
   .hb-video.is-tall { aspect-ratio: 16 / 9; }
 }
+
+/* ---------- white-backed product shots ----------
+   Never sit a white-backed photo on off-white. On a dark band the media column
+   becomes a full-height white panel (Falcon X40i pattern) instead of a boxed still. */
+.hb-media-panel { background: #fff; }
+.hb-media-panel img { object-fit: contain; padding: 32px; }
+.hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 4px; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 360px; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel img { position: absolute; inset: 0; }

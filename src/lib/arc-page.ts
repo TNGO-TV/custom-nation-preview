@@ -103,7 +103,7 @@ export const arcPage = {
       },
     ],
     /** The Bolt Face tab has no copy in Figma; it shows the bolt face dimension drawing already on the site. */
-    boltFace: { src: `${ARC}/arc-bolt-face-dimensions.png`, alt: "Coup De Grâce bolt face dimensions", fit: "contain" } satisfies HouseImg,
+    boltFace: { src: `${ARC}/arc-bolt-face-dimensions-white.png`, alt: "Coup De Grâce bolt face dimensions", fit: "contain" } satisfies HouseImg,
     main: { src: `${ARC}/coup-de-grace-bolt-action.webp`, alt: "ARC Coup De Grâce bolt action" } satisfies HouseImg,
     tiles: [
       { src: `${ARC}/coup-de-grace-render-a.png`, alt: "Coup De Grâce render" },

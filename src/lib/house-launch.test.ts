@@ -159,7 +159,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     for (const point of ["Registered Firearm Dealers in South Africa", "Approved FFL in the USA", "1000 Import Permits registered", "4 Year US Export Permit", "ZERO MIDDLE ANYONE", "15-30% lower pricing", "Rapidly better delivery times", "The shake up needed in this industry", "You being part of change"]) {
       assert.ok(home.includes(point), point);
     }
-    for (const name of ["Hardy", "Grayboe", "Kroseg", "MDT", "ARC", "IBI", "VOERE", "HST", "Falcon"]) assert.ok(home.includes(`name: "${name}"`), name);
+    for (const name of ["American Rifle Company", "Grayboe Rifle Stocks", "Hardy Rifles", "Kroseg Precision", "HST Mechanik", "Falcon Optical Systems", "IBI Precision Systems", "MDT", "Voere Rifles"]) assert.ok(home.includes(`name: "${name}"`), name);
     assert.match(home, /href=\{`\/brands\/\$\{tile\.slug\}`\}/);
     assert.match(css, /\.home-brands-grid \{[\s\S]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
     // Images live in one slot file with alt text

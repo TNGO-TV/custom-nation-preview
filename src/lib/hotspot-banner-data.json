@@ -9,6 +9,46 @@
       "active": true,
       "sortOrder": 10,
       "pins": []
+    },
+    {
+      "slug": "grayboe-hotspot",
+      "name": "Grayboe",
+      "artwork": "/images/hotspots/grayboe-hotspot.jpg",
+      "width": 1600,
+      "height": 500,
+      "active": true,
+      "sortOrder": 20,
+      "pins": []
+    },
+    {
+      "slug": "mdt-hnt26-hotspot",
+      "name": "MDT HNT26",
+      "artwork": "/images/hotspots/mdt-hnt26-hotspot.jpg",
+      "width": 1600,
+      "height": 500,
+      "active": true,
+      "sortOrder": 30,
+      "pins": []
+    },
+    {
+      "slug": "mdt-acc-elite-hotspot",
+      "name": "MDT ACC Elite",
+      "artwork": "/images/hotspots/mdt-acc-elite-hotspot.jpg",
+      "width": 1600,
+      "height": 500,
+      "active": true,
+      "sortOrder": 40,
+      "pins": []
+    },
+    {
+      "slug": "mdt-acc-premier-hotspot",
+      "name": "MDT ACC Premier Chassis",
+      "artwork": "/images/hotspots/mdt-acc-premier-hotspot.jpg",
+      "width": 1600,
+      "height": 500,
+      "active": true,
+      "sortOrder": 50,
+      "pins": []
     }
   ]
 }

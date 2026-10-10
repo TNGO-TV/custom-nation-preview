@@ -3304,7 +3304,8 @@ body:has(.house-mdt) {
   overflow: hidden;
   background: #111814;
 }
-.mdt-feature-quad-photo img {
+.mdt-feature-quad-photo img,
+.mdt-feature-quad-photo video {
   display: block;
   width: 100%;
   height: 100%;

@@ -456,7 +456,22 @@ function ChassisFeatures({ features, label }: { features: MdtProduct["features"]
       {shown.map((tile) => (
         <figure className="mdt-feature-quad-tile" key={tile.src}>
           <div className="mdt-feature-quad-photo">
-            <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
+            {tile.video ? (
+              <video
+                src={encodeURI(tile.video)}
+                poster={encodeURI(tile.src)}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={tile.caption}
+              >
+                <img src={encodeURI(tile.src)} alt={tile.caption} />
+              </video>
+            ) : (
+              <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
+            )}
           </div>
           <figcaption>{tile.caption}</figcaption>
         </figure>

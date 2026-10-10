@@ -22,7 +22,7 @@ export const arcPage = {
   },
 
   overview: {
-    logo: { src: "/images/brands/american-rifle-company.png", alt: "American Rifle Company", width: 80, height: 40 },
+    logo: { src: "/images/arc/american-rifle-company-logo-black.png", alt: "American Rifle Company", width: 500, height: 42 },
     heading: "DEFINING THE\nAMERICAN DREAM",
     paragraphs: [
       "American Rifle Company's mission is offering a means for securing your right to life, liberty, and the pursuit of happiness. To that end, we seek truth about technical fundamentals from which we engineer high performance and reliable quality products.",

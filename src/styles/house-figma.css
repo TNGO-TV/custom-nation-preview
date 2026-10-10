@@ -172,6 +172,8 @@
 }
 .hb-overview-head { display: grid; gap: 28px; justify-items: start; }
 .hb-overview-logo { height: 40px; width: auto; object-fit: contain; }
+/* ARC: wide wordmark logo (Drive, 10 Oct 2026) */
+.hb-arc .hb-overview-logo { height: 28px; max-width: 100%; }
 .hb-page .hb-overview h2 {
   font-size: clamp(40px, 4.45vw, 64px);
   color: var(--hb-ink);

@@ -1,3 +1,17 @@
+# Checkpoint — ARC and MDT pages built to the Figma masters — 10 October 2026
+
+The American Rifle Company and MDT brand pages now follow Jonathan's Figma masters (ARC 10:2, MDT 106:26 in file YvT9CpFZxa1eXdwHxzrvtS). Copy is verbatim from Figma, including the tab panels held in the spec-tab component variants.
+
+New shared blocks in `src/components/house-blocks.tsx` (hero, page index, overview, two-column band, tabs, carousel, tiles, YouTube click-to-play, client-portal band, hotspots, field gallery, newsletter), styled by `src/styles/house-figma.css` with `hb-` classes so nothing collides with the older house CSS. Barlow Condensed and Inter (SIL OFL) are self-hosted in `public/fonts/figma`. Page copy and image slots live in `src/lib/arc-page.ts` and `src/lib/mdt-page.ts`; the other brand pages can be moved onto the same blocks.
+
+MDT keeps its quote form (`source: "mdt-house"`, sign-in required); LSS GEN 3 kits were added to its model list. Images are provisional picks from photography already on the site; slots with no suitable photo are empty and hold their space until the image pass. Coming Soon stays on. No pricing figures are shown.
+
+Open items for Jonathan: CDG "Bolt Face" tab has no copy in Figma (shows the bolt-face drawing already on the site); Figma heading reads "Coupe De Grâce" while the copy says "Coup De Grâce"; MDT hero photo carries the MDT logo; the MDT HNT26 hotspot artwork has an "American Rifle Company" watermark in its bottom-right corner; ARC logo file is the small stacked mark, not the 400×40 wordmark in Figma.
+
+Draft PR only; not merged or deployed. Milestone complete. Stop here.
+
+---
+
 # Checkpoint — brand hero alignment and ARC copy — 28 September 2026
 
 House heroes were letterboxed or sitting in a box that did not span the page, and the title block was a narrow centered column. American Rifle’s hero was a logo and a button.

@@ -435,6 +435,30 @@ function chassisTitle(product: MdtProduct) {
   return CHASSIS_TITLE[product.id] ?? product.name;
 }
 
+/** Silent looping clip that behaves like a GIF. React does not render the
+ * `muted` attribute, so set it on the element and start playback explicitly;
+ * browsers only autoplay muted video. The still photo shows until it plays. */
+function LoopVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
+  return (
+    <video
+      ref={(el) => {
+        if (!el) return;
+        el.muted = true;
+        el.defaultMuted = true;
+        void el.play().catch(() => undefined);
+      }}
+      src={encodeURI(src)}
+      poster={encodeURI(poster)}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-label={label}
+    />
+  );
+}
+
 const FEATURE_SET = 4;
 const FEATURE_HOLD_MS = 5000;
 
@@ -457,18 +481,7 @@ function ChassisFeatures({ features, label }: { features: MdtProduct["features"]
         <figure className="mdt-feature-quad-tile" key={tile.src}>
           <div className="mdt-feature-quad-photo">
             {tile.video ? (
-              <video
-                src={encodeURI(tile.video)}
-                poster={encodeURI(tile.src)}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                aria-label={tile.caption}
-              >
-                <img src={encodeURI(tile.src)} alt={tile.caption} />
-              </video>
+              <LoopVideo src={tile.video} poster={tile.src} label={tile.caption} />
             ) : (
               <img src={encodeURI(tile.src)} alt={tile.caption} loading="lazy" decoding="async" />
             )}

@@ -1,3 +1,14 @@
+# Checkpoint — HST, ARC and MDT image pass from Jonathan's Drive folder — 10 October 2026
+
+- HST (this branch, PR #40): the empty A30 and A30S tiles are now filled with Jonathan's square shots (5-axis machining, wire EDM raceways, plasma nitriding / A30S inspection, extractor, machinist). The Barreled Actions card has the barreled action photo plus breach, bore inspection and Lothar Walther barrel tiles. The grey band has the HST contour diagram. White-backed files were whitened to pure white so they sit flush on white.
+- ARC (PR #39): the overview uses the American Rifle Company wordmark from Drive (`/images/arc/american-rifle-company-logo-black.png`, 28px tall).
+- MDT HNT26 hot spot on /specials: corrected banner without the ARC logo, in its own PR (#41) into the live branch.
+- Grayboe (Figma only): The People's Rifle Stock, Our Vision mantra in CN colours, Made In Arizona, USA, and a new Universal Mini Chassis section with a 4-view scroller, video and rifle-brand logos. Weatherby logo left out pending Jonathan.
+
+Coming Soon stays on. PRs only; not merged or deployed by the agent. Milestone complete. Stop here.
+
+---
+
 # Checkpoint — HST Mechanik page on the Figma blocks — 10 October 2026
 
 HST now uses the shared Figma house blocks (stacked on the ARC/MDT branch, PR #39). Layout follows the Figma HST draft (306:306, ARC template); copy is Jonathan's HST brief verbatim. Hero lines stay as in Figma.

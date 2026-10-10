@@ -2,7 +2,7 @@ import type { HouseImg } from "@/components/house-blocks";
 
 /**
  * HST Mechanik page — layout from the Figma draft "HST Mechanik • Desktop" (node 306:306, ARC template);
- * copy verbatim from Jonathan's HST brief, 10 Oct 2026. Hero lines stay as in Figma.
+ * copy from Jonathan's HST brief, 10 Oct 2026, with the typo fixes he approved. Hero lines stay as in Figma.
  *
  * Image slots: provisional picks from photography already on the site.
  * src: null keeps an empty slot until the file is supplied (barreled action photo, contour diagram).
@@ -26,7 +26,7 @@ export const hstPage = {
     heading: "HAHN SYSTEMS AND\nTECHNOLOGY",
     paragraphs: [
       "Your search for uncompromising quality in hunting and shooting sports ends here.",
-      "As a weapons manufacturer that handles development, design, and Manufacturing , we are setting new standards and shaking up the market.",
+      "As a weapons manufacturer that handles development, design, and manufacturing, we are setting new standards and shaking up the market.",
       "We don't just talk about precision - we deliver it. Challenge us.",
     ],
   },
@@ -43,8 +43,8 @@ export const hstPage = {
           '• Rem. 700 Footprint (1.35" Multi Flat)',
           "• 60° opening angle (bolt throw)",
           "• Weight 880 grams",
-          '• Integral Recoil Lug recoil lug) - thickness: 6.35 mm / 0.25"',
-          "• Integral Picatinny Rail 1913 MIL-Spec) with 20 MOA forward tilt",
+          '• Integral Recoil Lug (recoil lug) - thickness: 6.35 mm / 0.25"',
+          "• Integral Picatinny Rail (1913 MIL-Spec) with 20 MOA forward tilt",
           "• Plasma nitrided surfaces for maximum durability",
           "• PVD coating (DLC) for optimum sliding properties and corrosion protection",
           "• Lock Time 1.6 ms (nominal)",
@@ -70,7 +70,7 @@ export const hstPage = {
         ].join("\n\n"),
       },
     ],
-    main: { src: `${HST}/hst-a30-custom-nation.jpg`, alt: "HST A30 action" } satisfies HouseImg,
+    main: { src: `${HST}/hst-a30-white-custom-nation.jpg`, alt: "HST A30 action" } satisfies HouseImg,
     tiles: [
       { src: `${HST}/hst-a30-rail-custom-nation.jpg`, alt: "HST A30 integral rail" },
       { src: "/images/configurator/ac-03-hst-tecnik-germany.png", alt: "HST action in its case" },
@@ -116,7 +116,7 @@ export const hstPage = {
         ].join("\n\n"),
       },
     ],
-    main: { src: `${HST}/hst-a30s-custom-nation.jpg`, alt: "HST A30S action with gold TiN bolt" } satisfies HouseImg,
+    main: { src: `${HST}/hst-a30s-white-custom-nation.jpg`, alt: "HST A30S action with gold TiN bolt" } satisfies HouseImg,
     tiles: [
       { src: `${HST}/hst-a30s-hand-custom-nation.jpg`, alt: "HST A30S in hand" },
       { src: null, alt: "HST A30S detail" },
@@ -133,7 +133,7 @@ export const hstPage = {
     id: "barreled-actions",
     heading: "BARRELED ACTIONS",
     intro:
-      "When it comes to recommendations we have listed not just our most popular builds but the exact specifications used by active professional shooters hunters across Europe and our international dealer network. Using this data we have designed what we believe is the perfect barrel to compliment your HST Action.\n\nOur barreled actions are supplied as a system with Barrel CIP Proof.",
+      "When it comes to recommendations we have listed not just our most popular builds but the exact specifications used by active professional shooters and hunters across Europe and our international dealer network. Using this data we have designed what we believe is the perfect barrel to complement your HST action.\n\nOur barreled actions are supplied as a system with Barrel CIP Proof.",
     photo: { src: null, alt: "HST barreled action" } satisfies HouseImg,
     diagram: { src: null, alt: "HST barrel contour diagram", fit: "contain" } satisfies HouseImg,
     lead: "HST recommends Lothar Walther who remain the preferred choice for shooters across Europe. We hand inspect, polish and fit the HST A30 or A30s perfectly.",
@@ -149,7 +149,7 @@ export const hstPage = {
           {
             name: '26" M24/MTU mix (~2.9 kg)',
             nickname: "The solid one",
-            text: "For anyone who shoots long distances competitively, Barrel a fairly heavy Barrel , but doesn't really like the heavy Palma contour.",
+            text: "For anyone who shoots long distances competitively, wants a fairly heavy barrel, but doesn't really like the heavy Palma contour.",
           },
         ],
       },

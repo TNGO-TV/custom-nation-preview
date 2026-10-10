@@ -4,7 +4,9 @@ HST now uses the shared Figma house blocks (stacked on the ARC/MDT branch, PR #3
 
 Sections: hero, brand index, "Hahn Systems and Technology" overview, A30 (Specifications / Manufacturing tabs), client-portal band, A30S (Specifications with bolt faces, smooth repeating and coatings / Manufacturing; Build with A30S + Current Specials), new Barreled Actions card (photo slot on the right), grey contour band (diagram slot left, Lothar Walther contours right), the existing HST quote form (`source="hst-house"`), newsletter. Long spec lists run in two columns on desktop.
 
-Waiting on files: HST barreled action photo and HST contour diagram (not in Drive or on the site); empty slots hold their space. Copy kept verbatim; suggested fixes sent to Jonathan for approval.
+Waiting on files: HST barreled action photo and HST contour diagram (not in Drive or on the site); empty slots hold their space. Jonathan approved six typo fixes (brackets on the recoil lug and Picatinny lines, "manufacturing,", "wants a fairly heavy barrel", "shooters and hunters", "complement").
+
+White-backed shots: Jonathan does not want white-backed photos on off-white. The A30/A30S stills had an off-white backdrop; whitened copies (`*-white-custom-nation.jpg`) now sit in full-height white panels on the dark bands, like the Falcon X40i layout. The grey contour band keeps its grey copy side; the diagram side is a full-bleed white panel. Grayboe is left as it is.
 
 Draft PR only; not merged or deployed. Milestone complete. Stop here.
 

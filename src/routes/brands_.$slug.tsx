@@ -13,7 +13,7 @@ import { VoereHouse } from "@/components/voere-house";
 import { salesFor } from "@/lib/brand-sales";
 import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
 import { pageHead } from "@/lib/seo";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
 
 /** Short aliases → canonical exclusive brand slugs (no invented pages). */
 const BRAND_SLUG_ALIASES: Record<string, string> = {
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/brands_/$slug")({
       `${brand?.name ?? "Brand"} | Custom Nation`,
       sales?.description ?? brand?.description ?? "",
       `/brands/${brand?.slug ?? ""}`,
-      { index: !COMING_SOON_ONLY },
+      { index: BRANDS_LIVE },
     );
   },
   component: BrandPage,

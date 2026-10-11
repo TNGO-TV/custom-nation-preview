@@ -1,6 +1,8 @@
 /** Coming Soon stays ON. To reveal FullHome publicly: flip COMING_SOON_ONLY to false — CoS/Jonathan only. */
 export const COMING_SOON_ONLY = true;
 export const PUBLIC_CLIENT_LOGIN = true;
+/** Brand pages are launched (Jonathan, 11 Oct 2026): indexable and in the sitemap, even while the homepage is Coming Soon. */
+export const BRANDS_LIVE = true;
 export const PUBLIC_OPERATIONS_IN_HEADER = false;
 
 const ALLOWED_EXACT = new Set([

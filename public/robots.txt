@@ -3,8 +3,8 @@ Allow: /
 Allow: /customise
 Allow: /usa
 Allow: /privacy
-Disallow: /brands
-Disallow: /brands/
+Allow: /brands
+Allow: /news
 Disallow: /operations
 Disallow: /operations/
 Disallow: /account

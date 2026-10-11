@@ -360,11 +360,8 @@ export function SiteFooter() {
           {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
         </div>
         <div>
-          <span className="eyebrow">LET’S CONNECT</span>
-          <a href="mailto:info@customnation.co.za">
-            info@customnation.co.za
-          </a>
-          <a href="tel:+27686373249">+27 68 637 3249</a>
+          <span className="eyebrow">STAY CONNECTED</span>
+          <FooterContacts />
           <SiteSocials />
           {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
@@ -447,11 +444,8 @@ export function ComingSoonFooter() {
           </p>
         </div>
         <div>
-          <span className="eyebrow">LET’S CONNECT</span>
-          <a href="mailto:info@customnation.co.za">
-            info@customnation.co.za
-          </a>
-          <a href="tel:+27686373249">+27 68 637 3249</a>
+          <span className="eyebrow">STAY CONNECTED</span>
+          <FooterContacts />
           <a
             href="https://www.instagram.com/customnationsa/"
             target="_blank"
@@ -467,6 +461,32 @@ export function ComingSoonFooter() {
         <LegalFooterLinks />
       </div>
     </footer>
+  );
+}
+
+/** Footer "Stay connected" numbers and email (Jonathan, 10 Oct 2026). */
+const FOOTER_PHONES = [
+  { label: "+27 68 637 3249", note: "All product or order enquiries", href: "tel:+27686373249" },
+  { label: "+27 83 922 4211", note: "Whatsapp Only: South Africa", href: "https://wa.me/27839224211" },
+  { label: "+1 404 621 8126", note: "Whatsapp Only: USA", href: "https://wa.me/14046218126" },
+] as const;
+
+function FooterContacts() {
+  return (
+    <>
+      {FOOTER_PHONES.map((p) => (
+        <a
+          key={p.label}
+          className="footer-phone"
+          href={p.href}
+          {...(p.href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          <span>{p.label}</span>
+          <small>{p.note}</small>
+        </a>
+      ))}
+      <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
+    </>
   );
 }
 

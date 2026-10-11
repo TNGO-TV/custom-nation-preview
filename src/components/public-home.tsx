@@ -27,16 +27,16 @@ const MANTRA = "Our mantra has not changed no matter who tries to deter us: Brea
 const INTRODUCTION =
   "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.";
 
-const BRAND_TILES: { slug: HomeBrandSlug; name: string; line: string }[] = [
-  { slug: "hardy", name: "Hardy Rifles", line: "Precision-crafted hunting rifles." },
-  { slug: "grayboe", name: "Grayboe Rifle Stocks", line: "The people’s riflestock." },
-  { slug: "kroseg", name: "Kroseg Precision", line: "Carbon-fibre stocks from New Zealand." },
-  { slug: "mdt", name: "MDT", line: "DRT, ACC Elite, ACC Premier GEN2, HNT26, and TIMBR CORE." },
-  { slug: "american-rifle-company", name: "American Rifle Company", line: "Dispatching the competition." },
-  { slug: "international-barrels", name: "IBI Precision Systems", line: "When winning matters." },
-  { slug: "voere", name: "Voere Rifles", line: "Tradition. Technology." },
-  { slug: "hst-mechanik", name: "HST Mechanik", line: "We don’t just talk about precision — we deliver it." },
-  { slug: "falcon-optics", name: "Falcon Optical Systems", line: "Built to compete." },
+const BRAND_TILES: { slug: HomeBrandSlug; name: string }[] = [
+  { slug: "hardy", name: "Hardy Rifles" },
+  { slug: "grayboe", name: "Grayboe Rifle Stocks" },
+  { slug: "kroseg", name: "Kroseg Precision" },
+  { slug: "mdt", name: "MDT" },
+  { slug: "american-rifle-company", name: "American Rifle Company" },
+  { slug: "international-barrels", name: "IBI Precision Systems" },
+  { slug: "voere", name: "Voere Rifles" },
+  { slug: "hst-mechanik", name: "HST Mechanik" },
+  { slug: "falcon-optics", name: "Falcon Optical Systems" },
 ];
 
 type Point = { text: string; Icon: ComponentType<LucideProps> };
@@ -168,7 +168,6 @@ export function PublicHome() {
                 <Link className="home-brand-card" href={`/brands/${tile.slug}`}>
                   <ImageWell image={HOME_IMAGES.brands[tile.slug]} className="home-brand-card-photo" />
                   <h3>{tile.name}</h3>
-                  <p>{tile.line}</p>
                 </Link>
               </li>
             ))}

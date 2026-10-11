@@ -152,10 +152,8 @@ function useTurnstile() {
           setToken(value);
         },
         "expired-callback": () => setToken(""),
-        "error-callback": () => {
-          setToken("");
-          setFailed(true);
-        },
+        // Turnstile retries transient errors itself; only a script that never loads counts as failed.
+        "error-callback": () => setToken(""),
       });
     });
     return () => {

@@ -1,9 +1,18 @@
 import {
   useState,
   type FormEvent } from "react";
-import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
+import { FilmPlayer } from "@/components/brand-editorial";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
-import { Link } from "@/components/site-chrome";
+import {
+  BarHeading,
+  GearBand,
+  HouseHero,
+  HouseNewsletter,
+  HousePageIndex,
+  PhotoCarousel,
+  SpecTabs,
+  useHashScroll,
+} from "@/components/house-blocks";
 import {
   hardyDifference,
   hardyDifferencePhoto,
@@ -13,149 +22,55 @@ import {
   hardyHybridBanner,
   hardyImageSize,
   hardyModels,
+  hardyOverviewHeading,
   hardyQuoteAccessories,
   hardyQuoteActions,
   hardyQuoteColours,
   hardyQuoteModels,
   hardySlogan,
-  type HardyFrame,
   type HardyModel,
 } from "@/lib/hardy-house";
 import type { Brand } from "@/lib/catalogue";
 
-const MODEL_TABS = [
-  { id: "intro", label: "Intro" },
-  { id: "specs", label: "Specifications" },
-  { id: "features", label: "Features" },
-] as const;
+/** Hardy Rifle — Figma "Hardy Rifle • Desktop — DRAFT (MDT template)" (311:306), 11 Oct 2026. */
 
-type ModelTab = (typeof MODEL_TABS)[number]["id"];
-type DifferenceId = (typeof hardyDifference)[number]["id"];
-
-function photoSrc(src: string) {
-  return encodeURI(src);
-}
-
-function HardySlider({ frames, label, alt }: { frames: readonly HardyFrame[]; label: string; alt: string }) {
-  const [index, setIndex] = useState(0);
-  const count = frames.length;
-  const frame = frames[Math.min(index, Math.max(count - 1, 0))];
-  if (!frame) return null;
-  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
-
+function ModelBand({ model, tone }: { model: HardyModel; tone: "white" | "light" }) {
+  const slides = model.photos.map((frame) => ({ src: frame.src ?? null, alt: model.headline, fit: "contain" as const }));
   return (
-    <div className="hardy-slider" role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="hardy-slider-frame">
-        {frame.src ? (
-          <img
-            src={photoSrc(frame.src)}
-            alt={alt}
-            loading="lazy"
-            decoding="async"
-            width={frame.width}
-            height={frame.height}
-          />
-        ) : (
-          <p className="hardy-missing">{frame.missing}</p>
-        )}
-        {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className="hardy-slider-arrow is-prev"
-              aria-label="Previous photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(-1)}
-            >
-            </button>
-            <button
-              type="button"
-              className="hardy-slider-arrow is-next"
-              aria-label="Next photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(1)}
-            >
-            </button>
-          </>
-        ) : null}
-      </div>
-      <p className="hardy-slider-count">
-        {index + 1} of {count}
-      </p>
-    </div>
-  );
-}
-
-function HardyModelBlock({ model }: { model: HardyModel }) {
-  const [tab, setTab] = useState<ModelTab>("intro");
-  return (
-    <article id={model.id} className="hardy-model" aria-label={model.headline}>
-      <div className="hardy-model-copy">
-        <h3 className="hardy-logo-title">
-          <img
-            src={photoSrc(model.logo)}
-            alt={model.headline}
-            loading="lazy"
-            decoding="async"
-            {...hardyImageSize(model.logo)}
-          />
-        </h3>
-        <div className="house-tablist" role="tablist" aria-label={`${model.headline} details`}>
-          {MODEL_TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`${model.id}-${item.id}-tab`}
-              aria-selected={tab === item.id}
-              aria-controls={`${model.id}-${item.id}-panel`}
-              className={tab === item.id ? "selected" : undefined}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setTab(item.id)}
-            >
-              {item.label}
-            </button>
+    <section id={model.id} className={`hh-model is-${tone}`} aria-label={model.headline}>
+      <div className="hh-model-copy">
+        <img className="hh-model-logo" src={encodeURI(model.logo)} alt="" aria-hidden="true" loading="lazy" decoding="async" {...hardyImageSize(model.logo)} />
+        <BarHeading>{model.headline}</BarHeading>
+        <div className="hb-copy">
+          {model.intro.map((paragraph) => (
+            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
           ))}
         </div>
-        <div
-          className="house-tab-panel"
-          role="tabpanel"
-          id={`${model.id}-${tab}-panel`}
-          aria-labelledby={`${model.id}-${tab}-tab`}
-        >
-          {tab === "intro" ? (
-            <>
-              <div className="hardy-intro">
-                {model.intro.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-              </div>
-            </>
-          ) : null}
-          {tab === "specs" ? (
-            <dl className="hardy-spec">
-              {model.specs.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {tab === "features" ? (
-            <div className="hardy-features">
-              {model.features.map((feature) => (
-                <article key={feature.title}>
-                  <h4>{feature.title}</h4>
-                  <p>{feature.body}</p>
-                </article>
-              ))}
-            </div>
-          ) : null}
-        </div>
       </div>
-      <HardySlider frames={model.photos} label={model.headline} alt={model.headline} />
-    </article>
+      <div className="hh-model-media">
+        <PhotoCarousel slides={slides} label={`${model.headline} photos`} />
+      </div>
+      <div className="hh-specs">
+        <p className="hh-label">SPECIFICATIONS</p>
+        <dl>
+          {model.specs.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="hh-features">
+        <p className="hh-label">FEATURES</p>
+        {model.features.map((feature) => (
+          <article key={feature.title}>
+            <h4>{feature.title}</h4>
+            <p>{feature.body}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -339,117 +254,80 @@ function HardyQuote({ brandSlug }: { brandSlug: string }) {
 }
 
 export function HardyHouse({ brand }: { brand: Brand }) {
-  const [difference, setDifference] = useState<DifferenceId>("process");
-  const panel = hardyDifference.find((item) => item.id === difference) ?? hardyDifference[0];
-
+  useHashScroll();
   return (
-    <main id="main" className="brand-house house-hardy">
-      <section className="hardy-hero" aria-label={hardyHero.headline}>
-        <img
-          className="hardy-hero-image"
-          src={photoSrc(hardyHeroImage)}
-          alt={hardyHero.headline}
-          fetchPriority="high"
-          {...hardyImageSize(hardyHeroImage)}
-        />
-        <div className="hardy-hero-shade" aria-hidden="true" />
-        <div className="wrap hardy-hero-copy">
-          <h1>{hardyHero.headline}</h1>
+    <main id="main" className="hb-page hb-hardy">
+      <HouseHero
+        country="NEW ZEALAND"
+        title={hardyHero.headline}
+        tagline=""
+        cta={{ label: "Build with Hardy", href: "/customise?lock=hardy" }}
+        image={{ src: hardyHeroImage, alt: hardyHero.headline }}
+      />
+      <HousePageIndex slug={brand.slug || "hardy"} current={hardyHero.headline} />
+
+      <section className="hb-overview hh-overview" aria-labelledby="hh-heading">
+        <div className="hb-overview-head">
+          <img className="hb-overview-logo hh-logo" src="/images/brands/hardy.png" alt="Hardy Rifles" width={220} height={80} />
+          <p className="hh-eyebrow">{hardyOverviewHeading.eyebrow}</p>
+          <h2 id="hh-heading">{hardyOverviewHeading.heading}</h2>
+        </div>
+        <div className="hb-overview-copy">
+          <p>{hardyHero.body}</p>
         </div>
       </section>
 
-      <p className="house-tagline-band">
-        <span className="wrap">{hardySlogan}</span>
-      </p>
+      <p className="hh-slogan">“{hardySlogan}”</p>
 
-      <div className="hardy-column hardy-body">
-        <div className="house-logo-slot hardy-brand-logo-slot">
-          <img src="/images/brands/hardy.png" alt="Hardy Rifles" width={220} height={80} />
-        </div>
-        <section className="hardy-opening house-opening" aria-label="About Hardy Rifles">
-          <p>{hardyHero.body}</p>
-        </section>
-        <section className="hardy-section" aria-label="THE HARDY DIFFERENCE">
-          <h2 className="hardy-section-title">
-            <span className="hardy-rule" aria-hidden="true" />
-            THE HARDY DIFFERENCE
-          </h2>
-          <div className="house-tablist" role="tablist" aria-label="THE HARDY DIFFERENCE">
-            {hardyDifference.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                id={`hardy-difference-${item.id}-tab`}
-                aria-selected={difference === item.id}
-                aria-controls={`hardy-difference-${item.id}-panel`}
-                className={difference === item.id ? "selected" : undefined}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => setDifference(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <div
-            className="hardy-difference"
-            role="tabpanel"
-            id={`hardy-difference-${panel.id}-panel`}
-            aria-labelledby={`hardy-difference-${panel.id}-tab`}
-          >
-            <div className="hardy-difference-copy">
-              <p>{panel.body}</p>
-            </div>
-            <figure className="hardy-difference-photo">
-              <div className="hardy-slider-frame">
-                <img
-                  src={photoSrc(hardyDifferencePhoto)}
-                  alt="THE HARDY DIFFERENCE"
-                  loading="lazy"
-                  decoding="async"
-                  {...hardyImageSize(hardyDifferencePhoto)}
-                />
-              </div>
+      <GearBand
+        id="difference"
+        tone="dark"
+        label="The Hardy difference"
+        copy={
+          <>
+            <h2 className="hh-band-heading">THE HARDY DIFFERENCE</h2>
+            <SpecTabs label="The Hardy difference" tabs={hardyDifference.map((item) => ({ label: item.label, body: item.body }))} />
+          </>
+        }
+        media={
+          <img
+            className="hh-difference-photo"
+            src={encodeURI(hardyDifferencePhoto)}
+            alt="Hardy rifle in the forest"
+            loading="lazy"
+            decoding="async"
+            {...hardyImageSize(hardyDifferencePhoto)}
+          />
+        }
+      />
+
+      <section className="hh-lineup-head" aria-label="The Hardy rifle line up">
+        <h2 className="hh-band-heading is-ink">THE HARDY RIFLE LINE UP</h2>
+      </section>
+      {hardyModels.map((model, index) => (
+        <div key={model.id}>
+          <ModelBand model={model} tone={index % 2 === 0 ? "white" : "light"} />
+          {model.id === "hybrid" ? (
+            <figure className="hh-banner">
+              <img src={encodeURI(hardyHybridBanner)} alt="Hardy Hybrid" loading="lazy" decoding="async" {...hardyImageSize(hardyHybridBanner)} />
             </figure>
-          </div>
-        </section>
+          ) : null}
+        </div>
+      ))}
 
-        <section className="hardy-section" aria-label="THE HARDY RIFLE LINE UP">
-          <h2>THE HARDY RIFLE LINE UP</h2>
-          {hardyModels.map((model) => (
-            <div key={model.id}>
-              <HardyModelBlock model={model} />
-              {model.id === "hybrid" ? (
-                <figure className="hardy-banner">
-                  <img
-                    src={photoSrc(hardyHybridBanner)}
-                    alt={model.headline}
-                    loading="lazy"
-                    decoding="async"
-                    {...hardyImageSize(hardyHybridBanner)}
-                  />
-                </figure>
-              ) : null}
-            </div>
+      <section className="hh-class" aria-labelledby="hh-class-heading">
+        <h2 id="hh-class-heading" className="hh-band-heading">CLASS HARDY</h2>
+        <div className="hh-films hardy-films">
+          {hardyFilms.map((film) => (
+            <FilmPlayer key={film.url} item={film} />
           ))}
-        </section>
+        </div>
+      </section>
 
-        <section id="quote" className="hardy-section hardy-quote-row" aria-label="GET YOUR QUOTE">
-          <HardyQuote brandSlug={brand.slug} />
-          <aside className="hardy-class" aria-label="Class Hardy.">
-            <h2 className="hardy-name">
-              <span className="hardy-rule" aria-hidden="true" />
-              Class Hardy.
-            </h2>
-            <div className="hardy-films">
-              {hardyFilms.map((film) => (
-                <FilmPlayer key={film.url} item={film} />
-              ))}
-            </div>
-          </aside>
-        </section>
-      </div>
-      <BrandHouseClose href="/customise" label="Build your rifle" />
+      <section id="quote" className="hh-quote-wrap" aria-label="Get your quote">
+        <HardyQuote brandSlug={brand.slug} />
+      </section>
+      <HouseNewsletter />
     </main>
   );
 }

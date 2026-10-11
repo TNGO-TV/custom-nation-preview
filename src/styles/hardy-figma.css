@@ -1,0 +1,62 @@
+/* Hardy Rifle — Figma 311:306 (MDT template), 11 Oct 2026. Built on house-figma.css. */
+.hb-hardy .hh-logo { width: 220px; height: 80px; object-fit: contain; object-position: left center; }
+.hb-page .hh-eyebrow { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
+.hb-page .hh-slogan {
+  margin: 0; padding: 72px var(--hb-pad); background: var(--hb-light); text-align: center;
+  font-family: var(--hb-display); font-weight: 600; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; color: #111814;
+}
+.hb-page .hh-band-heading {
+  margin: 0 0 28px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 3.9vw, 56px);
+  line-height: 1; text-transform: uppercase; color: var(--hb-cream);
+}
+.hb-page .hh-band-heading.is-ink { color: #111814; margin: 0; }
+.hh-difference-photo { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 420px; }
+.hh-lineup-head { background: #fff; padding: 96px var(--hb-pad) 0; }
+
+.hh-model { padding: 72px var(--hb-pad) 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
+.hh-model.is-white { background: #fff; }
+.hh-model.is-light { background: var(--hb-light); }
+.hh-model-logo { width: 220px; height: auto; display: block; margin-bottom: 20px; }
+.hh-model-copy .hb-bar-heading { margin-bottom: 20px; font-size: clamp(30px, 2.9vw, 42px); text-transform: uppercase; }
+.hb-hardy .hh-model .hb-carousel-photo { background: #fff; aspect-ratio: 3 / 2; }
+.hh-specs { background: var(--hb-index); padding: 28px 32px; }
+.hh-model.is-light .hh-specs { background: #fff; }
+.hb-page .hh-label { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
+.hh-specs dl { margin: 0; display: grid; gap: 14px; }
+.hh-specs dt { font-family: var(--hb-display); font-weight: 600; font-size: 18px; text-transform: uppercase; color: #111814; }
+.hh-specs dd { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--hb-muted); }
+.hh-features { display: grid; gap: 18px; align-content: start; }
+.hb-page .hh-features h4 { margin: 0 0 4px; font-family: var(--hb-display); font-weight: 600; font-size: 18px; color: #111814; }
+.hb-page .hh-features p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--hb-muted); }
+.hh-banner { margin: 0; background: #111814; }
+.hh-banner img { width: 100%; height: auto; display: block; }
+
+.hh-class { background: var(--hb-ink); padding: 96px var(--hb-pad); }
+.hh-films { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.hb-hardy .hh-films .library-film { margin: 0; min-width: 0; }
+.hb-hardy .hh-films .library-player { width: 100%; aspect-ratio: 9 / 16; }
+.hb-hardy .hh-films .film-load { background-size: cover; background-position: center; min-height: 0; height: 100%; }
+.hb-hardy .hh-films .library-player-copy h3 { margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: var(--hb-muted-dark); }
+
+.hh-quote-wrap { background: var(--hb-light); padding: 96px var(--hb-pad); }
+.hh-quote-wrap .hardy-quote { max-width: 760px; }
+.hb-page .hh-quote-wrap .hardy-quote h2 { margin: 0 0 24px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 3.9vw, 56px); color: #111814; }
+.hb-hardy .hardy-quote .field-help, .hb-hardy .hardy-quote .hardy-quote-status { margin: 0; color: var(--hb-muted); }
+
+@media (max-width: 1100px) {
+  .hh-films { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1000px) {
+  .hh-model { grid-template-columns: 1fr; gap: 32px; }
+}
+@media (max-width: 640px) {
+  .hh-model, .hh-class, .hh-quote-wrap { padding: 56px var(--hb-pad); }
+  .hh-lineup-head { padding: 56px var(--hb-pad) 0; }
+  .hh-films { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.hb-hardy .hardy-quote-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--hb-index); background: #fff; font-size: 14px; }
+.hb-hardy .hardy-quote-choice input[type="radio"], .hb-hardy .hardy-quote-choice input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--hb-red); }
+.hb-hardy .hardy-quote select, .hb-hardy .hardy-quote input:not([type="radio"]):not([type="checkbox"]) { width: 100%; min-height: 48px; background: #fff; }
+.hb-hardy .hardy-quote fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.hb-hardy .hardy-quote fieldset legend { margin-bottom: 8px; padding: 0; }
+.hb-hardy .hh-films .film-load > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }

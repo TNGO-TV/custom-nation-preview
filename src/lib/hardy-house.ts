@@ -7,6 +7,9 @@ export const hardyHero = {
   body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
 };
 
+/** Figma 311:306 overview heading (kept in data; the component never hard-codes it). */
+export const hardyOverviewHeading = { eyebrow: "HARDY RIFLES", heading: "PRECISION CRAFTED HUNTING RIFLES" } as const;
+
 export const hardySlogan =
   "Lead from the front, relentless innovation with a commitment to service & quality.";
 

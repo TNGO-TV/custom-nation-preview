@@ -8,7 +8,10 @@ export type ClientSession = {
   phone: string;
   city: string;
   verified: boolean;
-  /** Alias of `verified`, kept for older components. */
+  /** True once WhatsApp codes are switched on for the site. */
+  whatsappRequired?: boolean;
+  whatsappVerified?: boolean;
+  /** Ready to request quotes: email confirmed, plus WhatsApp when it is switched on. */
   phone_verified: boolean;
 };
 
@@ -49,6 +52,9 @@ export function ClientAuthGate({ children, onReady }: { children: ReactNode; onR
     if (user?.verified) onReady?.(user);
   }, [user, onReady]);
   if (loading) return <div className="wrap loading-panel">Checking your details…</div>;
+  if (user?.verified && user.whatsappRequired && !user.whatsappVerified) {
+    return <WhatsAppVerify user={user} onDone={() => void refresh()} />;
+  }
   if (user?.verified) return <>{children}</>;
   return (
     <>
@@ -166,7 +172,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </label>
             <label className="field">
-              Mobile (South Africa)
+              WhatsApp number (South Africa)
               <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="082 000 0000" inputMode="tel" />
             </label>
             <label className="field">
@@ -245,6 +251,116 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
         )}
         <p className="field-help" style={{ marginTop: 18 }}>
           Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Second step once WhatsApp codes are on: confirm the number with a code sent on WhatsApp. */
+function WhatsAppVerify({ user, onDone }: { user: ClientSession; onDone: () => void }) {
+  const [phone, setPhone] = useState(user.phone ? `0${user.phone.replace(/^27/, "")}` : "");
+  const [code, setCode] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function send(event?: { preventDefault: () => void }) {
+    event?.preventDefault();
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const json = await post("/api/auth/whatsapp/send", { phone });
+      setSentTo(json.sentTo || phone);
+      setCode("");
+      if (sentTo) setNotice("A new code is on its way.");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirm(event: { preventDefault: () => void }) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await post("/api/auth/whatsapp/verify", { code });
+      onDone();
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="wrap configurator">
+      <div className="configurator-complete" style={{ maxWidth: 560, margin: "0 auto" }}>
+        <div className="eyebrow">
+          <span className="red-line" />
+          ONE LAST STEP
+        </div>
+        <h2>{sentTo ? "CHECK WHATSAPP." : "CONFIRM YOUR WHATSAPP."}</h2>
+        <p>
+          {sentTo
+            ? `We sent a 6-digit code to ${sentTo} on WhatsApp. It expires in 15 minutes.`
+            : `Thanks ${user.name.split(" ")[0] || ""}, your email is confirmed. We confirm every client’s WhatsApp number before quotes and orders, so we can reach you about your build.`}
+        </p>
+        {error ? (
+          <div className="notice error" role="alert">
+            {error}
+          </div>
+        ) : null}
+        {notice ? (
+          <div className="notice success" role="status">
+            {notice}
+          </div>
+        ) : null}
+        {!sentTo ? (
+          <form className="studio-fields" onSubmit={send}>
+            <label className="field">
+              WhatsApp number (South Africa)
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="082 000 0000" inputMode="tel" />
+            </label>
+            <button className="button red" disabled={busy} type="submit">
+              {busy ? "Sending…" : "Send me a WhatsApp code"}
+            </button>
+          </form>
+        ) : (
+          <form className="studio-fields" onSubmit={confirm}>
+            <label className="field">
+              6-digit code
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+              />
+            </label>
+            <button className="button red" disabled={busy || code.length !== 6} type="submit">
+              {busy ? "Checking…" : "Confirm and continue"}
+            </button>
+            <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+              <button className="text-link" type="button" disabled={busy} onClick={() => void send()}>
+                Send a new code
+              </button>
+              <button className="text-link" type="button" onClick={() => { setSentTo(""); setError(""); setNotice(""); }}>
+                Use a different number
+              </button>
+            </div>
+          </form>
+        )}
+        <p className="field-help" style={{ marginTop: 18 }}>
+          Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.{" "}
+          <button className="text-link" type="button" onClick={() => void signOutClient()}>
+            Sign out
+          </button>
         </p>
       </div>
     </div>

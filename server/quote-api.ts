@@ -3,7 +3,7 @@ import { brandSlugForTileCode, canonicalBrandTileLines, quoteLineCode } from "..
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices";
 import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
-import { publicClient, sessionClient as signedInClient } from "./client-session";
+import { canRequestQuotes, publicClient, sessionClient as signedInClient } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { notifyStaff, sendMail } from "./mailer";
 
@@ -576,6 +576,12 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     return json(401, {
       error: "Register and sign in before requesting a quote.",
       code: "CLIENT_SIGNIN_REQUIRED",
+    });
+  }
+  if (!canRequestQuotes(portal)) {
+    return json(403, {
+      error: "Confirm your WhatsApp number in your client space before requesting a quote.",
+      code: "WHATSAPP_REQUIRED",
     });
   }
 

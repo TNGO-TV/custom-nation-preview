@@ -30,6 +30,7 @@ const client = {
 
 /** Every email the Worker tries to send, captured instead of calling Hostinger. */
 let outbox = [];
+let waOutbox = [];
 let mailUp = true;
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init = {}) => {
@@ -37,6 +38,12 @@ globalThis.fetch = async (url, init = {}) => {
     if (!mailUp) return new Response(JSON.stringify({ error: "down" }), { status: 503 });
     outbox.push(JSON.parse(String(init.body || "{}")));
     return new Response(null, { status: 204 });
+  }
+  if (String(url).startsWith("https://graph.facebook.com/")) {
+    const message = JSON.parse(String(init.body || "{}"));
+    if (message.to === "27829999999") return new Response(JSON.stringify({ error: { code: 131026 } }), { status: 400 });
+    waOutbox.push(message);
+    return Response.json({ messages: [{ id: "wamid.test" }] });
   }
   throw new Error(`Unexpected network call in test: ${url}`);
 };
@@ -79,13 +86,14 @@ async function signUp(db, details = client) {
 describe("client sign-in, portal and workspace safety", { concurrency: false }, () => {
   beforeEach(() => {
     outbox = [];
+    waOutbox = [];
     mailUp = true;
     configureWorker();
   });
 
   test("the access gate opens only client, newsletter and auth routes", async () => {
     assert.equal(await accessResponse(req("/api/auth/me"), { env }), null);
-    for (const path of ["/api/auth/register", "/api/auth/code", "/api/auth/verify", "/api/auth/sign-out", "/api/newsletter", "/api/client/messages"]) {
+    for (const path of ["/api/auth/register", "/api/auth/code", "/api/auth/verify", "/api/auth/sign-out", "/api/auth/whatsapp/send", "/api/auth/whatsapp/verify", "/api/newsletter", "/api/client/messages"]) {
       assert.equal(await accessResponse(req(path, { method: "POST", origin: ORIGIN }), { env }), null, path);
       const cross = await accessResponse(req(path, { method: "POST", origin: "https://attacker.example" }), { env });
       assert.equal(cross.status, 403, path);
@@ -296,6 +304,60 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     const staffView = await readStaffWorkspace(db, staff);
     assert.equal(staffView.sessions, undefined);
     assert.equal(staffView.otps, undefined);
+  });
+
+  test("WhatsApp confirmation gates quotes once it is switched on", async () => {
+    const db = await workspaceD1();
+    const quote = (cookie) =>
+      handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, cookie, body: { lines: [{ name: "Barrel", qty: 1 }], message: "Build" } }), null);
+    const jane = await signUp(db);
+    assert.equal(jane.user.phone_verified, true, "email-only while WhatsApp is off");
+    assert.equal(jane.user.whatsappRequired, false);
+
+    Object.assign(workerEnv, { WHATSAPP_TOKEN: "wa-token", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_OTP_TEMPLATE: "cn_code" });
+    const me = await (await handleClientAuthApi(db, req("/api/auth/me", { cookie: jane.cookie }))).json();
+    assert.equal(me.user.verified, true);
+    assert.equal(me.user.whatsappRequired, true);
+    assert.equal(me.user.phone_verified, false);
+    const blocked = await quote(jane.cookie);
+    assert.equal(blocked.status, 403);
+    assert.equal((await blocked.json()).code, "WHATSAPP_REQUIRED");
+
+    // Signed-out callers can't trigger messages.
+    const anon = await handleClientAuthApi(db, req("/api/auth/whatsapp/send", { method: "POST", origin: ORIGIN, body: {} }));
+    assert.equal(anon.status, 401);
+    // A number that isn't on WhatsApp fails cleanly and leaves no code behind.
+    const bad = await handleClientAuthApi(db, req("/api/auth/whatsapp/send", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { phone: "082 999 9999" } }));
+    assert.equal(bad.status, 502);
+    assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_client_codes").get().n, 0);
+
+    const sent = await handleClientAuthApi(db, req("/api/auth/whatsapp/send", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { phone: "083 111 2222" } }));
+    assert.equal(sent.status, 200, await sent.clone().text());
+    const sentBody = await sent.json();
+    assert.equal(waOutbox.length, 1);
+    assert.equal(waOutbox[0].to, "27831112222");
+    assert.equal(waOutbox[0].template.name, "cn_code");
+    const code = waOutbox[0].template.components[0].parameters[0].text;
+    assert.match(code, /^\d{6}$/);
+    assert.equal(JSON.stringify(sentBody).includes(code), false);
+    const again = await handleClientAuthApi(db, req("/api/auth/whatsapp/send", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { phone: "083 111 2222" } }));
+    assert.equal(again.status, 429, "one-minute cooldown");
+
+    const wrong = await handleClientAuthApi(db, req("/api/auth/whatsapp/verify", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { code: "000000" } }));
+    assert.equal(wrong.status, 400);
+    const ok = await handleClientAuthApi(db, req("/api/auth/whatsapp/verify", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { code } }));
+    assert.equal(ok.status, 200, await ok.clone().text());
+    const user = (await ok.json()).user;
+    assert.equal(user.whatsappVerified, true);
+    assert.equal(user.phone_verified, true);
+    assert.equal(user.phone, "27831112222");
+    assert.ok(outbox.some((mail) => mail.subject.includes("WhatsApp confirmed")));
+    assert.equal((await quote(jane.cookie)).status, 200);
+
+    // The same WhatsApp number can't be confirmed on a second account.
+    const bob = await signUp(db, { ...client, fullName: "Bob Other", email: "bob@example.com", phone: "0821234567" });
+    const taken = await handleClientAuthApi(db, req("/api/auth/whatsapp/send", { method: "POST", origin: ORIGIN, cookie: bob.cookie, body: { phone: "083 111 2222" } }));
+    assert.equal(taken.status, 409);
   });
 
   test("marking a quote 'quoted' stores the amount and emails the client", async () => {

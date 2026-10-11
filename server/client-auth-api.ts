@@ -19,6 +19,7 @@ import {
 } from "./client-session";
 import { commitWorkspace, loadWorkspace } from "./workspace-row";
 import { findOrCreateCnPartner, odooConfigured } from "./odoo-cn";
+import { sendWhatsAppCode, whatsappConfigured } from "./whatsapp";
 
 const MAX_AUTH_BODY = 16384;
 const CODE_MINUTES = 15;
@@ -258,6 +259,92 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
   return json(200, { ok: true, user: publicClient(client) }, [sessionCookie(request, token, CLIENT_SESSION_DAYS * 24 * 60 * 60)]);
 }
 
+
+/* ---------- WhatsApp number check (after email sign-in) ---------- */
+
+const waKey = (clientId: string) => `wa:${clientId}`;
+const waHash = (clientId: string, phone: string, code: string) => hmacHex(`client-wa:${clientId}:${phone}:${code}`);
+
+async function signedInOrThrow(db: D1Database, request: Request) {
+  const client = await sessionClient(db, request);
+  if (!client) throw new AuthError("Please sign in first.", 401);
+  return client;
+}
+
+async function sendWhatsAppVerification(db: D1Database, request: Request, body: Record<string, unknown>) {
+  if (!whatsappConfigured()) throw new AuthError("WhatsApp confirmation isn’t switched on yet.", 503);
+  const client = await signedInOrThrow(db, request);
+  const phone = saPhone(body.phone ?? client.phone);
+  if (!phone) throw new AuthError("Enter your South African WhatsApp number, e.g. 082 000 0000.");
+  const state = await loadWorkspace(db);
+  const taken = (state.clients as ClientRecord[]).find((item) => item.id !== client.id && item.phone === phone && item.whatsapp_verified);
+  if (taken) throw new AuthError("That WhatsApp number is already confirmed on another account. Contact the team to merge them.", 409);
+  await hit(db, `wa-ip:${clientIp(request)}`, 12, 3600, "Too many requests from this connection. Please try again in an hour.");
+  await hit(db, `wa-client:${client.id}`, 5, 3600, "Too many codes requested. Please try again in an hour.");
+  await hit(db, `wa-phone:${phone}`, 5, 3600, "Too many codes sent to this number. Please try again in an hour.");
+  const recent = await db.prepare("SELECT created_at FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).first<{ created_at: string }>();
+  if (recent && Date.parse(recent.created_at) > Date.now() - 60_000) {
+    throw new AuthError("A code was sent less than a minute ago. Check WhatsApp, or wait a minute to request another.", 429);
+  }
+  const code = oneTimeCode();
+  const now = new Date();
+  await db
+    .prepare(
+      `INSERT INTO cn_client_codes (email, client_id, code_hash, attempts, pending_json, created_at, expires_at)
+       VALUES (?, ?, ?, 0, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET client_id = excluded.client_id, code_hash = excluded.code_hash, attempts = 0,
+         pending_json = excluded.pending_json, created_at = excluded.created_at, expires_at = excluded.expires_at`,
+    )
+    .bind(waKey(client.id), client.id, await waHash(client.id, phone, code), JSON.stringify({ phone }), now.toISOString(), new Date(now.getTime() + CODE_MINUTES * 60 * 1000).toISOString())
+    .run();
+  const sent = await sendWhatsAppCode(phone, code);
+  if (!sent.ok) {
+    await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
+    console.error(`[auth] WhatsApp code not sent (${sent.error})`);
+    throw new AuthError("We couldn’t send a WhatsApp message to that number. Check it’s the number you use on WhatsApp.", 502);
+  }
+  return json(200, { ok: true, sentTo: `+${phone.slice(0, 4)} ••• ${phone.slice(-3)}` });
+}
+
+async function verifyWhatsApp(db: D1Database, request: Request, body: Record<string, unknown>) {
+  const client = await signedInOrThrow(db, request);
+  const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
+  await hit(db, `verify-ip:${clientIp(request)}`, 30, 3600);
+  const row = await db
+    .prepare("SELECT code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
+    .bind(waKey(client.id))
+    .first<{ code_hash: string; attempts: number; pending_json: string | null; expires_at: string }>();
+  if (!row || Date.parse(row.expires_at) < Date.now()) throw new AuthError("That code has expired. Request a new one.");
+  if (row.attempts >= MAX_ATTEMPTS) throw new AuthError("Too many attempts. Request a new code.");
+  let phone = "";
+  try {
+    phone = String((JSON.parse(row.pending_json || "{}") as { phone?: string }).phone || "");
+  } catch {
+    phone = "";
+  }
+  if (!phone || entered.length !== 6 || !hashEquals(await waHash(client.id, phone, entered), row.code_hash)) {
+    await db.prepare("UPDATE cn_client_codes SET attempts = attempts + 1 WHERE email = ?").bind(waKey(client.id)).run();
+    throw new AuthError("That code is not correct.");
+  }
+  const updated = await commitWorkspace(db, (state) => {
+    const clients = state.clients as ClientRecord[];
+    if (clients.some((item) => item.id !== client.id && item.phone === phone && item.whatsapp_verified)) {
+      throw new AuthError("That WhatsApp number is already confirmed on another account. Contact the team to merge them.", 409);
+    }
+    const record = clients.find((item) => item.id === client.id);
+    if (!record) throw new AuthError("Please sign in first.", 401);
+    record.phone = phone;
+    record.whatsapp_verified = true;
+    record.whatsapp_verified_at = new Date().toISOString();
+    return { ...record };
+  });
+  await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
+  await notifyStaff(`WhatsApp confirmed: ${updated.name}`, [
+    `${updated.name} (${updated.email}) confirmed WhatsApp number +${phone} and can now request quotes.`,
+  ]);
+  return json(200, { ok: true, user: publicClient(updated) });
+}
+
 async function routeClientAuth(db: D1Database, request: Request): Promise<Response> {
   const path = requestPath(request);
   if (path === "/api/auth/me") {
@@ -275,6 +362,8 @@ async function routeClientAuth(db: D1Database, request: Request): Promise<Respon
   if (path === "/api/auth/register") return register(db, request, body);
   if (path === "/api/auth/code" || path === "/api/auth/otp") return requestSignInCode(db, request, body);
   if (path === "/api/auth/verify") return verify(db, request, body);
+  if (path === "/api/auth/whatsapp/send") return sendWhatsAppVerification(db, request, body);
+  if (path === "/api/auth/whatsapp/verify") return verifyWhatsApp(db, request, body);
   return json(404, { error: "Not found." });
 }
 

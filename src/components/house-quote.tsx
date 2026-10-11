@@ -95,7 +95,15 @@ export function HouseQuote({
           </label>
           {signedIn ? null : (
             <p className="house-quote-help">
-              <Link href="/account">Sign in</Link> to submit.
+              {user?.verified ? (
+                <>
+                  <Link href="/account">Confirm your WhatsApp number</Link> to submit.
+                </>
+              ) : (
+                <>
+                  <Link href="/account">Sign in</Link> to submit.
+                </>
+              )}
             </p>
           )}
           {error ? (

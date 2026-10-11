@@ -152,7 +152,7 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   // Client portal: every route is scoped to the cn_session client inside client-portal-api.
   if ((path === '/api/client' || path.startsWith('/api/client/')) && request.method === 'GET') return null;
   if (request.method === 'POST' && (
-    ['/api/auth/register', '/api/auth/code', '/api/auth/otp', '/api/auth/verify', '/api/auth/sign-out', '/api/newsletter'].includes(path) ||
+    ['/api/auth/register', '/api/auth/code', '/api/auth/otp', '/api/auth/verify', '/api/auth/sign-out', '/api/auth/whatsapp/send', '/api/auth/whatsapp/verify', '/api/newsletter'].includes(path) ||
     path.startsWith('/api/client/')
   )) {
     const origin = request.headers.get('origin');

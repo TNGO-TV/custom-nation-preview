@@ -15,6 +15,7 @@ import { normalizeSearch } from "@/lib/catalogue";
 import { money, parseZar } from "@/lib/money";
 import { configuratorStepKeys, configuratorStepLabels } from "@/lib/sellable-catalogue";
 import { HotspotBannerFields } from "@/components/hotspot-banner";
+import { PhotoUploadButton } from "@/components/photo-upload";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
@@ -1084,8 +1085,23 @@ function ContentEditor({
               ) : isArticle ? (
                 <label className="field full">
                   Article
-                  <textarea value={article.body} onChange={(e) => patch({ body: e.target.value })} required rows={12} />
-                  <small className="field-help">Leave a blank line between paragraphs. This is the public article.</small>
+                  <textarea value={article.body} onChange={(e) => patch({ body: e.target.value })} required rows={16} />
+                  <small className="field-help">
+                    Leave a blank line between paragraphs. Start a line with <code>## </code> for a subheading, <code>- </code> for a bullet,
+                    or <code>&gt; </code> for a pull quote. Use “Add photo to article” to place a photo where the text ends; you can move the
+                    photo line anywhere and change the caption between the square brackets.
+                  </small>
+                  <PhotoUploadButton
+                    label="Add photo to article"
+                    onUploaded={(url) => {
+                      // Append to the latest text, not the text captured when the upload started.
+                      setDraft((previous) => ({
+                        ...previous,
+                        body: `${String((previous as Article).body || "").trimEnd()}\n\n![Photo caption](${url})\n`,
+                      }));
+                      setMessage("");
+                    }}
+                  />
                 </label>
               ) : isGroup ? (
                 <label className="field full">
@@ -1101,7 +1117,11 @@ function ContentEditor({
                     onChange={(e) => patch({ [isBrand ? "logo" : "image"]: e.target.value })}
                     maxLength={1500}
                   />
-                  <small className="field-help">Use an existing /images/ path or a complete HTTPS image URL. Uploads are not connected.</small>
+                  <small className="field-help">
+                    Upload a photo, or use an existing /images/ path or a complete HTTPS image URL.
+                    {isArticle ? " Article cover photos work best landscape, at least 1600 × 900." : ""}
+                  </small>
+                  <PhotoUploadButton onUploaded={(url) => patch({ [isBrand ? "logo" : "image"]: url })} />
                 </label>
               )}
             </div>

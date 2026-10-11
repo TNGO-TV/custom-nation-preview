@@ -21,6 +21,8 @@ import { handleUsaPricesApi } from "../usa-prices-api";
 import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
+import { handleMediaApi } from "../media-api";
+import { handleNewsApi } from "../news-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -55,6 +57,14 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   {
     const portal = await handleClientPortalApi(env.DB, request, path);
     if (portal) return portal;
+  }
+  if (path === "/api/news") {
+    const news = await handleNewsApi(path, request);
+    if (news) return news;
+  }
+  if (path === "/api/media" || path.startsWith("/images/uploads/")) {
+    const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);
+    if (media) return media;
   }
   // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
   if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {

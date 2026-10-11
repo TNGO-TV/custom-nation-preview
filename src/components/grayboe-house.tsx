@@ -1,186 +1,178 @@
-import { useState } from "react";
-import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
-import { HouseQuote } from "@/components/house-quote";
-import { salesFor } from "@/lib/brand-sales";
 import {
-  grayboeHero,
-  grayboeIntro,
-  grayboeModels,
-  type GrayboeColour,
-} from "@/lib/grayboe-house";
+  BarHeading,
+  FieldGallery,
+  HouseHero,
+  HouseHotspots,
+  HouseNewsletter,
+  HousePageIndex,
+  PhotoCarousel,
+  YouTubeCard,
+  useHashScroll,
+  type HouseImg,
+} from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
 import type { Brand } from "@/lib/catalogue";
+import { grayboeIntro, grayboeModels, type GrayboeModel } from "@/lib/grayboe-house";
 
-function GrayboeColourSlider({
-  photos,
-  label,
-}: {
-  photos: readonly GrayboeColour[];
-  label: string;
-}) {
-  const [index, setIndex] = useState(0);
-  const count = photos.length;
-  const frame = photos[index] ?? photos[0];
-  if (!frame) return null;
-  const step = (delta: number) =>
-    setIndex((current) => (current + delta + count) % count);
+/** Grayboe — Figma "Grayboe • Desktop — DRAFT (MDT template)" (310:306), 11 Oct 2026. */
 
+const L = "/images/grayboe-house";
+const RIFLE_LOGOS = [
+  { src: `${L}/tikka.jpg`, alt: "Tikka" },
+  { src: `${L}/ruger.png`, alt: "Ruger" },
+  { src: `${L}/mossberg.png`, alt: "Mossberg" },
+  { src: `${L}/remington.png`, alt: "Remington" },
+  { src: `${L}/howa.png`, alt: "Howa" },
+  { src: `${L}/savage.png`, alt: "Savage" },
+  { src: `${L}/weatherby.png`, alt: "Weatherby" },
+] as const;
+
+const VISION =
+  "We are for American values, for American traditions, for American families, for American veterans, for American gun rights, for American religious freedoms, for the American Constitution, for the American dream, for Americans, for America.";
+
+const COLOURS: Record<string, string> = {
+  flagstaff: "Colours: Black · Timber · Sonoran · Alpine · Pine",
+  halo: "Colours: Black · Timber · Sonoran · Alpine",
+  "phoenix-2": "Colours: Black Web · Olive Web · Tan Web · Woodland · Hunter Orange",
+  core: "Colours: Dune · GAP · Hunter Orange · Ranger Green · Kodiak · Gunner Gray",
+};
+
+const UMC_SLIDES: HouseImg[] = [
+  { src: `${L}/umc-right.png`, alt: "Universal Mini Chassis, right side", fit: "contain" },
+  { src: `${L}/umc-left.png`, alt: "Universal Mini Chassis, left side", fit: "contain" },
+  { src: `${L}/umc-top.png`, alt: "Universal Mini Chassis, top view", fit: "contain" },
+  { src: `${L}/umc-bottom.png`, alt: "Universal Mini Chassis, bottom view", fit: "contain" },
+];
+
+const FIELD: HouseImg[] = [
+  { src: "/images/brand-photography/grayboe/eagle-detail-a.jpg", alt: "Grayboe in the field" },
+  { src: "/images/brand-photography/grayboe/eagle-detail-b.jpg", alt: "Grayboe in the field" },
+  { src: "/images/brand-photography/grayboe/eagle-detail-c.jpg", alt: "Grayboe in the field" },
+];
+
+function videoId(url: string) {
+  return url.match(/(?:youtu\.be\/|v=)([\w-]{6,})/)?.[1] || "";
+}
+
+function Logos({ size }: { size: "large" | "small" }) {
   return (
-    <div
-      className="grayboe-colour-slider"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label={label}
-    >
-      <div className="grayboe-colour-slider-frame">
-        <img src={frame.src} alt={frame.caption} />
-        {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className="grayboe-colour-slider-arrow is-prev"
-              aria-label="Previous colour"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(-1)}
-            >
-            </button>
-            <button
-              type="button"
-              className="grayboe-colour-slider-arrow is-next"
-              aria-label="Next colour"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(1)}
-            >
-            </button>
-          </>
-        ) : null}
-      </div>
-      <p className="grayboe-colour-slider-caption">{frame.caption}</p>
-      {count > 1 ? (
-        <p className="grayboe-colour-slider-count">
-          {index + 1} of {count}
-        </p>
-      ) : null}
-    </div>
+    <ul className={`gh-logos is-${size}`}>
+      {RIFLE_LOGOS.map((logo) => (
+        <li key={logo.alt}>
+          <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function GrayboeModelBlock({
-  model,
-}: {
-  model: (typeof grayboeModels)[number];
-}) {
+function ModelBand({ model }: { model: GrayboeModel }) {
+  const id = videoId(model.video);
+  const title = model.name.replace(/^THE /, "The ");
   return (
-    <section
-      className="grayboe-model"
-      id={`grayboe-${model.id}`}
-      aria-labelledby={`grayboe-${model.id}-title`}
-    >
-      <div className="grayboe-model-info">
-        <div className="grayboe-model-intro">
-          <h2 id={`grayboe-${model.id}-title`} className="grayboe-model-title">
-            <span className="title-rule" aria-hidden="true" />
-            {model.name}
-          </h2>
-          {model.kicker ? <h3>{model.kicker}</h3> : null}
-          <p>{model.intro}</p>
-        </div>
-        <div className="grayboe-model-features">
-          <p className="eyebrow">
-            <span className="red-line" />
-            Features
-          </p>
-          <ul>
-            {model.features.map((feature) => (
-              <li key={feature}>{feature}</li>
-            ))}
-          </ul>
-        </div>
+    <section id={model.id} className="gh-model" aria-label={model.name}>
+      <div className="gh-model-copy">
+        <BarHeading>{model.name}</BarHeading>
+        {model.kicker ? <p className="gh-kicker">{model.kicker}</p> : null}
+        <p className="gh-intro">{model.intro}</p>
       </div>
-      <div className="grayboe-model-media">
-        <div className="grayboe-model-video">
-          <FilmPlayer
-            item={{
-              title: `${model.name} film`,
-              url: model.video,
-              description: `${model.name} film`,
-            }}
-          />
-        </div>
-        <div className="grayboe-model-colours">
-          <p className="eyebrow">
-            <span className="red-line" />
-            Colours
-          </p>
-          <GrayboeColourSlider
-            photos={model.colours}
-            label={`${model.name} colours`}
-          />
-        </div>
+      <div className="gh-features">
+        <p className="gh-label">FEATURES</p>
+        <ul>
+          {model.features.map((feature) => (
+            <li key={feature}>{feature}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="gh-video">{id ? <YouTubeCard id={id} title={`Grayboe ${title}`} /> : null}</div>
+      <div className="gh-slider">
+        <PhotoCarousel
+          slides={model.colours.map((colour) => ({ src: colour.src, alt: colour.caption, fit: "contain" as const }))}
+          label={`${title} colours`}
+        />
+        {COLOURS[model.id] ? <p className="gh-colours">{COLOURS[model.id]}</p> : null}
       </div>
     </section>
   );
 }
 
 export function GrayboeHouse({ brand }: { brand: Brand }) {
-  const sales = salesFor(brand.slug);
-  const heroSrc = sales?.heroImage || brand.heroImage || grayboeHero;
-  const cta = sales?.cta ?? {
-    label: "Build on a Grayboe",
-    href: "/customise?lock=grayboe",
-  };
-
+  useHashScroll();
   return (
-    <main id="main" className="brand-house house-grayboe fit-cover">
-      <section className="brand-cinematic grayboe-hero">
-        <img
-          className="brand-cinematic-image"
-          src={heroSrc}
-          alt={brand.heroAlt || "Grayboe rifle stocks"}
-          fetchPriority="high"
-        />
-        <div className="brand-cinematic-shade" aria-hidden="true" />
-        <div className="wrap brand-cinematic-copy">
-          <h1>Grayboe</h1>
+    <main id="main" className="hb-page hb-grayboe">
+      <HouseHero
+        country="UNITED STATES"
+        title="Grayboe"
+        tagline="The People's Rifle Stock"
+        cta={{ label: "Build with Grayboe", href: "/customise?lock=grayboe" }}
+        image={{ src: "/images/brand-heroes/grayboe-rifle-stocks.jpeg", alt: brand.heroAlt || "Grayboe rifle stocks" }}
+      />
+      <HousePageIndex slug={brand.slug || "grayboe"} current="Grayboe" />
+
+      <section className="hb-overview gh-overview" aria-labelledby="gh-vision">
+        <div className="hb-overview-head">
+          <img className="hb-overview-logo gh-logo" src="/images/brands/grayboe.png" alt="Grayboe" width={200} height={100} />
+          <h2 id="gh-vision">
+            OUR <span>VISION</span>
+          </h2>
+          <p className="gh-vision">{VISION}</p>
         </div>
-        <img
-          className="house-hero-wordmark is-light"
-          src={brand.logo}
-          alt=""
-          aria-hidden="true"
-        />
+        <div className="hb-overview-copy">
+          {grayboeIntro.map((paragraph) => (
+            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+          ))}
+          <p className="hb-overview-origin">Made In Arizona, USA</p>
+        </div>
       </section>
 
-      <div className="wrap brand-house-body">
-        <section className="grayboe-brand-story" aria-label="About Grayboe">
-          <div className="house-logo-slot">
-            <img
-              className="grayboe-story-logo"
-              src={brand.logo}
-              alt="Grayboe logo"
-            />
-          </div>
-          <div className="grayboe-story-copy house-opening">
-            {grayboeIntro.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
+      <section className="gh-support" aria-labelledby="gh-support-heading">
+        <BarHeading id="gh-support-heading">Grayboe Rifle Stocks Support The Following</BarHeading>
+        <Logos size="large" />
+      </section>
 
-        <section className="grayboe-models" aria-label="Grayboe rifle stocks">
-          {grayboeModels.map((model) => (
-            <GrayboeModelBlock key={model.id} model={model} />
-          ))}
-        </section>
+      {grayboeModels.map((model) => (
+        <ModelBand key={model.id} model={model} />
+      ))}
+
+      <section id="umc" className="gh-umc" aria-labelledby="gh-umc-heading">
+        <div className="gh-umc-media">
+          <PhotoCarousel slides={UMC_SLIDES} label="Universal Mini Chassis photos" />
+        </div>
+        <div className="gh-umc-copy">
+          <BarHeading id="gh-umc-heading">UNIVERSAL MINI CHASSIS</BarHeading>
+          <p>
+            The Universal Mini Chassis (UMC) fits into the Flagstaff, Halo, Core and Phoenix 2 stocks. Your rifle bolts to the UMC, then you
+            bolt your rifle with the UMC on it, into your Grayboe stock. With a UMC inlet for your rifle, you can interchange different rifles &
+            calibers into the same stock.
+          </p>
+          <p>
+            Shoot multiple brands of rifles and calibers out of the same stock. Short or long action, Remington or Howa, it doesn't matter. All
+            Universal Mini Chassis (UMC) fit the stock the same. If we have a UMC for it, it fits.
+          </p>
+          <p className="gh-note">ALL pricing on the website includes a UMC and client’s choose the inlet options that are available.</p>
+          <ul className="gh-chips">
+            <li>QUICK CHANGE</li>
+            <li>ADJUSTABLE MAG RELEASE</li>
+            <li>TAKE AICS MAGS</li>
+          </ul>
+          <p className="gh-label">AVAILABLE FOR THE FOLLOWING RIFLES:</p>
+          <Logos size="small" />
+        </div>
+      </section>
+
+      <HouseHotspots slugs={["grayboe-hotspot"]} />
+      <FieldGallery images={FIELD} />
+      <div className="hb-quote-wrap">
         <HouseQuote
           brandSlug={brand.slug}
           source="grayboe-house"
           specFamily="grayboe"
           models={grayboeModels.map((model) => model.name)}
-          builderHref={cta.href}
+          builderHref="/customise?lock=grayboe"
           builderLabel="Build your rifle"
         />
       </div>
-      <BrandHouseClose href={cta.href} label={cta.label} />
+      <HouseNewsletter />
     </main>
   );
 }

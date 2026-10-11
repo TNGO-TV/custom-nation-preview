@@ -83,7 +83,7 @@ export const grayboeModels: readonly GrayboeModel[] = [
       "Barrel contours up to and including a 1.250\" straight barrel.",
       "Vertical grip, MLOK rail & 4 flush cups",
     ],
-    video: "https://youtu.be/SS9TLTDEorA",
+    video: "https://youtu.be/M5tw0hr1ciM",
     colours: colourSlides("phoenix-2", "Phoenix 2"),
   },
   {

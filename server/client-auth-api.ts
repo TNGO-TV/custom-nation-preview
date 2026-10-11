@@ -1,44 +1,28 @@
 /**
- * Public client registration for the Worker.
- * Shares the cn_session cookie and cn_workspace_state row with quote submit.
- * WhatsApp and SMS are not connected: the one-time code is returned as
- * previewCode and stored only as a SHA-256 hash.
+ * Client registration and sign-in for the Worker.
+ *
+ * Passwordless by email: a 6-digit code is emailed (Hostinger mail) and never returned in a
+ * response. Registration details are held with the code and only applied to a client record
+ * once the owner of that email address enters the code, so nobody can claim or overwrite
+ * someone else's record. Sessions and codes live in their own D1 tables (0005_client_auth).
  */
-const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
-const MAX_AUTH_BODY = 262144;
+import { escapeHtml, mailConfigured, notifyStaff, sendMail } from "./mailer";
+import { clientIp, hit, hmacHex, RateLimitError } from "./rate-limit";
+import {
+  CLIENT_SESSION_DAYS,
+  createSession,
+  endSession,
+  publicClient,
+  sessionClient,
+  sessionCookie,
+  type ClientRecord,
+} from "./client-session";
+import { commitWorkspace, loadWorkspace } from "./workspace-row";
+import { findOrCreateCnPartner, odooConfigured } from "./odoo-cn";
 
-type ClientRecord = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  city?: string;
-  phone_verified?: boolean;
-  created_at?: string;
-};
-
-type SessionRecord = {
-  token: string;
-  clientId: string;
-  created_at: string;
-  expires_at: string;
-};
-
-type OtpRecord = {
-  phone: string;
-  clientId: string;
-  hash: string;
-  channel: "sms" | "whatsapp";
-  attempts: number;
-  created_at: string;
-  expires_at: string;
-};
-
-type WorkspacePayload = Record<string, unknown> & {
-  clients: ClientRecord[];
-  sessions: SessionRecord[];
-  otps: OtpRecord[];
-};
+const MAX_AUTH_BODY = 16384;
+const CODE_MINUTES = 15;
+const MAX_ATTEMPTS = 5;
 
 class AuthError extends Error {
   status: number;
@@ -66,56 +50,24 @@ function requestPath(request: Request): string {
   }
 }
 
-function readCookie(request: Request, name: string): string {
-  const raw = request.headers.get("cookie") || "";
-  const match = raw
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${name}=`));
-  if (!match) return "";
-  try {
-    return decodeURIComponent(match.slice(name.length + 1));
-  } catch {
-    return match.slice(name.length + 1);
-  }
-}
-
-function sessionCookie(request: Request, token: string, maxAge: number): string {
-  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return `cn_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`;
-}
-
-function saPhone(raw: unknown): string {
+export function saPhone(raw: unknown): string {
   let digits = String(raw || "").replace(/\D/g, "");
   if (digits.startsWith("0") && digits.length === 10) digits = `27${digits.slice(1)}`;
   if (digits.startsWith("27") && digits.length === 11) return digits;
   return "";
 }
 
-function publicClient(client: ClientRecord) {
-  return {
-    id: client.id,
-    name: client.name,
-    email: client.email,
-    phone: client.phone || "",
-    city: client.city || "",
-    phone_verified: !!client.phone_verified,
-  };
+function cleanEmail(raw: unknown): string {
+  const email = String(raw || "").trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) throw new AuthError("Enter a real email address.");
+  return email;
 }
 
-function sessionClient(state: WorkspacePayload, request: Request): ClientRecord | null {
-  const token = readCookie(request, "cn_session");
-  if (!token) return null;
-  const session = state.sessions.find(
-    (row) => row.token === token && Date.parse(String(row.expires_at || "")) > Date.now(),
-  );
-  if (!session?.clientId) return null;
-  return state.clients.find((client) => client.id === session.clientId) || null;
-}
-
-function smsDeliveryConfigured(): boolean {
-  const env = typeof process === "undefined" ? undefined : process.env;
-  return !!(env?.SMS_API_KEY || env?.WHATSAPP_TOKEN);
+function maskEmail(email: string): string {
+  const [user, domain] = email.split("@");
+  if (!domain) return email;
+  const shown = user.length <= 2 ? user[0] : `${user.slice(0, 2)}`;
+  return `${shown}${"•".repeat(Math.max(2, Math.min(6, user.length - shown.length)))}@${domain}`;
 }
 
 function oneTimeCode(): string {
@@ -124,53 +76,14 @@ function oneTimeCode(): string {
   return String(100000 + (bytes[0] % 900000));
 }
 
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 function hashEquals(left: string, right: string): boolean {
   if (left.length !== right.length) return false;
   let mismatch = 0;
-  for (let index = 0; index < left.length; index += 1) {
-    mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  }
+  for (let index = 0; index < left.length; index += 1) mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
   return mismatch === 0;
 }
 
-function asWorkspace(value: unknown): WorkspacePayload {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return { clients: [], sessions: [], otps: [] };
-  }
-  const state = value as WorkspacePayload;
-  if (!Array.isArray(state.clients)) state.clients = [];
-  if (!Array.isArray(state.sessions)) state.sessions = [];
-  if (!Array.isArray(state.otps)) state.otps = [];
-  return state;
-}
-
-async function loadState(db: D1Database): Promise<WorkspacePayload> {
-  const row = await db
-    .prepare("SELECT payload FROM cn_workspace_state WHERE id = 1")
-    .first<{ payload: string }>();
-  if (!row?.payload) return { clients: [], sessions: [], otps: [] };
-  try {
-    return asWorkspace(JSON.parse(row.payload));
-  } catch {
-    return { clients: [], sessions: [], otps: [] };
-  }
-}
-
-async function saveState(db: D1Database, state: WorkspacePayload) {
-  await db
-    .prepare(
-      `INSERT INTO cn_workspace_state (id, payload, updated_at)
-       VALUES (1, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-    )
-    .bind(JSON.stringify(state), new Date().toISOString())
-    .run();
-}
+const codeHash = (email: string, code: string) => hmacHex(`client-code:${email}:${code}`);
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
   const length = Number(request.headers.get("content-length") || 0);
@@ -182,143 +95,182 @@ async function readJson(request: Request): Promise<Record<string, unknown>> {
     const value = JSON.parse(text) as unknown;
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
     return value as Record<string, unknown>;
-  } catch (error) {
-    if (error instanceof AuthError) throw error;
-    throw new AuthError("We couldn\u2019t read that request.");
+  } catch {
+    throw new AuthError("We couldn’t read that request.");
   }
 }
 
-async function issueOtp(
-  state: WorkspacePayload,
-  client: ClientRecord,
-  channel: "sms" | "whatsapp",
-  now: string,
-) {
-  const recent = state.otps.find(
-    (otp) => otp.phone === client.phone && Date.parse(otp.created_at) > Date.now() - 60_000,
-  );
-  if (recent) throw new AuthError("Wait a minute before requesting another code.");
+type Pending = { name: string; phone: string; city: string };
+
+/** Store a fresh code for `email` and email it. Never returns the code. */
+async function issueCode(db: D1Database, request: Request, email: string, clientId: string, pending: Pending | null) {
+  if (!mailConfigured()) {
+    throw new AuthError("We can’t send sign-in codes right now. Please contact the team on +27 68 637 3249.", 503);
+  }
+  await hit(db, `code-ip:${clientIp(request)}`, 12, 3600, "Too many code requests from this connection. Please try again in an hour.");
+  await hit(db, `code-email:${email}`, 5, 3600, "Too many codes requested for this email. Please try again in an hour.");
+  const recent = await db
+    .prepare("SELECT created_at FROM cn_client_codes WHERE email = ?")
+    .bind(email)
+    .first<{ created_at: string }>();
+  if (recent && Date.parse(recent.created_at) > Date.now() - 60_000) {
+    throw new AuthError("A code was sent less than a minute ago. Check your inbox (and spam), or wait a minute to request another.", 429);
+  }
   const code = oneTimeCode();
-  const hash = await sha256Hex(code);
-  state.otps = state.otps.filter((otp) => otp.phone !== client.phone);
-  state.otps.unshift({
-    phone: client.phone,
-    clientId: client.id,
-    hash,
-    channel,
-    attempts: 0,
-    created_at: now,
-    expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+  const now = new Date();
+  await db
+    .prepare(
+      `INSERT INTO cn_client_codes (email, client_id, code_hash, attempts, pending_json, created_at, expires_at)
+       VALUES (?, ?, ?, 0, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET client_id = excluded.client_id, code_hash = excluded.code_hash, attempts = 0,
+         pending_json = excluded.pending_json, created_at = excluded.created_at, expires_at = excluded.expires_at`,
+    )
+    .bind(
+      email,
+      clientId,
+      await codeHash(email, code),
+      pending ? JSON.stringify(pending) : null,
+      now.toISOString(),
+      new Date(now.getTime() + CODE_MINUTES * 60 * 1000).toISOString(),
+    )
+    .run();
+  const sent = await sendMail({
+    to: email,
+    subject: `Your Custom Nation code: ${code}`,
+    text: [
+      `Your Custom Nation sign-in code is ${code}.`,
+      "",
+      `It expires in ${CODE_MINUTES} minutes. If you didn’t ask for it, you can ignore this email.`,
+      "",
+      "Custom Nation · customnation.co.za",
+    ].join("\n"),
+    html: `<div style="font-family:Arial,sans-serif;color:#242722"><p>Your Custom Nation sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:8px 0 16px">${escapeHtml(code)}</p><p>It expires in ${CODE_MINUTES} minutes. If you didn’t ask for it, you can ignore this email.</p><p style="color:#686b60">Custom Nation · customnation.co.za</p></div>`,
   });
-  return { code: smsDeliveryConfigured() ? "" : code, channel };
+  if (!sent.ok) {
+    await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
+    throw new AuthError("We couldn’t send your code just now. Please try again in a few minutes.", 503);
+  }
+  return json(200, { ok: true, sentTo: maskEmail(email) });
 }
 
-async function registerClient(db: D1Database, state: WorkspacePayload, body: Record<string, unknown>, now: string) {
-  const channel = body.channel === "sms" ? "sms" : "whatsapp";
+async function register(db: D1Database, request: Request, body: Record<string, unknown>) {
+  const name = String(body.fullName || body.name || "").trim().slice(0, 120);
+  const email = cleanEmail(body.email);
   const phone = saPhone(body.phone);
-  const fullName = String(body.fullName || "").trim();
-  const email = String(body.email || "").trim().toLowerCase();
-  const city = String(body.city || "").trim();
-  if (fullName.split(/\s+/).filter(Boolean).length < 2) throw new AuthError("Enter your full name.");
-  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) throw new AuthError("Enter a real email address.");
+  const city = String(body.city || "").trim().slice(0, 80);
+  if (name.split(/\s+/).filter(Boolean).length < 2) throw new AuthError("Enter your full name.");
   if (!phone) throw new AuthError("Enter a South African mobile number.");
   if (city.length < 2) throw new AuthError("Enter your city.");
-  let client = state.clients.find((row) => row.phone === phone || row.email === email);
-  if (client?.phone_verified) throw new AuthError("This mobile is already registered. Sign in instead.");
+  if (body.consent !== true) throw new AuthError("Please accept the privacy notice so we can create your account.");
+  // Read-only lookup: nothing is written to the client record until the code is entered.
+  const state = await loadWorkspace(db);
+  const clients = state.clients as ClientRecord[];
+  const byEmail = clients.find((row) => String(row.email || "").toLowerCase() === email);
+  const phoneOwner = clients.find((row) => row.phone === phone && String(row.email || "").toLowerCase() !== email);
+  if (phoneOwner?.email_verified) {
+    throw new AuthError("That mobile number belongs to another account. Sign in with that account’s email, or contact the team.");
+  }
+  return issueCode(db, request, email, byEmail?.id || "", { name, phone, city });
+}
+
+async function requestSignInCode(db: D1Database, request: Request, body: Record<string, unknown>) {
+  const email = cleanEmail(body.email);
+  const state = await loadWorkspace(db);
+  const client = (state.clients as ClientRecord[]).find((row) => String(row.email || "").toLowerCase() === email);
   if (!client) {
-    client = {
-      id: crypto.randomUUID(),
-      name: fullName,
-      email,
-      phone,
-      city,
-      phone_verified: false,
-      created_at: now,
-    };
-    state.clients.push(client);
-  } else {
-    client.name = fullName;
-    client.email = email;
-    client.phone = phone;
-    client.city = city;
+    await hit(db, `code-ip:${clientIp(request)}`, 12, 3600, "Too many code requests from this connection. Please try again in an hour.");
+    throw new AuthError("We couldn’t find an account with that email. Register below.", 404);
   }
-  const otp = await issueOtp(state, client, channel, now);
-  await saveState(db, state);
-  return json(200, { ok: true, previewCode: otp.code, channel: otp.channel });
+  return issueCode(db, request, email, client.id, null);
 }
 
-async function sendOtp(db: D1Database, state: WorkspacePayload, body: Record<string, unknown>, now: string) {
-  const channel = body.channel === "sms" ? "sms" : "whatsapp";
-  const phone = saPhone(body.phone);
-  if (!phone) throw new AuthError("Enter a South African mobile number.");
-  const client = state.clients.find((row) => row.phone === phone);
-  if (!client) throw new AuthError("No account for that number. Register first.");
-  const otp = await issueOtp(state, client, channel, now);
-  await saveState(db, state);
-  return json(200, { ok: true, previewCode: otp.code, channel: otp.channel });
-}
-
-async function verifyOtp(db: D1Database, request: Request, state: WorkspacePayload, body: Record<string, unknown>, now: string) {
-  const phone = saPhone(body.phone);
-  if (!phone) throw new AuthError("Enter a South African mobile number.");
-  const entered = String(body.code || "").replace(/\D/g, "");
-  const otp = state.otps.find((row) => row.phone === phone);
-  if (!otp || Date.parse(otp.expires_at) < Date.now()) {
-    throw new AuthError("That code has expired. Request a new one.");
-  }
-  otp.attempts += 1;
-  if (otp.attempts > 5) {
-    await saveState(db, state);
-    throw new AuthError("Too many attempts. Request a new code.");
-  }
-  const hash = await sha256Hex(entered);
-  if (!hashEquals(hash, otp.hash)) {
-    await saveState(db, state);
+async function verify(db: D1Database, request: Request, body: Record<string, unknown>) {
+  const email = cleanEmail(body.email);
+  const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
+  await hit(db, `verify-ip:${clientIp(request)}`, 30, 3600);
+  const row = await db
+    .prepare("SELECT client_id, code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
+    .bind(email)
+    .first<{ client_id: string; code_hash: string; attempts: number; pending_json: string | null; expires_at: string }>();
+  if (!row || Date.parse(row.expires_at) < Date.now()) throw new AuthError("That code has expired. Request a new one.");
+  if (row.attempts >= MAX_ATTEMPTS) throw new AuthError("Too many attempts. Request a new code.");
+  if (entered.length !== 6 || !hashEquals(await codeHash(email, entered), row.code_hash)) {
+    await db.prepare("UPDATE cn_client_codes SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
     throw new AuthError("That code is not correct.");
   }
-  const client = state.clients.find((row) => row.id === otp.clientId);
-  if (!client) {
-    await saveState(db, state);
-    throw new AuthError("Account not found.");
+  let pending: Pending | null = null;
+  try {
+    pending = row.pending_json ? (JSON.parse(row.pending_json) as Pending) : null;
+  } catch {
+    pending = null;
   }
-  client.phone_verified = true;
-  client.phone = phone;
-  state.otps = state.otps.filter((row) => row.phone !== phone);
-  const token = crypto.randomUUID();
-  state.sessions.unshift({
-    token,
-    clientId: client.id,
-    created_at: now,
-    expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+  const now = new Date().toISOString();
+  const { client, created } = await commitWorkspace(db, (state) => {
+    const clients = state.clients as ClientRecord[];
+    let record =
+      (row.client_id && clients.find((item) => item.id === row.client_id)) ||
+      clients.find((item) => String(item.email || "").toLowerCase() === email) ||
+      null;
+    let isNew = false;
+    if (!record) {
+      if (!pending) throw new AuthError("Please register first.");
+      record = { id: crypto.randomUUID(), name: pending.name, email, phone: pending.phone, city: pending.city, created_at: now };
+      clients.push(record);
+      isNew = true;
+    } else if (pending) {
+      const phoneOwner = clients.find((item) => item.id !== record!.id && item.phone === pending!.phone && item.email_verified);
+      if (phoneOwner) throw new AuthError("That mobile number belongs to another account. Contact the team to merge them.");
+      record.name = pending.name;
+      record.phone = pending.phone;
+      record.city = pending.city;
+    }
+    record.email = email;
+    record.email_verified = true;
+    record.verified_at = now;
+    return { client: { ...record }, created: isNew };
   });
-  await saveState(db, state);
-  return json(200, { ok: true, user: publicClient(client) }, [sessionCookie(request, token, SESSION_MAX_AGE)]);
+  await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
+  const token = await createSession(db, client.id);
+  // Automation: every verified client exists as a contact in Odoo (company 2). Best effort.
+  if (odooConfigured() && !client.odoo_partner_id) {
+    try {
+      const partner = await findOrCreateCnPartner({ email, name: client.name, phone: client.phone ? `+${client.phone}` : undefined });
+      await commitWorkspace(db, (state) => {
+        const record = (state.clients as ClientRecord[]).find((item) => item.id === client.id);
+        if (record) record.odoo_partner_id = partner.id;
+      });
+    } catch {
+      console.error("[auth] Odoo contact sync skipped");
+    }
+  }
+  if (created) {
+    await notifyStaff(`New client registered: ${client.name}`, [
+      `${client.name} registered and verified their email.`,
+      `Email: ${client.email}`,
+      client.phone ? `Mobile: +${client.phone}` : "",
+      client.city ? `City: ${client.city}` : "",
+    ]);
+  }
+  return json(200, { ok: true, user: publicClient(client) }, [sessionCookie(request, token, CLIENT_SESSION_DAYS * 24 * 60 * 60)]);
 }
 
 async function routeClientAuth(db: D1Database, request: Request): Promise<Response> {
   const path = requestPath(request);
   if (path === "/api/auth/me") {
     if (request.method !== "GET") return json(405, { error: "Method not allowed." });
-    const client = sessionClient(await loadState(db), request);
+    const client = await sessionClient(db, request);
     return json(200, { user: client ? publicClient(client) : null });
   }
   if (path === "/api/auth/sign-out") {
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-    const state = await loadState(db);
-    const token = readCookie(request, "cn_session");
-    if (token) {
-      state.sessions = state.sessions.filter((row) => row.token !== token);
-      await saveState(db, state);
-    }
+    await endSession(db, request);
     return json(200, { ok: true }, [sessionCookie(request, "", 0)]);
   }
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
   const body = await readJson(request);
-  const state = await loadState(db);
-  const now = new Date().toISOString();
-  if (path === "/api/auth/register") return registerClient(db, state, body, now);
-  if (path === "/api/auth/otp") return sendOtp(db, state, body, now);
-  if (path === "/api/auth/verify") return verifyOtp(db, request, state, body, now);
+  if (path === "/api/auth/register") return register(db, request, body);
+  if (path === "/api/auth/code" || path === "/api/auth/otp") return requestSignInCode(db, request, body);
+  if (path === "/api/auth/verify") return verify(db, request, body);
   return json(404, { error: "Not found." });
 }
 
@@ -327,6 +279,7 @@ export async function handleClientAuthApi(db: D1Database, request: Request): Pro
     return await routeClientAuth(db, request);
   } catch (error) {
     if (error instanceof AuthError) return json(error.status, { error: error.message });
+    if (error instanceof RateLimitError) return json(429, { error: error.message });
     console.error("[auth] client auth unavailable");
     return json(503, { error: "Please try again." });
   }

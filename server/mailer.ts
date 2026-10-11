@@ -1,0 +1,65 @@
+/**
+ * Outgoing mail for the Worker (sign-in codes, staff alerts, client confirmations).
+ * Uses the Hostinger Mail API token already on the Worker. Never logs the token or a code.
+ */
+import { env } from "cloudflare:workers";
+import { sendHostingerMailbox } from "./hostinger-mail.mjs";
+
+type MailEnv = {
+  HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
+  HOSTINGER_MAILBOX_RESOURCE_ID?: string;
+  CN_STAFF_NOTIFY_TO?: string;
+};
+
+/** Where staff alerts go unless the Worker sets CN_STAFF_NOTIFY_TO. */
+export const DEFAULT_STAFF_NOTIFY_TO = "sales@customnation.co.za";
+
+function mailEnv(): MailEnv {
+  return env as unknown as MailEnv;
+}
+
+export function mailConfigured(): boolean {
+  const config = mailEnv();
+  return Boolean(config.HOSTINGER_AGENTIC_EMAIL_API_KEY?.trim() && config.HOSTINGER_MAILBOX_RESOURCE_ID?.trim());
+}
+
+export function staffNotifyAddresses(): string[] {
+  const raw = String(mailEnv().CN_STAFF_NOTIFY_TO || DEFAULT_STAFF_NOTIFY_TO);
+  return raw
+    .split(/[,;\s]+/)
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
+}
+
+export type MailResult = { ok: boolean; error?: string };
+
+export async function sendMail(input: { to: string | string[]; subject: string; text: string; html?: string }): Promise<MailResult> {
+  const config = mailEnv();
+  const result = await sendHostingerMailbox({
+    apiKey: config.HOSTINGER_AGENTIC_EMAIL_API_KEY,
+    mailboxResourceId: config.HOSTINGER_MAILBOX_RESOURCE_ID,
+    to: input.to,
+    subject: input.subject,
+    text: input.text,
+    html: input.html,
+  });
+  return result.ok ? { ok: true } : { ok: false, error: result.error || "Mail could not be sent." };
+}
+
+/** Staff alert. Best effort: a failed alert never fails the client's request. */
+export async function notifyStaff(subject: string, lines: string[]): Promise<MailResult> {
+  if (!mailConfigured()) return { ok: false, error: "Mail is not configured." };
+  try {
+    return await sendMail({
+      to: staffNotifyAddresses(),
+      subject: `[Custom Nation] ${subject}`.slice(0, 200),
+      text: [...lines.filter(Boolean), "", "Open Operations: https://customnation.co.za/operations"].join("\n"),
+    });
+  } catch {
+    return { ok: false, error: "Mail could not be sent." };
+  }
+}
+
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
+}

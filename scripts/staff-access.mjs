@@ -124,8 +124,6 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/operations' || path.startsWith('/operations/')) return user ? null : redirect('/auth/staff');
   // Only the explicit published projection is anonymous. No generic /api/public bypass.
   if (path === '/api/public/content' && request.method === 'GET') return null;
-  // Matrix health is a public readiness smoke on own domain (no secrets / no odoo URLs).
-  if (path === '/api/matrix/health' && request.method === 'GET') return null;
   // Curated /usa sales prices. Seed codes only; the handler fail-closes without Books.
   if (path === '/api/usa/prices' && request.method === 'GET') return null;
   // Public rifle builder needs catalogue + new quote submit on the Worker.
@@ -145,11 +143,14 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
     if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
     return null;
   }
-  // Public smoke only. Partner, opportunity, activity, and invoice routes stay on the staff /api/ gate.
-  if (path === '/api/crm/health' && request.method === 'GET') return null;
-  // Client registration and mobile sign-in. Quote create still requires a verified cn_session.
+  // Client registration and email-code sign-in. Quote create still requires a verified cn_session.
   if (path === '/api/auth/me' && request.method === 'GET') return null;
-  if (request.method === 'POST' && ['/api/auth/register', '/api/auth/otp', '/api/auth/verify', '/api/auth/sign-out'].includes(path)) {
+  // Client portal: every route is scoped to the cn_session client inside client-portal-api.
+  if ((path === '/api/client' || path.startsWith('/api/client/')) && request.method === 'GET') return null;
+  if (request.method === 'POST' && (
+    ['/api/auth/register', '/api/auth/code', '/api/auth/otp', '/api/auth/verify', '/api/auth/sign-out', '/api/newsletter'].includes(path) ||
+    path.startsWith('/api/client/')
+  )) {
     const origin = request.headers.get('origin');
     if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
     return null;

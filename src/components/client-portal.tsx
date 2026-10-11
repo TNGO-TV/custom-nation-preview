@@ -1,24 +1,37 @@
 import { useEffect, useState } from "react";
-import {
-  FileText,
-  FolderUp,
-  MessagesSquare,
-  RefreshCw,
-  Truck,
-} from "lucide-react";
+import { FileText, FolderUp, MessagesSquare, RefreshCw, Truck, Crosshair } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
 import { DeliveryCard } from "@/components/delivery-card";
+import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
 
-function JourneyTabs({
-  journeys,
-  current,
-  onPick,
-}: {
-  journeys: any[];
-  current: string;
-  onPick: (id: string) => void;
-}) {
+type Row = Record<string, any>;
+type PortalData = {
+  user: { id: string; name: string; email: string; phone: string; city: string };
+  journeys: Row[];
+  updates: Row[];
+  documents: Row[];
+  receipts: Row[];
+  quoteRequests: Row[];
+  messages: Row[];
+  paperwork: Row[];
+};
+
+const QUOTE_STATUS: Record<string, string> = {
+  new: "Being prepared",
+  reviewing: "Being prepared",
+  quoted: "Ready for you",
+  accepted: "Accepted",
+  closed: "Closed",
+};
+
+const REQUIRED_PAPERWORK = [
+  { kind: "id", title: "Copy of ID", required: true },
+  { kind: "competency", title: "Competency certificate (for this firearm class)", required: true },
+  { kind: "dfo-proof", title: "Proof of DFO submission", required: false },
+];
+
+function JourneyTabs({ journeys, current, onPick }: { journeys: Row[]; current: string; onPick: (id: string) => void }) {
   if (journeys.length < 2) return null;
   return (
     <div className="order-tabs" role="tablist" aria-label="Your orders">
@@ -39,32 +52,44 @@ function JourneyTabs({
   );
 }
 
+function quoteItems(quote: Row): string {
+  try {
+    const lines = JSON.parse(String(quote.line_items_json || "[]"));
+    if (!Array.isArray(lines)) return "";
+    return lines
+      .map((line: Row) => String(line?.name || line?.code || ""))
+      .filter(Boolean)
+      .slice(0, 6)
+      .join(", ");
+  } catch {
+    return "";
+  }
+}
+
 export function ClientPortal() {
-  const [email, setEmail] = useState("client@customnation.co.za");
-  const [lookup, setLookup] = useState("client@customnation.co.za");
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PortalData | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState("overview");
   const [body, setBody] = useState("");
-  const [paperTitle, setPaperTitle] = useState("");
-  const [paperKind, setPaperKind] = useState("motivation");
-  const [paperNote, setPaperNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [journeyTab, setJourneyTab] = useState("");
 
-  async function load(nextEmail = lookup) {
+  async function load() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch(`/api/workspace?email=${encodeURIComponent(nextEmail)}`);
-      const json = await response.json();
-      if (!response.ok) throw new Error(json.error || "Could not open your space.");
-      setData(json);
+      const response = await fetch("/api/client/portal", { headers: { accept: "application/json" } });
+      const json = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        window.location.assign("/account");
+        return;
+      }
+      if (!response.ok) throw new Error(json.error || "We couldn’t open your client space.");
+      setData(json as PortalData);
     } catch (e) {
       setError((e as Error).message);
-      setData(null);
     } finally {
       setLoading(false);
     }
@@ -75,33 +100,16 @@ export function ClientPortal() {
 
   if (!data) {
     return (
-      <PortalShell tab="overview" onTab={() => {}}>
+      <PortalShell tab="overview" onTab={() => {}} onSignOut={() => void signOutClient()}>
         <div className="workspace-title">
           <div className="eyebrow">YOUR PRIVATE SPACE</div>
-          <h1>OPEN YOUR PORTAL.</h1>
-          <p>Use the email from your quote request. Staff open the space after your first quote.</p>
+          <h1>WELCOME.</h1>
         </div>
-        <form
-          className="form-grid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setLookup(email);
-            void load(email);
-          }}
-        >
-          <label className="field">
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          </label>
-          <button className="button red" type="submit">
-            Open my space
-          </button>
-        </form>
-        {loading ? <div className="loading-panel">Opening your workspace…</div> : null}
+        {loading ? <div className="loading-panel">Opening your client space…</div> : null}
         {error ? (
           <div className="notice error" role="alert">
-            {error}
-            <button className="text-link" type="button" onClick={() => void load(email)}>
+            {error}{" "}
+            <button className="text-link" type="button" onClick={() => void load()}>
               Try again <RefreshCw size={16} />
             </button>
           </div>
@@ -110,19 +118,19 @@ export function ClientPortal() {
     );
   }
 
-  const outstanding = data.documents
-    .filter((d: any) => d.kind === "invoice" && d.status === "issued")
-    .reduce((n: number, d: any) => n + d.amount_cents + d.tax_cents, 0);
-  const latest = data.journeys[0];
-  const activeJourney = data.journeys.find((j: any) => j.id === journeyTab) || latest;
-  const hasId = (data.paperwork || []).some((p: any) => p.kind === "id" && p.status === "received");
-  const hasCompetency = (data.paperwork || []).some((p: any) => p.kind === "competency" && p.status === "received");
-  const hasDfo = (data.paperwork || []).some((p: any) => p.kind === "dfo-proof" && p.status === "received");
-  const docsReady = hasId && hasCompetency;
+  const portal = data;
+  const outstanding = portal.documents
+    .filter((d) => d.kind === "invoice" && d.status === "issued")
+    .reduce((n, d) => n + Number(d.amount_cents || 0) + Number(d.tax_cents || 0), 0);
+  const latest = portal.journeys[0];
+  const activeJourney = portal.journeys.find((j) => j.id === journeyTab) || latest;
+  const received = (kind: string) => portal.paperwork.some((p) => p.kind === kind && p.status === "received");
+  const docsReady = received("id") && received("competency");
+  const waitingQuote = portal.quoteRequests.find((q) => q.status === "quoted");
   const titles: Record<string, string> = {
-    overview: "WELCOME BACK.",
+    overview: `WELCOME, ${(portal.user.name.split(" ")[0] || "").toUpperCase()}.`,
     deliveries: "YOUR JOURNEY.",
-    documents: "EVERYTHING, TOGETHER.",
+    documents: "QUOTES & DOCUMENTS.",
     paperwork: "SENSITIVE DOCS.",
     messages: "A DIRECT CONVERSATION.",
   };
@@ -130,11 +138,18 @@ export function ClientPortal() {
   async function send() {
     if (!body.trim()) return;
     setBusy(true);
+    setError("");
     try {
-      await mutate({ action: "message", clientId: data.user.id, body, direction: "client" });
+      const response = await fetch("/api/client/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body }),
+      });
+      const json = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(json.error || "Your message could not be sent.");
       setBody("");
-      setNotice("Message added to your conversation.");
-      await load(data.user.email);
+      setNotice("Message sent. The team will reply here and by email.");
+      await load();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -142,20 +157,13 @@ export function ClientPortal() {
     }
   }
 
-  async function addRequired(kind: string, title: string, file: File | null) {
+  async function accept(quoteId: string) {
     setBusy(true);
+    setError("");
     try {
-      await mutate({
-        action: "add-paperwork",
-        clientId: data.user.id,
-        title,
-        kind,
-        note: file ? file.name : "",
-        filename: file ? file.name : "",
-        status: "received",
-      });
-      setNotice(`${title} received. Missing required documents delay the import.`);
-      await load(data.user.email);
+      await mutate({ action: "accept-quote", quoteId });
+      setNotice("Quote accepted. Your invoice follows by email and appears under Documents.");
+      await load();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -164,24 +172,24 @@ export function ClientPortal() {
   }
 
   return (
-    <PortalShell tab={tab} onTab={setTab} name={data.user.name} email={data.user.email}>
+    <PortalShell tab={tab} onTab={setTab} name={portal.user.name} email={portal.user.email} onSignOut={() => void signOutClient()}>
       <div className="workspace-title">
         <div>
           <div className="eyebrow">
             <span className="red-line" />
-            {tab === "overview" ? "YOUR PRIVATE CLIENT SPACE" : tab.toUpperCase()}
+            {tab === "overview" ? "YOUR PRIVATE CLIENT SPACE" : tab === "deliveries" ? "YOUR JOURNEY" : tab.toUpperCase()}
           </div>
           <h1>{titles[tab]}</h1>
           <p>
             {tab === "overview"
-              ? "A clear view of your journey. Every detail in its place."
+              ? "Your quotes, your build’s journey and your documents, in one place."
               : tab === "deliveries"
                 ? "Follow each milestone and see the latest from the team."
                 : tab === "documents"
-                  ? "Your quotations and invoices."
+                  ? "Your quote requests, quotations and invoices."
                   : tab === "paperwork"
-                    ? "Sensitive docs here. ID, competency and proof of submissions will be stored."
-                    : "Your messages stay with your client record."}
+                    ? "The documents your import needs, and whether we have them."
+                    : "Your conversation with the Custom Nation team."}
           </p>
         </div>
       </div>
@@ -190,92 +198,68 @@ export function ClientPortal() {
           {error || notice}
         </div>
       )}
-      {(() => {
-        const waitingQuote = (data.quoteRequests || []).find((q: any) => q.status === "quoted");
-        const unpaid = (data.documents || []).find((d: any) => d.kind === "invoice" && d.status === "issued" && d.amount_cents + d.tax_cents > 0);
-        const paid = unpaid
-          ? (data.receipts || []).filter((r: any) => r.document_id === unpaid.id).reduce((n: number, r: any) => n + r.amount_cents, 0) >= unpaid.amount_cents + unpaid.tax_cents
-          : false;
-        if (waitingQuote) {
-          return (
-            <div className="notice" role="status" style={{ marginBottom: 24 }}>
-              Your quotation is ready. Accept it under Documents. Nothing is ordered until you accept, an invoice is issued, and payment is recorded.
-              <button className="text-link" type="button" onClick={() => setTab("documents")}>
-                Open documents
-              </button>
-            </div>
-          );
-        }
-        if (unpaid && !paid && !activeJourney) {
-          return (
-            <div className="notice" role="status" style={{ marginBottom: 24 }}>
-              Invoice {unpaid.number} is issued. Tracking opens only after this invoice is paid in full.
-              <button className="text-link" type="button" onClick={() => setTab("documents")}>
-                View invoice
-              </button>
-            </div>
-          );
-        }
-        if (!activeJourney) {
-          return (
-            <div className="notice" role="status" style={{ marginBottom: 24 }}>
-              No tracking yet. The ten steps open after your quote is accepted, the invoice is sent, and payment is received.
-            </div>
-          );
-        }
-        return null;
-      })()}
+      {waitingQuote ? (
+        <div className="notice" role="status" style={{ marginBottom: 24 }}>
+          Your quotation is ready. Nothing is ordered until you accept it.
+          <button className="text-link" type="button" onClick={() => setTab("documents")}>
+            Review and accept
+          </button>
+        </div>
+      ) : !activeJourney ? (
+        <div className="notice" role="status" style={{ marginBottom: 24 }}>
+          Tracking opens once your quote is accepted and paid. We’ll email you at each step.
+        </div>
+      ) : null}
       {!docsReady && activeJourney ? (
         <div className="notice error" role="alert" style={{ marginBottom: 24 }}>
-          Copy of ID and competency certificate (for this firearm class) are required. Until both are in, the import waits. That delay is yours.
+          We still need your copy of ID and competency certificate before the import can go ahead.
           <button className="text-link" type="button" onClick={() => setTab("paperwork")}>
-            Upload now
+            How to send them
           </button>
         </div>
       ) : null}
+
       {tab === "overview" && (
         <>
           <div className="workspace-stats">
+            <button type="button" onClick={() => setTab("documents")}>
+              <span>
+                QUOTES
+                <Crosshair size={17} />
+              </span>
+              <strong>{String(portal.quoteRequests.length).padStart(2, "0")}</strong>
+              <small>{waitingQuote ? "One is ready for you" : "Requests and quotations"}</small>
+            </button>
             <button type="button" onClick={() => setTab("deliveries")}>
               <span>
                 ACTIVE JOURNEYS
                 <Truck size={17} />
               </span>
-              <strong>{String(data.journeys.filter((j: any) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
-              <small>
-                View your progress
-              </small>
+              <strong>{String(portal.journeys.filter((j) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
+              <small>View your progress</small>
             </button>
             <button type="button" onClick={() => setTab("documents")}>
               <span>
                 DOCUMENTS
                 <FileText size={17} />
               </span>
-              <strong>{String(data.documents.length).padStart(2, "0")}</strong>
-              <small>Your private document library</small>
-            </button>
-            <button type="button" onClick={() => setTab("paperwork")}>
-              <span>
-                SENSITIVE DOCS
-                <FolderUp size={17} />
-              </span>
-              <strong>{String((data.paperwork || []).length).padStart(2, "0")}</strong>
-              <small>Letters and submissions</small>
+              <strong>{String(portal.documents.length).padStart(2, "0")}</strong>
+              <small>Quotations and invoices</small>
             </button>
           </div>
           <div className="overview-grid">
             <section>
               <div className="subheading">
-                <h3>{data.journeys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
+                <h3>{portal.journeys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
                 <button className="text-link" type="button" onClick={() => setTab("deliveries")}>
                   View all
                 </button>
               </div>
-              <JourneyTabs journeys={data.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+              <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
               {activeJourney ? (
-                <DeliveryCard journey={activeJourney} updates={data.updates} documents={data.documents} onUpload={(kind, title, file) => void addRequired(kind, title, file)} />
+                <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
               ) : (
-                <DeliveryCard documents={data.documents} />
+                <DeliveryCard documents={portal.documents as never} />
               )}
             </section>
             <aside>
@@ -283,15 +267,15 @@ export function ClientPortal() {
                 <button type="button" onClick={() => setTab("documents")}>
                   <FileText />
                   <span>
-                    <strong>Your documents</strong>
-                    <small>Quotations & invoices</small>
+                    <strong>Quotes & documents</strong>
+                    <small>Accept quotes, view invoices</small>
                   </span>
                 </button>
                 <button type="button" onClick={() => setTab("paperwork")}>
                   <FolderUp />
                   <span>
-                    <strong>Paperwork</strong>
-                    <small>ID, competency, proof of submissions</small>
+                    <strong>Sensitive docs</strong>
+                    <small>ID, competency, DFO proof</small>
                   </span>
                 </button>
                 <button type="button" onClick={() => setTab("messages")}>
@@ -302,147 +286,134 @@ export function ClientPortal() {
                   </span>
                 </button>
               </div>
-              {outstanding > 0 ? <p className="field-help">Outstanding invoices: {money(outstanding)}. Paid by local bank transfer when staff issue an invoice.</p> : null}
+              {outstanding > 0 ? (
+                <p className="field-help">Outstanding invoices: {money(outstanding)}. Paid by EFT using the reference on your invoice.</p>
+              ) : null}
             </aside>
           </div>
         </>
       )}
+
       {tab === "deliveries" && (
         <div className="deliveries-list">
-          <JourneyTabs journeys={data.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+          <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
           {activeJourney ? (
-            <DeliveryCard journey={activeJourney} updates={data.updates} documents={data.documents} onUpload={(kind, title, file) => void addRequired(kind, title, file)} />
+            <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
           ) : (
-            <DeliveryCard documents={data.documents} />
+            <DeliveryCard documents={portal.documents as never} />
           )}
         </div>
       )}
-      {tab === "documents" &&
-        (data.documents.length ? (
-          <div className="documents-list">
-            {data.documents.map((d: any) => (
-              <article className="staff-document" key={d.id}>
-                <div className="staff-document-top">
-                  <span className="row-icon">
-                    <FileText size={23} />
-                  </span>
-                  <div>
-                    <span className="eyebrow">{d.kind.toUpperCase()}</span>
-                    <h3>{d.number}</h3>
-                    <p>{d.description}</p>
+
+      {tab === "documents" && (
+        <>
+          <div className="subheading">
+            <h3>Your quote requests</h3>
+          </div>
+          {portal.quoteRequests.length ? (
+            <div className="documents-list" style={{ marginBottom: 40 }}>
+              {portal.quoteRequests.map((q) => (
+                <article className="staff-document" key={q.id}>
+                  <div className="staff-document-top">
+                    <span className="row-icon">
+                      <Crosshair size={23} />
+                    </span>
+                    <div>
+                      <span className="eyebrow">QUOTE {String(q.id).slice(0, 8).toUpperCase()}</span>
+                      <h3>{quoteItems(q) || "Custom build"}</h3>
+                      {q.message ? <p>{q.message}</p> : null}
+                    </div>
+                    <span className="badge">{QUOTE_STATUS[q.status] || q.status}</span>
                   </div>
-                  <span className="badge">{d.status}</span>
-                </div>
-                <div className="staff-document-total">
-                  <span>{dateLabel(d.issued_at || d.created_at)}</span>
-                  <strong>{money(d.amount_cents + d.tax_cents)}</strong>
-                </div>
-                {d.kind === "quotation" &&
-                (data.quoteRequests || []).some(
-                  (q: any) => q.status === "quoted" && (q.id === d.quote_id || (!d.quote_id && q.email === data.user.email)),
-                ) ? (
-                  <button
-                    className="button red small"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      const quote = data.quoteRequests.find(
-                        (q: any) => q.status === "quoted" && (q.id === d.quote_id || (!d.quote_id && q.email === data.user.email)),
-                      );
-                      if (!quote) return;
-                      void (async () => {
-                        setBusy(true);
-                        try {
-                          await mutate({ action: "accept-quote", quoteId: quote.id });
-                          await load(data.user.email);
-                          setNotice("Quote accepted. Your invoice will follow if the amount is more than R0.00.");
-                        } catch (e) {
-                          setError((e as Error).message);
-                        } finally {
-                          setBusy(false);
-                        }
-                      })();
-                    }}
-                  >
-                    Accept quote
-                  </button>
-                ) : null}
-                <a className="text-link" href={`/account/documents/${d.id}`}>
-                  Open document
-                </a>
-              </article>
-            ))}
+                  <div className="staff-document-total">
+                    <span>Requested {dateLabel(q.created_at)}</span>
+                    <strong>{Number(q.total_cents) > 0 ? money(Number(q.total_cents)) : "Price to follow"}</strong>
+                  </div>
+                  {q.status === "quoted" ? (
+                    <button className="button red small" type="button" disabled={busy} onClick={() => void accept(q.id)}>
+                      {busy ? "Accepting…" : "Accept quote"}
+                    </button>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state" style={{ marginBottom: 40 }}>
+              <Crosshair size={38} />
+              <h3>No quote requests yet.</h3>
+              <p>
+                Build your rifle in the <a href="/customise">configurator</a> or ask for a quote on any brand page.
+              </p>
+            </div>
+          )}
+          <div className="subheading">
+            <h3>Documents</h3>
           </div>
-        ) : (
-          <div className="empty-state">
-            <FileText size={38} />
-            <h3>A place for every document.</h3>
-            <p>Your issued quotations and invoices will be available here.</p>
-          </div>
-        ))}
+          {portal.documents.length ? (
+            <div className="documents-list">
+              {portal.documents.map((d) => (
+                <article className="staff-document" key={d.id}>
+                  <div className="staff-document-top">
+                    <span className="row-icon">
+                      <FileText size={23} />
+                    </span>
+                    <div>
+                      <span className="eyebrow">{String(d.kind || "document").replace(/-/g, " ").toUpperCase()}</span>
+                      <h3>{d.number}</h3>
+                      <p>{d.description}</p>
+                    </div>
+                    <span className="badge">{d.status}</span>
+                  </div>
+                  <div className="staff-document-total">
+                    <span>{dateLabel(d.issued_at || d.created_at)}</span>
+                    <strong>{money(Number(d.amount_cents || 0) + Number(d.tax_cents || 0))}</strong>
+                  </div>
+                  <a className="text-link" href={`/account/documents/${d.id}`}>
+                    Open document
+                  </a>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <FileText size={38} />
+              <h3>A place for every document.</h3>
+              <p>Your invoices and other paperwork from the team appear here.</p>
+            </div>
+          )}
+        </>
+      )}
+
       {tab === "paperwork" && (
         <section>
           <div className="notice" style={{ marginBottom: 24 }}>
-            Sensitive docs here. ID, competency and proof of submissions will be stored. ID and competency are compulsory — delay here delays the import.
+            For your privacy we don’t upload ID documents through the website yet. Email clear copies to{" "}
+            <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a> or send them on WhatsApp to{" "}
+            <a href="https://wa.me/27839224211" target="_blank" rel="noreferrer">
+              +27 83 922 4211
+            </a>
+            . The team marks each one as received here.
           </div>
-          <div className="form-grid">
-            <div className="field">
-              <strong>Copy of ID {hasId ? "— received" : "— required"}</strong>
-              <input
-                type="file"
-                accept="image/*,.pdf"
-                disabled={busy || hasId}
-                onChange={(e) => {
-                  const file = e.target.files?.[0] || null;
-                  if (file) void addRequired("id", "Copy of ID", file);
-                }}
-              />
-            </div>
-            <div className="field">
-              <strong>Competency certificate {hasCompetency ? "— received" : "— required"}</strong>
-              <input
-                type="file"
-                accept="image/*,.pdf"
-                disabled={busy || hasCompetency}
-                onChange={(e) => {
-                  const file = e.target.files?.[0] || null;
-                  if (file) void addRequired("competency", "Competency certificate", file);
-                }}
-              />
-            </div>
-            <div className="field">
-              <strong>Proof of DFO submission {hasDfo ? "— received" : "— when you have submitted"}</strong>
-              <input
-                type="file"
-                accept="image/*,.pdf"
-                disabled={busy || hasDfo}
-                onChange={(e) => {
-                  const file = e.target.files?.[0] || null;
-                  if (file) void addRequired("dfo-proof", "Proof of DFO submission", file);
-                }}
-              />
-            </div>
-          </div>
-          <p className="field-help">This preview stores the file name for staff. Live storage on the Worker is next — the requirement is already enforced.</p>
-          <div className="staff-list" style={{ marginTop: 28 }}>
-            {(data.paperwork || []).map((p: any) => (
-              <div className="staff-row" key={p.id}>
-                <span className="row-icon">
-                  <FolderUp size={21} />
-                </span>
-                <span className="row-primary">
-                  <strong>{p.title}</strong>
-                  <small>
-                    {p.kind} · {p.status} · {dateLabel(p.created_at)}
-                    {p.filename ? ` · ${p.filename}` : ""}
-                  </small>
-                </span>
-                <span className={`badge ${p.status === "received" ? "" : "warm"}`}>{p.status}</span>
-              </div>
-            ))}
+          <div className="staff-list">
+            {REQUIRED_PAPERWORK.map((item) => {
+              const done = received(item.kind);
+              return (
+                <div className="staff-row" key={item.kind}>
+                  <span className="row-icon">
+                    <FolderUp size={21} />
+                  </span>
+                  <span className="row-primary">
+                    <strong>{item.title}</strong>
+                    <small>{done ? "Received by the team" : item.required ? "Required before import" : "Send once you have submitted"}</small>
+                  </span>
+                  <span className={`badge ${done ? "" : "warm"}`}>{done ? "received" : "outstanding"}</span>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
+
       {tab === "messages" && (
         <section className="conversation">
           <div className="conversation-heading">
@@ -453,8 +424,8 @@ export function ClientPortal() {
             </div>
           </div>
           <div className="message-thread">
-            {data.messages.length ? (
-              data.messages.map((m: any) => (
+            {portal.messages.length ? (
+              portal.messages.map((m) => (
                 <div className={`message-bubble ${m.direction === "client" ? "outgoing" : ""}`} key={m.id}>
                   <span>{m.author}</span>
                   <p>{m.body}</p>
@@ -462,7 +433,7 @@ export function ClientPortal() {
                 </div>
               ))
             ) : (
-              <p className="conversation-empty">Start a conversation. Your messages will stay here with your client record.</p>
+              <p className="conversation-empty">Ask the team anything about your build. Replies appear here and in your email.</p>
             )}
           </div>
           <form
@@ -477,7 +448,7 @@ export function ClientPortal() {
               <textarea value={body} onChange={(e) => setBody(e.target.value)} required maxLength={3000} placeholder="How can we help?" />
             </label>
             <div>
-              <span>The team can read and reply from Operations.</span>
+              <span>The team is notified straight away.</span>
               <button className="button red small" disabled={busy}>
                 {busy ? "Sending…" : "Send message"}
               </button>

@@ -24,8 +24,9 @@ test('anonymous query parameters cannot grant staff or expose documents',async()
   for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect','/api/crm/partners','/api/crm/opportunities','/api/crm/activities','/api/crm/invoice-after-accept']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');
 });
-test('crm health is public and crm records stay staff-only', async () => {
-  assert.equal(await accessResponse(req('/api/crm/health'), { env }), null);
+test('crm health and crm records stay staff-only', async () => {
+  assert.equal((await accessResponse(req('/api/crm/health'), { env })).status, 401);
+  assert.equal(await accessResponse(signed('/api/crm/health'), { env }), null);
   for (const path of ['/api/crm/partners', '/api/crm/opportunities', '/api/crm/activities']) {
     assert.equal((await accessResponse(req(path), { env })).status, 401, path);
     assert.equal(await accessResponse(signed(path), { env }), null, path);

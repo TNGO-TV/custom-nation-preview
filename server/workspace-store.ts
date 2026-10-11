@@ -7,6 +7,8 @@ import {
 import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
 import { env } from "cloudflare:workers";
 import { CN_USA_PO_TO, deliverUsaPoEmail } from "./hostinger-mail.mjs";
+import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
+import { sendMail } from "./mailer";
 
 export type StaffActor = { name: string; email: string };
 
@@ -166,35 +168,20 @@ function enqueueOutbox(
 }
 
 
-async function loadState(db: D1Database): Promise<WorkspaceState> {
-  const row = await db
-    .prepare("SELECT payload FROM cn_workspace_state WHERE id = 1")
-    .first<{ payload: string }>();
-  if (!row?.payload) return emptyState();
-  try {
-    return ensureSettings({ ...emptyState(), ...JSON.parse(row.payload) });
-  } catch {
-    return emptyState();
-  }
+function asWorkspaceState(payload: WorkspacePayload): WorkspaceState {
+  return ensureSettings({ ...emptyState(), ...(payload as unknown as WorkspaceState) });
 }
 
-async function saveState(db: D1Database, state: WorkspaceState) {
-  const now = new Date().toISOString();
-  await db
-    .prepare(
-      `INSERT INTO cn_workspace_state (id, payload, updated_at)
-       VALUES (1, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-    )
-    .bind(JSON.stringify(state), now)
-    .run();
+async function loadState(db: D1Database): Promise<WorkspaceState> {
+  return asWorkspaceState(await loadWorkspace(db));
 }
 
 export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
   const state = ensureSettings(await loadState(db));
   // QBO removed from product surface — never report connected.
+  const { sessions: _sessions, otps: _otps, ...safe } = state as WorkspaceState & { sessions?: unknown; otps?: unknown };
   return {
-    ...state,
+    ...safe,
     user,
     terms: state.terms || "",
     automation: state.automation,
@@ -237,24 +224,57 @@ function quoteBuildJson(
 
 export async function mutateWorkspace(
   db: D1Database,
-  _user: StaffActor,
+  user: StaffActor,
   input: unknown,
 ) {
   const body = input && typeof input === "object" ? (input as Record<string, unknown>) : {};
   const action = text(body.action);
-  const state = await loadState(db);
-  const now = new Date().toISOString();
+  if (action === "process-outbox") return processOutbox(db);
+  if (action === "save-quickbooks") throw new Error("QuickBooks Online has been removed from Custom Nation.");
+  if (action === "accept-quote") {
+    // Client portal Accept is handled in custom-nation-access → handleQuoteApi (signed-in client).
+    // Staff Ops Accept uses /api/quote action accept / update-status→accepted.
+    throw new Error("Accept quote requires a signed-in client session.");
+  }
+  const result = await commitWorkspace(db, (payload) => {
+    const state = asWorkspaceState(payload);
+    const now = new Date().toISOString();
+    const outcome = applyStaffAction(state, action, body, now, user);
+    Object.assign(payload, state);
+    return outcome;
+  });
+  if (result?.notifyClient) {
+    try {
+      await sendMail(result.notifyClient);
+    } catch {
+      /* Client notification is best effort. */
+    }
+  }
+  return { ok: true };
+}
 
+type StaffActionOutcome = { notifyClient?: { to: string; subject: string; text: string } } | void;
+
+function applyStaffAction(
+  state: WorkspaceState,
+  action: string,
+  body: Record<string, unknown>,
+  now: string,
+  user: StaffActor,
+): StaffActionOutcome {
   if (action === "create-client") {
     const name = text(body.name);
     const email = text(body.email);
     if (!name || !email) throw new Error("Name and email are required.");
+    if (state.clients.some((client) => client.email.toLowerCase() === email.toLowerCase()))
+      throw new Error("A client with that email already exists.");
     state.clients.push({
       id: crypto.randomUUID(),
       name,
-      email,
+      email: email.toLowerCase(),
       phone: text(body.phone),
-    });
+      created_at: now,
+    } as WorkspaceState["clients"][number]);
   } else if (action === "create-journey") {
     const clientId = text(body.clientId);
     const title = text(body.title);
@@ -298,14 +318,14 @@ export async function mutateWorkspace(
       issued_at: now,
     };
     state.documents.unshift(purchaseOrder);
-    pushJourneyCheck(journey, "usa-order");
+    // "USA order completed" is ticked by process-outbox once the email has actually been sent.
     rememberUpdate(
       state,
       {
         journey_id: journey.id,
         client_id: client.id,
         status: journey.status,
-        note: "Purchase order queued for Hostinger mail to accounts@customnation.co.za.",
+        note: "Purchase order queued for email to accounts@customnation.co.za.",
       },
       now,
     );
@@ -315,6 +335,7 @@ export async function mutateWorkspace(
       "email.usa-po",
       {
         to: CN_USA_PO_TO,
+        journeyId: journey.id,
         purchaseOrder: purchaseOrder.number,
         journey: journey.title,
         client: client.name,
@@ -356,10 +377,15 @@ export async function mutateWorkspace(
       now,
     );
   } else if (action === "create-document") {
+    const clientId = text(body.clientId);
+    if (!state.clients.some((client) => client.id === clientId)) throw new Error("Choose a saved client first.");
+    if (!text(body.number)) throw new Error("Enter a document number.");
     state.documents.unshift({
       id: crypto.randomUUID(),
-      client_id: text(body.clientId),
+      client_id: clientId,
       kind: text(body.kind) || "note",
+      status: text(body.status) || "issued",
+      issued_at: now,
       number: text(body.number),
       description: text(body.description),
       amount_cents: Number(body.amountCents || 0),
@@ -394,102 +420,172 @@ export async function mutateWorkspace(
       usaWhatsapp: text(body.usaWhatsapp).slice(0, 40),
       usCatalogueKey: text(body.usCatalogueKey).slice(0, 120),
     });
-  } else if (action === "save-quickbooks") {
-    throw new Error("QuickBooks Online has been removed from Custom Nation.");
-  } else if (action === "accept-quote") {
-    // Client portal Accept is handled in custom-nation-access → handleQuoteApi
-    // (action accept-quote) with phone_verified session + Books invoice after accept.
-    // Staff Ops Accept uses /api/quote action accept / update-status→accepted.
-    throw new Error("Accept quote requires a signed-in client session.");
-  } else if (action === "process-outbox") {
-    ensureSettings(state);
-    for (const job of (state.outbox as OutboxJob[]).filter((j) => j.status === "queued")) {
-      const kind = String(job.type || "");
-      if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
-        const quoteId = String(job.quote_id || "");
-        const quote = (state.quoteRequests as Array<Record<string, unknown>>).find(
-          (row) => String(row.id) === quoteId,
-        );
-        const linkedOrder = Number(quote?.odoo_sale_order_id || quote?.books_sale_order_id || 0);
-        if (!quote) {
-          job.status = "blocked";
-          job.error = "Quote not found for Odoo Send.";
-        } else if (Number.isInteger(linkedOrder) && linkedOrder > 0) {
-          quote.odoo_sale_order_id = linkedOrder;
-          quote.books_sale_order_id = linkedOrder;
-          job.status = "done";
-          job.note = `Already sent — sale.order ${linkedOrder}`;
-          job.error = undefined;
-        } else {
-          try {
-            let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
-            try {
-              const parsed = JSON.parse(String(quote.line_items_json || "[]"));
-              if (Array.isArray(parsed)) lines = parsed;
-            } catch {
-              lines = [];
-            }
-            const odoo = await createCnSalesQuotation({
-              name: String(quote.full_name || ""),
-              email: String(quote.email || ""),
-              phone: String(quote.phone || ""),
-              lines,
-              message: String(quote.message || ""),
-              clientOrderRef: String(quote.id || ""),
-              markSent: false,
-            });
-            quote.status = "quoted";
-            quote.odoo_sale_order_id = odoo.saleOrderId;
-            quote.books_sale_order_id = odoo.saleOrderId;
-            quote.updated_at = now;
-            job.status = "done";
-            job.note = `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`;
-            job.error = undefined;
-          } catch (error) {
-            job.status = "blocked";
-            job.error =
-              error instanceof CnOdooError
-                ? error.message
-                : error instanceof Error
-                  ? error.message
-                  : "Odoo Send failed.";
-          }
-        }
-      } else if (kind.startsWith("quickbooks.") || kind === "quickbooks-estimate") {
-        job.status = "blocked";
-        job.error = "QuickBooks Online has been removed. Use Send to Odoo.";
-      } else if (kind === "email.usa-po") {
-        const payload =
-          job.payload && typeof job.payload === "object"
-            ? (job.payload as Record<string, unknown>)
-            : (job as Record<string, unknown>);
-        const mail = envMail();
-        const sent = await deliverUsaPoEmail({
-          apiKey: mail.HOSTINGER_AGENTIC_EMAIL_API_KEY,
-          mailboxResourceId: mail.HOSTINGER_MAILBOX_RESOURCE_ID,
-          payload,
-        });
-        if (sent.ok) {
-          job.status = "done";
-          job.note = sent.note;
-          job.error = undefined;
-        } else {
-          job.status = "blocked";
-          job.error = sent.error;
-        }
-      } else if (kind.startsWith("email.")) {
-        job.status = "blocked";
-        job.error = "Email delivery is not connected yet.";
-      } else if (kind.startsWith("whatsapp.") || kind.startsWith("sms.")) {
-        job.status = "blocked";
-        job.error = "WhatsApp / SMS is not connected yet.";
-      }
-      job.updated_at = now;
+  } else if (action === "message") {
+    // Staff reply in a client's conversation. The client sees it in their portal and gets an email.
+    const clientId = text(body.clientId);
+    const client = state.clients.find((item) => item.id === clientId);
+    if (!client) throw new Error("Client not found.");
+    const message = text(body.body).slice(0, 3000);
+    if (!message) throw new Error("Write a message first.");
+    state.messages.push({
+      id: crypto.randomUUID(),
+      client_id: client.id,
+      direction: "staff",
+      author: user.name || "Custom Nation",
+      body: message,
+      created_at: now,
+    });
+    return {
+      notifyClient: {
+        to: client.email,
+        subject: "New message from Custom Nation",
+        text: [
+          `Hi ${client.name.split(" ")[0] || "there"},`,
+          "",
+          "The Custom Nation team sent you a message:",
+          "",
+          message,
+          "",
+          "Reply in your client space: https://customnation.co.za/account",
+        ].join("\n"),
+      },
+    };
+  } else if (action === "mark-paperwork") {
+    // Staff record that a required document (ID, competency, DFO proof) was received by email or in person.
+    const clientId = text(body.clientId);
+    if (!state.clients.some((item) => item.id === clientId)) throw new Error("Client not found.");
+    const kind = text(body.kind);
+    const titles: Record<string, string> = {
+      id: "Copy of ID",
+      competency: "Competency certificate",
+      "dfo-proof": "Proof of DFO submission",
+    };
+    if (!titles[kind]) throw new Error("Unknown document type.");
+    const paperwork = state.paperwork as Array<Record<string, unknown>>;
+    const existing = paperwork.find((item) => item.client_id === clientId && item.kind === kind);
+    if (existing) {
+      existing.status = "received";
+      existing.updated_at = now;
+    } else {
+      paperwork.unshift({
+        id: crypto.randomUUID(),
+        client_id: clientId,
+        kind,
+        title: titles[kind],
+        status: "received",
+        note: text(body.note).slice(0, 300),
+        recorded_by: user.email,
+        created_at: now,
+      });
     }
   } else {
     throw new Error("This workspace action is not available yet.");
   }
+}
 
-  await saveState(db, state);
-  return { ok: true };
+type JobResult = { id: string; status: "done" | "blocked"; note?: string; error?: string; quote?: Record<string, unknown> };
+
+/** Run queued jobs. Slow work (Odoo, mail) happens first; results are committed afterwards. */
+async function processOutbox(db: D1Database) {
+  const snapshot = await loadState(db);
+  const queued = (snapshot.outbox as OutboxJob[]).filter((job) => job.status === "queued");
+  const results: JobResult[] = [];
+  for (const job of queued) {
+    const id = String(job.id || "");
+    const kind = String(job.type || "");
+    if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
+      const quoteId = String(job.quote_id || "");
+      const quote = (snapshot.quoteRequests as Array<Record<string, unknown>>).find((row) => String(row.id) === quoteId);
+      const linkedOrder = Number(quote?.odoo_sale_order_id || quote?.books_sale_order_id || 0);
+      if (!quote) {
+        results.push({ id, status: "blocked", error: "Quote not found for Odoo Send." });
+      } else if (Number.isInteger(linkedOrder) && linkedOrder > 0) {
+        results.push({ id, status: "done", note: `Already sent — sale.order ${linkedOrder}`, quote: { id: quoteId, odoo_sale_order_id: linkedOrder, books_sale_order_id: linkedOrder } });
+      } else {
+        try {
+          let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
+          try {
+            const parsed = JSON.parse(String(quote.line_items_json || "[]"));
+            if (Array.isArray(parsed)) lines = parsed;
+          } catch {
+            lines = [];
+          }
+          const odoo = await createCnSalesQuotation({
+            name: String(quote.full_name || ""),
+            email: String(quote.email || ""),
+            phone: String(quote.phone || ""),
+            lines,
+            message: String(quote.message || ""),
+            clientOrderRef: String(quote.id || ""),
+            markSent: false,
+          });
+          results.push({
+            id,
+            status: "done",
+            note: `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`,
+            quote: { id: quoteId, odoo_sale_order_id: odoo.saleOrderId, books_sale_order_id: odoo.saleOrderId, books_partner_id: odoo.partnerId },
+          });
+        } catch (error) {
+          results.push({
+            id,
+            status: "blocked",
+            error: error instanceof CnOdooError || error instanceof Error ? error.message : "Odoo Send failed.",
+          });
+        }
+      }
+    } else if (kind.startsWith("quickbooks.") || kind === "quickbooks-estimate") {
+      results.push({ id, status: "blocked", error: "QuickBooks Online has been removed. Use Send to Odoo." });
+    } else if (kind === "email.usa-po") {
+      const payload =
+        job.payload && typeof job.payload === "object" ? (job.payload as Record<string, unknown>) : (job as Record<string, unknown>);
+      const mail = envMail();
+      const sent = await deliverUsaPoEmail({
+        apiKey: mail.HOSTINGER_AGENTIC_EMAIL_API_KEY,
+        mailboxResourceId: mail.HOSTINGER_MAILBOX_RESOURCE_ID,
+        payload,
+      });
+      results.push(sent.ok ? { id, status: "done", note: sent.note } : { id, status: "blocked", error: sent.error });
+    } else if (kind.startsWith("email.")) {
+      results.push({ id, status: "blocked", error: "This email type is not connected yet." });
+    } else if (kind.startsWith("whatsapp.") || kind.startsWith("sms.")) {
+      results.push({ id, status: "blocked", error: "WhatsApp / SMS is not connected yet." });
+    }
+  }
+  if (!results.length) return { ok: true, processed: 0 };
+  await commitWorkspace(db, (payload) => {
+    const state = asWorkspaceState(payload);
+    const now = new Date().toISOString();
+    for (const result of results) {
+      const job = (state.outbox as OutboxJob[]).find((row) => String(row.id || "") === result.id);
+      if (!job || job.status !== "queued") continue;
+      job.status = result.status;
+      job.note = result.note;
+      job.error = result.error;
+      job.updated_at = now;
+      if (result.quote) {
+        const quote = (state.quoteRequests as Array<Record<string, unknown>>).find((row) => String(row.id) === result.quote!.id);
+        if (quote) {
+          Object.assign(quote, { ...result.quote, id: quote.id });
+          if (quote.status === "new") quote.status = "quoted";
+          quote.updated_at = now;
+        }
+      }
+      if (result.status === "done" && job.type === "email.usa-po") {
+        const payload = (job.payload && typeof job.payload === "object" ? job.payload : {}) as Record<string, unknown>;
+        const journey =
+          state.journeys.find((item) => item.id === String(payload.journeyId || "")) ||
+          state.journeys.find((item) => item.title === String(payload.journey || ""));
+        if (journey) {
+          pushJourneyCheck(journey, "usa-order");
+          rememberUpdate(
+            state,
+            { journey_id: journey.id, client_id: journey.client_id, status: journey.status, note: "Purchase order emailed to the USA team." },
+            now,
+          );
+        }
+      }
+    }
+    Object.assign(payload, state);
+  });
+  return { ok: true, processed: results.length };
 }

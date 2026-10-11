@@ -22,17 +22,15 @@ describe("brand page configurators", () => {
     assert.match(kroseg, /id="quote"/);
     assert.match(kroseg, /COLOURS AVAILABLE/);
     assert.doesNotMatch(kroseg, /KrosegStockBlock|KrosegPrice|totalZar|listPrice/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /MdtChassisBlock|Talk to us about MDT|HousePhotoScroller|BrandProductLine/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /<span className="red-line" \/>\s*MDT/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /Precision chassis, built for the shot/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /mdt-story-lead/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /source: "mdt-house"/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /mdtProducts\.map/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /better value and better accuracy/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /MDT TAC chassis systems/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /A PASSION FOR PRECISION & INNOVATION/);
-    assert.match(readSrc("../components/mdt-house.tsx"), /The end result was/);
-    assert.doesNotMatch(readSrc("../components/mdt-house.tsx"), /The end results was/);
+    // MDT page follows the Figma master (106:26): copy in mdt-page.ts, quote form kept.
+    const mdt = readSrc("../components/mdt-house.tsx");
+    const mdtCopy = readSrc("./mdt-page.ts");
+    assert.doesNotMatch(mdt, /MdtChassisBlock|Talk to us about MDT|HousePhotoScroller|BrandProductLine/);
+    assert.match(mdt, /source: "mdt-house"/);
+    assert.match(mdt, /<HouseOverview \{\.\.\.mdtOverview\} \/>/);
+    assert.match(mdtCopy, /A PASSION FOR\\nPRECISION & INNOVATION/);
+    assert.match(mdtCopy, /The end result was/);
+    assert.doesNotMatch(mdtCopy, /The end results was|better value and better accuracy|MDT TAC chassis systems/);
     assert.match(readSrc("../components/hardy-house.tsx"), /id="quote"/);
     assert.match(readSrc("./hardy-house.ts"), /Project X Carbon Hunter/);
     assert.doesNotMatch(readSrc("../components/hardy-house.tsx"), /HardyStockBlock/);

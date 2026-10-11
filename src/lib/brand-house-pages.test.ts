@@ -223,7 +223,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(arcHouse, /Apparel|Range Bags/);
     assert.match(arcCopy, /brand-heroes\/american-rifle-company\.jpeg/);
     assert.match(arcCopy, /heading: "XYLO Chassis"/);
-    assert.match(arcCopy, /heading: "Coupe De Grâce"/);
+    assert.match(arcCopy, /heading: "Coup De Grâce"/);
     assert.match(arcCopy, /DEFINING THE\\nAMERICAN DREAM/);
     assert.match(arcCopy, /Made in Mukilteo, WA, USA/);
     assert.match(arcHouse, /<OrderJourneyBand \/>/);

@@ -67,7 +67,7 @@ export const arcPage = {
 
   cdg: {
     id: "coup-de-grace",
-    heading: "Coupe De Grâce",
+    heading: "Coup De Grâce",
     intro: [
       "Whether it puts competitors out of their misery or puts an end to the confusion resulting from the myriad of other bolt actions with little or nothing to distinguish one from the other, American Rifle Company's Coup De Grâce is certainly worthy of its name.",
       "The Coup De Grâce does more with less and looks great doing it with its beautiful and simplified design. The bolt assembly is composed of only sixteen parts, but can function with as few as twelve, of which two are springs and one is a pin. The entire bolt, even the striker assembly, can be disassembled in the field without the use of tools.",

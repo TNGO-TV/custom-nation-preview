@@ -155,6 +155,11 @@ function ConfiguratorTab() {
 function OverviewTab({ data, onTab, workspaceError }: any) {
   const quotes = data?.quoteRequests || [];
   const queued = (data?.outbox || []).filter((job: any) => job.status === "queued").length;
+  const openQuotes = quotes.filter((quote: any) => quote.status === "new" || quote.status === "reviewing").length;
+  const unanswered = (data?.clients || []).filter((client: any) => {
+    const thread = (data?.messages || []).filter((m: any) => m.client_id === client.id);
+    return thread.at(-1)?.direction === "client";
+  }).length;
   return (
     <>
       <div className="workspace-stats staff-stats">
@@ -165,13 +170,18 @@ function OverviewTab({ data, onTab, workspaceError }: any) {
         </button>
         <button type="button" onClick={() => onTab("quotes")}>
           <span>QUOTE REQUESTS</span>
-          <strong>{String(quotes.length).padStart(2, "0")}</strong>
-          <small>Open quotes</small>
+          <strong>{String(openQuotes).padStart(2, "0")}</strong>
+          <small>Waiting for a price ({quotes.length} in total)</small>
         </button>
         <button type="button" onClick={() => onTab("deliveries")}>
           <span>ACTIVE JOURNEYS</span>
           <strong>{String((data?.journeys || []).filter((journey: any) => journey.status !== "Delivered").length).padStart(2, "0")}</strong>
           <small>Tracking in the client portal</small>
+        </button>
+        <button type="button" onClick={() => onTab("clients")}>
+          <span>CLIENT MESSAGES</span>
+          <strong>{String(unanswered).padStart(2, "0")}</strong>
+          <small>Waiting for a reply</small>
         </button>
         <button type="button" onClick={() => onTab("settings")}>
           <span>AUTOMATION QUEUE</span>
@@ -179,9 +189,9 @@ function OverviewTab({ data, onTab, workspaceError }: any) {
           <small>Waiting in the queue</small>
         </button>
       </div>
-      {workspaceError ? (
+      {workspaceError && !data ? (
         <div className="notice" style={{ marginTop: 8 }}>
-          Website content is live. Quote, delivery and client records need the workspace API on this host. Local Vite serves it; the Cloudflare Worker currently returns that those services are not connected.
+          Quote, delivery and client records couldn’t be loaded just now: {String(workspaceError)}. Refresh to try again.
         </div>
       ) : (
         <div className="notice" style={{ marginTop: 8 }}>
@@ -778,51 +788,72 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       });
     }
   }, [data?.terms, data?.automation]);
+  async function saveAuto(next: typeof auto, done: string) {
+    setAuto(next);
+    setBusy(true);
+    try {
+      await mutate({ action: "save-automation", ...next });
+      await reload();
+      setNotice(done);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <div className="settings-grid">
       <section className="settings-panel">
-        <div className="eyebrow">USA TEAM</div>
-        <h3 style={{ marginTop: 12 }}>When a booking is paid</h3>
-        <p>Custom Nation is the record. When a quote is accepted, invoiced and paid, we notify the USA team with the client and the build so they can start the order.</p>
-        <form
-          className="form-grid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void (async () => {
-              setBusy(true);
-              try {
-                await mutate({ action: "save-automation", ...auto });
-                setNotice("USA team handoff saved.");
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            })();
-          }}
-        >
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.notifyUsaOnPaid !== false} onChange={(e) => setAuto({ ...auto, notifyUsaOnPaid: e.target.checked })} />
-            Notify the USA team only after payment is confirmed
-          </label>
-          <label className="field full">
-            USA email addresses
-            <input value={auto.usaEmails || ""} onChange={(e) => setAuto({ ...auto, usaEmails: e.target.value })} placeholder="accounts@customnation.co.za" />
-          </label>
-          <label className="field">
-            USA WhatsApp
-            <input value={auto.usaWhatsapp || ""} onChange={(e) => setAuto({ ...auto, usaWhatsapp: e.target.value })} placeholder="+1 …" />
-          </label>
-          <p className="field-help full">Email and WhatsApp sit in the queue until those senders are connected. Nothing is marked sent if it did not send.</p>
-          <button className="button red">Save USA handoff</button>
-        </form>
+        <div className="eyebrow">AUTOMATIONS</div>
+        <h3 style={{ marginTop: 12 }}>What runs on its own</h3>
+        <ul className="field-help" style={{ lineHeight: 1.7, paddingLeft: 18, marginTop: 12 }}>
+          <li><strong>Website enquiry</strong> → Odoo CRM lead + email to the sales inbox.</li>
+          <li><strong>Newsletter sign-up</strong> → Odoo contact on the “Custom Nation Newsletter” list (Email Marketing).</li>
+          <li><strong>New client verified</strong> → Odoo contact + email to the sales inbox.</li>
+          <li><strong>Quote request</strong> → email to the sales inbox + confirmation email to the client.</li>
+          <li><strong>Quote marked “quoted”</strong> → client emailed that it’s ready to accept.</li>
+          <li><strong>Client accepts</strong> → Odoo invoice (rules below) + journey opened + sales inbox emailed.</li>
+          <li><strong>Client message</strong> → sales inbox emailed. <strong>Staff reply</strong> → client emailed.</li>
+        </ul>
+        <label className="checkbox-label full" style={{ marginTop: 16 }}>
+          <input
+            type="checkbox"
+            checked={!!auto.autoQueueOdoo}
+            disabled={busy}
+            onChange={(e) => void saveAuto({ ...auto, autoQueueOdoo: e.target.checked }, "Automation saved.")}
+          />
+          Create the Odoo quotation and CRM opportunity as soon as a quote request arrives
+        </label>
+        <label className="checkbox-label full">
+          <input
+            type="checkbox"
+            checked={auto.autoPublishQuoteDocument}
+            disabled={busy}
+            onChange={(e) => void saveAuto({ ...auto, autoPublishQuoteDocument: e.target.checked }, "Automation saved.")}
+          />
+          Add a quotation document to the client’s portal when a quote is marked quoted
+        </label>
       </section>
       <section className="settings-panel">
-        <div className="eyebrow">ACCOUNTING</div>
-        <h3 style={{ marginTop: 12 }}>Odoo Sales</h3>
+        <div className="eyebrow">INVOICES</div>
+        <h3 style={{ marginTop: 12 }}>When an Odoo invoice is created</h3>
+        <p>Invoices are never created from a raw quote — only when the quote is accepted, after Send to Odoo.</p>
+        <label className="checkbox-label full">
+          <input type="checkbox" checked={auto.invoiceOnAccepted} disabled={busy} onChange={(e) => void saveAuto({ ...auto, invoiceOnAccepted: e.target.checked }, "Invoice rules saved.")} />
+          Create the invoice in Odoo when the quote is accepted
+        </label>
+        <label className="checkbox-label full">
+          <input type="checkbox" checked={auto.invoiceSkipZero} disabled={busy} onChange={(e) => void saveAuto({ ...auto, invoiceSkipZero: e.target.checked }, "Invoice rules saved.")} />
+          Don’t invoice R0.00 totals (price still pending)
+        </label>
+        <p className="field-help full">Tax, due dates and the invoice email come from Odoo (product taxes, payment terms and the invoice template).</p>
+      </section>
+      <section className="settings-panel" style={{ marginTop: 25 }}>
+        <div className="eyebrow">QUEUE</div>
+        <h3 style={{ marginTop: 12 }}>USA purchase orders</h3>
         <p>
-          Quotes use <strong>Send to Odoo</strong> (Custom Nation company only) to create a Sales quotation from the Product Matrix.
-          Staff stay on customnation.co.za — never open back-office hosts from this desk.
+          “Send purchase order” on a delivery queues an email to <strong>accounts@customnation.co.za</strong>. It goes out when
+          you process the queue, and the journey step is ticked only once it has actually been sent.
         </p>
         <button
           className="button outline"
@@ -835,7 +866,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
               try {
                 await mutate({ action: "process-outbox" });
                 await reload();
-                setNotice("Queue processed. Blocked items need email connected — nothing was invented as sent.");
+                setNotice("Queue processed.");
               } catch (err) {
                 setError((err as Error).message);
               } finally {
@@ -844,170 +875,19 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
             })();
           }}
         >
-          Process automation queue
+          Process queue now
         </button>
         <div className="staff-list" style={{ marginTop: 20 }}>
           {(data?.outbox || []).slice(0, 12).map((job: any) => (
             <div className="staff-row" key={job.id} style={{ cursor: "default" }}>
               <span className="row-primary">
-                <strong>{job.type}</strong>
-                <small>{job.error || "Waiting"}</small>
+                <strong>{job.type === "email.usa-po" ? `USA purchase order ${job.payload?.purchaseOrder || ""}` : job.type}</strong>
+                <small>{job.error || job.note || "Waiting"}</small>
               </span>
               <span className={`badge ${job.status === "queued" ? "warm" : "neutral"}`}>{job.status}</span>
             </div>
           ))}
         </div>
-      </section>
-      <section className="settings-panel" style={{ marginTop: 25 }}>
-        <div className="eyebrow">US PRODUCT LINE</div>
-        <h3 style={{ marginTop: 12 }}>API ingest</h3>
-        <p>
-          The US catalogue posts products to this desk as drafts. Nothing goes public until you publish it under
-          Operations → Content → Products. Do not put live prices on the site unless you typed them.
-        </p>
-        <form
-          className="form-grid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void (async () => {
-              setBusy(true);
-              try {
-                await mutate({ action: "save-automation", ...auto });
-                setNotice("US catalogue key saved.");
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            })();
-          }}
-        >
-          <label className="field full">
-            Shared key
-            <input
-              type="password"
-              autoComplete="off"
-              value={auto.usCatalogueKey || ""}
-              onChange={(e) => setAuto({ ...auto, usCatalogueKey: e.target.value })}
-              placeholder="Given to the US feed only"
-            />
-          </label>
-          <p className="field-help full">
-            The US system sends POST /api/catalogue/ingest with header x-us-catalogue-key. Staff then publish each
-            product.
-          </p>
-          <button className="button red" disabled={busy}>
-            Save US catalogue key
-          </button>
-        </form>
-      </section>
-      <section className="settings-panel" style={{ marginTop: 25 }}>
-        <div className="eyebrow">INVOICE TRIGGERS</div>
-        <h3 style={{ marginTop: 12 }}>When an invoice is created</h3>
-        <p>Invoices are never created from a raw quote. Default: only when staff mark the quote <strong>accepted</strong>, and only if the total is more than R0.00.</p>
-        <form
-          className="form-grid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void (async () => {
-              setBusy(true);
-              try {
-                await mutate({ action: "save-automation", ...auto });
-                setNotice("Invoice triggers saved.");
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            })();
-          }}
-        >
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.invoiceOnAccepted} onChange={(e) => setAuto({ ...auto, invoiceOnAccepted: e.target.checked })} />
-            Create invoice when the quote is accepted
-          </label>
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.invoiceSkipZero} onChange={(e) => setAuto({ ...auto, invoiceSkipZero: e.target.checked })} />
-            Do not invoice R0.00 totals (prices still pending)
-          </label>
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.invoiceQueueEmail} onChange={(e) => setAuto({ ...auto, invoiceQueueEmail: e.target.checked })} />
-            Queue an invoice email to the client (sends only once email is connected)
-          </label>
-          <label className="field">
-            Tax %
-            <input
-              type="number"
-              min="0"
-              max="100"
-              step="0.01"
-              value={auto.invoiceTaxPercent}
-              onChange={(e) => setAuto({ ...auto, invoiceTaxPercent: Number(e.target.value) })}
-            />
-          </label>
-          <label className="field">
-            Due in days
-            <input
-              type="number"
-              min="0"
-              max="120"
-              value={auto.invoiceDueDays}
-              onChange={(e) => setAuto({ ...auto, invoiceDueDays: Number(e.target.value) })}
-            />
-          </label>
-          <p className="field-help full">
-            Leave tax at 0 until you confirm VAT. Due days 0 means no due date is written.
-            Books sync for quotes is <strong>Send to Odoo</strong> (Sales quotation) — not a separate invoice queue.
-          </p>
-          <button className="button red">Save invoice triggers</button>
-        </form>
-      </section>
-      <section className="settings-panel" style={{ marginTop: 25 }}>
-        <div className="eyebrow">WHEN A QUOTE ARRIVES</div>
-        <form
-          className="form-grid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void (async () => {
-              setBusy(true);
-              try {
-                await mutate({ action: "save-automation", ...auto });
-                setNotice("Automation saved.");
-              } catch (err) {
-                setError((err as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            })();
-          }}
-        >
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.autoOpenJourneyOnPayment} onChange={(e) => setAuto({ ...auto, autoOpenJourneyOnPayment: e.target.checked })} />
-            Open tracking only after accepted quote + paid invoice
-          </label>
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.autoPaperworkOnPayment} onChange={(e) => setAuto({ ...auto, autoPaperworkOnPayment: e.target.checked })} />
-            Request motivation / SAPS / ID only on a confirmed paid order
-          </label>
-          <label className="checkbox-label full">
-            <input type="checkbox" checked={auto.autoPublishQuoteDocument} onChange={(e) => setAuto({ ...auto, autoPublishQuoteDocument: e.target.checked })} />
-            Publish a quotation to the portal when status is quoted
-          </label>
-          <label className="checkbox-label full">
-            <input
-              type="checkbox"
-              checked={!!auto.autoQueueOdoo}
-              onChange={(e) => setAuto({ ...auto, autoQueueOdoo: e.target.checked })}
-            />
-            Auto-queue Send to Odoo when a quote is marked quoted
-          </label>
-          <p className="field-help full">
-            Queued jobs run from Settings → Process automation queue. Creates a Custom Nation Sales quotation (same as the Quotes button).
-          </p>
-          <button className="button red" disabled={busy}>
-            Save automation
-          </button>
-        </form>
       </section>
       <section className="settings-panel" style={{ marginTop: 25 }}>
         <div className="eyebrow">PUBLIC CONFIGURATOR</div>

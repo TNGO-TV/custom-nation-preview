@@ -60,9 +60,9 @@ const UI_COPY_FILES = [
 ];
 
 const ARCHIVED_COPY_FILES = [
-  "../../HANDOFF.md",
-  "../../HANDOFF-20260918-EVENING.md",
-  "../../HANDOFF-20260919-MORNING.md",
+  "../../docs/archive/HANDOFF.md",
+  "../../docs/archive/HANDOFF-20260918-EVENING.md",
+  "../../docs/archive/HANDOFF-20260919-MORNING.md",
   "../../docs/handoffs/TASK-2-PROVENANCE.md",
   "../../docs/handoffs/task-2-evidence/audit.json",
 ];

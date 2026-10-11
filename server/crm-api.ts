@@ -1,7 +1,7 @@
 /**
  * Private CRM Ops bridge — Custom Nation company 2 only.
  * Paths: /api/crm/health | partners | opportunities | activities | invoice-after-accept
- * Staff-only except health. Responses stay on customnation.co.za paths.
+ * Staff-only (health included). Responses stay on customnation.co.za paths.
  * CRM is the Ops backend (Clients / Pipeline / Opportunities), not a side app.
  */
 import {
@@ -12,6 +12,7 @@ import {
   listCnCrmActivities,
   listCnCrmOpportunities,
   listCnCrmPartners,
+  listCnOdooApps,
   odooConfigured,
   scrubPublicPayload,
 } from "./odoo-cn";
@@ -42,6 +43,7 @@ export async function handleCrmApi(
 ): Promise<Response | null> {
   if (path === "/api/crm/health") {
     if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+    if (!staff) return json(401, { error: "Staff sign-in required." });
     const configured = odooConfigured();
     let companyOk: boolean | null = null;
     let companyName: string | null = null;
@@ -74,12 +76,19 @@ export async function handleCrmApi(
     });
   }
 
+  if (path === "/api/crm/apps") {
+    if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+    if (!staff) return json(401, { error: "Staff sign-in required." });
+    if (!odooConfigured()) return json(503, { error: "Odoo is not configured." });
+    return json(200, { ok: true, apps: await listCnOdooApps() });
+  }
+
   if (path === "/api/crm/partners") {
     if (request.method !== "GET") return json(405, { error: "Method not allowed." });
     if (!staff) return json(401, { error: "Staff sign-in required." });
     try {
       const url = new URL(request.url);
-      const partners = await listCnCrmPartners(parseLimit(url));
+      const partners = await listCnCrmPartners(parseLimit(url), url.searchParams.get("q") || "");
       return json(200, {
         ok: true,
         companyId: CN_COMPANY_ID,
@@ -100,7 +109,11 @@ export async function handleCrmApi(
     if (!staff) return json(401, { error: "Staff sign-in required." });
     try {
       const url = new URL(request.url);
-      const opportunities = await listCnCrmOpportunities(parseLimit(url));
+      const partnerId = Number(url.searchParams.get("partnerId") || 0);
+      const opportunities = await listCnCrmOpportunities(parseLimit(url), {
+        stage: url.searchParams.get("stage") || "",
+        partnerId: Number.isInteger(partnerId) && partnerId > 0 ? partnerId : null,
+      });
       return json(200, {
         ok: true,
         companyId: CN_COMPANY_ID,

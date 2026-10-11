@@ -810,6 +810,39 @@ export async function createCnCrmLead(input: {
   return { id, partnerId };
 }
 
+/** Odoo apps that matter for automating Custom Nation, and whether each is installed. */
+export const CN_ODOO_APPS: Array<{ module: string; name: string; use: string }> = [
+  { module: "crm", name: "CRM", use: "Leads from website enquiries, opportunities from quotes" },
+  { module: "sale_management", name: "Sales", use: "Quotations and orders from Send to Odoo" },
+  { module: "account", name: "Invoicing", use: "Invoices raised when a client accepts" },
+  { module: "mass_mailing", name: "Email Marketing", use: "Newsletter list and campaigns" },
+  { module: "marketing_automation", name: "Marketing Automation", use: "Drip emails after sign-up or enquiry" },
+  { module: "sms", name: "SMS", use: "Could send sign-in codes and order updates by SMS" },
+  { module: "whatsapp", name: "WhatsApp", use: "Could send order updates on WhatsApp" },
+  { module: "base_automation", name: "Automation rules", use: "Server-side rules (e.g. follow-up activities)" },
+  { module: "helpdesk", name: "Helpdesk", use: "Could hold client messages as tickets" },
+  { module: "documents", name: "Documents", use: "Could store client ID / competency files securely" },
+  { module: "sign", name: "Sign", use: "Could e-sign quotations and import paperwork" },
+  { module: "website_sale", name: "eCommerce", use: "Product catalogue the site reads prices from" },
+  { module: "purchase", name: "Purchase", use: "USA purchase orders" },
+  { module: "stock", name: "Inventory", use: "Stock and serial numbers" },
+];
+
+export async function listCnOdooApps(): Promise<Array<{ module: string; name: string; use: string; installed: boolean | null }>> {
+  let installed: Set<string> | null = null;
+  try {
+    const rows = await cnOdooCall<Array<{ name: string; state: string }>>("ir.module.module", "search_read", {
+      domain: [["name", "in", CN_ODOO_APPS.map((app) => app.module)]],
+      fields: ["name", "state"],
+      limit: 100,
+    });
+    installed = new Set((rows || []).filter((row) => row.state === "installed").map((row) => row.name));
+  } catch {
+    installed = null;
+  }
+  return CN_ODOO_APPS.map((app) => ({ ...app, installed: installed ? installed.has(app.module) : null }));
+}
+
 export type CnCrmPartnerRow = {
   id: number;
   name: string;
@@ -845,8 +878,10 @@ export type CnCrmActivityRow = {
 };
 
 /** Staff list: res.partner company 2 only. */
-export async function listCnCrmPartners(limit = 100): Promise<CnCrmPartnerRow[]> {
+export async function listCnCrmPartners(limit = 100, query = ""): Promise<CnCrmPartnerRow[]> {
   await assertCustomNationCompany();
+  const q = query.trim().slice(0, 80);
+  const search: unknown[] = q ? ["|", "|", ["name", "ilike", q], ["email", "ilike", q], ["phone", "ilike", q]] : [];
   const rows = await cnOdooCall<
     Array<{
       id: number;
@@ -856,7 +891,7 @@ export async function listCnCrmPartners(limit = 100): Promise<CnCrmPartnerRow[]>
       company_id: [number, string] | false;
     }>
   >("res.partner", "search_read", {
-    domain: [["company_id", "=", CN_COMPANY_ID]],
+    domain: [["company_id", "=", CN_COMPANY_ID], ...search],
     fields: ["id", "name", "email", "phone", "company_id"],
     limit,
     order: "name asc",
@@ -873,13 +908,19 @@ export async function listCnCrmPartners(limit = 100): Promise<CnCrmPartnerRow[]>
 }
 
 /** Staff list: crm.lead opportunities, company 2 only. */
-export async function listCnCrmOpportunities(limit = 100): Promise<CnCrmOpportunityRow[]> {
+export async function listCnCrmOpportunities(
+  limit = 100,
+  filters: { stage?: string; partnerId?: number | null } = {},
+): Promise<CnCrmOpportunityRow[]> {
   await assertCustomNationCompany();
   const hasType = await cnLeadHasTypeField();
   const domain: unknown[] = [
     ["company_id", "=", CN_COMPANY_ID],
     ["active", "=", true],
   ];
+  const stage = String(filters.stage || "").trim().slice(0, 80);
+  if (stage) domain.push(["stage_id.name", "ilike", stage]);
+  if (filters.partnerId && Number.isInteger(filters.partnerId) && filters.partnerId > 0) domain.push(["partner_id", "=", filters.partnerId]);
   if (hasType) domain.push(["type", "=", "opportunity"]);
 
   const fields = ["id", "name", "partner_id", "email_from", "phone", "stage_id", "probability", "company_id", "active"];

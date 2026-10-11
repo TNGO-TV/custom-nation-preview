@@ -20,6 +20,7 @@ import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
 import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
+import { handleLandedCostApi } from "../landed-cost-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -134,6 +135,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     if (path === "/api/usa/prices") {
       return handleUsaPricesApi(request);
+    }
+    {
+      const landed = await handleLandedCostApi(path, request, staffUser(request, authEnv), env.DB);
+      if (landed) return landed;
     }
     {
       const newsletter = await handleNewsletterApi(request, env.DB);

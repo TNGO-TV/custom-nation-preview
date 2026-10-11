@@ -4,7 +4,7 @@ import { BrandDirectory } from "@/components/brand-directory";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { pageHead } from "@/lib/seo";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
 
 export const Route = createFileRoute("/brands")({
   head: () =>
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/brands")({
       "Brands | Custom Nation",
       "Exclusive manufacturers represented in South Africa.",
       "/brands",
-      { index: !COMING_SOON_ONLY },
+      { index: BRANDS_LIVE },
     ),
   component: BrandsPage,
 });

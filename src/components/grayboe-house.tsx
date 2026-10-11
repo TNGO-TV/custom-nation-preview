@@ -66,11 +66,11 @@ function Logos({ size }: { size: "large" | "small" }) {
   );
 }
 
-function ModelBand({ model }: { model: GrayboeModel }) {
+function ModelBand({ model, alt }: { model: GrayboeModel; alt: boolean }) {
   const id = videoId(model.video);
   const title = model.name.replace(/^THE /, "The ");
   return (
-    <section id={model.id} className="gh-model" aria-label={model.name}>
+    <section id={model.id} className={`gh-model${alt ? " is-alt" : ""}`} aria-label={model.name}>
       <div className="gh-model-copy">
         <BarHeading>{model.name}</BarHeading>
         {model.kicker ? <p className="gh-kicker">{model.kicker}</p> : null}
@@ -130,8 +130,8 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
         <Logos size="large" />
       </section>
 
-      {grayboeModels.map((model) => (
-        <ModelBand key={model.id} model={model} />
+      {grayboeModels.map((model, index) => (
+        <ModelBand key={model.id} model={model} alt={index % 2 === 1} />
       ))}
 
       <section id="umc" className="gh-umc" aria-labelledby="gh-umc-heading">

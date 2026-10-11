@@ -148,7 +148,7 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
     return null;
   }
   // Client registration and email-code sign-in. Quote create still requires a verified cn_session.
-  if (path === '/api/auth/me' && request.method === 'GET') return null;
+  if ((path === '/api/auth/me' || path === '/api/auth/config') && request.method === 'GET') return null;
   // Client portal: every route is scoped to the cn_session client inside client-portal-api.
   if ((path === '/api/client' || path.startsWith('/api/client/')) && request.method === 'GET') return null;
   if (request.method === 'POST' && (

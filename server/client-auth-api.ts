@@ -20,6 +20,7 @@ import {
 import { commitWorkspace, loadWorkspace } from "./workspace-row";
 import { findOrCreateCnPartner, odooConfigured, setCnPartnerPhone } from "./odoo-cn";
 import { sendWhatsAppCode, whatsappConfigured } from "./whatsapp";
+import { turnstilePasses, turnstileSiteKey } from "./turnstile";
 
 const MAX_AUTH_BODY = 16384;
 const CODE_MINUTES = 15;
@@ -154,7 +155,14 @@ async function issueCode(db: D1Database, request: Request, email: string, client
   return json(200, { ok: true, sentTo: maskEmail(email) });
 }
 
+async function requireHuman(request: Request, body: Record<string, unknown>) {
+  if (!(await turnstilePasses(body.turnstile, clientIp(request)))) {
+    throw new AuthError("Please complete the security check and try again.", 403);
+  }
+}
+
 async function register(db: D1Database, request: Request, body: Record<string, unknown>) {
+  await requireHuman(request, body);
   const name = String(body.fullName || body.name || "").trim().slice(0, 120);
   const email = cleanEmail(body.email);
   const phone = saPhone(body.phone);
@@ -179,6 +187,7 @@ async function register(db: D1Database, request: Request, body: Record<string, u
 }
 
 async function requestSignInCode(db: D1Database, request: Request, body: Record<string, unknown>) {
+  await requireHuman(request, body);
   const email = cleanEmail(body.email);
   const state = await loadWorkspace(db);
   const client = (state.clients as ClientRecord[]).find((row) => String(row.email || "").toLowerCase() === email);
@@ -367,6 +376,10 @@ async function routeClientAuth(db: D1Database, request: Request): Promise<Respon
     if (request.method !== "GET") return json(405, { error: "Method not allowed." });
     const client = await sessionClient(db, request);
     return json(200, { user: client ? publicClient(client) : null });
+  }
+  if (path === "/api/auth/config") {
+    if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+    return json(200, { turnstileSiteKey: turnstileSiteKey() });
   }
   if (path === "/api/auth/sign-out") {
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });

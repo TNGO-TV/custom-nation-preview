@@ -206,7 +206,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
   });
 
   it("puts a short brand name on each house hero", () => {
-    assert.match(readSrc("../components/kroseg-house.tsx"), /<h1>Kroseg Precision<\/h1>/);
+    assert.match(readSrc("../components/kroseg-house.tsx"), /title="Kroseg Precision"/);
     assert.doesNotMatch(readSrc("../components/kroseg-house.tsx"), /THE NEW STANDARD IN CARBON FIBRE/);
     assert.match(readSrc("./voere-house.ts"), /voereHeroLine = "VOERE"/);
     assert.doesNotMatch(readSrc("./voere-house.ts"), /FOR DECADES, THE VOERE BRAND/);

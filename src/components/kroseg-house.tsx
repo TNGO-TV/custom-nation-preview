@@ -1,10 +1,17 @@
 import {
   useState,
   type FormEvent } from "react";
-import { BrandHouseClose } from "@/components/brand-editorial";
+import {
+  BarHeading,
+  GearBand,
+  HouseHero,
+  HouseNewsletter,
+  HouseOverview,
+  HousePageIndex,
+  PhotoCarousel,
+  useHashScroll,
+} from "@/components/house-blocks";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
-import { Link } from "@/components/site-chrome";
-import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
 
 const INTRO = [
@@ -104,52 +111,6 @@ const QUOTE_INLETS = [
 ] as const;
 const QUOTE_COLOURS = ["Carbon Black", "Hybrid", "Tundra", "Forest"] as const;
 
-function KrosegSlider({
-  label,
-  photos,
-}: {
-  label: string;
-  photos: readonly { src: string; alt: string }[];
-}) {
-  const [index, setIndex] = useState(0);
-  const count = photos.length;
-  const frame = photos[index] ?? photos[0];
-  if (!frame) return null;
-  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
-
-  return (
-    <div className="kroseg-model-slider" role="region" aria-roledescription="carousel" aria-label={label}>
-      <h3>{label}</h3>
-      <div className="kroseg-slider-frame">
-        <img src={frame.src} alt={frame.alt} width={1200} height={690} />
-        {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className="kroseg-slider-arrow is-prev"
-              aria-label={`Previous ${label} photo`}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(-1)}
-            >
-            </button>
-            <button
-              type="button"
-              className="kroseg-slider-arrow is-next"
-              aria-label={`Next ${label} photo`}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(1)}
-            >
-            </button>
-          </>
-        ) : null}
-      </div>
-      <p className="kroseg-slider-count">
-        {index + 1} of {count}
-      </p>
-    </div>
-  );
-}
-
 function KrosegQuote({ brandSlug }: { brandSlug: string }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
@@ -190,8 +151,8 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
   }
 
   return (
-    <div className="kroseg-quote" id="quote">
-      <h2>| Quote</h2>
+    <div className="kroseg-quote kh-quote" id="quote">
+      <h2>Quote builder</h2>
       {doneId ? (
         <p className="kroseg-quote-status" role="status">
           Quote received ({doneId.slice(0, 8).toUpperCase()}).
@@ -250,95 +211,99 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
   );
 }
 
+/** Kroseg Precision — Figma "Kroseg Precision • Desktop — DRAFT (ARC template)" (308:306), 11 Oct 2026. */
 export function KrosegHouse({ brand }: { brand: Brand }) {
-  const sales = salesFor(brand.slug);
-  const cta = sales?.cta ?? { label: "Build on a Kroseg", href: "/customise?lock=kroseg-precision" };
-
+  useHashScroll();
   return (
-    <main id="main" className="brand-house house-kroseg fit-cover">
-      <section className="brand-cinematic" aria-label="Kroseg Precision">
-        <img
-          className="brand-cinematic-image"
-          src="/images/kroseg/kroseg-precision-stock-colour-hero.jpg"
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-        <div className="brand-cinematic-shade" aria-hidden="true" />
-        <div className="wrap brand-cinematic-copy">
-          <h1>Kroseg Precision</h1>
+    <main id="main" className="hb-page hb-kroseg">
+      <HouseHero
+        country="NEW ZEALAND"
+        title="Kroseg Precision"
+        tagline=""
+        cta={{ label: "Build with Kroseg", href: "/customise?lock=kroseg-precision" }}
+        image={{ src: "/images/brands/heroes/Kroseg Rifle Stocks.jpeg", alt: brand.heroAlt || "Kroseg Precision carbon fibre rifle stock" }}
+      />
+      <HousePageIndex slug={brand.slug || "kroseg"} current="Kroseg Precision" />
+      <HouseOverview
+        logo={{ src: "/images/kroseg/kroseg-precision-emblem.png", alt: "Kroseg Precision emblem", width: 743, height: 710 }}
+        heading="KROSEG PRECISION"
+        paragraphs={INTRO}
+      />
+
+      <GearBand
+        id="leading-technology"
+        tone="dark"
+        flip
+        label="Leading technology"
+        copy={
+          <>
+            <h2 className="kh-band-heading">LEADING TECHNOLOGY</h2>
+            <div className="hb-copy">
+              {TECHNOLOGY.map((paragraph) => (
+                <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+              ))}
+            </div>
+          </>
+        }
+        media={
+          <div className="kh-verticals">
+            {VERTICALS.map((photo) => (
+              <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+            ))}
+          </div>
+        }
+      />
+
+      <section className="kh-models" aria-labelledby="kh-models-heading">
+        <div className="kh-models-col">
+          <BarHeading id="kh-models-heading">THREE DISTINCT MODELS</BarHeading>
+          {MODELS.map((model) => (
+            <div key={model.id} id={model.id} className="kh-model">
+              <h3>{model.label}</h3>
+              <PhotoCarousel slides={model.photos.map((p) => ({ ...p, fit: "contain" as const }))} label={`Kroseg ${model.label} photos`} />
+            </div>
+          ))}
+        </div>
+        <div className="kh-actions-col">
+          <p className="kh-actions-intro">Kroseg Precision is available for the following actions:</p>
+          <ul className="kh-actions">
+            {ACTIONS.map((action) => (
+              <li key={action.src}>
+                <img src={action.src} alt={action.alt} loading="lazy" decoding="async" />
+                <p>{action.caption}</p>
+              </li>
+            ))}
+          </ul>
+          <img
+            className="kh-palette"
+            src="/images/kroseg/kroseg-colour-palette.jpg"
+            alt="Kroseg Precision stocks in every colour"
+            width={1600}
+            height={1067}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       </section>
 
-      <div className="wrap brand-house-body">
-        <div className="house-logo-slot">
+      <section className="kh-colours" aria-labelledby="kh-colours-heading">
+        <div>
+          <h2 id="kh-colours-heading" className="kh-band-heading">COLOURS AVAILABLE</h2>
           <img
-            className="kroseg-emblem"
-            src="/images/kroseg/kroseg-precision-emblem.png"
-            alt="Kroseg Precision emblem"
-            width={743}
-            height={710}
+            className="kh-colour-banner"
+            src="/images/kroseg/kroseg-precision-stock-colour-hero.jpg"
+            alt="Kroseg Precision stock colours"
+            width={1570}
+            height={1032}
+            loading="lazy"
+            decoding="async"
           />
+          <p className="kh-colour-names">{QUOTE_COLOURS.join("  ·  ")}</p>
         </div>
+        <KrosegQuote brandSlug={brand.slug} />
+      </section>
 
-        <section className="kroseg-intro house-opening" aria-label="KROSEG PRECISION">
-          <div>
-            {INTRO.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-
-        <section className="kroseg-split" aria-label="LEADING TECHNOLOGY">
-          <div className="kroseg-verticals">
-            {VERTICALS.map((photo) => (
-              <img key={photo.src} src={photo.src} alt={photo.alt} />
-            ))}
-          </div>
-          <div className="kroseg-copy">
-            <h2>| LEADING TECHNOLOGY</h2>
-            {TECHNOLOGY.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-
-        <section className="kroseg-split" aria-label="THREE DISTINCT MODELS">
-          <div>
-            <h2>THREE DISTINCT MODELS</h2>
-            <div className="kroseg-sliders">
-              {MODELS.map((model) => (
-                <KrosegSlider key={model.id} label={model.label} photos={model.photos} />
-              ))}
-            </div>
-          </div>
-          <div className="kroseg-actions-col">
-            <p className="kroseg-actions-intro">Kroseg Precision is available for the following actions:</p>
-            <ul className="kroseg-actions">
-              {ACTIONS.map((action) => (
-                <li key={action.src}>
-                  <img src={action.src} alt={action.alt} />
-                  <p>{action.caption}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section className="kroseg-split" aria-label="COLOURS AVAILABLE">
-          <div>
-            <h2>COLOURS AVAILABLE</h2>
-            <img
-              className="kroseg-colour-banner"
-              src="/images/kroseg/kroseg-precision-stock-colour-hero.jpg"
-              alt="Kroseg Precision stock colours"
-              width={1570}
-              height={1032}
-            />
-          </div>
-          <KrosegQuote brandSlug={brand.slug} />
-        </section>
-      </div>
-      <BrandHouseClose href={cta.href} />
+      <HouseNewsletter />
     </main>
   );
 }

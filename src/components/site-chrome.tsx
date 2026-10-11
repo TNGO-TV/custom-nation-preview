@@ -6,8 +6,8 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 
 export const SITE_SOCIALS = [
-  { label: "Facebook", href: "https://www.facebook.com/thecustomnation", Icon: Facebook },
   { label: "Instagram", href: "https://www.instagram.com/customnationsa", Icon: Instagram },
+  { label: "Facebook", href: "https://www.facebook.com/thecustomnation", Icon: Facebook },
   { label: "YouTube", href: "https://www.youtube.com/@customnationsa", Icon: Youtube },
 ] as const;
 
@@ -446,13 +446,7 @@ export function ComingSoonFooter() {
         <div>
           <span className="eyebrow">STAY CONNECTED</span>
           <FooterContacts />
-          <a
-            href="https://www.instagram.com/customnationsa/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Instagram
-          </a>
+          <SiteSocials />
         </div>
       </div>
       <div className="wrap footer-bottom">

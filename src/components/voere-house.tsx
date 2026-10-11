@@ -1,233 +1,187 @@
 import { useState } from "react";
-import { HouseQuote } from "@/components/house-quote";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  voereBody,
+  BarHeading,
+  HouseHero,
+  HouseNewsletter,
+  HouseOverview,
+  HousePageIndex,
+  HouseWell,
+  PhotoCarousel,
+  TileRow,
+  useHashScroll,
+} from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
+import type { Brand } from "@/lib/catalogue";
+import {
   voereCornerstones,
   voereCornerstonesHeading,
-  voereHero,
-  voereHeroLine,
+  voereHeroBlock,
   voereHuntingBody,
   voereHuntingHeading,
   voereHuntingPhotos,
-  voereLogo,
-  voereM2Body,
-  voereM2Heading,
-  voereM2Photos,
-  voereM2Title,
-  voerePrecisionHeading,
+  voereModels,
+  voereOverview,
   voereQuoteModels,
-  voereTagline,
-  voereX3Body,
-  voereX3Heading,
-  voereX3Photos,
-  voereX3Tiles,
-  voereX3Title,
-  voereX5Body,
-  voereX5Heading,
-  voereX5Photos,
-  voereX5Tiles,
-  voereX5Title,
-  type HousePhoto,
+  type VoereModel,
+  type VoereSpecColumn,
 } from "@/lib/voere-house";
-import type { Brand } from "@/lib/catalogue";
 
-/** Large featured product slider — ARC Coupe pattern. */
-function VoerePhotoSlider({
-  photos,
-  label,
-}: {
-  photos: readonly HousePhoto[];
-  label: string;
-}) {
+/**
+ * VOERE — Figma "VOERE • Desktop — DRAFT (MDT template)" (310:1661), Jonathan 11 Oct 2026.
+ * Every model band is white so white-backed product photos sit on white, never on cream.
+ */
+
+function RifleSlider({ model }: { model: VoereModel }) {
   const [index, setIndex] = useState(0);
-  const count = photos.length;
-  const frame = photos[index] ?? photos[0];
-  if (!frame) return null;
-  const step = (delta: number) => setIndex((current) => (current + delta + count) % count);
-
+  const count = model.slides.length;
+  const current = model.slides[index] ?? model.slides[0];
+  if (!current) return null;
+  const go = (delta: number) => setIndex((i) => (i + delta + count) % count);
   return (
-    <div className="voere-photo-slider" role="region" aria-roledescription="carousel" aria-label={label}>
-      <div className="voere-photo-slider-frame">
-        <img src={frame.src} alt={frame.caption} loading="lazy" decoding="async" />
+    <div className="vh-slider" role="region" aria-roledescription="carousel" aria-label={`${model.name} photos`}>
+      <HouseWell img={current} className="vh-slider-photo" />
+      <div className="vh-slider-controls">
+        <p className="vh-slider-caption" aria-live="polite">
+          {current.caption}
+        </p>
         {count > 1 ? (
-          <>
-            <button
-              type="button"
-              className="voere-photo-slider-arrow is-prev"
-              aria-label="Previous photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(-1)}
-            >
+          <p className="vh-slider-count">
+            <button type="button" aria-label="Previous photo" onClick={() => go(-1)}>
+              <ChevronLeft size={16} aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              className="voere-photo-slider-arrow is-next"
-              aria-label="Next photo"
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => step(1)}
-            >
+            <span>
+              {index + 1} / {count}
+            </span>
+            <button type="button" aria-label="Next photo" onClick={() => go(1)}>
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
-          </>
+          </p>
         ) : null}
       </div>
-      {frame.caption ? <p className="voere-photo-slider-caption">{frame.caption}</p> : null}
-      {count > 1 ? (
-        <p className="voere-photo-slider-count">
-          {index + 1} of {count}
-        </p>
+      {model.colours ? (
+        <div className="vh-colours" role="group" aria-label={`${model.name} colours`}>
+          {model.slides.map((slide, i) => (
+            <button
+              key={slide.src ?? i}
+              type="button"
+              className={i === index ? "is-active" : undefined}
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+            >
+              <span className="vh-colour-photo">{slide.src ? <img src={encodeURI(slide.src)} alt="" loading="lazy" decoding="async" /> : null}</span>
+              <span className="vh-colour-label">{slide.colour}</span>
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );
 }
 
-function VoereTileRow({ photos, label }: { photos: readonly HousePhoto[]; label: string }) {
-  if (!photos.length) return null;
+function SpecLine({ text }: { text: string }) {
+  const colon = text.indexOf(":");
+  if (colon > 0 && colon < 28) {
+    return (
+      <>
+        <strong>{text.slice(0, colon + 1)}</strong>
+        {text.slice(colon + 1)}
+      </>
+    );
+  }
+  return <>{text}</>;
+}
+
+function SpecColumn({ column }: { column: VoereSpecColumn }) {
   return (
-    <div className="voere-tile-row" role="list" aria-label={label}>
-      {photos.map((photo) => (
-        <figure className="voere-tile" role="listitem" key={`${photo.caption}::${photo.src}`}>
-          <div className="voere-tile-frame">
-            <img src={photo.src} alt={photo.caption} loading="lazy" decoding="async" />
-          </div>
-          {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-        </figure>
-      ))}
+    <div className="vh-spec-column">
+      {column.label ? <p className="vh-spec-label">{column.label}</p> : <p className="vh-spec-label is-blank" aria-hidden="true" />}
+      {column.subheading ? <p className="vh-spec-subheading">{column.subheading}</p> : null}
+      <ul>
+        {column.lines.map((line) => (
+          <li key={line.text}>
+            <SpecLine text={line.text} />
+            {line.sub?.length ? (
+              <ul>
+                {line.sub.map((sub) => (
+                  <li key={sub}>{sub}</li>
+                ))}
+              </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-/**
- * VOERE house — Zenas brief 2026-10-05.
- * ARC header standard: photo hero, white tagline band, centred logo, | section heads.
- * White page only — no black/cream full-bleed UI bands.
- * Victor 3 / Alpha 3 assets stored under public/images/voere/{victor-3,alpha-3}/; no sections until copy.
- */
-export function VoereHouse({ brand }: { brand: Brand }) {
+function ModelBand({ model }: { model: VoereModel }) {
   return (
-    <main id="main" className="brand-house house-voere fit-cover">
-      <section className="brand-cinematic voere-hero" aria-label="VOERE hero">
-        <img
-          className="brand-cinematic-image"
-          src={voereHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-        <div className="brand-cinematic-shade" aria-hidden="true" />
-        <div className="wrap brand-cinematic-copy">
-          <h1>{voereHeroLine}</h1>
+    <section id={model.id} className="vh-model" aria-label={model.name}>
+      <div className="vh-model-row">
+        <div className="vh-model-copy">
+          <BarHeading>{model.name}</BarHeading>
+          <p className="vh-model-title">{model.title}</p>
+          <p className="vh-model-body">{model.body}</p>
+        </div>
+        <RifleSlider model={model} />
+      </div>
+      {model.specs?.length ? (
+        <div className="vh-specs">
+          {model.specs.map((column, i) => (
+            <SpecColumn key={column.label || i} column={column} />
+          ))}
+        </div>
+      ) : null}
+      <TileRow tiles={model.tiles} cols={model.cols} ratio="1 / 1" className="vh-tiles" />
+    </section>
+  );
+}
+
+function RedStrip({ id, children }: { id: string; children: string }) {
+  return (
+    <section className="vh-strip" aria-labelledby={id}>
+      <h2 id={id}>{children}</h2>
+    </section>
+  );
+}
+
+export function VoereHouse({ brand }: { brand: Brand }) {
+  useHashScroll();
+  return (
+    <main id="main" className="hb-page hb-voere">
+      <HouseHero {...voereHeroBlock} />
+      <HousePageIndex slug={brand.slug || "voere"} current={voereHeroBlock.title} />
+      <HouseOverview {...voereOverview} />
+
+      <section className="vh-cornerstones" aria-labelledby="vh-cornerstones-heading">
+        <h2 id="vh-cornerstones-heading">{voereCornerstonesHeading}</h2>
+        <div className="vh-cornerstone-grid">
+          {voereCornerstones.map((item) => (
+            <div key={item.title}>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <div className="wrap brand-house-body voere-body">
-        <div className="voere-logo-slot house-logo-slot">
-          <img
-            src={voereLogo}
-            alt={brand.name}
-            width={brand.logoWidth || 200}
-            height={brand.logoHeight || 100}
-          />
-        </div>
+      <RedStrip id="vh-precision-heading">Precision rifles</RedStrip>
+      {voereModels.map((model) => (
+        <ModelBand key={model.id} model={model} />
+      ))}
 
-        <p className="voere-tagline">{voereTagline}</p>
-
-        <section className="voere-opening house-opening" aria-label="About VOERE">
-          {voereBody.map((paragraph) => (
+      <RedStrip id="vh-hunting-heading">{voereHuntingHeading}</RedStrip>
+      <section className="vh-hunting" aria-label={voereHuntingHeading}>
+        <div className="vh-hunting-copy">
+          {voereHuntingBody.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
-        </section>
+        </div>
+        <PhotoCarousel slides={voereHuntingPhotos} label="VOERE hunting rifles" />
+      </section>
 
-        <section className="voere-cornerstones" aria-labelledby="voere-cornerstones-heading">
-          <p id="voere-cornerstones-heading">{voereCornerstonesHeading}</p>
-          <ul className="voere-cornerstones-list">
-            {voereCornerstones.map((item) => (
-              <li key={item.title}>
-                <strong>{item.title}:</strong>
-                {item.body}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="voere-precision" aria-labelledby="voere-precision-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="voere-precision-heading">{voerePrecisionHeading}</h2>
-        </section>
-
-        <section className="voere-product voere-m2" aria-labelledby="voere-m2-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="voere-m2-heading">{voereM2Heading}</h2>
-          <div className="voere-split">
-            <div className="voere-product-copy">
-              <p className="voere-product-title">{voereM2Title}</p>
-              {voereM2Body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="voere-split-media">
-              <VoerePhotoSlider photos={voereM2Photos} label="VOERE M2 photos" />
-            </div>
-          </div>
-        </section>
-
-        <section className="voere-product voere-x3" aria-labelledby="voere-x3-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="voere-x3-heading">{voereX3Heading}</h2>
-          <div className="voere-split">
-            <div className="voere-product-copy">
-              <p className="voere-product-title">{voereX3Title}</p>
-              {voereX3Body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="voere-split-media">
-              <VoerePhotoSlider photos={voereX3Photos} label="VOERE X3 photos" />
-            </div>
-          </div>
-          <VoereTileRow photos={voereX3Tiles} label="VOERE X3 detail tiles" />
-        </section>
-
-        <section className="voere-product voere-x5" aria-labelledby="voere-x5-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="voere-x5-heading">{voereX5Heading}</h2>
-          <div className="voere-split">
-            <div className="voere-product-copy">
-              <p className="voere-product-title">{voereX5Title}</p>
-              {voereX5Body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="voere-split-media">
-              <VoerePhotoSlider photos={voereX5Photos} label="VOERE X5 photos" />
-            </div>
-          </div>
-          <VoereTileRow photos={voereX5Tiles} label="VOERE X5 detail tiles" />
-        </section>
-
-        <section className="voere-hunting" aria-labelledby="voere-hunting-heading">
-          <p className="eyebrow">
-            <span className="red-line" />
-          </p>
-          <h2 id="voere-hunting-heading">{voereHuntingHeading}</h2>
-          <div className="voere-split">
-            <div className="voere-hunting-copy">
-              {voereHuntingBody.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-            <div className="voere-split-media">
-              <VoerePhotoSlider photos={voereHuntingPhotos} label="VOERE hunting rifles" />
-            </div>
-          </div>
-        </section>
-
+      <div className="hb-quote-wrap">
         <HouseQuote
           brandSlug={brand.slug}
           source="voere-house"
@@ -237,6 +191,7 @@ export function VoereHouse({ brand }: { brand: Brand }) {
           builderLabel="Build your rifle"
         />
       </div>
+      <HouseNewsletter />
     </main>
   );
 }

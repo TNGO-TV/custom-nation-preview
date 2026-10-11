@@ -1,3 +1,12 @@
+# Checkpoint — News ready for launch — 11 October 2026
+
+- `/news` and `/news/<slug>` rebuilt to the Figma "In the news" layout (346:585): lead story, stacked list of three, "More news" grid, article page with hero photo, subheadings, bullets, pull quotes, inline photos with captions, and the Newsletter v2 strip.
+- Public news now reads **published** articles from D1 (Operations → Content → News) through `GET /api/news`. The three seed drafts in `news-data.json` are never shown publicly. Until staff publish, `/news` shows a short "first stories on the way" note.
+- Staff can upload photos in the content manager ("Upload photo" for the cover, "Add photo to article" for inline photos). Photos are resized in the browser (long edge 2000px, ≤1.4 MB), stored in D1 table `cn_media` (migration `0006_media.sql`, applied to production before merge) and served at `/images/uploads/<id>.jpg`.
+- Article formatting: blank line between paragraphs, `## ` subheading, `- ` bullet, `> ` pull quote, `![Caption](/images/uploads/…)` photo.
+- Coming Soon stays ON. `/news` was already an allowed path.
+- Tests: `scripts/news-media.test.mjs` (5 pass); client-auth 12 pass; src/lib unchanged at baseline.
+
 # Checkpoint — backend and client area fixed — 11 October 2026
 
 Live on customnation.co.za. PR #43 is the security, portal and data work; PR #44 is staff automation and cleanup. D1 migration `migrations/cms/0005_client_auth.sql` was applied to production before the merge.

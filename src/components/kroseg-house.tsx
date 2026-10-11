@@ -2,7 +2,7 @@ import {
   useState,
   type FormEvent } from "react";
 import { BrandHouseClose } from "@/components/brand-editorial";
-import { useClientSession } from "@/components/client-auth";
+import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import { salesFor } from "@/lib/brand-sales";
 import type { Brand } from "@/lib/catalogue";
@@ -233,7 +233,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
           </label>
           {signedIn ? null : (
             <p className="kroseg-quote-help">
-              <Link href="/account">Sign in</Link> to submit.
+              <QuoteGateLink user={user} />
             </p>
           )}
           {error ? (

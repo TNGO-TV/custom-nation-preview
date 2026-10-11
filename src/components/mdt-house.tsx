@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { useClientSession } from "@/components/client-auth";
+import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import {
   BarHeading,
   FieldGallery,
@@ -293,7 +293,7 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
           </label>
           {signedIn ? null : (
             <p className="mdt-quote-help">
-              <Link href="/account">Sign in</Link> to submit.
+              <QuoteGateLink user={user} />
             </p>
           )}
           {error ? (

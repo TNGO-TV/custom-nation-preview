@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useClientSession } from "@/components/client-auth";
+import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import type { CollectionItem } from "@/lib/catalogue";
 import type { ShelfLive } from "@/lib/category-shelf";
@@ -124,7 +124,7 @@ function ShelfQuote({ item, live }: { item: CollectionItem; live?: ShelfLive | n
         <>
           {signedIn ? null : (
             <p className="shelf-quote-status">
-              <Link href="/account">Sign in</Link> to submit.
+              <QuoteGateLink user={user} />
             </p>
           )}
           <button

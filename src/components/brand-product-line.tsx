@@ -117,7 +117,7 @@ function BrandTileQuote({ brandSlug, tile }: { brandSlug: string; tile: BrandTil
         </button>
       ) : (
         <Link className="button red" href="/account">
-          Sign in to get a quote
+          {user?.verified ? "Confirm WhatsApp to get a quote" : "Sign in to get a quote"}
         </Link>
       )}
     </div>

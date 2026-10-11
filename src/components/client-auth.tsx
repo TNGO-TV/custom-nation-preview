@@ -41,6 +41,15 @@ export function useClientSession() {
   return { user, loading, error, refresh, setUser };
 }
 
+/** Link shown on quote forms when the visitor can't request quotes yet. */
+export function QuoteGateLink({ user, children = "to submit." }: { user: ClientSession | null; children?: string }) {
+  return (
+    <>
+      <Link href="/account">{user?.verified ? "Confirm your WhatsApp number" : "Sign in"}</Link> {children}
+    </>
+  );
+}
+
 export async function signOutClient() {
   await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => undefined);
   window.location.assign("/account");

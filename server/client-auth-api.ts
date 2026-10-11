@@ -18,7 +18,7 @@ import {
   type ClientRecord,
 } from "./client-session";
 import { commitWorkspace, loadWorkspace } from "./workspace-row";
-import { findOrCreateCnPartner, odooConfigured } from "./odoo-cn";
+import { findOrCreateCnPartner, odooConfigured, setCnPartnerPhone } from "./odoo-cn";
 import { sendWhatsAppCode, whatsappConfigured } from "./whatsapp";
 
 const MAX_AUTH_BODY = 16384;
@@ -339,6 +339,22 @@ async function verifyWhatsApp(db: D1Database, request: Request, body: Record<str
     return { ...record };
   });
   await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
+  // Keep the Odoo contact's number in step with the confirmed one. Best effort.
+  if (odooConfigured()) {
+    try {
+      if (updated.odoo_partner_id) await setCnPartnerPhone(updated.odoo_partner_id, `+${phone}`);
+      else {
+        const partner = await findOrCreateCnPartner({ email: updated.email, name: updated.name, phone: `+${phone}` });
+        if (partner.created === false) await setCnPartnerPhone(partner.id, `+${phone}`);
+        await commitWorkspace(db, (state) => {
+          const record = (state.clients as ClientRecord[]).find((item) => item.id === updated.id);
+          if (record) record.odoo_partner_id = partner.id;
+        });
+      }
+    } catch {
+      console.error("[auth] Odoo phone sync skipped");
+    }
+  }
   await notifyStaff(`WhatsApp confirmed: ${updated.name}`, [
     `${updated.name} (${updated.email}) confirmed WhatsApp number +${phone} and can now request quotes.`,
   ]);

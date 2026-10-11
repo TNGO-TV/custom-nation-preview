@@ -186,6 +186,15 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     const guess = await handleClientAuthApi(db, req("/api/auth/verify", { method: "POST", origin: ORIGIN, body: { email: "victim@example.com", code: "123456" } }));
     assert.equal(guess.status, 400);
 
+    // Registration can't edit an account that is already verified.
+    await signUp(db, { ...client, fullName: "Owner Person", email: "owner@example.com", phone: "0827777777" });
+    const hijack = await handleClientAuthApi(
+      db,
+      req("/api/auth/register", { method: "POST", origin: ORIGIN, body: { ...client, email: "owner@example.com", phone: "0826666666" } }),
+    );
+    assert.equal(hijack.status, 409);
+    assert.equal(workspaceSnapshot(db).clients.find((row) => row.email === "owner@example.com").phone, "27827777777");
+
     // A verified client's mobile can't be reused by a different email.
     await signUp(db);
     const reuse = await handleClientAuthApi(

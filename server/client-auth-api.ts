@@ -166,6 +166,10 @@ async function register(db: D1Database, request: Request, body: Record<string, u
   const state = await loadWorkspace(db);
   const clients = state.clients as ClientRecord[];
   const byEmail = clients.find((row) => String(row.email || "").toLowerCase() === email);
+  if (byEmail?.email_verified) {
+    // An existing account is never edited through registration (someone else could have typed this email).
+    throw new AuthError("This email already has an account. Sign in instead.", 409);
+  }
   const phoneOwner = clients.find((row) => row.phone === phone && String(row.email || "").toLowerCase() !== email);
   if (phoneOwner?.email_verified) {
     throw new AuthError("That mobile number belongs to another account. Sign in with that account’s email, or contact the team.");
@@ -217,7 +221,7 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
       record = { id: crypto.randomUUID(), name: pending.name, email, phone: pending.phone, city: pending.city, created_at: now };
       clients.push(record);
       isNew = true;
-    } else if (pending) {
+    } else if (pending && !record.email_verified) {
       const phoneOwner = clients.find((item) => item.id !== record!.id && item.phone === pending!.phone && item.email_verified);
       if (phoneOwner) throw new AuthError("That mobile number belongs to another account. Contact the team to merge them.");
       record.name = pending.name;

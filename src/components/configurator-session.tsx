@@ -8,6 +8,7 @@ const guestClient: ClientSession = {
   email: "",
   phone: "",
   city: "",
+  verified: false,
   phone_verified: false,
 };
 

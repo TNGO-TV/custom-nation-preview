@@ -29,9 +29,7 @@ export function GeneralEnquiryForm({
       subject: String(data.get("subject") || (compact ? defaultSubject || "Connection" : "")),
       message: String(data.get("message") || ""),
       website: String(data.get("website") || ""),
-      consent: compact
-        ? true
-        : Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
+      consent: Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
     };
     try {
       const response = await fetch("/api/enquiries", {
@@ -107,14 +105,12 @@ export function GeneralEnquiryForm({
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
-        {compact ? null : (
-          <label className="field enquiry-consent">
-            <span>
-              <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to
-              respond to my enquiry. <a href="/privacy">Privacy notice</a>.
-            </span>
-          </label>
-        )}
+        <label className="field enquiry-consent">
+          <span>
+            <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to
+            respond to my enquiry. <a href="/privacy">Privacy notice</a>.
+          </span>
+        </label>
         <div className="form-actions">
           <button className="button red" type="submit" disabled={status === "sending"}>
             {status === "sending" ? "Sending…" : "Send message"}

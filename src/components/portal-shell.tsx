@@ -44,6 +44,7 @@ export function PortalShell({
   staff = false,
   name = "Private client",
   email = "",
+  onSignOut,
 }: {
   children: ReactNode;
   tab: string;
@@ -51,6 +52,7 @@ export function PortalShell({
   staff?: boolean;
   name?: string;
   email?: string;
+  onSignOut?: () => void;
 }) {
   const tabs = staff ? staffTabs : clientTabs;
   return (
@@ -76,8 +78,11 @@ export function PortalShell({
         <div className="sidebar-concierge">
           <span className="eyebrow light">YOUR CUSTOM NATION TEAM</span>
           <p>A conversation away.</p>
-          <a href="mailto:info@customnation.co.za">
-            Get in touch
+          <a href="mailto:sales@customnation.co.za">
+            sales@customnation.co.za
+          </a>
+          <a href="https://wa.me/27839224211" target="_blank" rel="noreferrer">
+            WhatsApp +27 83 922 4211
           </a>
         </div>
         <div className="sidebar-profile">
@@ -85,6 +90,11 @@ export function PortalShell({
           <div>
             <strong>{name}</strong>
             <small>{email || (staff ? "Authorised staff" : "Private client")}</small>
+            {onSignOut ? (
+              <button className="text-link" type="button" onClick={onSignOut}>
+                Sign out
+              </button>
+            ) : null}
           </div>
         </div>
       </aside>
@@ -104,6 +114,11 @@ export function PortalShell({
             <a href="/">
               Back to the website
             </a>
+            {onSignOut ? (
+              <button className="text-link portal-signout" type="button" onClick={onSignOut}>
+                Sign out
+              </button>
+            ) : null}
           </div>
         </header>
         <nav className="portal-mobile-nav" aria-label="Workspace sections">

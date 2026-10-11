@@ -3,6 +3,9 @@ import { brandSlugForTileCode, canonicalBrandTileLines, quoteLineCode } from "..
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices";
 import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
+import { publicClient, sessionClient as signedInClient } from "./client-session";
+import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
+import { notifyStaff, sendMail } from "./mailer";
 
 type QuoteRow = {
   id: string;
@@ -57,53 +60,6 @@ const json = (status: number, body: unknown) =>
 
 const scrubbed = (status: number, body: unknown) => json(status, scrubPublicPayload(body));
 
-function readCookie(request: Request, name: string): string {
-  const raw = request.headers.get("cookie") || "";
-  const match = raw
-    .split(";")
-    .map((part) => part.trim())
-    .find((part) => part.startsWith(`${name}=`));
-  if (!match) return "";
-  try {
-    return decodeURIComponent(match.slice(name.length + 1));
-  } catch {
-    return match.slice(name.length + 1);
-  }
-}
-
-type PortalClient = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  city?: string;
-  phone_verified?: boolean;
-};
-
-function publicClient(client: PortalClient) {
-  return {
-    id: client.id,
-    name: client.name,
-    email: client.email,
-    phone: client.phone || "",
-    city: client.city || "",
-    phone_verified: !!client.phone_verified,
-  };
-}
-
-function sessionClient(state: Awaited<ReturnType<typeof loadState>>, request: Request): PortalClient | null {
-  const token = readCookie(request, "cn_session");
-  if (!token) return null;
-  const sessions = Array.isArray((state as { sessions?: unknown }).sessions)
-    ? ((state as { sessions: Array<{ token?: string; clientId?: string; expires_at?: string }> }).sessions)
-    : [];
-  const session = sessions.find((row) => row.token === token && Date.parse(String(row.expires_at || "")) > Date.now());
-  if (!session?.clientId) return null;
-  const clients = state.clients as Array<PortalClient>;
-  return clients.find((client) => client.id === session.clientId) || null;
-}
-
-
 function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?: number }> {
   try {
     const parsed = JSON.parse(quote.line_items_json) as unknown;
@@ -124,40 +80,16 @@ function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?
   }
 }
 
-async function loadState(db: D1Database) {
-  const row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
-  const empty = {
-    clients: [] as ClientRow[],
-    journeys: [] as JourneyRow[],
-    quoteRequests: [] as QuoteRow[],
-    documents: [] as unknown[],
-    receipts: [] as unknown[],
-    messages: [] as unknown[],
-    outbox: [] as OutboxRow[],
-    updates: [] as unknown[],
-    paperwork: [] as unknown[],
-    audit: [] as unknown[],
-  };
-  if (!row?.payload) return empty;
-  try {
-    return { ...empty, ...JSON.parse(row.payload) };
-  } catch {
-    return empty;
-  }
-}
+type State = Omit<WorkspacePayload, "quoteRequests" | "clients" | "journeys"> & {
+  quoteRequests: QuoteRow[];
+  clients: ClientRow[];
+  journeys: JourneyRow[];
+  terms?: string;
+  automation?: Record<string, unknown>;
+};
+const asState = (state: WorkspacePayload) => state as unknown as State;
 
-async function saveState(db: D1Database, state: Record<string, unknown>) {
-  await db
-    .prepare(
-      `INSERT INTO cn_workspace_state (id, payload, updated_at)
-       VALUES (1, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-    )
-    .bind(JSON.stringify(state), new Date().toISOString())
-    .run();
-}
-
-function ensureClient(state: Awaited<ReturnType<typeof loadState>>, quote: QuoteRow) {
+function ensureClient(state: State, quote: QuoteRow) {
   const email = quote.email.toLowerCase();
   if (!email) return null;
   const existing = state.clients.find((client: ClientRow) => client.email.toLowerCase() === email);
@@ -189,7 +121,7 @@ function rememberSaleOrder(quote: QuoteRow, saleOrderId: number) {
   quote.books_sale_order_id = saleOrderId;
 }
 
-function quoteAutomation(state: Awaited<ReturnType<typeof loadState>>) {
+function quoteAutomation(state: State) {
   const raw = (state as { automation?: Record<string, unknown> }).automation || {};
   return {
     invoiceOnAccepted: raw.invoiceOnAccepted !== false,
@@ -198,7 +130,7 @@ function quoteAutomation(state: Awaited<ReturnType<typeof loadState>>) {
 }
 
 function openJourneyOnAccept(
-  state: Awaited<ReturnType<typeof loadState>>,
+  state: State,
   quote: QuoteRow,
   now: string,
 ) {
@@ -225,7 +157,7 @@ function openJourneyOnAccept(
  * and automation allows; never invents a sale order; never emails / markSent.
  */
 async function acceptQuoteWithBooksInvoice(
-  state: Awaited<ReturnType<typeof loadState>>,
+  state: State,
   quote: QuoteRow,
   now: string,
 ): Promise<AcceptInvoiceOutcome> {
@@ -293,7 +225,7 @@ async function acceptQuoteWithBooksInvoice(
         };
       }
       if (!positiveId(quote.books_invoice_id)) {
-        quote.books_invoice_id = invoice.invoiceId;
+        quote.books_invoice_id = invoice.invoiceId ?? undefined;
         quote.books_invoice_state = states[0] || "";
       }
       openJourneyOnAccept(state, quote, now);
@@ -346,39 +278,108 @@ function buildJson(value: unknown): string | undefined {
   return JSON.stringify(value);
 }
 
+/** Copy the quote fields a side effect changed onto the latest stored quote, then re-run the journey step. */
+function applyQuoteResult(fresh: State, snapshot: QuoteRow, now: string, accepted: boolean) {
+  const quote = fresh.quoteRequests.find((row) => row.id === snapshot.id);
+  if (!quote) return null;
+  for (const key of [
+    "status",
+    "total_cents",
+    "updated_at",
+    "books_sale_order_id",
+    "odoo_sale_order_id",
+    "books_partner_id",
+    "books_opportunity_id",
+    "books_invoice_id",
+    "books_invoice_state",
+  ] as const) {
+    if (snapshot[key] !== undefined) (quote as Record<string, unknown>)[key] = snapshot[key];
+  }
+  if (accepted) openJourneyOnAccept(fresh, quote, now);
+  return quote;
+}
+
+const MAX_QUOTE_BODY = 65536;
+
+async function readQuoteBody(request: Request): Promise<Record<string, unknown>> {
+  const text = await request.text().catch(() => "");
+  if (text.length > MAX_QUOTE_BODY) throw new QuoteInputError("That request is too large.");
+  if (!text.trim()) return {};
+  try {
+    const value = JSON.parse(text) as unknown;
+    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  } catch {
+    throw new QuoteInputError("We couldn\u2019t read that request.");
+  }
+}
+
+class QuoteInputError extends Error {}
+
+async function acceptAndCommit(db: D1Database, quoteId: string, now: string, totalCents?: number) {
+  const state = asState(await loadWorkspace(db));
+  const quote = state.quoteRequests.find((row) => row.id === quoteId);
+  if (!quote) return { response: json(404, { error: "Quote not found." }) };
+  if (typeof totalCents === "number" && !positiveId(quote.books_invoice_id)) quote.total_cents = Math.max(0, Math.round(totalCents));
+  const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
+  if (!outcome.ok) return { response: scrubbed(outcome.status, { error: outcome.error, code: outcome.code }) };
+  let stored = quote;
+  if (!outcome.unchanged) {
+    stored = (await commitWorkspace(db, (fresh) => applyQuoteResult(asState(fresh), quote, now, quote.status === "accepted"))) || quote;
+  }
+  return {
+    response: scrubbed(200, {
+      ok: true,
+      alreadyInvoiced: outcome.unchanged === true,
+      quote: stored,
+      accepted: outcome.unchanged ? stored.status === "accepted" : true,
+      invoiceSkipped: outcome.invoiceSkipped ?? false,
+      invoiceSkipReason: outcome.invoiceSkipReason,
+      invoiceId: outcome.invoice?.invoiceId ?? stored.books_invoice_id ?? null,
+    }),
+    quote: stored,
+  };
+}
+
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
+  try {
+    return await routeQuoteApi(db, request, staff);
+  } catch (error) {
+    if (error instanceof QuoteInputError) return json(400, { error: error.message });
+    throw error;
+  }
+}
+
+async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
   if (request.method === "GET") {
-    const state = await loadState(db);
-    const user = sessionClient(state, request);
-    const terms = typeof (state as { terms?: unknown }).terms === "string" ? (state as { terms: string }).terms : "";
+    const state = asState(await loadWorkspace(db));
+    const user = await signedInClient(db, request, state as unknown as WorkspacePayload);
+    const terms = typeof state.terms === "string" ? state.terms : "";
     return json(200, {
       terms,
-      user: user && user.phone_verified ? publicClient(user) : null,
+      user: user ? publicClient(user) : null,
       configuratorGroups: (catalogue as { configuratorGroups?: unknown[] }).configuratorGroups ?? [],
       configuratorOptions: (catalogue as { configuratorOptions?: unknown[] }).configuratorOptions ?? [],
     });
   }
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
 
-  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = await readQuoteBody(request);
   if (String(body.website || "").trim()) return json(200, { ok: true, id: "ignored" });
 
-  const state = await loadState(db);
   const now = new Date().toISOString();
   const action = String(body.action || "");
 
-  // Portal accept-quote: signed-in client only (fail closed for guests).
+  // Portal accept-quote: signed-in, email-verified client only (fail closed for guests).
   if (action === "accept-quote") {
-    const portal = sessionClient(state, request);
-    if (!portal || !portal.phone_verified) {
+    const portal = await signedInClient(db, request);
+    if (!portal) {
       return json(401, {
         error: "Register and sign in before accepting a quote.",
         code: "CLIENT_SIGNIN_REQUIRED",
       });
     }
-    const quote = state.quoteRequests.find(
-      (row: QuoteRow) => row.id === String(body.quoteId || body.id || ""),
-    );
+    const state = asState(await loadWorkspace(db));
+    const quote = state.quoteRequests.find((row) => row.id === String(body.quoteId || body.id || ""));
     if (!quote) return json(404, { error: "Quote not found." });
     if (quote.email.toLowerCase() !== portal.email.toLowerCase()) {
       return json(401, {
@@ -389,20 +390,13 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     if (quote.status !== "quoted" && quote.status !== "accepted") {
       return json(400, { error: "There is no quote waiting for your acceptance." });
     }
-    const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
-    if (!outcome.ok) {
-      return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
+    const result = await acceptAndCommit(db, quote.id, now);
+    if (result.quote && result.quote.status === "accepted") {
+      await notifyStaff(`Quote accepted by ${portal.name}`, [
+        `${portal.name} (${portal.email}) accepted quote ${quote.id.slice(0, 8).toUpperCase()} in their portal.`,
+      ]);
     }
-    if (!outcome.unchanged) await saveState(db, state);
-    return scrubbed(200, {
-      ok: true,
-      alreadyInvoiced: outcome.unchanged === true,
-      quote,
-      accepted: outcome.unchanged ? quote.status === "accepted" : true,
-      invoiceSkipped: outcome.invoiceSkipped ?? false,
-      invoiceSkipReason: outcome.invoiceSkipReason,
-      invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,
-    });
+    return result.response;
   }
 
   if (
@@ -413,24 +407,31 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     action === "accept"
   ) {
     if (!staff) return json(401, { error: "Staff sign-in required." });
-    const quote = state.quoteRequests.find((row: QuoteRow) => row.id === String(body.id || ""));
+    const quoteId = String(body.id || "");
+    const state = asState(await loadWorkspace(db));
+    const quote = state.quoteRequests.find((row) => row.id === quoteId);
     if (!quote) return json(404, { error: "Quote not found." });
-    if (action === "deny") quote.status = "closed";
-    else if (action === "send-to-quickbooks") {
+    if (action === "send-to-quickbooks") {
       return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
-    } else if (action === "send-to-odoo") {
-      // Staff Send→Books only. Does not invoice and does not skip Ops review.
+    }
+    if (action === "send-to-odoo") {
+      // Staff Send→Odoo only. Does not invoice and does not skip Ops review.
       if (body.markSent === true) {
         return json(400, {
           error: "Quotes stay on-site until the client is registered and signed in.",
           code: "MARK_SENT_LOCKED",
         });
       }
+      const amount = typeof body.totalCents === "number" && body.totalCents >= 0 ? Math.round(body.totalCents) : undefined;
       const existingId = linkedSaleOrderId(quote);
       if (existingId) {
-        rememberSaleOrder(quote, existingId);
-        quote.updated_at = now;
-        await saveState(db, state);
+        await commitWorkspace(db, (fresh) => {
+          const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
+          if (!row) return;
+          rememberSaleOrder(row, existingId);
+          if (amount !== undefined) row.total_cents = amount;
+          row.updated_at = now;
+        });
         return scrubbed(200, {
           ok: true,
           alreadySent: true,
@@ -449,11 +450,15 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
           message: quote.message,
           clientOrderRef: quote.id,
         });
-        rememberSaleOrder(quote, result.saleOrderId);
-        quote.books_partner_id = result.partnerId;
-        if (result.opportunityId) quote.books_opportunity_id = result.opportunityId;
-        quote.updated_at = now;
-        await saveState(db, state);
+        await commitWorkspace(db, (fresh) => {
+          const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
+          if (!row) return;
+          rememberSaleOrder(row, result.saleOrderId);
+          row.books_partner_id = result.partnerId;
+          if (result.opportunityId) row.books_opportunity_id = result.opportunityId;
+          if (amount !== undefined) row.total_cents = amount;
+          row.updated_at = now;
+        });
         return scrubbed(200, {
           ok: true,
           alreadySent: false,
@@ -474,31 +479,53 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
         console.error("[quote] send-to-odoo failed");
         return json(503, { error: "Could not create the Sales quotation. Please try again." });
       }
-    } else if (action === "accept" || (action === "update-status" && String(body.status || "") === "accepted")) {
-      // Staff Ops Accept. If an invoice id is already stored, this is a no-op (no Books call, no save).
-      // A first accept answers accepted: true. A stored books_invoice_id does not call Books.
-      if (!positiveId(quote.books_invoice_id) && typeof body.totalCents === "number") quote.total_cents = body.totalCents;
-      const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
-      if (!outcome.ok) {
-        return scrubbed(outcome.status, { error: outcome.error, code: outcome.code });
-      }
-      if (!outcome.unchanged) await saveState(db, state);
-      return scrubbed(200, {
-        ok: true,
-        alreadyInvoiced: outcome.unchanged === true,
-        quote,
-        accepted: outcome.unchanged ? quote.status === "accepted" : true,
-        invoiceSkipped: outcome.invoiceSkipped ?? false,
-        invoiceSkipReason: outcome.invoiceSkipReason,
-        invoiceId: outcome.invoice?.invoiceId ?? quote.books_invoice_id ?? null,
-      });
-    } else {
-      quote.status = String(body.status || quote.status);
-      if (typeof body.totalCents === "number") quote.total_cents = body.totalCents;
     }
-    quote.updated_at = now;
-    await saveState(db, state);
-    return json(200, { ok: true, quote });
+    if (action === "accept" || (action === "update-status" && String(body.status || "") === "accepted")) {
+      // Staff Ops Accept. If an invoice id is already stored, this is a no-op (no Odoo call, no save).
+      const result = await acceptAndCommit(
+        db,
+        quoteId,
+        now,
+        typeof body.totalCents === "number" ? body.totalCents : undefined,
+      );
+      return result.response;
+    }
+    const allowed = new Set(["new", "reviewing", "quoted", "closed"]);
+    const nextStatus = action === "deny" ? "closed" : String(body.status || quote.status);
+    if (!allowed.has(nextStatus)) return json(400, { error: "Unknown quote status." });
+    const previousStatus = quote.status;
+    const updated = await commitWorkspace(db, (fresh) => {
+      const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
+      if (!row) return null;
+      row.status = nextStatus;
+      if (typeof body.totalCents === "number" && body.totalCents >= 0) row.total_cents = Math.round(body.totalCents);
+      row.updated_at = now;
+      return { ...row };
+    });
+    if (!updated) return json(404, { error: "Quote not found." });
+    if (nextStatus === "quoted" && previousStatus !== "quoted" && updated.email) {
+      // Automation: tell the client their quotation is waiting in their client space.
+      const reference = updated.id.slice(0, 8).toUpperCase();
+      try {
+        await sendMail({
+          to: updated.email,
+          subject: `Your Custom Nation quotation ${reference} is ready`,
+          text: [
+            `Hi ${String(updated.full_name || "").split(" ")[0] || "there"},`,
+            "",
+            `Your quotation ${reference}${updated.total_cents > 0 ? ` (R ${(updated.total_cents / 100).toFixed(2)})` : ""} is ready.`,
+            "Review and accept it in your client space: https://customnation.co.za/account",
+            "",
+            "Nothing is ordered until you accept.",
+            "",
+            "Custom Nation",
+          ].join("\n"),
+        });
+      } catch {
+        /* Best effort. */
+      }
+    }
+    return json(200, { ok: true, quote: updated });
   }
 
   if (body.markSent === true) {
@@ -508,16 +535,15 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
     });
   }
 
-  const portal = sessionClient(state, request);
-  if (!portal || !portal.phone_verified) {
+  const portal = await signedInClient(db, request);
+  if (!portal) {
     return json(401, {
       error: "Register and sign in before requesting a quote.",
       code: "CLIENT_SIGNIN_REQUIRED",
     });
   }
 
-  // Brand tiles store lines[].code for a later staff Send→Books.
-  // Creating the on-site quote does not call createCnSalesQuotation.
+  // Brand tiles store lines[].code for a later staff Send→Odoo.
   const brandTile = String(body.source || "") === "brand-tile";
   const tileLines = brandTile ? canonicalBrandTileLines(body.lines) : null;
   if (brandTile && !tileLines?.length) {
@@ -540,24 +566,58 @@ export async function handleQuoteApi(db: D1Database, request: Request, staff: St
   const rifleLines = linesKeepingCodes(body.lines);
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
-    full_name: (portal.name || String(body.fullName || "").trim()) || "Build request",
-    email: (portal.email || String(body.email || "").trim()),
-    phone: (portal.phone || String(body.phone || "").trim()),
+    full_name: portal.name || "Build request",
+    email: portal.email,
+    phone: portal.phone || "",
     status: "new",
     total_cents: 0,
     line_items_json: JSON.stringify(shelfLine ? [shelfLine] : (tileLines ?? rifleLines)),
     build_json: buildJson(body.build),
-    message: String(body.message || ""),
+    message: String(body.message || "").slice(0, 3000),
     spec_family: shelfLine
       ? shelfSpecFamily(body.specFamily)
       : tileLines?.[0]
         ? brandSlugForTileCode(tileLines[0].code) || ""
-        : String(body.specFamily || ""),
+        : String(body.specFamily || "").slice(0, 80),
     created_at: now,
     updated_at: now,
   };
-  state.quoteRequests.unshift(quote);
-  ensureClient(state, quote);
-  await saveState(db, state);
+  await commitWorkspace(db, (fresh) => {
+    const state = asState(fresh);
+    state.quoteRequests.unshift(quote);
+    ensureClient(state, quote);
+  });
+  const reference = quote.id.slice(0, 8).toUpperCase();
+  const summary = quoteSummary(quote);
+  await notifyStaff(`New quote request ${reference} from ${portal.name}`, [
+    `${portal.name} (${portal.email}${portal.phone ? `, +${portal.phone}` : ""}) asked for a quote.`,
+    summary ? `Items: ${summary}` : "",
+    quote.message ? `Note: ${quote.message}` : "",
+  ]);
+  try {
+    await sendMail({
+      to: portal.email,
+      subject: `We\u2019ve received your quote request (${reference})`,
+      text: [
+        `Hi ${portal.name.split(" ")[0] || "there"},`,
+        "",
+        `Thanks, we\u2019ve received your quote request ${reference}${summary ? ` for ${summary}` : ""}.`,
+        "The team will prepare your quotation and you\u2019ll see it in your client space at https://customnation.co.za/account.",
+        "",
+        "Custom Nation",
+      ].join("\n"),
+    });
+  } catch {
+    /* Confirmation mail is best effort. */
+  }
   return json(200, { ok: true, id: quote.id });
+}
+
+function quoteSummary(quote: QuoteRow): string {
+  return quoteLines(quote)
+    .map((line) => line.name || line.code || "")
+    .filter(Boolean)
+    .slice(0, 6)
+    .join(", ")
+    .slice(0, 300);
 }

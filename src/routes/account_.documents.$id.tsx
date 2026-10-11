@@ -19,9 +19,13 @@ function DocumentPage() {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    fetch(`/api/workspace?document=${encodeURIComponent(id)}`)
+    fetch(`/api/client/documents/${encodeURIComponent(id)}`, { headers: { accept: "application/json" } })
       .then(async (r) => {
-        const json = await r.json();
+        if (r.status === 401) {
+          window.location.assign("/account");
+          return;
+        }
+        const json = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(json.error || "Document not found.");
         setData(json);
       })
@@ -61,7 +65,7 @@ function DocumentPage() {
               <strong>{doc.amount_cents + (doc.tax_cents || 0) > 0 ? money(doc.amount_cents + (doc.tax_cents || 0)) : "Quoted later"}</strong>
             </div>
             <p className="field-help" style={{ marginTop: 18 }}>
-              Bank details are not shown here. Payment is by local transfer when staff issue an invoice and give you the reference.
+              Bank details are not shown here. Pay by EFT using the details and reference on the invoice the team emails you.
             </p>
           </article>
         )}

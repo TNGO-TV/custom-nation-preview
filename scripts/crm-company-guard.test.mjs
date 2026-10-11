@@ -45,7 +45,8 @@ test("Coming Soon stays on and CRM stays on company 2", () => {
   assert.match(quote, /opportunityLinked/);
   assert.doesNotMatch(quote, /odoo\.com/i);
   assert.doesNotMatch(quote, /workers\.dev/i);
-  assert.match(access, /\/api\/crm\/health/);
+  // CRM health discloses integration details, so it is no longer on the public allow-list.
+  assert.doesNotMatch(access, /\/api\/crm\/health/);
 });
 
 test("accept → Books invoice is wired on quote accept paths only", () => {
@@ -60,7 +61,7 @@ test("accept → Books invoice is wired on quote accept paths only", () => {
   assert.match(quote, /SEND_TO_ODOO_REQUIRED/);
   assert.match(quote, /Send to Odoo first/);
   assert.match(quote, /action === "accept-quote"/);
-  assert.match(quote, /accepted: true/);
+  assert.match(quote, /accepted: outcome\.unchanged \? stored\.status === "accepted" : true/);
   assert.match(quote, /invoiceSkipZero/);
   assert.match(quote, /books_invoice_id/);
   assert.doesNotMatch(quote, /markSent:\s*true/);

@@ -778,6 +778,38 @@ async function cnModelHasCompany(model: string): Promise<boolean> {
   }
 }
 
+/** Website enquiry → crm.lead on Custom Nation (company 2), linked to the contact. */
+export async function createCnCrmLead(input: {
+  title: string;
+  contactName: string;
+  email: string;
+  phone?: string;
+  description?: string;
+}): Promise<{ id: number; partnerId: number | null }> {
+  let partnerId: number | null = null;
+  try {
+    partnerId = (await findOrCreateCnPartner({ name: input.contactName, email: input.email, phone: input.phone })).id;
+  } catch {
+    partnerId = null;
+  }
+  const created = await cnOdooCall<number | number[]>("crm.lead", "create", {
+    vals_list: [
+      {
+        name: input.title.slice(0, 200),
+        contact_name: input.contactName.slice(0, 120),
+        email_from: input.email,
+        phone: input.phone || false,
+        description: (input.description || "").slice(0, 5000),
+        company_id: CN_COMPANY_ID,
+        ...(partnerId ? { partner_id: partnerId } : {}),
+      },
+    ],
+  });
+  const id = firstRecordId(created);
+  if (!id) throw new CnOdooError(502, "LEAD_CREATE_FAILED", "Could not create the CRM lead.");
+  return { id, partnerId };
+}
+
 export type CnCrmPartnerRow = {
   id: number;
   name: string;

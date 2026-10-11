@@ -5,7 +5,7 @@ import { PortalShell } from "@/components/portal-shell";
 import { ContentManager } from "@/components/content-manager";
 import { CpqShell } from "@/components/cpq-shell";
 import { CrmShell } from "@/components/crm-shell";
-import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf } from "@/lib/workspace";
+import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf, timeLabel } from "@/lib/workspace";
 
 const OPS_TABS = new Set([
   "overview",
@@ -254,7 +254,7 @@ function QuoteRow({
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       await reload();
-      setNotice(status === "quoted" ? "Marked quoted in Operations." : "Quote status updated.");
+      setNotice(status === "quoted" ? "Marked quoted. The client was emailed that their quotation is ready." : "Quote status updated.");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -286,7 +286,16 @@ function QuoteRow({
         ) : null}
         <label className="field">
           Status
-          <select aria-label="Quote status" defaultValue={quote.status} disabled={busy} onChange={(event) => void setStatus(event.target.value)}>
+          <select
+            aria-label="Quote status"
+            value={quote.status}
+            disabled={busy}
+            onChange={(event) => {
+              const next = event.target.value;
+              const cents = Math.round(Number(amount || 0) * 100);
+              void setStatus(next, (next === "quoted" || next === "accepted") && cents > 0 ? cents : undefined);
+            }}
+          >
             <option value="new">new</option>
             <option value="reviewing">reviewing</option>
             <option value="quoted">quoted</option>
@@ -591,32 +600,48 @@ function DocumentsTab({ data, reload, setNotice, setError, busy, setBusy }: any)
   );
 }
 
+const PAPERWORK_KINDS = [
+  { kind: "id", label: "Copy of ID" },
+  { kind: "competency", label: "Competency certificate" },
+  { kind: "dfo-proof", label: "Proof of DFO submission" },
+];
+
 function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
+  const [open, setOpen] = useState("");
+  const [reply, setReply] = useState("");
+  const clients: any[] = data?.clients || [];
+  const messages: any[] = data?.messages || [];
+  const paperwork: any[] = data?.paperwork || [];
+  const lastMessage = (clientId: string) => messages.filter((m) => m.client_id === clientId).at(-1);
+  const sorted = [...clients].sort((a, b) => String(lastMessage(b.id)?.created_at || b.created_at || "").localeCompare(String(lastMessage(a.id)?.created_at || a.created_at || "")));
+
+  async function act(payload: Record<string, unknown>, done: string) {
+    setBusy(true);
+    try {
+      await mutate(payload);
+      await reload();
+      setNotice(done);
+      return true;
+    } catch (err) {
+      setError((err as Error).message);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <form
         className="form-grid"
         onSubmit={(event) => {
           event.preventDefault();
-          const form = new FormData(event.currentTarget);
-          void (async () => {
-            setBusy(true);
-            try {
-              await mutate({
-                action: "create-client",
-                name: form.get("name"),
-                email: form.get("email"),
-                phone: form.get("phone"),
-              });
-              await reload();
-              setNotice("Client added.");
-              event.currentTarget.reset();
-            } catch (err) {
-              setError((err as Error).message);
-            } finally {
-              setBusy(false);
-            }
-          })();
+          const formEl = event.currentTarget;
+          const form = new FormData(formEl);
+          void act(
+            { action: "create-client", name: form.get("name"), email: form.get("email"), phone: form.get("phone") },
+            "Client added.",
+          ).then((ok) => ok && formEl.reset());
         }}
       >
         <label className="field">Name<input name="name" required /></label>
@@ -625,15 +650,87 @@ function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
         <button className="button red small" disabled={busy}><Plus size={16} />Add client</button>
       </form>
       <div className="staff-list" style={{ marginTop: 28 }}>
-        {(data?.clients || []).map((client: any) => (
-          <div className="staff-row" key={client.id}>
-            <span className="row-icon"><Users size={21} /></span>
-            <span className="row-primary">
-              <strong>{client.name}</strong>
-              <small>{client.email} · {client.phone || "No phone"}</small>
-            </span>
-          </div>
-        ))}
+        {sorted.map((client: any) => {
+          const thread = messages.filter((m) => m.client_id === client.id);
+          const last = thread.at(-1);
+          const waiting = last?.direction === "client";
+          const isOpen = open === client.id;
+          return (
+            <div key={client.id} style={{ borderBottom: "1px solid rgb(0 0 0 / 0.08)" }}>
+              <button
+                type="button"
+                className="staff-row"
+                style={{ width: "100%", textAlign: "left", background: "none", border: 0, cursor: "pointer" }}
+                onClick={() => { setOpen(isOpen ? "" : client.id); setReply(""); }}
+                aria-expanded={isOpen}
+              >
+                <span className="row-icon"><Users size={21} /></span>
+                <span className="row-primary">
+                  <strong>{client.name}</strong>
+                  <small>
+                    {client.email} · {client.phone ? `+${String(client.phone).replace(/^\+/, "")}` : "No phone"}
+                    {client.city ? ` · ${client.city}` : ""} · {thread.length} message{thread.length === 1 ? "" : "s"}
+                  </small>
+                </span>
+                <span className={`badge ${client.email_verified ? "" : "warm"}`}>{client.email_verified ? "verified" : "not signed up"}</span>
+                {waiting ? <span className="badge warm">needs reply</span> : null}
+              </button>
+              {isOpen ? (
+                <div style={{ padding: "8px 0 24px 52px", display: "grid", gap: 18 }}>
+                  <div>
+                    <strong style={{ display: "block", marginBottom: 8 }}>Sensitive docs</strong>
+                    <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                      {PAPERWORK_KINDS.map((item) => {
+                        const done = paperwork.some((p) => p.client_id === client.id && p.kind === item.kind && p.status === "received");
+                        return (
+                          <button
+                            key={item.kind}
+                            type="button"
+                            className={`button small ${done ? "" : "red"}`}
+                            disabled={busy || done}
+                            onClick={() => void act({ action: "mark-paperwork", clientId: client.id, kind: item.kind }, `${item.label} marked as received.`)}
+                          >
+                            {done ? `${item.label} ✓` : `Mark ${item.label} received`}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="message-thread">
+                    {thread.length ? (
+                      thread.map((m: any) => (
+                        <div className={`message-bubble ${m.direction === "staff" ? "outgoing" : ""}`} key={m.id}>
+                          <span>{m.author}</span>
+                          <p>{m.body}</p>
+                          <small>{timeLabel(m.created_at)} SAST</small>
+                        </div>
+                      ))
+                    ) : (
+                      <p className="conversation-empty">No messages yet.</p>
+                    )}
+                  </div>
+                  <form
+                    className="message-composer"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (!reply.trim()) return;
+                      void act({ action: "message", clientId: client.id, body: reply }, "Reply sent. The client was emailed.").then((ok) => ok && setReply(""));
+                    }}
+                  >
+                    <label className="field">
+                      Reply to {client.name.split(" ")[0]}
+                      <textarea value={reply} onChange={(e) => setReply(e.target.value)} maxLength={3000} required />
+                    </label>
+                    <div>
+                      <span>They see it in their client space and get an email.</span>
+                      <button className="button red small" disabled={busy}>Send reply</button>
+                    </div>
+                  </form>
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </>
   );

@@ -1,0 +1,66 @@
+/**
+ * Test double for a Cloudflare D1 binding backed by node:sqlite (in memory).
+ * Supports prepare().bind().first()/all()/run() and batch(), with D1-style results.
+ */
+import { DatabaseSync } from "node:sqlite";
+import { readFile } from "node:fs/promises";
+
+function wrap(db, sql, args = []) {
+  const statement = () => db.prepare(sql);
+  const run = () => {
+    const info = statement().run(...args);
+    return { success: true, meta: { changes: Number(info.changes || 0), last_row_id: Number(info.lastInsertRowid || 0) } };
+  };
+  return {
+    bind: (...values) => wrap(db, sql, values.map((value) => (value === undefined ? null : typeof value === "boolean" ? Number(value) : value))),
+    async first(column) {
+      const row = statement().get(...args);
+      if (!row) return null;
+      const plain = { ...row };
+      return column ? plain[column] : plain;
+    },
+    async all() {
+      return { success: true, results: statement().all(...args).map((row) => ({ ...row })) };
+    },
+    async run() {
+      return run();
+    },
+    _run: run,
+  };
+}
+
+export function sqliteD1() {
+  const db = new DatabaseSync(":memory:");
+  return {
+    raw: db,
+    prepare: (sql) => wrap(db, sql),
+    async batch(statements) {
+      db.exec("BEGIN");
+      try {
+        const results = statements.map((statement) => statement._run());
+        db.exec("COMMIT");
+        return results;
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    },
+    async exec(sql) {
+      db.exec(sql);
+    },
+  };
+}
+
+/** A D1 double with the workspace and client-auth migrations applied. */
+export async function workspaceD1() {
+  const d1 = sqliteD1();
+  for (const file of ["../migrations/cms/0002_workspace.sql", "../migrations/cms/0005_client_auth.sql"]) {
+    d1.raw.exec(await readFile(new URL(file, import.meta.url), "utf8"));
+  }
+  return d1;
+}
+
+export function workspaceSnapshot(d1) {
+  const row = d1.raw.prepare("SELECT payload, revision FROM cn_workspace_state WHERE id = 1").get();
+  return row ? { ...JSON.parse(row.payload), __revision: row.revision } : null;
+}

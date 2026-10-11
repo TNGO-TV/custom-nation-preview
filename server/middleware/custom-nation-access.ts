@@ -12,12 +12,14 @@ import { editorialSeeds } from "../editorial";
 import { publicPublishedContent } from "../public-content";
 import { staffEnvironment } from "../staff-env";
 import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
+import { WorkspaceConflictError } from "../workspace-row";
 import { handleQuoteApi } from "../quote-api";
 import { handleClientAuthApi } from "../client-auth-api";
 import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
 import { handleNewsletterApi } from "../newsletter-api";
+import { handleClientPortalApi } from "../client-portal-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -48,6 +50,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     "/";
   if (path === "/api/auth" || path.startsWith("/api/auth/")) {
     return handleClientAuthApi(env.DB, request);
+  }
+  {
+    const portal = await handleClientPortalApi(env.DB, request, path);
+    if (portal) return portal;
   }
   // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
   if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {
@@ -112,6 +118,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         try {
           return json(200, await mutateWorkspace(env.DB, user, body));
         } catch (error) {
+          if (error instanceof WorkspaceConflictError) return json(409, { error: error.message });
           return json(400, {
             error: error instanceof Error ? error.message : "Please try again.",
           });
@@ -129,7 +136,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       return handleUsaPricesApi(request);
     }
     {
-      const newsletter = await handleNewsletterApi(request);
+      const newsletter = await handleNewsletterApi(request, env.DB);
       if (newsletter) return newsletter;
     }
     {

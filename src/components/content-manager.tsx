@@ -1093,7 +1093,14 @@ function ContentEditor({
                   </small>
                   <PhotoUploadButton
                     label="Add photo to article"
-                    onUploaded={(url) => patch({ body: `${article.body.trimEnd()}\n\n![Photo caption](${url})\n` })}
+                    onUploaded={(url) => {
+                      // Append to the latest text, not the text captured when the upload started.
+                      setDraft((previous) => ({
+                        ...previous,
+                        body: `${String((previous as Article).body || "").trimEnd()}\n\n![Photo caption](${url})\n`,
+                      }));
+                      setMessage("");
+                    }}
                   />
                 </label>
               ) : isGroup ? (

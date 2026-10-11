@@ -232,7 +232,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(readSrc("../styles/house-figma.css"), /--hb-sage: #74785b/);
     assert.match(readSrc("./ibi-house.ts"), /ibiMindset = "IBI Precision Systems"/);
     assert.doesNotMatch(readSrc("./ibi-house.ts"), /PRECISION IS NOT JUST A STANDARD/);
-    assert.match(readSrc("../components/falcon-house.tsx"), /<h1>Falcon Optical Systems<\/h1>/);
+    assert.match(readSrc("./falcon-page.ts"), /title: "Falcon Optical Systems"/);
     assert.doesNotMatch(readSrc("../components/falcon-house.tsx"), /Competition optics are Falcon/);
     assert.match(readSrc("./mdt-page.ts"), /title: "MDT"/);
     assert.match(readSrc("./mdt-page.ts"), /tagline: "YOUR BEST SHOT\."/);

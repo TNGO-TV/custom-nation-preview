@@ -58,28 +58,30 @@
 .vh-spec-column ul ul { margin-top: 4px; }
 .vh-spec-column strong { font-weight: 600; color: #111814; }
 
-.hb-tiles.is-cols-3 { --cols: 3; }
-.hb-tiles.is-cols-5 { --cols: 5; }
+.hb-voere .vh-tiles.is-cols-3 { --cols: 3; }
+.hb-voere .vh-tiles.is-cols-5 { --cols: 5; }
 .hb-voere .vh-tiles { gap: 24px; }
 .hb-voere .vh-tiles .hb-well { background: #fff; }
 
 /* hunting */
 .vh-hunting { background: var(--hb-light); padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
 .vh-hunting-copy { display: grid; gap: 20px; }
+/* Hunting cut-outs sit on a white panel, never on the cream band. */
+.hb-voere .vh-hunting .hb-carousel-photo, .hb-voere .vh-hunting .hb-carousel-photo.is-contain { background: #fff; }
 .hb-page .vh-hunting-copy p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--hb-muted); }
 
 @media (max-width: 1000px) {
   .vh-model-row, .vh-specs, .vh-hunting, .vh-cornerstone-grid { grid-template-columns: 1fr; gap: 32px; }
   .vh-spec-label.is-blank { display: none; }
   .vh-specs { gap: 12px; }
-  .hb-tiles.is-cols-5 { --cols: 3; }
-  .hb-tiles.is-cols-4 { --cols: 2; }
+  .hb-voere .vh-tiles.is-cols-5 { --cols: 3; }
+  .hb-voere .vh-tiles.is-cols-4 { --cols: 2; }
 }
 @media (max-width: 640px) {
   .vh-model, .vh-hunting, .vh-cornerstones { padding-top: 56px; padding-bottom: 56px; }
   .vh-strip { padding: 40px var(--hb-pad); }
   .hb-page .vh-strip h2 { font-size: 40px; }
   .vh-model-copy .hb-bar-heading { font-size: 40px; }
-  .hb-tiles.is-cols-5, .hb-tiles.is-cols-3 { --cols: 2; }
+  .hb-voere .vh-tiles.is-cols-5, .hb-voere .vh-tiles.is-cols-3 { --cols: 2; }
   .hb-voere .vh-tiles { gap: 12px; }
 }

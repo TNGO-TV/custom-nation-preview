@@ -212,7 +212,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(readSrc("./voere-house.ts"), /FOR DECADES, THE VOERE BRAND/);
     assert.match(readSrc("./hardy-house.ts"), /headline: "Hardy Rifle"/);
     assert.doesNotMatch(readSrc("../components/hardy-house.tsx"), /PRECISION CRAFTED HUNTING RIFLES|HARDY RIFLES/);
-    assert.match(readSrc("../components/grayboe-house.tsx"), /<h1>Grayboe<\/h1>/);
+    assert.match(readSrc("../components/grayboe-house.tsx"), /title="Grayboe"/);
     assert.doesNotMatch(readSrc("../components/grayboe-house.tsx"), /THE PEOPLE'S RIFLESTOCK/);
     // ARC page follows the Figma master (10:2).
     const arcHouse = readSrc("../components/arc-house.tsx");

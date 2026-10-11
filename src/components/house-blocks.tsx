@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link } from "@/components/site-chrome";
+import { HOUSE_HERO } from "@/lib/brand-house";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 import { asPublishedHotspotBanners } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
@@ -366,15 +367,30 @@ export function FieldGallery({ images }: { images: readonly HouseImg[] }) {
   );
 }
 
+const NEWSLETTER_HOUSES = ["HARDY", "GRAYBOE", "KROSEG", "MDT", "ARC", "IBI", "VOERE", "HST", "FALCON"];
+
+/** Newsletter strip v2 (Figma "Newsletter — v2", Jonathan 10 Oct 2026): ink band, 20% photo, cream sign-up card. */
 export function HouseNewsletter() {
   if (!NEWSLETTER_SIGNUP_AVAILABLE) return null;
   return (
     <section className="hb-newsletter" aria-labelledby="hb-newsletter-heading">
-      <div>
-        <h2 id="hb-newsletter-heading">NEWSLETTER.</h2>
-        <p>Factory notes and published specials. No weekly filler.</p>
+      <img className="hb-newsletter-bg" src={HOUSE_HERO} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <div className="hb-newsletter-copy">
+        <span className="hb-newsletter-eyebrow">STAY IN THE KNOW</span>
+        <h2 id="hb-newsletter-heading">NEWSLETTER</h2>
+        <p>Latest Industry News, Specials and Trends in your inbox once a week.</p>
+        <p className="hb-newsletter-houses" aria-label="Our brands">
+          {NEWSLETTER_HOUSES.map((h, i) => (
+            <span key={h}>
+              {i ? <i aria-hidden="true">·</i> : null}
+              {h}
+            </span>
+          ))}
+        </p>
       </div>
-      <NewsletterSignup hideCopy />
+      <div className="hb-newsletter-card">
+        <NewsletterSignup hideCopy />
+      </div>
     </section>
   );
 }

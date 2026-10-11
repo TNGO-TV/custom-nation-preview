@@ -389,6 +389,15 @@ function variantDomainFromLines(lines: Array<{ name?: string; code?: string }>) 
   return null;
 }
 
+/** Store a WhatsApp-confirmed number on the client's Odoo contact (company 2 only). */
+export async function setCnPartnerPhone(partnerId: number, phone: string): Promise<void> {
+  const rows = await cnOdooCall<PartnerRow[]>("res.partner", "read", { ids: [partnerId], fields: ["id", "company_id"] });
+  if (!rows?.[0] || companyIdOf(rows[0].company_id) !== CN_COMPANY_ID) {
+    throw new CnOdooError(409, "PARTNER_COMPANY_MISMATCH", "Partner is not Custom Nation.");
+  }
+  await cnOdooCall("res.partner", "write", { ids: [partnerId], vals: { phone } });
+}
+
 export async function resolveCnProduct(lines: Array<{ name?: string; code?: string }>): Promise<{
   productId: number | null;
   templateId: number | null;

@@ -4,6 +4,7 @@
  * workspace row.
  */
 import { loadWorkspace, type WorkspacePayload } from "./workspace-row";
+import { whatsappConfigured } from "./whatsapp";
 
 export const CLIENT_SESSION_COOKIE = "cn_session";
 export const CLIENT_SESSION_DAYS = 30;
@@ -17,6 +18,9 @@ export type ClientRecord = {
   email_verified?: boolean;
   /** Legacy flag from the retired mobile preview flow. No longer counts as verified. */
   phone_verified?: boolean;
+  /** Set when the client entered a code sent to `phone` on WhatsApp. */
+  whatsapp_verified?: boolean;
+  whatsapp_verified_at?: string;
   odoo_partner_id?: number;
   created_at?: string;
   verified_at?: string;
@@ -58,9 +62,14 @@ export function isVerified(client: ClientRecord | null | undefined): boolean {
   return Boolean(client?.email_verified);
 }
 
-/** Shape sent to the browser. `phone_verified` is kept as an alias of `verified` for older components. */
+/**
+ * Shape sent to the browser. `verified` = email confirmed (signed in). `phone_verified` is what the
+ * quote forms check: email confirmed AND, once WhatsApp codes are switched on, the WhatsApp number too.
+ */
 export function publicClient(client: ClientRecord) {
   const verified = isVerified(client);
+  const whatsappRequired = whatsappConfigured();
+  const whatsappVerified = Boolean(client.whatsapp_verified);
   return {
     id: client.id,
     name: client.name,
@@ -68,8 +77,15 @@ export function publicClient(client: ClientRecord) {
     phone: client.phone || "",
     city: client.city || "",
     verified,
-    phone_verified: verified,
+    whatsappRequired,
+    whatsappVerified,
+    phone_verified: verified && (whatsappVerified || !whatsappRequired),
   };
+}
+
+/** Ready to request quotes: email confirmed, plus WhatsApp when it is switched on. */
+export function canRequestQuotes(client: ClientRecord | null | undefined): boolean {
+  return isVerified(client) && (Boolean(client?.whatsapp_verified) || !whatsappConfigured());
 }
 
 export async function sessionClientId(db: D1Database, request: Request): Promise<string | null> {

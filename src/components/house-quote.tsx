@@ -1,7 +1,7 @@
 import {
   useState,
   type FormEvent } from "react";
-import { useClientSession } from "@/components/client-auth";
+import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 
 /**
@@ -95,7 +95,7 @@ export function HouseQuote({
           </label>
           {signedIn ? null : (
             <p className="house-quote-help">
-              <Link href="/account">Sign in</Link> to submit.
+              <QuoteGateLink user={user} />
             </p>
           )}
           {error ? (

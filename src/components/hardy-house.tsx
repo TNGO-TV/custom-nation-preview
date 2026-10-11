@@ -2,7 +2,7 @@ import {
   useState,
   type FormEvent } from "react";
 import { BrandHouseClose, FilmPlayer } from "@/components/brand-editorial";
-import { useClientSession } from "@/components/client-auth";
+import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import {
   hardyDifference,
@@ -321,7 +321,7 @@ function HardyQuote({ brandSlug }: { brandSlug: string }) {
           <p className="hardy-quote-note">Hard case included.</p>
           {signedIn ? null : (
             <p className="field-help">
-              <Link href="/account">Sign in</Link> to submit.
+              <QuoteGateLink user={user} />
             </p>
           )}
           {error ? (

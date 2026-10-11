@@ -1,19 +1,42 @@
-import { useMemo, useState } from "react";
-import { landedCost, type Origin } from "@/lib/landed-cost";
+import { useEffect, useState } from "react";
+
+type Origin = "eu" | "other";
 
 function moneyZar(value: number) {
   return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(value);
 }
 
-/** One sample total. Never mount a price breakdown here. */
+/** One sample total, worked out on the server. Never mount a price breakdown or rate here. */
 export function LandedCostCalculator() {
   const [usd, setUsd] = useState("500");
   const [origin, setOrigin] = useState<Origin>("other");
-  const amount = Number(usd);
-  const result = useMemo(
-    () => landedCost(Number.isFinite(amount) ? amount : 0, origin),
-    [amount, origin],
-  );
+  const [total, setTotal] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const amount = Number(usd);
+    if (!Number.isFinite(amount) || amount < 0) {
+      setTotal(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/usa/estimate?usd=${encodeURIComponent(String(amount))}&origin=${origin}`, { signal: controller.signal })
+        .then(async (response) => {
+          const body = (await response.json().catch(() => ({}))) as { totalZar?: number };
+          if (!response.ok || typeof body.totalZar !== "number") throw new Error("unavailable");
+          setTotal(body.totalZar);
+          setFailed(false);
+        })
+        .catch((error) => {
+          if ((error as Error).name !== "AbortError") setFailed(true);
+        });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [usd, origin]);
 
   return (
     <form className="usa-calculator" onSubmit={(event) => event.preventDefault()}>
@@ -36,7 +59,7 @@ export function LandedCostCalculator() {
       <dl className="usa-calc-lines usa-calc-public">
         <div>
           <dt>Sample total · ZAR</dt>
-          <dd>{moneyZar(result.sellZar)}</dd>
+          <dd>{failed ? "Ask us for a quote" : total == null ? "…" : moneyZar(total)}</dd>
         </div>
       </dl>
     </form>

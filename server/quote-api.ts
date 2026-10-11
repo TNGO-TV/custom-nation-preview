@@ -126,7 +126,41 @@ function quoteAutomation(state: State) {
   return {
     invoiceOnAccepted: raw.invoiceOnAccepted !== false,
     invoiceSkipZero: raw.invoiceSkipZero !== false,
+    autoPublishQuoteDocument: raw.autoPublishQuoteDocument !== false,
+    autoQueueOdoo: raw.autoQueueOdoo === true || raw.autoQueueQuickBooks === true,
   };
+}
+
+/** Automation: when a quote is marked quoted, the client gets a quotation document in their portal. */
+function publishQuotationDocument(state: State, quote: QuoteRow, now: string) {
+  const client = ensureClient(state, quote);
+  if (!client) return;
+  const documents = state.documents as Array<Record<string, unknown>>;
+  const existing = documents.find((doc) => doc.kind === "quotation" && doc.quote_id === quote.id);
+  const reference = quote.id.slice(0, 8).toUpperCase();
+  const summary = quoteLines(quote)
+    .map((line) => line.name || line.code || "")
+    .filter(Boolean)
+    .slice(0, 6)
+    .join(", ");
+  if (existing) {
+    existing.amount_cents = quote.total_cents;
+    existing.updated_at = now;
+    return;
+  }
+  documents.unshift({
+    id: crypto.randomUUID(),
+    client_id: client.id,
+    quote_id: quote.id,
+    kind: "quotation",
+    number: `Q-${reference}`,
+    description: summary || "Custom build quotation",
+    amount_cents: quote.total_cents,
+    tax_cents: 0,
+    status: "issued",
+    created_at: now,
+    issued_at: now,
+  });
 }
 
 function openJourneyOnAccept(
@@ -500,6 +534,8 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       row.status = nextStatus;
       if (typeof body.totalCents === "number" && body.totalCents >= 0) row.total_cents = Math.round(body.totalCents);
       row.updated_at = now;
+      const state = asState(fresh);
+      if (nextStatus === "quoted" && quoteAutomation(state).autoPublishQuoteDocument) publishQuotationDocument(state, row, now);
       return { ...row };
     });
     if (!updated) return json(404, { error: "Quote not found." });
@@ -582,17 +618,44 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     created_at: now,
     updated_at: now,
   };
-  await commitWorkspace(db, (fresh) => {
+  const autoOdoo = await commitWorkspace(db, (fresh) => {
     const state = asState(fresh);
     state.quoteRequests.unshift(quote);
     ensureClient(state, quote);
+    return quoteAutomation(state).autoQueueOdoo;
   });
+  let odooNote = "";
+  if (autoOdoo) {
+    // Automation: create the Odoo quotation (and CRM opportunity) straight away. Staff still review and price it.
+    try {
+      const result = await createCnSalesQuotation({
+        name: quote.full_name,
+        email: quote.email,
+        phone: quote.phone,
+        lines: quoteLines(quote),
+        message: quote.message,
+        clientOrderRef: quote.id,
+      });
+      await commitWorkspace(db, (fresh) => {
+        const row = asState(fresh).quoteRequests.find((item) => item.id === quote.id);
+        if (!row) return;
+        rememberSaleOrder(row, result.saleOrderId);
+        row.books_partner_id = result.partnerId;
+        if (result.opportunityId) row.books_opportunity_id = result.opportunityId;
+        row.updated_at = new Date().toISOString();
+      });
+      odooNote = `Odoo quotation #${result.saleOrderId} created automatically.`;
+    } catch {
+      odooNote = "Automatic Send to Odoo failed; use Send to Odoo in Operations.";
+    }
+  }
   const reference = quote.id.slice(0, 8).toUpperCase();
   const summary = quoteSummary(quote);
   await notifyStaff(`New quote request ${reference} from ${portal.name}`, [
     `${portal.name} (${portal.email}${portal.phone ? `, +${portal.phone}` : ""}) asked for a quote.`,
     summary ? `Items: ${summary}` : "",
     quote.message ? `Note: ${quote.message}` : "",
+    odooNote,
   ]);
   try {
     await sendMail({

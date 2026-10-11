@@ -17,8 +17,9 @@
  * broker env var and this constant together.
  */
 export const PREVIEW_CLIENT_ID = "grok_preview";
-export const PREVIEW_CLIENT_SECRET =
-  "8bcdb7fc5a33874ad933ca568918d5790388a0795e44c4d1dea691f801b17ec5";
+/** Removed from source (11 Oct 2026). Custom Nation never used the builder's preview login; set
+ * GROK_AUTH_CLIENT_SECRET in the environment if that dormant flow is ever needed. */
+export const PREVIEW_CLIENT_SECRET = "";
 
 /** The shared auth broker issuer (OIDC discovery lives under it). */
 export const GROK_ISSUER_DEFAULT = "https://auth.grok.me";

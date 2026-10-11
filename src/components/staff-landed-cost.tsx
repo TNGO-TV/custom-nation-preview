@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { landedCost, landedCostRates, type LandedCostRates, type Origin } from "@/lib/landed-cost";
+import { useEffect, useMemo, useState } from "react";
+import { landedCost, type LandedCostRates, type Origin } from "@/lib/landed-cost";
 
 function moneyZar(value: number) {
   return new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 }).format(value);
@@ -7,6 +7,23 @@ function moneyZar(value: number) {
 
 /** Staff-only desk. FX and freight are adjustable. Duty and VAT stay locked.\n * Do not mount on public PricingCard, specials, configurator, or /usa — public shows one indicative total only. */
 export function StaffLandedCost() {
+  const [rates, setRates] = useState<LandedCostRates | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    fetch("/api/usa/rates", { cache: "no-store" })
+      .then(async (response) => {
+        const body = (await response.json().catch(() => ({}))) as { rates?: LandedCostRates; error?: string };
+        if (!response.ok || !body.rates) throw new Error(body.error || "The rate card could not be loaded.");
+        setRates(body.rates);
+      })
+      .catch((err) => setError((err as Error).message));
+  }, []);
+  if (error) return <p className="notice error">{error}</p>;
+  if (!rates) return <p className="loading-panel">Loading the rate card…</p>;
+  return <StaffLandedCostDesk landedCostRates={rates} />;
+}
+
+function StaffLandedCostDesk({ landedCostRates }: { landedCostRates: LandedCostRates }) {
   const [usd, setUsd] = useState("500");
   const [origin, setOrigin] = useState<Origin>("other");
   const [usdZar, setUsdZar] = useState(String(landedCostRates.usdZar));

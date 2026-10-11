@@ -47,6 +47,30 @@ export function CrmShell() {
   const [opportunities, setOpportunities] = useState<Opportunity[] | null>(null);
   const [activities, setActivities] = useState<Activity[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [apps, setApps] = useState<Array<{ module: string; name: string; use: string; installed: boolean | null }> | null>(null);
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void readJson("/api/crm/apps", controller.signal)
+      .then(({ response, body }) => {
+        if (response.ok && Array.isArray(body.apps)) setApps(body.apps);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  async function searchPartners(q: string) {
+    setSearching(true);
+    try {
+      setPartners(await listCnCrmPartners({ q }));
+    } catch {
+      /* Keep the last list. */
+    } finally {
+      setSearching(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +115,25 @@ export function CrmShell() {
             Clients
           </p>
           <h2>Partners</h2>
+          <form
+            className="crm-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void searchPartners(query);
+            }}
+            style={{ display: "flex", gap: 8, margin: "8px 0 12px" }}
+          >
+            <input
+              aria-label="Search clients"
+              placeholder="Search name, email or phone"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              style={{ flex: 1, padding: "8px 10px" }}
+            />
+            <button className="button small outline" disabled={searching}>
+              {searching ? "…" : "Search"}
+            </button>
+          </form>
           {failed || partners == null || (partnerRows.length === 0 && !live) ? (
             <div className="crm-slot">Clients appear when the desk is connected.</div>
           ) : partnerRows.length === 0 ? (
@@ -157,6 +200,27 @@ export function CrmShell() {
             </ul>
           )}
           <p className="crm-path">/api/crm/activities</p>
+        </section>
+        <section className="crm-panel crm-wide" aria-label="Odoo apps">
+          <p className="eyebrow">
+            <span className="red-line" />
+            Automation
+          </p>
+          <h2>Odoo apps for Custom Nation</h2>
+          {apps == null ? (
+            <div className="crm-slot">Checking which Odoo apps are installed…</div>
+          ) : (
+            <ul className="crm-list">
+              {apps.map((app) => (
+                <li key={app.module}>
+                  <strong>
+                    {app.name} · {app.installed === true ? "installed" : app.installed === false ? "not installed" : "unknown (API user can’t read the app list)"}
+                  </strong>
+                  <small>{app.use}</small>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     </div>

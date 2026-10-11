@@ -10,6 +10,7 @@ import { handleQuoteApi } from "../server/quote-api.ts";
 import { mutateWorkspace, readStaffWorkspace } from "../server/workspace-store.ts";
 import { commitWorkspace } from "../server/workspace-row.ts";
 import { handleNewsletterApi } from "../server/newsletter-api.ts";
+import { handleLandedCostApi } from "../server/landed-cost-api.ts";
 
 const ORIGIN = "https://customnation.co.za";
 const SECRET = "client-auth-test-secret-".repeat(3);
@@ -357,5 +358,23 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     }
     const limited = await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com" }, ip: "203.0.113.9" }), db);
     assert.equal(limited.status, 429);
+  });
+
+  test("public calculator gets one rounded total; the rate card is staff-only", async () => {
+    const db = await workspaceD1();
+    const estimate = await handleLandedCostApi("/api/usa/estimate", req("/api/usa/estimate?usd=500&origin=other"), null, db);
+    assert.equal(estimate.status, 200);
+    const body = await estimate.json();
+    assert.deepEqual(Object.keys(body).sort(), ["currency", "totalZar"]);
+    assert.equal(body.totalZar % 50, 0);
+    assert.ok(body.totalZar > 0);
+    const denied = await handleLandedCostApi("/api/usa/rates", req("/api/usa/rates"), null, db);
+    assert.equal(denied.status, 401);
+    const card = await handleLandedCostApi("/api/usa/rates", req("/api/usa/rates"), staff, db);
+    assert.equal(typeof (await card.json()).rates.vatPercent, "number");
+    assert.equal(await accessResponse(req("/api/usa/estimate"), { env }), null);
+    assert.equal((await accessResponse(req("/api/usa/rates"), { env })).status, 401);
+    const calculator = await readFile(new URL("../src/components/landed-cost-calculator.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(calculator, /landed-cost-rates|@\/lib\/landed-cost/);
   });
 });

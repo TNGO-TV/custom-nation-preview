@@ -1,4 +1,7 @@
-import rates from "./landed-cost-rates.json";
+/**
+ * Landed-cost maths only. The rate card (duty, VAT, margin) lives on the server
+ * (server/landed-cost-rates.json) and is never bundled into browser code (AGENTS.md rule 4).
+ */
 
 export type Origin = "eu" | "other";
 
@@ -32,12 +35,10 @@ export type LandedCostResult = {
   vatRefundDays: number;
 };
 
-export const landedCostRates = rates as LandedCostRates;
-
 export function landedCost(
   usd: number,
-  origin: Origin = "eu",
-  card: LandedCostRates = landedCostRates,
+  origin: Origin,
+  card: LandedCostRates,
 ): LandedCostResult {
   const goods = Math.max(0, usd);
   const fx = Math.max(0, card.usdZar);

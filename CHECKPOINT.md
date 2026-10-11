@@ -1,3 +1,56 @@
+# Checkpoint — backend and client area fixed — 11 October 2026
+
+Live on customnation.co.za. PR #43 is the security, portal and data work; PR #44 is staff automation and cleanup. D1 migration `migrations/cms/0005_client_auth.sql` was applied to production before the merge.
+
+## Client sign-in and accounts
+- Clients register, get a 6-digit code by **email** (Hostinger token on the Worker), and enter it.
+- The code is never returned or shown. Registration details only apply after the email owner enters the code.
+- A verified account can't be edited through registration, and a verified mobile can't be reused by another email.
+- Sessions and codes live in D1 tables `cn_client_sessions` and `cn_client_codes`, which store hashes only. Rate limits are in `cn_auth_limits`.
+- Existing clients must sign in again by email; old preview verifications no longer count.
+
+## Client portal (`/api/client/*`)
+- The portal shows only the signed-in client's quotes (with Accept), journeys, documents, messages and paperwork status.
+- Document pages can't be opened across clients.
+- There's a sign-out button.
+- ID and competency uploads are deliberately not stored yet. Clients email or WhatsApp them, and staff mark each one received.
+
+## Staff desk
+- Clients: message threads with reply (the client is emailed) and mark paperwork received.
+- Overview: quotes waiting for a price and messages waiting for a reply.
+- Quotes:
+  - The status dropdown is controlled.
+  - Marking a quote "quoted" stores the amount, emails the client, and adds a quotation document to their portal (toggle).
+  - The amount is kept on Send to Odoo.
+- Settings: only automations that really run.
+- USA purchase-order step: ticked only after the email has been sent.
+- CRM: partner search and filters in Odoo, plus an **Odoo apps** panel.
+
+## Automations
+- Enquiry: Odoo CRM lead and staff email.
+- Newsletter: Odoo contact on the "Custom Nation Newsletter" list.
+- Verified client: Odoo contact and staff email.
+- Quote request: staff email and client confirmation (optional: Odoo quotation and opportunity created straight away).
+- Quoted: client email.
+- Client message: staff email. Staff reply: client email.
+- Staff alerts go to `CN_STAFF_NOTIFY_TO` (default sales@customnation.co.za).
+
+## Safety
+- The shared `cn_workspace_state` row is compare-and-swap on a new `revision` column, so concurrent writes are no longer lost.
+- The staff workspace never contains client sessions or codes.
+- `/api/crm/health` and `/api/matrix/health` are staff-only.
+- AGENTS.md rule 4: the rate card is in `server/landed-cost-rates.json`. `/usa` gets one rounded total from `/api/usa/estimate`, and `/api/usa/rates` is staff-only.
+
+## Still open
+- System mail is sent **from jonathan@tervory.tech** (display name "Custom Nation"). This is the only mailbox on the Hostinger token. Add a customnation.co.za mailbox to the token and set `HOSTINGER_MAILBOX_RESOURCE_ID`.
+- Secure document uploads (Cloudflare R2, or Odoo Documents) are part of the next client-experience phase.
+- The dormant app-builder auth scaffold (`src/lib/auth/*`, PGlite and similar) and the drifted Vite dev backend (`scripts/cms-api-plugin.mjs`) still need removing.
+- `/news` Coming Soon policy: three tests disagree. Jonathan to decide.
+
+Coming Soon stays ON. Milestone complete. Stop here.
+
+---
+
 # Checkpoint — HST, ARC and MDT image pass from Jonathan's Drive folder — 10 October 2026
 
 - HST (this branch, PR #40): the empty A30 and A30S tiles are now filled with Jonathan's square shots (5-axis machining, wire EDM raceways, plasma nitriding / A30S inspection, extractor, machinist). The Barreled Actions card has the barreled action photo plus breach, bore inspection and Lothar Walther barrel tiles. The grey band has the HST contour diagram. White-backed files were whitened to pure white so they sit flush on white.

@@ -26,7 +26,6 @@ export const voereOverview = {
   paragraphs: [
     "Discover the pioneering brand VOERE – your expert in firearms and precision technology. A leader in innovation and modernity for years, VOERE offers every hunter the ultimate hunting experience. Our extensive range includes a variety of hunting and sporting bolt-action rifles, small-bore rifles, and top-quality firearm accessories such as suppressors and scope mounts.",
     "VOERE's proven experience is reflected in the sophisticated technology and reliability of our rifles. For decades, we have inspired hunters and shooters worldwide with the highest quality and precision. Experience the VOERE tradition – for unforgettable hunting moments.",
-    "VOERE's core experience is reflected in the sophisticated technology and reliability of the rifles, which have delighted hunters and shooters all over the world for decades.",
   ],
 };
 

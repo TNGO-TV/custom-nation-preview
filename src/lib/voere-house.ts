@@ -24,7 +24,8 @@ export const voereOverview = {
   logo: { src: voereLogo, alt: "VOERE Hunting and Tactical Rifles", width: 500, height: 200 },
   heading: "A legend returns to South Africa with their legendary hunting rifles and a line up of superb precision rifles set to dominate.",
   paragraphs: [
-    "For many years, the VOERE brand has been one of the most innovative and modern companies in the fields of weapons and precision technology. VOERE offers the perfect hunting experience for every hunter! The extensive assortment ranges from hunting and sporting rifles to small-bore calibre rifles and weapon accessories such as suppressors, scope mounts, etc.",
+    "Discover the pioneering brand VOERE – your expert in firearms and precision technology. A leader in innovation and modernity for years, VOERE offers every hunter the ultimate hunting experience. Our extensive range includes a variety of hunting and sporting bolt-action rifles, small-bore rifles, and top-quality firearm accessories such as suppressors and scope mounts.",
+    "VOERE's proven experience is reflected in the sophisticated technology and reliability of our rifles. For decades, we have inspired hunters and shooters worldwide with the highest quality and precision. Experience the VOERE tradition – for unforgettable hunting moments.",
     "VOERE's core experience is reflected in the sophisticated technology and reliability of the rifles, which have delighted hunters and shooters all over the world for decades.",
   ],
 };
@@ -126,6 +127,30 @@ export const voereModels: readonly VoereModel[] = [
       slide("m2/voere-m2-tactical-rifle.jpg", "VOERE M2 Tactical"),
       { ...slide("m2/voere-m2-special-od-green-edition.jpg", "VOERE M2 Special OD Green Edition"), fit: undefined },
     ],
+    specs: [
+      {
+        label: "SPECIFICATIONS",
+        lines: [
+          { text: "WEIGHT : approx. 6.6 kg - 7.4 kg (standard configuration)" },
+          { text: "TOTAL LENGTH : approx. 129 cm - 132 cm" },
+          { text: "RUNNING LENGTH : 66 cm; 69 cm" },
+          { text: "DELIVERY INCLUDES: VOERE M2, soft case incl. inlay (transport packaging)" },
+        ],
+      },
+      {
+        label: "PRODUCT OVERVIEW",
+        lines: [
+          { text: "SYSTEM : Repeating rifle with stock, barrel and caliber change" },
+          { text: "STOCK : Tactical stock (steel, aluminum, polymer), folding stock right-handed, integrated ground spike, pistol grip - AR15 interface, modular, length and height adjustable" },
+          { text: "BARREL : Match-grade stainless steel fluted barrel with muzzle brake" },
+          { text: "END THREAD : M19x1 / Length = 25 mm" },
+          { text: "TRIGGER : Direct trigger (MF) | Optional : Set trigger (RST), Match trigger (MD)" },
+          { text: "MAGAZINE: 5-round (ST) / 4-round (MG) | Optional : 3-round (ST) / 2-round (MG)" },
+          { text: "SAFETY LOCK : 3-position firing pin safety lock" },
+          { text: "Scope mounting: Steel Picatinny rail (0-40 MOA)" },
+        ],
+      },
+    ],
     tiles: [
       tile("m2/voere-m2-fde-buttstock.jpg", "VOERE M2 FDE buttstock"),
       tile("m2/voere-m2-trigger-guard.jpg", "VOERE M2 trigger guard"),
@@ -139,20 +164,53 @@ export const voereModels: readonly VoereModel[] = [
     id: "x3",
     name: "VOERE X3",
     title: "THE IDEAL RIFLE FOR LONGRANGE APPLICATIONS",
-    body: "The VOERE X3 is characterised by extreme stability when shooting, a very high precision, as well as a high level of flexibility due to its modular design for all conceivable deployment scenarios. This modular design (switch barrel system) also allows the user to reduce maintenance and servicing times to an absolute minimum in order to achieve maximum possible operating times. Large and stable enough to accommodate calibres up to 408 CT, it is precisely this stability of our design that creates the basis for low-vibration and thus precise shooting.",
+    body: "The VOERE X3 is characterized by exceptional stability during firing, outstanding precision, and extreme flexibility thanks to its modular design, making it suitable for all conceivable operational scenarios. This modular design (barrel and caliber exchange system) allows the user to reduce maintenance and repair times to an absolute minimum, maximizing uptime. Large and robust enough to accommodate calibers up to .408 CT, it is precisely this stability of our construction that forms the basis for low-vibration and therefore precise shooting.",
     slides: [
       slide("x3/voere-x3-black.png", "VOERE X3 Black", "Black"),
       slide("x3/voere-x3-camo.png", "VOERE X3 Camo", "Camo"),
       slide("x3/voere-x3-fde.png", "VOERE X3 FDE", "FDE"),
     ],
     colours: true,
+    specs: [
+      {
+        label: "SPECIFICATIONS",
+        lines: [
+          { text: "WEIGHT : approx. 7.3 kg - 8.3 kg (standard configuration)" },
+          { text: "TOTAL LENGTH : approx. 126 cm - 132 cm" },
+          { text: "RUNNING LENGTH : 66 cm, 69 cm, 72 cm" },
+          { text: "PACKAGE INCLUDES: VOERE X3, soft case incl. inlay (transport packaging), Picatinny rail (0 MOA)" },
+        ],
+      },
+      {
+        label: "PRODUCT OVERVIEW",
+        lines: [
+          { text: "SYSTEM : Repeating rifle with interchangeable stock, barrel and caliber; robust 3-lug bolt" },
+          { text: "STOCK : Modular match stock made of aluminum/polymer, folding stock on the right, integrated ground spike with fine adjustment, length and height adjustable" },
+          { text: "BARREL : Match-grade stainless steel barrel, fluted with match muzzle brake" },
+          { text: "END THREAD: M19x1 / Length = 25 mm" },
+          { text: "TRIGGER : Match trigger (MD) | Optional : Set trigger (RST), Direct trigger (MF)" },
+          {
+            text: "MAGAZINE : Capacity and material depend on caliber",
+            sub: [
+              "6.5 Creedmoor; 308 Win. = 10-shot (polymer)",
+              "300 Win. Mag. = 6-shot (steel)",
+              "338 Lapua Mag.; 300 Norma Mag.; 375 SWISS P = 5-shot (polymer/steel)",
+              "375 CT; 408 CT = 5-shot (steel)",
+            ],
+          },
+          { text: "SAFETY LOCK : 3-position firing pin safety lock" },
+          { text: "Scope mounting : Steel Picatinny rail (0-40 MOA)" },
+        ],
+      },
+    ],
     tiles: [
       tile("x3/voere-x3-adjustable-buttstock.jpg", "VOERE X3 adjustable buttstock"),
-      tile("x3/voere-x3-bds-edition.jpg", "VOERE X3 BDS Edition"),
-      tile("x3/voere-x3-bds-forend.jpg", "VOERE X3 BDS forend"),
+      tile("x3/voere-x3-tile-2.jpg", "VOERE X3 action, grip and magazine"),
       tile("x3/voere-x3-bds-grip.jpg", "VOERE X3 BDS grip"),
+      tile("x3/voere-x3-bds-forend.jpg", "VOERE X3 BDS forend"),
+      tile("x3/voere-x3-tile.jpg", "VOERE X3 fluted barrel and forend"),
     ],
-    cols: 4,
+    cols: 5,
   },
   {
     id: "x5",
@@ -165,6 +223,29 @@ export const voereModels: readonly VoereModel[] = [
       slide("x5/voere-x5-camo.jpg", "VOERE X5 Camo", "Camo"),
     ],
     colours: true,
+    specs: [
+      {
+        label: "SPECIFICATIONS",
+        lines: [
+          { text: "WEIGHT : approx. 12.5 kg - 13.1 kg (standard configuration)" },
+          { text: "LENGTH : approx. 150 cm - 154 cm" },
+          { text: "RUNNING LENGTH : 81 cm; 86 cm" },
+          { text: "PACKAGE INCLUDES: VOERE X5, soft case incl. inlay (transport packaging), Picatinny rail (20 MOA), bipod adapter" },
+        ],
+      },
+      {
+        label: "PRODUCT OVERVIEW",
+        lines: [
+          { text: "SYSTEM : Repeating rifle with caliber and barrel change, ball-bearing bolt, ambidextrous ejection port" },
+          { text: "STOCK : Modular match stock with folding action (right/left), integrated ground spike, fore-end with ARCA-SWISS rail" },
+          { text: "BARREL : Match-grade steel barrel with match muzzle brake (Ø 32 mm)" },
+          { text: "END THREAD : M25x1.5 | Length : 45 mm" },
+          { text: "TRIGGER : Match-size trigger, adjustable | Option : Set trigger; Direct trigger" },
+          { text: "MAGAZINE : 4-shot (steel)" },
+          { text: "SAFETY LOCK : 2-position safety lock including firing pin safety lock" },
+        ],
+      },
+    ],
     tiles: [
       tile("x5/voere-x5-picatinny-rails.jpg", "VOERE X5 Picatinny rails"),
       tile("x5/voere-x5-trigger-guard-mag-release.jpg", "VOERE X5 trigger guard and mag release"),

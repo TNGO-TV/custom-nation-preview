@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   listCnCrmActivities,
   listCnCrmOpportunities,
@@ -48,6 +48,8 @@ export function CrmShell() {
   const [activities, setActivities] = useState<Activity[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [apps, setApps] = useState<Array<{ module: string; name: string; use: string; installed: boolean | null }> | null>(null);
+  const [appsFailed, setAppsFailed] = useState(false);
+  const searched = useRef(false);
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
 
@@ -56,12 +58,16 @@ export function CrmShell() {
     void readJson("/api/crm/apps", controller.signal)
       .then(({ response, body }) => {
         if (response.ok && Array.isArray(body.apps)) setApps(body.apps);
+        else setAppsFailed(true);
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        if ((error as Error).name !== "AbortError") setAppsFailed(true);
+      });
     return () => controller.abort();
   }, []);
 
   async function searchPartners(q: string) {
+    searched.current = true;
     setSearching(true);
     try {
       setPartners(await listCnCrmPartners({ q }));
@@ -84,7 +90,7 @@ export function CrmShell() {
         ]);
         if (controller.signal.aborted) return;
         setHealth(healthResult.response.ok ? healthResult.body : null);
-        setPartners(partnerRows);
+        if (!searched.current) setPartners(partnerRows);
         setOpportunities(opportunityRows);
         setActivities(activityRows);
         setFailed(false);
@@ -208,7 +214,7 @@ export function CrmShell() {
           </p>
           <h2>Odoo apps for Custom Nation</h2>
           {apps == null ? (
-            <div className="crm-slot">Checking which Odoo apps are installed…</div>
+            <div className="crm-slot">{appsFailed ? "Couldn’t read the Odoo app list right now." : "Checking which Odoo apps are installed…"}</div>
           ) : (
             <ul className="crm-list">
               {apps.map((app) => (

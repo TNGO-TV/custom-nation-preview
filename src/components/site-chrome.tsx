@@ -106,6 +106,9 @@ const goCustom: NavItem = {
   ],
 };
 
+/** Hidden for the launch (Jonathan, 11 Oct 2026). Set to true to bring the Accessories menu back. */
+const SHOW_ACCESSORIES = false;
+
 const accessories: NavItem = {
   label: "Accessories",
   children: [
@@ -118,7 +121,7 @@ const accessories: NavItem = {
 const fullNavigation: NavItem[] = [
   ourBrands,
   goCustom,
-  accessories,
+  ...(SHOW_ACCESSORIES ? [accessories] : []),
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
@@ -136,7 +139,7 @@ const fullNavigation: NavItem[] = [
 const launchNavigation: NavItem[] = [
   ourBrands,
   goCustom,
-  accessories,
+  ...(SHOW_ACCESSORIES ? [accessories] : []),
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
 ];

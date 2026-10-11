@@ -39,6 +39,10 @@ globalThis.fetch = async (url, init = {}) => {
     outbox.push(JSON.parse(String(init.body || "{}")));
     return new Response(null, { status: 204 });
   }
+  if (String(url).startsWith("https://challenges.cloudflare.com/turnstile/")) {
+    const form = init.body;
+    return Response.json({ success: form.get("response") === "human-token" && form.get("secret") === "ts-secret" });
+  }
   if (String(url).startsWith("https://graph.facebook.com/")) {
     const message = JSON.parse(String(init.body || "{}"));
     if (message.to === "27829999999") return new Response(JSON.stringify({ error: { code: 131026 } }), { status: 400 });
@@ -304,6 +308,24 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     const staffView = await readStaffWorkspace(db, staff);
     assert.equal(staffView.sessions, undefined);
     assert.equal(staffView.otps, undefined);
+  });
+
+  test("Turnstile bot check guards sign-up and sign-in once its keys are set", async () => {
+    const db = await workspaceD1();
+    const config = await (await handleClientAuthApi(db, req("/api/auth/config"))).json();
+    assert.equal(config.turnstileSiteKey, null);
+    Object.assign(workerEnv, { TURNSTILE_SECRET_KEY: "ts-secret", TURNSTILE_SITE_KEY: "ts-site" });
+    assert.equal((await (await handleClientAuthApi(db, req("/api/auth/config"))).json()).turnstileSiteKey, "ts-site");
+    assert.equal(await accessResponse(req("/api/auth/config"), { env }), null);
+    const bot = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: client }));
+    assert.equal(bot.status, 403);
+    const forged = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: { ...client, turnstile: "fake" } }));
+    assert.equal(forged.status, 403);
+    assert.equal(outbox.length, 0, "no code is emailed to bots");
+    const human = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: { ...client, turnstile: "human-token" } }));
+    assert.equal(human.status, 200, await human.clone().text());
+    const signInBot = await handleClientAuthApi(db, req("/api/auth/code", { method: "POST", origin: ORIGIN, body: { email: client.email } }));
+    assert.equal(signInBot.status, 403);
   });
 
   test("WhatsApp confirmation gates quotes once it is switched on", async () => {

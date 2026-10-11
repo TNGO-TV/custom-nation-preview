@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/components/site-chrome";
 
 export type ClientSession = {
@@ -80,6 +80,103 @@ export function ClientAuthGate({ children, onReady }: { children: ReactNode; onR
   );
 }
 
+
+type TurnstileApi = {
+  render: (el: HTMLElement, options: Record<string, unknown>) => string;
+  reset: (id?: string) => void;
+  remove: (id?: string) => void;
+};
+
+let turnstileScript: Promise<TurnstileApi | null> | null = null;
+function loadTurnstile(): Promise<TurnstileApi | null> {
+  const w = window as unknown as { turnstile?: TurnstileApi };
+  if (w.turnstile) return Promise.resolve(w.turnstile);
+  if (!turnstileScript) {
+    turnstileScript = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () => resolve(w.turnstile || null);
+      script.onerror = () => {
+        turnstileScript = null;
+        resolve(null);
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return turnstileScript;
+}
+
+/**
+ * Cloudflare Turnstile bot check. Off (no widget, token "") until the Worker has the Turnstile keys.
+ * Each token is single-use: call reset() after every request that sent it.
+ */
+function useTurnstile() {
+  const box = useRef<HTMLDivElement>(null);
+  const widget = useRef<string | null>(null);
+  const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [token, setToken] = useState("");
+  useEffect(() => {
+    let live = true;
+    fetch("/api/auth/config", { headers: { accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((json: { turnstileSiteKey?: string | null }) => {
+        if (live) setSiteKey(json.turnstileSiteKey || null);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setConfigLoaded(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!siteKey || !box.current) return;
+    let api: TurnstileApi | null = null;
+    let cancelled = false;
+    void loadTurnstile().then((loaded) => {
+      if (cancelled || !box.current) return;
+      if (!loaded) {
+        setFailed(true);
+        return;
+      }
+      api = loaded;
+      widget.current = loaded.render(box.current, {
+        sitekey: siteKey,
+        theme: "light",
+        callback: (value: string) => {
+          setFailed(false);
+          setToken(value);
+        },
+        "expired-callback": () => setToken(""),
+        // Turnstile retries transient errors itself; only a script that never loads counts as failed.
+        "error-callback": () => setToken(""),
+      });
+    });
+    return () => {
+      cancelled = true;
+      if (api && widget.current) api.remove(widget.current);
+      widget.current = null;
+    };
+  }, [siteKey]);
+  return {
+    required: Boolean(siteKey),
+    token,
+    failed,
+    // Not ready until we know whether the check is on; then either off, or passed.
+    ready: configLoaded && (!siteKey || Boolean(token)),
+    box,
+    reset() {
+      setToken("");
+      const w = window as unknown as { turnstile?: TurnstileApi };
+      if (widget.current) w.turnstile?.reset(widget.current);
+    },
+  };
+}
+
 type Mode = "signup" | "login" | "code";
 
 async function post(url: string, body: Record<string, unknown>) {
@@ -106,6 +203,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [flow, setFlow] = useState<"signup" | "login">("signup");
+  const human = useTurnstile();
 
   function run(task: () => Promise<void>) {
     return (event?: { preventDefault: () => void }) => {
@@ -126,7 +224,8 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
   }
 
   const sendLoginCode = async () => {
-    const json = await post("/api/auth/code", { email });
+    if (!human.ready) throw new Error("Please complete the security check first.");
+    const json = await post("/api/auth/code", { email, turnstile: human.token }).finally(() => human.reset());
     setSentTo(json.sentTo || email);
     setCode("");
     setFlow("login");
@@ -134,7 +233,8 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
   };
 
   const sendRegisterCode = async () => {
-    const json = await post("/api/auth/register", { fullName, email, phone, city, consent });
+    if (!human.ready) throw new Error("Please complete the security check first.");
+    const json = await post("/api/auth/register", { fullName, email, phone, city, consent, turnstile: human.token }).finally(() => human.reset());
     setSentTo(json.sentTo || email);
     setCode("");
     setFlow("signup");
@@ -194,7 +294,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
                 may keep these details to run my account, quotes and orders. <a href="/privacy">Privacy notice</a>.
               </span>
             </label>
-            <button className="button red" disabled={busy} type="submit">
+            <button className="button red" disabled={busy || !human.ready} type="submit">
               {busy ? "Sending code…" : "Email me a code"}
             </button>
             <button className="text-link" type="button" onClick={() => { setError(""); setMode("login"); }}>
@@ -209,7 +309,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
               Email
               <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
             </label>
-            <button className="button red" disabled={busy} type="submit">
+            <button className="button red" disabled={busy || !human.ready} type="submit">
               {busy ? "Sending…" : "Email me a code"}
             </button>
             <button className="text-link" type="button" onClick={() => { setError(""); setMode("signup"); }}>
@@ -244,7 +344,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
               <button
                 className="text-link"
                 type="button"
-                disabled={busy}
+                disabled={busy || !human.ready}
                 onClick={run(async () => {
                   await (flow === "signup" ? sendRegisterCode() : sendLoginCode());
                   setNotice("A new code is on its way.");
@@ -258,6 +358,12 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
             </div>
           </form>
         )}
+        <div ref={human.box} className="turnstile-box" style={{ marginTop: human.required ? 18 : 0 }} />
+        {human.failed ? (
+          <p className="field-help" role="alert">
+            The security check couldn’t load. Refresh the page, or contact the team on +27 68 637 3249.
+          </p>
+        ) : null}
         <p className="field-help" style={{ marginTop: 18 }}>
           Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.
         </p>

@@ -236,6 +236,9 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(readSrc("../components/falcon-house.tsx"), /Competition optics are Falcon/);
     assert.match(readSrc("./mdt-page.ts"), /title: "MDT"/);
     assert.match(readSrc("./mdt-page.ts"), /tagline: "YOUR BEST SHOT\."/);
-    assert.match(readSrc("../components/hst-house.tsx"), /<h1>\{brand\.name\}<\/h1>/);
+    assert.match(readSrc("./hst-page.ts"), /title: "HST Mechanik"/);
+    assert.match(readSrc("./hst-page.ts"), /HAHN SYSTEMS AND\\nTECHNOLOGY/);
+    assert.match(readSrc("./hst-page.ts"), /heading: "BARRELED ACTIONS"/);
+    assert.match(readSrc("../components/hst-house.tsx"), /source="hst-house"/);
   });
 });

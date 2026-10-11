@@ -207,7 +207,7 @@
   align-items: stretch;
 }
 .hb-gear.is-white { background: #fff; }
-.hb-gear.is-light { background: var(--hb-light); }
+.hb-gear.is-light { background: var(--hb-index); }
 .hb-gear.is-dark { background: var(--hb-ink); color: var(--hb-cream); }
 .hb-gear.is-flip { grid-template-columns: minmax(0, var(--hb-media)) minmax(0, 1fr); }
 .hb-gear.is-flip .hb-gear-copy { order: 2; }
@@ -453,3 +453,36 @@
 .hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 4px; }
 .hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 360px; }
 .hb-gear.is-dark .hb-gear-media > .hb-media-panel img { position: absolute; inset: 0; }
+/* ---------- lists with a lead-in line ---------- */
+.hb-list-group { display: grid; gap: 8px; }
+.hb-copy .hb-list-lead { font-weight: 800; color: var(--hb-ink); }
+.is-dark .hb-copy .hb-list-lead { color: var(--hb-cream); }
+.hb-copy.hb-lead-first > p:first-child { font-family: var(--hb-display); font-size: 24px; line-height: 1.2; color: var(--hb-ink); }
+.is-dark .hb-copy.hb-lead-first > p:first-child { color: var(--hb-cream); }
+
+/* ---------- HST barrel contours (grey band) ---------- */
+.hb-contours { display: grid; gap: 32px; }
+.hb-contours-lead { font-size: 17px; line-height: 1.65; color: var(--hb-ink); }
+.hb-contours section { display: grid; gap: 18px; padding-top: 24px; border-top: 1px solid #d6d1c4; }
+.hb-page .hb-contours h3 { font-size: 28px; color: var(--hb-ink); }
+.hb-contours h3::before { content: "| "; color: var(--hb-red); }
+.hb-contours article { display: grid; gap: 6px; }
+.hb-contours article p { font-size: 15px; line-height: 1.65; color: var(--hb-muted); }
+.hb-contours .hb-contour-name { color: var(--hb-ink); }
+.hb-contours .hb-contour-name strong { font-weight: 800; }
+.hb-contours .hb-contour-name span { color: var(--hb-red); font-weight: 600; }
+.hb-contours .hb-contour-name span::before { content: "— "; color: var(--hb-muted); }
+.hb-contours .hb-contour-note { font-size: 14px; font-style: italic; }
+.hb-contour-diagram { aspect-ratio: 1 / 1; background: #fff; }
+/* Long spec lists run in two columns on desktop */
+@media (min-width: 1101px) { .hb-tabs .hb-copy ul:has(> li:nth-child(12)) { display: block; columns: 2; column-gap: 32px; } .hb-tabs .hb-copy ul:has(> li:nth-child(12)) li { break-inside: avoid; margin-bottom: 6px; } }
+.hb-contour-diagram.is-empty { background: repeating-linear-gradient(135deg, #fff 0 12px, #f4f2ec 12px 24px); }
+/* the grey area keeps its grey copy side; the diagram side is a full-bleed white panel */
+.hb-gear.is-light .hb-gear-media,
+.hb-gear.is-light.is-flip .hb-gear-media { padding: 0; background: #fff; display: flex; }
+.hb-gear.is-light .hb-gear-media > .hb-contour-diagram { flex: 1 1 auto; aspect-ratio: auto; min-height: 420px; }
+.hb-gear.is-light .hb-contour-diagram img { padding: 32px; }
+.hb-quote-wrap .house-quote h2 { font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 4.45vw, 64px); color: var(--hb-ink); }
+@media (max-width: 1100px) {
+  .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { min-height: 280px; }
+}

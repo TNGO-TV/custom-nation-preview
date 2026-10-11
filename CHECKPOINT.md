@@ -1,3 +1,28 @@
+# Checkpoint — HST, ARC and MDT image pass from Jonathan's Drive folder — 10 October 2026
+
+- HST (this branch, PR #40): the empty A30 and A30S tiles are now filled with Jonathan's square shots (5-axis machining, wire EDM raceways, plasma nitriding / A30S inspection, extractor, machinist). The Barreled Actions card has the barreled action photo plus breach, bore inspection and Lothar Walther barrel tiles. The grey band has the HST contour diagram. White-backed files were whitened to pure white so they sit flush on white.
+- ARC (PR #39): the overview uses the American Rifle Company wordmark from Drive (`/images/arc/american-rifle-company-logo-black.png`, 28px tall).
+- MDT HNT26 hot spot on /specials: corrected banner without the ARC logo, in its own PR (#41) into the live branch.
+- Grayboe (Figma only): The People's Rifle Stock, Our Vision mantra in CN colours, Made In Arizona, USA, and a new Universal Mini Chassis section with a 4-view scroller, video and rifle-brand logos. Weatherby logo left out pending Jonathan.
+
+Coming Soon stays on. PRs only; not merged or deployed by the agent. Milestone complete. Stop here.
+
+---
+
+# Checkpoint — HST Mechanik page on the Figma blocks — 10 October 2026
+
+HST now uses the shared Figma house blocks (stacked on the ARC/MDT branch, PR #39). Layout follows the Figma HST draft (306:306, ARC template); copy is Jonathan's HST brief verbatim. Hero lines stay as in Figma.
+
+Sections: hero, brand index, "Hahn Systems and Technology" overview, A30 (Specifications / Manufacturing tabs), client-portal band, A30S (Specifications with bolt faces, smooth repeating and coatings / Manufacturing; Build with A30S + Current Specials), new Barreled Actions card (photo slot on the right), grey contour band (diagram slot left, Lothar Walther contours right), the existing HST quote form (`source="hst-house"`), newsletter. Long spec lists run in two columns on desktop.
+
+Waiting on files: HST barreled action photo and HST contour diagram (not in Drive or on the site); empty slots hold their space. Jonathan approved six typo fixes (brackets on the recoil lug and Picatinny lines, "manufacturing,", "wants a fairly heavy barrel", "shooters and hunters", "complement").
+
+White-backed shots: Jonathan does not want white-backed photos on off-white. The A30/A30S stills had an off-white backdrop; whitened copies (`*-white-custom-nation.jpg`) now sit in full-height white panels on the dark bands, like the Falcon X40i layout. The grey contour band keeps its grey copy side; the diagram side is a full-bleed white panel. Grayboe is left as it is.
+
+Draft PR only; not merged or deployed. Milestone complete. Stop here.
+
+---
+
 # Checkpoint — ARC and MDT pages built to the Figma masters — 10 October 2026
 
 The American Rifle Company and MDT brand pages now follow Jonathan's Figma masters (ARC 10:2, MDT 106:26 in file YvT9CpFZxa1eXdwHxzrvtS). Copy is verbatim from Figma, including the tab panels held in the spec-tab component variants.

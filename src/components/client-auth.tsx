@@ -115,6 +115,8 @@ function useTurnstile() {
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [siteKey, setSiteKey] = useState<string | null>(null);
+  const [configLoaded, setConfigLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [token, setToken] = useState("");
   useEffect(() => {
     let live = true;
@@ -123,7 +125,10 @@ function useTurnstile() {
       .then((json: { turnstileSiteKey?: string | null }) => {
         if (live) setSiteKey(json.turnstileSiteKey || null);
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setConfigLoaded(true);
+      });
     return () => {
       live = false;
     };
@@ -133,14 +138,24 @@ function useTurnstile() {
     let api: TurnstileApi | null = null;
     let cancelled = false;
     void loadTurnstile().then((loaded) => {
-      if (cancelled || !loaded || !box.current) return;
+      if (cancelled || !box.current) return;
+      if (!loaded) {
+        setFailed(true);
+        return;
+      }
       api = loaded;
       widget.current = loaded.render(box.current, {
         sitekey: siteKey,
         theme: "light",
-        callback: (value: string) => setToken(value),
+        callback: (value: string) => {
+          setFailed(false);
+          setToken(value);
+        },
         "expired-callback": () => setToken(""),
-        "error-callback": () => setToken(""),
+        "error-callback": () => {
+          setToken("");
+          setFailed(true);
+        },
       });
     });
     return () => {
@@ -152,7 +167,9 @@ function useTurnstile() {
   return {
     required: Boolean(siteKey),
     token,
-    ready: !siteKey || Boolean(token),
+    failed,
+    // Not ready until we know whether the check is on; then either off, or passed.
+    ready: configLoaded && (!siteKey || Boolean(token)),
     box,
     reset() {
       setToken("");
@@ -344,6 +361,11 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
           </form>
         )}
         <div ref={human.box} className="turnstile-box" style={{ marginTop: human.required ? 18 : 0 }} />
+        {human.failed ? (
+          <p className="field-help" role="alert">
+            The security check couldn’t load. Refresh the page, or contact the team on +27 68 637 3249.
+          </p>
+        ) : null}
         <p className="field-help" style={{ marginTop: 18 }}>
           Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.
         </p>

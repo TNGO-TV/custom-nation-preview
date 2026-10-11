@@ -339,8 +339,9 @@ export function SiteFooter() {
       <div className="wrap footer-grid">
         <div>
           <p>
-            Exclusive partnerships.
-            <br />A South African identity.
+            Rooted in South Africa.
+            <br />
+            Connected to the world.
           </p>
         </div>
         <div>
@@ -439,8 +440,9 @@ export function ComingSoonFooter() {
             />
           </Link>
           <p>
-            Exclusive partnerships.
-            <br />A South African identity.
+            Rooted in South Africa.
+            <br />
+            Connected to the world.
           </p>
         </div>
         <div>

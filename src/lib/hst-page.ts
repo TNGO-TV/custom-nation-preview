@@ -75,6 +75,7 @@ export const hstPage = {
       { src: `${HST}/hst-precision-manufacturing-custom-nation.jpg`, alt: "5-axis machining of an HST receiver" },
       { src: `${HST}/hst-wire-edm-raceways-custom-nation.jpg`, alt: "Wire EDM cutting the A30 raceways" },
       { src: `${HST}/hst-plasma-nitriding-custom-nation.jpg`, alt: "Plasma nitrided A30 receiver" },
+      { src: `${HST}/hst-a30-rail-custom-nation.jpg`, alt: "HST A30 integral rail" },
     ] satisfies HouseImg[],
   },
 

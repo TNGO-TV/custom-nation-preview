@@ -42,7 +42,7 @@ export function HstHouse({ brand }: { brand: Brand }) {
         media={
           <>
             <HouseWell img={a30.main} className="hb-media-panel" />
-            <TileRow tiles={a30.tiles} cols={3} ratio="1 / 1" />
+            <TileRow tiles={a30.tiles} cols={2} ratio="18 / 11" />
           </>
         }
       />
@@ -71,7 +71,7 @@ export function HstHouse({ brand }: { brand: Brand }) {
         media={
           <>
             <HouseWell img={a30s.main} className="hb-media-panel" />
-            <TileRow tiles={a30s.tiles} cols={4} ratio="1 / 1" />
+            <TileRow tiles={a30s.tiles} cols={2} ratio="6 / 5" />
           </>
         }
       />

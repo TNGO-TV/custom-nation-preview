@@ -61,6 +61,8 @@
 .cn-article-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cn-article-body { max-width: 720px; margin: 0 auto; font-size: 18px; line-height: 1.7; color: var(--hb-ink); }
 .cn-article-body p { margin: 0 0 24px; }
+.hb-page .cn-article-body a { color: var(--hb-red); text-decoration: underline; text-underline-offset: 3px; }
+.hb-page .cn-article-body a:hover { color: var(--hb-ink); }
 .hb-page .cn-article-body h2.hb-bar-heading { font-size: 36px; margin: 48px 0 20px; text-transform: uppercase; }
 .cn-article-body ul { margin: 0 0 24px; padding-left: 22px; }
 .cn-article-body li { margin-bottom: 8px; }

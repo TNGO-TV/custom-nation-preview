@@ -1,0 +1,21 @@
+name: News sync timer
+
+# Every 30 minutes, ask the live site for its news list. When the last Notion import is older than
+# 15 minutes, that request starts a background import of Approved articles from Notion
+# (server/notion-import.ts). No secrets are used here: the Worker holds NOTION_TOKEN itself.
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Wake the news importer
+        run: curl -fsS --max-time 30 -o /dev/null -w "%{http_code}\n" https://customnation.co.za/api/news

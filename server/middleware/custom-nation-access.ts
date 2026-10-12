@@ -1,4 +1,5 @@
 import { COMING_SOON_ONLY } from "../../src/lib/coming-soon-gate";
+import * as cloudflareWorkers from "cloudflare:workers";
 import { env } from "cloudflare:workers";
 import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
 import {
@@ -22,7 +23,8 @@ import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
-import { handleNewsApi } from "../news-api";
+import { handleNewsApi, publishedArticles } from "../news-api";
+import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -43,6 +45,21 @@ export default async function customNationAccess(
   }
 }
 
+/**
+ * Start a Notion → News import in the background when one is due (at most every 15 minutes).
+ * The response never waits for it. GitHub Actions calls /api/news every 30 minutes as the timer.
+ */
+function queueNotionSync() {
+  if (!notionConfigured(env)) return;
+  const waitUntil = (cloudflareWorkers as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
+  if (typeof waitUntil !== "function") return;
+  waitUntil(
+    syncDue(env.DB)
+      .then((due) => (due ? runNotionImport(env.DB, env) : null))
+      .catch(() => null),
+  );
+}
+
 async function handleRequest(event: { req: Request }, next: () => unknown) {
   const request = event.req;
   const authEnv = staffEnvironment();
@@ -59,8 +76,21 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (portal) return portal;
   }
   if (path === "/api/news") {
+    queueNotionSync();
     const news = await handleNewsApi(path, request);
     if (news) return news;
+  }
+  if (path === "/api/news/import") {
+    return handleNewsImportApi(request, staffUser(request, authEnv), env.DB, env);
+  }
+  if (path === "/news-sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+    try {
+      return new Response(newsSitemap(await publishedArticles()), {
+        headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=900" },
+      });
+    } catch {
+      return new Response("Sitemap unavailable", { status: 503, headers: { "cache-control": "no-store" } });
+    }
   }
   if (path === "/api/media" || path.startsWith("/images/uploads/")) {
     const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);

@@ -10,6 +10,10 @@ declare namespace Cloudflare {
     HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
     /** Mailbox resource id from GET /api/v1/me (not the address). */
     HOSTINGER_MAILBOX_RESOURCE_ID?: string;
+    /** Notion internal integration token for the News importer. Never log or return this value. */
+    NOTION_TOKEN?: string;
+    /** Optional override of the Custom Nation Articles database id. */
+    NOTION_CN_ARTICLES_DATABASE?: string;
     // QBO_* secrets may still exist on the Worker until deleted in the dashboard.
   }
 }

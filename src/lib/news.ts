@@ -91,6 +91,29 @@ export function articleBlocks(body: string): ArticleBlock[] {
   return blocks;
 }
 
+export type InlinePart = { text: string; href?: string };
+const INLINE_LINK = /\[([^\]]+)\]\(((?:https:\/\/|\/)[^\s()<>"]+)\)/g;
+
+/** Text with [label](https://… or /path) links → plain and link parts. Anything else stays text. */
+export function inlineParts(text: string): InlinePart[] {
+  const parts: InlinePart[] = [];
+  let last = 0;
+  for (const match of text.matchAll(INLINE_LINK)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push({ text: text.slice(last, index) });
+    const href = match[2];
+    parts.push(href.startsWith("/") && (href.startsWith("//") || href.includes("..")) ? { text: match[1] } : { text: match[1], href });
+    last = index + match[0].length;
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) });
+  return parts.length ? parts : [{ text }];
+}
+
+/** Article text without link markup (for summaries and meta descriptions). */
+export function plainText(text: string) {
+  return inlineParts(text).map((part) => part.text).join("");
+}
+
 /** Short date in the Figma style: 16 SEPTEMBER 2026. */
 export function articleDateCaps(value: string) {
   return articleDate(value).toUpperCase();

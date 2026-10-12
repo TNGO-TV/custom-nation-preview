@@ -531,6 +531,88 @@ export function triggerLabel(b: RifleBuild) {
   return "";
 }
 
+export type SpecSection = { title: string; rows: Array<[label: string, value: string]> };
+
+function codeOf(list: readonly { id: string; code?: string }[], id: string) {
+  return list.find((item) => item.id === id)?.code || "";
+}
+
+function refs(...codes: string[]) {
+  return [...new Set(codes.filter(Boolean))].join(" / ");
+}
+
+/**
+ * The build as labelled sections, one row per choice, for staff quote mail and Operations.
+ * Every choice the client made is listed; empty choices are left out.
+ */
+export function buildSpecSections(b: RifleBuild): SpecSection[] {
+  const sections: SpecSection[] = [];
+  const push = (title: string, rows: Array<[string, string]>) => {
+    const kept = rows.filter(([, value]) => value && value.trim());
+    if (kept.length) sections.push({ title, rows: kept });
+  };
+  if (b.stockFamily) {
+    const model = stockModels(b.stockFamily).find((item) => item.id === b.stockModel);
+    const hardy = b.stockFamily === "hardy" ? named(HARDY_STOCKS, b.stockModel) : "";
+    push("Stock", [
+      ["Make", named(STOCK_FAMILIES, b.stockFamily)],
+      ["Model", model?.name || hardy],
+      ["Colour", model?.colours?.find((item) => item.id === b.stockColour)?.name || ""],
+      ["Ref", refs(codeOf(STOCK_FAMILIES, b.stockFamily), model ? codeOf(stockModels(b.stockFamily), b.stockModel) : "")],
+    ]);
+  }
+  if (b.actionBrand) {
+    const models = ACTION_MODELS[b.actionBrand] || [];
+    push("Action", [
+      ["Make", named(ACTION_BRANDS, b.actionBrand)],
+      ["Model", named(models, b.actionModel)],
+      ["Length", b.actionLength],
+      ["Hand", b.actionHand],
+      ["Bolt face", b.actionBoltFace],
+      ["Ref", refs(codeOf(ACTION_BRANDS, b.actionBrand), codeOf(models, b.actionModel))],
+    ]);
+  }
+  if (b.barrelBrand) {
+    push("Barrel", [
+      ["Make", named(BARREL_BRANDS, b.barrelBrand)],
+      ["Material", named(IBI_FAMILIES, b.barrelFamily) || b.barrelFamily],
+      ["Contour", b.barrelContour],
+      ["Length", b.barrelLength],
+      ["Calibre", b.barrelCalibre],
+      ["Muzzle", b.barrelThread],
+      ["Fluting", b.barrelFluting],
+      ["Notes", b.barrelNotes],
+      ["Ref", codeOf(BARREL_BRANDS, b.barrelBrand)],
+    ]);
+  }
+  const stage = triggerStageLabel(b.triggerStage);
+  if (b.triggerBrand) {
+    const models = TRIGGER_MODELS[b.triggerBrand] || [];
+    push("Trigger", [
+      ["Make", named(TRIGGER_BRANDS, b.triggerBrand)],
+      ["Model", named(models, b.triggerModel)],
+      ["Stage", stage],
+      ["Ref", refs(codeOf(TRIGGER_BRANDS, b.triggerBrand), codeOf(models, b.triggerModel))],
+    ]);
+  } else if (b.triggerKind === "diamond") {
+    push("Trigger", [
+      ["Make", "TriggerTech"],
+      ["Model", "Diamond"],
+      ["Lever", b.triggerLever === "flat" ? "Flat" : b.triggerLever === "round" ? "Round" : ""],
+      ["Stage", stage],
+    ]);
+  } else if (b.triggerKind === "other") {
+    push("Trigger", [
+      ["Make", b.triggerOtherBrand],
+      ["Model", b.triggerOtherModel],
+      ["Stage", stage],
+    ]);
+  }
+  const glass = accessoryLabels(b);
+  if (glass.length) push("Glass and accessories", glass.map((name, index) => [`Item ${index + 1}`, name] as [string, string]));
+  return sections;
+}
+
 export function accessoryLabels(b: RifleBuild) {
   const chosen = b.accessories.map((id) => named(ACCESSORIES, id)).filter(Boolean);
   if (b.accessoryOther.trim()) chosen.push(b.accessoryOther.trim());

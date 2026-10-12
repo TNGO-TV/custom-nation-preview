@@ -214,9 +214,10 @@ describe("Notion → News importer", () => {
 
     const big = row("p2", { title: "Big photo", slug: "big-photo", date: "2026-10-12" });
     big.properties["Hero image"] = { type: "files", files: [{ type: "file", name: "big.jpg", file: { url: "https://big.example/big.jpg" } }] };
+    const inner = fakeFetch([big]).impl;
     const bigFetch = async (url, init) => {
       if (String(url).startsWith("https://big.example/")) return new Response(new Uint8Array(1_500_000), { headers: { "content-length": "1500000" } });
-      return fakeFetch([big]).impl(url, init);
+      return inner(url, init);
     };
     const r2 = await runNotionImport(d1, ENV, { now: new Date(NOW.getTime() + 20 * 60 * 1000), fetchImpl: bigFetch });
     assert.deepEqual(r2.imported, ["big-photo"]);

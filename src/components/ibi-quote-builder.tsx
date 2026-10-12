@@ -11,9 +11,8 @@ import {
   IBI_EMPTY,
   IBI_FIT_TYPES,
   IBI_PRODUCTS,
-  IBI_RIFLING,
-  IBI_TWISTS,
   barrelLists,
+  calibreOf,
   ibiQuoteRequest,
   isRimfire,
   missingFields,
@@ -116,13 +115,10 @@ export function IbiQuoteBuilder() {
       const l = barrelLists(next);
       if (!(l.materials as readonly string[]).includes(next.material)) next.material = "stainless";
       const fresh = barrelLists(next);
-      if (next.calibre && !fresh.calibres.includes(next.calibre)) next.calibre = "";
       if (next.contour && !fresh.contours.includes(next.contour)) next.contour = "";
       if (next.length && !fresh.lengths.includes(next.length)) next.length = "";
-      if (next.thread && !fresh.threads.includes(next.thread)) next.thread = "";
-      if (next.fluting && !fresh.fluting.includes(next.fluting)) next.fluting = "";
+      if (next.twist && !fresh.twists.includes(next.twist)) next.twist = "";
       if (next.rifle && !fresh.rifles.includes(next.rifle)) next.rifle = "";
-      if (fresh.calibres.length === 1) next.calibre = fresh.calibres[0];
       return next;
     });
   }
@@ -256,17 +252,30 @@ export function IbiQuoteBuilder() {
                 />
               ) : null}
               <div className="iq-grid">
-                <Picker label="Calibre" options={lists.calibres} value={s.calibre} onChange={(v) => update({ calibre: v })} />
+                {lists.fixedCalibre ? (
+                  <div className="iq-field">
+                    <span className="iq-legend">Calibre</span>
+                    <p className="iq-fixed">{calibreOf(s)}</p>
+                  </div>
+                ) : (
+                  <label className="iq-field">
+                    <span className="iq-legend">Calibre</span>
+                    <input
+                      type="text"
+                      value={s.calibre}
+                      maxLength={60}
+                      placeholder="e.g. 6.5 Creedmoor"
+                      onChange={(event) => update({ calibre: event.target.value })}
+                    />
+                  </label>
+                )}
                 <Picker label="Contour" options={lists.contours} value={s.contour} onChange={(v) => update({ contour: v })} />
                 <Picker label="Length" options={lists.lengths} value={s.length} onChange={(v) => update({ length: v })} />
-                <Picker label="Twist rate" options={IBI_TWISTS} value={s.twist} onChange={(v) => update({ twist: v || IBI_TWISTS[0] })} />
-                <Picker label="Muzzle" options={lists.threads} value={s.thread} onChange={(v) => update({ thread: v })} />
-                <Picker label="Fluting" options={lists.fluting} value={s.fluting} onChange={(v) => update({ fluting: v })} />
               </div>
-              <Choices label="Rifling" options={IBI_RIFLING} value={s.rifling} onChange={(v) => update({ rifling: v })} />
+              <Choices label="Twist rate" options={lists.twists} value={s.twist} onChange={(v) => update({ twist: v })} />
               <p className="iq-help">
-                5R rifling is standard, with no extra charge for other rifling. Barrels are German 416R stainless or carbon fiber, lengths up to
-                32″. <Link href="/brands/international-barrels#barrels">See the contour charts</Link>.
+                German 416R stainless steel{rimfire ? "" : " or carbon fiber"}, 5R rifling as standard.{" "}
+                {rimfire ? null : <Link href="/brands/international-barrels#barrels">See the contour charts</Link>}
               </p>
             </Step>
           ) : null}
@@ -274,8 +283,14 @@ export function IbiQuoteBuilder() {
           {s.product ? (
             <Step n={step++} title="Send your request">
               <label className="iq-field">
-                <span className="iq-legend">Anything else we should know</span>
-                <textarea value={s.note} rows={4} maxLength={1500} onChange={(event) => update({ note: event.target.value })} />
+                <span className="iq-legend">Notes</span>
+                <textarea
+                  value={s.note}
+                  rows={4}
+                  maxLength={1500}
+                  placeholder="Any other custom options, special calibres or barrel lengths you'd like quoted."
+                  onChange={(event) => update({ note: event.target.value })}
+                />
               </label>
               {missing.length ? (
                 <p className="iq-help">Still to choose: {missing.join(", ")}.</p>

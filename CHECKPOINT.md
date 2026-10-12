@@ -1,3 +1,12 @@
+# Checkpoint — Go Custom pages + Specials live — 12 October 2026 (PR #84, #85)
+
+- Figma first: Go Custom — Barreled Actions 441:476, Actions 441:1088, Barrels 441:1734, Specials 443:476 (showcase bands, options panels, product index, how-it-works). Trigger/part photo holders in "Go Custom assets (hidden)" 444:476.
+- Live: `/go-custom/barreled-actions` (4), `/go-custom/actions` (9), `/go-custom/barrels` (5), `/specials` (5 full-rifle-build hotspots + 5 barreled-action specials with TriggerTech/Timney choice; CMS offers still shown when present).
+- Data: `src/lib/go-custom-cards.ts` (products, copy, option groups from builder/IBI lists, price rules, builder ids, quote request). Prices: `GET /api/go-custom/prices` (public GET, staff-access allowlist) = lowest sellable company-2 Odoo price; combos sum parts; missing part → Price on request.
+- Not in Odoo yet (show Price on request): Terminus, Timney, Bix'n Andy, Lothar Walther, Proof Research, HST A30 (A30 action alone). Proof Research has no photo.
+- Figma only (Jonathan checking market): draft "From" prices on Grayboe, MDT models; Kroseg "Price TBC". Flagstaff/Halo cost in Odoo looks wrong; DRT queried by Jonathan (price = 1.35 × cost on both).
+- Tests: go-custom-cards 5; staff-access adds go-custom GET/POST.
+
 # Checkpoint — site email from sales@ — 12 October 2026 (PR #82)
 
 - customnation.co.za mail is hosted at domains.co.za; the Hostinger Agentic Mail key can only send as jonathan@tervory.tech.

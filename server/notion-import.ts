@@ -198,6 +198,7 @@ type NotionProperty = {
   date?: { start?: string } | null;
   url?: string | null;
   select?: { name?: string } | null;
+  files?: { type?: string; file?: { url?: string }; external?: { url?: string } }[];
 };
 type NotionPage = { id: string; properties: Record<string, NotionProperty> };
 
@@ -211,6 +212,17 @@ function prop(page: NotionPage, name: string) {
   if (value.type === "select") return String(value.select?.name ?? "");
   return "";
 }
+
+/** The uploaded "Hero image" file wins; otherwise the "Hero image URL" link. */
+function heroSource(page: NotionPage): { url: string; isNotionFile: boolean } | null {
+  const first = page.properties?.["Hero image"]?.files?.[0];
+  if (first?.type === "file" && first.file?.url) return { url: first.file.url, isNotionFile: true };
+  if (first?.type === "external" && first.external?.url) return { url: first.external.url, isNotionFile: false };
+  const link = prop(page, "Hero image URL");
+  return link ? { url: link, isNotionFile: false } : null;
+}
+
+const IMAGE_RULES = "use a JPG, PNG or WebP under 1.4 MB";
 
 function sniff(bytes: Uint8Array): { type: string; ext: string } | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return { type: "image/jpeg", ext: "jpg" };
@@ -332,13 +344,21 @@ export async function runNotionImport(
         const slug = prop(row, "Slug").toLowerCase();
         if (!title) throw new RowProblem("Title is empty.");
         if (!slugSchema.safeParse(slug).success) throw new RowProblem("Slug must be lowercase words joined by hyphens.");
+        let droppedPhotos = 0;
         const body = await blocksToBody(await notion.blocks(row.id), (url, isNotionFile) =>
-          storeImage(db, fetchImpl, url).then((stored) => stored || (isNotionFile ? "" : url)),
+          storeImage(db, fetchImpl, url).then((stored) => {
+            if (stored) return stored;
+            if (isNotionFile) droppedPhotos += 1;
+            return isNotionFile ? "" : url;
+          }),
         );
         if (!body.trim()) throw new RowProblem("The article page body is empty.");
         if (body.length > 60000) throw new RowProblem("The article is longer than 60,000 characters.");
-        const heroSource = prop(row, "Hero image URL");
-        const hero = heroSource ? await storeImage(db, fetchImpl, heroSource) : "";
+        const heroFrom = heroSource(row);
+        const hero = heroFrom ? await storeImage(db, fetchImpl, heroFrom.url) : "";
+        const photoWarnings: string[] = [];
+        if (heroFrom && !hero) photoWarnings.push(`the headline photo couldn't be used (${IMAGE_RULES})`);
+        if (droppedPhotos) photoWarnings.push(`${droppedPhotos} photo(s) in the article were left out (${IMAGE_RULES})`);
         const seoTitle = prop(row, "SEO title");
         const seoDescription = prop(row, "SEO description");
         let content;
@@ -370,6 +390,8 @@ export async function runNotionImport(
         published = true;
         done += 1;
         result.imported.push(slug);
+        if (photoWarnings.length)
+          result.warnings.push({ title: title || row.id, error: `Published, but ${photoWarnings.join("; ")}. Replace it and set Approved again.` });
         try {
           await notion.markPublished(row.id, `${PUBLIC_ORIGIN}/news/${slug}`);
         } catch (error) {

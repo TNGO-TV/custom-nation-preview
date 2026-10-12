@@ -200,6 +200,31 @@ describe("Notion → News importer", () => {
     assert.equal(before, 2); // hero + the in-body photo
   });
 
+  test("an uploaded Hero image wins over the URL, and an oversize photo is reported", async () => {
+    const d1 = await db();
+    const r = row("p1", { title: "Upload", slug: "upload", date: "2026-10-12", hero: "https://images.example/link.jpg" });
+    r.properties["Hero image"] = { type: "files", files: [{ type: "file", name: "hero.jpg", file: { url: "https://prod-files.notion.example/hero.jpg?sig=a" } }] };
+    const { impl, calls } = fakeFetch([r]);
+    const result = await runNotionImport(d1, ENV, { now: NOW, fetchImpl: impl });
+    assert.deepEqual(result.imported, ["upload"]);
+    assert.deepEqual(result.warnings, []);
+    assert.ok(calls.some((c) => c.url.startsWith("https://prod-files.notion.example/hero.jpg")));
+    assert.ok(!calls.some((c) => c.url.startsWith("https://images.example/link.jpg")));
+    assert.match((await published(d1, "upload")).content.image, /^\/images\/uploads\//);
+
+    const big = row("p2", { title: "Big photo", slug: "big-photo", date: "2026-10-12" });
+    big.properties["Hero image"] = { type: "files", files: [{ type: "file", name: "big.jpg", file: { url: "https://big.example/big.jpg" } }] };
+    const inner = fakeFetch([big]).impl;
+    const bigFetch = async (url, init) => {
+      if (String(url).startsWith("https://big.example/")) return new Response(new Uint8Array(1_500_000), { headers: { "content-length": "1500000" } });
+      return inner(url, init);
+    };
+    const r2 = await runNotionImport(d1, ENV, { now: new Date(NOW.getTime() + 20 * 60 * 1000), fetchImpl: bigFetch });
+    assert.deepEqual(r2.imported, ["big-photo"]);
+    assert.match(r2.warnings[0].error, /headline photo couldn't be used/);
+    assert.equal((await published(d1, "big-photo")).content.image, undefined);
+  });
+
   test("an empty body is refused", async () => {
     const d1 = await db();
     const { impl } = fakeFetch([row("p1", { title: "Empty", slug: "empty", date: "2026-10-12" })], { blocks: [] });

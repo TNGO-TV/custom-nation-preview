@@ -139,7 +139,9 @@ class NotionClient {
     this.fetchImpl = fetchImpl;
   }
   async call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-    const response = await this.fetchImpl(`https://api.notion.com/v1${path}`, {
+    // Call fetch unbound: Workers throw "Illegal invocation" if fetch runs with another `this`.
+    const fetchImpl = this.fetchImpl;
+    const response = await fetchImpl(`https://api.notion.com/v1${path}`, {
       method: init.method ?? "GET",
       headers: {
         Authorization: `Bearer ${this.token}`,
@@ -303,7 +305,7 @@ export async function runNotionImport(
   const result: ImportResult = { ran: false, imported: [], waiting: [], queued: [], warnings: [], errors: [] };
   if (!notionConfigured(env)) return result;
   const now = options.now ?? new Date();
-  const fetchImpl = options.fetchImpl ?? fetch;
+  const fetchImpl: Fetch = options.fetchImpl ?? ((input, init) => fetch(input, init));
   if (!(await claimRun(db, now, options.force ? RUN_LOCK_MS : SYNC_EVERY_MS))) return result;
   result.ran = true;
   const notion = new NotionClient(env.NOTION_TOKEN!, fetchImpl);

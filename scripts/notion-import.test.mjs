@@ -54,7 +54,9 @@ const BLOCKS = [
 /** Minimal fake Notion API + image host. Records every call. */
 function fakeFetch(rows, { blocks = BLOCKS, failPatch = false } = {}) {
   const calls = [];
-  const impl = async (url, init = {}) => {
+  const impl = async function (url, init = {}) {
+    // Like Workers' fetch: refuse to run with a `this` other than undefined/globalThis.
+    if (this !== undefined && this !== globalThis) throw new TypeError("Illegal invocation");
     calls.push({ url: String(url), method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined, headers: init.headers });
     const u = String(url);
     if (u.includes("/databases/") && u.endsWith("/query")) {

@@ -46,9 +46,15 @@ function textToHtml(text: string) {
   return `<div style="font:15px/1.6 Arial,Helvetica,sans-serif;white-space:pre-wrap;">${escapeHtml(text)}</div>`;
 }
 
-/** Send one email through Odoo (mail.mail) as sales@. Returns ok only when Odoo reports it sent. */
+/**
+ * Send one email through Odoo (mail.mail) as sales@. Returns ok when Odoo sent it.
+ * If the mail was created but did not go out, it is cancelled in Odoo before we report failure,
+ * so the fallback can never deliver a second copy. If it can't be cancelled, Odoo's queue will
+ * still deliver it, so we report ok and do not fall back.
+ */
 async function sendViaOdoo(input: { to: string[]; subject: string; text: string; html?: string }): Promise<MailResult> {
   if (!odooConfigured()) return { ok: false, error: "Odoo is not configured." };
+  let id = 0;
   try {
     const created = await cnOdooCall<number | number[]>("mail.mail", "create", {
       vals_list: [
@@ -62,15 +68,27 @@ async function sendViaOdoo(input: { to: string[]; subject: string; text: string;
         },
       ],
     });
-    const id = Array.isArray(created) ? Number(created[0]) : Number(created);
-    if (!id) return { ok: false, error: "Odoo did not create the email." };
-    await cnOdooCall("mail.mail", "send", { ids: [id] });
-    const rows = await cnOdooCall<Array<{ state: string }> | false>("mail.mail", "read", { ids: [id], fields: ["state"] }).catch(() => false as const);
-    // auto_delete removes a sent mail, so an empty read also means it went out.
-    const state = Array.isArray(rows) && rows[0] ? rows[0].state : "sent";
-    return state === "sent" ? { ok: true } : { ok: false, error: `Odoo mail state ${state}.` };
+    id = Array.isArray(created) ? Number(created[0]) : Number(created);
   } catch {
-    return { ok: false, error: "Odoo mail failed." };
+    return { ok: false, error: "Odoo mail could not be created." };
+  }
+  if (!id) return { ok: false, error: "Odoo did not create the email." };
+  let state = "";
+  try {
+    await cnOdooCall("mail.mail", "send", { ids: [id] });
+    const rows = await cnOdooCall<Array<{ state: string }>>("mail.mail", "read", { ids: [id], fields: ["state"] });
+    // auto_delete removes a sent mail, so an empty read means it went out.
+    state = Array.isArray(rows) && rows[0] ? rows[0].state : "sent";
+  } catch {
+    state = "unknown";
+  }
+  if (state === "sent") return { ok: true };
+  try {
+    await cnOdooCall("mail.mail", "write", { ids: [id], vals: { state: "cancel" } });
+    return { ok: false, error: `Odoo mail ${state}; cancelled.` };
+  } catch {
+    // Could not cancel: Odoo's queue may still deliver it. Don't send a second copy.
+    return { ok: true };
   }
 }
 

@@ -555,7 +555,7 @@ export function buildSpecSections(b: RifleBuild): SpecSection[] {
     const model = stockModels(b.stockFamily).find((item) => item.id === b.stockModel);
     const hardy = b.stockFamily === "hardy" ? named(HARDY_STOCKS, b.stockModel) : "";
     push("Stock", [
-      ["Make", named(STOCK_FAMILIES, b.stockFamily)],
+      ["Make", named(STOCK_FAMILIES, b.stockFamily) || (b.stockFamily === "hardy" ? "Hardy" : "")],
       ["Model", model?.name || hardy],
       ["Colour", model?.colours?.find((item) => item.id === b.stockColour)?.name || ""],
       ["Ref", refs(codeOf(STOCK_FAMILIES, b.stockFamily), model ? codeOf(stockModels(b.stockFamily), b.stockModel) : "")],

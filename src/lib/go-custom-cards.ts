@@ -305,7 +305,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     id: "special-hst-lothar",
     thumbs: [`${P}/am-03-hst-bolt-action.png`, `${P}/br-02-lothar-walther.png`, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "HST · Lothar Walther", title: "HST + Lothar Walther",
     blurb: "An HST A30 or A30S with the barrel HST recommends: Lothar Walther. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30 Bolt Action", RULE.hstA30), part("Lothar Walther Barrel", RULE.lothar)],
+    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30 / A30S Bolt Action", RULE.hstA30), part("Lothar Walther Barrel", RULE.lothar)],
     groups: [{ ...actionGroup("hst", 0), fields: [f("hstModel", "Action", ["HST A30", "HST A30S"]), ...actionGroup("hst", 0).fields] }, otherBarrel(1), specialTrigger],
     builder: { action: B.a30, barrel: B.lothar },
   },
@@ -407,9 +407,15 @@ export function cardQuoteRequest(card: GoCustomCard, sel: Selections, note = "")
   const value = (key: string) => String(sel[key] || "").trim();
   const lines = card.groups.map((group) => {
     const p = group.part !== undefined ? card.parts[group.part] : undefined;
-    const label = group.title === "Trigger" && !p ? value("specialTrigger") || "Trigger" : p?.label || card.title;
+    const label =
+      group.title === "Trigger" && !p
+        ? value("specialTrigger") || "Trigger"
+        : group.title === "Action" && value("hstModel")
+          ? `${value("hstModel")} Bolt Action`
+          : p?.label || card.title;
     const stepKey = STEP[group.title] || (card.kind === "actions" ? "action" : card.kind === "barrels" ? "barrel" : "");
-    const opts = group.fields.filter((field) => field.key !== "specialTrigger").map((field) => `${field.label}: ${value(field.key)}`).filter((text) => !text.endsWith(": "));
+    const opts = group.fields.filter((field) => field.key !== "specialTrigger").filter((field) => field.key !== "hstModel")
+      .map((field) => `${field.label}: ${value(field.key)}`).filter((text) => !text.endsWith(": "));
     return { ...(stepKey ? { stepKey } : {}), name: [label, ...opts].join(" · "), qty: 1 };
   });
 

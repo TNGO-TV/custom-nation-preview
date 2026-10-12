@@ -59,4 +59,10 @@ describe("Go Custom cards", () => {
     const rows = quoteSections({ line_items_json: JSON.stringify(proof.lines) });
     assert.ok(rows.some((s) => s.rows.some(([label, value]) => label === "Calibre" && value === "6.5 PRC")));
   });
+
+  it("the HST special names the action the client chose", () => {
+    const body = cardQuoteRequest(card("special-hst-lothar"), { hstModel: "HST A30S", actionHand: "Right", actionBoltFace: ".540 6.5 PRC" });
+    assert.match(body.lines[0].name, /^HST A30S Bolt Action · Hand: Right/);
+    assert.equal(body.build?.actionModel, "bolt-b");
+  });
 });

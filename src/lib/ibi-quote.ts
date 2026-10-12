@@ -3,7 +3,7 @@
  * only the matching sections open. Barreled Action shows both. No prices are shown; the
  * request goes to /api/quote and staff price it.
  */
-import { ACTION_BOLT_FACE, ACTION_HAND, ACTION_LENGTH, IBI_THREADS, ibiChoiceLists } from "./rifle-builder.ts";
+import { ACTION_BOLT_FACE, ACTION_HAND, ACTION_LENGTH, IBI_CARBON_CONTOURS, IBI_STAINLESS_CONTOURS } from "./rifle-builder.ts";
 
 export type IbiProduct = "barreled-action" | "action" | "barrel";
 export const IBI_PRODUCTS: { id: IbiProduct; title: string; text: string; image: string }[] = [
@@ -18,9 +18,11 @@ export const IBI_ACTIONS = [
 ] as const;
 export type IbiActionId = (typeof IBI_ACTIONS)[number]["id"];
 
+/** Jonathan, 12 Oct 2026. */
+export const IBI_FINISHES = ["Black Nitride", "Satin Blast"];
 export const IBI_ACTION_FINISH: Record<IbiActionId, string[]> = {
-  "hmb-tactical": ["Satin", "Nitride", "Satin Blast"],
-  "deuce-2-0": ["Nitride", "Satin"],
+  "hmb-tactical": IBI_FINISHES,
+  "deuce-2-0": IBI_FINISHES,
 };
 export const IBI_ACTION_LENGTH = ACTION_LENGTH.ibi;
 export const IBI_ACTION_HAND = ACTION_HAND;
@@ -30,8 +32,18 @@ export const IBI_BOLT_FACE = ACTION_BOLT_FACE.ibi;
 export const IBI_FIT_TYPES = ["Prefit", "Drop In"] as const;
 export const IBI_CENTREFIRE_RIFLES = ["Tikka", "Sako", "Ruger", "Winchester", "Remington", "Bergara", "Remington 700 footprint action", "Savage Small Shank action"];
 export const IBI_RIMFIRE_RIFLES = ["CZ 455/457", "Tikka T1X", "Ruger 10/22", "Ruger RPR", "Deuce 2.0", "RimX"];
-export const IBI_TWISTS = ["Let IBI recommend", "1:7", "1:7.5", "1:8", "1:8.5", "1:9", "1:10", "1:11", "1:12", "1:16"];
-export const IBI_RIFLING = ["5R (standard)", "Other rifling: tell us in the note"];
+/** Barrel spec, Jonathan 12 Oct 2026. Centrefire contours = IBI contour charts + rifle configurator. */
+export const IBI_RIMFIRE_SPEC = {
+  calibre: ".22LR",
+  lengths: ['22"', '24"'],
+  twists: ["1/16", "1/14", "1/12"],
+  contours: ['Straight .92"', 'Straight 1.02"'],
+};
+export const IBI_CENTREFIRE_SPEC = {
+  lengths: ['20"', '22"', '24"', '26"', '28"', '32"'],
+  twists: ["1/10", "1/9", "1/8", "1/7.5", "1/7"],
+  contours: { stainless: IBI_STAINLESS_CONTOURS, carbon: IBI_CARBON_CONTOURS },
+};
 
 export type IbiQuoteState = {
   product: IbiProduct | "";
@@ -48,9 +60,6 @@ export type IbiQuoteState = {
   contour: string;
   length: string;
   twist: string;
-  thread: string;
-  fluting: string;
-  rifling: string;
   note: string;
 };
 
@@ -68,10 +77,7 @@ export const IBI_EMPTY: IbiQuoteState = {
   calibre: "",
   contour: "",
   length: "",
-  twist: IBI_TWISTS[0],
-  thread: "",
-  fluting: "",
-  rifling: IBI_RIFLING[0],
+  twist: "",
   note: "",
 };
 
@@ -88,16 +94,20 @@ export function isRimfire(s: IbiQuoteState) {
 /** The lists the barrel section offers for the current choices. */
 export function barrelLists(s: IbiQuoteState) {
   const rimfire = isRimfire(s);
-  const lists = ibiChoiceLists(rimfire ? "stainless" : s.material);
   return {
     materials: rimfire ? (["stainless"] as const) : (["stainless", "carbon"] as const),
-    calibres: rimfire ? ["22 LR"] : lists.calibres.filter((c) => c !== "22 LR"),
-    contours: lists.contours,
-    lengths: lists.lengths,
-    threads: rimfire ? ["1/2-28", "11° target crown (no thread)"] : IBI_THREADS,
-    fluting: lists.fluting,
+    /** Rimfire is always .22LR; centrefire calibre is typed by the client. */
+    fixedCalibre: rimfire ? IBI_RIMFIRE_SPEC.calibre : "",
+    contours: rimfire ? IBI_RIMFIRE_SPEC.contours : IBI_CENTREFIRE_SPEC.contours[s.material],
+    lengths: rimfire ? IBI_RIMFIRE_SPEC.lengths : IBI_CENTREFIRE_SPEC.lengths,
+    twists: rimfire ? IBI_RIMFIRE_SPEC.twists : IBI_CENTREFIRE_SPEC.twists,
     rifles: rimfire ? IBI_RIMFIRE_RIFLES : IBI_CENTREFIRE_RIFLES,
   };
+}
+
+/** Rimfire is always .22LR; centrefire is what the client typed (max 60 characters). */
+export function calibreOf(s: IbiQuoteState) {
+  return isRimfire(s) ? IBI_RIMFIRE_SPEC.calibre : s.calibre.trim().slice(0, 60);
 }
 
 /** Fields still to choose, in page order. Empty means the request can be sent. */
@@ -118,11 +128,10 @@ export function missingFields(s: IbiQuoteState): string[] {
       if (!s.fitType) missing.push("Prefit or drop in");
       if (!s.rifle) missing.push("Rifle or action");
     }
-    if (!s.calibre) missing.push("Calibre");
+    if (!calibreOf(s)) missing.push("Calibre");
     if (!s.contour) missing.push("Contour");
     if (!s.length) missing.push("Length");
-    if (!s.thread) missing.push("Muzzle");
-    if (!s.fluting) missing.push("Fluting");
+    if (!s.twist) missing.push("Twist rate");
   }
   return missing;
 }
@@ -149,20 +158,17 @@ export function ibiQuoteRequest(s: IbiQuoteState) {
       `Type: ${rimfire ? "Rimfire" : "Centrefire"}`,
       ...(s.product === "barrel" ? [`Fit: ${s.fitType} for ${s.rifle}`] : [`Fit: chambered and fitted to the ${action?.name ?? "action"}`]),
       `Material: ${rimfire || s.material === "stainless" ? "Stainless steel (German 416R)" : "Carbon fiber"}`,
-      `Calibre: ${s.calibre}`,
+      `Calibre: ${calibreOf(s)}`,
       `Contour: ${s.contour}`,
       `Length: ${s.length}`,
       `Twist: ${s.twist}`,
-      `Rifling: ${s.rifling}`,
-      `Muzzle: ${s.thread}`,
-      `Fluting: ${s.fluting}`,
     );
   }
   if (s.note.trim()) rows.push("", `Note: ${s.note.trim()}`);
   const name = [
     `IBI ${product?.title ?? ""}`,
     needsAction(s) && action ? action.name.replace(/^IBI /, "") : "",
-    needsBarrel(s) ? s.calibre : "",
+    needsBarrel(s) ? calibreOf(s) : "",
   ]
     .filter(Boolean)
     .join(" · ");

@@ -111,10 +111,10 @@
 }
 .iq-chips button:hover { border-color: var(--hb-ink); }
 .iq-chips button.is-on { background: var(--hb-ink); border-color: var(--hb-ink); color: #fff; }
-.iq-field select, .iq-field textarea {
+.iq-field select, .iq-field textarea, .iq-field input {
   font: inherit; font-size: 15px; padding: 12px 14px; border: 1px solid var(--hb-muted-dark); background: #fff; color: var(--hb-ink); width: 100%;
 }
-.iq-field select:focus-visible, .iq-field textarea:focus-visible, .iq-chips button:focus-visible, .iq-product:focus-visible, .iq-action:focus-visible { outline: 2px solid var(--hb-red); outline-offset: 2px; }
+.iq-field select:focus-visible, .iq-field input:focus-visible, .iq-field textarea:focus-visible, .iq-chips button:focus-visible, .iq-product:focus-visible, .iq-action:focus-visible { outline: 2px solid var(--hb-red); outline-offset: 2px; }
 .iq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
 .hb-page .iq-help { margin: 20px 0 0; font-size: 14px; line-height: 1.6; color: var(--hb-muted); }
 .iq-help a { color: var(--hb-red); }
@@ -139,3 +139,5 @@
   .iq-head { padding-top: 112px; }
   .iq-actions, .iq-grid { grid-template-columns: 1fr; }
 }
+
+.hb-page .iq-fixed { margin: 0; padding: 12px 14px; border: 1px solid var(--hb-index); background: var(--hb-light); font-size: 15px; color: var(--hb-ink); }

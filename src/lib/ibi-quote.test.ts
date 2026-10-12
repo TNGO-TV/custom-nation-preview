@@ -5,7 +5,7 @@ import { isComingSoonAllowedPath } from "./coming-soon-gate.ts";
 import { IBI_EMPTY, barrelLists, ibiQuoteRequest, isRimfire, missingFields, needsAction, needsBarrel, type IbiQuoteState } from "./ibi-quote.ts";
 
 const state = (patch: Partial<IbiQuoteState>): IbiQuoteState => ({ ...IBI_EMPTY, ...patch });
-const fullBarrel = { calibre: "6.5 Creedmoor", contour: 'MTU .93@26"', length: '26"', thread: "5/8-24", fluting: "None" };
+const fullBarrel = { calibre: "6.5 Creedmoor", contour: 'MTU .93@26"', length: '26"', twist: "1/8" };
 
 describe("IBI quote builder", () => {
   it("the first choice decides which sections open", () => {
@@ -23,10 +23,10 @@ describe("IBI quote builder", () => {
   it("an action-only request asks only for action options", () => {
     assert.deepEqual(missingFields(state({ product: "action", action: "hmb-tactical" })), ["Action length", "Hand", "Bolt face", "Finish"]);
     assert.deepEqual(missingFields(state({ product: "action", action: "deuce-2-0" })), ["Finish"]);
-    const done = state({ product: "action", action: "hmb-tactical", actionLength: "Short", actionHand: "Right", boltFace: ".480 308", finish: "Nitride" });
+    const done = state({ product: "action", action: "hmb-tactical", actionLength: "Short", actionHand: "Right", boltFace: ".480 308", finish: "Black Nitride" });
     assert.deepEqual(missingFields(done), []);
     const request = ibiQuoteRequest(done);
-    assert.match(request.message, /ACTION\nModel: IBI HMB Tactical\nLength: Short\nHand: Right\nBolt face: \.480 308\nFinish: Nitride/);
+    assert.match(request.message, /ACTION\nModel: IBI HMB Tactical\nLength: Short\nHand: Right\nBolt face: \.480 308\nFinish: Black Nitride/);
     assert.doesNotMatch(request.message, /BARREL/);
     assert.equal(request.lines[0].name, "IBI Action · HMB Tactical");
   });
@@ -38,7 +38,7 @@ describe("IBI quote builder", () => {
     assert.deepEqual(missingFields(done), []);
     const { message } = ibiQuoteRequest(done);
     assert.match(message, /Fit: Prefit for Tikka/);
-    assert.match(message, /Rifling: 5R \(standard\)/);
+    assert.match(message, /Calibre: 6\.5 Creedmoor\nContour: MTU \.93@26"\nLength: 26"\nTwist: 1\/8/);
     assert.doesNotMatch(message, /ACTION/);
   });
 
@@ -46,22 +46,32 @@ describe("IBI quote builder", () => {
     const deuce = state({ product: "barreled-action", action: "deuce-2-0" });
     assert.equal(isRimfire(deuce), true);
     const lists = barrelLists(deuce);
-    assert.deepEqual(lists.calibres, ["22 LR"]);
+    assert.equal(lists.fixedCalibre, ".22LR");
     assert.deepEqual([...lists.materials], ["stainless"]);
-    assert.equal(lists.threads.includes("5/8-24"), false);
+    assert.deepEqual(lists.lengths, ['22"', '24"']);
+    assert.deepEqual(lists.twists, ["1/16", "1/14", "1/12"]);
+    assert.deepEqual(lists.contours, ['Straight .92"', 'Straight 1.02"']);
+    const rimfireDone = state({ product: "barreled-action", action: "deuce-2-0", finish: "Satin Blast", contour: 'Straight .92"', length: '22"', twist: "1/16" });
+    assert.deepEqual(missingFields(rimfireDone), []);
+    assert.match(ibiQuoteRequest(rimfireDone).message, /Calibre: \.22LR/);
     const hmb = barrelLists(state({ product: "barreled-action", action: "hmb-tactical" }));
-    assert.equal(hmb.calibres.includes("22 LR"), false);
+    assert.equal(hmb.fixedCalibre, "");
     assert.equal(hmb.materials.length, 2);
+    assert.deepEqual(hmb.lengths, ['20"', '22"', '24"', '26"', '28"', '32"']);
+    assert.deepEqual(hmb.twists, ["1/10", "1/9", "1/8", "1/7.5", "1/7"]);
+    assert.ok(hmb.contours.includes('M24/M40 .90@26"') && hmb.contours.includes('Heavy Palma .92@26"'));
+    assert.deepEqual(missingFields(state({ product: "barrel", fitType: "Prefit", rifle: "Sako", ...fullBarrel, calibre: "  " })), ["Calibre"]);
   });
 
-  it("carbon barrels only offer carbon contours and lengths", () => {
+  it("stainless and carbon open different contour menus", () => {
     const carbon = barrelLists(state({ product: "barrel", material: "carbon" }));
-    assert.ok(carbon.contours.every((c) => c.startsWith("Carbon")));
-    assert.equal(carbon.lengths.includes('30"'), false);
+    assert.ok(carbon.contours.length > 0 && carbon.contours.every((c) => c.startsWith("Carbon")));
+    const stainless = barrelLists(state({ product: "barrel", material: "stainless" }));
+    assert.ok(stainless.contours.every((c) => !c.startsWith("Carbon")));
   });
 
   it("never shows a price, and the page is reachable while Coming Soon is on", () => {
-    const done = state({ product: "barreled-action", action: "hmb-tactical", actionLength: "Long", actionHand: "Left", boltFace: ".535 Magnum", finish: "Satin", ...fullBarrel });
+    const done = state({ product: "barreled-action", action: "hmb-tactical", actionLength: "Long", actionHand: "Left", boltFace: ".535 Magnum", finish: "Satin Blast", ...fullBarrel });
     const request = ibiQuoteRequest(done);
     assert.doesNotMatch(request.message, /R\s?\d|ZAR|price|VAT|duty/i);
     assert.match(request.message, /Fit: chambered and fitted to the IBI HMB Tactical/);

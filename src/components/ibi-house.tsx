@@ -13,7 +13,6 @@ import {
   YouTubeCard,
   useHashScroll,
 } from "@/components/house-blocks";
-import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
 import {
@@ -29,7 +28,6 @@ import {
   ibiIntro,
   ibiLogo,
   ibiMindset,
-  ibiQuoteModels,
   ibiTagline,
 } from "@/lib/ibi-house";
 
@@ -191,16 +189,15 @@ export function IbiHouse({ brand }: { brand: Brand }) {
       </section>
 
       <FieldGallery images={ibiField} />
-      <div className="hb-quote-wrap">
-        <HouseQuote
-          brandSlug={brand.slug}
-          source="ibi-house"
-          specFamily="international-barrels"
-          models={[...ibiQuoteModels]}
-          builderHref={builderHref}
-          builderLabel="Build your rifle"
-        />
-      </div>
+      <section id="quote" className="ib-quote-band" aria-labelledby="ib-quote-heading">
+        <div>
+          <BarHeading id="ib-quote-heading">REQUEST A QUOTE</BarHeading>
+          <p>Choose a barreled action, an action or a barrel, then pick your options step by step. We price it and send the quote to your client portal.</p>
+        </div>
+        <Link className="hb-button is-red" href="/brands/international-barrels/quote">
+          Build your IBI quote
+        </Link>
+      </section>
       <HouseNewsletter />
     </main>
   );

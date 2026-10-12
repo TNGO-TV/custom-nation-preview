@@ -69,3 +69,73 @@
   .ib-logos img[alt="Tikka"], .ib-logos img[alt="Ruger"] { height: 56px; }
   .hb-page .ib-barrels-copy p, .hb-page .ib-deuce-copy > p { text-align: left; }
 }
+
+/* IBI quote CTA on the brand page */
+.ib-quote-band { background: var(--hb-light); padding: 72px var(--hb-pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.ib-quote-band .hb-bar-heading { margin: 0 0 8px; }
+.hb-page .ib-quote-band p { margin: 0; max-width: 640px; font-size: 16px; line-height: 1.6; color: var(--hb-muted); }
+
+/* IBI quote builder (/brands/international-barrels/quote) */
+.iq-page { background: #fff; }
+.iq-head { background: var(--hb-ink); color: var(--hb-cream); padding: 140px var(--hb-pad) 56px; }
+.hb-page .iq-kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hb-muted-dark); }
+.iq-kicker a { color: inherit; }
+.iq-kicker a:hover { color: #fff; }
+.iq-head h1 { margin: 0 0 12px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 1; text-transform: uppercase; color: var(--hb-cream); }
+.hb-page .iq-head > p:last-child { margin: 0; max-width: 680px; font-size: 17px; line-height: 1.6; color: var(--hb-muted-dark); }
+.iq-form { max-width: 1120px; margin: 0 auto; padding: 24px var(--hb-pad) 96px; }
+.iq-step { padding: 48px 0; border-bottom: 1px solid var(--hb-index); }
+.hb-page .iq-step-n { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--hb-red); }
+.iq-step .hb-bar-heading { margin: 0 0 28px; font-size: clamp(28px, 2.6vw, 38px); }
+.iq-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.iq-product, .iq-action {
+  appearance: none; border: 2px solid var(--hb-index); background: #fff; cursor: pointer; text-align: left; font: inherit; color: var(--hb-ink);
+  display: grid; gap: 8px; padding: 0 0 20px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.iq-product:hover, .iq-action:hover { border-color: var(--hb-muted-dark); }
+.iq-product.is-on, .iq-action.is-on { border-color: var(--hb-red); box-shadow: 0 0 0 1px var(--hb-red); }
+.iq-product-photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; }
+.iq-product-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.iq-product-title { padding: 0 20px; font-family: var(--hb-display); font-weight: 600; font-size: 26px; text-transform: uppercase; line-height: 1.05; }
+.iq-product-text { padding: 0 20px; font-size: 14px; line-height: 1.5; color: var(--hb-muted); }
+.iq-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 12px; }
+.iq-action { padding: 16px 16px 20px; }
+.iq-action img { width: 100%; aspect-ratio: 2 / 1; object-fit: contain; display: block; }
+.iq-action span { font-family: var(--hb-display); font-weight: 600; font-size: 22px; text-transform: uppercase; }
+.iq-field { border: 0; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.iq-field legend, .iq-legend { padding: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hb-ink); }
+.iq-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.iq-chips button {
+  appearance: none; font: inherit; font-size: 14px; cursor: pointer; padding: 11px 16px; background: #fff; color: var(--hb-ink);
+  border: 1px solid var(--hb-muted-dark); transition: border-color 0.15s ease, background 0.15s ease;
+}
+.iq-chips button:hover { border-color: var(--hb-ink); }
+.iq-chips button.is-on { background: var(--hb-ink); border-color: var(--hb-ink); color: #fff; }
+.iq-field select, .iq-field textarea {
+  font: inherit; font-size: 15px; padding: 12px 14px; border: 1px solid var(--hb-muted-dark); background: #fff; color: var(--hb-ink); width: 100%;
+}
+.iq-field select:focus-visible, .iq-field textarea:focus-visible, .iq-chips button:focus-visible, .iq-product:focus-visible, .iq-action:focus-visible { outline: 2px solid var(--hb-red); outline-offset: 2px; }
+.iq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+.hb-page .iq-help { margin: 20px 0 0; font-size: 14px; line-height: 1.6; color: var(--hb-muted); }
+.iq-help a { color: var(--hb-red); }
+.iq-summary { margin: 24px 0 0; padding: 20px 24px; background: var(--hb-light); font-family: var(--hb-sans); font-size: 14px; line-height: 1.6; color: var(--hb-ink); white-space: pre-wrap; }
+.hb-page .iq-error { margin: 16px 0 0; color: var(--hb-red); font-weight: 600; }
+.iq-submit { margin-top: 28px; border: 0; cursor: pointer; }
+.iq-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+.iq-done { max-width: 1120px; margin: 0 auto; padding: 72px var(--hb-pad) 96px; }
+.iq-done h2 { margin: 0 0 12px; font-family: var(--hb-display); font-weight: 600; font-size: 40px; text-transform: uppercase; }
+.iq-done-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.iq-again { color: var(--hb-ink); border-color: var(--hb-ink); cursor: pointer; font: inherit; }
+
+@media (max-width: 900px) {
+  .iq-products { grid-template-columns: 1fr; }
+  .iq-product { grid-template-columns: 120px 1fr; grid-template-rows: auto auto; padding: 12px; align-items: center; }
+  .iq-product-photo { grid-row: span 2; aspect-ratio: 1 / 1; }
+  .iq-product-title, .iq-product-text { padding: 0; }
+  .iq-product-title { font-size: 22px; align-self: end; }
+  .iq-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .iq-head { padding-top: 112px; }
+  .iq-actions, .iq-grid { grid-template-columns: 1fr; }
+}

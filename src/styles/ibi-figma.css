@@ -7,7 +7,7 @@
   margin: 0 0 28px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(22px, 2vw, 30px);
   letter-spacing: 0.02em; color: #111814;
 }
-.ib-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 56px; }
+.ib-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 36px; }
 .ib-logos img { width: 140px; height: 56px; object-fit: contain; display: block; }
 .ib-logos img[alt="Tikka"], .ib-logos img[alt="Ruger"] { height: 72px; }
 

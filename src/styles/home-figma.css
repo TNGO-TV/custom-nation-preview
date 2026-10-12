@@ -477,3 +477,5 @@
   .hf .hf-contact { grid-template-columns: 1fr; gap: 40px; padding: 64px 16px; }
   .hf .hf-contact-lines a { font-size: 18px; overflow-wrap: anywhere; }
 }
+
+.hf .hf-hero p, .hf .hf-contact p, .hf .hf-contact dt { color: #fcfaf4; }

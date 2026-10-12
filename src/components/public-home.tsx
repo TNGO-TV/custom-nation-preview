@@ -242,7 +242,10 @@ export function PublicHome({ articles = [] }: { articles?: readonly Article[] })
           </dl>
         </section>
 
-        <HouseNewsletter />
+        {/* Same newsletter band as the brand pages; .hb-page supplies its tokens. */}
+        <div className="hb-page hf-newsletter">
+          <HouseNewsletter />
+        </div>
       </main>
       <SiteFooter />
     </div>

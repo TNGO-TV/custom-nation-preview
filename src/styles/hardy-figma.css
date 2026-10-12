@@ -60,3 +60,8 @@
 .hb-hardy .hardy-quote fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .hb-hardy .hardy-quote fieldset legend { margin-bottom: 8px; padding: 0; }
 .hb-hardy .hh-films .film-load > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.hh-chips { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hh-chips li { font: 600 13px/1 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--hb-ink); }
+.hh-film-button { margin-top: 20px; display: inline-flex; }
+.hh-class-more { margin: 32px 0 0; text-align: center; }
+.hh-class-more a { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

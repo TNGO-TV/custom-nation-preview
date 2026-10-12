@@ -273,7 +273,7 @@ export const hardyModels: HardyModel[] = [
 ];
 
 export const hardyQuoteModels = ["Hybrid", "Project X", "Project X Hunter", "Project X Carbon Hunter"] as const;
-export const hardyQuoteColours = ["Carbon Black", "Hybrid", "Tundra", "Forest", "Desert"] as const;
+export const hardyQuoteColours = ["Carbon", "Hybrid", "Forest", "Tundra", "Dusky"] as const;
 export const hardyQuoteActions = ["Short", "Long"] as const;
 export const hardyQuoteAccessories = ["muzzle brake", "suppressor"] as const;
 

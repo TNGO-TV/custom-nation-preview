@@ -22,13 +22,15 @@ export const ibiIntro = [
   "The Custom Nation spent time at Shot Show 2026 which allowed us to have great conversations on the future expansion of their company. The IBI management and ownership consisting of current shooters including Olympians and World Champions so we knew they would be a perfect fit for our plans for the industry in South Africa.",
 ] as const;
 
-/** Strip below the intro. Winchester and Bergara logos not supplied yet, so they are not shown. */
+/** Strip below the intro. */
 export const ibiFitmentHeading = "IBI HAS PREFIT AND DROP IN BARRELS FOR THE FOLLOWING BRANDS:";
 export const ibiFitmentLogos = [
   { src: `${LOGOS}/tikka.jpg`, alt: "Tikka" },
   { src: `${LOGOS}/sako.png`, alt: "Sako" },
   { src: `${LOGOS}/ruger.png`, alt: "Ruger" },
+  { src: `${LOGOS}/winchester.jpg`, alt: "Winchester" },
   { src: `${LOGOS}/remington.png`, alt: "Remington" },
+  { src: `${LOGOS}/bergara.png`, alt: "Bergara" },
   { src: `${LOGOS}/cz.png`, alt: "CZ" },
 ] as const;
 

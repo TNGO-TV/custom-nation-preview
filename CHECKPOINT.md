@@ -1,3 +1,14 @@
+# Checkpoint — Figma and live brought into line — 12 October 2026
+
+- **Footer (live, PR #71):** logo above "Rooted in South Africa", EXPLORE / YOUR SPACE / STAY CONNECTED columns, tngo.tv and shotbonus.com sister links, and every contact address is now sales@customnation.co.za (info@ removed site-wide). All 13 Figma footers match.
+- **Hardy (live, PR #72):** INTRODUCING PROJECT X / HUNTER / CARBON HUNTER headlines, Hybrid chips (Next level adjustability · Multi-caliber capability · Carbon fiber stock), "Watch the Hybrid film" button, "More on YouTube: @customnationsa" under Class Hardy, SUBMIT NOW quote button.
+- **Figma brand frames now carry the live quote sections:** HST 432:476, Falcon 432:557, Grayboe 432:638, VOERE 432:719 (Model + Note, Request a quote + Build your rifle), MDT 432:800 (Model, Name, Email, Mobile, Note, Submit).
+- **Figma hidden to match live:** Falcon ARC hotspot (309:478) and In the field (309:496); VOERE In the field (310:2274).
+- HST barrel-recommendation copy checked: Figma and live are identical.
+- **Not yet in line:** the homepage. Public visitors see the Coming Soon homepage; the Figma homepage (345:486, renamed "DESIGN — not yet live") goes live only when Jonathan releases PR #38.
+- Open question in Figma Hardy quote (321:442): colour sheet said "Forest Desert"; live shows Forest and Desert as two colours.
+- Coming Soon stays ON. Tests at baseline (73 pass / 12 known failures).
+
 # Checkpoint — News ready for launch — 11 October 2026
 
 - `/news` and `/news/<slug>` rebuilt to the Figma "In the news" layout (346:585): lead story, stacked list of three, "More news" grid, article page with hero photo, subheadings, bullets, pull quotes, inline photos with captions, and the Newsletter v2 strip.

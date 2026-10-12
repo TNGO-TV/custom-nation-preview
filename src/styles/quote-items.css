@@ -1,0 +1,14 @@
+/* Quote items: one card per part, one labelled row per choice (Operations, client portal). */
+.quote-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; width: 100%; }
+.quote-items-part { background: #fff; border: 1px solid #e3dfd4; min-width: 0; }
+.quote-items-part h4 { margin: 0; padding: 9px 12px; background: #242722; color: #fcfaf4; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.quote-items-part h4 span { color: #e8a59f; margin-right: 4px; }
+.quote-items-part dl { margin: 0; }
+.quote-items-part dl > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 7px 12px; border-top: 1px solid #efece4; }
+.quote-items-part dl > div:first-child { border-top: 0; }
+.quote-items-part dt { color: #686b60; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px; }
+.quote-items-part dd { margin: 0; color: #242722; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.quote-items-part .is-ref dd { color: #686b60; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.quote-items.is-compact { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.quote-note { margin: 12px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #e3dfd4; border-left: 3px solid #ad322c; white-space: pre-line; font-size: 14px; line-height: 1.5; color: #242722; width: 100%; }
+.quote-note b { display: block; font-size: 11px; letter-spacing: .06em; color: #686b60; margin-bottom: 4px; }

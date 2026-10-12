@@ -93,81 +93,212 @@ function dateLabel(iso: string) {
   return date.toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-export function staffQuoteEmail(quote: QuoteMailInput, extra: string[] = []): QuoteMail {
-  const reference = quoteReference(quote.id);
-  const name = quote.full_name.trim() || "Client";
-  const phone = displayPhone(quote.phone);
-  const digits = phoneDigits(quote.phone);
-  const when = dateLabel(quote.created_at);
-  const sections = quoteSections(quote);
-  const note = quote.message.trim();
-  const replySubject = `Your Custom Nation quote ${reference}`;
-  const replyHref = `mailto:${quote.email}?subject=${encodeURIComponent(replySubject)}`;
-  const subject = `New quote request ${reference} from ${name}`;
+const ACCOUNT_URL = "https://customnation.co.za/account";
+const SALES_EMAIL = "sales@customnation.co.za";
+const SALES_PHONE = "+27 68 637 3249";
+const SALES_WHATSAPP = "https://wa.me/27686373249";
 
-  const text = [
-    `NEW QUOTE REQUEST ${reference}`,
-    when ? `Received ${when}` : "",
-    "",
-    "CLIENT",
-    `Name:   ${name}`,
-    `Email:  ${quote.email}`,
-    phone ? `Phone:  ${phone} (WhatsApp https://wa.me/${digits})` : "",
-    "",
-    ...sections.flatMap((section) => [section.title.toUpperCase(), ...section.rows.map(([label, value]) => `  ${`${label}:`.padEnd(11)} ${value}`), ""]),
-    note ? "CLIENT NOTE" : "",
-    note,
-    note ? "" : "",
-    ...extra.filter(Boolean),
-    `Reply to the client: ${quote.email} (Outlook's Reply goes to the sending mailbox, not the client)`,
-    `Open in Operations: ${OPERATIONS_URL}`,
-  ]
-    .filter((line, index, all) => !(line === "" && all[index - 1] === ""))
-    .join("\n");
+const INK = "#242722";
+const MUTED = "#686b60";
+const RED = "#ad322c";
+const LINE = "#e3dfd4";
+const FONT = "Arial,Helvetica,sans-serif";
 
-  const ink = "#242722";
-  const muted = "#686b60";
-  const red = "#ad322c";
-  const line = "#e3dfd4";
-  const button = (href: string, label: string, primary: boolean) =>
-    `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;background:${primary ? red : "#ffffff"};color:${primary ? "#ffffff" : ink};border:1px solid ${primary ? red : ink};text-decoration:none;font:600 13px/1 Arial,Helvetica,sans-serif;">${escapeHtml(label)}</a>`;
-  const row = ([label, value]: [string, string]) =>
-    `<tr><td style="padding:9px 12px;border-top:1px solid ${line};width:130px;color:${muted};font:600 12px/1.4 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.04em;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:9px 12px;border-top:1px solid ${line};color:${ink};font:15px/1.45 Arial,Helvetica,sans-serif;">${escapeHtml(value)}</td></tr>`;
-  const sectionHtml = (section: SpecSection, index: number) =>
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;background:#ffffff;border:1px solid ${line};">
-<tr><td colspan="2" style="padding:12px;background:${ink};color:#fcfaf4;font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;">${index + 1}. ${escapeHtml(section.title)}</td></tr>
-${section.rows.map(row).join("\n")}
+type Button = { href: string; label: string; primary?: boolean };
+
+function buttonHtml({ href, label, primary }: Button) {
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 18px;background:${primary ? RED : "#ffffff"};color:${primary ? "#ffffff" : INK};border:1px solid ${primary ? RED : INK};text-decoration:none;font:600 13px/1 ${FONT};">${escapeHtml(label)}</a>`;
+}
+
+function rowHtml([label, value]: [string, string]) {
+  return `<tr><td style="padding:9px 12px;border-top:1px solid ${LINE};width:130px;color:${MUTED};font:600 12px/1.4 ${FONT};text-transform:uppercase;letter-spacing:.04em;vertical-align:top;">${escapeHtml(label)}</td><td style="padding:9px 12px;border-top:1px solid ${LINE};color:${INK};font:15px/1.45 ${FONT};">${escapeHtml(value)}</td></tr>`;
+}
+
+function tableHtml(title: string, rows: Array<[string, string]>, dark: boolean) {
+  const head = dark
+    ? `<tr><td colspan="2" style="padding:12px;background:${INK};color:#fcfaf4;font:700 13px/1 ${FONT};letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(title)}</td></tr>`
+    : `<tr><td colspan="2" style="padding:12px;color:${INK};font:700 13px/1 ${FONT};letter-spacing:.08em;text-transform:uppercase;">${escapeHtml(title)}</td></tr>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 18px;background:#ffffff;border:1px solid ${LINE};">
+${head}
+${rows.map(rowHtml).join("\n")}
 </table>`;
+}
 
+function textBlock(title: string, rows: Array<[string, string]>) {
+  return [title.toUpperCase(), ...rows.map(([label, value]) => `  ${`${label}:`.padEnd(11)} ${value}`), ""];
+}
+
+type Layout = {
+  eyebrow: string;
+  heading: string;
+  sub?: string;
+  intro?: string[];
+  client?: Array<[string, string]>;
+  buttons: Button[];
+  sections: SpecSection[];
+  sectionsTitle: string;
+  note?: { title: string; body: string };
+  facts?: Array<[string, string]>;
+  extra?: string[];
+  footer: string;
+};
+
+function renderLayout(layout: Layout): { html: string; text: string } {
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2efe7;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2efe7;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;">
-<tr><td style="padding:0 0 4px;border-left:4px solid ${red};padding-left:12px;">
-<p style="margin:0;color:${red};font:700 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.08em;">NEW QUOTE REQUEST</p>
-<h1 style="margin:2px 0 0;color:${ink};font:700 26px/1.2 Arial,Helvetica,sans-serif;">${escapeHtml(reference)} · ${escapeHtml(name)}</h1>
-${when ? `<p style="margin:4px 0 0;color:${muted};font:13px/1.4 Arial,Helvetica,sans-serif;">Received ${escapeHtml(when)}</p>` : ""}
+<tr><td style="padding:0 0 4px 12px;border-left:4px solid ${RED};">
+<p style="margin:0;color:${RED};font:700 12px/1.4 ${FONT};letter-spacing:.08em;">${escapeHtml(layout.eyebrow)}</p>
+<h1 style="margin:2px 0 0;color:${INK};font:700 26px/1.2 ${FONT};">${escapeHtml(layout.heading)}</h1>
+${layout.sub ? `<p style="margin:4px 0 0;color:${MUTED};font:13px/1.4 ${FONT};">${escapeHtml(layout.sub)}</p>` : ""}
 </td></tr>
-<tr><td style="padding:20px 0 8px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#ffffff;border:1px solid ${line};">
-<tr><td colspan="2" style="padding:12px;color:${ink};font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;">CLIENT</td></tr>
-${row(["Name", name])}
-${row(["Email", quote.email])}
-${phone ? row(["Phone", phone]) : ""}
-</table>
-</td></tr>
-<tr><td style="padding:8px 0 16px;">
-${button(replyHref, `Reply to ${name.split(" ")[0] || "client"}`, true)}${digits ? button(`https://wa.me/${digits}`, "WhatsApp", false) : ""}${button(OPERATIONS_URL, "Open in Operations", false)}
-</td></tr>
+${(layout.intro || []).map((p) => `<tr><td style="padding:16px 0 0;color:${INK};font:15px/1.6 ${FONT};">${escapeHtml(p)}</td></tr>`).join("\n")}
+${layout.client ? `<tr><td style="padding:20px 0 0;">${tableHtml("Client", layout.client, false)}</td></tr>` : ""}
+${layout.facts ? `<tr><td style="padding:20px 0 0;">${tableHtml("Quotation", layout.facts, false)}</td></tr>` : ""}
+<tr><td style="padding:${layout.client || layout.facts ? "0" : "20px"} 0 16px;">${layout.buttons.map(buttonHtml).join("")}</td></tr>
 <tr><td>
-<p style="margin:0 0 10px;color:${ink};font:700 13px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;">ITEMS TO QUOTE</p>
-${sections.length ? sections.map(sectionHtml).join("\n") : `<p style="margin:0 0 18px;color:${muted};font:15px/1.5 Arial,Helvetica,sans-serif;">No items were attached. See the client note.</p>`}
+<p style="margin:0 0 10px;color:${INK};font:700 13px/1 ${FONT};letter-spacing:.08em;">${escapeHtml(layout.sectionsTitle)}</p>
+${layout.sections.length ? layout.sections.map((section, index) => tableHtml(`${index + 1}. ${section.title}`, section.rows, true)).join("\n") : `<p style="margin:0 0 18px;color:${MUTED};font:15px/1.5 ${FONT};">No items were attached. See the note below.</p>`}
 </td></tr>
-${note ? `<tr><td style="padding:0 0 18px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid ${line};border-left:4px solid ${red};"><tr><td style="padding:14px 16px;"><p style="margin:0 0 6px;color:${ink};font:700 12px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;">CLIENT NOTE</p><p style="margin:0;color:${ink};font:15px/1.55 Arial,Helvetica,sans-serif;">${escapeHtml(note).replace(/\n/g, "<br>")}</p></td></tr></table></td></tr>` : ""}
-${extra.filter(Boolean).map((item) => `<tr><td style="padding:0 0 8px;color:${muted};font:13px/1.5 Arial,Helvetica,sans-serif;">${escapeHtml(item)}</td></tr>`).join("\n")}
-<tr><td style="padding:12px 0 0;border-top:1px solid ${line};color:${muted};font:12px/1.5 Arial,Helvetica,sans-serif;">Use “Reply to ${escapeHtml(name.split(" ")[0] || "client")}” to answer the client. Outlook’s own Reply goes to the sending mailbox, not the client.</td></tr>
+${layout.note && layout.note.body ? `<tr><td style="padding:0 0 18px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid ${LINE};border-left:4px solid ${RED};"><tr><td style="padding:14px 16px;"><p style="margin:0 0 6px;color:${INK};font:700 12px/1 ${FONT};letter-spacing:.08em;">${escapeHtml(layout.note.title)}</p><p style="margin:0;color:${INK};font:15px/1.55 ${FONT};">${escapeHtml(layout.note.body).replace(/\n/g, "<br>")}</p></td></tr></table></td></tr>` : ""}
+${(layout.extra || []).filter(Boolean).map((item) => `<tr><td style="padding:0 0 8px;color:${MUTED};font:13px/1.5 ${FONT};">${escapeHtml(item)}</td></tr>`).join("\n")}
+<tr><td style="padding:12px 0 0;border-top:1px solid ${LINE};color:${MUTED};font:12px/1.6 ${FONT};">${escapeHtml(layout.footer)}</td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
+  const text = [
+    `${layout.eyebrow} · ${layout.heading}`,
+    layout.sub || "",
+    "",
+    ...(layout.intro || []).flatMap((p) => [p, ""]),
+    ...(layout.client ? textBlock("Client", layout.client) : []),
+    ...(layout.facts ? textBlock("Quotation", layout.facts) : []),
+    layout.sectionsTitle,
+    "",
+    ...layout.sections.flatMap((section, index) => textBlock(`${index + 1}. ${section.title}`, section.rows)),
+    ...(layout.note && layout.note.body ? [layout.note.title, layout.note.body, ""] : []),
+    ...(layout.extra || []).filter(Boolean),
+    ...layout.buttons.map((b) => `${b.label}: ${b.href.startsWith("mailto:") ? b.href.slice(7).split("?")[0] : b.href}`),
+    "",
+    layout.footer,
+  ]
+    .filter((line, index, all) => !(line === "" && all[index - 1] === ""))
+    .join("\n");
+  return { html, text };
+}
 
-  return { subject, text, html, sections };
+/** Clients see their choices, not our internal reference codes. */
+function forClient(sections: SpecSection[]): SpecSection[] {
+  return sections.map((section) => ({ ...section, rows: section.rows.filter(([label]) => label !== "Ref") })).filter((section) => section.rows.length);
+}
+
+function firstName(name: string) {
+  return name.trim().split(/\s+/)[0] || "there";
+}
+
+function clientRows(quote: QuoteMailInput): Array<[string, string]> {
+  const phone = displayPhone(quote.phone);
+  return [["Name", quote.full_name.trim() || "Client"], ["Email", quote.email], ...(phone ? [["Phone", phone] as [string, string]] : [])];
+}
+
+function staffButtons(quote: QuoteMailInput, reference: string): Button[] {
+  const name = quote.full_name.trim() || "client";
+  const digits = phoneDigits(quote.phone);
+  return [
+    { href: `mailto:${quote.email}?subject=${encodeURIComponent(`Your Custom Nation quote ${reference}`)}`, label: `Reply to ${firstName(name) === "there" ? "client" : firstName(name)}`, primary: true },
+    ...(digits ? [{ href: `https://wa.me/${digits}`, label: "WhatsApp" }] : []),
+    { href: OPERATIONS_URL, label: "Open in Operations" },
+  ];
+}
+
+const STAFF_FOOTER = "Use the Reply button above to answer the client. Outlook’s own Reply goes to the sending mailbox, not the client.";
+const CLIENT_FOOTER = `Questions? Email ${SALES_EMAIL} or WhatsApp ${SALES_PHONE}. Please don’t reply to this email; it comes from an unattended mailbox. Custom Nation (Pty) Ltd, Pretoria, South Africa.`;
+
+/** To staff: a client asked for a quote. */
+export function staffQuoteEmail(quote: QuoteMailInput, extra: string[] = []): QuoteMail {
+  const reference = quoteReference(quote.id);
+  const name = quote.full_name.trim() || "Client";
+  const when = dateLabel(quote.created_at);
+  const sections = quoteSections(quote);
+  const { html, text } = renderLayout({
+    eyebrow: "NEW QUOTE REQUEST",
+    heading: `${reference} · ${name}`,
+    sub: when ? `Received ${when}` : undefined,
+    client: clientRows(quote),
+    buttons: staffButtons(quote, reference),
+    sectionsTitle: "ITEMS TO QUOTE",
+    sections,
+    note: { title: "CLIENT NOTE", body: quote.message.trim() },
+    extra,
+    footer: STAFF_FOOTER,
+  });
+  return { subject: `New quote request ${reference} from ${name}`, text, html, sections };
+}
+
+/** To staff: the client accepted their quotation. */
+export function staffQuoteAcceptedEmail(quote: QuoteMailInput & { total_cents?: number }, extra: string[] = []): QuoteMail {
+  const reference = quoteReference(quote.id);
+  const name = quote.full_name.trim() || "Client";
+  const sections = quoteSections(quote);
+  const total = zar(quote.total_cents);
+  const { html, text } = renderLayout({
+    eyebrow: "QUOTE ACCEPTED",
+    heading: `${reference} · ${name}`,
+    sub: total ? `Accepted at ${total}` : undefined,
+    intro: [`${name} accepted quotation ${reference}. Raise the invoice and start the order journey.`],
+    client: clientRows(quote),
+    buttons: staffButtons(quote, reference),
+    sectionsTitle: "ITEMS ACCEPTED",
+    sections,
+    note: { title: "CLIENT NOTE", body: quote.message.trim() },
+    extra,
+    footer: STAFF_FOOTER,
+  });
+  return { subject: `Quote ${reference} accepted by ${name}`, text, html, sections };
+}
+
+/** To the client: we received your request. */
+export function clientQuoteReceivedEmail(quote: QuoteMailInput): QuoteMail {
+  const reference = quoteReference(quote.id);
+  const sections = forClient(quoteSections(quote));
+  const { html, text } = renderLayout({
+    eyebrow: "QUOTE REQUEST RECEIVED",
+    heading: `Reference ${reference}`,
+    intro: [
+      `Hi ${firstName(quote.full_name)},`,
+      "Thank you, we’ve received your quote request. The team will price it and send the quotation to your client space, and we’ll email you as soon as it’s ready.",
+    ],
+    buttons: [{ href: ACCOUNT_URL, label: "Open my client space", primary: true }, { href: SALES_WHATSAPP, label: "WhatsApp us" }],
+    sectionsTitle: "WHAT YOU ASKED US TO QUOTE",
+    sections,
+    note: { title: "YOUR NOTE", body: quote.message.trim() },
+    footer: CLIENT_FOOTER,
+  });
+  return { subject: `We’ve received your quote request (${reference})`, text, html, sections };
+}
+
+function zar(cents?: number) {
+  if (!cents || cents <= 0) return "";
+  return `R ${(cents / 100).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** To the client: your quotation is ready to review. One indicative total only; no price build-up. */
+export function clientQuoteReadyEmail(quote: QuoteMailInput & { total_cents?: number }): QuoteMail {
+  const reference = quoteReference(quote.id);
+  const sections = forClient(quoteSections(quote));
+  const total = zar(quote.total_cents);
+  const { html, text } = renderLayout({
+    eyebrow: "YOUR QUOTATION IS READY",
+    heading: `Quotation ${reference}`,
+    intro: [
+      `Hi ${firstName(quote.full_name)},`,
+      "Your quotation is ready. Review it and accept it in your client space. Nothing is ordered until you accept.",
+    ],
+    facts: [["Reference", reference], ...(total ? [["Total", total] as [string, string]] : [])],
+    buttons: [{ href: ACCOUNT_URL, label: "Review and accept", primary: true }, { href: SALES_WHATSAPP, label: "WhatsApp us" }],
+    sectionsTitle: "YOUR QUOTATION COVERS",
+    sections,
+    footer: CLIENT_FOOTER,
+  });
+  return { subject: `Your Custom Nation quotation ${reference} is ready`, text, html, sections };
 }

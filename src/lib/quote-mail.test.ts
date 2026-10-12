@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { quoteSections, staffQuoteEmail } from "./quote-mail.ts";
+import { clientQuoteReadyEmail, clientQuoteReceivedEmail, quoteSections, staffQuoteAcceptedEmail, staffQuoteEmail } from "./quote-mail.ts";
 
 const build = {
   stockFamily: "arc",
@@ -61,7 +61,7 @@ describe("staff quote email", () => {
     assert.match(mail.html, /quote on this<br><br>Available on WhatsApp/);
     assert.match(mail.html, /Coup de Grâce/);
     assert.match(mail.text, /Bolt face:\s+\.473 308/);
-    assert.match(mail.text, /Phone:  \+27820000000/);
+    assert.match(mail.text, /Phone:\s+\+27820000000/);
     assert.match(mail.text, /Odoo note/);
     assert.doesNotMatch(mail.html, /<script/i);
   });
@@ -78,5 +78,24 @@ describe("staff quote email", () => {
     assert.match(mail.html, /&lt;img src=x&gt;/);
     const [item] = mail.sections;
     assert.deepEqual(item.rows, [["Item", "Falcon S30i+ 3-30x56i"], ["Quantity", "2"], ["Ref", "FAL-S30"]]);
+  });
+
+  it("client emails list every choice, hide internal refs and show one total only", () => {
+    const received = clientQuoteReceivedEmail(quote);
+    assert.equal(received.subject, "We’ve received your quote request (75701FF4)");
+    assert.match(received.html, /Hi Test,/);
+    assert.match(received.html, /Coup de Grâce/);
+    assert.match(received.html, /Bolt face/);
+    assert.doesNotMatch(received.html, />Ref</);
+    assert.doesNotMatch(received.html, /AM-01|Operations/);
+    assert.match(received.html, /sales@customnation\.co\.za/);
+    const ready = clientQuoteReadyEmail({ ...quote, total_cents: 12345678 });
+    assert.equal(ready.subject, "Your Custom Nation quotation 75701FF4 is ready");
+    assert.match(ready.html, /R 123[\s\u00a0]456,78|R 123[\s\u00a0]456\.78/);
+    assert.match(ready.html, /Nothing is ordered until you accept/);
+    assert.doesNotMatch(ready.text, /\bVAT\b|\bduty\b|margin|ad valorem/i);
+    const accepted = staffQuoteAcceptedEmail({ ...quote, total_cents: 100 });
+    assert.equal(accepted.subject, "Quote 75701FF4 accepted by Test Client");
+    assert.match(accepted.html, /Reply to Test/);
   });
 });

@@ -61,7 +61,7 @@ describe("Go Custom cards", () => {
   });
 
   it("the HST special names the action the client chose", () => {
-    const body = cardQuoteRequest(card("special-hst-lothar"), { hstModel: "HST A30S", actionHand: "Right", actionBoltFace: ".540 6.5 PRC" });
+    const body = cardQuoteRequest(card("special-hst-lothar"), { hstModel: "HST A30S", actionHand: "Right", actionBoltFace: ".540 6.5 PRC", specialTrigger: "TriggerTech Diamond", triggerStage: "Two stage" });
     assert.match(body.lines[0].name, /^HST A30S Bolt Action · Hand: Right/);
     assert.equal(body.build?.actionModel, "bolt-b");
   });

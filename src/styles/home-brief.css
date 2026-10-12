@@ -476,7 +476,10 @@
 }
 .home-feature-hotspot .hotspot-banner-bar button { color: #fcfaf4; border-color: rgba(252, 250, 244, 0.45); }
 .home-feature-hotspot .hotspot-banner-bar button:hover { border-color: #fcfaf4; }
-@media (max-width: 760px) { .home-feature-hotspot .hotspot-banner-bar { width: calc(100% - 40px); } }
+/* Same widths as .wrap at each breakpoint, so the toggle lines up with the Explore link. */
+@media (max-width: 1100px) { .home-feature-hotspot .hotspot-banner-bar { width: calc(100% - 64px); } }
+@media (max-width: 800px) { .home-feature-hotspot .hotspot-banner-bar { width: calc(100% - 40px); } }
+@media (max-width: 480px) { .home-feature-hotspot .hotspot-banner-bar { width: calc(100% - 36px); } }
 .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0.05) 40%, rgba(15, 17, 14, 0.9) 100%); }
 .home-go-custom-tile:hover .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0) 35%, rgba(15, 17, 14, 0.92) 100%); }
 .home-go-custom-num, .home-go-custom-title { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }

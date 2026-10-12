@@ -38,7 +38,7 @@ describe("IBI quote builder", () => {
     assert.deepEqual(missingFields(done), []);
     const { message } = ibiQuoteRequest(done);
     assert.match(message, /Fit: Prefit for Tikka/);
-    assert.match(message, /Calibre: 6\.5 Creedmoor\nContour: MTU \.93@26"\nLength: 26"\nTwist: 1\/8\nRifling: 5R \(standard\)\nMuzzle: 5\/8-24 thread\nFluting: Spiral/);
+    assert.match(message, /Calibre: 6\.5 Creedmoor\nContour: MTU \.93@26"\nLength: 26"\nTwist: 1\/8\nMuzzle: 5\/8-24 thread\nFluting: Spiral/);
     assert.doesNotMatch(message, /ACTION/);
   });
 
@@ -54,7 +54,7 @@ describe("IBI quote builder", () => {
     const rimfireDone = state({ product: "barreled-action", action: "deuce-2-0", finish: "Satin Blast", contour: 'Straight .92"', length: '22"', twist: "1/16", muzzle: "11° target crown (no thread)" });
     assert.deepEqual(missingFields(rimfireDone), []);
     assert.match(ibiQuoteRequest(rimfireDone).message, /Calibre: \.22LR/);
-    assert.doesNotMatch(ibiQuoteRequest(rimfireDone).message, /Fluting/);
+    assert.doesNotMatch(ibiQuoteRequest(rimfireDone).message, /Fluting|Rifling/);
     assert.deepEqual(lists.fluting, []);
     assert.deepEqual(lists.muzzles, ["1/2-28 thread", "11° target crown (no thread)"]);
     const hmb = barrelLists(state({ product: "barreled-action", action: "hmb-tactical" }));

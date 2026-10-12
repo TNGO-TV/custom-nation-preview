@@ -11,7 +11,6 @@ import {
   IBI_EMPTY,
   IBI_FIT_TYPES,
   IBI_PRODUCTS,
-  IBI_RIFLING,
   barrelLists,
   calibreOf,
   ibiQuoteRequest,
@@ -276,13 +275,12 @@ export function IbiQuoteBuilder() {
                 <Picker label="Length" options={lists.lengths} value={s.length} onChange={(v) => update({ length: v })} />
               </div>
               <Choices label="Twist rate" options={lists.twists} value={s.twist} onChange={(v) => update({ twist: v })} />
-              <Choices label="Rifling" options={IBI_RIFLING} value={s.rifling} onChange={(v) => update({ rifling: v })} />
               <Choices label="Muzzle" options={lists.muzzles} value={s.muzzle} onChange={(v) => update({ muzzle: v })} />
               {lists.fluting.length ? (
                 <Choices label="Fluting" options={lists.fluting} value={s.fluting} onChange={(v) => update({ fluting: v })} />
               ) : null}
               <p className="iq-help">
-                German 416R stainless steel{rimfire ? "" : " or carbon fiber"}, 5R rifling as standard, with no extra charge for other rifling.{" "}
+                German 416R stainless steel{rimfire ? "" : " or carbon fiber"}.{" "}
                 {rimfire ? null : <Link href="/brands/international-barrels#barrels">See the contour charts</Link>}
               </p>
             </Step>

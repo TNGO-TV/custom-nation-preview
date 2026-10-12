@@ -32,8 +32,6 @@ export const IBI_BOLT_FACE = ACTION_BOLT_FACE.ibi;
 export const IBI_FIT_TYPES = ["Prefit", "Drop In"] as const;
 export const IBI_CENTREFIRE_RIFLES = ["Tikka", "Sako", "Ruger", "Winchester", "Remington", "Bergara", "Remington 700 footprint action", "Savage Small Shank action"];
 export const IBI_RIMFIRE_RIFLES = ["CZ 455/457", "Tikka T1X", "Ruger 10/22", "Ruger RPR", "Deuce 2.0", "RimX"];
-export const IBI_RIFLING = ["5R (standard)", "Other rifling: tell us in the notes"];
-
 /** Barrel spec, Jonathan 12 Oct 2026. Centrefire contours = IBI contour charts + rifle configurator. */
 export const IBI_RIMFIRE_SPEC = {
   calibre: ".22LR",
@@ -68,7 +66,6 @@ export type IbiQuoteState = {
   twist: string;
   muzzle: string;
   fluting: string;
-  rifling: string;
   note: string;
 };
 
@@ -89,7 +86,6 @@ export const IBI_EMPTY: IbiQuoteState = {
   twist: "",
   muzzle: "",
   fluting: "",
-  rifling: "5R (standard)",
   note: "",
 };
 
@@ -178,7 +174,6 @@ export function ibiQuoteRequest(s: IbiQuoteState) {
       `Contour: ${s.contour}`,
       `Length: ${s.length}`,
       `Twist: ${s.twist}`,
-      `Rifling: ${s.rifling}`,
       `Muzzle: ${s.muzzle}`,
       ...(barrelLists(s).fluting.length ? [`Fluting: ${s.fluting}`] : []),
     );

@@ -1,306 +1,207 @@
-import { useState } from "react";
-import { HouseQuote } from "@/components/house-quote";
-import { HousePhotoScroller } from "@/components/house-photo-scroller";
-import { ProductCard } from "@/components/product-card";
-import { Link } from "@/components/site-chrome";
 import {
-  ibiActionCards,
-  ibiBarrelCards,
-  ibiBarrelsCopy,
-  ibiBarrelsHeading,
-  ibiCentrefireContours,
-  ibiCentrefireDropIn,
-  ibiTechnicalSpecsHeading,
-  ibiCtaButtons,
+  BarHeading,
+  FieldGallery,
+  GearBand,
+  HouseHero,
+  HouseNewsletter,
+  HouseOverview,
+  HousePageIndex,
+  HouseWell,
+  PhotoCarousel,
+  SpecTabs,
+  TileRow,
+  YouTubeCard,
+  useHashScroll,
+} from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
+import { Link } from "@/components/site-chrome";
+import type { Brand } from "@/lib/catalogue";
+import {
+  ibiBarrels,
+  ibiCtaTiles,
   ibiDeuce,
-  ibiDeuceBanner,
+  ibiField,
+  ibiFitmentHeading,
+  ibiFitmentLogos,
   ibiHeadline,
   ibiHero,
-  ibiHmbHunter,
   ibiHmbTactical,
   ibiIntro,
   ibiLogo,
   ibiMindset,
   ibiQuoteModels,
-  ibiRimfireDropInCopy,
-  ibiRimfireDropInLogos,
-  ibiRimfirePrefit,
-  ibiSpecTabs,
-  ibiStory,
-  type HousePartner,
-  type IbiProductCard,
+  ibiTagline,
 } from "@/lib/ibi-house";
-import type { Brand, CollectionItem } from "@/lib/catalogue";
 
-type SpecTab = (typeof ibiSpecTabs)[number]["id"];
+/** IBI Precision Systems — Jonathan's brief 12 Oct 2026 on the shared house template. */
 
-function PartnerLogos({ partners, label }: { partners: readonly HousePartner[]; label: string }) {
+function Bullets({ items }: { items: readonly string[] }) {
   return (
-    <ul className="house-partners" aria-label={label}>
-      {partners.map((partner) => (
-        <li key={partner.name}>
-          {partner.logo ? (
-            <img src={partner.logo} alt={partner.name} loading="lazy" decoding="async" />
-          ) : (
-            <span>{partner.name}</span>
-          )}
-        </li>
-      ))}
+    <ul className="ib-bullets">
+      {items.map((item) => {
+        const colon = item.indexOf(":");
+        return (
+          <li key={item}>
+            {colon > 0 && colon < 40 ? (
+              <>
+                <strong>{item.slice(0, colon + 1)}</strong>
+                {item.slice(colon + 1)}
+              </>
+            ) : (
+              item
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function toCardItem(card: IbiProductCard): CollectionItem {
-  return {
-    slug: `ibi-${card.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-    name: card.name,
-    brand: "IBI",
-    brandSlug: "international-barrels",
-    category: card.category,
-    image: card.image,
-    width: 800,
-    height: 500,
-    description: card.name,
-    imageAlt: card.imageAlt,
-    imageKind: "editorial",
-  };
-}
-
-function ActionRow({
-  title,
-  paragraphs,
-  photos,
-  sliderLabel,
-}: {
-  title: string;
-  paragraphs: readonly string[];
-  photos: readonly { src: string; caption: string }[];
-  sliderLabel: string;
-}) {
-  return (
-    <article className="ibi-action-row">
-      <div className="ibi-action-copy">
-        <h3>{title}</h3>
-        {paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
-      <div className="ibi-action-media">
-        {photos.length ? <HousePhotoScroller photos={photos} label={sliderLabel} /> : null}
-      </div>
-    </article>
-  );
-}
-
 export function IbiHouse({ brand }: { brand: Brand }) {
-  const [specTab, setSpecTab] = useState<SpecTab>("core-specs");
-  const activeTab = ibiSpecTabs.find((tab) => tab.id === specTab) ?? ibiSpecTabs[0];
-  const actionItems = ibiActionCards.map(toCardItem);
-  const barrelItems = ibiBarrelCards.map(toCardItem);
-
+  useHashScroll();
+  const builderHref = "/customise?lock=international-barrels";
   return (
-    <main id="main" className="brand-house house-ibi fit-cover">
-      {/* 1. Hero — photography + small BR wordmark (ARC header standard) */}
-      <section className="brand-cinematic ibi-hero" aria-label="IBI hero">
-        <img
-          className="brand-cinematic-image"
-          src={ibiHero}
-          alt={brand.heroAlt || brand.name}
-          fetchPriority="high"
-        />
-        <div className="brand-cinematic-shade" aria-hidden="true" />
-        <div className="wrap brand-cinematic-copy">
-          <h1>{ibiMindset}</h1>
+    <main id="main" className="hb-page hb-ibi">
+      <HouseHero
+        country="CANADA"
+        title={ibiMindset}
+        tagline={ibiTagline}
+        cta={{ label: "Build with IBI", href: builderHref }}
+        image={{ src: ibiHero, alt: brand.heroAlt || "IBI Precision Systems" }}
+      />
+      <HousePageIndex slug={brand.slug || "international-barrels"} current="IBI" />
+
+      <HouseOverview
+        logo={{ src: ibiLogo, alt: "IBI Precision Systems", width: 120, height: 120 }}
+        heading={ibiHeadline}
+        paragraphs={ibiIntro}
+      />
+
+      <section className="ib-fitment" aria-labelledby="ib-fitment-heading">
+        <p id="ib-fitment-heading" className="ib-fitment-heading">
+          {ibiFitmentHeading}
+        </p>
+        <ul className="ib-logos">
+          {ibiFitmentLogos.map((logo) => (
+            <li key={logo.alt}>
+              <img src={logo.src} alt={logo.alt} loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="barrels" className="ib-barrels" aria-labelledby="ib-barrels-heading">
+        <div className="ib-barrels-head">
+          <div className="ib-barrels-copy">
+            <BarHeading id="ib-barrels-heading">{ibiBarrels.heading}</BarHeading>
+            {ibiBarrels.paragraphs.map((p) => (
+              <p key={p.slice(0, 32)}>{p}</p>
+            ))}
+          </div>
+          <HouseWell img={ibiBarrels.hero} className="ib-barrels-hero" />
         </div>
-        <img
-          className="house-hero-wordmark"
-          src={ibiLogo}
-          alt=""
-          aria-hidden="true"
+        <TileRow tiles={ibiBarrels.factory} cols={3} ratio="3 / 2" className="ib-factory" />
+        <SpecTabs
+          label="Barrel options and contours"
+          tone="light"
+          tabs={[
+            {
+              label: "BARREL OPTIONS",
+              body: (
+                <div className="ib-options">
+                  <Bullets items={ibiBarrels.options} />
+                  <HouseWell img={{ ...ibiBarrels.optionsImage, fit: "contain" }} className="ib-options-photo" />
+                </div>
+              ),
+            },
+            {
+              label: "CONTOURS",
+              body: (
+                <ul className="ib-contours">
+                  {ibiBarrels.contours.map((chart) => (
+                    <li key={chart.src}>
+                      <a href={encodeURI(chart.src)} target="_blank" rel="noopener noreferrer">
+                        <img src={encodeURI(chart.src)} alt={chart.alt} loading="lazy" decoding="async" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            },
+          ]}
         />
       </section>
 
-      <div className="wrap brand-house-body ibi-body">
-        {/* 2. 40px gap → logo */}
-        <div className="ibi-logo-slot house-logo-slot">
-          <img src={ibiLogo} alt="IBI Precision Systems" width={brand.logoWidth || 160} height={brand.logoHeight || 160} />
+      <GearBand
+        id={ibiHmbTactical.id}
+        tone="dark"
+        label={ibiHmbTactical.title}
+        copy={
+          <>
+            <BarHeading>{ibiHmbTactical.title}</BarHeading>
+            {ibiHmbTactical.paragraphs.map((p) => (
+              <p key={p.slice(0, 32)}>{p}</p>
+            ))}
+            <SpecTabs
+              label="HMB Tactical specifications"
+              tabs={ibiHmbTactical.tabs.map((tab) => ({ label: tab.label, body: <Bullets items={tab.items} /> }))}
+            />
+          </>
+        }
+        media={
+          <div className="ib-white-slider">
+            <PhotoCarousel
+              slides={ibiHmbTactical.photos.map((photo) => ({ ...photo, fit: "contain" as const }))}
+              label="IBI HMB Tactical photos"
+            />
+          </div>
+        }
+      />
+
+      <section id={ibiDeuce.id} className="ib-deuce" aria-labelledby="ib-deuce-heading">
+        <div className="ib-deuce-copy">
+          <BarHeading id="ib-deuce-heading">{ibiDeuce.title}</BarHeading>
+          <p>{ibiDeuce.intro}</p>
+          <div className="ib-features">
+            <p className="ib-label">FEATURES</p>
+            <Bullets items={ibiDeuce.features} />
+          </div>
         </div>
-
-        {/* 3. Intro — left narrow column */}
-        <section className="ibi-intro house-opening" aria-label="About IBI">
-          <p>{ibiIntro}</p>
-        </section>
-
-        {/* 4–5. Headline + story */}
-        <section className="ibi-story" aria-label="IBI story">
-          <h2>| {ibiHeadline}</h2>
-          {ibiStory.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-
-        {/* 6. Deuce 2.0 banner (new pack only) */}
-        <figure className="ibi-banner">
-          <img src={ibiDeuceBanner.src} alt={ibiDeuceBanner.alt} loading="lazy" decoding="async" />
-        </figure>
-
-        {/* 7. | BARRELS */}
-        <section className="ibi-barrels" aria-labelledby="ibi-barrels-heading">
-          <h2 id="ibi-barrels-heading">{ibiBarrelsHeading}</h2>
-          {ibiBarrelsCopy.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </section>
-
-        {/* 8. Centrefire */}
-        <section className="ibi-fitment" aria-label="Centrefire barrels">
-          <h3>Centrefire</h3>
-          <article>
-            <h4>Drop In Barrels available for the following</h4>
-            <PartnerLogos partners={ibiCentrefireDropIn} label="Centrefire drop-in fitments" />
-          </article>
-          {/* Centrefire Prefit custom-action logos hidden until Zenas supplies the list (no placeholder copy). */}
-          <div className="ibi-tech-specs">
-            <h2 id="ibi-tech-specs-heading">{ibiTechnicalSpecsHeading}</h2>
-            <ul className="ibi-contour-row" aria-label="Centrefire technical contour charts">
-              {ibiCentrefireContours.map((chart) => (
-                <li key={chart.src}>
-                  <a href={chart.src} target="_blank" rel="noopener noreferrer">
-                    <img src={chart.src} alt={chart.alt} loading="lazy" decoding="async" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <div className="ib-deuce-media">
+          <div className="ib-white-slider">
+            <PhotoCarousel
+              slides={ibiDeuce.photos.map((photo) => ({ ...photo, fit: "contain" as const }))}
+              label="Deuce 2.0 photos"
+            />
           </div>
-        </section>
+          <YouTubeCard id={ibiDeuce.video} title="IBI Deuce 2.0" />
+        </div>
+      </section>
 
-        {/* 9. Rimfire */}
-        <section className="ibi-fitment" aria-label="Rimfire barrels">
-          <h3>Rimfire</h3>
-          <article>
-            <h4>Drop In Barrels</h4>
-            {ibiRimfireDropInCopy.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <PartnerLogos partners={ibiRimfireDropInLogos} label="Rimfire drop-in fitments" />
-          </article>
-          <article>
-            <h4>Prefit Barrels</h4>
-            <ul className="house-label-list">
-              {ibiRimfirePrefit.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          </article>
-        </section>
+      <section className="ib-cta" aria-label="Go Custom">
+        {ibiCtaTiles.map((tile) => (
+          <Link key={tile.href} className="ib-cta-tile" href={tile.href}>
+            <span className="ib-cta-photo">
+              <img src={tile.image} alt="" loading="lazy" decoding="async" width={1000} height={1000} />
+            </span>
+            <span className="ib-cta-title">{tile.title}</span>
+            <span className="hb-button is-red">See Options</span>
+          </Link>
+        ))}
+      </section>
 
-        {/* 10. Actions — two split rows, justified copy */}
-        <section className="ibi-actions" aria-label="IBI actions">
-          <ActionRow
-            title={ibiHmbTactical.title}
-            paragraphs={ibiHmbTactical.paragraphs}
-            photos={ibiHmbTactical.photos}
-            sliderLabel="IBI HMB Tactical photos"
-          />
-          <ActionRow
-            title={ibiHmbHunter.title}
-            paragraphs={ibiHmbHunter.paragraphs}
-            photos={ibiHmbHunter.photos}
-            sliderLabel="IBI HMB Hunter photos"
-          />
-        </section>
-
-        {/* 11. Four tabs */}
-        <section className="house-tabs ibi-spec-tabs" aria-label="HMB specifications">
-          <div className="house-tablist" role="tablist">
-            {ibiSpecTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                id={`ibi-tab-${tab.id}`}
-                aria-selected={specTab === tab.id}
-                aria-controls={`ibi-panel-${tab.id}`}
-                className={specTab === tab.id ? "selected" : undefined}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => setSpecTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          <div
-            className="house-tab-panel"
-            role="tabpanel"
-            id={`ibi-panel-${activeTab.id}`}
-            aria-labelledby={`ibi-tab-${activeTab.id}`}
-          >
-            <ul className="ibi-spec-list">
-              {activeTab.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 12. Deuce 2.0 split */}
-        <section className="ibi-deuce-split" aria-label="Deuce 2.0">
-          <div className="ibi-deuce-left">
-            <h2>{ibiDeuce.title}</h2>
-            <p>{ibiDeuce.intro}</p>
-            <HousePhotoScroller photos={ibiDeuce.photos} label="Deuce 2.0 photos" />
-          </div>
-          <div className="ibi-deuce-features">
-            <p className="eyebrow">
-              <span className="red-line" />
-              FEATURES
-            </p>
-            <ul>
-              {ibiDeuce.features.map((feature) => (
-                <li key={feature}>{feature}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 13. Action product cards — quote → invoice, no price */}
-        <section className="ibi-product-cards" aria-label="IBI actions to quote">
-          <div className="collection-grid ibi-cards-3">
-            {actionItems.map((item, index) => (
-              <ProductCard key={item.slug} item={item} index={index} quote />
-            ))}
-          </div>
-        </section>
-
-        {/* 14. Barrel product cards */}
-        <section className="ibi-product-cards" aria-label="IBI barrels to quote">
-          <h2>Barrels</h2>
-          <div className="collection-grid ibi-cards-4">
-            {barrelItems.map((item, index) => (
-              <ProductCard key={item.slug} item={item} index={index} quote />
-            ))}
-          </div>
-        </section>
-
-        {/* 15. Three CTAs */}
-        <section className="house-deals-actions ibi-cta-row" aria-label="IBI next steps">
-          {ibiCtaButtons.map((cta) => (
-            <Link key={cta.href} className="button red" href={cta.href}>
-              {cta.label}
-            </Link>
-          ))}
-        </section>
-
-        {/* 16. Quote form + rifle builder */}
+      <FieldGallery images={ibiField} />
+      <div className="hb-quote-wrap">
         <HouseQuote
           brandSlug={brand.slug}
           source="ibi-house"
           specFamily="international-barrels"
           models={[...ibiQuoteModels]}
-          builderHref="/customise"
+          builderHref={builderHref}
           builderLabel="Build your rifle"
         />
       </div>
+      <HouseNewsletter />
     </main>
   );
 }

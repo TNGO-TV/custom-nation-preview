@@ -1,0 +1,71 @@
+/* IBI Precision Systems — Jonathan's brief 12 Oct 2026 on the house template (house-figma.css). */
+.hb-ibi .hb-overview-logo { width: 120px; height: 120px; object-fit: contain; }
+
+/* Fitment strip: between the intro and the barrels */
+.ib-fitment { background: #fff; padding: 56px var(--hb-pad); text-align: center; border-top: 1px solid var(--hb-index); }
+.hb-page .ib-fitment-heading {
+  margin: 0 0 28px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: 0.02em; color: #111814;
+}
+.ib-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 28px 56px; }
+.ib-logos img { width: 140px; height: 56px; object-fit: contain; display: block; }
+.ib-logos img[alt="Tikka"], .ib-logos img[alt="Ruger"] { height: 72px; }
+
+/* Barrels */
+.ib-barrels { background: var(--hb-light); padding: 96px var(--hb-pad); }
+.ib-barrels-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: center; margin-bottom: 16px; }
+.ib-barrels-copy .hb-bar-heading { margin: 0 0 20px; }
+.hb-page .ib-barrels-copy p { margin: 0 0 16px; font-size: 16px; line-height: 1.65; color: var(--hb-muted); text-align: justify; hyphens: auto; }
+.ib-barrels-hero { aspect-ratio: 3 / 2; }
+.ib-factory { gap: 16px; }
+.ib-barrels .hb-tabs { margin-top: 48px; }
+.ib-options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: center; }
+.hb-ibi .ib-options-photo { background: #fff; aspect-ratio: 2 / 1; }
+.ib-contours { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ib-contours a { display: block; background: #fff; padding: 16px; }
+.ib-contours img { width: 100%; height: auto; display: block; }
+
+/* Shared bullet list: bold label before the colon */
+.ib-bullets { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--hb-muted); }
+.ib-bullets li::marker { color: var(--hb-red); }
+.ib-bullets strong { color: var(--hb-ink); font-weight: 700; }
+.hb-gear.is-dark .ib-bullets { color: var(--hb-muted-dark); }
+.hb-gear.is-dark .ib-bullets strong { color: var(--hb-cream); }
+
+/* HMB Tactical (dark band): copy left, white slider right */
+.hb-ibi .hb-gear.is-dark .hb-gear-copy > p { margin: 0 0 16px; font-size: 16px; line-height: 1.65; color: var(--hb-muted-dark); }
+.hb-ibi .hb-gear.is-dark .hb-gear-copy .hb-bar-heading { margin: 0 0 20px; }
+.hb-ibi .hb-gear.is-dark .hb-gear-media { background: #fff; align-content: center; }
+.ib-white-slider .hb-carousel-photo { background: #fff; aspect-ratio: 2 / 1; }
+.ib-white-slider .hb-carousel { background: #fff; padding-bottom: 12px; }
+
+/* Deuce 2.0 */
+.ib-deuce { background: #fff; padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
+.ib-deuce-copy .hb-bar-heading { margin: 0 0 20px; }
+.hb-page .ib-deuce-copy > p { margin: 0 0 24px; font-size: 16px; line-height: 1.65; color: var(--hb-muted); text-align: justify; hyphens: auto; }
+.ib-features { background: var(--hb-light); padding: 28px 32px; }
+.hb-page .ib-label { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
+.ib-deuce-media { display: grid; gap: 24px; }
+
+/* CTA strip to Go Custom */
+.ib-cta { background: var(--hb-ink); padding: 72px var(--hb-pad); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ib-cta-tile { display: grid; gap: 16px; justify-items: start; text-decoration: none; color: var(--hb-cream); }
+.ib-cta-photo { display: block; width: 100%; aspect-ratio: 1 / 1; background: #fff; overflow: hidden; }
+.ib-cta-photo img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.3s ease; }
+.ib-cta-tile:hover .ib-cta-photo img { transform: scale(1.03); }
+.ib-cta-title { font-family: var(--hb-display); font-weight: 600; font-size: clamp(24px, 2.2vw, 32px); text-transform: uppercase; line-height: 1; }
+
+@media (max-width: 1000px) {
+  .ib-barrels-head, .ib-deuce, .ib-options { grid-template-columns: 1fr; gap: 32px; }
+  .ib-cta { grid-template-columns: 1fr; }
+  .ib-cta-photo { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 640px) {
+  .ib-barrels, .ib-deuce, .ib-fitment, .ib-cta { padding: 56px var(--hb-pad); }
+  .ib-contours { grid-template-columns: 1fr; }
+  .ib-factory { --cols: 1; }
+  .ib-logos { gap: 20px 32px; }
+  .ib-logos img { width: 96px; height: 44px; }
+  .ib-logos img[alt="Tikka"], .ib-logos img[alt="Ruger"] { height: 56px; }
+  .hb-page .ib-barrels-copy p, .hb-page .ib-deuce-copy > p { text-align: left; }
+}

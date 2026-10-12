@@ -1,156 +1,122 @@
-/** IBI Precision Systems brand-house copy — Zenas sheet 2026-10-05. */
-
-export type HousePartner = { name: string; logo?: string };
-export type HousePhoto = { src: string; caption: string };
+/**
+ * IBI Precision Systems brand house — Jonathan's IBI brief, 12 Oct 2026 (verbatim copy),
+ * laid out on the shared house template (Figma "IBI Precision Systems • Desktop" 309:766 order).
+ */
 
 const IBI = "/images/ibi";
-const IBI_LOGOS = "/images/ibi/logos";
+const H = "/images/ibi/house";
+const LOGOS = "/images/ibi/logos";
 
 /** Hero title, on the photo. */
 export const ibiMindset = "IBI Precision Systems";
-
+export const ibiTagline = "We Engineer Consistency";
 export const ibiHero = "/images/brands/heroes/IBI Precision Systems.jpeg";
-
 export const ibiLogo = `${IBI}/ibi-logo-circle-teal.png`;
-
-export const ibiIntro =
-  "Founded by shooters, for shooters, IBI is a Canadian company that designs, engineers and produces precision barrels and bolt actions driven by a relentless pursuit of excellence. Whether you're on the competition line, in the field, or refining your skills at the range, we build barrels and actions for those who know that every shot counts.";
 
 export const ibiHeadline = "WHEN WINNING MATTERS, COMPROMISE ISN'T AN OPTION.";
 
-export const ibiStory = [
+export const ibiIntro = [
+  "Founded by shooters, for shooters, IBI is a Canadian company that designs, engineers and produces precision barrels and bolt actions driven by a relentless pursuit of excellence. Whether you're on the competition line, in the field, or refining your skills at the range, we build barrels and actions for those who know that every shot counts.",
   "At International Barrels not only do we enjoy making fine barrels, but we enjoy shooting them too!",
   "Our mission is to make the best shooting barrels possible, and get them into your hands in a reasonable and timely manner.",
   "The Custom Nation spent time at Shot Show 2026 which allowed us to have great conversations on the future expansion of their company. The IBI management and ownership consisting of current shooters including Olympians and World Champions so we knew they would be a perfect fit for our plans for the industry in South Africa.",
 ] as const;
 
-/** Deuce 2.0 banner from Zenas asset pack (2400×750). */
-export const ibiDeuceBanner = {
-  src: `${IBI}/deuce-2-0-banner.png`,
-  alt: "IBI Deuce 2.0",
-} as const;
-
-export const ibiBarrelsHeading = "| BARRELS";
-
-export const ibiBarrelsCopy = [
-  "The biggest advancement in precision barrels is not technology or marketing, it is a faultless process built from hours of refinement and a refusal to be tempted to look for easier ways to do it. IBI Precision Systems continues that mantra with a line up of barrels that excel at the highest level of competitive shooting: the Olympics.",
-  "IBI Barrels and actions are currently used by the world’s elite shooting professionals and they continue to build on their expertise by rapidly expanding their production capability to meet a growing demand. The Custom Nation provides an unwavering and committed endorsement for IBI Precision Systems and will stand firm on our belief that IBI Barrels is the new leader in precision barrels.",
+/** Strip below the intro. Winchester and Bergara logos not supplied yet, so they are not shown. */
+export const ibiFitmentHeading = "IBI HAS PREFIT AND DROP IN BARRELS FOR THE FOLLOWING BRANDS:";
+export const ibiFitmentLogos = [
+  { src: `${LOGOS}/tikka.jpg`, alt: "Tikka" },
+  { src: `${LOGOS}/sako.png`, alt: "Sako" },
+  { src: `${LOGOS}/ruger.png`, alt: "Ruger" },
+  { src: `${LOGOS}/remington.png`, alt: "Remington" },
+  { src: `${LOGOS}/cz.png`, alt: "CZ" },
 ] as const;
 
-/** Supplied rifle logos; Winchester + Bergara stay empty. */
-export const ibiCentrefireDropIn: HousePartner[] = [
-  { name: "Tikka", logo: `${IBI_LOGOS}/tikka.jpg` },
-  { name: "Sako", logo: `${IBI_LOGOS}/sako.png` },
-  { name: "Ruger", logo: `${IBI_LOGOS}/ruger.png` },
-  { name: "Winchester" },
-  { name: "Remington", logo: `${IBI_LOGOS}/remington.png` },
-  { name: "Bergara" },
-];
-
-export const ibiTechnicalSpecsHeading = "| Technical Specs";
-
-/** Contour charts for Centrefire — unique assets only (no Mountain Lite). */
-export const ibiCentrefireContours = [
-  {
-    src: `${IBI}/contours/ibi-centrefire-contours-diameters.png`,
-    alt: "IBI Centrefire contours diameters",
-  },
-  {
-    src: `${IBI}/contours/ibi-carbon-blanks-contour-sizes.png`,
-    alt: "IBI carbon blanks contour sizes",
-  },
-] as const;
-
-/** Centrefire Prefit custom-action logos: list not supplied yet — strip is hidden on the page until it is. */
-
-export const ibiRimfireDropInCopy = [
-  "Premium 416R German stainless steel, each barrel is rigorously honed and hand-lapped for custom-level shot-to-shot consistency—no compromise needed.",
-  "Simply drop them into your factory CZ 455/457, Tikka T1X, Ruger 10/22, or Ruger RPR and see your groups shrink immediately",
-] as const;
-
-export const ibiRimfireDropInLogos: HousePartner[] = [
-  { name: "Tikka", logo: `${IBI_LOGOS}/tikka.jpg` },
-  { name: "CZ", logo: `${IBI_LOGOS}/cz.png` },
-  { name: "Ruger", logo: `${IBI_LOGOS}/ruger.png` },
-  { name: "Bergara" },
-];
-
-export const ibiRimfirePrefit = ["Deuce 2.0", "RimX"] as const;
+export const ibiBarrels = {
+  heading: "BARRELS",
+  paragraphs: [
+    "Our dedication to every barrel is clear, starting with the highest quality German 416R stainless steel. Each barrel receives the ultimate treatment: double stress relieving, precise honing on a Sunnen 1600 (to within 0.0001″), and a final hand lapping pass. We proudly offer 5R rifling as standard, with no extra charge for different rifling options. With profiles to cover any situation, and lengths available up to 32″, you get the sub-MOA performance you deserve",
+    "IBI Barrels and actions are currently used by the world’s elite shooting professionals, and they continue to build on their expertise by rapidly expanding their production capability to meet a growing demand. The Custom Nation provides an unwavering and committed endorsement for IBI Precision Systems and will stand firm on our belief that IBI Barrels is the new leader in precision barrels.",
+  ],
+  hero: { src: `${H}/barrels-in-the-field.jpg`, alt: "IBI barrels in the field" },
+  factory: [
+    { src: `${H}/factory-chamber.webp`, alt: "IBI factory: chambering a barrel" },
+    { src: `${H}/factory-lathe.webp`, alt: "IBI factory: barrel blanks on the lathe" },
+    { src: `${H}/factory-cnc.webp`, alt: "IBI factory: CNC machining centre" },
+  ],
+  options: [
+    "Centrefire and Rimfire Barrels",
+    "Various Twist Rates and Contour Options",
+    "Barrel lengths up to 32”",
+    "Finest Stainless steel and Carbon Fiber Options",
+  ],
+  optionsImage: { src: `${H}/barrel-options.png`, alt: "IBI stainless and carbon fiber barrels" },
+  contours: [
+    { src: `${IBI}/contours/ibi-centrefire-contours-diameters.png`, alt: "IBI centrefire contours and diameters" },
+    { src: `${IBI}/contours/ibi-carbon-blanks-contour-sizes.png`, alt: "IBI carbon blank contour sizes" },
+  ],
+};
 
 export const ibiHmbTactical = {
+  id: "hmb-tactical",
   title: "IBI HMB Tactical",
   paragraphs: [
     "Build your custom precision rifle on the HMB Tactical action. Featuring a standard Remington 700 footprint and a robust thick tang, it provides the ultimate foundation for reliability and accuracy.",
     "Every HMB action is machined in-house, featuring wire-EDM’d raceways for ultra-smooth cycling and a precision-engineered design. Whether you’re chasing podiums or big game, the HMB is the foundation you can trust.",
-  ] as const,
+  ],
   photos: [
-    { src: `${IBI}/hmb-tactical-left.png`, caption: "HMB Tactical Left" },
-    { src: `${IBI}/hmb-tactical-nitride.png`, caption: "HMB Tactical Nitride" },
-    { src: `${IBI}/hmb-tactical-satin-blast-right.png`, caption: "HMB Tactical Satin Blast" },
-  ] satisfies HousePhoto[],
+    { src: `${H}/hmb-tactical-c.png`, alt: "IBI HMB Tactical, satin" },
+    { src: `${H}/hmb-tactical-a.png`, alt: "IBI HMB Tactical, nitride" },
+    { src: `${H}/hmb-tactical-b.png`, alt: "IBI HMB Tactical, nitride with port" },
+    { src: `${IBI}/hmb-tactical-satin-blast-right.png`, alt: "IBI HMB Tactical, satin blast" },
+  ],
+  tabs: [
+    {
+      label: "Core Specs",
+      items: [
+        "Precision Geometry: Wire EDM’d bolt raceways and convex bolt face for reliable feeding.",
+        "Versatile Design: Accepts Savage small shank threaded barrels (1 1/16-20 pitch) and flat-faced prefits.",
+        "Custom Fit: Remington 700-based footprint.",
+        "Rugged Reliability: 90-degree bolt throw, Sako/Tikka-style extractor, and silicon chrome firing pin spring.",
+        "Included Accessories: Hard-anodized 20 MOA rail (8-40 screws) and pinned recoil lug.",
+        "User-Friendly: Replaceable bolt handles and notched feed ramp for long-loading cartridges.",
+      ],
+    },
+    {
+      label: "Action & Compatibility",
+      items: [
+        "Remington 700 footprint (compatible with existing stocks, chassis, and triggers).",
+        "Accepts Savage Small Shank threaded barrels (1 1/16-20 thread pitch) and Savage Small Shank flat-faced prefits.",
+        "Wire EDM’d bolt raceway for precision.",
+      ],
+    },
+    {
+      label: "Bolt Assembly",
+      items: [
+        "One-piece, two-lug, 90-degree throw bolt.",
+        "Fluted and nitride-coated.",
+        "Sako/Tikka style extractor.",
+        "Convex bolt face (matches concave chamber face) for easy feeding.",
+        "Silicon chrome firing pin spring and replaceable bolt handles.",
+      ],
+    },
+    {
+      label: "Additional Hardware",
+      items: [
+        "Notched feed ramp for long loading.",
+        "Side bolt stop.",
+        "Hard anodized 20 MOA rail (includes four 8-40 Torx screws).",
+        "Pinned recoil lug included.",
+      ],
+    },
+  ],
 };
-
-export const ibiHmbHunter = {
-  title: "IBI HMB Hunter",
-  paragraphs: [
-    "Build the ultimate lightweight hunting rifle with the HMB Hunter action. Featuring a standard Remington 700 footprint for maximum compatibility with your favorite stocks and chassis, it’s the ideal foundation for your next build. Pair with our carbon barrels for a high-performance, ultra-lightweight setup.",
-    "A Remington 700 footprint action",
-  ] as const,
-  photos: [
-    { src: `${IBI}/hmb-hunter.png`, caption: "HMB Hunter" },
-    { src: `${IBI}/hmb-hunter-nitride.png`, caption: "HMB Hunter Nitride" },
-  ] satisfies HousePhoto[],
-};
-
-export const ibiSpecTabs = [
-  {
-    id: "core-specs",
-    label: "Core Specs",
-    items: [
-      "Precision Geometry: Wire EDM’d bolt raceways and convex bolt face for reliable feeding.",
-      "Versatile Design: Accepts Savage small shank threaded barrels (1 1/16-20 pitch) and flat-faced prefits.",
-      "Custom Fit: Remington 700-based footprint.",
-      "Rugged Reliability: 90-degree bolt throw, Sako/Tikka-style extractor, and silicon chrome firing pin spring.",
-      "Included Accessories: Hard-anodized 20 MOA rail (8-40 screws) and pinned recoil lug.",
-      "User-Friendly: Replaceable bolt handles and notched feed ramp for long-loading cartridges.",
-    ],
-  },
-  {
-    id: "action-compatibility",
-    label: "Action & Compatibility",
-    items: [
-      "Remington 700 footprint (compatible with existing stocks, chassis, and triggers).",
-      "Accepts Savage Small Shank threaded barrels (1 1/16-20 thread pitch) and Savage Small Shank flat-faced prefits.",
-      "Wire EDM’d bolt raceway for precision.",
-    ],
-  },
-  {
-    id: "bolt-assembly",
-    label: "Bolt Assembly",
-    items: [
-      "One-piece, two-lug, 90-degree throw bolt.",
-      "Fluted and nitride-coated.",
-      "Sako/Tikka style extractor.",
-      "Convex bolt face (matches concave chamber face) for easy feeding.",
-      "Silicon chrome firing pin spring and replaceable bolt handles.",
-    ],
-  },
-  {
-    id: "additional-hardware",
-    label: "Additional Hardware",
-    items: [
-      "Notched feed ramp for long loading.",
-      "Side bolt stop.",
-      "Hard anodized 20 MOA rail (includes four 8-40 Torx screws).",
-      "Pinned recoil lug included.",
-    ],
-  },
-] as const;
 
 export const ibiDeuce = {
-  title: "| Deuce 2.0",
+  id: "deuce-2-0",
+  title: "Deuce 2.0",
   intro:
-    "The DEUCE 2.0 is the next evolution of the Ultimatum Deuce full-size 22LR action. Engineered for shooters who demand a robust, reliable, and smooth-cycling rimfire platform, the DEUCE 2.0 retains the versatility of the original Remington 700 footprint while eliminating complicated components for a simpler, more functional design.",
+    "The DEUCE 2.0 is the next evolution of the Ultimatum Deuce full-size 22LR action. Engineered for shooters who demand a robust, reliable, and smooth-cycling rimfire platform, the DEUCE 2.0 retains the versatility of the original Remington 700 footprint while eliminating complicated components for a simpler, more functional design. Key Features:",
   features: [
     "Remington 700 Compatibility: Drops into most 700 chassis and stock systems.",
     "Trigger Versatility: Compatible with most 700 triggers using a trigger hanger.",
@@ -158,79 +124,33 @@ export const ibiDeuce = {
     "Feeding Reliability: Controlled feed design allows snapping over rounds directly in the chamber without damaging extractors.",
     "Fast Action: Three-lug design with a 60-degree bolt throw for rapid cycling.",
     "Custom Fit: Supports AICS pattern rimfire magazines.",
-  ] as const,
+  ],
   photos: [
-    { src: `${IBI}/deuce-2-0-nitride.png`, caption: "Deuce 2.0 Nitride" },
-    { src: `${IBI}/deuce-2-0-nitride-side.png`, caption: "Deuce 2.0 Nitride side" },
-    { src: `${IBI}/deuce-2-0-satin.png`, caption: "Deuce 2.0 Satin" },
-    { src: `${IBI}/deuce-2-0-satin-bolt-side.png`, caption: "Deuce 2.0 Satin Bolt side" },
-  ] satisfies HousePhoto[],
+    { src: `${IBI}/deuce-2-0-nitride.png`, alt: "Deuce 2.0 Nitride" },
+    { src: `${IBI}/deuce-2-0-nitride-side.png`, alt: "Deuce 2.0 Nitride side" },
+    { src: `${IBI}/deuce-2-0-satin.png`, alt: "Deuce 2.0 Satin" },
+    { src: `${IBI}/deuce-2-0-satin-bolt-side.png`, alt: "Deuce 2.0 Satin bolt side" },
+  ],
+  video: "BMPjYmowedc",
 };
 
-export type IbiProductCard = {
-  name: string;
-  category: string;
-  image: string;
-  imageAlt: string;
-};
+/** CTA strip to the Go Custom pages. */
+export const ibiCtaTiles = [
+  { title: "Barreled Actions", href: "/go-custom/barreled-actions", image: `${H}/tile-barreled-actions.png` },
+  { title: "IBI Barrels", href: "/go-custom/barrels", image: `${H}/tile-barrels.png` },
+  { title: "IBI Actions", href: "/go-custom/actions", image: `${H}/tile-actions.png` },
+] as const;
 
-export const ibiActionCards: IbiProductCard[] = [
-  {
-    name: "IBI HMB Hunter",
-    category: "Actions",
-    image: `${IBI}/hmb-hunter.png`,
-    imageAlt: "IBI HMB Hunter",
-  },
-  {
-    name: "IBI HMB Tactical",
-    category: "Actions",
-    image: `${IBI}/hmb-tactical-left.png`,
-    imageAlt: "IBI HMB Tactical",
-  },
-  {
-    name: "IBI Rimfire Deuce 2.0",
-    category: "Actions",
-    image: `${IBI}/deuce-2-0-nitride.png`,
-    imageAlt: "IBI Rimfire Deuce 2.0",
-  },
-];
-
-/** Rimfire barrel cards wired; Centrefire Drop In / Prefit stay empty. */
-export const ibiBarrelCards: IbiProductCard[] = [
-  {
-    name: "Rimfire Drop In",
-    category: "Barrels",
-    image: `${IBI}/ibi-rimfire-drop-in-barrel.png`,
-    imageAlt: "IBI Rimfire Drop In",
-  },
-  {
-    name: "Rimfire Prefit",
-    category: "Barrels",
-    image: `${IBI}/ibi-rimfire-prefit.png`,
-    imageAlt: "IBI Rimfire Prefit",
-  },
-  {
-    name: "Centrefire Drop In",
-    category: "Barrels",
-    image: "",
-    imageAlt: "IBI Centrefire Drop In",
-  },
-  {
-    name: "Centrefire Prefit",
-    category: "Barrels",
-    image: "",
-    imageAlt: "IBI Centrefire Prefit",
-  },
-];
-
-export const ibiCtaButtons = [
-  { label: "Barreled Actions", href: "/go-custom/barreled-actions" },
-  { label: "Build Your Rifle", href: "/customise" },
-  { label: "Current Specials", href: "/specials" },
+export const ibiField = [
+  { src: `${H}/field-competition.jpg`, alt: "IBI barrel on the competition line" },
+  { src: `${H}/field-snow.jpg`, alt: "IBI rifle in the snow" },
+  { src: `${H}/field-indoor.jpg`, alt: "IBI precision rifle on a bipod" },
 ] as const;
 
 /** Quote model choices — names only, no prices. */
 export const ibiQuoteModels = [
-  ...ibiActionCards.map((card) => card.name),
-  ...ibiBarrelCards.map((card) => card.name),
+  "IBI HMB Tactical",
+  "IBI Rimfire Deuce 2.0",
+  "IBI Barrels",
+  "IBI Barreled Action",
 ] as const;

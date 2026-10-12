@@ -19,6 +19,7 @@ import {
   hardyFilms,
   hardyHero,
   hardyHeroImage,
+  hardyCamoFinishes,
   hardyHybridBanner,
   hardyImageSize,
   hardyModels,
@@ -340,6 +341,20 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             {hardyYouTube.label} ↗
           </a>
         </p>
+      </section>
+
+      <section className="hh-camo" aria-labelledby="hh-camo-heading">
+        <h2 id="hh-camo-heading" className="sr-only">Camo finishes</h2>
+        <img
+          src={hardyCamoFinishes}
+          alt="Hardy camo: high-tech ceramic based paints in Carbon, Hybrid, Forest, Tundra and Dusky"
+          loading="lazy"
+          decoding="async"
+          {...hardyImageSize(hardyCamoFinishes)}
+        />
+        <a className="hb-button is-red" href="#quote">
+          Choose your finish
+        </a>
       </section>
 
       <section id="quote" className="hh-quote-wrap" aria-label="Get your quote">

@@ -1,6 +1,6 @@
 import { HomeArcBand } from "@/components/home-arc-band";
 import { HomeBrandsBand } from "@/components/home-brands-band";
-import { HomeSaUsaBand, HomeVisionBand, HomeWhyUsBand } from "@/components/home-story-bands";
+import { HomeFeatureHotspots, HomeGoCustomBand, HomeSaUsaBand, HomeVisionBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { JourneyStrip } from "@/components/journey-strip";
 import { NewsSidebar } from "@/components/news-sidebar";
 import { NewsletterSignup } from "@/components/newsletter-signup";
@@ -73,6 +73,8 @@ export function FullHome() {
         <HomeWhyUsBand />
         <HomeSaUsaBand />
         <JourneyStrip />
+        <HomeGoCustomBand />
+        <HomeFeatureHotspots />
 
         <section className="section wrap news-home">
           <NewsSidebar />

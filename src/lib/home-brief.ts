@@ -20,6 +20,42 @@ export const HOME_WHY_US = {
   ],
 } as const;
 
+/** Big figure shown on each Why Us card (the fact text above stays verbatim underneath). */
+export const HOME_WHY_US_FIGURES = [
+  { figure: "SA", count: 0, icon: "shield" },
+  { figure: "FFL", count: 0, icon: "flag" },
+  { figure: "1000", count: 1000, icon: "file" },
+  { figure: "4 YR", count: 4, icon: "plane" },
+] as const;
+
+/** Homepage hotspot banners before the news (Jonathan, 12 Oct 2026). */
+export const HOME_FEATURE_HOTSPOTS = [
+  { slug: "mdt-hnt26-hotspot", brand: "MDT", href: "/brands/mdt" },
+  { slug: "grayboe-hotspot", brand: "Grayboe", href: "/brands/grayboe" },
+] as const;
+
+/** Go Custom tiles (Jonathan, 12 Oct 2026). */
+export const HOME_GO_CUSTOM = [
+  {
+    title: "Barreled Actions",
+    line: "An action and a barrel, quoted as one piece.",
+    href: "/go-custom/barreled-actions",
+    photo: "/images/ibi/house/barrels-in-the-field.jpg",
+  },
+  {
+    title: "Actions",
+    line: "The heart of a precision rifle.",
+    href: "/go-custom/actions",
+    photo: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg",
+  },
+  {
+    title: "Barrels",
+    line: "Match-grade barrels for the rifle you shoot.",
+    href: "/go-custom/barrels",
+    photo: "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+  },
+] as const;
+
 export const HOME_SA_USA = {
   eyebrow: "SA – USA",
   title: "Cutting out the middlemen.",

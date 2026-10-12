@@ -1,5 +1,65 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-react";
+import { HotspotBannerView } from "@/components/hotspot-banner";
 import { Link } from "@/components/site-chrome";
-import { HOME_SA_USA, HOME_VISION, HOME_WHY_US } from "@/lib/home-brief";
+import { HOME_FEATURE_HOTSPOTS, HOME_GO_CUSTOM, HOME_SA_USA, HOME_VISION, HOME_WHY_US, HOME_WHY_US_FIGURES } from "@/lib/home-brief";
+import { asPublishedHotspotBanners, staticHotspotBanners } from "@/lib/hotspot-banner";
+import { usePublishedContent } from "@/lib/use-published-content";
+
+const WHY_ICONS = { shield: ShieldCheck, flag: BadgeCheck, file: FileCheck2, plane: Plane } as const;
+
+/** True once the element has scrolled into view (always true without IntersectionObserver). */
+function useInView<T extends Element>() {
+  const ref = useRef<T | null>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+
+/** Counts up to `to` once visible; shows the final number straight away for reduced motion. */
+function CountUp({ to, run, suffix = "" }: { to: number; run: boolean; suffix?: string }) {
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    if (!run) return;
+    if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setN(to);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1400);
+      setN(Math.round(to * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    setN(0);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [run, to]);
+  return (
+    <>
+      {n}
+      {suffix}
+    </>
+  );
+}
 
 export function HomeVisionBand() {
   return (
@@ -17,20 +77,99 @@ export function HomeVisionBand() {
 }
 
 export function HomeWhyUsBand() {
-  const facts = HOME_WHY_US.facts;
+  const [ref, seen] = useInView<HTMLElement>();
+  const lead = HOME_WHY_US.lead.split(" ");
   return (
-    <section className="home-why-band" aria-label="Why us">
-      <div className="wrap home-why-inner">
-        <div className="eyebrow">
-          <span className="red-line" />
-          {HOME_WHY_US.eyebrow}
+    <section ref={ref} className={`home-why-band home-why-v2${seen ? " is-in" : ""}`} aria-labelledby="home-why-heading">
+      <div className="wrap home-why-v2-inner">
+        <div className="home-why-v2-head">
+          <p className="home-why-v2-eyebrow">
+            <span aria-hidden="true" />
+            {HOME_WHY_US.eyebrow}
+          </p>
+          <h2 id="home-why-heading" className="home-why-v2-lead">
+            <span className="is-red">{lead[0]}</span> {lead.slice(1).join(" ")}
+          </h2>
         </div>
-        <p className="home-why-lead">{HOME_WHY_US.lead}</p>
-        <ul className="home-why-facts">
-          {facts.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
+        <ul className="home-why-v2-cards">
+          {HOME_WHY_US.facts.map((fact, index) => {
+            const meta = HOME_WHY_US_FIGURES[index];
+            const Icon = WHY_ICONS[meta?.icon ?? "shield"];
+            const suffix = meta?.figure.replace(/^\d+/, "") ?? "";
+            return (
+              <li key={fact} style={{ ["--i" as string]: index }}>
+                <Icon className="home-why-v2-icon" size={26} strokeWidth={1.6} aria-hidden="true" />
+                <span className="home-why-v2-figure" aria-hidden="true">
+                  {meta?.count ? <CountUp to={meta.count} run={seen} suffix={suffix} /> : meta?.figure}
+                </span>
+                <span className="home-why-v2-fact">{fact}</span>
+              </li>
+            );
+          })}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/** MDT and Grayboe hotspot banners before the news. Published CMS banners win; seed artwork is the fallback. */
+export function HomeFeatureHotspots() {
+  const { hotspotBanners } = usePublishedContent();
+  const published = asPublishedHotspotBanners(hotspotBanners ?? []);
+  const seeds = staticHotspotBanners();
+  const items = HOME_FEATURE_HOTSPOTS.flatMap((feature) => {
+    const banner = published.find((b) => b.slug === feature.slug) ?? seeds.find((b) => b.slug === feature.slug);
+    return banner ? [{ ...feature, banner }] : [];
+  });
+  if (!items.length) return null;
+  return (
+    <section className="home-feature-hotspots" aria-label="Featured">
+      {items.map((item) => (
+        <div key={item.slug} className="home-feature-hotspot">
+          <HotspotBannerView banner={item.banner} />
+          <div className="wrap home-feature-hotspot-foot">
+            <span>Featured · {item.brand}</span>
+            <Link href={item.href}>
+              Explore {item.brand} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** Three Go Custom tiles. */
+export function HomeGoCustomBand() {
+  const [ref, seen] = useInView<HTMLElement>();
+  return (
+    <section ref={ref} className={`home-go-custom${seen ? " is-in" : ""}`} aria-labelledby="home-go-custom-heading">
+      <div className="wrap">
+        <div className="home-go-custom-head">
+          <p className="home-why-v2-eyebrow is-dark">
+            <span aria-hidden="true" />
+            GO CUSTOM
+          </p>
+          <h2 id="home-go-custom-heading">Build it from the parts up.</h2>
+        </div>
+        <div className="home-go-custom-grid">
+          {HOME_GO_CUSTOM.map((tile, index) => (
+            <Link key={tile.href} className="home-go-custom-tile" href={tile.href} style={{ ["--i" as string]: index }}>
+              <img src={encodeURI(tile.photo)} alt="" loading="lazy" decoding="async" width={960} height={1200} />
+              <span className="home-go-custom-shade" aria-hidden="true" />
+              <span className="home-go-custom-num" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <span className="home-go-custom-copy">
+                <span className="home-go-custom-title">{tile.title}</span>
+                <span className="home-go-custom-line">{tile.line}</span>
+                <span className="home-go-custom-cta">
+                  See options <ArrowRight size={16} aria-hidden="true" />
+                </span>
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );

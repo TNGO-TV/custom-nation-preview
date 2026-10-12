@@ -28,6 +28,7 @@ import {
   hardyQuoteColours,
   hardyQuoteModels,
   hardySlogan,
+  hardyYouTube,
   type HardyModel,
 } from "@/lib/hardy-house";
 import type { Brand } from "@/lib/catalogue";
@@ -41,11 +42,23 @@ function ModelBand({ model, tone }: { model: HardyModel; tone: "white" | "light"
       <div className="hh-model-copy">
         <img className="hh-model-logo" src={encodeURI(model.logo)} alt="" aria-hidden="true" loading="lazy" decoding="async" {...hardyImageSize(model.logo)} />
         <BarHeading>{model.headline}</BarHeading>
+        {model.chips?.length ? (
+          <ul className="hh-chips">
+            {model.chips.map((chip) => (
+              <li key={chip}>{chip}</li>
+            ))}
+          </ul>
+        ) : null}
         <div className="hb-copy">
           {model.intro.map((paragraph) => (
             <p key={paragraph.slice(0, 32)}>{paragraph}</p>
           ))}
         </div>
+        {model.film ? (
+          <a className="hb-button is-red hh-film-button" href={model.film.url} target="_blank" rel="noopener noreferrer">
+            {model.film.label}
+          </a>
+        ) : null}
       </div>
       <div className="hh-model-media">
         <PhotoCarousel slides={slides} label={`${model.headline} photos`} />
@@ -245,7 +258,7 @@ function HardyQuote({ brandSlug }: { brandSlug: string }) {
             </p>
           ) : null}
           <button type="submit" className="button red" disabled={!signedIn || loading || busy}>
-            {busy ? "Sending…" : "Submit"}
+            {busy ? "Sending…" : "SUBMIT NOW"}
           </button>
         </form>
       )}
@@ -322,6 +335,11 @@ export function HardyHouse({ brand }: { brand: Brand }) {
             <FilmPlayer key={film.url} item={film} />
           ))}
         </div>
+        <p className="hh-class-more">
+          <a href={hardyYouTube.url} target="_blank" rel="noopener noreferrer">
+            {hardyYouTube.label} ↗
+          </a>
+        </p>
       </section>
 
       <section id="quote" className="hh-quote-wrap" aria-label="Get your quote">

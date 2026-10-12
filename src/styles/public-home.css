@@ -11,7 +11,7 @@
   -webkit-hyphens: none;
 }
 
-.public-home p {
+.public-home :where(.public-section, .home-mantra) p {
   max-width: none;
   margin: 0;
   color: #686b60;
@@ -22,9 +22,7 @@
   word-break: normal;
 }
 
-.public-home h1,
-.public-home h2,
-.public-home h3 {
+.public-home :where(.public-section, .home-mantra) :is(h1, h2, h3) {
   color: #242722;
   font-weight: 600;
   font-stretch: condensed;

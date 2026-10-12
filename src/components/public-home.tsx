@@ -1,315 +1,251 @@
-import { useState } from "react";
-import { GeneralEnquiryForm } from "@/components/general-enquiry-form";
-import { NewsletterSignup } from "@/components/newsletter-signup";
-import { Link, SiteFooter, SiteHeader, SiteSocials } from "@/components/site-chrome";
+import type { ComponentType } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BadgePercent, Timer, Users, Zap, type LucideProps } from "lucide-react";
+import { ClientJourneyTracker } from "@/components/client-journey-tracker";
+import { HouseNewsletter } from "@/components/house-blocks";
+import { HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
+import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
-import { usePublishedContent } from "@/lib/use-published-content";
+import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
+import { articleDate, type Article } from "@/lib/news";
+
+/**
+ * Public homepage (what visitors see while the launch gate is on).
+ * Built frame-for-frame from Figma "Homepage • Desktop" (345:486), 12 Oct 2026:
+ * Arrival → Mantra → Our brands → Why us v2 → SA – USA → What this means → The client journey
+ * → Go Custom → MDT and Grayboe hotspots → In the news → Contact invitation → Newsletter → Footer.
+ */
 
 export const PUBLIC_HEADLINE = "CUSTOM NATION. BUILT ON EXCELLENCE.";
 export const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.";
 
-const PUBLIC_MANTRA = [
-  "Our mantra has not changed no matter who tries to deter us: Break the market. Positively.",
-  "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.",
-] as const;
+const HERO = {
+  eyebrow: "A JOURNEY TO SOUTH AFRICA. 8 COUNTRIES. ONE VISION",
+  lines: ["CUSTOM NATION.", "BUILT ON", "EXCELLENCE."],
+  lede: "Rooted in South Africa. Connected to the world.",
+  cta: "Explore our brands",
+  strip: ["HARDY", "GRAYBOE", "KROSEG", "MDT", "ARC", "IBI", "VOERE", "HST", "FALCON"],
+} as const;
 
-const PUBLIC_JOURNEY =
-  "We have implemented a complete tracking system right into your own client portal. Every order has a trackable journey from the USA, Europe or New Zealand to South Africa, with updates as we get them. Clients can upload paperwork for the licence application.";
+/* Copy: Jonathan's homepage brief, 9 Oct 2026 (verbatim; spelling fixes approved). */
+const MANTRA = "Our mantra has not changed no matter who tries to deter us: Break the market. Positively.";
+const INTRODUCTION =
+  "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.";
 
-const PUBLIC_JOURNEY_STAGES = [
-  { id: "export-permit", label: "Export Permit Approved, Phoenix, Arizona", flash: false },
-  { id: "order-lax", label: "Order at LAX", flash: true },
-  { id: "awaiting-flights", label: "Awaiting Flights", flash: false },
-  { id: "or-tambo", label: "OR Tambo International", flash: false },
-  { id: "waiting-arrival", label: "Waiting for Order Arrival", flash: false },
-] as const;
+const BRAND_TILES: { slug: HomeBrandSlug; name: string }[] = [
+  { slug: "hardy", name: "Hardy Rifles" },
+  { slug: "grayboe", name: "Grayboe Rifle Stocks" },
+  { slug: "kroseg", name: "Kroseg Precision" },
+  { slug: "mdt", name: "MDT" },
+  { slug: "american-rifle-company", name: "American Rifle Company" },
+  { slug: "international-barrels", name: "IBI Precision Systems" },
+  { slug: "voere", name: "Voere Rifles" },
+  { slug: "hst-mechanik", name: "HST Mechanik" },
+  { slug: "falcon-optics", name: "Falcon Optical Systems" },
+];
 
-const PUBLIC_MARKET = [
-  "1 Million Product SKU's. One API. The Best Price Available.",
-  "Custom Nation as part of The Tactical Nation, Inc has been nominated to lead an ambitious international collaboration that provides South Africa the opportunity to purchase directly from the USA. We have API keys from 19 of the largest distributors in the USA and through our collaboration with Tervory AI will launch a live and up to date store front right here.",
-  "All prices will factor in delivery, duties, logistics and will present a set price which we are aiming to be 15-35% cheaper at any given time.",
-] as const;
+const SA_USA = [
+  "The Custom Nation spent 18 months in pursuit of cutting out the middlemen like Easy Export and get our very own FFL registered. We did this so we are able to drive down the costs of goods and continue our pursuit of bringing this market genuinely fair pricing.",
+  "We now have our own API keys straight from the USA’s biggest distributors and these feeds will soon be live on the SA – USA page where customers will be able to purchase ANY brand they wish and we will facilitate the import from start to finish.",
+];
 
-const PUBLIC_MARKET_PUNCH = "NO MIDDLE ANYONE. NO PRICE GOUGING. NO MONOPOLY.";
-const PUBLIC_NEWS_SLOTS = 3;
-const PUBLIC_PRETORIA = "71 Louis Trichardt Street, Parktown Estates, Pretoria";
+type Point = { text: string; Icon: ComponentType<LucideProps> };
 
-const PUBLIC_BRAND_TILES = [
-  { slug: "hardy", name: "Hardy", photo: "/images/brand-photography/hardy/carbon-hunter.jpg" },
-  { slug: "grayboe", name: "Grayboe", photo: "/images/brands/heroes/Grayboe.jpeg" },
-  { slug: "kroseg", name: "Kroseg", photo: "/images/kroseg/kroseg-precision-stock-colour-hero.jpg" },
-  { slug: "mdt", name: "MDT", photo: "/images/brands/mdt/drt/DRT-Lifestyle.webp" },
-  { slug: "american-rifle-company", name: "ARC", photo: "/images/brand-heroes/american-rifle-company.jpeg" },
-  { slug: "international-barrels", name: "IBI", photo: "/images/ibi/deuce-hero.jpg" },
-  { slug: "voere", name: "VOERE", photo: "/images/brand-heroes/voere-rifles.jpeg" },
-  { slug: "hst-mechanik", name: "HST", photo: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg" },
-  { slug: "falcon-optics", name: "Falcon", photo: "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg" },
-] as const;
+const WHAT_THIS_MEANS: Point[] = [
+  { text: "15-30% lower pricing", Icon: BadgePercent },
+  { text: "Rapidly better delivery times", Icon: Timer },
+  { text: "The shake up needed in this industry", Icon: Zap },
+  { text: "You being part of change", Icon: Users },
+];
 
-const READY_TILES = [
-  { name: "Full Rifle", href: "/customise", photo: "/images/brands/hardy/hybrid/Hardy_CASO_SamY_2024-18.jpg" },
-  { name: "Barrelled Actions", href: "/go-custom/barreled-actions", photo: "/images/ibi/deuce-hero.jpg" },
-  { name: "Rifle Stocks", href: "", photo: "/images/brands/heroes/Grayboe.jpeg" },
-] as const;
+const CLIENT_JOURNEY =
+  "We have implemented a complete tracking system right into your own client portal! Every order made will have a trackable journey from the USA, Europe or New Zealand to South Africa. The journey will include immediate updates as we get them so clients are kept up to date. We have also added a stage where clients can upload ALL paperwork to get your licence applications paperwork going too!";
 
-const MARKET_PHOTO = "/images/brand-photography/grayboe/halo-field.jpg";
-const CONNECT_PHOTO = "/images/brand-photography/hardy/carbon-hunter.jpg";
-const PUBLIC_CONNECT =
-  "Exclusive partnerships. A South African identity.";
-const PUBLIC_PORTAL_NEXT = "Awaiting Flights";
+const CONTACT = {
+  eyebrow: "START A CONVERSATION",
+  title: ["YOUR NEXT CONNECTION", "STARTS HERE."],
+  body: "A question about a partner brand, a build or an order? Tell us what you have in mind.",
+  email: "sales@customnation.co.za",
+  phone: "+27 68 637 3249",
+  tel: "+27686373249",
+} as const;
 
-function SectionTitle({ children }: { children: string }) {
+const CN_ICON = "/images/custom-nation-precision-rifle-works.png";
+
+function SectionTitle({ children, id }: { children: string; id?: string }) {
   return (
-    <h2 className="public-section-title">
+    <h2 className="public-section-title" id={id}>
       <span className="title-rule" aria-hidden="true" />
       {children}
     </h2>
   );
 }
 
-function JourneyStages({ className }: { className?: string }) {
+/** A picture in a fixed-shape well. Without a file it renders a neutral well of the right shape. */
+function ImageWell({ image, className, eager }: { image: HomeImage; className?: string; eager?: boolean }) {
+  const cls = className ? `home-well ${className}` : "home-well";
+  if (!image.src) return <span className={`${cls} is-empty`} role="img" aria-label={image.alt} />;
   return (
-    <div className={className ? `public-journey-stages ${className}` : "public-journey-stages"}>
-      {PUBLIC_JOURNEY_STAGES.map((stage) => (
-        <div key={stage.id} className={stage.flash ? "public-stage is-flash" : "public-stage"}>
-          <span className="public-stage-mark" aria-hidden="true">
-            {stage.flash ? <span className="public-flash-dot" /> : null}
-          </span>
-          <span>{stage.label}</span>
-        </div>
-      ))}
-    </div>
+    <span className={cls}>
+      <img
+        src={encodeURI(image.src)}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </span>
   );
 }
 
-function PartnershipTalk() {
-  const [open, setOpen] = useState(false);
+function NewsBlock({ articles }: { articles: readonly Article[] }) {
+  const [lead, ...rest] = articles;
+  const stacked = rest.slice(0, 3);
+  if (!lead) return null;
   return (
-    <>
-      <button className="button sage" type="button" onClick={() => setOpen(true)}>
-        Talk partnerships
-      </button>
-      {open ? (
-        <div className="public-enquiry-layer">
-          <button
-            className="public-enquiry-scrim"
-            type="button"
-            aria-label="Close enquiry"
-            onClick={() => setOpen(false)}
-          />
-          <div
-            className="public-enquiry-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="partnership-enquiry-title"
-          >
-            <div className="public-enquiry-head">
-              <h3 id="partnership-enquiry-title">Talk partnerships</h3>
-              <button className="text-link" type="button" onClick={() => setOpen(false)}>
-                Close
-              </button>
-            </div>
-            <GeneralEnquiryForm compact embedded defaultSubject="Partnerships" />
-          </div>
-        </div>
-      ) : null}
-    </>
+    <section className="public-section home-news" aria-labelledby="home-news-title">
+      <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>
+      <div className="home-news-grid">
+        <Link className="home-news-lead" href={`/news/${lead.slug}`}>
+          <ImageWell image={{ src: lead.image || null, alt: lead.name, width: 1600, height: 900 }} className="home-news-lead-photo" />
+          <time dateTime={lead.publishedAt}>{articleDate(lead.publishedAt)}</time>
+          <h3>{lead.name}</h3>
+          {lead.description ? <p>{lead.description}</p> : null}
+        </Link>
+        <ul className="home-news-stack">
+          {stacked.map((article) => (
+            <li key={article.slug}>
+              <Link href={`/news/${article.slug}`}>
+                <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
+                <span>
+                  <time dateTime={article.publishedAt}>{articleDate(article.publishedAt)}</time>
+                  <h3>{article.name}</h3>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
-function PhotoTile({
-  name,
-  photo,
-  href,
-}: {
-  name: string;
-  photo: string;
-  href?: string;
-}) {
-  const inner = (
-    <>
-      <span className="home-brand-photo">
-        <img src={photo} alt="" width={640} height={400} />
-      </span>
-      <h3>{name}</h3>
-    </>
-  );
-  if (!href) {
-    return <div className="home-brand-tile">{inner}</div>;
-  }
+export function PublicHome({ articles = [] }: { articles?: readonly Article[] }) {
   return (
-    <Link className="home-brand-tile" href={href}>
-      {inner}
-    </Link>
-  );
-}
-
-export function PublicHome() {
-  const { articles } = usePublishedContent();
-  const newsSlots = Array.from({ length: PUBLIC_NEWS_SLOTS }, (_, index) => articles[index] ?? null);
-  return (
-    <div className="public-home">
+    <div className="public-home hf">
       <SiteHeader overlay />
       <main id="main">
-        <section className="public-hero" aria-label="Custom Nation">
-          <img
-            className="public-hero-image"
-            src={HOUSE_HERO}
-            alt="Rifle in country"
-            fetchPriority="high"
-            width={1600}
-            height={1067}
-          />
-          <div className="public-hero-shade" />
-          <div className="public-hero-copy">
-            <h1>
-              <span className="title-rule" aria-hidden="true" />
-              CUSTOM NATION.
+        <section className="hf-hero" aria-labelledby="hf-hero-title">
+          <img className="hf-hero-image" src={HOUSE_HERO} alt="Hunter with a rifle in the bush" fetchPriority="high" width={1800} height={1201} />
+          <div className="hf-hero-shade" aria-hidden="true" />
+          <div className="hf-hero-copy">
+            <p className="hf-hero-eyebrow">{HERO.eyebrow}</p>
+            <h1 id="hf-hero-title">
+              {HERO.lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </h1>
-            <p className="public-hero-lede">Built on excellence.</p>
-            <Link className="button sage" href="/customise">
-              Build a rifle
-            </Link>
+            <p className="hf-hero-lede">{HERO.lede}</p>
+            <a className="hf-hero-cta" href="#our-brands">
+              {HERO.cta} <ArrowRight size={16} aria-hidden="true" />
+            </a>
+            <a className="hf-hero-down" href="#home-mantra-title" aria-label="Scroll down">
+              <ArrowDown size={16} aria-hidden="true" />
+            </a>
           </div>
         </section>
+        <p className="hf-strip" aria-label={PUBLIC_BRAND_LINE}>
+          {HERO.strip.join(" · ")}
+        </p>
 
-        <section className="public-section public-standard" aria-label="A shared standard">
-          <SectionTitle>A SHARED STANDARD</SectionTitle>
-          <div className="public-standard-copy">
-            {PUBLIC_MANTRA.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
-          </div>
+        <section className="home-mantra" aria-labelledby="home-mantra-title">
+          <img className="home-mantra-icon" src={CN_ICON} alt="" width={72} height={72} />
+          <h2 id="home-mantra-title">{MANTRA}</h2>
+          <p>{INTRODUCTION}</p>
         </section>
 
-        <section className="public-section public-brands" aria-label="Our brands">
-          <SectionTitle>OUR BRANDS</SectionTitle>
-          <div className="public-brand-grid">
-            {PUBLIC_BRAND_TILES.map((tile) => (
-              <PhotoTile
-                key={tile.slug}
-                name={tile.name}
-                photo={tile.photo}
-                href={`/brands/${tile.slug}`}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section className="public-section public-ready" aria-label="Get ready for 2027  Great Specials Now Available">
-          <SectionTitle>GET READY FOR 2027  Great Specials Now Available</SectionTitle>
-          <div className="public-brand-grid public-ready-grid">
-            {READY_TILES.map((tile) => (
-              <PhotoTile
-                key={tile.name}
-                name={tile.name}
-                photo={tile.photo}
-                href={tile.href || undefined}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section className="public-section public-journey" aria-label="The client journey">
-          <div className="public-journey-copy">
-            <SectionTitle>CLIENT JOURNEY</SectionTitle>
-            <p>{PUBLIC_JOURNEY}</p>
-            <JourneyStages />
-          </div>
-          <div className="public-journey-frame">
-            <article className="public-portal-card" aria-label="Client portal">
-              <dl className="public-portal-meta">
-                <div>
-                  <dt>Order number</dt>
-                  <dd>CN-0001</dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd>Order at LAX</dd>
-                </div>
-              </dl>
-              <dl className="public-portal-next">
-                <div>
-                  <dt>Next update</dt>
-                  <dd>{PUBLIC_PORTAL_NEXT}</dd>
-                </div>
-              </dl>
-            </article>
-          </div>
-        </section>
-
-        <section className="public-section public-market" aria-label="A market now open">
-          <div className="public-market-frame">
-            <img className="public-market-photo" src={MARKET_PHOTO} alt="" width={960} height={640} />
-          </div>
-          <div className="public-market-inner">
-            <SectionTitle>A MARKET NOW OPEN</SectionTitle>
-            {PUBLIC_MARKET.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
-            <p className="public-market-punch">{PUBLIC_MARKET_PUNCH}</p>
-            <Link className="button sage" href="/news">
-              READ MORE
-            </Link>
-          </div>
-        </section>
-
-        <section className="public-section public-connect" aria-label="Let’s build a connection">
-          <div className="public-connect-copy">
-            <SectionTitle>LETS BUILD A CONNECTION</SectionTitle>
-            <p>{PUBLIC_CONNECT}</p>
-            <ul className="public-connect-lines">
-              <li>Brand and distribution enquiries</li>
-              <li>Retail and business enquiries</li>
-            </ul>
-            <PartnershipTalk />
-          </div>
-          <div className="public-connect-frame">
-            {CONNECT_PHOTO ? (
-              <img className="public-connect-photo" src={CONNECT_PHOTO} alt="" width={960} height={640} />
-            ) : null}
-          </div>
-        </section>
-
-        {/* BEYOND THE GEAR stays off the page. */}
-        <section className="public-section public-beyond" hidden aria-hidden="true" />
-
-        <section className="public-section public-everyday" aria-label="Out there. In everyday">
-          <SectionTitle>OUT THERE. IN EVERYDAY</SectionTitle>
-          <div className="public-brand-grid">
-            {newsSlots.map((article, index) =>
-              article ? (
-                <Link key={article.slug} className="home-brand-tile" href={`/news/${article.slug}`}>
-                  <span className="home-brand-photo">
-                    {article.image ? (
-                      <img src={article.image} alt="" width={640} height={400} loading="lazy" />
-                    ) : null}
-                  </span>
-                  <h3>{article.name}</h3>
+        <section id="our-brands" className="public-section hf-brands" aria-labelledby="home-brands-title">
+          <SectionTitle id="home-brands-title">OUR BRANDS</SectionTitle>
+          <ul className="hf-brands-grid">
+            {BRAND_TILES.map((tile) => (
+              <li key={tile.slug}>
+                <Link className="home-brand-card" href={`/brands/${tile.slug}`}>
+                  <ImageWell image={HOME_IMAGES.brands[tile.slug]} className="home-brand-card-photo" />
+                  <h3>{tile.name}</h3>
                 </Link>
-              ) : (
-                <div key={`empty-${index}`} className="home-brand-tile is-empty" aria-hidden="true">
-                  <span className="home-brand-photo" />
-                </div>
-              ),
-            )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <HomeWhyUsBand />
+
+        <section className="public-section hf-sa-usa" aria-labelledby="home-sa-usa-title">
+          <SectionTitle id="home-sa-usa-title">SA – USA</SectionTitle>
+          <div className="home-two-col">
+            {SA_USA.map((paragraph) => (
+              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+            ))}
           </div>
         </section>
 
-        <section className="public-section public-next" aria-label="Your next connection">
-          <div className="public-next-inner">
-            <SectionTitle>YOUR NEXT CONNECTION</SectionTitle>
-            <div className="public-next-grid">
-              <NewsletterSignup hideCopy />
-              <div className="public-next-contact">
-                <a href="tel:+27686373249">+27 68 637 3249</a>
-                <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
-                <address>{PUBLIC_PRETORIA}</address>
-                <SiteSocials />
-              </div>
-            </div>
-          </div>
+        <section className="public-section home-means" aria-labelledby="home-means-title">
+          <SectionTitle id="home-means-title">WHAT THIS MEANS</SectionTitle>
+          <ul className="home-means-list">
+            {WHAT_THIS_MEANS.map(({ text, Icon }) => (
+              <li key={text}>
+                <span className="home-icon" aria-hidden="true">
+                  <Icon size={26} strokeWidth={1.75} />
+                </span>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        <section className="public-section home-journey" aria-labelledby="home-journey-title">
+          <SectionTitle id="home-journey-title">THE CLIENT JOURNEY</SectionTitle>
+          <p className="home-journey-copy">{CLIENT_JOURNEY}</p>
+          <ClientJourneyTracker />
+        </section>
+
+        <HomeGoCustomBand />
+        <HomeFeatureHotspots />
+
+        <NewsBlock articles={articles} />
+
+        <section className="hf-contact" aria-labelledby="hf-contact-title">
+          <div className="hf-contact-copy">
+            <p className="hf-contact-eyebrow">{CONTACT.eyebrow}</p>
+            <h2 id="hf-contact-title">
+              {CONTACT.title.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </h2>
+            <p>{CONTACT.body}</p>
+          </div>
+          <dl className="hf-contact-lines">
+            <div>
+              <dt>WRITE TO US</dt>
+              <dd>
+                <a href={`mailto:${CONTACT.email}`}>
+                  {CONTACT.email} <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>CALL US</dt>
+              <dd>
+                <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        {/* Same newsletter band as the brand pages; .hb-page supplies its tokens. */}
+        <div className="hb-page hf-newsletter">
+          <HouseNewsletter />
+        </div>
       </main>
       <SiteFooter />
     </div>

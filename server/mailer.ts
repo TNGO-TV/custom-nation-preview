@@ -60,6 +60,21 @@ export async function notifyStaff(subject: string, lines: string[]): Promise<Mai
   }
 }
 
+/** Staff alert with a full HTML body (quote requests). Best effort, like notifyStaff. */
+export async function notifyStaffMail(mail: { subject: string; text: string; html: string }): Promise<MailResult> {
+  if (!mailConfigured()) return { ok: false, error: "Mail is not configured." };
+  try {
+    return await sendMail({
+      to: staffNotifyAddresses(),
+      subject: `[Custom Nation] ${mail.subject}`.slice(0, 200),
+      text: mail.text,
+      html: mail.html,
+    });
+  } catch {
+    return { ok: false, error: "Mail could not be sent." };
+  }
+}
+
 export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
 }

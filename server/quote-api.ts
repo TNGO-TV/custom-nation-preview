@@ -5,7 +5,8 @@ import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 import { canRequestQuotes, publicClient, sessionClient as signedInClient } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
-import { notifyStaff, sendMail } from "./mailer";
+import { notifyStaff, notifyStaffMail, sendMail } from "./mailer";
+import { staffQuoteEmail } from "../src/lib/quote-mail";
 
 type QuoteRow = {
   id: string;
@@ -657,12 +658,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
   }
   const reference = quote.id.slice(0, 8).toUpperCase();
   const summary = quoteSummary(quote);
-  await notifyStaff(`New quote request ${reference} from ${portal.name}`, [
-    `${portal.name} (${portal.email}${portal.phone ? `, +${portal.phone}` : ""}) asked for a quote.`,
-    summary ? `Items: ${summary}` : "",
-    quote.message ? `Note: ${quote.message}` : "",
-    odooNote,
-  ]);
+  await notifyStaffMail(staffQuoteEmail(quote, [odooNote]));
   try {
     await sendMail({
       to: portal.email,
@@ -672,6 +668,8 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
         "",
         `Thanks, we\u2019ve received your quote request ${reference}${summary ? ` for ${summary}` : ""}.`,
         "The team will prepare your quotation and you\u2019ll see it in your client space at https://customnation.co.za/account.",
+        "",
+        "Questions? Email sales@customnation.co.za or WhatsApp +27 68 637 3249.",
         "",
         "Custom Nation",
       ].join("\n"),

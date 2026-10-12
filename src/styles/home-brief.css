@@ -400,13 +400,11 @@
   line-height: 0.9; color: #fcfaf4; font-variant-numeric: tabular-nums;
 }
 .home-why-v2-fact { font: 600 16px/1.45 "CN Figma Sans", Arial, sans-serif; color: #d9dbcf; }
-.home-why-v2 .home-why-v2-head, .home-why-v2 .home-why-v2-cards li { opacity: 0; transform: translateY(24px); }
-.home-why-v2.is-in .home-why-v2-head { opacity: 1; transform: none; transition: opacity 0.7s ease, transform 0.7s ease; }
-.home-why-v2.is-in .home-why-v2-cards li {
-  opacity: 1; transform: none;
-  transition: opacity 0.6s ease calc(0.15s + var(--i) * 0.12s), transform 0.6s ease calc(0.15s + var(--i) * 0.12s), border-color 0.35s, background 0.35s;
-}
-.home-why-v2.is-in .home-why-v2-cards li:hover { transform: translateY(-6px); }
+/* Entrance uses `translate` + opacity keyframes; hover uses `transform`, so the stagger delay never slows the hover. */
+@keyframes home-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+.home-why-v2 .home-why-v2-head, .home-why-v2 .home-why-v2-cards li, .home-go-custom .home-go-custom-tile { opacity: 0; }
+.home-why-v2.is-in .home-why-v2-head { animation: home-rise 0.7s ease both; }
+.home-why-v2.is-in .home-why-v2-cards li { animation: home-rise 0.6s ease calc(0.15s + var(--i) * 0.12s) both; }
 
 /* ===== Go Custom tiles ===== */
 .home-go-custom { background: #f2efe7; padding: 110px 0; }
@@ -440,8 +438,7 @@
 .home-go-custom-tile:hover .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0) 20%, rgba(15, 17, 14, 0.92) 100%); }
 .home-go-custom-tile:hover .home-go-custom-cta { gap: 16px; background: #8d2824; }
 .home-go-custom-tile:focus-visible { outline: 3px solid #ad322c; outline-offset: 3px; }
-.home-go-custom .home-go-custom-tile { opacity: 0; transform: translateY(28px); }
-.home-go-custom.is-in .home-go-custom-tile { opacity: 1; transform: none; transition: opacity 0.7s ease calc(var(--i) * 0.12s), transform 0.7s ease calc(var(--i) * 0.12s); }
+.home-go-custom.is-in .home-go-custom-tile { animation: home-rise 0.7s ease calc(var(--i) * 0.12s) both; }
 
 /* ===== Feature hotspots (MDT, Grayboe) before the news ===== */
 .home-feature-hotspots { background: #0f110e; display: grid; gap: 0; }
@@ -467,13 +464,19 @@
   .home-go-custom-tile { aspect-ratio: 4 / 3; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-why-v2 .home-why-v2-head, .home-why-v2 .home-why-v2-cards li, .home-go-custom .home-go-custom-tile { opacity: 1; transform: none; transition: none; }
+  .home-why-v2 .home-why-v2-head, .home-why-v2 .home-why-v2-cards li, .home-go-custom .home-go-custom-tile { opacity: 1; animation: none; }
+  .home-why-v2-cards li { transition: none; }
   .home-go-custom-tile img { transition: none; }
 }
 /* The banner's own title bar repeats the footer here; keep only its Show/Hide products button when pins exist. */
 .home-feature-hotspot .hotspot-banner-bar p { display: none; }
 .home-feature-hotspot .hotspot-banner-bar:not(:has(button)) { display: none; }
-.home-feature-hotspot .hotspot-banner-bar { background: #0f110e; justify-content: flex-end; }
+.home-feature-hotspot .hotspot-banner-bar {
+  width: min(1360px, calc(100% - 112px)); margin: 0 auto; padding: 14px 0; justify-content: flex-end;
+}
+.home-feature-hotspot .hotspot-banner-bar button { color: #fcfaf4; border-color: rgba(252, 250, 244, 0.45); }
+.home-feature-hotspot .hotspot-banner-bar button:hover { border-color: #fcfaf4; }
+@media (max-width: 760px) { .home-feature-hotspot .hotspot-banner-bar { width: calc(100% - 40px); } }
 .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0.05) 40%, rgba(15, 17, 14, 0.9) 100%); }
 .home-go-custom-tile:hover .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0) 35%, rgba(15, 17, 14, 0.92) 100%); }
 .home-go-custom-num, .home-go-custom-title { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }

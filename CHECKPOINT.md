@@ -1,3 +1,12 @@
+# Checkpoint — quote flow sorted — 12 October 2026 (PR #80)
+
+- **Operations + client portal:** every part and choice on its own labelled line (`src/components/quote-items.tsx`, `quoteSections` in `src/lib/quote-mail.ts`). Portal API now returns the client's own `build_json`.
+- **Emails:** staff "new request" and "quote accepted", client "request received" and "quotation ready" are branded HTML + text from `src/lib/quote-mail.ts`. Clients never see internal refs; "ready" shows one total only. Sender is still the Hostinger mailbox jonathan@tervory.tech (only mailbox on the token).
+- **Send to Odoo:** `src/lib/odoo-build-match.ts` turns a rifle build into one sale.order line per part, matched by name terms against company-2 products (all builder actions are Rem 700 footprint). Unmatched or ambiguous parts become note lines listing the options; nothing is guessed. Dry run on the live catalogue (1,920 products) resolved ARC, IBI, HST, Lone Peak, MDT, Grayboe parts to exact codes.
+- **Waiting on Jonathan (adding to Odoo):** Kroseg, ARC Coup de Grâce left-hand, Terminus, TriggerTech Rough Diamond, Timney, Bix'n Andy, Lothar Walther. Name them like existing products (brand + model + options) under company Custom Nation, Can be Sold — the matcher picks them up without a code change (may need a term tweak).
+- **Builder gaps:** TriggerTech shoe (flat/curved) only asked on the Diamond lever path; Hardy stocks and TMBR have no clear Odoo product. These come through as note lines.
+- Tests: src/lib 81 pass / 12 known; scripts 216 / 6 known; client-auth + CRM guard 18/18.
+
 # Checkpoint — Figma homepage released; quote email rebuilt — 12 October 2026
 
 - **Homepage live (PR #76, #77):** public homepage follows Figma 345:486: hero (Figma photo, exported to `public/images/home/hero-bush-hunter.jpg`) → brand strip → mantra → Our brands (Figma photos) → Why us v2 → SA – USA → What this means → client journey tracker → Go Custom → MDT + Grayboe hotspots → In the news → contact invitation → newsletter → footer. PR #38 closed as superseded.

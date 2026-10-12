@@ -16,7 +16,7 @@ const json = (status: number, body: unknown) =>
 
 type Row = Record<string, any>;
 
-const QUOTE_FIELDS = ["id", "status", "total_cents", "line_items_json", "message", "spec_family", "created_at", "updated_at"] as const;
+const QUOTE_FIELDS = ["id", "status", "total_cents", "line_items_json", "build_json", "message", "spec_family", "created_at", "updated_at"] as const;
 const DOCUMENT_FIELDS = [
   "id",
   "kind",

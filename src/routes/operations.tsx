@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { Check, Crosshair, FileText, Plus, Truck, Users } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
+import { QuoteItems } from "@/components/quote-items";
 import { ContentManager } from "@/components/content-manager";
 import { CpqShell } from "@/components/cpq-shell";
 import { CrmShell } from "@/components/crm-shell";
@@ -277,16 +278,20 @@ function QuoteRow({
       <span className="row-primary" style={{ flex: "1 1 240px" }}>
         <strong>{quote.full_name}</strong>
         <small>{quote.email} · {quote.phone} · {dateLabel(quote.created_at)}</small>
-        <small style={{ display: "block", marginTop: 8 }}>
-          {items
-            .map((item) => (item.code ? `${item.name || "Line"} (${item.code})` : item.name))
-            .filter(Boolean)
-            .join(" · ") || "Configuration saved"}
-        </small>
+        <small style={{ display: "block", marginTop: 4 }}>Quote {String(quote.id).slice(0, 8).toUpperCase()}</small>
       </span>
       <span className="badge">{quote.status}</span>
       {quote.odoo_sale_order_id || quote.books_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
       <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Quoted later"}</strong>
+      <div style={{ flex: "1 1 100%" }}>
+        {items.length || quote.build_json ? <QuoteItems quote={quote} /> : <small>Configuration saved</small>}
+        {quote.message ? (
+          <p className="quote-note">
+            <b>CLIENT NOTE</b>
+            {quote.message}
+          </p>
+        ) : null}
+      </div>
       <div className="form-grid" style={{ flex: "1 1 100%", marginTop: 12 }}>
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
           <label className="field">

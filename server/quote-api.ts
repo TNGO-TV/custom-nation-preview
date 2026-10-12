@@ -5,8 +5,8 @@ import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 import { canRequestQuotes, publicClient, sessionClient as signedInClient } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
-import { notifyStaff, notifyStaffMail, sendMail } from "./mailer";
-import { staffQuoteEmail } from "../src/lib/quote-mail";
+import { notifyStaffMail, sendMail } from "./mailer";
+import { clientQuoteReadyEmail, clientQuoteReceivedEmail, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
 
 type QuoteRow = {
   id: string;
@@ -427,9 +427,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     }
     const result = await acceptAndCommit(db, quote.id, now);
     if (result.quote && result.quote.status === "accepted") {
-      await notifyStaff(`Quote accepted by ${portal.name}`, [
-        `${portal.name} (${portal.email}) accepted quote ${quote.id.slice(0, 8).toUpperCase()} in their portal.`,
-      ]);
+      await notifyStaffMail(staffQuoteAcceptedEmail({ ...quote, ...result.quote }));
     }
     return result.response;
   }
@@ -484,6 +482,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
           lines: quoteLines(quote),
           message: quote.message,
           clientOrderRef: quote.id,
+          buildJson: quote.build_json,
         });
         await commitWorkspace(db, (fresh) => {
           const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
@@ -542,22 +541,9 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     if (!updated) return json(404, { error: "Quote not found." });
     if (nextStatus === "quoted" && previousStatus !== "quoted" && updated.email) {
       // Automation: tell the client their quotation is waiting in their client space.
-      const reference = updated.id.slice(0, 8).toUpperCase();
       try {
-        await sendMail({
-          to: updated.email,
-          subject: `Your Custom Nation quotation ${reference} is ready`,
-          text: [
-            `Hi ${String(updated.full_name || "").split(" ")[0] || "there"},`,
-            "",
-            `Your quotation ${reference}${updated.total_cents > 0 ? ` (R ${(updated.total_cents / 100).toFixed(2)})` : ""} is ready.`,
-            "Review and accept it in your client space: https://customnation.co.za/account",
-            "",
-            "Nothing is ordered until you accept.",
-            "",
-            "Custom Nation",
-          ].join("\n"),
-        });
+        const mail = clientQuoteReadyEmail(updated);
+        await sendMail({ to: updated.email, subject: mail.subject, text: mail.text, html: mail.html });
       } catch {
         /* Best effort. */
       }
@@ -642,6 +628,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
         lines: quoteLines(quote),
         message: quote.message,
         clientOrderRef: quote.id,
+        buildJson: quote.build_json,
       });
       await commitWorkspace(db, (fresh) => {
         const row = asState(fresh).quoteRequests.find((item) => item.id === quote.id);
@@ -656,35 +643,13 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       odooNote = "Automatic Send to Odoo failed; use Send to Odoo in Operations.";
     }
   }
-  const reference = quote.id.slice(0, 8).toUpperCase();
-  const summary = quoteSummary(quote);
   await notifyStaffMail(staffQuoteEmail(quote, [odooNote]));
   try {
-    await sendMail({
-      to: portal.email,
-      subject: `We\u2019ve received your quote request (${reference})`,
-      text: [
-        `Hi ${portal.name.split(" ")[0] || "there"},`,
-        "",
-        `Thanks, we\u2019ve received your quote request ${reference}${summary ? ` for ${summary}` : ""}.`,
-        "The team will prepare your quotation and you\u2019ll see it in your client space at https://customnation.co.za/account.",
-        "",
-        "Questions? Email sales@customnation.co.za or WhatsApp +27 68 637 3249.",
-        "",
-        "Custom Nation",
-      ].join("\n"),
-    });
+    const mail = clientQuoteReceivedEmail(quote);
+    await sendMail({ to: portal.email, subject: mail.subject, text: mail.text, html: mail.html });
   } catch {
     /* Confirmation mail is best effort. */
   }
   return json(200, { ok: true, id: quote.id });
 }
 
-function quoteSummary(quote: QuoteRow): string {
-  return quoteLines(quote)
-    .map((line) => line.name || line.code || "")
-    .filter(Boolean)
-    .slice(0, 6)
-    .join(", ")
-    .slice(0, 300);
-}

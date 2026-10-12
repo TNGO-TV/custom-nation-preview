@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FileText, FolderUp, MessagesSquare, RefreshCw, Truck, Crosshair } from "lucide-react";
 import { PortalShell } from "@/components/portal-shell";
+import { QuoteItems, quoteTitle } from "@/components/quote-items";
 import { DeliveryCard } from "@/components/delivery-card";
 import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
@@ -50,20 +51,6 @@ function JourneyTabs({ journeys, current, onPick }: { journeys: Row[]; current: 
       ))}
     </div>
   );
-}
-
-function quoteItems(quote: Row): string {
-  try {
-    const lines = JSON.parse(String(quote.line_items_json || "[]"));
-    if (!Array.isArray(lines)) return "";
-    return lines
-      .map((line: Row) => String(line?.name || line?.code || ""))
-      .filter(Boolean)
-      .slice(0, 6)
-      .join(", ");
-  } catch {
-    return "";
-  }
 }
 
 export function ClientPortal() {
@@ -320,11 +307,17 @@ export function ClientPortal() {
                     </span>
                     <div>
                       <span className="eyebrow">QUOTE {String(q.id).slice(0, 8).toUpperCase()}</span>
-                      <h3>{quoteItems(q) || "Custom build"}</h3>
-                      {q.message ? <p>{q.message}</p> : null}
+                      <h3>{quoteTitle(q) || "Custom build"}</h3>
                     </div>
                     <span className="badge">{QUOTE_STATUS[q.status] || q.status}</span>
                   </div>
+                  <QuoteItems quote={q} compact />
+                  {q.message ? (
+                    <p className="quote-note">
+                      <b>YOUR NOTE</b>
+                      {q.message}
+                    </p>
+                  ) : null}
                   <div className="staff-document-total">
                     <span>Requested {dateLabel(q.created_at)}</span>
                     <strong>{Number(q.total_cents) > 0 ? money(Number(q.total_cents)) : "Price to follow"}</strong>

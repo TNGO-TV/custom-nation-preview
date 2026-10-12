@@ -4,6 +4,7 @@
  * CRM attaches on Send→Books. Invoice runs only after an explicit accept signal.
  */
 import { env } from "cloudflare:workers";
+import { buildPartQueries, matchPart, orderLineCommands, type CatalogueProduct, type PartMatch } from "../src/lib/odoo-build-match";
 import { SHELF_PRODUCT_FIELDS, USA_TILE_PRICE_FIELDS } from "../src/lib/usa-live-prices.mjs";
 
 export const CN_COMPANY_ID = 2 as const;
@@ -450,6 +451,65 @@ export async function resolveCnProduct(lines: Array<{ name?: string; code?: stri
   return { productId: null, templateId: null, matched: false, label: "" };
 }
 
+/** Company-2 sellable products whose name contains `term` (for the build matcher). */
+async function cnProductsNamed(term: string): Promise<CatalogueProduct[]> {
+  const rows = await cnOdooCall<Array<{ id: number; name: string; default_code: string | false; company_id: Many2one }>>(
+    "product.product",
+    "search_read",
+    {
+      domain: [
+        ["company_id", "=", CN_COMPANY_ID],
+        ["sale_ok", "=", true],
+        ["name", "ilike", term],
+      ],
+      fields: ["id", "name", "default_code", "company_id"],
+      limit: 400,
+    },
+  );
+  return (rows || []).filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID);
+}
+
+/**
+ * One quotation line per part: rifle builds via the build matcher, coded shop lines by product code.
+ * Returns null when there is nothing to split (falls back to the single-line behaviour).
+ */
+async function buildOrderLines(
+  buildJson: string | undefined,
+  lines: Array<{ name?: string; code?: string; qty?: number }>,
+): Promise<{ commands: unknown[]; allMatched: boolean } | null> {
+  const queries = buildPartQueries(buildJson);
+  if (queries.length) {
+    const matches: PartMatch[] = [];
+    const cache = new Map<string, CatalogueProduct[]>();
+    for (const query of queries) {
+      if (!query.terms.length) {
+        matches.push(matchPart(query, []));
+        continue;
+      }
+      const first = query.terms[0].trim();
+      if (!cache.has(first)) cache.set(first, await cnProductsNamed(first));
+      matches.push(matchPart(query, cache.get(first) || []));
+    }
+    return { commands: orderLineCommands(matches), allMatched: matches.every((m) => m.status === "matched") };
+  }
+  const coded = lines.filter((line) => String(line.code || "").trim());
+  if (coded.length < 2) return null;
+  const codes = [...new Set(coded.map((line) => String(line.code).trim()))];
+  const found = await cnOdooCall<Array<{ id: number; name: string; default_code: string | false; company_id: Many2one }>>(
+    "product.product",
+    "search_read",
+    { domain: [["default_code", "in", codes], ["company_id", "=", CN_COMPANY_ID]], fields: ["id", "name", "default_code", "company_id"], limit: codes.length },
+  );
+  const byCode = new Map((found || []).filter((row) => companyIdOf(row.company_id) === CN_COMPANY_ID).map((row) => [String(row.default_code), row]));
+  const commands = coded.map((line) => {
+    const product = byCode.get(String(line.code).trim());
+    return product
+      ? [0, 0, { product_id: product.id, name: product.name, product_uom_qty: line.qty && line.qty > 0 ? line.qty : 1, tax_ids: [[6, 0, []]] }]
+      : [0, 0, { display_type: "line_note", name: `${line.name || line.code}\nNo Odoo product with code ${line.code}: add it and price this line.` }];
+  });
+  return { commands, allMatched: coded.every((line) => byCode.has(String(line.code).trim())) };
+}
+
 export async function createCnSalesQuotation(input: {
   name: string;
   email: string;
@@ -458,6 +518,8 @@ export async function createCnSalesQuotation(input: {
   message?: string;
   clientOrderRef?: string;
   markSent?: boolean;
+  /** Rifle builder selection; when present every part becomes its own quotation line. */
+  buildJson?: string;
 }): Promise<{
   saleOrderId: number;
   state: string;
@@ -485,16 +547,22 @@ export async function createCnSalesQuotation(input: {
     phone: input.phone,
   });
   const lines = input.lines || [];
-  const resolved = await resolveCnProduct(lines);
+  const partLines = await buildOrderLines(input.buildJson, lines);
+  const resolved = partLines
+    ? { productId: null as number | null, templateId: null, matched: partLines.allMatched, label: "" }
+    : await resolveCnProduct(lines);
   const noteParts = [
     input.message?.trim() || "",
     lines.length
       ? "Matrix selection:\n" + lines.map((l) => `- ${l.code ? `[${l.code}] ` : ""}${l.name || "line"}`).join("\n")
       : "",
-    !resolved.matched && resolved.productId
+    partLines && !partLines.allMatched
+      ? "Some parts have no single Odoo product yet. They are note lines on this quotation: add or choose the product and price them."
+      : "",
+    !partLines && !resolved.matched && resolved.productId
       ? "Product identity was approximate — staff must confirm matrix attributes on the quotation."
       : "",
-    !resolved.productId
+    !partLines && !resolved.productId
       ? "No Custom Nation product.product matched yet — quotation opened for staff to attach matrix lines."
       : "",
   ].filter(Boolean);
@@ -506,7 +574,9 @@ export async function createCnSalesQuotation(input: {
     note: noteParts.join("\n\n") || false,
   };
 
-  if (resolved.productId) {
+  if (partLines) {
+    orderVals.order_line = partLines.commands;
+  } else if (resolved.productId) {
     orderVals.order_line = [
       [
         0,

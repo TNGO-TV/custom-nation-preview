@@ -61,8 +61,8 @@ export function InnerPage({
               <p>
                 Write or call. Or open the builder and send the rifle you want quoted.
               </p>
-              <a className="text-link" href="mailto:info@customnation.co.za">
-                info@customnation.co.za
+              <a className="text-link" href="mailto:sales@customnation.co.za">
+                sales@customnation.co.za
               </a>
               <a className="text-link" href="tel:+27686373249">
                 +27 68 637 3249

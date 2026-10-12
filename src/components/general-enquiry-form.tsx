@@ -55,7 +55,7 @@ export function GeneralEnquiryForm({
           Keep this reference for any follow-up: <strong>{reference}</strong>
         </p>
         <p>
-          Or email <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>.
+          Or email <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>.
         </p>
       </section>
     );
@@ -117,13 +117,13 @@ export function GeneralEnquiryForm({
           </button>
           {compact ? null : (
             <span className="field-help">
-              Or email <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+              Or email <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
             </span>
           )}
         </div>
       </form>
       <noscript>
-        <p>Please enable JavaScript to use this form, or email info@customnation.co.za.</p>
+        <p>Please enable JavaScript to use this form, or email sales@customnation.co.za.</p>
       </noscript>
     </section>
   );

@@ -1205,7 +1205,14 @@ function PriceInput({ cents, onChange }: { cents: number; onChange: (value: numb
   );
 }
 
-type NotionImportResult = { imported?: string[]; waiting?: string[]; errors?: { title: string; error: string }[]; error?: string };
+type NotionImportResult = {
+  imported?: string[];
+  waiting?: string[];
+  queued?: string[];
+  warnings?: { title: string; error: string }[];
+  errors?: { title: string; error: string }[];
+  error?: string;
+};
 
 /** Operations → News: pull Approved articles from Notion now instead of waiting for the half-hourly run. */
 function NotionImportButton({ onImported }: { onImported: () => void }) {
@@ -1223,7 +1230,9 @@ function NotionImportButton({ onImported }: { onImported: () => void }) {
       }
       const parts = [
         result.imported?.length ? `Published ${result.imported.length}: ${result.imported.join(", ")}.` : "Nothing new to publish.",
+        result.queued?.length ? `${result.queued.length} more due now: they go out on the next run, or press again in two minutes.` : "",
         result.waiting?.length ? `${result.waiting.length} approved for a later date.` : "",
+        ...(result.warnings ?? []).map((e) => `${e.title}: ${e.error}`),
         ...(result.errors ?? []).map((e) => `${e.title}: ${e.error}`),
       ].filter(Boolean);
       setMessage(parts.join(" "));

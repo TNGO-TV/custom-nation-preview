@@ -153,7 +153,49 @@ describe("Notion → News importer", () => {
     assert.deepEqual(result.imported, ["good-one"]);
     assert.equal(result.errors.length, 1);
     assert.equal(result.errors[0].title, "Bad slug");
+    assert.match(result.errors[0].error, /Moved to Hold/);
     assert.equal(await published(d1, "not-a-slug"), null);
+  });
+
+  test("broken rows go to Hold so they can't block good articles behind them", async () => {
+    const d1 = await db();
+    const rows = [
+      ...Array.from({ length: 8 }, (_, i) => row(`bad${i}`, { title: `Bad ${i}`, slug: "BAD SLUG", date: "2026-10-12" })),
+      row("good", { title: "Good", slug: "good", date: "2026-10-12" }),
+    ];
+    const { impl, calls } = fakeFetch(rows);
+    const result = await runNotionImport(d1, ENV, { now: NOW, fetchImpl: impl });
+    assert.deepEqual(result.imported, ["good"]);
+    const holds = calls.filter((c) => c.method === "PATCH" && c.body.properties.Status.select.name === "Hold");
+    assert.equal(holds.length, 8);
+  });
+
+  test("due articles over the per-run limit are queued, not shown as later-dated", async () => {
+    const d1 = await db();
+    const rows = Array.from({ length: 8 }, (_, i) => row(`p${i}`, { title: `Story ${i}`, slug: `story-${i}`, date: "2026-10-12" }));
+    rows.push(row("future", { title: "Future", slug: "future", date: "2026-11-01" }));
+    const { impl } = fakeFetch(rows);
+    const result = await runNotionImport(d1, ENV, { now: NOW, fetchImpl: impl });
+    assert.equal(result.imported.length, 6);
+    assert.deepEqual(result.queued, ["Story 6", "Story 7"]);
+    assert.deepEqual(result.waiting, ["Future"]);
+  });
+
+  test("if Notion can't be marked Published, the article counts as published and photos aren't duplicated on retry", async () => {
+    const d1 = await db();
+    const rows = [row("p1", { title: "Photo story", slug: "photo-story", date: "2026-10-12", hero: "https://images.example/h.jpg?sig=1" })];
+    const first = fakeFetch(rows, { failPatch: true });
+    const r1 = await runNotionImport(d1, ENV, { now: NOW, fetchImpl: first.impl });
+    assert.deepEqual(r1.imported, ["photo-story"]);
+    assert.deepEqual(r1.errors, []);
+    assert.match(r1.warnings[0].error, /Published, but Notion could not be updated/);
+    const { n: before } = await d1.prepare("SELECT COUNT(*) AS n FROM cn_media").first();
+    const second = fakeFetch([row("p1", { title: "Photo story", slug: "photo-story", date: "2026-10-12", hero: "https://images.example/h.jpg?sig=2" })]);
+    const r2 = await runNotionImport(d1, ENV, { now: new Date(NOW.getTime() + 20 * 60 * 1000), fetchImpl: second.impl });
+    assert.deepEqual(r2.imported, ["photo-story"]);
+    const { n: after } = await d1.prepare("SELECT COUNT(*) AS n FROM cn_media").first();
+    assert.equal(after, before);
+    assert.equal(before, 2); // hero + the in-body photo
   });
 
   test("an empty body is refused", async () => {

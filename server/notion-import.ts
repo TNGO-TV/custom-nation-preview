@@ -22,6 +22,8 @@ const SYNC_NAME = "notion-articles";
 const SYNC_EVERY_MS = 15 * 60 * 1000;
 const RUN_LOCK_MS = 2 * 60 * 1000;
 const MAX_PER_RUN = 6;
+/** Rows tried per run (successes and failures), so a run always ends well inside waitUntil's limit. */
+const MAX_ATTEMPTS_PER_RUN = 12;
 const MAX_BLOCKS = 1000;
 const MAX_IMAGE_BYTES = 1_400_000;
 const PUBLIC_ORIGIN = "https://customnation.co.za";
@@ -31,7 +33,12 @@ type Fetch = typeof fetch;
 export type ImportResult = {
   ran: boolean;
   imported: string[];
+  /** Approved for a later Publish date. */
   waiting: string[];
+  /** Due now, but over this run's limit: they go out on the next run. */
+  queued: string[];
+  /** Published, but the Notion row could not be set to Published (it will be retried). */
+  warnings: { title: string; error: string }[];
   errors: { title: string; error: string }[];
   finishedAt?: string;
 };
@@ -121,6 +128,9 @@ export async function blocksToBody(blocks: Block[], image: (url: string, isNotio
   return out.join("\n\n");
 }
 
+/** A problem with the row's content (not Notion or the network). */
+class RowProblem extends Error {}
+
 class NotionClient {
   private token: string;
   private fetchImpl: Fetch;
@@ -167,6 +177,9 @@ class NotionClient {
       cursor = page.has_more && page.next_cursor ? page.next_cursor : undefined;
     } while (cursor && blocks.length < MAX_BLOCKS);
     return blocks;
+  }
+  hold(pageId: string) {
+    return this.call(`/pages/${pageId}`, { method: "PATCH", body: { properties: { Status: { select: { name: "Hold" } } } } });
   }
   markPublished(pageId: string, liveUrl: string) {
     return this.call(`/pages/${pageId}`, {
@@ -215,9 +228,16 @@ function toBase64(bytes: Uint8Array): string {
  * Copy an image into cn_media so the article never depends on Notion's expiring file links or a
  * third-party host. Returns /images/uploads/<id>.<ext>, or "" when the image can't be stored.
  */
-async function storeImage(db: D1Database, fetchImpl: Fetch, url: string, name: string): Promise<string> {
+async function storeImage(db: D1Database, fetchImpl: Fetch, url: string): Promise<string> {
   if (!/^https:\/\//.test(url)) return "";
+  // Notion file links are re-signed on every read; the part before "?" identifies the file.
+  const sourceKey = `notion-src:${url.split("?")[0]}`.slice(0, 500);
   try {
+    const existing = await db
+      .prepare("SELECT id, content_type FROM cn_media WHERE original_name = ? AND uploaded_by = 'notion-import' LIMIT 1")
+      .bind(sourceKey)
+      .first<{ id: string; content_type: string }>();
+    if (existing) return `/images/uploads/${existing.id}.${existing.content_type === "image/png" ? "png" : existing.content_type === "image/webp" ? "webp" : "jpg"}`;
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) return "";
     const length = Number(response.headers.get("content-length") || 0);
@@ -232,7 +252,7 @@ async function storeImage(db: D1Database, fetchImpl: Fetch, url: string, name: s
         `INSERT INTO cn_media (id, content_type, data_base64, size, width, height, original_name, uploaded_by, created_at)
          VALUES (?, ?, ?, ?, NULL, NULL, ?, 'notion-import', ?)`,
       )
-      .bind(id, kind.type, toBase64(bytes), bytes.length, name.slice(0, 200), new Date().toISOString())
+      .bind(id, kind.type, toBase64(bytes), bytes.length, sourceKey, new Date().toISOString())
       .run();
     return `/images/uploads/${id}.${kind.ext}`;
   } catch {
@@ -280,7 +300,7 @@ export async function runNotionImport(
   env: NotionEnv,
   options: { force?: boolean; now?: Date; fetchImpl?: Fetch } = {},
 ): Promise<ImportResult> {
-  const result: ImportResult = { ran: false, imported: [], waiting: [], errors: [] };
+  const result: ImportResult = { ran: false, imported: [], waiting: [], queued: [], warnings: [], errors: [] };
   if (!notionConfigured(env)) return result;
   const now = options.now ?? new Date();
   const fetchImpl = options.fetchImpl ?? fetch;
@@ -292,6 +312,7 @@ export async function runNotionImport(
   try {
     const rows = await notion.approvedRows(database);
     let done = 0;
+    let attempts = 0;
     for (const row of rows) {
       const title = prop(row, "Title");
       const publishDate = prop(row, "Publish date");
@@ -299,25 +320,28 @@ export async function runNotionImport(
         result.waiting.push(title || row.id);
         continue;
       }
-      if (done >= MAX_PER_RUN) {
-        result.waiting.push(title || row.id);
+      if (done >= MAX_PER_RUN || attempts >= MAX_ATTEMPTS_PER_RUN) {
+        result.queued.push(title || row.id);
         continue;
       }
-      done += 1;
+      attempts += 1;
+      let published = false;
       try {
         const slug = prop(row, "Slug").toLowerCase();
-        if (!title) throw new Error("Title is empty.");
-        if (!slugSchema.safeParse(slug).success) throw new Error("Slug must be lowercase words joined by hyphens.");
+        if (!title) throw new RowProblem("Title is empty.");
+        if (!slugSchema.safeParse(slug).success) throw new RowProblem("Slug must be lowercase words joined by hyphens.");
         const body = await blocksToBody(await notion.blocks(row.id), (url, isNotionFile) =>
-          storeImage(db, fetchImpl, url, `${slug}-photo`).then((stored) => stored || (isNotionFile ? "" : url)),
+          storeImage(db, fetchImpl, url).then((stored) => stored || (isNotionFile ? "" : url)),
         );
-        if (!body.trim()) throw new Error("The article page body is empty.");
-        if (body.length > 60000) throw new Error("The article is longer than 60,000 characters.");
+        if (!body.trim()) throw new RowProblem("The article page body is empty.");
+        if (body.length > 60000) throw new RowProblem("The article is longer than 60,000 characters.");
         const heroSource = prop(row, "Hero image URL");
-        const hero = heroSource ? await storeImage(db, fetchImpl, heroSource, `${slug}-hero`) : "";
+        const hero = heroSource ? await storeImage(db, fetchImpl, heroSource) : "";
         const seoTitle = prop(row, "SEO title");
         const seoDescription = prop(row, "SEO description");
-        const content = parseContent("article", slug, {
+        let content;
+        try {
+          content = parseContent("article", slug, {
           slug,
           name: title.slice(0, 300),
           description: prop(row, "Description"),
@@ -326,7 +350,10 @@ export async function runNotionImport(
           ...(seoTitle ? { seoTitle: seoTitle.slice(0, 300) } : {}),
           ...(seoDescription ? { seoDescription } : {}),
           ...(hero ? { image: hero } : {}),
-        });
+          });
+        } catch (error) {
+          throw new RowProblem(`A field is invalid: ${error instanceof Error ? error.message.slice(0, 200) : "check the row"}.`);
+        }
         const json = JSON.stringify(content);
         await db
           .prepare(
@@ -338,10 +365,28 @@ export async function runNotionImport(
           )
           .bind(slug, json, json, now.toISOString())
           .run();
-        await notion.markPublished(row.id, `${PUBLIC_ORIGIN}/news/${slug}`);
+        published = true;
+        done += 1;
         result.imported.push(slug);
+        try {
+          await notion.markPublished(row.id, `${PUBLIC_ORIGIN}/news/${slug}`);
+        } catch (error) {
+          // The article is live. The row stays Approved, so the next run re-saves it (same slug, same
+          // stored photos) and tries the Notion update again.
+          result.warnings.push({
+            title: title || row.id,
+            error: `Published, but Notion could not be updated: ${error instanceof Error ? error.message.slice(0, 200) : "unknown error"}`,
+          });
+        }
       } catch (error) {
-        result.errors.push({ title: title || row.id, error: error instanceof Error ? error.message.slice(0, 300) : "Import failed." });
+        const message = error instanceof Error ? error.message.slice(0, 300) : "Import failed.";
+        if (!published && error instanceof RowProblem) {
+          // Content problems won't fix themselves: move the row to Hold so it stops blocking the queue.
+          await notion.hold(row.id).catch(() => null);
+          result.errors.push({ title: title || row.id, error: `${message} Moved to Hold in Notion; fix it and set Approved again.` });
+        } else {
+          result.errors.push({ title: title || row.id, error: message });
+        }
       }
     }
   } catch (error) {

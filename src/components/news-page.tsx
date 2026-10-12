@@ -1,7 +1,21 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BarHeading, HouseNewsletter } from "@/components/house-blocks";
-import { articleBlocks, articleDateCaps, type Article } from "@/lib/news";
+import type { ReactNode } from "react";
+import { articleBlocks, articleDateCaps, inlineParts, type Article } from "@/lib/news";
+
+/** Article text with its [label](url) links as real links. Outside links open in a new tab. */
+function renderInline(text: string): ReactNode {
+  return inlineParts(text).map((part, index) =>
+    part.href ? (
+      <a key={index} href={part.href} {...(part.href.startsWith("https://") && !part.href.startsWith("https://customnation.co.za") ? { target: "_blank", rel: "noopener" } : {})}>
+        {part.text}
+      </a>
+    ) : (
+      part.text
+    ),
+  );
+}
 
 /* News — Figma "In the news" (346:585). Styles: src/styles/news-figma.css. */
 
@@ -112,11 +126,11 @@ export function NewsArticleView({ article, others }: { article: Article; others:
                 return (
                   <ul key={index}>
                     {block.items.map((item, i) => (
-                      <li key={i}>{item}</li>
+                      <li key={i}>{renderInline(item)}</li>
                     ))}
                   </ul>
                 );
-              if (block.type === "quote") return <blockquote key={index}>{block.text}</blockquote>;
+              if (block.type === "quote") return <blockquote key={index}>{renderInline(block.text)}</blockquote>;
               if (block.type === "photo")
                 return (
                   <figure key={index} className="cn-article-photo">
@@ -124,7 +138,7 @@ export function NewsArticleView({ article, others }: { article: Article; others:
                     {block.caption ? <figcaption>{block.caption}</figcaption> : null}
                   </figure>
                 );
-              return <p key={index}>{block.text}</p>;
+              return <p key={index}>{renderInline(block.text)}</p>;
             })}
           </div>
           <Link className="cn-article-back" href="/news">

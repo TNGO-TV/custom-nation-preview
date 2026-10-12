@@ -385,7 +385,15 @@ export function ContentManager() {
               Add option
             </button>
           </div>
-        ) : section === "page" ? null : (
+        ) : section === "page" ? null : section === "article" ? (
+          <div className="cms-add-row">
+            <NotionImportButton onImported={() => void load()} />
+            <button className="button red small" type="button" onClick={() => setEditor(newRecord("article"))}>
+              <Plus size={16} />
+              Add article
+            </button>
+          </div>
+        ) : (
           <button className="button red small" type="button" onClick={() => setEditor(newRecord(section === "banner" ? "hotspot-banner" : section))}>
             <Plus size={16} />
             Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "article" ? "article" : section === "banner" ? "banner" : "special"}
@@ -1194,5 +1202,58 @@ function PriceInput({ cents, onChange }: { cents: number; onChange: (value: numb
       />
       <small className="field-help">Use 0.00 until an approved commercial price is entered.</small>
     </label>
+  );
+}
+
+type NotionImportResult = {
+  imported?: string[];
+  waiting?: string[];
+  queued?: string[];
+  warnings?: { title: string; error: string }[];
+  errors?: { title: string; error: string }[];
+  error?: string;
+};
+
+/** Operations → News: pull Approved articles from Notion now instead of waiting for the half-hourly run. */
+function NotionImportButton({ onImported }: { onImported: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function run() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/news/import", { method: "POST", credentials: "same-origin" });
+      const result = (await response.json().catch(() => ({}))) as NotionImportResult;
+      if (!response.ok) {
+        setMessage(result.error || "The import could not run. Please try again.");
+        return;
+      }
+      const parts = [
+        result.imported?.length ? `Published ${result.imported.length}: ${result.imported.join(", ")}.` : "Nothing new to publish.",
+        result.queued?.length ? `${result.queued.length} more due now: they go out on the next run, or press again in two minutes.` : "",
+        result.waiting?.length ? `${result.waiting.length} approved for a later date.` : "",
+        ...(result.warnings ?? []).map((e) => `${e.title}: ${e.error}`),
+        ...(result.errors ?? []).map((e) => `${e.title}: ${e.error}`),
+      ].filter(Boolean);
+      setMessage(parts.join(" "));
+      if (result.imported?.length) onImported();
+    } catch {
+      setMessage("The import could not run. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <span className="cms-notion-import">
+      <button className="button outline small" type="button" onClick={() => void run()} disabled={busy}>
+        <RefreshCw size={16} />
+        {busy ? "Importing…" : "Import from Notion"}
+      </button>
+      {message ? (
+        <span className="field-help" role="status">
+          {message}
+        </span>
+      ) : null}
+    </span>
   );
 }

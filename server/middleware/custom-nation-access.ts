@@ -19,6 +19,7 @@ import { handleClientAuthApi } from "../client-auth-api";
 import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
+import { handleGoCustomPricesApi } from "../go-custom-api";
 import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
@@ -175,6 +176,9 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     if (path === "/api/usa/prices") {
       return handleUsaPricesApi(request);
+    }
+    if (path === "/api/go-custom/prices") {
+      return handleGoCustomPricesApi(request);
     }
     {
       const landed = await handleLandedCostApi(path, request, staffUser(request, authEnv), env.DB);

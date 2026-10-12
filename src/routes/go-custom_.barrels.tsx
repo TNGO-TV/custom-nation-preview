@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CategoryShelfPage } from "@/components/category-shelf-page";
-import { shelfItems } from "@/lib/category-shelf";
+import { GoCustomPage } from "@/components/go-custom-page";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/go-custom_/barrels")({
@@ -15,12 +15,10 @@ export const Route = createFileRoute("/go-custom_/barrels")({
 
 function Page() {
   return (
-    <CategoryShelfPage
-      number="Go Custom"
-      title="Barrels."
-      kind="barrels"
-      intro="Barrels we quote with an action. A product for sale in this category appears here, and its price is the sales price."
-      items={shelfItems("barrels")}
-    />
+    <>
+      <SiteHeader overlay />
+      <GoCustomPage kind="barrels" />
+      <SiteFooter />
+    </>
   );
 }

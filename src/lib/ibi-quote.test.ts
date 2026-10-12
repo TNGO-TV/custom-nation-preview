@@ -5,7 +5,7 @@ import { isComingSoonAllowedPath } from "./coming-soon-gate.ts";
 import { IBI_EMPTY, barrelLists, ibiQuoteRequest, isRimfire, missingFields, needsAction, needsBarrel, type IbiQuoteState } from "./ibi-quote.ts";
 
 const state = (patch: Partial<IbiQuoteState>): IbiQuoteState => ({ ...IBI_EMPTY, ...patch });
-const fullBarrel = { calibre: "6.5 Creedmoor", contour: 'MTU .93@26"', length: '26"', twist: "1/8" };
+const fullBarrel = { calibre: "6.5 Creedmoor", contour: 'MTU .93@26"', length: '26"', twist: "1/8", muzzle: "5/8-24 thread", fluting: "Spiral" };
 
 describe("IBI quote builder", () => {
   it("the first choice decides which sections open", () => {
@@ -38,7 +38,7 @@ describe("IBI quote builder", () => {
     assert.deepEqual(missingFields(done), []);
     const { message } = ibiQuoteRequest(done);
     assert.match(message, /Fit: Prefit for Tikka/);
-    assert.match(message, /Calibre: 6\.5 Creedmoor\nContour: MTU \.93@26"\nLength: 26"\nTwist: 1\/8/);
+    assert.match(message, /Calibre: 6\.5 Creedmoor\nContour: MTU \.93@26"\nLength: 26"\nTwist: 1\/8\nRifling: 5R \(standard\)\nMuzzle: 5\/8-24 thread\nFluting: Spiral/);
     assert.doesNotMatch(message, /ACTION/);
   });
 
@@ -51,9 +51,12 @@ describe("IBI quote builder", () => {
     assert.deepEqual(lists.lengths, ['22"', '24"']);
     assert.deepEqual(lists.twists, ["1/16", "1/14", "1/12"]);
     assert.deepEqual(lists.contours, ['Straight .92"', 'Straight 1.02"']);
-    const rimfireDone = state({ product: "barreled-action", action: "deuce-2-0", finish: "Satin Blast", contour: 'Straight .92"', length: '22"', twist: "1/16" });
+    const rimfireDone = state({ product: "barreled-action", action: "deuce-2-0", finish: "Satin Blast", contour: 'Straight .92"', length: '22"', twist: "1/16", muzzle: "11° target crown (no thread)" });
     assert.deepEqual(missingFields(rimfireDone), []);
     assert.match(ibiQuoteRequest(rimfireDone).message, /Calibre: \.22LR/);
+    assert.doesNotMatch(ibiQuoteRequest(rimfireDone).message, /Fluting/);
+    assert.deepEqual(lists.fluting, []);
+    assert.deepEqual(lists.muzzles, ["1/2-28 thread", "11° target crown (no thread)"]);
     const hmb = barrelLists(state({ product: "barreled-action", action: "hmb-tactical" }));
     assert.equal(hmb.fixedCalibre, "");
     assert.equal(hmb.materials.length, 2);
@@ -68,6 +71,9 @@ describe("IBI quote builder", () => {
     assert.ok(carbon.contours.length > 0 && carbon.contours.every((c) => c.startsWith("Carbon")));
     const stainless = barrelLists(state({ product: "barrel", material: "stainless" }));
     assert.ok(stainless.contours.every((c) => !c.startsWith("Carbon")));
+    assert.deepEqual(stainless.fluting, ["None", "Spiral", "Straight"]);
+    assert.deepEqual(carbon.fluting, []);
+    assert.ok(stainless.muzzles.includes("5/8-24 thread") && stainless.muzzles.some((m) => /crown/.test(m)));
   });
 
   it("never shows a price, and the page is reachable while Coming Soon is on", () => {

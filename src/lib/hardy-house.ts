@@ -45,6 +45,7 @@ const HARDY_IMAGE_SIZE: Record<string, readonly [number, number]> = {
   "/images/brands/hardy/page/Hardy Rifle Hero Image.jpeg": [2400, 1350],
   "/images/brands/heroes/Hardy Rifle.jpeg": [2400, 1350],
   "/images/brands/hardy/page/Hardy Rifle Hybrid Banner.png": [2400, 750],
+  "/images/brands/hardy/page/hardy-camo-finishes.jpg": [1429, 750],
   "/images/brands/hardy/logos/The Hybrid.jpeg": [800, 200],
   "/images/brands/hardy/logos/Project X.jpeg": [800, 200],
   "/images/brands/hardy/logos/Project X Hunter.jpeg": [800, 200],
@@ -82,6 +83,8 @@ function shot(folder: string, file: string): HardyFrame {
 
 export const hardyHeroImage = "/images/brands/heroes/Hardy Rifle.jpeg";
 export const hardyHybridBanner = `${ROOT}/page/Hardy Rifle Hybrid Banner.png`;
+/** Hardy camo sheet (Jonathan, 12 Oct 2026): the five finishes offered in the quote. */
+export const hardyCamoFinishes = `${ROOT}/page/hardy-camo-finishes.jpg`;
 export const hardyDifferencePhoto = `${ROOT}/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg`;
 
 export type HardyFact = { label: string; value: string };

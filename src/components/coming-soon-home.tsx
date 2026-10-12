@@ -33,9 +33,9 @@ export function ComingSoonHome() {
               Quoted from Custom Nation. Reach the team while the public pages finish.
             </p>
             <div className="coming-soon-contact">
-              <a href="mailto:info@customnation.co.za">
+              <a href="mailto:sales@customnation.co.za">
                 <Mail size={16} aria-hidden="true" />
-                info@customnation.co.za
+                sales@customnation.co.za
               </a>
               <a href="tel:+27686373249">
                 <Phone size={16} aria-hidden="true" />

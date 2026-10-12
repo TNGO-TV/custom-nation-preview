@@ -7,7 +7,7 @@ export const Route = createFileRoute("/contact")({
     <InnerPage
       number="CONNECT"
       title="Contact us."
-      description="Email info@customnation.co.za or call +27 68 637 3249."
+      description="Email sales@customnation.co.za or call +27 68 637 3249."
     />
   ),
 });

@@ -341,6 +341,9 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="wrap footer-grid">
         <div>
+          <Link href="/" className="logo-link">
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={180} height={87} loading="lazy" />
+          </Link>
           <p>
             Rooted in South Africa.
             <br />
@@ -359,7 +362,7 @@ export function SiteFooter() {
           <span className="eyebrow">YOUR SPACE</span>
           {!comingSoon ? <Link href="/account">Client Login</Link> : null}
           {!comingSoon ? <Link href="/news">News</Link> : null}
-          <a href="mailto:info@customnation.co.za">Contact the team</a>
+          <a href="mailto:sales@customnation.co.za">Contact the team</a>
           {!comingSoon && <Link href="/contact#enquiry">Send a general enquiry</Link>}
           {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
         </div>
@@ -367,6 +370,7 @@ export function SiteFooter() {
           <span className="eyebrow">STAY CONNECTED</span>
           <FooterContacts />
           <SiteSocials />
+          <SisterSites />
           {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
       </div>
@@ -486,6 +490,21 @@ function FooterContacts() {
       ))}
       <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
     </>
+  );
+}
+
+/** Sister sites (Figma footer, 12 Oct 2026). */
+function SisterSites() {
+  return (
+    <p className="footer-sisters">
+      <a href="https://tngo.tv" target="_blank" rel="noreferrer">
+        tngo.tv ↗
+      </a>
+      <span aria-hidden="true">/</span>
+      <a href="https://shotbonus.com" target="_blank" rel="noreferrer">
+        shotbonus.com ↗
+      </a>
+    </p>
   );
 }
 

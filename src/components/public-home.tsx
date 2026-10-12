@@ -303,7 +303,7 @@ export function PublicHome() {
               <NewsletterSignup hideCopy />
               <div className="public-next-contact">
                 <a href="tel:+27686373249">+27 68 637 3249</a>
-                <a href="mailto:info@customnation.co.za">info@customnation.co.za</a>
+                <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
                 <address>{PUBLIC_PRETORIA}</address>
                 <SiteSocials />
               </div>

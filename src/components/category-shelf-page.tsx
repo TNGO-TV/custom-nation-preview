@@ -60,7 +60,7 @@ export function CategoryShelfPage({
           </div>
         ) : (
           <p className="category-empty">
-            Nothing in this category is for sale yet. Email info@customnation.co.za and we will quote it.
+            Nothing in this category is for sale yet. Email sales@customnation.co.za and we will quote it.
           </p>
         )}
       </section>

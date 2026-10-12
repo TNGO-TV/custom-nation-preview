@@ -1,3 +1,10 @@
+# Checkpoint — site email from sales@ — 12 October 2026 (PR #82)
+
+- customnation.co.za mail is hosted at domains.co.za; the Hostinger Agentic Mail key can only send as jonathan@tervory.tech.
+- `server/mailer.ts` now sends every site email as an Odoo `mail.mail` from `Custom Nation <sales@customnation.co.za>`, Reply-To sales@, through Odoo's outgoing server for sales@ (mail.customnation.co.za:587 STARTTLS). Test sales@ → sales@ delivered; Jonathan confirmed receipt and reply.
+- If Odoo can't send, the unsent Odoo mail is cancelled first, then the Hostinger mailbox is used, so nothing is lost or sent twice.
+- CI: build artifacts (~550 MB each) filled Actions storage and failed every build at upload. The workflow no longer uploads artifacts; the deploy job builds the commit itself. Rollback (wrangler) unaffected. Old artifacts expire on their own within 7 days.
+
 # Checkpoint — quote flow sorted — 12 October 2026 (PR #80)
 
 - **Operations + client portal:** every part and choice on its own labelled line (`src/components/quote-items.tsx`, `quoteSections` in `src/lib/quote-mail.ts`). Portal API now returns the client's own `build_json`.

@@ -1,3 +1,14 @@
+# Checkpoint — Figma homepage released; quote email rebuilt — 12 October 2026
+
+- **Homepage live (PR #76, #77):** public homepage follows Figma 345:486: hero (Figma photo, exported to `public/images/home/hero-bush-hunter.jpg`) → brand strip → mantra → Our brands (Figma photos) → Why us v2 → SA – USA → What this means → client journey tracker → Go Custom → MDT + Grayboe hotspots → In the news → contact invitation → newsletter → footer. PR #38 closed as superseded.
+- In the news reads **published** articles only (same loader as /news). It stays hidden until staff publish the first story.
+- Coming Soon stays ON (public sees this homepage; staff still see FullHome).
+- **Hardy:** camo finishes band (PR #75); quote colours Carbon, Hybrid, Forest, Tundra, Dusky (PR #74). Kroseg keeps its own colours (Jonathan, 12 Oct).
+- **Staff quote email (PR #78):** HTML layout, every build choice on its own labelled line, client note with line breaks, Reply to client / WhatsApp / Open in Operations buttons. Outlook's Reply goes to jonathan@tervory.tech (only mailbox on the Hostinger token); From can be sales@ only after that mailbox is added to the token in Hostinger.
+- **Open (not started):** Operations "Send to Odoo" makes one generic line for rifle builds (no product mapping). Needs builder refs (ST-/AC-/AM-/BR-/TR-/TM-) mapped to Odoo company-2 products, then one order line per component.
+- Figma newsletter frames show NAME + EMAIL; live sign-up is email only by decision.
+- Tests: 76 pass / 12 known failures (new: quote-mail 3).
+
 # Checkpoint — Figma and live brought into line — 12 October 2026
 
 - **Footer (live, PR #71):** logo above "Rooted in South Africa", EXPLORE / YOUR SPACE / STAY CONNECTED columns, tngo.tv and shotbonus.com sister links, and every contact address is now sales@customnation.co.za (info@ removed site-wide). All 13 Figma footers match.

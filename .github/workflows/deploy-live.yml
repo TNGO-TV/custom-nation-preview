@@ -52,12 +52,8 @@ jobs:
         run: npm run build
       - name: Check the Worker bundle (dry run)
         run: npm run deploy:check
-      - uses: actions/upload-artifact@v4
-        with:
-          name: output
-          path: .output
-          include-hidden-files: true
-          retention-days: 7
+      # No artifact upload: each build output is ~550 MB and stored artifacts filled the
+      # repo's Actions storage (12 Oct 2026). The deploy job builds the same commit itself.
 
   deploy:
     needs: build
@@ -71,10 +67,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - uses: actions/download-artifact@v4
-        with:
-          name: output
-          path: .output
+      - name: Make sure every referenced photo ships
+        run: node scripts/ensure-images.mjs "$LIVE_URL"
+      - name: Build (same commit the build job checked)
+        run: npm run build
       - name: Install browser for page checks
         run: npx playwright install --with-deps chromium
       - name: Check the live site before deploying

@@ -4,6 +4,15 @@
  */
 import { env } from "cloudflare:workers";
 import { sendHostingerMailbox } from "./hostinger-mail.mjs";
+import { cnOdooCall, odooConfigured } from "./odoo-cn";
+
+/**
+ * Site mail goes out through Odoo as sales@customnation.co.za (Odoo's outgoing server for that
+ * address is mail.customnation.co.za, the domains.co.za mailbox), so Reply reaches sales@.
+ * If Odoo can't send, the Hostinger mailbox (jonathan@tervory.tech) is the fallback so nothing is lost.
+ * Verified 12 Oct 2026: Odoo test mail from sales@ to sales@ reached state "sent".
+ */
+export const SITE_MAIL_FROM = "Custom Nation <sales@customnation.co.za>";
 
 type MailEnv = {
   HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
@@ -20,7 +29,7 @@ function mailEnv(): MailEnv {
 
 export function mailConfigured(): boolean {
   const config = mailEnv();
-  return Boolean(config.HOSTINGER_AGENTIC_EMAIL_API_KEY?.trim() && config.HOSTINGER_MAILBOX_RESOURCE_ID?.trim());
+  return odooConfigured() || Boolean(config.HOSTINGER_AGENTIC_EMAIL_API_KEY?.trim() && config.HOSTINGER_MAILBOX_RESOURCE_ID?.trim());
 }
 
 export function staffNotifyAddresses(): string[] {
@@ -33,7 +42,62 @@ export function staffNotifyAddresses(): string[] {
 
 export type MailResult = { ok: boolean; error?: string };
 
+function textToHtml(text: string) {
+  return `<div style="font:15px/1.6 Arial,Helvetica,sans-serif;white-space:pre-wrap;">${escapeHtml(text)}</div>`;
+}
+
+/**
+ * Send one email through Odoo (mail.mail) as sales@. Returns ok when Odoo sent it.
+ * If the mail was created but did not go out, it is cancelled in Odoo before we report failure,
+ * so the fallback can never deliver a second copy. If it can't be cancelled, Odoo's queue will
+ * still deliver it, so we report ok and do not fall back.
+ */
+async function sendViaOdoo(input: { to: string[]; subject: string; text: string; html?: string }): Promise<MailResult> {
+  if (!odooConfigured()) return { ok: false, error: "Odoo is not configured." };
+  let id = 0;
+  try {
+    const created = await cnOdooCall<number | number[]>("mail.mail", "create", {
+      vals_list: [
+        {
+          email_from: SITE_MAIL_FROM,
+          reply_to: "sales@customnation.co.za",
+          email_to: input.to.join(", "),
+          subject: input.subject,
+          body_html: input.html || textToHtml(input.text),
+          auto_delete: true,
+        },
+      ],
+    });
+    id = Array.isArray(created) ? Number(created[0]) : Number(created);
+  } catch {
+    return { ok: false, error: "Odoo mail could not be created." };
+  }
+  if (!id) return { ok: false, error: "Odoo did not create the email." };
+  let state = "";
+  try {
+    await cnOdooCall("mail.mail", "send", { ids: [id] });
+    const rows = await cnOdooCall<Array<{ state: string }>>("mail.mail", "read", { ids: [id], fields: ["state"] });
+    // auto_delete removes a sent mail, so an empty read means it went out.
+    state = Array.isArray(rows) && rows[0] ? rows[0].state : "sent";
+  } catch {
+    state = "unknown";
+  }
+  if (state === "sent") return { ok: true };
+  try {
+    await cnOdooCall("mail.mail", "write", { ids: [id], vals: { state: "cancel" } });
+    return { ok: false, error: `Odoo mail ${state}; cancelled.` };
+  } catch {
+    // Could not cancel: Odoo's queue may still deliver it. Don't send a second copy.
+    return { ok: true };
+  }
+}
+
 export async function sendMail(input: { to: string | string[]; subject: string; text: string; html?: string }): Promise<MailResult> {
+  const recipients = (Array.isArray(input.to) ? input.to : [input.to]).map((value) => String(value || "").trim()).filter(Boolean);
+  if (!recipients.length) return { ok: false, error: "No recipient." };
+  const viaOdoo = await sendViaOdoo({ to: recipients, subject: input.subject, text: input.text, html: input.html });
+  if (viaOdoo.ok) return viaOdoo;
+  console.error("[mail] Odoo send failed; using fallback mailbox");
   const config = mailEnv();
   const result = await sendHostingerMailbox({
     apiKey: config.HOSTINGER_AGENTIC_EMAIL_API_KEY,

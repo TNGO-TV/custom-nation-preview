@@ -20,7 +20,14 @@ import {
  * One showcase band per product: photo (+ part photos), copy, "From" price, options, Request a quote.
  */
 
-const HERO = { src: "/images/brands/heroes/IBI Precision Systems.jpeg", alt: "IBI barreled action" };
+/** Neutral hero per page (no single brand's logo across a multi-brand page). */
+const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
+  "barreled-actions": { src: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", alt: "Shooter on a precision rifle in the field" },
+  actions: { src: "/images/ibi/workshop-actions.jpg", alt: "Precision bolt actions on the workbench" },
+  barrels: { src: "/images/ibi/house/barrels-in-the-field.jpg", alt: "Precision rifle barrel in the field" },
+  specials: { src: "/images/home/hero-bush-hunter.jpg", alt: "Hunter with a rifle in the bush" },
+};
+export const GO_CUSTOM_HERO = HERO;
 const WHATSAPP = "https://wa.me/27686373249";
 const TABS: Array<{ kind: GoCustomKind; label: string }> = [
   { kind: "barreled-actions", label: "Barreled Actions" },
@@ -120,7 +127,6 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
   return (
     <section id={card.id} className={`gc-band${flip ? " is-flip" : ""}`} aria-labelledby={`${card.id}-title`}>
       <div className="gc-media">
-        {card.kind === "specials" ? <span className="gc-special-tag">Special</span> : <span className="gc-num" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>}
         <Photo src={card.image} alt={card.title} className="gc-hero-photo" />
         {card.thumbs ? (
           <ul className="gc-parts">
@@ -143,7 +149,10 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
       </div>
 
       <div className="gc-copy">
-        <p className="gc-brand">{card.brand}</p>
+        <p className="gc-brand">
+          {card.kind === "specials" ? <span className="gc-special-tag">Special</span> : <b aria-hidden="true">{String(index + 1).padStart(2, "0")}</b>}
+          {card.brand}
+        </p>
         <h2 id={`${card.id}-title`}>{card.title}</h2>
         <p className="gc-blurb">{card.blurb}</p>
         {card.parts.length > 1 ? (
@@ -276,7 +285,7 @@ export function GoCustomPage({ kind }: { kind: Exclude<GoCustomKind, "specials">
   const page = GO_CUSTOM_PAGES[kind];
   return (
     <main id="main" className="hb-page gc-page">
-      <HouseHero country="GO CUSTOM" title={page.title} tagline={page.intro.split(". ")[0]} cta={{ label: "Request a quote", href: `#gc-${kind}-heading` }} image={HERO} />
+      <HouseHero country="GO CUSTOM" title={page.title} tagline={page.intro.split(". ")[0]} cta={{ label: "Request a quote", href: `#gc-${kind}-heading` }} image={HERO[kind]} />
       <nav className="hb-index gc-tabs" aria-label="Go Custom">
         <p>CUSTOM NATION / GO CUSTOM / {page.title.toUpperCase()}</p>
         <ul>

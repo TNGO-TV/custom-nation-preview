@@ -14,8 +14,12 @@ import {
   TileRow,
   useHashScroll,
 } from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
 import { ARC_SLUG, arcPage } from "@/lib/arc-page";
 import type { Brand } from "@/lib/catalogue";
+
+/** ARC quote choices: the two products on this page. */
+const ARC_QUOTE_MODELS = ["XYLO Chassis", "Coup de Grâce bolt action"] as const;
 
 /** American Rifle Company — built to the Figma master "ARC • Desktop" (node 10:2). */
 export function ArcHouse({ brand }: { brand: Brand }) {
@@ -91,6 +95,16 @@ export function ArcHouse({ brand }: { brand: Brand }) {
 
       <HouseHotspots slugs={arcPage.hotspots} />
       <FieldGallery images={arcPage.field} />
+      <div className="hb-quote-wrap">
+        <HouseQuote
+          brandSlug={brand.slug || ARC_SLUG}
+          source="arc-house"
+          specFamily="american-rifle-company"
+          models={ARC_QUOTE_MODELS}
+          builderHref={hero.cta.href}
+          builderLabel="Build your rifle"
+        />
+      </div>
       <HouseNewsletter />
     </main>
   );

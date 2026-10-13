@@ -117,6 +117,18 @@ We may refuse or cancel any order at our discretion where required by law, eligi
 
 9.4 You may cancel before acceptance without charge (except third-party fees already incurred). After acceptance, cancellation is as stated in your quote or as mandatory law allows.
 
+### Licensing authorities (SAPS) and refunds
+
+9.5 Custom Nation (Pty) Ltd and Swartland Armory (Pty) Ltd do not control the processes of the South African Police Service (**SAPS**).
+
+9.6 In this regard we accept no liability, fault or responsibility for **any** delays caused by the SAPS or the equivalent licensing authority in our source territories.
+
+9.7 **Any** accusations, public displays or negative reviews of our entities due to the fault of the SAPS or **any** other licensing authority will render the order as cancelled, and no refunds will be forthcoming.
+
+9.8 Refunds for any cancelled orders will only be handled in **one** manner: the order will follow its agreed process, and if Custom Nation has a client who can take the item, we will refund as soon as that order is confirmed and paid for.
+
+9.9 Orders placed for regulated goods are final. **No refunds will be permitted. No exceptions.**
+
 ---
 
 ## 10. Intellectual property

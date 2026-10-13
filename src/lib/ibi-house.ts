@@ -11,7 +11,7 @@ const LOGOS = "/images/ibi/logos";
 export const ibiMindset = "IBI Precision Systems";
 export const ibiTagline = "We Engineer Consistency";
 export const ibiHero = "/images/brands/heroes/IBI Precision Systems.jpeg";
-export const ibiLogo = `${IBI}/ibi-logo-circle-teal.png`;
+export const ibiLogo = `${IBI}/ibi-precision-systems-logo.png`;
 
 export const ibiHeadline = "WHEN WINNING MATTERS, COMPROMISE ISN'T AN OPTION.";
 

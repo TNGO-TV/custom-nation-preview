@@ -43,6 +43,7 @@ import {
   accessoryLabels,
   boltFaceFamily,
   calibresForAction,
+  withCalibreGuard,
 } from "./rifle-builder.ts";
 import { IBI_CENTREFIRE_SPEC } from "./ibi-quote.ts";
 
@@ -87,6 +88,31 @@ describe("configurator calibres follow the action", () => {
     const unknownCalibre = calibresForAction(["Mystery 7mm"], { actionBoltFace: ".480 308", actionLength: "Short" });
     assert.deepEqual(unknownCalibre, ["Mystery 7mm"]);
     assert.equal(calibresForAction(HARDY_BARREL_CALIBRES, { actionBoltFace: ".473 308", actionLength: "Short" }).includes("300 Win Mag"), false);
+  });
+
+  it("clears a calibre that no longer suits a new bolt face", () => {
+    const built = {
+      ...emptyBuild(),
+      actionBrand: "ibi",
+      actionModel: "hmb-tactical",
+      actionLength: "Long",
+      actionHand: "Right",
+      actionBoltFace: ".535 Magnum",
+      barrelBrand: "ibi",
+      barrelFamily: "stainless",
+      barrelContour: 'MTU .93@26"',
+      barrelLength: '26"',
+      barrelCalibre: "300 PRC",
+      barrelThread: "5/8-24",
+    };
+    assert.equal(barrelReady(built), true);
+    assert.deepEqual(withCalibreGuard(built, { actionBoltFace: ".480 308" }), {
+      actionBoltFace: ".480 308",
+      barrelCalibre: "",
+      barrelThread: "",
+    });
+    assert.deepEqual(withCalibreGuard(built, { actionHand: "Left" }), { actionHand: "Left" });
+    assert.equal(barrelReady({ ...built, actionBoltFace: ".480 308" }), false);
   });
 });
 

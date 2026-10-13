@@ -399,6 +399,21 @@ export function calibresForAction(calibres: readonly string[], b: Pick<RifleBuil
   });
 }
 
+/** True when the chosen barrel calibre (if any) still suits the chosen action. */
+export function calibreFitsAction(b: Pick<RifleBuild, "barrelCalibre" | "actionBoltFace" | "actionLength">) {
+  return !b.barrelCalibre || calibresForAction([b.barrelCalibre], b).length === 1;
+}
+
+/**
+ * Wraps a builder patch: if the change leaves the calibre unsuitable for the action
+ * (for example a new bolt face), the calibre and the thread picked after it are cleared.
+ */
+export function withCalibreGuard(b: RifleBuild, next: Partial<RifleBuild>): Partial<RifleBuild> {
+  const merged = { ...b, ...next };
+  if (calibreFitsAction(merged)) return next;
+  return { ...next, barrelCalibre: "", barrelThread: "" };
+}
+
 export const LW_FAMILY = "Stainless Steel";
 export const LW_CONTOURS = IBI_STAINLESS_CONTOURS;
 export const LW_LENGTHS = IBI_LENGTHS;
@@ -697,6 +712,7 @@ export function actionReady(b: RifleBuild) {
 
 export function barrelReady(b: RifleBuild) {
   if (!b.barrelBrand) return false;
+  if (!calibreFitsAction(b)) return false;
   return Boolean(b.barrelFamily && b.barrelContour && b.barrelLength && b.barrelCalibre && b.barrelThread);
 }
 

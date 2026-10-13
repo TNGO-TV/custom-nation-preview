@@ -35,6 +35,7 @@ import {
   TRIGGER_STAGES,
   builderGuide,
   calibresForAction,
+  withCalibreGuard,
   type ColourChip,
   type PhotoCard,
   type RifleBuild,
@@ -53,7 +54,7 @@ export type BuilderStepId = "stock" | "action" | "barrel" | "trigger" | "accesso
 export function BuilderStepFields({
   stepId,
   build,
-  patch,
+  patch: patchBuild,
   screen,
   onScreen,
   travel,
@@ -71,6 +72,8 @@ export function BuilderStepFields({
 }) {
   const [localPane, setLocalPane] = useState<Record<string, number>>({});
   const requested = screen ?? localPane[stepId] ?? 0;
+  /* A new bolt face or action length clears a calibre that no longer suits it. */
+  const patch = (next: Partial<RifleBuild>) => patchBuild(withCalibreGuard(build, next));
 
   function open(next: number) {
     if (onScreen) onScreen(next);

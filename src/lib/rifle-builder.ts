@@ -456,6 +456,26 @@ export const TRIGGER_LEVERS: PhotoCard[] = [
   { id: "round", name: "Round lever", image: TRIGGER_PHOTO, preview: TRIGGER_PHOTO },
 ];
 
+/**
+ * Accessories / extras question (Jonathan, 13 Oct 2026): the client ticks what they want us to source.
+ * "None" clears the rest. Until the accessory pages are live, these are sourcing requests, not products.
+ */
+export const EXTRAS: { id: string; name: string }[] = [
+  { id: "extra-suppressor-brake", name: "Suppressors / Muzzle Brakes" },
+  { id: "extra-optics", name: "Optics" },
+  { id: "extra-case-bag", name: "Rifle Case / Bag" },
+];
+export const EXTRAS_NONE = "extra-none";
+
+/** Toggle an extras tick: "None" clears the others, any other tick clears "None". */
+export function toggleExtra(current: readonly string[], id: string): string[] {
+  if (id === EXTRAS_NONE) return current.includes(EXTRAS_NONE) ? [] : [EXTRAS_NONE];
+  const rest = current.filter((item) => item !== EXTRAS_NONE);
+  return rest.includes(id) ? rest.filter((item) => item !== id) : [...rest, id];
+}
+
+const extraName = (id: string) => EXTRAS.find((item) => item.id === id)?.name || "";
+
 export const ACCESSORIES: PhotoCard[] = [
   {
     id: "hardy-can",
@@ -692,7 +712,10 @@ export function buildSpecSections(b: RifleBuild): SpecSection[] {
 }
 
 export function accessoryLabels(b: RifleBuild) {
-  const chosen = b.accessories.map((id) => named(ACCESSORIES, id)).filter(Boolean);
+  const chosen = b.accessories
+    .filter((id) => id !== EXTRAS_NONE)
+    .map((id) => (extraName(id) ? `Please source: ${extraName(id)}` : named(ACCESSORIES, id)))
+    .filter(Boolean);
   if (b.accessoryOther.trim()) chosen.push(b.accessoryOther.trim());
   return chosen;
 }
@@ -739,7 +762,7 @@ export function builderGuide(stepId: string, screen: string) {
     "trigger:brand": "Choose the trigger.",
     "trigger:model": "Choose the model.",
     "trigger:stage": "Choose single stage or two stage.",
-    "accessories:pick": "Optional. Add glass or accessories, or go straight to Review.",
+    "accessories:pick": "Optional. Tick anything you would like us to source, or skip to Review.",
   };
   return lines[`${stepId}:${screen}`] ?? "";
 }
@@ -776,8 +799,8 @@ export function buildLines(b: RifleBuild): BuildLine[] {
     { stepKey: "trigger", name: triggerLabel(b) },
   ];
   for (const id of b.accessories) {
-    if (!id.trim()) continue;
-    const name = named(ACCESSORIES, id);
+    if (!id.trim() || id === EXTRAS_NONE) continue;
+    const name = extraName(id) ? `Please source: ${extraName(id)}` : named(ACCESSORIES, id);
     lines.push({ stepKey: "accessories", name: name || id, id });
   }
   const other = b.accessoryOther.trim();

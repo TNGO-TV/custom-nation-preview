@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import {
-  ACCESSORIES,
+  EXTRAS,
+  EXTRAS_NONE,
+  toggleExtra,
   ACTION_BOLT_FACE,
   ACTION_BRANDS,
   ACTION_HAND,
@@ -152,22 +154,7 @@ function choiceView(
     depth: 0,
     node: (
       <>
-        <PhotoScroller
-          items={ACCESSORIES}
-          value=""
-          multi={build.accessories}
-          onToggle={(id) =>
-            patch({
-              accessories: build.accessories.includes(id)
-                ? build.accessories.filter((item) => item !== id)
-                : [...build.accessories, id],
-            })
-          }
-        />
-        <label className="field" style={{ marginTop: 20 }}>
-          Other
-          <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" />
-        </label>
+        <ExtrasQuestion build={build} patch={patch} />
       </>
     ),
   };
@@ -516,36 +503,54 @@ function besideView(
   return { depth: 0, guide: "", node: null };
 }
 
-/** Optional glass and accessories. Next is always there, so the step can be skipped. */
+/**
+ * Accessories and extras (Jonathan, 13 Oct 2026): a question, not a catalogue, until the accessory pages are live.
+ * Tick as many as needed, or None. A note for anything specific. A skip button is offered on this card only.
+ */
 function accessoriesBeside(
   build: RifleBuild,
   patch: (next: Partial<RifleBuild>) => void,
   beside: Beside,
 ): { depth: number; node: ReactNode; guide: string } {
+  const skip = () => {
+    patch({ accessories: [], accessoryOther: "" });
+    beside.nextStep?.();
+  };
   return {
     depth: 0,
     guide: builderGuide("accessories", "pick"),
     node: (
       <ScreenNav back={beside.back} next={beside.nextStep}>
-        <PhotoScroller
-          items={ACCESSORIES}
-          value=""
-          multi={build.accessories}
-          onToggle={(id) =>
-            patch({
-              accessories: build.accessories.includes(id)
-                ? build.accessories.filter((item) => item !== id)
-                : [...build.accessories, id],
-            })
-          }
-        />
-        <label className="field" style={{ marginTop: 20 }}>
-          Other glass or accessories
-          <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" maxLength={200} />
-        </label>
+        <ExtrasQuestion build={build} patch={patch} />
+        {beside.nextStep ? (
+          <button type="button" className="text-link cpq-extras-skip" onClick={skip}>
+            Skip
+          </button>
+        ) : null}
       </ScreenNav>
     ),
   };
+}
+
+function ExtrasQuestion({ build, patch }: { build: RifleBuild; patch: (next: Partial<RifleBuild>) => void }) {
+  return (
+    <>
+      <fieldset className="cpq-extras">
+        <legend>Do you need any accessories or extras?</legend>
+        {[...EXTRAS, { id: EXTRAS_NONE, name: "None" }].map((item) => (
+          <label key={item.id} className="checkbox-label cpq-extra">
+            <input type="checkbox" checked={build.accessories.includes(item.id)} onChange={() => patch({ accessories: toggleExtra(build.accessories, item.id) })} />
+            {item.name}
+          </label>
+        ))}
+      </fieldset>
+      <p className="cpq-extras-copy">If you would like us to source any item, we are almost certain we will find the best solution at the best price available.</p>
+      <label className="field cpq-extras-note">
+        Note
+        <textarea value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional: tell us what you have in mind" maxLength={500} rows={3} />
+      </label>
+    </>
+  );
 }
 
 function ScreenNav({

@@ -3,7 +3,7 @@ import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
-import { formatZar, priceForBuild } from "@/lib/configurator-price";
+import { CPQ_PRICE_HOLD, formatZar, priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import {
@@ -34,7 +34,7 @@ export function CpqPriceCard({ totalZar }: { totalZar: number | null }) {
     <div className="cpq-price-card" data-price-state={live ? "live" : "hold"}>
       <p className="cpq-price-figure">
         <span>Price · ZAR</span>
-        <strong className={live ? undefined : "is-hold"}>{live ? formatZar(totalZar) : "Price when live"}</strong>
+        <strong className={live ? undefined : "is-hold"}>{live ? formatZar(totalZar) : CPQ_PRICE_HOLD}</strong>
       </p>
     </div>
   );

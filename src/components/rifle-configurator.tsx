@@ -45,6 +45,14 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [priceBook, setPriceBook] = useState<unknown[]>([]);
 
   const signedInClient = signedInConfiguratorClient(client);
+  // The session loads after first render: fill the contact fields from the signed-in client once it arrives.
+  useEffect(() => {
+    if (!signedInClient) return;
+    setFullName((current) => current || client.name || "");
+    setEmail((current) => current || client.email || "");
+    setPhone((current) => current || client.phone || "");
+    setCity((current) => current || (client as { city?: string }).city || "");
+  }, [signedInClient, client]);
 
   useEffect(() => {
     document.documentElement.classList.add("customise-still");
@@ -287,7 +295,7 @@ export function RifleConfigurator({ terms, client }: Props) {
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
                   </label>
                   <label className="field">
-                    Mobile
+                    WhatsApp number
                     <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
                   </label>
                   <label className="field">
@@ -309,6 +317,7 @@ export function RifleConfigurator({ terms, client }: Props) {
                     <input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />
                     I accept the terms.
                   </label>
+                  {signedInClient && quoteReason ? <p className="configurator-reason" role="status">{quoteReason}</p> : null}
                   <button type="submit" className="button red" disabled={quoteReason !== "" || busy}>
                     {busy ? "Sending…" : "Submit"}
                   </button>

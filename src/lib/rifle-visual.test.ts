@@ -324,7 +324,11 @@ describe("configurator stock and barrel photos", () => {
     assert.match(css, /\.choice-next[^}]*position:\s*static/);
     assert.doesNotMatch(css, /choice-next[\s\S]{0,80}position:\s*fixed/);
     assert.match(rifle, /setTravel/);
-    assert.doesNotMatch(steps, /choice-settled|Skip/);
+    assert.doesNotMatch(steps, /choice-settled/);
+    // Skip exists on the accessories card only (Jonathan, 13 Oct 2026).
+    const extrasCard = steps.slice(steps.indexOf("function accessoriesBeside"), steps.indexOf("function ExtrasQuestion"));
+    assert.match(extrasCard, /Skip/);
+    assert.doesNotMatch(steps.replace(extrasCard, ""), /\bSkip\b/);
     assert.doesNotMatch(steps, /triggerModel:\s*build\.stockModel|triggerModel:\s*build\.actionModel/);
     assert.doesNotMatch(steps, /scrollTo|scrollIntoView|scrollBy/);
     assert.doesNotMatch(rifle, /scrollTo|scrollIntoView|scrollBy|\.focus\(/);

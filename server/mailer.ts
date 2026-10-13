@@ -18,6 +18,7 @@ type MailEnv = {
   HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
   HOSTINGER_MAILBOX_RESOURCE_ID?: string;
   CN_STAFF_NOTIFY_TO?: string;
+  CN_SIGNUP_NOTIFY_TO?: string;
 };
 
 /** Where staff alerts go unless the Worker sets CN_STAFF_NOTIFY_TO. */
@@ -111,11 +112,21 @@ export async function sendMail(input: { to: string | string[]; subject: string; 
 }
 
 /** Staff alert. Best effort: a failed alert never fails the client's request. */
-export async function notifyStaff(subject: string, lines: string[]): Promise<MailResult> {
+/** New-client sign-ups go to the data-capture inbox (CN_SIGNUP_NOTIFY_TO), falling back to the staff list. */
+export function signupNotifyAddresses(): string[] {
+  const raw = String(mailEnv().CN_SIGNUP_NOTIFY_TO || "");
+  const list = raw
+    .split(/[,;\s]+/)
+    .map((value) => value.trim().toLowerCase())
+    .filter((value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
+  return list.length ? list : staffNotifyAddresses();
+}
+
+export async function notifyStaff(subject: string, lines: string[], to: string[] = staffNotifyAddresses()): Promise<MailResult> {
   if (!mailConfigured()) return { ok: false, error: "Mail is not configured." };
   try {
     return await sendMail({
-      to: staffNotifyAddresses(),
+      to,
       subject: `[Custom Nation] ${subject}`.slice(0, 200),
       text: [...lines.filter(Boolean), "", "Open Operations: https://customnation.co.za/operations"].join("\n"),
     });

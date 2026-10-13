@@ -73,7 +73,7 @@ describe("Go Custom WhatsApp button", () => {
     const page = readFileSync(new URL("../components/go-custom-page.tsx", import.meta.url), "utf8");
     const chrome = readFileSync(new URL("../components/site-chrome.tsx", import.meta.url), "utf8");
     assert.match(chrome, /export const WHATSAPP_SA_HREF = "https:\/\/wa\.me\/27839224211"/);
-    assert.match(page, /const WHATSAPP = WHATSAPP_SA_HREF;/);
+    assert.match(page, /const WHATSAPP = "https:\/\/wa\.me\/27839224211";/);
     assert.doesNotMatch(page, /wa\.me\/27686373249/);
   });
 });

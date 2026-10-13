@@ -4,7 +4,7 @@ import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/compone
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { SalesIndex } from "@/components/sales-template";
 import { Link } from "@/components/site-chrome";
-import { asPublishedHotspotBanners, staticHotspotBanners, withSeedPins } from "@/lib/hotspot-banner";
+import { asPublishedHotspotBanners, staticHotspotBanners } from "@/lib/hotspot-banner";
 import { salesPage } from "@/lib/sales-page";
 import { usePublishedContent } from "@/lib/use-published-content";
 
@@ -23,7 +23,7 @@ const BUILD_LINKS: Record<string, { brand: string; href: string }> = {
  */
 function FullRifleBuilds() {
   const { hotspotBanners } = usePublishedContent();
-  const published = withSeedPins(asPublishedHotspotBanners(hotspotBanners ?? []));
+  const published = asPublishedHotspotBanners(hotspotBanners ?? []);
   const banners = [...published, ...staticHotspotBanners().filter((seed) => !published.some((b) => b.slug === seed.slug))];
   if (!banners.length) return null;
   return (

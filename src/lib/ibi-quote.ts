@@ -3,7 +3,7 @@
  * only the matching sections open. Barreled Action shows both. No prices are shown; the
  * request goes to /api/quote and staff price it.
  */
-import { ACTION_BOLT_FACE, ACTION_HAND, ACTION_LENGTH, IBI_CARBON_CONTOURS, IBI_FLUTING, IBI_STAINLESS_CONTOURS, IBI_THREADS } from "./rifle-builder.ts";
+import { ACTION_BOLT_FACE, ACTION_HAND, ACTION_LENGTH, IBI_CARBON_CONTOURS, IBI_FLUTING, IBI_LENGTHS, IBI_STAINLESS_CONTOURS, IBI_THREADS } from "./rifle-builder.ts";
 
 export type IbiProduct = "barreled-action" | "action" | "barrel";
 export const IBI_PRODUCTS: { id: IbiProduct; title: string; text: string; image: string }[] = [
@@ -41,7 +41,8 @@ export const IBI_RIMFIRE_SPEC = {
   muzzles: ["1/2-28 thread", "11° target crown (no thread)"],
 };
 export const IBI_CENTREFIRE_SPEC = {
-  lengths: ['20"', '22"', '24"', '26"', '28"', '32"'],
+  /** Shared with the configurator and Go Custom (rifle-builder IBI_LENGTHS). */
+  lengths: IBI_LENGTHS,
   twists: ["1/10", "1/9", "1/8", "1/7.5", "1/7"],
   contours: { stainless: IBI_STAINLESS_CONTOURS, carbon: IBI_CARBON_CONTOURS },
   muzzles: IBI_THREADS.map((t) => (/crown/i.test(t) ? t : `${t} thread`)),

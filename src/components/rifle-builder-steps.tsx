@@ -25,6 +25,7 @@ import {
   ibiChoiceLists,
   MDT_MODELS,
   PROOF_CALIBRES,
+  PROOF_FAMILIES,
   PROOF_CONTOURS,
   PROOF_LENGTHS,
   PROOF_THREADS,
@@ -33,6 +34,7 @@ import {
   TRIGGER_MODELS,
   TRIGGER_STAGES,
   builderGuide,
+  calibresForAction,
   type ColourChip,
   type PhotoCard,
   type RifleBuild,
@@ -386,7 +388,7 @@ function barrelView(
           <ChipRow label="Family" items={HARDY_BARREL_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
           <ChipRow label="Contour" items={HARDY_BARREL_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
           <ChipRow label="Length" items={HARDY_BARREL_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-          <ChipRow label="Calibre" items={HARDY_BARREL_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+          <ChipRow label="Calibre" items={calibresForAction(HARDY_BARREL_CALIBRES, build)} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
           <ChipRow label="Thread" items={HARDY_BARREL_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
         </>
       ),
@@ -397,10 +399,10 @@ function barrelView(
       depth: 1,
       node: (
         <>
-          <ChipRow label="Family" items={["Carbon Fiber"]} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
+          <ChipRow label="Family" items={PROOF_FAMILIES} value={build.barrelFamily} onChange={(id) => patch({ barrelFamily: id })} />
           <ChipRow label="Contour" items={PROOF_CONTOURS} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
           <ChipRow label="Length" items={PROOF_LENGTHS} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-          <ChipRow label="Calibre" items={PROOF_CALIBRES} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+          <ChipRow label="Calibre" items={calibresForAction(PROOF_CALIBRES, build)} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
           <ChipRow label="Thread" items={PROOF_THREADS} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
         </>
       ),
@@ -507,7 +509,40 @@ function besideView(
   if (stepId === "action") return actionBeside(build, patch, requested, open, beside);
   if (stepId === "barrel") return barrelBeside(build, patch, requested, open, beside);
   if (stepId === "trigger") return triggerBeside(build, patch, requested, open, beside);
+  if (stepId === "accessories") return accessoriesBeside(build, patch, beside);
   return { depth: 0, guide: "", node: null };
+}
+
+/** Optional glass and accessories. Next is always there, so the step can be skipped. */
+function accessoriesBeside(
+  build: RifleBuild,
+  patch: (next: Partial<RifleBuild>) => void,
+  beside: Beside,
+): { depth: number; node: ReactNode; guide: string } {
+  return {
+    depth: 0,
+    guide: builderGuide("accessories", "pick"),
+    node: (
+      <ScreenNav back={beside.back} next={beside.nextStep}>
+        <PhotoScroller
+          items={ACCESSORIES}
+          value=""
+          multi={build.accessories}
+          onToggle={(id) =>
+            patch({
+              accessories: build.accessories.includes(id)
+                ? build.accessories.filter((item) => item !== id)
+                : [...build.accessories, id],
+            })
+          }
+        />
+        <label className="field" style={{ marginTop: 20 }}>
+          Other glass or accessories
+          <input value={build.accessoryOther} onChange={(event) => patch({ accessoryOther: event.target.value })} placeholder="Optional" maxLength={200} />
+        </label>
+      </ScreenNav>
+    ),
+  };
 }
 
 function ScreenNav({
@@ -734,7 +769,7 @@ function barrelSpecLines(build: RifleBuild, patch: (next: Partial<RifleBuild>) =
     });
     if (!build.barrelFamily) return lines;
   } else if (build.barrelBrand === "hardy" || build.barrelBrand === "proof") {
-    const items = build.barrelBrand === "hardy" ? HARDY_BARREL_FAMILIES : ["Carbon Fiber"];
+    const items = build.barrelBrand === "hardy" ? HARDY_BARREL_FAMILIES : PROOF_FAMILIES;
     lines.push({
       key: "family",
       label: "Family",
@@ -780,7 +815,7 @@ function barrelSpecLines(build: RifleBuild, patch: (next: Partial<RifleBuild>) =
     {
       key: "calibre",
       label: "Calibre",
-      items: lists.calibres,
+      items: calibresForAction(lists.calibres, build),
       value: build.barrelCalibre,
       pick: (id) => patch({ barrelCalibre: id, barrelThread: "" }),
       clear: () => patch({ barrelCalibre: "", barrelThread: "" }),
@@ -863,6 +898,9 @@ function barrelBeside(
         ) : null}
         {current && current.items.length ? (
           <ChipRow label={current.label} items={current.items} value="" choiceKey={current.key} onChange={current.pick} />
+        ) : null}
+        {current && !current.items.length && current.key === "calibre" ? (
+          <p className="step-guide">No calibre in this barrel range suits the chosen bolt face. Go back to change the action or the barrel.</p>
         ) : null}
       </ScreenNav>
     ),
@@ -1033,7 +1071,9 @@ function PhotoScroller({
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => choose(item.id)}
           >
-            <span className="photo-tile-well">{item.image ? <img src={item.image} alt="" /> : null}</span>
+            <span className="photo-tile-well">
+              {item.image ? <img src={item.image} alt="" /> : <span className="photo-tile-empty">Photo to come</span>}
+            </span>
             <span className="photo-tile-caption">
               <strong>{item.name}</strong>
               {on ? <Check size={14} /> : null}
@@ -1115,7 +1155,7 @@ function BarrelSpecRows({
     <>
       <ChipRow label="Contour" items={lists.contours} value={build.barrelContour} onChange={(id) => patch({ barrelContour: id })} />
       <ChipRow label="Length" items={lists.lengths} value={build.barrelLength} onChange={(id) => patch({ barrelLength: id })} />
-      <ChipRow label="Calibre" items={lists.calibres} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
+      <ChipRow label="Calibre" items={calibresForAction(lists.calibres, build)} value={build.barrelCalibre} onChange={(id) => patch({ barrelCalibre: id })} />
       <ChipRow label="Thread" items={lists.threads} value={build.barrelThread} onChange={(id) => patch({ barrelThread: id })} />
       {fluting ? (
         <ChipRow label="Fluting" items={lists.fluting || []} value={build.barrelFluting} onChange={(id) => patch({ barrelFluting: id })} />

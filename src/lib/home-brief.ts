@@ -40,7 +40,7 @@ export const HOME_GO_CUSTOM = [
     title: "Barreled Actions",
     line: "An action and a barrel, quoted as one piece.",
     href: "/go-custom/barreled-actions",
-    photo: "/images/ibi/house/barrels-in-the-field.jpg",
+    photo: "/images/heroes/tile-barreled-actions.jpg",
   },
   {
     title: "Actions",
@@ -52,7 +52,7 @@ export const HOME_GO_CUSTOM = [
     title: "Barrels",
     line: "Match-grade barrels for the rifle you shoot.",
     href: "/go-custom/barrels",
-    photo: "/images/brand-photography/international-barrels/workshop-machinery.jpg",
+    photo: "/images/heroes/tile-barrels.jpg",
   },
 ] as const;
 

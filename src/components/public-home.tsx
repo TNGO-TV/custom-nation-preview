@@ -69,7 +69,7 @@ const CONTACT = {
 } as const;
 
 /** Figma "Karoo landscape" fill (345:502), exported from the homepage frame. */
-const HERO_PHOTO = "/images/home/hero-bush-hunter.jpg";
+const HERO_PHOTO = "/images/heroes/home-hero-mountain.jpg";
 const CN_ICON = "/images/custom-nation-precision-rifle-works.png";
 
 function SectionTitle({ children, id }: { children: string; id?: string }) {
@@ -137,7 +137,7 @@ export function PublicHome({ articles = [] }: { articles?: readonly Article[] })
       <SiteHeader overlay />
       <main id="main">
         <section className="hf-hero" aria-labelledby="hf-hero-title">
-          <img className="hf-hero-image" src={HERO_PHOTO} alt="Hunter with a rifle in the bush" fetchPriority="high" width={1440} height={682} />
+          <img className="hf-hero-image" src={HERO_PHOTO} alt="Two hunters climbing a mountain ridge with their rifles" fetchPriority="high" width={2400} height={1137} />
           <div className="hf-hero-shade" aria-hidden="true" />
           <div className="hf-hero-copy">
             <p className="hf-hero-eyebrow">{HERO.eyebrow}</p>

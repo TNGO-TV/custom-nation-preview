@@ -176,8 +176,6 @@ export const hardyModels: HardyModel[] = [
       shot("hybrid", "2Q7A9538.jpg"),
       shot("hybrid", "2Q7A9587.jpg"),
       shot("hybrid", "hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg"),
-      shot("hybrid", "Hardy_CASO_SamY_2024-129.jpg"),
-      shot("hybrid", "Hardy_CASO_SamY_2024-18.jpg"),
     ],
   },
   {

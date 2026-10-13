@@ -56,7 +56,6 @@ const MODELS = [
       { src: "/images/kroseg/tactical/tactical-rem-700-left-side-black.jpg", alt: "Kroseg Precision Rem 700 Left Side Black" },
       { src: "/images/kroseg/tactical/tactical-rem-700-top.jpg", alt: "Kroseg Precision Rem 700 Top View" },
       { src: "/images/kroseg/tactical/tactical-rem-700-bottom-black.jpg", alt: "Kroseg Precision rem 700 Bottom View Black" },
-      { src: "/images/kroseg/tactical/tactical-rem-700-back-side-black.jpg", alt: "Kroseg Precision Rem 700 Back side Black" },
     ],
   },
   {

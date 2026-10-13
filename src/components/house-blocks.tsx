@@ -66,7 +66,8 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
       </span>
     );
   }
-  if (!img.src) return <span className={`${cls} is-empty`} role="img" aria-label={img.alt} />;
+  // No photo yet: show nothing rather than an empty grey box on a public page.
+  if (!img.src) return null;
   return (
     <span className={cls}>
       <img src={encodeURI(img.src)} alt={img.alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : undefined} />
@@ -322,13 +323,15 @@ export function PhotoCarousel({ slides, label }: { slides: readonly HouseImg[]; 
 }
 
 export function TileRow({ tiles, cols, ratio, className }: { tiles: readonly HouseImg[]; cols: number; ratio: string; className?: string }) {
+  const shown = tiles.filter((t) => Boolean(t.src));
+  if (!shown.length) return null;
   return (
     <div
       className={["hb-tiles", `is-cols-${cols}`, className ?? ""].filter(Boolean).join(" ")}
       style={{ ["--ratio" as string]: ratio }}
     >
-      {tiles.map((t, k) => (
-        <HouseWell key={`${t.src ?? "empty"}-${k}`} img={t} />
+      {shown.map((t, k) => (
+        <HouseWell key={`${t.src}-${k}`} img={t} />
       ))}
     </div>
   );
@@ -376,6 +379,7 @@ export function HouseHotspots({ slugs }: { slugs: readonly string[] }) {
 }
 
 export function FieldGallery({ images }: { images: readonly HouseImg[] }) {
+  if (!images.some((image) => Boolean(image.src))) return null;
   return (
     <section className="hb-field" aria-labelledby="hb-field-heading">
       <h2 id="hb-field-heading">IN THE FIELD ACROSS THE WORLD</h2>

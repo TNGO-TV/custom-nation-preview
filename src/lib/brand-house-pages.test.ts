@@ -101,7 +101,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(ops, /CONFIGURE THE RIFLE/);
     const cpq = readSrc("../components/cpq-shell.tsx");
     assert.doesNotMatch(cpq, /\[PLACEHOLDER/);
-    assert.match(cpq, /totalZar <= 0\) return null;/);
+    assert.match(cpq, /no price is ever shown to the client/);
     assert.match(cpq, /Request quote/);
     assert.match(cpq, /cpq-photo-well/);
     assert.match(cpq, /disabled/);

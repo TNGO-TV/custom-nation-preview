@@ -167,9 +167,10 @@ export function KrosegPrice({
   modelName: string;
   colourName: string;
 }) {
-  if (!rows) return null;
-  const price = matchingListPrice(rows, /kroseg/i, [modelName, colourName].filter(Boolean));
-  if (price.kind === "priced") return <CpqPriceCard totalZar={price.totalZar} />;
+  // Quote only: no price to the client, ever (Jonathan, 13 Oct 2026).
+  void rows;
+  void modelName;
+  void colourName;
   return <QuoteOnRequest />;
 }
 

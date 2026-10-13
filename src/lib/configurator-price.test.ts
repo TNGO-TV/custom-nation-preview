@@ -585,7 +585,7 @@ describe("configurator company-2 price", () => {
       );
     }
     const shell = readSrc("../components/cpq-shell.tsx");
-    assert.match(shell, /totalZar <= 0\) return null;/);
+    assert.match(shell, /no price is ever shown to the client/);
     assert.match(shell, /Request quote/);
     assert.match(shell, /cpq-photo-well/);
     assert.match(shell, /disabled/);

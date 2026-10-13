@@ -3,7 +3,7 @@ import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
-import { formatZar, priceForBuild } from "@/lib/configurator-price";
+import { priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import {
@@ -27,18 +27,9 @@ const CPQ_STEPS: { id: string; label: string; builder: BuilderStepId }[] = [
   { id: "trigger", label: "Trigger", builder: "trigger" },
 ];
 
-/** Rand price. Holds until a company-2 list price is known for the whole build. */
-export function CpqPriceCard({ totalZar }: { totalZar: number | null }) {
-  // No price yet: show nothing to the client (Jonathan, 13 Oct 2026).
-  if (typeof totalZar !== "number" || !Number.isFinite(totalZar) || totalZar <= 0) return null;
-  return (
-    <div className="cpq-price-card" data-price-state="live">
-      <p className="cpq-price-figure">
-        <span>Price · ZAR</span>
-        <strong>{formatZar(totalZar)}</strong>
-      </p>
-    </div>
-  );
+/** The configurators are quote only (Jonathan, 13 Oct 2026): no price is ever shown to the client. */
+export function CpqPriceCard(_props: { totalZar: number | null }) {
+  return null;
 }
 
 function specValue(build: RifleBuild, id: string) {
@@ -166,11 +157,7 @@ export function CpqShell() {
             <ConfiguratorVisual build={build} active={visualSlot(step)} />
           </div>
         </section>
-        <aside className="cpq-panel cpq-price" aria-label="Price">
-          <p className="eyebrow">
-            <span className="red-line" />
-            Price
-          </p>
+        <aside className="cpq-panel cpq-price" aria-label="Quote">
           <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
           {done ? (
             <div className="cpq-received">

@@ -7,10 +7,15 @@
 .usa-step-number { display: block; font-family: var(--hb-display); font-size: 44px; line-height: 1; color: var(--hb-red); }
 .usa-steps h3 { margin: 14px 0 8px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
 .usa-steps p { margin: 0; color: var(--hb-muted); line-height: 1.55; }
-.usa-eyebrow { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--hb-cream); }
+.usa-eyebrow { margin: 0; text-transform: uppercase; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--hb-cream); }
 .usa-eyebrow span { width: 32px; height: 2px; background: var(--hb-red); }
 .usa-next-title { margin: 0; max-width: 14ch; font-family: var(--hb-display); font-size: clamp(40px, 6vw, 64px); line-height: 0.95; text-transform: uppercase; color: var(--hb-cream); }
-.usa-next-copy { margin: 0; max-width: 62ch; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; }
+.usa-next-copy { margin: 0; max-width: 62ch; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; display: grid; gap: 14px; }
+.usa-next-copy p { margin: 0; }
+.usa-copy { display: grid; gap: 16px; max-width: 70ch; }
+.usa-copy p { margin: 0; color: var(--hb-muted); font-size: 18px; line-height: 1.65; }
+.usa-statement { margin: 8px 0 0; font-family: var(--hb-display); font-size: clamp(30px, 4.4vw, 54px); line-height: 1; text-transform: uppercase; color: var(--hb-ink); max-width: 22ch; }
+.usa-statement strong { color: var(--hb-red); font-weight: inherit; }
 .usa-search-preview { display: flex; align-items: center; gap: 14px; padding: 9px 9px 9px 22px; background: #fff; color: var(--hb-ink); max-width: 1180px; }
 .usa-search-text { flex: 1; font-size: 18px; }
 .usa-search-button { background: var(--hb-red); color: #fff; padding: 14px 24px; font-weight: 700; }

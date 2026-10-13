@@ -11,6 +11,14 @@ export function UsaBuyPage() {
       <SiteHeader />
       <main id="main" className="usa-launch">
         <section className="usa-hero">
+          <img
+            className="usa-hero-photo"
+            src="/images/usa/usa-hero-pof.jpg"
+            alt="POF USA rifle with a scope, resting against a muddy steel track"
+            width={2000}
+            height={947}
+            fetchPriority="high"
+          />
           <div className="usa-hero-shade" aria-hidden="true" />
           <div className="wrap usa-hero-copy">
             <p className="usa-kicker">{copy.heroEyebrow}</p>

@@ -27,7 +27,7 @@ const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
   "barreled-actions": { src: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", alt: "Shooter on a precision rifle in the field" },
   actions: { src: "/images/ibi/workshop-actions.jpg", alt: "Precision bolt actions on the workbench" },
   barrels: { src: "/images/ibi/house/barrels-in-the-field.jpg", alt: "Precision rifle barrel in the field" },
-  specials: { src: "/images/home/hero-bush-hunter.jpg", alt: "Hunter with a rifle in the bush" },
+  specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
 };
 export const GO_CUSTOM_HERO = HERO;
 const WHATSAPP = "https://wa.me/27839224211";

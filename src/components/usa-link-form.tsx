@@ -46,8 +46,8 @@ export function UsaLinkForm() {
   if (status === "sent") {
     return (
       <div className="usa-link-card" aria-live="polite">
-        <h3>Request received.</h3>
-        <p>
+        <h3 className="is-full">Request received.</h3>
+        <p className="is-full">
           We will come back to you with a quote. Your reference: <strong>{reference}</strong>
         </p>
       </div>

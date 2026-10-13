@@ -42,4 +42,4 @@
 
 /* GET QUOTE in each model's copy scrolls to the quote form. */
 .gh-get-quote { display: inline-flex; margin-top: 20px; }
-#quote.hb-quote-wrap { scroll-margin-top: 90px; }
+.hb-grayboe #quote { scroll-margin-top: 90px; }

@@ -165,7 +165,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
 
       <HouseHotspots slugs={["grayboe-hotspot"]} />
       <FieldGallery images={FIELD} />
-      <div id="quote" className="hb-quote-wrap">
+      <div className="hb-quote-wrap">
         <HouseQuote
           brandSlug={brand.slug}
           source="grayboe-house"

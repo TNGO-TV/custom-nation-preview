@@ -6,8 +6,8 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/usa")({
   head: () =>
     pageHead(
-      "USA prices in rand | Custom Nation",
-      "Live prices in rand. Custom Nation arranges the import into South Africa.",
+      "SA–USA | Custom Nation",
+      "Anything from the US, sourced and quoted for you. Custom Nation handles the import through Swartland Armory.",
       "/usa",
       { index: !COMING_SOON_ONLY },
     ),

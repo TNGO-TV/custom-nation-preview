@@ -781,3 +781,14 @@ html.customise-still body * {
 .configurator {
   padding-bottom: 96px;
 }
+
+/* Accessories and extras question (13 Oct 2026): ticks, a sourcing line, a note, and Skip on this card only. */
+.cpq-extras { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cpq-extras legend { margin-bottom: 12px; font-family: "CN Figma Display", "Arial Narrow", Arial, sans-serif; font-weight: 600; font-size: clamp(24px, 2.4vw, 32px); line-height: 1; text-transform: uppercase; color: #242722; }
+.cpq-extra { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid #d5d0c3; background: #fff; font-size: 16px; cursor: pointer; min-height: 48px; }
+.cpq-extra:has(input:checked) { border-color: #ad322c; box-shadow: inset 3px 0 0 #ad322c; }
+.cpq-extra input { width: 18px; height: 18px; accent-color: #ad322c; }
+.cpq-extras-copy { margin: 16px 0 0; max-width: 56ch; color: #686b60; font-size: 15px; line-height: 1.6; }
+.cpq-extras-note { margin-top: 16px; display: grid; gap: 6px; }
+.cpq-extras-note textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid #d5d0c3; font: inherit; }
+.cpq-extras-skip { margin-top: 12px; min-height: 44px; }

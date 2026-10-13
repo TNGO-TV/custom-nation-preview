@@ -250,7 +250,7 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     assert.doesNotMatch(page, /See the line/);
     // Rebuilt from Figma (13 Oct 2026): quote only, no prices on the public page.
     assert.match(page, /Send us a link/);
-    assert.match(page, /HOW SA–USA WORKS/);
+    assert.match(page, /1 MILLION PRODUCTS: COMING SOON/);
     assert.doesNotMatch(page, /View prices|prices in rand|R \d/);
     assert.match(route, /SA–USA \| Custom Nation/);
     assert.match(route, /sourced and quoted for you/);

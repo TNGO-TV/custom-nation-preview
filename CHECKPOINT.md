@@ -1,3 +1,10 @@
+# Checkpoint — Terms: SAPS and refunds clause; configurator quote only — 13 October 2026 (PR #95–#98)
+
+- PR #95: sign-up saves name, WhatsApp, city, email to Odoo (tag "Website sign-up") and emails CN_SIGNUP_NOTIFY_TO (falls back to staff until set). Configurator review prefills from the signed-in client; "WhatsApp number" label. Accessories question with multi-tick, note and Skip (that card only).
+- PR #96 / #97: configurators are quote only. No price, price card or price wording anywhere (rifle configurator, CPQ shell, Grayboe, Hardy, Kroseg).
+- PR #98: Jonathan's SAPS / licensing-authority and refunds wording added to /terms as 9.5–9.9 (typos fixed, wording otherwise his).
+- Open: data-capture inbox address; WhatsApp number change after the API work; SA–USA / Contact / About copy; empty thumbnail beside Glass & accessories on Review; legal review of 9.7–9.9 against the CPA / ECTA.
+
 # Checkpoint — Specials: quote form under each full rifle build — 13 October 2026 (PR #94)
 
 - Each full-build hotspot on /specials now has its own quote form underneath (Go Custom card kind `builds`, rendered full width on the dark with a red top rule):

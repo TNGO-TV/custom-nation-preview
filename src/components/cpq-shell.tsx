@@ -3,7 +3,7 @@ import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
-import { CPQ_PRICE_HOLD, formatZar, priceForBuild } from "@/lib/configurator-price";
+import { formatZar, priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import {
@@ -29,12 +29,13 @@ const CPQ_STEPS: { id: string; label: string; builder: BuilderStepId }[] = [
 
 /** Rand price. Holds until a company-2 list price is known for the whole build. */
 export function CpqPriceCard({ totalZar }: { totalZar: number | null }) {
-  const live = typeof totalZar === "number" && Number.isFinite(totalZar) && totalZar > 0;
+  // No price yet: show nothing to the client (Jonathan, 13 Oct 2026).
+  if (typeof totalZar !== "number" || !Number.isFinite(totalZar) || totalZar <= 0) return null;
   return (
-    <div className="cpq-price-card" data-price-state={live ? "live" : "hold"}>
+    <div className="cpq-price-card" data-price-state="live">
       <p className="cpq-price-figure">
         <span>Price · ZAR</span>
-        <strong className={live ? undefined : "is-hold"}>{live ? formatZar(totalZar) : CPQ_PRICE_HOLD}</strong>
+        <strong>{formatZar(totalZar)}</strong>
       </p>
     </div>
   );

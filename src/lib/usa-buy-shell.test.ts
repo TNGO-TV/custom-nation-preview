@@ -77,8 +77,9 @@ describe("Coming Soon gate (M10 lock)", () => {
   it("keeps the public house on Coming Soon and allows the /usa preview path", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
-    assert.equal(comingSoonShouldRedirect("/news"), true);
-    assert.equal(comingSoonShouldRedirect("/contact"), true);
+    assert.equal(comingSoonShouldRedirect("/news"), false);
+    assert.equal(comingSoonShouldRedirect("/contact"), false);
+    assert.equal(comingSoonShouldRedirect("/about"), false);
     assert.equal(comingSoonShouldRedirect("/enquiries"), true);
   });
 });
@@ -187,8 +188,8 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
   });
 
   it("does not list or invent branch cities — this site is central command", () => {
-    const about = readSrc("../routes/about.tsx");
-    assert.match(about, /Custom Nation central command/);
+    const about = readSrc("../components/about-page.tsx");
+    assert.match(about, /official production channel for Swartland Armory/);
     assert.doesNotMatch(about, /branches across the country/);
     for (const rel of UI_COPY_FILES) {
       const source = readSrc(rel);

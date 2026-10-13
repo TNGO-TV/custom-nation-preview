@@ -1,3 +1,13 @@
+# Checkpoint — Specials: quote form under each full rifle build — 13 October 2026 (PR #94)
+
+- Each full-build hotspot on /specials now has its own quote form underneath (Go Custom card kind `builds`, rendered full width on the dark with a red top rule):
+  - ARC: Xylo chassis (grip), Coup de Grâce (length/hand/bolt face), Lothar Walther barrel, ARC muzzle brake, Timney HIT.
+  - Grayboe: Grayboe stock (model + colour), IBI HMB Tactical, IBI Precision barrel, Timney (HIT or Calvin Elite), MFT rifle bag.
+  - MDT HNT26 / ACC Elite / ACC Premier Gen 2 (the chassis in each photo, colour choice): Lone Peak Fuzion, IBI Precision barrel, IBI muzzle brake, TriggerTech Diamond.
+- Quote: every part on its own line; `build` carries stock/action/barrel/trigger ids for Send to Odoo; brake and bag go in accessories. Price "From" only when every part has an Odoo price (Lothar Walther, Timney, ARC/IBI brakes, MFT bag may not yet).
+- Figma: Specials 443:476, "Full build quote" panels 461:476 / 461:560 / 461:675 / 461:786 / 461:897.
+- PR #93 (agent) also live: hotspot pins, configurator Glass & accessories step + calibre filter, HST Mechanik, Proof Research barrels, legal pages with company facts, WhatsApp 27839224211 on Go Custom, Grayboe preselect + UMC, ARC quote form, /account contact mailto. Legal gaps still for Jonathan: payment processor, cookie/analytics tools, hosting, SA address for service, fraud scoring, vendor list. Quote emails still use wa.me/27686373249.
+
 # Checkpoint — Live-site test fixes — 13 October 2026 (branch fix/site-test-findings)
 
 - Hotspot banners: seed banners (`hotspot-banner-data.json`) now carry pins; `withSeedPins` keeps seed pins when a published CMS banner has none (published pins win); brand pages fall back to seed banners. Homepage MDT/Grayboe, ARC, /brands/mdt, /brands/grayboe, /brands/american-rifle-company and /specials show dots + Show products.

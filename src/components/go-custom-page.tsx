@@ -8,6 +8,7 @@ import {
   GO_CUSTOM_PAGES,
   cardQuoteRequest,
   cardsFor,
+  fieldOptions,
   formatRand,
   missingChoices,
   type GoCustomCard,
@@ -88,7 +89,7 @@ function Photo({ src, alt, className }: { src: string | null; alt: string; class
   );
 }
 
-function Showcase({ card, index, price }: { card: GoCustomCard; index: number; price: number | null | undefined }) {
+export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; index: number; price: number | null | undefined }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
   const [sel, setSel] = useState<Selections>({});
@@ -97,7 +98,8 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
   const missing = missingChoices(card, sel);
-  const flip = index % 2 === 1;
+  const fullBuild = card.kind === "builds";
+  const flip = !fullBuild && index % 2 === 1;
   const multi = card.groups.length > 1;
 
   async function submit(event: FormEvent) {
@@ -126,7 +128,8 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
   }
 
   return (
-    <section id={card.id} className={`gc-band${flip ? " is-flip" : ""}`} aria-labelledby={`${card.id}-title`}>
+    <section id={card.id} className={`gc-band${flip ? " is-flip" : ""}${fullBuild ? " is-build" : ""}`} aria-labelledby={`${card.id}-title`}>
+      {fullBuild ? null : (
       <div className="gc-media">
         <Photo src={card.image} alt={card.title} className="gc-hero-photo" />
         {card.thumbs ? (
@@ -148,10 +151,11 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
           </ul>
         ) : null}
       </div>
+      )}
 
       <div className="gc-copy">
         <p className="gc-brand">
-          {card.kind === "specials" ? <span className="gc-special-tag">Special</span> : <b aria-hidden="true">{String(index + 1).padStart(2, "0")}</b>}
+          {fullBuild ? <span className="gc-special-tag">Full build quote</span> : card.kind === "specials" ? <span className="gc-special-tag">Special</span> : <b aria-hidden="true">{String(index + 1).padStart(2, "0")}</b>}
           {card.brand}
         </p>
         <h2 id={`${card.id}-title`}>{card.title}</h2>
@@ -197,10 +201,19 @@ function Showcase({ card, index, price }: { card: GoCustomCard; index: number; p
                   {group.fields.map((field) => (
                     <label key={field.key} className="gc-field">
                       <span>{field.label}</span>
-                      {field.options ? (
-                        <select value={sel[field.key] || ""} onChange={(e) => setSel({ ...sel, [field.key]: e.target.value })}>
-                          <option value="">Choose…</option>
-                          {field.options.map((option) => (
+                      {fieldOptions(field, sel) ? (
+                        <select
+                          value={sel[field.key] || ""}
+                          disabled={Boolean(field.optionsBy && !sel[field.optionsBy.field])}
+                          onChange={(e) => {
+                            const next = { ...sel, [field.key]: e.target.value };
+                            // A dependent answer (e.g. colour) resets when the answer it depends on changes.
+                            for (const other of card.groups.flatMap((g) => g.fields)) if (other.optionsBy?.field === field.key) delete next[other.key];
+                            setSel(next);
+                          }}
+                        >
+                          <option value="">{field.optionsBy && !sel[field.optionsBy.field] ? "Choose model first" : "Choose…"}</option>
+                          {(fieldOptions(field, sel) || []).map((option) => (
                             <option key={option} value={option}>
                               {option}
                             </option>
@@ -275,7 +288,7 @@ export function GoCustomShowcase({ kind, withHow = true }: { kind: GoCustomKind;
         </ol>
       ) : null}
       {cards.map((card, i) => (
-        <Showcase key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
+        <GoCustomCardBand key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
       ))}
     </>
   );
@@ -288,7 +301,7 @@ export function GoCustomBuildOuts({ ids }: { ids: readonly string[] }) {
   return (
     <>
       {cards.map((card, i) => (
-        <Showcase key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
+        <GoCustomCardBand key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
       ))}
     </>
   );

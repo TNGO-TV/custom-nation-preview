@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { GO_CUSTOM_CARDS, cardFromPrice, cardQuoteRequest, cardsFor, formatRand, missingChoices, type PriceRule } from "./go-custom-cards.ts";
+import { GO_CUSTOM_CARDS, cardFromPrice, cardQuoteRequest, cardsFor, fieldOptions, formatRand, missingChoices, type PriceRule } from "./go-custom-cards.ts";
 import { quoteSections } from "./quote-mail.ts";
 import { buildPartQueries } from "./odoo-build-match.ts";
 
@@ -75,5 +75,39 @@ describe("Go Custom WhatsApp button", () => {
     assert.match(chrome, /export const WHATSAPP_SA_HREF = "https:\/\/wa\.me\/27839224211"/);
     assert.match(page, /const WHATSAPP = "https:\/\/wa\.me\/27839224211";/);
     assert.doesNotMatch(page, /wa\.me\/27686373249/);
+  });
+});
+
+describe("full rifle builds (Specials)", () => {
+  it("has a quote card under each full-build photo, with every part on the quote", () => {
+    const ids = ["build-arc", "build-grayboe", "build-mdt-hnt26", "build-mdt-acc-elite", "build-mdt-acc-premier"];
+    for (const id of ids) assert.ok(GO_CUSTOM_CARDS.find((c) => c.id === id && c.kind === "builds"), id);
+    const grayboe = GO_CUSTOM_CARDS.find((c) => c.id === "build-grayboe")!;
+    const req = cardQuoteRequest(
+      grayboe,
+      { stockModel: "Phoenix 2", stockColour: "Olive Web", actionLength: "Short", actionHand: "Right", actionBoltFace: ".480 308", finish: "Matte", barrelCalibre: "6.5 CM", barrelContour: "M24", barrelLength: '26"', twist: "1:8", barrelThread: "5/8-24 thread", barrelFluting: "None", timneyModel: "Timney HIT" },
+      "",
+    );
+    const names = req.lines.map((l) => l.name).join("\n");
+    assert.match(names, /Grayboe Phoenix 2 Stock · Colour: Olive Web/);
+    assert.match(names, /Timney HIT Trigger/);
+    assert.match(names, /MFT Rifle Bag/);
+    assert.equal(req.build?.stockFamily, "grayboe");
+    assert.equal(req.build?.stockModel, "phoenix-2");
+    assert.equal(req.build?.stockColour, "olive-web");
+    assert.equal(req.build?.triggerModel, "hit");
+    assert.equal(req.build?.accessoryOther, "MFT Rifle Bag");
+    const arc = cardQuoteRequest(GO_CUSTOM_CARDS.find((c) => c.id === "build-arc")!, {}, "");
+    assert.ok(arc.lines.some((l) => l.name === "ARC Muzzle Brake"));
+    assert.ok(arc.lines.some((l) => l.name === "Timney HIT Trigger" && l.stepKey === "trigger"));
+    const arcGrip = cardQuoteRequest(GO_CUSTOM_CARDS.find((c) => c.id === "build-arc")!, { stockColour: "Walnut", actionLength: "Short", actionHand: "Right", actionBoltFace: ".473 308" }, "");
+    assert.match(arcGrip.message, /ARC Xylo Chassis · Grip: Walnut/);
+  });
+
+  it("only offers the colours of the chosen Grayboe stock", () => {
+    const colour = GO_CUSTOM_CARDS.find((c) => c.id === "build-grayboe")!.groups[0].fields[1];
+    assert.deepEqual(fieldOptions(colour, {}), []);
+    assert.ok(fieldOptions(colour, { stockModel: "Core" })!.includes("Dune"));
+    assert.ok(!fieldOptions(colour, { stockModel: "Phoenix 2" })!.includes("Dune"));
   });
 });

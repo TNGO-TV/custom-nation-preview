@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
-import { Link } from "@/components/site-chrome";
+import { Link, WHATSAPP_SA_HREF } from "@/components/site-chrome";
 import {
   GO_CUSTOM_CARDS,
   GO_CUSTOM_PAGES,
@@ -29,7 +29,7 @@ const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
   specials: { src: "/images/home/hero-bush-hunter.jpg", alt: "Hunter with a rifle in the bush" },
 };
 export const GO_CUSTOM_HERO = HERO;
-const WHATSAPP = "https://wa.me/27686373249";
+const WHATSAPP = WHATSAPP_SA_HREF;
 const TABS: Array<{ kind: GoCustomKind; label: string }> = [
   { kind: "barreled-actions", label: "Barreled Actions" },
   { kind: "actions", label: "Actions" },

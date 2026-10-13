@@ -467,10 +467,13 @@ export function ComingSoonFooter() {
   );
 }
 
+/** South African WhatsApp line (footer). Reuse this for every "Ask on WhatsApp" button. */
+export const WHATSAPP_SA_HREF = "https://wa.me/27839224211";
+
 /** Footer "Stay connected" numbers and email (Jonathan, 10 Oct 2026). */
 const FOOTER_PHONES = [
   { label: "+27 68 637 3249", note: "All product or order enquiries", href: "tel:+27686373249" },
-  { label: "+27 83 922 4211", note: "Whatsapp Only: South Africa", href: "https://wa.me/27839224211" },
+  { label: "+27 83 922 4211", note: "Whatsapp Only: South Africa", href: WHATSAPP_SA_HREF },
   { label: "+1 404 621 8126", note: "Whatsapp Only: USA", href: "https://wa.me/14046218126" },
 ] as const;
 

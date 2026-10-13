@@ -5,10 +5,9 @@ import { UsaLinkForm } from "@/components/usa-link-form";
 
 /** SA–USA, rebuilt from Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)". Quote only: no prices, no rates, no formula. */
 const STEPS = [
-  { title: "Tell us what you want", body: "Send us a link to the product on any US store." },
-  { title: "We quote it", body: "You get a formal quotation in your client space." },
-  { title: "Permits and import", body: "Swartland Armory handles the dealer side and the paperwork." },
-  { title: "Collect or delivery", body: "We keep you updated at every step until it is in your hands." },
+  { title: "Search it", body: "" },
+  { title: "We quote it", body: "" },
+  { title: "You confirm the order", body: "" },
 ];
 
 const SETUPS = [
@@ -68,16 +67,25 @@ export function UsaBuyPage() {
         </section>
 
         <section className="usa-band is-white" id="how-it-works" aria-labelledby="usa-how-heading">
-          <BarHeading id="usa-how-heading">HOW SA–USA WORKS</BarHeading>
-          <ol className="usa-steps">
+          <BarHeading id="usa-how-heading">1 MILLION PRODUCTS: COMING SOON</BarHeading>
+          <ol className="usa-steps is-three">
             {STEPS.map((step, index) => (
               <li key={step.title}>
                 <span className="usa-step-number">{String(index + 1).padStart(2, "0")}</span>
                 <h3>{step.title}</h3>
-                <p>{step.body}</p>
               </li>
             ))}
           </ol>
+          <div className="usa-copy">
+            <p>
+              <strong>We take care of everything in one client portal:</strong> export, to import, to the SAPS
+              motivation letter for your new system.
+            </p>
+            <p>
+              Any delay, refusal or SAPS abuse is met by a fierce legal team. We do not back down, we do not cower, and
+              we are proving that Custom Nation actively fights for the rights of our business and your freedom.
+            </p>
+          </div>
         </section>
 
         <section className="usa-band is-dark" id="coming-next" aria-labelledby="usa-next-heading">

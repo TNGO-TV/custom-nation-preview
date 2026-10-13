@@ -8,6 +8,7 @@ import {
   GO_CUSTOM_PAGES,
   cardQuoteRequest,
   cardsFor,
+  fieldOptions,
   formatRand,
   missingChoices,
   type GoCustomCard,
@@ -200,10 +201,19 @@ export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; i
                   {group.fields.map((field) => (
                     <label key={field.key} className="gc-field">
                       <span>{field.label}</span>
-                      {field.options ? (
-                        <select value={sel[field.key] || ""} onChange={(e) => setSel({ ...sel, [field.key]: e.target.value })}>
-                          <option value="">Choose…</option>
-                          {field.options.map((option) => (
+                      {fieldOptions(field, sel) ? (
+                        <select
+                          value={sel[field.key] || ""}
+                          disabled={Boolean(field.optionsBy && !sel[field.optionsBy.field])}
+                          onChange={(e) => {
+                            const next = { ...sel, [field.key]: e.target.value };
+                            // A dependent answer (e.g. colour) resets when the answer it depends on changes.
+                            for (const other of card.groups.flatMap((g) => g.fields)) if (other.optionsBy?.field === field.key) delete next[other.key];
+                            setSel(next);
+                          }}
+                        >
+                          <option value="">{field.optionsBy && !sel[field.optionsBy.field] ? "Choose model first" : "Choose…"}</option>
+                          {(fieldOptions(field, sel) || []).map((option) => (
                             <option key={option} value={option}>
                               {option}
                             </option>

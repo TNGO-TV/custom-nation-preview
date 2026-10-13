@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { GO_CUSTOM_CARDS, cardFromPrice, cardQuoteRequest, cardsFor, formatRand, missingChoices, type PriceRule } from "./go-custom-cards.ts";
+import { GO_CUSTOM_CARDS, cardFromPrice, cardQuoteRequest, cardsFor, fieldOptions, formatRand, missingChoices, type PriceRule } from "./go-custom-cards.ts";
 import { quoteSections } from "./quote-mail.ts";
 import { buildPartQueries } from "./odoo-build-match.ts";
 
@@ -100,5 +100,14 @@ describe("full rifle builds (Specials)", () => {
     const arc = cardQuoteRequest(GO_CUSTOM_CARDS.find((c) => c.id === "build-arc")!, {}, "");
     assert.ok(arc.lines.some((l) => l.name === "ARC Muzzle Brake"));
     assert.ok(arc.lines.some((l) => l.name === "Timney HIT Trigger" && l.stepKey === "trigger"));
+    const arcGrip = cardQuoteRequest(GO_CUSTOM_CARDS.find((c) => c.id === "build-arc")!, { stockColour: "Walnut", actionLength: "Short", actionHand: "Right", actionBoltFace: ".473 308" }, "");
+    assert.match(arcGrip.message, /ARC Xylo Chassis · Grip: Walnut/);
+  });
+
+  it("only offers the colours of the chosen Grayboe stock", () => {
+    const colour = GO_CUSTOM_CARDS.find((c) => c.id === "build-grayboe")!.groups[0].fields[1];
+    assert.deepEqual(fieldOptions(colour, {}), []);
+    assert.ok(fieldOptions(colour, { stockModel: "Core" })!.includes("Dune"));
+    assert.ok(!fieldOptions(colour, { stockModel: "Phoenix 2" })!.includes("Dune"));
   });
 });

@@ -13,7 +13,19 @@ import { IBI_CENTREFIRE_RIFLES, IBI_CENTREFIRE_SPEC, IBI_FINISHES, IBI_FIT_TYPES
 export type GoCustomKind = "barreled-actions" | "actions" | "barrels" | "specials" | "builds";
 
 /** A choice on the card. `options` = dropdown; no options = typed answer (e.g. calibre). */
-export type OptionField = { key: string; label: string; options?: readonly string[] };
+export type OptionField = {
+  key: string;
+  label: string;
+  options?: readonly string[];
+  /** Options that depend on another field's answer (e.g. Grayboe colours per model). */
+  optionsBy?: { field: string; options: Record<string, readonly string[]> };
+};
+
+/** The options to show for a field given the answers so far. */
+export function fieldOptions(field: OptionField, sel: Record<string, string>): readonly string[] | undefined {
+  if (field.optionsBy) return field.optionsBy.options[sel[field.optionsBy.field] || ""] ?? [];
+  return field.options;
+}
 export type OptionGroup = { title: "Stock" | "Action" | "Barrel" | "Trigger" | "Options"; part?: number; fields: OptionField[] };
 
 export type PriceRule = { terms: string[]; exclude?: string[] };
@@ -147,7 +159,10 @@ const colourNames = (models: typeof MDT_MODELS, id: string) => (models.find((m) 
 const grayboeStock: OptionGroup = {
   title: "Stock",
   part: 0,
-  fields: [f("stockModel", "Grayboe stock", GRAYBOE_MODELS.map((m) => m.name)), f("stockColour", "Colour", [...new Set(GRAYBOE_MODELS.flatMap((m) => m.colours.map((c) => c.name)))])],
+  fields: [
+    f("stockModel", "Grayboe stock", GRAYBOE_MODELS.map((m) => m.name)),
+    { key: "stockColour", label: "Colour", optionsBy: { field: "stockModel", options: Object.fromEntries(GRAYBOE_MODELS.map((m) => [m.name, m.colours.map((c) => c.name)])) } },
+  ],
 };
 const mdtChassis = (id: string): OptionGroup => ({ title: "Stock", part: 0, fields: [f("stockColour", "Colour", colourNames(MDT_MODELS, id))] });
 const xyloChassis: OptionGroup = { title: "Stock", part: 0, fields: [f("stockColour", "Grip", ["Walnut", "Black"])] };
@@ -550,7 +565,8 @@ export function cardQuoteRequest(card: GoCustomCard, sel: Selections, note = "")
       ...(shoe ? { triggerLever: shoe === "Flat" ? "flat" : "round" } : {}),
     };
   }
-  const extras = [value("finish") && `Action finish: ${value("finish")}`, note.trim() && `Note: ${note.trim()}`].filter(Boolean);
+  const stockChoice = card.kind === "builds" && value("stockColour") && !build?.stockColour ? `${card.parts[0]?.label} · ${card.groups.find((g) => g.title === "Stock")?.fields.find((x) => x.key === "stockColour")?.label}: ${value("stockColour")}` : "";
+  const extras = [stockChoice, value("finish") && `Action finish: ${value("finish")}`, note.trim() && `Note: ${note.trim()}`].filter(Boolean);
   return {
     source: "go-custom",
     brandSlug: card.kind,

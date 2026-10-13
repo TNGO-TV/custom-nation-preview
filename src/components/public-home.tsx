@@ -2,7 +2,7 @@ import type { ComponentType } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgePercent, Timer, Users, Zap, type LucideProps } from "lucide-react";
 import { ClientJourneyTracker } from "@/components/client-journey-tracker";
 import { HouseNewsletter } from "@/components/house-blocks";
-import { HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
+import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
 import { articleDate, type Article } from "@/lib/news";
@@ -210,6 +210,7 @@ export function PublicHome({ articles = [] }: { articles?: readonly Article[] })
           <ClientJourneyTracker />
         </section>
 
+        <HomeConfiguratorBand />
         <HomeGoCustomBand />
         <HomeFeatureHotspots />
 

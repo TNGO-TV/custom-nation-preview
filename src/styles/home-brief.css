@@ -483,3 +483,43 @@
 .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0.05) 40%, rgba(15, 17, 14, 0.9) 100%); }
 .home-go-custom-tile:hover .home-go-custom-shade { background: linear-gradient(180deg, rgba(15, 17, 14, 0.55) 0%, rgba(15, 17, 14, 0) 22%, rgba(15, 17, 14, 0) 35%, rgba(15, 17, 14, 0.92) 100%); }
 .home-go-custom-num, .home-go-custom-title { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45); }
+
+/* ===== Rifle configurator feature (13 Oct 2026) ===== */
+.home-config {
+  position: relative; overflow: hidden; padding: 110px 0;
+  background: radial-gradient(120% 90% at 15% 0%, #2c302a 0%, #171a16 55%, #0f110e 100%); color: #fcfaf4;
+}
+.home-config-inner { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 56px; align-items: center; }
+.home-config-head h2 {
+  margin: 0; font-family: "CN Figma Display", "Arial Narrow", Arial, sans-serif; font-weight: 600;
+  font-size: clamp(44px, 5vw, 76px); line-height: 0.92; text-transform: uppercase; letter-spacing: -0.01em; color: #fcfaf4;
+}
+.home-config-head h2 .is-red { color: #ad322c; display: block; }
+.home-config-copy { margin: 22px 0 28px; max-width: 46ch; font: 400 17px/1.6 "CN Figma Sans", Arial, sans-serif; color: #b8baab; }
+.home-config .home-config-cta { display: inline-flex; align-items: center; gap: 10px; background: #ad322c; color: #fff; }
+.home-config .home-config-cta:hover, .home-config .home-config-cta:focus-visible { background: #8d2824; color: #fff; }
+.home-config-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+.home-config-steps li { position: relative; display: grid; gap: 6px; align-content: start; }
+.home-config-steps li + li::before {
+  content: "+"; position: absolute; left: -11px; top: calc(50% - 46px); transform: translateX(-50%);
+  font: 600 18px/1 "CN Figma Display", Arial, sans-serif; color: #ad322c;
+}
+.home-config-photo { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; background: #fff; padding: 14px; border-top: 3px solid #ad322c; }
+.home-config-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.home-config-num { margin-top: 8px; font: 600 22px/1 "CN Figma Display", Arial, sans-serif; color: #ad322c; }
+.home-config-steps strong { font: 600 20px/1 "CN Figma Display", Arial, sans-serif; text-transform: uppercase; color: #fcfaf4; }
+.home-config-steps li > span:last-child { font: 400 13px/1.4 "CN Figma Sans", Arial, sans-serif; color: #b8baab; }
+.home-config .home-config-head, .home-config .home-config-steps li { opacity: 0; }
+.home-config.is-in .home-config-head { animation: home-rise 0.7s ease both; }
+.home-config.is-in .home-config-steps li { animation: home-rise 0.6s ease calc(0.15s + var(--i) * 0.1s) both; }
+@media (prefers-reduced-motion: reduce) {
+  .home-config .home-config-head, .home-config .home-config-steps li { opacity: 1; animation: none; }
+}
+@media (max-width: 1100px) {
+  .home-config-inner { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 640px) {
+  .home-config { padding: 72px 0; }
+  .home-config-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .home-config-steps li + li::before { display: none; }
+}

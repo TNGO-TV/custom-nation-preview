@@ -1,3 +1,8 @@
+# Checkpoint — Rifle configurator feature on the homepage — 13 October 2026 (PR #92)
+
+- New `HomeConfiguratorBand` (home-story-bands.tsx) on the public and staff homepages after The client journey, before Go Custom: dark band, "Build your rifle. Part by part.", five white product tiles (Stock, Action, Barrel, Trigger, Glass) and "Start your build" → /customise. Anchor `#rifle-configurator`.
+- Figma: homepage 345:486 section "Rifle configurator (13 Oct 2026)" 460:482.
+
 # Checkpoint — IBI build-outs on the IBI page; GET QUOTE buttons — 13 October 2026 (PR #90, #91)
 
 - IBI intro logo is the IBI Precision Systems wordmark from Drive "IBI Final CN" (`public/images/ibi/ibi-precision-systems-logo.png`); Figma 309:809 matches.

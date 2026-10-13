@@ -197,3 +197,52 @@ export function HomeSaUsaBand() {
     </section>
   );
 }
+
+/** Rifle configurator — its own feature band on the homepage. Products on white tiles, steps in build order. */
+const CONFIGURATOR_STEPS = [
+  { label: "Stock", line: "Chassis or stock", photo: "/images/configurator/arc-xylo.png" },
+  { label: "Action", line: "The heart of the rifle", photo: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png" },
+  { label: "Barrel", line: "Calibre, contour, length", photo: "/images/ibi/house/barrel-options.png" },
+  { label: "Trigger", line: "Single or two stage", photo: "/images/configurator/tm-03-triggertech-diamond.png" },
+  { label: "Glass", line: "Optics and accessories", photo: "/images/configurator/falcon-s40i.png" },
+] as const;
+
+export function HomeConfiguratorBand() {
+  const [ref, seen] = useInView<HTMLElement>();
+  return (
+    <section ref={ref} id="rifle-configurator" className={`home-config${seen ? " is-in" : ""}`} aria-labelledby="home-config-heading">
+      <div className="wrap home-config-inner">
+        <div className="home-config-head">
+          <p className="home-why-v2-eyebrow">
+            <span aria-hidden="true" />
+            RIFLE CONFIGURATOR
+          </p>
+          <h2 id="home-config-heading">
+            Build your rifle. <span className="is-red">Part by part.</span>
+          </h2>
+          <p className="home-config-copy">
+            Choose your stock or chassis, then the action, barrel, trigger and glass. Watch the build come together, then send it to us. We price
+            every part by hand and the quotation lands in your client space.
+          </p>
+          <Link className="hb-button is-red home-config-cta" href="/customise">
+            Start your build <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <ol className="home-config-steps">
+          {CONFIGURATOR_STEPS.map((step, index) => (
+            <li key={step.label} style={{ ["--i" as string]: index }}>
+              <span className="home-config-photo">
+                <img src={encodeURI(step.photo)} alt="" loading="lazy" decoding="async" />
+              </span>
+              <span className="home-config-num" aria-hidden="true">
+                0{index + 1}
+              </span>
+              <strong>{step.label}</strong>
+              <span>{step.line}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}

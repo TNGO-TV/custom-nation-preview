@@ -5,7 +5,7 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link } from "@/components/site-chrome";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
-import { asPublishedHotspotBanners } from "@/lib/hotspot-banner";
+import { asPublishedHotspotBanners, hotspotBannersFor } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 
 /**
@@ -364,8 +364,8 @@ export function YouTubeCard({ id, title, shape = "wide" }: { id: string; title: 
 export function HouseHotspots({ slugs }: { slugs: readonly string[] }) {
   const { hotspotBanners } = usePublishedContent();
   const published = asPublishedHotspotBanners(hotspotBanners ?? []);
-  /* Page order follows the Figma master, not the global sort order. */
-  const banners = slugs.flatMap((slug) => published.filter((b) => b.slug === slug));
+  /* Page order follows the Figma master, not the global sort order. Seed pins/artwork fill any gap. */
+  const banners = hotspotBannersFor(slugs, published);
   if (!banners.length) return null;
   return (
     <section className="hb-hotspots" aria-label="Featured">

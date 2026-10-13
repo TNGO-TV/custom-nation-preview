@@ -103,3 +103,24 @@ export function staticHotspotBanners(): HotspotBanner[] {
   const rows = (data as { banners?: unknown[] }).banners ?? [];
   return asPublishedHotspotBanners(rows);
 }
+
+/**
+ * A published banner saved without pins (artwork only) keeps the seed pins for the same slug,
+ * so the dots never disappear because the CMS copy is bare. Published pins always win.
+ */
+export function withSeedPins(banners: HotspotBanner[], seeds: HotspotBanner[] = staticHotspotBanners()): HotspotBanner[] {
+  return banners.map((banner) => {
+    if (banner.pins.length) return banner;
+    const seed = seeds.find((item) => item.slug === banner.slug);
+    return seed?.pins.length ? { ...banner, pins: seed.pins } : banner;
+  });
+}
+
+/** Published banners (with seed pins filled in) for the given slugs; seed banners fill any slug not yet published. */
+export function hotspotBannersFor(slugs: readonly string[], published: HotspotBanner[], seeds: HotspotBanner[] = staticHotspotBanners()): HotspotBanner[] {
+  const merged = withSeedPins(published, seeds);
+  return slugs.flatMap((slug) => {
+    const banner = merged.find((b) => b.slug === slug) ?? seeds.find((b) => b.slug === slug);
+    return banner ? [banner] : [];
+  });
+}

@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-r
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { Link } from "@/components/site-chrome";
 import { HOME_FEATURE_HOTSPOTS, HOME_GO_CUSTOM, HOME_SA_USA, HOME_VISION, HOME_WHY_US, HOME_WHY_US_FIGURES } from "@/lib/home-brief";
-import { asPublishedHotspotBanners, staticHotspotBanners } from "@/lib/hotspot-banner";
+import { asPublishedHotspotBanners, staticHotspotBanners, withSeedPins } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 
 const WHY_ICONS = { shield: ShieldCheck, flag: BadgeCheck, file: FileCheck2, plane: Plane } as const;
@@ -115,7 +115,7 @@ export function HomeWhyUsBand() {
 /** MDT and Grayboe hotspot banners before the news. Published CMS banners win; seed artwork is the fallback. */
 export function HomeFeatureHotspots() {
   const { hotspotBanners } = usePublishedContent();
-  const published = asPublishedHotspotBanners(hotspotBanners ?? []);
+  const published = withSeedPins(asPublishedHotspotBanners(hotspotBanners ?? []));
   const seeds = staticHotspotBanners();
   const items = HOME_FEATURE_HOTSPOTS.flatMap((feature) => {
     const banner = published.find((b) => b.slug === feature.slug) ?? seeds.find((b) => b.slug === feature.slug);

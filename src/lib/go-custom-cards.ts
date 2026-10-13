@@ -154,7 +154,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   // ── Barreled Actions ──
   {
     id: "cdg-ibi-timney",
-    thumbs: [`${P}/am-01-american-rifle-company-coup-de-grace.png`, "/images/ibi/house/barrel-options.png", `${P}/tr-02-timney-triggers.png`],
+    thumbs: [`${P}/am-01-american-rifle-company-coup-de-grace.png`, "/images/ibi/house/barrel-options.png", `${P}/tm-09-timney-trigger-hit.png`],
     kind: "barreled-actions",
     brand: "ARC · IBI · Timney",
     title: "Coup de Grâce + IBI Barrel + Timney Trigger",
@@ -178,7 +178,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   },
   {
     id: "a30-lothar-bix",
-    thumbs: [`${P}/am-03-hst-bolt-action.png`, `${P}/br-02-lothar-walther.png`, `${P}/tr-03-bix-n-andy-triggers.png`],
+    thumbs: [`${P}/am-03-hst-bolt-action.png`, "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", `${P}/tm-04-bix-n-andy-tacsport-pro.png`],
     kind: "barreled-actions",
     brand: "HST · Lothar Walther · Bix'n Andy",
     title: "HST A30 + Lothar Walther + Bix'n Andy",
@@ -277,7 +277,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "lothar-walther", kind: "barrels", brand: "Lothar Walther", title: "Lothar Walther",
     blurb: "Button-rifled barrels from the house Lothar Walther founded in 1925, still the preferred choice for shooters across Europe.",
-    image: `${P}/br-02-lothar-walther.png`, parts: [part("Lothar Walther Barrel", RULE.lothar)],
+    image: "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", parts: [part("Lothar Walther Barrel", RULE.lothar)],
     groups: [otherBarrel(0, true)], builder: { barrel: B.lothar },
   },
   {
@@ -289,21 +289,21 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   // ── Specials: barreled actions (Jonathan, 12 Oct 2026). Trigger: TriggerTech or Timney. ──
   {
     id: "special-cdg-lothar",
-    thumbs: [`${P}/am-01-american-rifle-company-coup-de-grace.png`, `${P}/br-02-lothar-walther.png`, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "ARC · Lothar Walther", title: "Coup de Grâce + Lothar Walther",
+    thumbs: [`${P}/am-01-american-rifle-company-coup-de-grace.png`, "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "ARC · Lothar Walther", title: "Coup de Grâce + Lothar Walther",
     blurb: "The Coup de Grâce with a Lothar Walther barrel. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-01-american-rifle-company-coup-de-grace.png`, parts: [part("American Rifle Company Coup de Grâce", RULE.cdg), part("Lothar Walther Barrel", RULE.lothar)],
     groups: [actionGroup("arc", 0), otherBarrel(1), specialTrigger], builder: { action: B.cdg, barrel: B.lothar },
   },
   {
     id: "special-hmb-ibi",
-    thumbs: [`${P}/am-02-ibi-hmb-tactical.png`, "/images/ibi/house/barrel-options.png", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "IBI Precision Systems", title: "IBI HMB Tactical + IBI Precision Barrel",
+    thumbs: [`${P}/am-02-ibi-hmb-tactical.png`, "/images/ibi/house/barrel-options.png", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "IBI Precision Systems", title: "IBI HMB Tactical + IBI Precision Barrel",
     blurb: "IBI's HMB Tactical with an IBI barrel fitted to it. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical Bolt Action", RULE.hmbTactical), part("IBI Precision Barrel", RULE.ibiSteel)],
     groups: [actionGroup("ibi", 0, [finish]), ibiSteel(1), specialTrigger], builder: { action: B.hmb, barrel: B.ibiSteel },
   },
   {
     id: "special-hst-lothar",
-    thumbs: [`${P}/am-03-hst-bolt-action.png`, `${P}/br-02-lothar-walther.png`, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "HST · Lothar Walther", title: "HST + Lothar Walther",
+    thumbs: [`${P}/am-03-hst-bolt-action.png`, "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "HST · Lothar Walther", title: "HST + Lothar Walther",
     blurb: "An HST A30 or A30S with the barrel HST recommends: Lothar Walther. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30 / A30S Bolt Action", RULE.hstA30), part("Lothar Walther Barrel", RULE.lothar)],
     groups: [{ ...actionGroup("hst", 0), fields: [f("hstModel", "Action", ["HST A30", "HST A30S"]), ...actionGroup("hst", 0).fields] }, otherBarrel(1), specialTrigger],
@@ -311,14 +311,14 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   },
   {
     id: "special-zeus-proof-ss",
-    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research SS",
+    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research SS",
     blurb: "The Terminus Zeus with a Proof Research stainless barrel. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus), part("Proof Research Stainless Barrel", RULE.proofSteel)],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],
   },
   {
     id: "special-zeus-proof-pxt",
-    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tr-02-timney-triggers.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research PXT",
+    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research PXT",
     blurb: "The Terminus Zeus with a Proof Research PXT carbon barrel. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus), part("Proof Research PXT Carbon Barrel", RULE.proofPxt)],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],

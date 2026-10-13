@@ -149,7 +149,7 @@ export function RifleConfigurator({ terms, client }: Props) {
 
   async function submit() {
     if (!signedInClient) {
-      setError("Register and sign in to submit a quote. Prices stay visible.");
+      setError("Register and sign in to submit a quote.");
       return;
     }
     setBusy(true);

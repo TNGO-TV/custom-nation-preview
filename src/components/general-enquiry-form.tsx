@@ -4,10 +4,13 @@ export function GeneralEnquiryForm({
   embedded = false,
   compact = false,
   defaultSubject,
+  subjectOptions,
 }: {
   embedded?: boolean;
   compact?: boolean;
   defaultSubject?: string;
+  /** Show "About" as a dropdown of these choices instead of a free-text subject. */
+  subjectOptions?: string[];
 }) {
   const [id] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -88,10 +91,26 @@ export function GeneralEnquiryForm({
                 Contact number <span className="field-help">(optional)</span>
                 <input name="phone" type="tel" autoComplete="tel" maxLength={32} />
               </label>
-              <label className="field">
-                Subject
-                <input name="subject" required minLength={2} maxLength={160} />
-              </label>
+              {subjectOptions?.length ? (
+                <label className="field">
+                  About
+                  <select name="subject" required defaultValue="">
+                    <option value="" disabled>
+                      Choose…
+                    </option>
+                    {subjectOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label className="field">
+                  Subject
+                  <input name="subject" required minLength={2} maxLength={160} />
+                </label>
+              )}
             </>
           )}
           <label className="field full">

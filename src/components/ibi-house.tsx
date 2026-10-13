@@ -70,7 +70,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
       <HousePageIndex slug={brand.slug || "international-barrels"} current="IBI" />
 
       <HouseOverview
-        logo={{ src: ibiLogo, alt: "IBI Precision Systems", width: 120, height: 120 }}
+        logo={{ src: ibiLogo, alt: "IBI Precision Systems", width: 290, height: 60 }}
         heading={ibiHeadline}
         paragraphs={ibiIntro}
       />

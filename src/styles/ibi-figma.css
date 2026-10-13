@@ -1,5 +1,5 @@
 /* IBI Precision Systems — Jonathan's brief 12 Oct 2026 on the house template (house-figma.css). */
-.hb-ibi .hb-overview-logo { width: 120px; height: 120px; object-fit: contain; }
+.hb-ibi .hb-overview-logo { width: 290px; max-width: 100%; height: auto; aspect-ratio: 1164 / 242; object-fit: contain; }
 
 /* Fitment strip: between the intro and the barrels */
 .ib-fitment { background: #fff; padding: 56px var(--hb-pad); text-align: center; border-top: 1px solid var(--hb-index); }

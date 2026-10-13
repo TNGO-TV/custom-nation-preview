@@ -39,3 +39,7 @@
   .gh-model, .gh-umc, .gh-support { padding: 56px var(--hb-pad); }
   .gh-logos.is-large img { width: 90px; height: 40px; }
 }
+
+/* GET QUOTE in each model's copy scrolls to the quote form. */
+.gh-get-quote { display: inline-flex; margin-top: 20px; }
+.hb-grayboe #quote { scroll-margin-top: 90px; }

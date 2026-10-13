@@ -4,6 +4,7 @@ import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
 import { Link } from "@/components/site-chrome";
 import {
+  GO_CUSTOM_CARDS,
   GO_CUSTOM_PAGES,
   cardQuoteRequest,
   cardsFor,
@@ -273,6 +274,19 @@ export function GoCustomShowcase({ kind, withHow = true }: { kind: GoCustomKind;
           ))}
         </ol>
       ) : null}
+      {cards.map((card, i) => (
+        <Showcase key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
+      ))}
+    </>
+  );
+}
+
+/** Build-out bands for chosen cards (used on brand pages, e.g. IBI). Same bands, options and quote flow as Go Custom. */
+export function GoCustomBuildOuts({ ids }: { ids: readonly string[] }) {
+  const prices = useGoCustomPrices();
+  const cards = ids.map((id) => GO_CUSTOM_CARDS.find((card) => card.id === id)).filter((card): card is GoCustomCard => Boolean(card));
+  return (
+    <>
       {cards.map((card, i) => (
         <Showcase key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
       ))}

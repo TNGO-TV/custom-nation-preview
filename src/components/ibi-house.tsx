@@ -13,6 +13,7 @@ import {
   YouTubeCard,
   useHashScroll,
 } from "@/components/house-blocks";
+import { GoCustomBuildOuts } from "@/components/go-custom-page";
 import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
 import {
@@ -32,6 +33,17 @@ import {
 } from "@/lib/ibi-house";
 
 /** IBI Precision Systems — Jonathan's brief 12 Oct 2026 on the shared house template. */
+
+/** IBI build-outs shown on this page (Go Custom cards). */
+const IBI_BUILD_OUTS = ["hmb-ibi-diamond", "ibi-hmb-tactical", "ibi-deuce", "ibi-centrefire-steel", "ibi-centrefire-carbon", "ibi-rimfire"] as const;
+
+function GetQuote({ to }: { to: (typeof IBI_BUILD_OUTS)[number] }) {
+  return (
+    <a className="hb-button is-red ib-get-quote" href={`#${to}`}>
+      GET QUOTE
+    </a>
+  );
+}
 
 function Bullets({ items }: { items: readonly string[] }) {
   return (
@@ -95,6 +107,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             {ibiBarrels.paragraphs.map((p) => (
               <p key={p.slice(0, 32)}>{p}</p>
             ))}
+            <GetQuote to="ibi-centrefire-steel" />
           </div>
           <HouseWell img={ibiBarrels.hero} className="ib-barrels-hero" />
         </div>
@@ -140,6 +153,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             {ibiHmbTactical.paragraphs.map((p) => (
               <p key={p.slice(0, 32)}>{p}</p>
             ))}
+            <GetQuote to="ibi-hmb-tactical" />
             <SpecTabs
               label="HMB Tactical specifications"
               tabs={ibiHmbTactical.tabs.map((tab) => ({ label: tab.label, body: <Bullets items={tab.items} /> }))}
@@ -160,6 +174,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
         <div className="ib-deuce-copy">
           <BarHeading id="ib-deuce-heading">{ibiDeuce.title}</BarHeading>
           <p>{ibiDeuce.intro}</p>
+          <GetQuote to="ibi-deuce" />
           <div className="ib-features">
             <p className="ib-label">FEATURES</p>
             <Bullets items={ibiDeuce.features} />
@@ -189,15 +204,13 @@ export function IbiHouse({ brand }: { brand: Brand }) {
       </section>
 
       <FieldGallery images={ibiField} />
-      <section id="quote" className="ib-quote-band" aria-labelledby="ib-quote-heading">
-        <div>
-          <BarHeading id="ib-quote-heading">REQUEST A QUOTE</BarHeading>
-          <p>Choose a barreled action, an action or a barrel, then pick your options step by step. We price it and send the quote to your client portal.</p>
-        </div>
-        <Link className="hb-button is-red" href="/brands/international-barrels/quote">
-          Build your IBI quote
-        </Link>
+      <section id="quote" className="gc-intro ib-buildouts-intro" aria-labelledby="ib-quote-heading">
+        <BarHeading id="ib-quote-heading">GET YOUR IBI QUOTE</BarHeading>
+        <p>Choose a barreled action, an action or a barrel, set your options and request a quote. We price it by hand and send the quotation to your client space.</p>
       </section>
+      <div className="ib-buildouts">
+        <GoCustomBuildOuts ids={IBI_BUILD_OUTS} />
+      </div>
       <HouseNewsletter />
     </main>
   );

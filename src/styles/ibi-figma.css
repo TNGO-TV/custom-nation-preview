@@ -141,3 +141,7 @@
 }
 
 .hb-page .iq-fixed { margin: 0; padding: 12px 14px; border: 1px solid var(--hb-index); background: var(--hb-light); font-size: 15px; color: var(--hb-ink); }
+
+/* GET QUOTE in the product copy scrolls to that product's build-out below. */
+.ib-get-quote { display: inline-flex; align-self: flex-start; margin: 8px 0 24px; }
+.ib-buildouts-intro { scroll-margin-top: 90px; }

@@ -3,7 +3,6 @@ import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link } from "@/components/site-chrome";
-import { HOUSE_HERO } from "@/lib/brand-house";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 import { asPublishedHotspotBanners, hotspotBannersFor } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
@@ -392,7 +391,7 @@ export function HouseNewsletter() {
   if (!NEWSLETTER_SIGNUP_AVAILABLE) return null;
   return (
     <section className="hb-newsletter" aria-labelledby="hb-newsletter-heading">
-      <img className="hb-newsletter-bg" src={HOUSE_HERO} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <img className="hb-newsletter-bg" src="/images/heroes/newsletter-valley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
       <div className="hb-newsletter-copy">
         <span className="hb-newsletter-eyebrow">STAY IN THE KNOW</span>
         <h2 id="hb-newsletter-heading">NEWSLETTER</h2>

@@ -131,4 +131,20 @@ Operated by **The Tactical Nation, Inc**. Sister brands (Tervory AI, Shot Bonus,
 
 ---
 
+## 20. Licensing authorities (SAPS) and refunds
+
+20.1 Custom Nation (Pty) Ltd and Swartland Armory (Pty) Ltd do not control the processes of the South African Police Service (**SAPS**).
+
+20.2 In this regard we accept no liability, fault or responsibility for **any** delays caused by the SAPS or the equivalent licensing authority in our source territories.
+
+20.3 **Any** accusations, public displays or negative reviews of our entities due to the fault of the SAPS or **any** other licensing authority will render the order as cancelled, and no refunds will be forthcoming.
+
+20.4 Refunds for any cancelled orders will only be handled in **one** manner: the order will follow its agreed process, and if Custom Nation has a client who can take the item, we will refund as soon as that order is confirmed and paid for.
+
+20.5 Orders placed for regulated goods are final. **No refunds will be permitted. No exceptions.**
+
+These clauses also appear in the [Terms and Conditions](/terms) (9.5–9.9).
+
+---
+
 *End of Custom Nation Terms of Use *

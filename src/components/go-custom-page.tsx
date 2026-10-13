@@ -29,7 +29,7 @@ const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
   specials: { src: "/images/home/hero-bush-hunter.jpg", alt: "Hunter with a rifle in the bush" },
 };
 export const GO_CUSTOM_HERO = HERO;
-const WHATSAPP = "https://wa.me/27686373249";
+const WHATSAPP = "https://wa.me/27839224211";
 const TABS: Array<{ kind: GoCustomKind; label: string }> = [
   { kind: "barreled-actions", label: "Barreled Actions" },
   { kind: "actions", label: "Actions" },

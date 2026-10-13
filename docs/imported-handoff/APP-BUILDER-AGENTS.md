@@ -191,6 +191,12 @@ don't scaffold from stale priors — and keep each contract:
 
 **Hard rules for the shell:**
 
+> **Superseded for Custom Nation (13 Oct 2026):** the site no longer runs on the
+> Grok app builder, and Jonathan asked for the leftover
+> `grok.com/grok-app-builder/extensions.js` script to be removed from every page.
+> `injectGrokPwaHead` no longer adds it. Rules 2 and 4 below about that script
+> and pill do not apply to this repo; do not re-add it.
+
 1. **Never put `og:*` / `twitter:card` in `__root.tsx`** — the PWA injector
    overwrites them on every HTML response.
 2. **Keep the branding injector** — `grokPwaPlugin()` and

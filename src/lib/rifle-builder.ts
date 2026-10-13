@@ -20,6 +20,8 @@ export const BUILDER_STEPS = [
   { id: "action", title: "Action" },
   { id: "barrel", title: "Barrel" },
   { id: "trigger", title: "Trigger" },
+  /** Optional. Next is always offered, so the client can skip straight to Review. */
+  { id: "accessories", title: "Glass & accessories" },
   { id: "review", title: "Review" },
   { id: "submit", title: "Quote" },
 ] as const;
@@ -204,7 +206,7 @@ export const HARDY_STOCKS: PhotoCard[] = [
 export const ACTION_BRANDS: PhotoCard[] = [
   { id: "arc", name: "American Rifle Company", image: photos.actionBrand.arc, code: "AC-01" },
   { id: "ibi", name: "IBI Bolt Actions", image: photos.actionBrand.ibi, code: "AC-02" },
-  { id: "hst", name: "HST Tecnik Germany", image: photos.actionBrand.hst, code: "AC-03" },
+  { id: "hst", name: "HST Mechanik", image: photos.actionBrand.hst, code: "AC-03" },
   { id: "terminus", name: "Terminus Actions", image: photos.actionBrand.terminus, code: "AC-04" },
   { id: "lone-peak", name: "Lone Peak Arms", image: photos.actionBrand.lonePeak, code: "AC-05" },
 ];
@@ -247,6 +249,8 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
 export const BARREL_BRANDS: PhotoCard[] = [
   { id: "ibi", name: "IBI", image: photos.barrel.ibi, code: "BR-01" },
   { id: "lothar-walther", name: "Lothar Walther", image: photos.barrel.lotharWalther, code: "BR-02" },
+  /** Price on request; no cut-out yet, so the tile shows "Photo to come". */
+  { id: "proof", name: "Proof Research", image: "" },
 ];
 
 /** Two text tabs. No family photo row, and no rimfire tab. */
@@ -273,8 +277,10 @@ export const IBI_CARBON_CONTOURS = ['Carbon Alpine .80@22"', 'Carbon Hunter .89@
 /** House page still lists both families. The builder filters by the selected tab. */
 export const IBI_CONTOURS = [...IBI_STAINLESS_CONTOURS, ...IBI_CARBON_CONTOURS];
 
-export const IBI_LENGTHS = ['16"', '18"', '20"', '22"', '24"', '26"', '28"', '30"'];
-export const IBI_CARBON_LENGTHS = ['18"', '20"', '22"', '24"', '26"'];
+/** One barrel-length list for the IBI page, Go Custom cards and the configurator (ibi-quote.ts reads this). */
+export const IBI_LENGTHS = ['20"', '22"', '24"', '26"', '28"', '32"'];
+/** Carbon prefits stop at 26". */
+export const IBI_CARBON_LENGTHS = IBI_LENGTHS.filter((length) => Number.parseInt(length, 10) <= 26);
 export const IBI_CALIBRES = [
   "22 LR",
   "223 Wylde",
@@ -331,10 +337,82 @@ export const HARDY_BARREL_CALIBRES = [
 ];
 export const HARDY_BARREL_THREADS = ["5/8-24"];
 
-export const PROOF_CONTOURS: string[] = [];
-export const PROOF_LENGTHS: string[] = [];
-export const PROOF_CALIBRES: string[] = [];
-export const PROOF_THREADS: string[] = [];
+/** Proof Research: price on request. Stainless and carbon (PXT) as on Go Custom; the contour is confirmed by the team. */
+export const PROOF_FAMILIES = ["Carbon Fiber", "Stainless Steel"];
+export const PROOF_CONTOURS: string[] = ["Confirm with our team"];
+export const PROOF_LENGTHS: string[] = IBI_LENGTHS;
+export const PROOF_CALIBRES: string[] = IBI_CENTREFIRE_CALIBRES;
+export const PROOF_THREADS: string[] = IBI_THREADS;
+
+/**
+ * Bolt-face family for a calibre. A calibre missing here is never filtered out.
+ * 223 ≈ .378–.384, 308 ≈ .470–.480, magnum ≈ .532–.540, lapua ≈ .588–.590, 6 ARC ≈ .441.
+ */
+type BoltFamily = "rimfire" | "223" | "6arc" | "308" | "magnum" | "lapua";
+const CALIBRE_FAMILY: Record<string, BoltFamily> = {
+  "22 LR": "rimfire",
+  "223 Wylde": "223",
+  "6mm ARC": "6arc",
+  "22 Creedmoor": "308",
+  "6mm Creedmoor": "308",
+  "6 GT": "308",
+  "6.5 Creedmoor": "308",
+  "7mm-08": "308",
+  "308 Winchester": "308",
+  "30-06": "308",
+  "6.5 PRC": "magnum",
+  "7 PRC": "magnum",
+  "300 Win Mag": "magnum",
+  "300 PRC": "magnum",
+  "338 Lapua": "lapua",
+};
+/** Calibres that need a long action. */
+const LONG_ACTION_CALIBRES = new Set(["30-06", "7 PRC", "300 Win Mag", "300 PRC", "338 Lapua"]);
+
+/** Family of a bolt-face label such as ".480 308" or ".535 Magnum". Null when it cannot be read. */
+export function boltFaceFamily(face: string): Exclude<BoltFamily, "rimfire"> | null {
+  const size = Number.parseFloat(face.trim().match(/^\.(\d{3})/)?.[0] ?? "");
+  if (!Number.isFinite(size)) return null;
+  if (size >= 0.375 && size <= 0.39) return "223";
+  if (size >= 0.438 && size <= 0.445) return "6arc";
+  if (size >= 0.465 && size <= 0.485) return "308";
+  if (size >= 0.53 && size <= 0.545) return "magnum";
+  if (size >= 0.585 && size <= 0.595) return "lapua";
+  return null;
+}
+
+/**
+ * Barrel calibres that suit the chosen action. Nothing is filtered until a bolt face is chosen.
+ * Rimfire (22 LR) never shows against a centrefire bolt face; a short action drops long-action calibres.
+ * Unknown calibres, and any bolt face whose family cannot be read, keep the calibre.
+ */
+export function calibresForAction(calibres: readonly string[], b: Pick<RifleBuild, "actionBoltFace" | "actionLength">): string[] {
+  const face = b.actionBoltFace.trim();
+  const family = face ? boltFaceFamily(face) : null;
+  const short = b.actionLength === "Short";
+  return calibres.filter((calibre) => {
+    const own = CALIBRE_FAMILY[calibre];
+    if (face && own === "rimfire") return false;
+    if (short && LONG_ACTION_CALIBRES.has(calibre)) return false;
+    if (!family || !own) return true;
+    return own === family;
+  });
+}
+
+/** True when the chosen barrel calibre (if any) still suits the chosen action. */
+export function calibreFitsAction(b: Pick<RifleBuild, "barrelCalibre" | "actionBoltFace" | "actionLength">) {
+  return !b.barrelCalibre || calibresForAction([b.barrelCalibre], b).length === 1;
+}
+
+/**
+ * Wraps a builder patch: if the change leaves the calibre unsuitable for the action
+ * (for example a new bolt face), the calibre and the thread picked after it are cleared.
+ */
+export function withCalibreGuard(b: RifleBuild, next: Partial<RifleBuild>): Partial<RifleBuild> {
+  const merged = { ...b, ...next };
+  if (calibreFitsAction(merged)) return next;
+  return { ...next, barrelCalibre: "", barrelThread: "" };
+}
 
 export const LW_FAMILY = "Stainless Steel";
 export const LW_CONTOURS = IBI_STAINLESS_CONTOURS;
@@ -634,6 +712,7 @@ export function actionReady(b: RifleBuild) {
 
 export function barrelReady(b: RifleBuild) {
   if (!b.barrelBrand) return false;
+  if (!calibreFitsAction(b)) return false;
   return Boolean(b.barrelFamily && b.barrelContour && b.barrelLength && b.barrelCalibre && b.barrelThread);
 }
 
@@ -660,6 +739,7 @@ export function builderGuide(stepId: string, screen: string) {
     "trigger:brand": "Choose the trigger.",
     "trigger:model": "Choose the model.",
     "trigger:stage": "Choose single stage or two stage.",
+    "accessories:pick": "Optional. Add glass or accessories, or go straight to Review.",
   };
   return lines[`${stepId}:${screen}`] ?? "";
 }
@@ -791,7 +871,16 @@ export function buildVisualStack(b: RifleBuild): VisualFrame[] {
       caption: triggerChosen ? triggerLabel(b) : "",
       chosen: triggerChosen,
     },
+    ...glassFrame(b),
   ];
+}
+
+/** Optional glass and accessories: a frame only once something is chosen. */
+function glassFrame(b: RifleBuild): VisualFrame[] {
+  const names = accessoryLabels(b);
+  if (!names.length) return [];
+  const first = ACCESSORIES.find((item) => b.accessories.includes(item.id));
+  return [{ id: "glass", label: "Glass & accessories", src: first?.image || "", caption: names.join(" · "), chosen: true }];
 }
 
 export function buildHero(b: RifleBuild, step: number) {

@@ -347,6 +347,12 @@
   background: #fff;
   display: block;
 }
+.photo-tile-empty {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
 .photo-tile-caption {
   display: flex;
   align-items: center;
@@ -445,7 +451,7 @@
 }
 .configurator-progress {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 8px;
   padding: 0;
@@ -611,6 +617,9 @@ html.customise-still body * {
   .photo-tile-row.is-five,
   .colour-tile-row {
     grid-template-columns: 1fr;
+  }
+  .configurator-progress {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .configurator-progress > span {
     font-size: 12px;

@@ -9,6 +9,9 @@ import {
   SALES_HOTSPOT_SLOTS,
   asHotspotBanner,
   asPublishedHotspotBanners,
+  hotspotBannersFor,
+  staticHotspotBanners,
+  withSeedPins,
 } from "./hotspot-banner.ts";
 
 const banner = {
@@ -56,4 +59,24 @@ test("sale page reserves five 1600x500 hotspot slots", () => {
   assert.match(view, /SALES_HOTSPOT_SLOTS/);
   assert.match(view, /1600/);
   assert.doesNotMatch(sale, /add to cart|cart/i);
+});
+
+test("seed hotspot banners carry pins, and bare published banners keep them", () => {
+  const seeds = staticHotspotBanners();
+  for (const slug of ["mdt-hnt26-hotspot", "grayboe-hotspot", "american-rifle-company-hotspot", "mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot"]) {
+    const seed = seeds.find((b) => b.slug === slug);
+    assert.ok(seed, `${slug} seed exists`);
+    assert.ok(seed.pins.length > 0, `${slug} seed has pins`);
+  }
+  const bare = asPublishedHotspotBanners([{ ...banner, slug: "grayboe-hotspot", pins: [] }]);
+  assert.equal(bare[0]?.pins.length, 0);
+  const filled = withSeedPins(bare, seeds);
+  assert.deepEqual(filled[0]?.pins, seeds.find((b) => b.slug === "grayboe-hotspot")?.pins);
+  const own = asPublishedHotspotBanners([{ ...banner, slug: "grayboe-hotspot" }]);
+  assert.equal(withSeedPins(own, seeds)[0]?.pins[0]?.name, "ACC Elite");
+  const unknown = asPublishedHotspotBanners([{ ...banner, slug: "not-seeded", pins: [] }]);
+  assert.equal(withSeedPins(unknown, seeds)[0]?.pins.length, 0);
+  const forPage = hotspotBannersFor(["mdt-acc-elite-hotspot", "mdt-hnt26-hotspot"], [], seeds);
+  assert.deepEqual(forPage.map((b) => b.slug), ["mdt-acc-elite-hotspot", "mdt-hnt26-hotspot"]);
+  assert.ok(forPage.every((b) => b.pins.length > 0));
 });

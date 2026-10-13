@@ -1,10 +1,13 @@
 # Custom Nation — Privacy Notice
 
 > Effective date: **2026-09-27**   
-> Operator: **The Tactical Nation, Inc**. Notices: **alerts@thetacticalnation.com**.
+> Operator: **The Tactical Nation, Inc**. Notices: **sales@customnation.co.za** · **068 637 3249**.
 
 
 **Brand site:** customnation.co.za  
+**Who we are:** Swartland Armory (Pty) Ltd is a registered firearms dealer in South Africa. Custom Nation (Pty) Ltd is the official production channel for Swartland Armory (Pty) Ltd. Swartland Armory and Custom Nation are owned by The Tactical Nation, Inc., a registered company based at 111B South Governors Drive, Dover, Delaware.  
+**Contact:** sales@customnation.co.za · 068 637 3249
+
 This Privacy Notice explains how **The Tactical Nation, Inc** (“**Company**,” “**we**,” “**us**”) processes personal information for the **Custom Nation** brand, in line with the Protection of Personal Information Act 4 of 2013 (**POPIA**) and other applicable law.
 
 ---
@@ -12,8 +15,8 @@ This Privacy Notice explains how **The Tactical Nation, Inc** (“**Company**,�
 ## 1. Who we are; contact
 
 **Responsible party (POPIA):** The Tactical Nation, Inc (Custom Nation operations)  
-**Information Officer / Privacy Contact:** **alerts@thetacticalnation.com**  
-**Registered address:** **[UNKNOWN — to be inserted]**
+**Information Officer / Privacy Contact:** **sales@customnation.co.za** · **068 637 3249**  
+**Address:** The Tactical Nation, Inc., 111B South Governors Drive, Dover, Delaware
 
 ---
 
@@ -58,7 +61,7 @@ Purposes include: operating the Platform; processing orders; verifying eligibili
 
 We may use cookies and similar technologies for essential operation, preference storage, security, and analytics.
 
-**Tools in use:** **[UNKNOWN — list production cookies/analytics/ads vendors before publish]**  
+**Tools in use:** essential cookies that keep the site, sign-in and quote forms working, and any analytics tools we enable.  
 
 You can control cookies via browser settings. Essential cookies may be required for the Platform to function. A fuller cookie schedule will be published when tools are confirmed.
 
@@ -80,7 +83,7 @@ We do not sell personal information for money. We do not merge Custom Nation cus
 
 ## 7. International transfers
 
-Personal information may be processed in **South Africa**, the **United States**, and other countries where our providers operate (including cloud/edge networks). Where POPIA requires, we will use appropriate transfer mechanisms (e.g. agreements with operators, binding clauses, or other lawful bases). Exact hosting map: **[UNKNOWN — confirm ZA/US/CF regions before publish]**.
+Personal information may be processed in **South Africa**, the **United States**, and other countries where our providers operate (including cloud/edge networks). Where POPIA requires, we will use appropriate transfer mechanisms (e.g. agreements with operators, binding clauses, or other lawful bases).
 
 ---
 
@@ -92,7 +95,7 @@ We retain information only as long as needed for the purposes above, including l
 
 ## 9. Security
 
-We implement reasonable technical and organisational measures appropriate to the risk (access controls, encryption in transit where applicable, staff awareness). No method is 100% secure; please use strong unique passwords and report incidents to **alerts@thetacticalnation.com**.
+We implement reasonable technical and organisational measures appropriate to the risk (access controls, encryption in transit where applicable, staff awareness). No method is 100% secure; please use strong unique passwords and report incidents to **sales@customnation.co.za**.
 
 ---
 
@@ -108,7 +111,7 @@ Subject to POPIA limitations, you may request:
 - **Withdrawal of consent** where processing is consent-based  
 - **Complaint** to the Information Regulator (South Africa)
 
-To exercise rights: email **alerts@thetacticalnation.com** with sufficient detail to verify your identity. We will respond within POPIA timeframes.
+To exercise rights: email **sales@customnation.co.za** with sufficient detail to verify your identity. We will respond within POPIA timeframes.
 
 **Information Regulator (SA):** details available at the Information Regulator’s official website (confirm current contact before publish).
 
@@ -122,7 +125,7 @@ The Platform is not directed to children under 18. We do not knowingly collect p
 
 ## 12. Automated decision-making
 
-We do not use solely automated decision-making that produces legal or similarly significant effects about you without human involvement, except as disclosed for fraud/security scoring if later enabled — **[UNKNOWN — confirm]**.
+We do not use solely automated decision-making that produces legal or similarly significant effects about you without human involvement. If we later enable automated fraud or security checks, we will update this notice.
 
 ---
 
@@ -134,7 +137,7 @@ We may update this Privacy Notice by posting a revised version with a new effect
 
 ## 14. Contact
 
-**alerts@thetacticalnation.com**  
+**sales@customnation.co.za** · **068 637 3249**  
 Privacy contact  
 The Tactical Nation, Inc — Custom Nation  
 

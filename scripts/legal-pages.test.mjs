@@ -35,7 +35,7 @@ test("terms routes and both footers link the three legal pages", () => {
   assert.match(chrome, /href="\/privacy">Privacy/);
 });
 
-test("published markdown keeps site paths and UNKNOWN placeholders", () => {
+test("published markdown keeps site paths and carries the owner's facts, no placeholders", () => {
   const terms = read("../src/content/legal/terms-and-conditions.md");
   const use = read("../src/content/legal/terms-of-use.md");
   const privacy = read("../src/content/legal/privacy-notice.md");
@@ -44,10 +44,15 @@ test("published markdown keeps site paths and UNKNOWN placeholders", () => {
   assert.match(use, /\]\(\/terms\)/);
   assert.match(use, /\]\(\/privacy\)/);
   assert.doesNotMatch(`${terms}\n${use}\n${privacy}`, /\.md\)/);
-  assert.match(terms, /\[UNKNOWN — to be inserted\]/);
-  assert.match(privacy, /\[UNKNOWN — to be inserted\]/);
-  assert.match(privacy, /\[UNKNOWN — list production cookies\/analytics\/ads vendors before publish\]/);
-  assert.match(use, /\[specific vendors UNKNOWN\]/);
-  assert.match(terms, /alerts@thetacticalnation\.com/);
+  const all = `${terms}\n${use}\n${privacy}`;
+  assert.doesNotMatch(all, /UNKNOWN/);
+  assert.doesNotMatch(all, /alerts@thetacticalnation\.com/);
+  for (const doc of [terms, use, privacy]) {
+    assert.match(doc, /Swartland Armory \(Pty\) Ltd is a registered firearms dealer in South Africa\./);
+    assert.match(doc, /Custom Nation \(Pty\) Ltd is the official production channel for Swartland Armory \(Pty\) Ltd\./);
+    assert.match(doc, /owned by The Tactical Nation, Inc\., a registered company based at 111B South Governors Drive, Dover, Delaware\./);
+    assert.match(doc, /sales@customnation\.co\.za/);
+    assert.match(doc, /068 637 3249/);
+  }
   assert.match(privacy, /The Tactical Nation, Inc/);
 });

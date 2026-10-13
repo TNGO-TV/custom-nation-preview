@@ -1,10 +1,13 @@
 # Custom Nation — Terms and Conditions
 
 > Effective date: **2026-09-27**   
-> Operator: **The Tactical Nation, Inc**. Notices: **alerts@thetacticalnation.com**.
+> Operator: **The Tactical Nation, Inc**. Notices: **sales@customnation.co.za** · **068 637 3249**.
 
 
 **Brand site:** customnation.co.za  
+**Who we are:** Swartland Armory (Pty) Ltd is a registered firearms dealer in South Africa. Custom Nation (Pty) Ltd is the official production channel for Swartland Armory (Pty) Ltd. Swartland Armory and Custom Nation are owned by The Tactical Nation, Inc., a registered company based at 111B South Governors Drive, Dover, Delaware.  
+**Contact:** sales@customnation.co.za · 068 637 3249
+
 **These Terms and Conditions** govern purchases, custom configurations, deposits, dealer/client portal commercial use, and related sales services offered under the **Custom Nation** brand by **The Tactical Nation, Inc** (“**Company**,” “**we**,” “**us**,” or “**our**”).
 
 Your use of the public website and portals is also subject to the Custom Nation [Terms of Use](/terms-of-use) and [Privacy Notice](/privacy). If there is a conflict about a purchase or commercial order, **these Terms and Conditions control**.
@@ -46,7 +49,7 @@ We may refuse or cancel any order at our discretion where required by law, eligi
 
 ## 4. Accounts; portals
 
-4.1 Client and dealer portal accounts are for authorised users only. You must keep credentials confidential and notify us promptly of unauthorised access at **alerts@thetacticalnation.com**.
+4.1 Client and dealer portal accounts are for authorised users only. You must keep credentials confidential and notify us promptly of unauthorised access at **sales@customnation.co.za**.
 
 4.2 You are responsible for activity under your account. We may suspend accounts that appear compromised, abusive, or non-compliant.
 
@@ -74,7 +77,7 @@ We may refuse or cancel any order at our discretion where required by law, eligi
 
 6.2 Deposits or staged payments may be required for custom work. Unless your quote says otherwise, deposits for commenced custom work are **non-refundable** except where South African consumer law (including the Consumer Protection Act 68 of 2008, “**CPA**,” where it applies) requires otherwise.
 
-6.3 Payment methods may include bank transfer, card, or other processors we enable. Card payments may be processed by third-party providers (for example Stripe or a local acquirer — **[processor legal details UNKNOWN]**).
+6.3 Payment methods may include bank transfer, card, or other processors we enable. Card payments may be processed by our third-party payment processor.
 
 6.4 Title to Products passes according to the fulfilment method stated in your confirmation (for example on delivery to you or to a licensed intermediary). Risk passes on delivery to the carrier or as otherwise stated, subject to mandatory law.
 
@@ -192,9 +195,9 @@ We may update these Terms and Conditions by posting a revised draft or version w
 
 ## 20. Notices; contact
 
-Legal and commercial notices: **alerts@thetacticalnation.com**  
-Entity: **The Tactical Nation, Inc**  
-Registered address for service: **[UNKNOWN — to be inserted]**
+Legal and commercial notices: **sales@customnation.co.za** · **068 637 3249**  
+Entity: **The Tactical Nation, Inc.**, 111B South Governors Drive, Dover, Delaware  
+South African dealer: **Swartland Armory (Pty) Ltd**, with **Custom Nation (Pty) Ltd** as its official production channel
 
 ---
 

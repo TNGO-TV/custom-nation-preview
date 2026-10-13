@@ -18,6 +18,7 @@ import {
   IBI_CONTOURS,
   IBI_FAMILIES,
   IBI_FLUTING,
+  IBI_LENGTHS,
   IBI_STAINLESS_CONTOURS,
   KROSEG_MODELS,
   LW_CALIBRES,
@@ -37,7 +38,113 @@ import {
   stockReady,
   triggerLabel,
   triggerReady,
+  BUILDER_STEPS,
+  HARDY_BARREL_CALIBRES,
+  accessoryLabels,
+  boltFaceFamily,
+  calibresForAction,
+  withCalibreGuard,
 } from "./rifle-builder.ts";
+import { IBI_CENTREFIRE_SPEC } from "./ibi-quote.ts";
+
+describe("configurator calibres follow the action", () => {
+  it("reads bolt-face families", () => {
+    assert.equal(boltFaceFamily(".380 223"), "223");
+    assert.equal(boltFaceFamily(".384 223 family"), "223");
+    assert.equal(boltFaceFamily(".441 6 ARC"), "6arc");
+    assert.equal(boltFaceFamily(".480 308"), "308");
+    assert.equal(boltFaceFamily(".470 6.5 CM / 308"), "308");
+    assert.equal(boltFaceFamily(".535 Magnum"), "magnum");
+    assert.equal(boltFaceFamily(".540 6.5 PRC"), "magnum");
+    assert.equal(boltFaceFamily(".588 338 Lapua"), "lapua");
+    assert.equal(boltFaceFamily(".422"), null);
+    assert.equal(boltFaceFamily(""), null);
+  });
+
+  it("IBI HMB short action with a .480 bolt face offers 308-family calibres only", () => {
+    const list = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".480 308", actionLength: "Short" });
+    assert.equal(list.includes("22 LR"), false);
+    assert.equal(list.includes("338 Lapua"), false);
+    assert.equal(list.includes("300 PRC"), false);
+    assert.equal(list.includes("223 Wylde"), false);
+    assert.equal(list.includes("30-06"), false);
+    for (const calibre of ["22 Creedmoor", "6mm Creedmoor", "6 GT", "6.5 Creedmoor", "7mm-08", "308 Winchester"]) {
+      assert.equal(list.includes(calibre), true, calibre);
+    }
+    const long = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".480 308", actionLength: "Long" });
+    assert.equal(long.includes("30-06"), true);
+  });
+
+  it("magnum and 223 faces, unknown faces, and no action yet", () => {
+    const magnum = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".535 Magnum", actionLength: "Long" });
+    assert.deepEqual(magnum, ["6.5 PRC", "7 PRC", "300 Win Mag", "300 PRC"]);
+    const small = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".378 223", actionLength: "Short" });
+    assert.deepEqual(small, ["223 Wylde"]);
+    const lapua = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".588 338 Lapua", actionLength: "Long" });
+    assert.deepEqual(lapua, ["338 Lapua"]);
+    const unknownFace = calibresForAction(IBI_CALIBRES, { actionBoltFace: ".422", actionLength: "Long" });
+    assert.deepEqual(unknownFace, IBI_CENTREFIRE_CALIBRES);
+    assert.deepEqual(calibresForAction(IBI_CALIBRES, { actionBoltFace: "", actionLength: "" }), IBI_CALIBRES);
+    const unknownCalibre = calibresForAction(["Mystery 7mm"], { actionBoltFace: ".480 308", actionLength: "Short" });
+    assert.deepEqual(unknownCalibre, ["Mystery 7mm"]);
+    assert.equal(calibresForAction(HARDY_BARREL_CALIBRES, { actionBoltFace: ".473 308", actionLength: "Short" }).includes("300 Win Mag"), false);
+  });
+
+  it("clears a calibre that no longer suits a new bolt face", () => {
+    const built = {
+      ...emptyBuild(),
+      actionBrand: "ibi",
+      actionModel: "hmb-tactical",
+      actionLength: "Long",
+      actionHand: "Right",
+      actionBoltFace: ".535 Magnum",
+      barrelBrand: "ibi",
+      barrelFamily: "stainless",
+      barrelContour: 'MTU .93@26"',
+      barrelLength: '26"',
+      barrelCalibre: "300 PRC",
+      barrelThread: "5/8-24",
+    };
+    assert.equal(barrelReady(built), true);
+    assert.deepEqual(withCalibreGuard(built, { actionBoltFace: ".480 308" }), {
+      actionBoltFace: ".480 308",
+      barrelCalibre: "",
+      barrelThread: "",
+    });
+    assert.deepEqual(withCalibreGuard(built, { actionHand: "Left" }), { actionHand: "Left" });
+    assert.equal(barrelReady({ ...built, actionBoltFace: ".480 308" }), false);
+  });
+});
+
+describe("configurator steps match the homepage band", () => {
+  it("has an optional glass step before Review, and HST Mechanik and Proof Research", () => {
+    assert.deepEqual(
+      BUILDER_STEPS.map((item) => item.id),
+      ["stock", "action", "barrel", "trigger", "accessories", "review", "submit"],
+    );
+    assert.equal(ACTION_BRANDS.find((item) => item.id === "hst")?.name, "HST Mechanik");
+    assert.match(ACTION_BRANDS.find((item) => item.id === "hst")?.image ?? "", /ac-03-hst-tecnik-germany\.png$/);
+    const proof = BARREL_BRANDS.find((item) => item.id === "proof");
+    assert.equal(proof?.name, "Proof Research");
+    assert.equal(proof?.image, "");
+    const withGlass = buildVisualStack({ ...emptyBuild(), accessories: ["falcon-s40"] });
+    assert.equal(withGlass.at(-1)?.id, "glass");
+    assert.deepEqual(accessoryLabels({ ...emptyBuild(), accessories: ["falcon-s40"] }), ["Falcon S40i+"]);
+    const proofReady = barrelReady({
+      ...emptyBuild(),
+      barrelBrand: "proof",
+      barrelFamily: "Carbon Fiber",
+      barrelContour: "Confirm with our team",
+      barrelLength: '24"',
+      barrelCalibre: "6.5 Creedmoor",
+      barrelThread: "5/8-24",
+    });
+    assert.equal(proofReady, true);
+    const band = readFileSync(new URL("../components/home-story-bands.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(band, /Watch the build come together/);
+    assert.match(band, /label: "Glass"/);
+  });
+});
 
 function onDisk(src: string) {
   assert.equal(src.startsWith("/images/"), true, src);
@@ -125,14 +232,15 @@ describe("configurator stock and barrel photos", () => {
     assert.equal(LW_FAMILY, "Stainless Steel");
     assert.deepEqual(LW_CONTOURS, IBI_STAINLESS_CONTOURS);
     assert.equal(LW_CONTOURS.some((item) => /carbon/i.test(item)), false);
-    assert.deepEqual(LW_LENGTHS, ['16"', '18"', '20"', '22"', '24"', '26"', '28"', '30"']);
+    assert.deepEqual(LW_LENGTHS, ['20"', '22"', '24"', '26"', '28"', '32"']);
+    assert.deepEqual(IBI_LENGTHS, IBI_CENTREFIRE_SPEC.lengths);
     assert.equal(LW_CALIBRES.includes("22 LR"), false);
     assert.deepEqual(LW_CALIBRES, IBI_CENTREFIRE_CALIBRES);
     assert.deepEqual(LW_THREADS, ["5/8-24", "1/2-28", "11° target crown (no thread)"]);
     assert.equal(IBI_CALIBRES[0], "22 LR");
     assert.deepEqual(IBI_CARBON_CONTOURS, ['Carbon Alpine .80@22"', 'Carbon Hunter .89@26"']);
     assert.equal(IBI_STAINLESS_CONTOURS.some((item) => /carbon/i.test(item)), false);
-    assert.deepEqual(IBI_CARBON_LENGTHS, ['18"', '20"', '22"', '24"', '26"']);
+    assert.deepEqual(IBI_CARBON_LENGTHS, ['20"', '22"', '24"', '26"']);
     assert.equal(IBI_CENTREFIRE_CALIBRES.includes("22 LR"), false);
     assert.deepEqual(IBI_CARBON_FLUTING, ["None"]);
     assert.deepEqual(IBI_FLUTING, ["None", "Spiral", "Straight"]);

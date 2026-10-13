@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-r
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { Link } from "@/components/site-chrome";
 import { HOME_FEATURE_HOTSPOTS, HOME_GO_CUSTOM, HOME_SA_USA, HOME_VISION, HOME_WHY_US, HOME_WHY_US_FIGURES } from "@/lib/home-brief";
-import { asPublishedHotspotBanners, staticHotspotBanners } from "@/lib/hotspot-banner";
+import { asPublishedHotspotBanners, staticHotspotBanners, withSeedPins } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 
 const WHY_ICONS = { shield: ShieldCheck, flag: BadgeCheck, file: FileCheck2, plane: Plane } as const;
@@ -115,7 +115,7 @@ export function HomeWhyUsBand() {
 /** MDT and Grayboe hotspot banners before the news. Published CMS banners win; seed artwork is the fallback. */
 export function HomeFeatureHotspots() {
   const { hotspotBanners } = usePublishedContent();
-  const published = asPublishedHotspotBanners(hotspotBanners ?? []);
+  const published = withSeedPins(asPublishedHotspotBanners(hotspotBanners ?? []));
   const seeds = staticHotspotBanners();
   const items = HOME_FEATURE_HOTSPOTS.flatMap((feature) => {
     const banner = published.find((b) => b.slug === feature.slug) ?? seeds.find((b) => b.slug === feature.slug);
@@ -204,7 +204,7 @@ const CONFIGURATOR_STEPS = [
   { label: "Action", line: "The heart of the rifle", photo: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png" },
   { label: "Barrel", line: "Calibre, contour, length", photo: "/images/ibi/house/barrel-options.png" },
   { label: "Trigger", line: "Single or two stage", photo: "/images/configurator/tm-03-triggertech-diamond.png" },
-  { label: "Glass", line: "Optics and accessories", photo: "/images/configurator/falcon-s40i.png" },
+  { label: "Glass", line: "Optics and accessories (optional)", photo: "/images/configurator/falcon-s40i.png" },
 ] as const;
 
 export function HomeConfiguratorBand() {
@@ -221,7 +221,7 @@ export function HomeConfiguratorBand() {
             Build your rifle. <span className="is-red">Part by part.</span>
           </h2>
           <p className="home-config-copy">
-            Choose your stock or chassis, then the action, barrel, trigger and glass. Watch the build come together, then send it to us. We price
+            Choose your stock or chassis, then the action, barrel, trigger and, if you like, glass. See your full spec before you send it to us. We price
             every part by hand and the quotation lands in your client space.
           </p>
           <Link className="hb-button is-red home-config-cta" href="/customise">

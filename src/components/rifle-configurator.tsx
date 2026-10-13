@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Package } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 import type { ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
@@ -261,7 +261,11 @@ export function RifleConfigurator({ terms, client }: Props) {
                     {reviewFrames.map((frame) => (
                       <li key={frame.id}>
                         <span className="configurator-review-photo">
-                          {frame.chosen && frame.src ? <img src={frame.src} alt="" /> : null}
+                          {frame.chosen && frame.src ? (
+                            <img src={frame.src} alt="" />
+                          ) : frame.chosen ? (
+                            <Package className="configurator-review-icon" aria-hidden="true" />
+                          ) : null}
                         </span>
                         <span className="configurator-review-copy">
                           <span>{frame.label}</span>

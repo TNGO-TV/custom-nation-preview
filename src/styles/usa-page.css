@@ -1,0 +1,47 @@
+/* SA–USA — Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)" */
+.usa-band { padding: 96px var(--hb-pad); background: var(--hb-light); display: grid; gap: 28px; }
+.usa-band.is-white { background: #fff; }
+.usa-band.is-dark { background: #1b1e1a; color: var(--hb-cream); }
+.usa-lead-copy { margin: 0; max-width: 62ch; color: var(--hb-muted); font-size: 18px; line-height: 1.6; }
+.usa-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.usa-step-number { display: block; font-family: var(--hb-display); font-size: 44px; line-height: 1; color: var(--hb-red); }
+.usa-steps h3 { margin: 14px 0 8px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.usa-steps p { margin: 0; color: var(--hb-muted); line-height: 1.55; }
+.usa-eyebrow { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--hb-cream); }
+.usa-eyebrow span { width: 32px; height: 2px; background: var(--hb-red); }
+.usa-next-title { margin: 0; max-width: 14ch; font-family: var(--hb-display); font-size: clamp(40px, 6vw, 64px); line-height: 0.95; text-transform: uppercase; color: var(--hb-cream); }
+.usa-next-copy { margin: 0; max-width: 62ch; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; }
+.usa-search-preview { display: flex; align-items: center; gap: 14px; padding: 9px 9px 9px 22px; background: #fff; color: var(--hb-ink); max-width: 1180px; }
+.usa-search-text { flex: 1; font-size: 18px; }
+.usa-search-button { background: var(--hb-red); color: #fff; padding: 14px 24px; font-weight: 700; }
+.usa-example-label { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; color: var(--hb-muted-dark); }
+.usa-setups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1180px; }
+.usa-setups li { background: #262a25; padding: 22px 20px; border-top: 3px solid var(--hb-red); }
+.usa-setup-name { margin: 0 0 14px; font-family: var(--hb-display); font-size: 26px; text-transform: uppercase; color: var(--hb-cream); }
+.usa-setup-name span { color: var(--hb-red); margin-right: 6px; }
+.usa-setups dl { margin: 0; display: grid; gap: 12px; }
+.usa-setups dt { font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-muted-dark); }
+.usa-setups dd { margin: 2px 0 0; font-weight: 600; color: var(--hb-cream); }
+.usa-preview-tag { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--hb-muted-dark); }
+.usa-preview-tag span { border: 1px solid var(--hb-muted-dark); padding: 3px 7px; font-size: 10px; letter-spacing: 1.2px; }
+.usa-send { grid-template-columns: minmax(0, 460px) minmax(0, 656px); justify-content: space-between; align-items: start; gap: 64px; }
+.usa-link-card { background: #fff; padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 3px solid var(--hb-red); }
+.usa-link-card h3 { margin: 0; font-family: var(--hb-display); font-size: 28px; }
+.usa-link-card p { margin: 0; }
+.usa-link-card .is-full { grid-column: 1 / -1; }
+.usa-field { display: grid; gap: 6px; }
+.usa-field span { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-ink); }
+.usa-field input, .usa-field textarea { width: 100%; min-height: 45px; padding: 10px 14px; border: 1px solid #cfcabd; font: inherit; background: #fff; }
+.usa-consent { font-size: 13px; color: var(--hb-muted); line-height: 1.5; }
+.usa-link-actions { display: flex; }
+.usa-link-card .notice { grid-column: 1 / -1; }
+@media (max-width: 960px) {
+  .usa-band { padding: 56px 16px; }
+  .usa-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .usa-setups { grid-template-columns: minmax(0, 1fr); }
+  .usa-send { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 560px) {
+  .usa-steps { grid-template-columns: minmax(0, 1fr); }
+  .usa-link-card { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; }
+}

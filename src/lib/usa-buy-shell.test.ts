@@ -248,10 +248,12 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     assert.doesNotMatch(cmsText, /\bYou (?:pay|buy|choose)\b/);
     assert.doesNotMatch(shell, /\bYou (?:pay|buy)\b/);
     assert.doesNotMatch(page, /See the line/);
-    assert.match(page, /View prices/);
-    assert.match(page, /How USA prices and import work/);
-    assert.match(route, /USA prices in rand \| Custom Nation/);
-    assert.match(route, /Custom Nation arranges the import into South Africa/);
+    // Rebuilt from Figma (13 Oct 2026): quote only, no prices on the public page.
+    assert.match(page, /Send us a link/);
+    assert.match(page, /HOW SA–USA WORKS/);
+    assert.doesNotMatch(page, /View prices|prices in rand|R \d/);
+    assert.match(route, /SA–USA \| Custom Nation/);
+    assert.match(route, /sourced and quoted for you/);
     assert.doesNotMatch(route, /Buy from the USA/);
     assert.equal(publicUsaTextHasFormula(route), false);
     assert.match(shell, /\bPrice\b/);

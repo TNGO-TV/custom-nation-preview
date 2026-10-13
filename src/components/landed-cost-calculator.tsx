@@ -1,3 +1,4 @@
+import "@/styles/usa-launch.css";
 import { useEffect, useState } from "react";
 
 type Origin = "eu" | "other";

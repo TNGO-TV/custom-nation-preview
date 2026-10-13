@@ -119,7 +119,8 @@ export function signupNotifyAddresses(): string[] {
     .split(/[,;\s]+/)
     .map((value) => value.trim().toLowerCase())
     .filter((value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value));
-  return list.length ? list : staffNotifyAddresses();
+  // Jonathan 13 Oct 2026: new sign-ups go to members@ unless CN_SIGNUP_NOTIFY_TO overrides it.
+  return list.length ? list : ["members@customnation.co.za"];
 }
 
 export async function notifyStaff(subject: string, lines: string[], to: string[] = staffNotifyAddresses()): Promise<MailResult> {

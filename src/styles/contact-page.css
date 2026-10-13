@@ -1,0 +1,56 @@
+/* Contact page — Figma "Contact • Desktop — DESIGN (13 Oct 2026)" */
+.contact-band {
+  padding: 96px var(--hb-pad);
+  background: var(--hb-light);
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 668px);
+  justify-content: space-between;
+  gap: 72px;
+  align-items: start;
+}
+.contact-details { display: grid; gap: 20px; }
+.contact-intro { margin: 0; color: var(--hb-muted); font-size: 16px; line-height: 1.6; max-width: 40ch; }
+.contact-lines { margin: 0; display: grid; }
+.contact-lines > div { padding: 14px 0; border-bottom: 1px solid #d9d4c8; }
+.contact-lines dt {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--hb-red);
+  margin-bottom: 6px;
+}
+.contact-lines dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.contact-lines dd a { color: var(--hb-ink); font-size: 18px; font-weight: 600; text-decoration: none; }
+.contact-lines dd a:hover { color: var(--hb-red); }
+.contact-lines dd a.contact-wa-open {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--hb-red);
+}
+.contact-form-card {
+  background: #fff;
+  padding: 32px;
+  border-top: 3px solid var(--hb-red);
+}
+.contact-form-card h2 {
+  margin: 0 0 18px;
+  font-family: var(--hb-display);
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--hb-ink);
+}
+.contact-form-card .contact-enquiry { width: auto; max-width: none; padding: 0; margin: 0; background: none; border: 0; }
+.contact-form-card select {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+  border: 1px solid #cfcabd;
+  background: #fff;
+  font: inherit;
+}
+@media (max-width: 900px) {
+  .contact-band { grid-template-columns: minmax(0, 1fr); padding: 56px 16px; gap: 40px; }
+  .contact-form-card { padding: 22px 16px; }
+}

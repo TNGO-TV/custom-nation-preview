@@ -1,8 +1,20 @@
 import {
+  useEffect,
   useState,
   type FormEvent } from "react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
+
+const SELECT_MODEL_EVENT = "house-quote:select-model";
+
+/**
+ * GET QUOTE buttons on a brand page call this (and keep href="#quote" for the scroll):
+ * the HouseQuote form on the page preselects that model when it is one of its choices.
+ */
+export function selectHouseQuoteModel(model: string) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<string>(SELECT_MODEL_EVENT, { detail: model }));
+}
 
 /**
  * Brand-house quote. Same gate as Hardy, Kroseg, and MDT:
@@ -31,6 +43,17 @@ export function HouseQuote({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
+  const choiceKey = choices.join("\n");
+
+  useEffect(() => {
+    const allowed = new Set(choiceKey.split("\n"));
+    const onSelect = (event: Event) => {
+      const detail = (event as CustomEvent<unknown>).detail;
+      if (typeof detail === "string" && allowed.has(detail)) setModel(detail);
+    };
+    window.addEventListener(SELECT_MODEL_EVENT, onSelect);
+    return () => window.removeEventListener(SELECT_MODEL_EVENT, onSelect);
+  }, [choiceKey]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

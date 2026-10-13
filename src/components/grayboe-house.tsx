@@ -10,7 +10,7 @@ import {
   useHashScroll,
   type HouseImg,
 } from "@/components/house-blocks";
-import { HouseQuote } from "@/components/house-quote";
+import { HouseQuote, selectHouseQuoteModel } from "@/components/house-quote";
 import type { Brand } from "@/lib/catalogue";
 import { grayboeIntro, grayboeModels, type GrayboeModel } from "@/lib/grayboe-house";
 
@@ -36,6 +36,9 @@ const COLOURS: Record<string, string> = {
   "phoenix-2": "Colours: Black Web · Olive Web · Tan Web · Woodland · Hunter Orange",
   core: "Colours: Dune · GAP · Hunter Orange · Ranger Green · Kodiak · Gunner Gray",
 };
+
+/** Quote-form choice for the Universal Mini Chassis. */
+const UMC_MODEL = "UNIVERSAL MINI CHASSIS (UMC)";
 
 const UMC_SLIDES: HouseImg[] = [
   { src: `${L}/umc-right.png`, alt: "Universal Mini Chassis, right side", fit: "contain" },
@@ -75,7 +78,7 @@ function ModelBand({ model, alt }: { model: GrayboeModel; alt: boolean }) {
         <BarHeading>{model.name}</BarHeading>
         {model.kicker ? <p className="gh-kicker">{model.kicker}</p> : null}
         <p className="gh-intro">{model.intro}</p>
-        <a className="hb-button is-red gh-get-quote" href="#quote">
+        <a className="hb-button is-red gh-get-quote" href="#quote" onClick={() => selectHouseQuoteModel(model.name)}>
           GET QUOTE
         </a>
       </div>
@@ -160,6 +163,9 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           </ul>
           <p className="gh-label">AVAILABLE FOR THE FOLLOWING RIFLES:</p>
           <Logos size="small" />
+          <a className="hb-button is-red gh-get-quote" href="#quote" onClick={() => selectHouseQuoteModel(UMC_MODEL)}>
+            GET QUOTE
+          </a>
         </div>
       </section>
 
@@ -170,7 +176,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           brandSlug={brand.slug}
           source="grayboe-house"
           specFamily="grayboe"
-          models={grayboeModels.map((model) => model.name)}
+          models={[...grayboeModels.map((model) => model.name), UMC_MODEL]}
           builderHref="/customise?lock=grayboe"
           builderLabel="Build your rifle"
         />

@@ -78,7 +78,8 @@ describe("Coming Soon gate (M10 lock)", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
     assert.equal(comingSoonShouldRedirect("/news"), true);
-    assert.equal(comingSoonShouldRedirect("/contact"), true);
+    assert.equal(comingSoonShouldRedirect("/contact"), false);
+    assert.equal(comingSoonShouldRedirect("/about"), false);
     assert.equal(comingSoonShouldRedirect("/enquiries"), true);
   });
 });

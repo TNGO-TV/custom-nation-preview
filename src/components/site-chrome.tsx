@@ -82,7 +82,7 @@ export function Link({ href, to, onClick, ...rest }: LinkProps) {
 type NavChild = { label: string; href: string };
 type NavItem = { label: string; href?: string; children?: NavChild[] };
 
-const ourBrands: NavItem = {
+export const ourBrands: NavItem = {
   label: "Our Brands",
   children: [
     { label: "American Rifle Company", href: "/brands/american-rifle-company" },
@@ -118,6 +118,16 @@ const accessories: NavItem = {
   ],
 };
 
+/** Connect menu (Jonathan, 13 Oct 2026): About Us and Contact Us, nothing else. */
+const connect: NavItem = {
+  label: "Connect",
+  href: "/contact",
+  children: [
+    { label: "About Us", href: "/about" },
+    { label: "Contact Us", href: "/contact" },
+  ],
+};
+
 const fullNavigation: NavItem[] = [
   ourBrands,
   goCustom,
@@ -125,15 +135,7 @@ const fullNavigation: NavItem[] = [
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
-  {
-    label: "Connect",
-    href: "/contact",
-    children: [
-      { label: "Our World", href: "/about" },
-      { label: "Contact", href: "/contact" },
-      { label: "General enquiries", href: "/contact#enquiry" },
-    ],
-  },
+  connect,
 ];
 
 const launchNavigation: NavItem[] = [
@@ -142,6 +144,7 @@ const launchNavigation: NavItem[] = [
   ...(SHOW_ACCESSORIES ? [accessories] : []),
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
+  connect,
 ];
 
 const footerLinks = (comingSoon: boolean) => comingSoon

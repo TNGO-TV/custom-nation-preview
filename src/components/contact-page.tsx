@@ -8,7 +8,7 @@ const PHONE_TEL = "+27686373249";
 const WHATSAPP_DISPLAY = "083 922 4211";
 const WHATSAPP_LINK = "https://wa.me/27839224211";
 
-export const CONTACT_SUBJECTS = ["General", "Quote", "Go Custom", "SA–USA", "Service and gunsmithing"];
+export const CONTACT_SUBJECTS = ["General", "Quote", "Go Custom", "SA–USA"];
 
 /** Contact page from the Figma design (13 Oct 2026). Hours and visits removed at Jonathan's request. */
 export function ContactPageBody() {

@@ -20,7 +20,7 @@ export function ConfiguratorVisual({ build, active }: { build: RifleBuild; activ
             </div>
             <figcaption>
               <span>{frame.label}</span>
-              <strong>{showPhoto ? frame.caption : "Not chosen"}</strong>
+              <strong>{frame.chosen ? frame.caption : "Not chosen"}</strong>
             </figcaption>
           </figure>
         );

@@ -247,9 +247,11 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
   const token = await createSession(db, client.id);
   // Automation: every verified client exists as a contact in Odoo (company 2). Best effort.
   let odooSaved = Boolean(client.odoo_partner_id);
+  let odooPartnerId: number | null = client.odoo_partner_id || null;
   if (odooConfigured() && !client.odoo_partner_id) {
     try {
       const partner = await findOrCreateCnPartner({ email, name: client.name, phone: client.phone ? `+${client.phone}` : undefined, city: client.city, signup: true });
+      odooPartnerId = partner.id;
       // Only mark the client as synced when the city and sign-up tag landed too; otherwise the next sign-in retries.
       if (partner.complete) {
         odooSaved = true;
@@ -268,7 +270,9 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
       [
         odooSaved
           ? `${client.name} registered and verified their email. Saved to Odoo contacts (tag "Website sign-up").`
-          : `${client.name} registered and verified their email. NOT yet saved to Odoo (sync failed or Odoo is off): add the contact by hand or it retries at their next sign-in.`,
+          : odooPartnerId
+            ? `${client.name} registered and verified their email. The Odoo contact exists (id ${odooPartnerId}) but the city or "Website sign-up" tag could not be added: update that contact, do not create a new one.`
+            : `${client.name} registered and verified their email. NOT yet saved to Odoo (sync failed or Odoo is off): add the contact by hand, or it retries at their next sign-in.`,
         "",
         `Name: ${client.name}`,
         `WhatsApp: ${client.phone ? `+${client.phone}` : "not given"}`,

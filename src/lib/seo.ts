@@ -1,5 +1,5 @@
 const SITE = "https://customnation.co.za";
-const DEFAULT_IMAGE = `${SITE}/images/brands/hardy.png`;
+const DEFAULT_IMAGE = `${SITE}/images/heroes/share-default.jpg`;
 
 export function pageHead(
   title: string,

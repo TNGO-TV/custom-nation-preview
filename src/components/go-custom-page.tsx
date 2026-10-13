@@ -24,9 +24,9 @@ import {
 
 /** Neutral hero per page (no single brand's logo across a multi-brand page). */
 const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
-  "barreled-actions": { src: "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", alt: "Shooter on a precision rifle in the field" },
-  actions: { src: "/images/ibi/workshop-actions.jpg", alt: "Precision bolt actions on the workbench" },
-  barrels: { src: "/images/ibi/house/barrels-in-the-field.jpg", alt: "Precision rifle barrel in the field" },
+  "barreled-actions": { src: "/images/heroes/gc-barreled-actions-hero.jpg", alt: "Hardy precision rifle on a bipod, studio light" },
+  actions: { src: "/images/heroes/gc-actions-hero.jpg", alt: "American Rifle Company chassis rifles on a tripod in the field" },
+  barrels: { src: "/images/heroes/gc-barrels-hero.jpg", alt: "Row of fluted precision rifle barrels" },
   specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
 };
 export const GO_CUSTOM_HERO = HERO;

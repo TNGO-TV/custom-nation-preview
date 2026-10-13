@@ -200,7 +200,7 @@ export function HomeSaUsaBand() {
 
 /** Rifle configurator — its own feature band on the homepage. Products on white tiles, steps in build order. */
 const CONFIGURATOR_STEPS = [
-  { label: "Stock", line: "Chassis or stock", photo: "/images/configurator/arc-xylo.png" },
+  { label: "Stock", line: "Chassis or stock", photo: "/images/configurator/st-03-american-rifle-company.png" },
   { label: "Action", line: "The heart of the rifle", photo: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png" },
   { label: "Barrel", line: "Calibre, contour, length", photo: "/images/ibi/house/barrel-options.png" },
   { label: "Trigger", line: "Single or two stage", photo: "/images/configurator/tm-03-triggertech-diamond.png" },

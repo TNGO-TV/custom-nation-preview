@@ -1,20 +1,21 @@
 import { ArrowRight } from "lucide-react";
-import { GO_CUSTOM_HERO, GoCustomShowcase } from "@/components/go-custom-page";
+import { GO_CUSTOM_HERO, GoCustomCardBand, GoCustomShowcase, useGoCustomPrices } from "@/components/go-custom-page";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { SalesIndex } from "@/components/sales-template";
 import { Link } from "@/components/site-chrome";
+import { GO_CUSTOM_CARDS } from "@/lib/go-custom-cards";
 import { asPublishedHotspotBanners, staticHotspotBanners } from "@/lib/hotspot-banner";
 import { salesPage } from "@/lib/sales-page";
 import { usePublishedContent } from "@/lib/use-published-content";
 
-/** Where each full-rifle-build hotspot leads. */
-const BUILD_LINKS: Record<string, { brand: string; href: string }> = {
-  "american-rifle-company-hotspot": { brand: "American Rifle Company", href: "/brands/american-rifle-company" },
-  "grayboe-hotspot": { brand: "Grayboe", href: "/brands/grayboe" },
-  "mdt-hnt26-hotspot": { brand: "MDT HNT26", href: "/brands/mdt" },
-  "mdt-acc-elite-hotspot": { brand: "MDT ACC Elite", href: "/brands/mdt" },
-  "mdt-acc-premier-hotspot": { brand: "MDT ACC Premier", href: "/brands/mdt" },
+/** Where each full-rifle-build hotspot leads, and the quote form (Go Custom "builds" card) under it. */
+const BUILD_LINKS: Record<string, { brand: string; href: string; card: string }> = {
+  "american-rifle-company-hotspot": { brand: "American Rifle Company", href: "/brands/american-rifle-company", card: "build-arc" },
+  "grayboe-hotspot": { brand: "Grayboe", href: "/brands/grayboe", card: "build-grayboe" },
+  "mdt-hnt26-hotspot": { brand: "MDT HNT26", href: "/brands/mdt", card: "build-mdt-hnt26" },
+  "mdt-acc-elite-hotspot": { brand: "MDT ACC Elite", href: "/brands/mdt", card: "build-mdt-acc-elite" },
+  "mdt-acc-premier-hotspot": { brand: "MDT ACC Premier", href: "/brands/mdt", card: "build-mdt-acc-premier" },
 };
 
 /**
@@ -23,6 +24,7 @@ const BUILD_LINKS: Record<string, { brand: string; href: string }> = {
  */
 function FullRifleBuilds() {
   const { hotspotBanners } = usePublishedContent();
+  const prices = useGoCustomPrices();
   const published = asPublishedHotspotBanners(hotspotBanners ?? []);
   const banners = [...published, ...staticHotspotBanners().filter((seed) => !published.some((b) => b.slug === seed.slug))];
   if (!banners.length) return null;
@@ -30,11 +32,12 @@ function FullRifleBuilds() {
     <>
       <section className="gc-intro sp-builds" aria-labelledby="sp-builds-heading">
         <BarHeading id="sp-builds-heading">FULL RIFLE BUILDS</BarHeading>
-        <p>Complete rifles built around our partner chassis and stocks. Tap a hot spot on any build to see the parts.</p>
+        <p>Complete rifles built around our partner chassis and stocks. Tap a hot spot on any build to see the parts, then choose your options under the build and request a quote.</p>
       </section>
       <div className="sp-hotspots" aria-label="Full rifle builds">
         {banners.map((banner) => {
-          const link = BUILD_LINKS[banner.slug] ?? { brand: banner.name, href: "/brands" };
+          const link = BUILD_LINKS[banner.slug] ?? { brand: banner.name, href: "/brands", card: "" };
+          const card = GO_CUSTOM_CARDS.find((item) => item.id === link.card);
           return (
             <div key={banner.slug} className="home-feature-hotspot">
               <HotspotBannerView banner={banner} />
@@ -44,6 +47,7 @@ function FullRifleBuilds() {
                   Explore {link.brand} <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
+              {card ? <GoCustomCardBand card={card} index={0} price={prices ? (prices[card.id] ?? null) : undefined} /> : null}
             </div>
           );
         })}

@@ -7,14 +7,14 @@
  * One indicative total only: no price build-up is ever shown to shoppers.
  */
 
-import { ACTION_BOLT_FACE, IBI_CARBON_CONTOURS, IBI_FLUTING, IBI_STAINLESS_CONTOURS, type RifleBuild } from "./rifle-builder.ts";
+import { ACTION_BOLT_FACE, GRAYBOE_MODELS, IBI_CARBON_CONTOURS, IBI_FLUTING, IBI_STAINLESS_CONTOURS, MDT_MODELS, type RifleBuild } from "./rifle-builder.ts";
 import { IBI_CENTREFIRE_RIFLES, IBI_CENTREFIRE_SPEC, IBI_FINISHES, IBI_FIT_TYPES, IBI_RIMFIRE_RIFLES, IBI_RIMFIRE_SPEC } from "./ibi-quote.ts";
 
-export type GoCustomKind = "barreled-actions" | "actions" | "barrels" | "specials";
+export type GoCustomKind = "barreled-actions" | "actions" | "barrels" | "specials" | "builds";
 
 /** A choice on the card. `options` = dropdown; no options = typed answer (e.g. calibre). */
 export type OptionField = { key: string; label: string; options?: readonly string[] };
-export type OptionGroup = { title: "Action" | "Barrel" | "Trigger" | "Options"; part?: number; fields: OptionField[] };
+export type OptionGroup = { title: "Stock" | "Action" | "Barrel" | "Trigger" | "Options"; part?: number; fields: OptionField[] };
 
 export type PriceRule = { terms: string[]; exclude?: string[] };
 
@@ -37,7 +37,7 @@ export type GoCustomCard = {
   /** Option selectors shown under the price; `part` ties a group to parts[part]. */
   groups: OptionGroup[];
   /** Rifle-builder ids per part, so the quote gets the labelled build + one Odoo line per part. */
-  builder?: Partial<Record<"action" | "barrel" | "trigger", Partial<RifleBuild>>>;
+  builder?: Partial<Record<"stock" | "action" | "barrel" | "trigger", Partial<RifleBuild>>>;
 };
 
 const P = "/images/configurator";
@@ -62,6 +62,15 @@ const RULE = {
   timney: { terms: ["Timney"] },
   bix: { terms: ["Bix"] },
   diamond: { terms: ["Triggertech Diamond"], exclude: ["Rough"] },
+  timneyHit: { terms: ["Timney", "HIT"] },
+  xylo: { terms: ["ARC Xylo Chassis"] },
+  arcBrake: { terms: ["ARC", "Muzzle Brake"] },
+  ibiBrake: { terms: ["IBI", "Muzzle Brake"] },
+  grayboe: { terms: ["Grayboe"], exclude: ["Proof Research", "Bag"] },
+  mftBag: { terms: ["MFT", "Bag"] },
+  mdtElite: { terms: ["MDT Chassis - ACC Elite"], exclude: ["System"] },
+  mdtPremier: { terms: ["MDT Chassis - ACC Premier Gen2"], exclude: ["System"] },
+  mdtHnt26: { terms: ["MDT Chassis - HNT-26"], exclude: ["System"] },
 } satisfies Record<string, PriceRule>;
 
 const part = (label: string, rule: PriceRule): CardPart => ({ label, rule });
@@ -133,6 +142,16 @@ const triggerGroup = (part: number, shoe: boolean): OptionGroup => ({ title: "Tr
 const SPECIAL_TRIGGERS = ["TriggerTech Diamond", "TriggerTech Special", "Timney Calvin Elite", "Timney HIT"];
 const specialTrigger: OptionGroup = { title: "Trigger", fields: [f("specialTrigger", "Trigger", SPECIAL_TRIGGERS), f("triggerStage", "Stage", STAGES)] };
 
+/** Full rifle builds: stock / chassis choices. */
+const colourNames = (models: typeof MDT_MODELS, id: string) => (models.find((m) => m.id === id)?.colours || []).map((c) => c.name);
+const grayboeStock: OptionGroup = {
+  title: "Stock",
+  part: 0,
+  fields: [f("stockModel", "Grayboe stock", GRAYBOE_MODELS.map((m) => m.name)), f("stockColour", "Colour", [...new Set(GRAYBOE_MODELS.flatMap((m) => m.colours.map((c) => c.name)))])],
+};
+const mdtChassis = (id: string): OptionGroup => ({ title: "Stock", part: 0, fields: [f("stockColour", "Colour", colourNames(MDT_MODELS, id))] });
+const xyloChassis: OptionGroup = { title: "Stock", part: 0, fields: [f("stockColour", "Grip", ["Walnut", "Black"])] };
+
 const B = {
   cdg: { actionBrand: "arc", actionModel: "cdg" },
   hmb: { actionBrand: "ibi", actionModel: "hmb-tactical" },
@@ -148,6 +167,12 @@ const B = {
   diamond: { triggerBrand: "triggertech", triggerModel: "diamond" },
   timney: { triggerBrand: "timney" },
   bix: { triggerBrand: "bix-n-andy" },
+  timneyHit: { triggerBrand: "timney", triggerModel: "hit" },
+  xylo: { stockFamily: "arc", stockModel: "xylo" },
+  grayboe: { stockFamily: "grayboe" },
+  mdtElite: { stockFamily: "mdt", stockModel: "elite" },
+  mdtPremier: { stockFamily: "mdt", stockModel: "premier-gen-2" },
+  mdtHnt26: { stockFamily: "mdt", stockModel: "hnt26" },
 } satisfies Record<string, Partial<RifleBuild>>;
 
 export const GO_CUSTOM_CARDS: GoCustomCard[] = [
@@ -323,6 +348,42 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus), part("Proof Research PXT Carbon Barrel", RULE.proofPxt)],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],
   },
+  // ── Full rifle builds on the Specials page (Jonathan, 13 Oct 2026): one quote form under each build photo. ──
+  {
+    id: "build-arc", kind: "builds", brand: "ARC · Lothar Walther · Timney", title: "ARC full build",
+    blurb: "The build in the photo: ARC Xylo chassis and Coup de Grâce action, a Lothar Walther barrel with the ARC muzzle brake, and a Timney HIT trigger. Quoted as one rifle.",
+    image: null, parts: [part("ARC Xylo Chassis", RULE.xylo), part("ARC Coup de Grâce", RULE.cdg), part("Lothar Walther Barrel", RULE.lothar), part("ARC Muzzle Brake", RULE.arcBrake), part("Timney HIT Trigger", RULE.timneyHit)],
+    groups: [xyloChassis, actionGroup("arc", 1), otherBarrel(2)],
+    builder: { stock: B.xylo, action: B.cdg, barrel: B.lothar, trigger: B.timneyHit },
+  },
+  {
+    id: "build-grayboe", kind: "builds", brand: "Grayboe · IBI · Timney · MFT", title: "Grayboe full build",
+    blurb: "A Grayboe stock in the colour you choose, an IBI HMB Tactical action with an IBI Precision barrel, a Timney trigger and an MFT rifle bag. Quoted as one rifle.",
+    image: null, parts: [part("Grayboe Stock", RULE.grayboe), part("IBI HMB Tactical", RULE.hmbTactical), part("IBI Precision Barrel", RULE.ibiSteel), part("Timney Trigger", RULE.timney), part("MFT Rifle Bag", RULE.mftBag)],
+    groups: [grayboeStock, actionGroup("ibi", 1, [finish]), ibiSteel(2), { title: "Trigger", part: 3, fields: [f("timneyModel", "Timney", ["Timney HIT", "Timney Calvin Elite"])] }],
+    builder: { stock: B.grayboe, action: B.hmb, barrel: B.ibiSteel, trigger: B.timney },
+  },
+  {
+    id: "build-mdt-hnt26", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT HNT26 full build",
+    blurb: "The HNT26 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
+    image: null, parts: [part("MDT HNT26 Chassis", RULE.mdtHnt26), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    groups: [mdtChassis("hnt26"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
+    builder: { stock: B.mdtHnt26, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
+  },
+  {
+    id: "build-mdt-acc-elite", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Elite full build",
+    blurb: "The ACC Elite chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
+    image: null, parts: [part("MDT ACC Elite Chassis", RULE.mdtElite), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    groups: [mdtChassis("elite"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
+    builder: { stock: B.mdtElite, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
+  },
+  {
+    id: "build-mdt-acc-premier", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Premier full build",
+    blurb: "The ACC Premier Gen 2 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
+    image: null, parts: [part("MDT ACC Premier Gen 2 Chassis", RULE.mdtPremier), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    groups: [mdtChassis("premier-gen-2"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
+    builder: { stock: B.mdtPremier, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
+  },
 ];
 
 export const GO_CUSTOM_PAGES: Record<GoCustomKind, { title: string; heading: string; intro: string; href: string }> = {
@@ -342,6 +403,12 @@ export const GO_CUSTOM_PAGES: Record<GoCustomKind, { title: string; heading: str
     title: "Barreled Action Specials",
     heading: "BARRELED ACTION SPECIALS",
     intro: "Barreled actions on special. Choose your options, add a TriggerTech or Timney trigger, and request a quote.",
+    href: "/specials",
+  },
+  builds: {
+    title: "Full Rifle Builds",
+    heading: "FULL RIFLE BUILDS",
+    intro: "Complete rifles built around our partner chassis and stocks.",
     href: "/specials",
   },
   barrels: {
@@ -392,12 +459,29 @@ const SPECIAL_TRIGGER_IDS: Record<string, Partial<RifleBuild>> = {
   "Timney HIT": { triggerBrand: "timney", triggerModel: "hit" },
 };
 
+const BUILD_STOCK_MODELS = { grayboe: GRAYBOE_MODELS, mdt: MDT_MODELS } as const;
+
+/** Full builds: stock family/model from the card, model + colour ids from the client's choices; extras go to accessories. */
+function buildStock(card: GoCustomCard, value: (key: string) => string): Partial<RifleBuild> {
+  const stock = card.builder?.stock || {};
+  const models = BUILD_STOCK_MODELS[stock.stockFamily as keyof typeof BUILD_STOCK_MODELS] as readonly { id: string; name: string; colours?: { id: string; name: string }[] }[] | undefined;
+  const model = models?.find((m) => (value("stockModel") ? m.name === value("stockModel") : m.id === stock.stockModel));
+  const colour = model?.colours?.find((c) => c.name === value("stockColour"))?.id;
+  const extras = card.parts.filter((_, i) => !card.groups.some((g) => g.part === i) && !/trigger/i.test(card.parts[i].label)).map((p) => p.label);
+  return {
+    ...stock,
+    ...(model ? { stockModel: model.id } : {}),
+    ...(colour ? { stockColour: colour } : {}),
+    ...(extras.length ? { accessoryOther: extras.join(", ") } : {}),
+  };
+}
+
 /** Fields the client still has to choose (typed fields included). */
 export function missingChoices(card: GoCustomCard, sel: Selections): string[] {
   return card.groups.flatMap((g) => g.fields).filter((field) => !String(sel[field.key] || "").trim()).map((field) => field.label);
 }
 
-const STEP: Record<OptionGroup["title"], string> = { Action: "action", Barrel: "barrel", Trigger: "trigger", Options: "" };
+const STEP: Record<OptionGroup["title"], string> = { Stock: "stock", Action: "action", Barrel: "barrel", Trigger: "trigger", Options: "" };
 
 /**
  * The /api/quote body for a card. Lines carry every choice as "Label: value" (staff email, portal);
@@ -410,20 +494,32 @@ export function cardQuoteRequest(card: GoCustomCard, sel: Selections, note = "")
     const label =
       group.title === "Trigger" && !p
         ? value("specialTrigger") || "Trigger"
+        : group.title === "Trigger" && value("timneyModel")
+          ? `${value("timneyModel")} Trigger`
+          : group.title === "Stock" && value("stockModel")
+            ? `Grayboe ${value("stockModel")} Stock`
         : group.title === "Action" && value("hstModel")
           ? `${value("hstModel")} Bolt Action`
           : p?.label || card.title;
     const stepKey = STEP[group.title] || (card.kind === "actions" ? "action" : card.kind === "barrels" ? "barrel" : "");
-    const opts = group.fields.filter((field) => field.key !== "specialTrigger").filter((field) => field.key !== "hstModel")
+    const opts = group.fields.filter((field) => !["specialTrigger", "hstModel", "timneyModel", "stockModel"].includes(field.key))
       .map((field) => `${field.label}: ${value(field.key)}`).filter((text) => !text.endsWith(": "));
     return { ...(stepKey ? { stepKey } : {}), name: [label, ...opts].join(" · "), qty: 1 };
   });
+
+  if (card.kind === "builds") {
+    card.parts.forEach((p, i) => {
+      if (!card.groups.some((g) => g.part === i)) lines.push({ ...(i === 4 && /trigger/i.test(p.label) ? { stepKey: "trigger" } : {}), name: p.label, qty: 1 });
+    });
+  }
 
   let build: Partial<RifleBuild> | undefined;
   const special = card.kind === "specials" ? SPECIAL_TRIGGER_IDS[value("specialTrigger")] : undefined;
   const hasTrigger = card.groups.some((g) => g.title === "Trigger");
   const covered =
-    card.builder &&
+    card.kind === "builds"
+      ? Boolean(card.builder?.action && card.builder?.barrel)
+      : card.builder &&
     card.parts.every((_, i) => {
       const group = card.groups.find((g) => g.part === i);
       const step = group ? STEP[group.title] || (card.kind === "actions" ? "action" : "barrel") : "";
@@ -435,9 +531,11 @@ export function cardQuoteRequest(card: GoCustomCard, sel: Selections, note = "")
     const shoe = value("triggerShoe");
     const notes = [value("twist") && `Twist ${value("twist")}`, value("fitType"), value("rifle") && `for ${value("rifle")}`].filter(Boolean).join(", ");
     build = {
+      ...(card.kind === "builds" ? buildStock(card, value) : {}),
       ...card.builder.action,
       ...card.builder.barrel,
       ...(special || card.builder.trigger),
+      ...(value("timneyModel") ? { triggerModel: value("timneyModel") === "Timney HIT" ? "hit" : "calvin-elite" } : {}),
       ...(value("hstModel") === "HST A30S" ? { actionModel: "bolt-b" } : {}),
       ...(value("actionLength") ? { actionLength: value("actionLength") } : {}),
       ...(value("actionHand") ? { actionHand: value("actionHand") } : {}),

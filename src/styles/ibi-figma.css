@@ -48,8 +48,8 @@
 .ib-deuce-media { display: grid; gap: 24px; }
 
 /* CTA strip to Go Custom */
-.ib-cta { background: var(--hb-ink); padding: 72px var(--hb-pad); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.ib-cta-tile { display: grid; gap: 16px; justify-items: start; text-decoration: none; color: var(--hb-cream); }
+.ib-cta { background: var(--hb-light); padding: 72px var(--hb-pad); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.ib-cta-tile { display: grid; gap: 16px; justify-items: start; text-decoration: none; color: var(--hb-ink); }
 .ib-cta-photo { display: block; width: 100%; aspect-ratio: 1 / 1; background: #fff; overflow: hidden; }
 .ib-cta-photo img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.3s ease; }
 .ib-cta-tile:hover .ib-cta-photo img { transform: scale(1.03); }

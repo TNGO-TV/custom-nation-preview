@@ -1,3 +1,13 @@
+# Checkpoint — Go Custom + Specials polish live — 13 October 2026 (PR #87, #89)
+
+- Jonathan's review (12 Oct): hotspots off the page, sticker JPEGs, products on white, copy side keeps the dark background and alternates, subtle CN red line, alignment.
+- Live on all four pages: product side always white; copy + options always on the dark ink (#242722), swapping sides band to band; 2px CN red line on the seam; product column top-aligned and sticky; part thumbnails equal width so labels line up; number moved into the brand line (Specials show the red SPECIAL tag).
+- Photos: Lothar → HST/Lothar white barrels shot; Timney → tm-09; Bix'n Andy → tm-04. Neutral hero per page (HST field, actions bench, barrels in field, bush hunter).
+- Specials: full rifle builds edge to edge on dark with homepage-style foot link; no horizontal overflow at 1440 or 390.
+- Figma updated to match: 441:476, 441:1088, 441:1734, 443:476 (bands restyled, photos and heroes swapped, Specials hotspot builds moved full width).
+- IBI page: the Go Custom tile strip (Barreled Actions / IBI Barrels / IBI Actions) moved from dark to the off-white (#f2efe7) with white photo tiles so the IBI logo reads; Figma 427:548 matches.
+- Next (awaiting Jonathan): retire `/brands/international-barrels/quote`; put the IBI build-outs inline on the IBI page and list Go Custom build-outs under the rifle configurator.
+
 # Checkpoint — Go Custom pages + Specials live — 12 October 2026 (PR #84, #85)
 
 - Figma first: Go Custom — Barreled Actions 441:476, Actions 441:1088, Barrels 441:1734, Specials 443:476 (showcase bands, options panels, product index, how-it-works). Trigger/part photo holders in "Go Custom assets (hidden)" 444:476.

@@ -1,10 +1,13 @@
 # Custom Nation — Terms of Use
 
 > Effective date: **2026-09-27**   
-> Operator: **The Tactical Nation, Inc**. Notices: **alerts@thetacticalnation.com**.
+> Operator: **The Tactical Nation, Inc**. Notices: **sales@customnation.co.za** · **068 637 3249**.
 
 
 **Brand site:** customnation.co.za  
+**Who we are:** Swartland Armory (Pty) Ltd is a registered firearms dealer in South Africa. Custom Nation (Pty) Ltd is the official production channel for Swartland Armory (Pty) Ltd. Swartland Armory and Custom Nation are owned by The Tactical Nation, Inc., a registered company based at 111B South Governors Drive, Dover, Delaware.  
+**Contact:** sales@customnation.co.za · 068 637 3249
+
 These **Terms of Use** govern access to and use of the Custom Nation website, Coming Soon / gate pages, brand configurator (browse mode), marketing content, and any non-transactional portal browsing offered under **Custom Nation** by **The Tactical Nation, Inc** (“**Company**,” “**we**,” “**us**,” or “**our**”).
 
 Purchases, deposits, and commercial fulfilment are governed by the [Terms and Conditions](/terms). Personal information is described in the [Privacy Notice](/privacy).
@@ -39,7 +42,7 @@ You may not: copy or scrape the Platform at scale; reverse engineer software; by
 
 ## 5. Accounts
 
-If you create an account, provide accurate information, safeguard credentials, and notify **alerts@thetacticalnation.com** of suspected compromise. We may suspend accounts for security or abuse.
+If you create an account, provide accurate information, safeguard credentials, and notify **sales@customnation.co.za** of suspected compromise. We may suspend accounts for security or abuse.
 
 ---
 
@@ -75,7 +78,7 @@ You may not use the Platform to: violate law; solicit illegal firearms activity;
 
 ## 11. Third-party links; tools
 
-The Platform may link to third-party sites or embed tools (payments, auth, analytics — **[specific vendors UNKNOWN]**). We are not responsible for third-party terms or content. Your use of them is at your risk and subject to their terms.
+The Platform may link to third-party sites or embed tools (for example payments, sign-in and analytics from the service providers we use). We are not responsible for third-party terms or content. Your use of them is at your risk and subject to their terms.
 
 ---
 
@@ -117,7 +120,7 @@ We may update these Terms of Use by posting a revised version. Continued use aft
 
 ## 18. Contact; severability
 
-Notices: **alerts@thetacticalnation.com** | **The Tactical Nation, Inc**  
+Notices: **sales@customnation.co.za** · **068 637 3249** | **The Tactical Nation, Inc.**, 111B South Governors Drive, Dover, Delaware  
 If any clause is invalid, the rest remains. Entire agreement for Platform *use* (commercial buys remain under Terms and Conditions). Electronic notices permitted.
 
 ---

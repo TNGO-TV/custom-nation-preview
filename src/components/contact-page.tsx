@@ -19,7 +19,7 @@ export function ContactPageBody() {
         country="CUSTOM NATION"
         title="Contact"
         tagline="Talk to the people who build your rifle"
-        cta={{ label: "Send a message", href: "#enquiry" }}
+        cta={{ label: "Send a message", href: "/contact#enquiry" }}
         image={{ src: "/images/heroes/contact-hero-camp.jpg", alt: "Two shooters at camp with a rifle and a cooler, mountains behind" }}
       />
       <nav className="hb-index" aria-label="Contact">

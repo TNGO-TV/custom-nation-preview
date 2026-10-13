@@ -111,7 +111,7 @@ export function CpqShell() {
 
   async function submit() {
     if (!signedIn) {
-      setError("Register and sign in to submit a quote. Prices stay visible.");
+      setError("Register and sign in to submit a quote.");
       return;
     }
     setBusy(true);
@@ -207,7 +207,7 @@ export function CpqShell() {
                 </div>
               ) : (
                 <p className="field-help cpq-signin" role="status">
-                  Prices stay visible. {quoteReason} <Link href="/account">Client login</Link>
+                  {quoteReason} <Link href="/account">Client login</Link>
                 </p>
               )}
               {signedIn && quoteReason ? (

@@ -351,7 +351,7 @@ export async function findOrCreateCnPartner(input: {
   /** Website sign-up: also store the city and tag the contact. */
   city?: string;
   signup?: boolean;
-}): Promise<{ id: number; created: boolean }> {
+}): Promise<{ id: number; created: boolean; complete: boolean }> {
   const email = input.email.trim().toLowerCase();
   if (!email || !email.includes("@")) {
     throw new CnOdooError(400, "INVALID_EMAIL", "A valid customer email is required.");
@@ -375,14 +375,17 @@ export async function findOrCreateCnPartner(input: {
     if (input.phone?.trim() && !row.phone) vals.phone = input.phone.trim();
     if (input.city?.trim() && !row.city) vals.city = input.city.trim();
     if (tag) vals.category_id = [[4, tag]];
+    let complete = !input.signup || tag !== null;
     if (Object.keys(vals).length) {
       try {
         await cnOdooCall("res.partner", "write", { ids: [existing[0].id], vals });
       } catch {
+        complete = false;
         console.error("[odoo] partner sign-up details not updated");
       }
     }
-    return { id: existing[0].id, created: false };
+    // complete=false: the caller should not mark the client as synced, so the fill and tag are retried next time.
+    return { id: existing[0].id, created: false, complete };
   }
   const created = await cnOdooCall<number | number[]>("res.partner", "create", {
     vals_list: [
@@ -401,7 +404,7 @@ export async function findOrCreateCnPartner(input: {
   if (!partnerId) {
     throw new CnOdooError(502, "PARTNER_CREATE_FAILED", "Could not create customer.");
   }
-  return { id: partnerId, created: true };
+  return { id: partnerId, created: true, complete: !input.signup || tag !== null };
 }
 
 function variantDomainFromLines(lines: Array<{ name?: string; code?: string }>) {

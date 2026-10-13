@@ -1,3 +1,13 @@
+# Checkpoint — Live-site test fixes — 13 October 2026 (branch fix/site-test-findings)
+
+- Hotspot banners: seed banners (`hotspot-banner-data.json`) now carry pins; `withSeedPins` keeps seed pins when a published CMS banner has none (published pins win); brand pages fall back to seed banners. Homepage MDT/Grayboe, ARC, /brands/mdt, /brands/grayboe, /brands/american-rifle-company and /specials show dots + Show products.
+- /customise: optional "Glass & accessories" step before Review (Next always offered), matching the homepage band's five steps; band copy says "See your full spec before you send it". Barrel calibres follow the bolt face family and action length (`calibresForAction`; 22 LR never with a centrefire face; 338 Lapua needs a .588 face; unknown calibres kept). "HST Tecnik Germany" → "HST Mechanik". Proof Research barrel tile (Photo to come, contour confirmed by the team). One IBI length list (`IBI_LENGTHS` 20–32") shared by the configurator, IBI page and Go Custom; carbon stops at 26".
+- Grok `extensions.js` no longer injected into pages (imported handoff note marked superseded).
+- Legal pages: Swartland Armory / Custom Nation / The Tactical Nation, Inc. facts, sales@customnation.co.za, 068 637 3249; no [UNKNOWN] placeholders. Still to supply: payment processor, analytics/cookie vendors, hosting regions, SA address for service, Information Officer name.
+- Go Custom / Specials / IBI "Ask on WhatsApp" → footer SA WhatsApp (`WHATSAPP_SA_HREF`, 27839224211).
+- Grayboe GET QUOTE preselects the model (`selectHouseQuoteModel`); UMC in the quote list with its own GET QUOTE. ARC page gets the shared HouseQuote. Kroseg already has its own quote builder (model / inlet / colour), left as is.
+- /account "Contact the team" → mailto:sales@customnation.co.za.
+
 # Checkpoint — Rifle configurator feature on the homepage — 13 October 2026 (PR #92)
 
 - New `HomeConfiguratorBand` (home-story-bands.tsx) on the public and staff homepages after The client journey, before Go Custom: dark band, "Build your rifle. Part by part.", five white product tiles (Stock, Action, Barrel, Trigger, Glass) and "Start your build" → /customise. Anchor `#rifle-configurator`.

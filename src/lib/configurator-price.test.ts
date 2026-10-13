@@ -46,7 +46,7 @@ describe("configurator company-2 price", () => {
   it("leaves Coming Soon on", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.equal(CN_QUOTE_COMPANY_ID, 2);
-    assert.equal(CPQ_PRICE_HOLD, "Price when live");
+    assert.equal(CPQ_PRICE_HOLD, "Priced by hand");
     assert.deepEqual(matrixDefaultCodes(), [
       "FS1-UMC-BLK",
       "FS1-UMC-TIM",
@@ -585,7 +585,7 @@ describe("configurator company-2 price", () => {
       );
     }
     const shell = readSrc("../components/cpq-shell.tsx");
-    assert.match(shell, /Price when live/);
+    assert.match(shell, /CPQ_PRICE_HOLD/);
     assert.match(shell, /Request quote/);
     assert.match(shell, /cpq-photo-well/);
     assert.match(shell, /disabled/);

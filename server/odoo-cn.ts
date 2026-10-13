@@ -331,10 +331,26 @@ export async function listCnShelfProducts(): Promise<{
 
 type PartnerRow = { id: number; name: string; email: string | false; phone?: string | false; company_id: Many2one };
 
+/** Contact tag every website sign-up carries in Odoo, so the client list can be filtered and exported. */
+export const CN_SIGNUP_TAG = "Website sign-up";
+
+async function signupTagId(): Promise<number | null> {
+  try {
+    const found = await cnOdooCall<Array<{ id: number }>>("res.partner.category", "search_read", { domain: [["name", "=", CN_SIGNUP_TAG]], fields: ["id"], limit: 1 });
+    if (found?.[0]?.id) return found[0].id;
+    return firstRecordId(await cnOdooCall<number | number[]>("res.partner.category", "create", { vals_list: [{ name: CN_SIGNUP_TAG }] }));
+  } catch {
+    return null;
+  }
+}
+
 export async function findOrCreateCnPartner(input: {
   name: string;
   email: string;
   phone?: string;
+  /** Website sign-up: also store the city and tag the contact. */
+  city?: string;
+  signup?: boolean;
 }): Promise<{ id: number; created: boolean }> {
   const email = input.email.trim().toLowerCase();
   if (!email || !email.includes("@")) {
@@ -345,12 +361,26 @@ export async function findOrCreateCnPartner(input: {
       ["email", "=ilike", email],
       ["company_id", "=", CN_COMPANY_ID],
     ],
-    fields: ["id", "name", "email", "company_id"],
+    fields: ["id", "name", "email", "company_id", "phone", "city"],
     limit: 1,
   });
+  const tag = input.signup ? await signupTagId() : null;
   if (existing?.[0]?.id) {
     if (companyIdOf(existing[0].company_id) !== CN_COMPANY_ID) {
       throw new CnOdooError(409, "PARTNER_COMPANY_MISMATCH", "Partner is not Custom Nation.");
+    }
+    // Fill in what the sign-up adds without overwriting what staff already keep in Odoo.
+    const row = existing[0] as PartnerRow & { phone?: string | false; city?: string | false };
+    const vals: Record<string, unknown> = {};
+    if (input.phone?.trim() && !row.phone) vals.phone = input.phone.trim();
+    if (input.city?.trim() && !row.city) vals.city = input.city.trim();
+    if (tag) vals.category_id = [[4, tag]];
+    if (Object.keys(vals).length) {
+      try {
+        await cnOdooCall("res.partner", "write", { ids: [existing[0].id], vals });
+      } catch {
+        console.error("[odoo] partner sign-up details not updated");
+      }
     }
     return { id: existing[0].id, created: false };
   }
@@ -360,6 +390,8 @@ export async function findOrCreateCnPartner(input: {
         name: input.name.trim() || email,
         email,
         phone: input.phone?.trim() || false,
+        ...(input.city?.trim() ? { city: input.city.trim() } : {}),
+        ...(tag ? { category_id: [[6, 0, [tag]]] } : {}),
         company_id: CN_COMPANY_ID,
         type: "contact",
       },

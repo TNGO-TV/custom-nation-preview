@@ -6,7 +6,7 @@
  * once the owner of that email address enters the code, so nobody can claim or overwrite
  * someone else's record. Sessions and codes live in their own D1 tables (0005_client_auth).
  */
-import { escapeHtml, mailConfigured, notifyStaff, sendMail } from "./mailer";
+import { escapeHtml, mailConfigured, notifyStaff, sendMail, signupNotifyAddresses } from "./mailer";
 import { clientIp, hit, hmacHex, RateLimitError } from "./rate-limit";
 import {
   CLIENT_SESSION_DAYS,
@@ -248,7 +248,7 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
   // Automation: every verified client exists as a contact in Odoo (company 2). Best effort.
   if (odooConfigured() && !client.odoo_partner_id) {
     try {
-      const partner = await findOrCreateCnPartner({ email, name: client.name, phone: client.phone ? `+${client.phone}` : undefined });
+      const partner = await findOrCreateCnPartner({ email, name: client.name, phone: client.phone ? `+${client.phone}` : undefined, city: client.city, signup: true });
       await commitWorkspace(db, (state) => {
         const record = (state.clients as ClientRecord[]).find((item) => item.id === client.id);
         if (record) record.odoo_partner_id = partner.id;
@@ -258,12 +258,18 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
     }
   }
   if (created) {
-    await notifyStaff(`New client registered: ${client.name}`, [
-      `${client.name} registered and verified their email.`,
-      `Email: ${client.email}`,
-      client.phone ? `Mobile: +${client.phone}` : "",
-      client.city ? `City: ${client.city}` : "",
-    ]);
+    await notifyStaff(
+      `New client registered: ${client.name}`,
+      [
+        `${client.name} registered and verified their email. Saved to Odoo contacts (tag "Website sign-up").`,
+        "",
+        `Name: ${client.name}`,
+        `WhatsApp: ${client.phone ? `+${client.phone}` : "not given"}`,
+        `City: ${client.city || "not given"}`,
+        `Email: ${client.email}`,
+      ],
+      signupNotifyAddresses(),
+    );
   }
   return json(200, { ok: true, user: publicClient(client) }, [sessionCookie(request, token, CLIENT_SESSION_DAYS * 24 * 60 * 60)]);
 }

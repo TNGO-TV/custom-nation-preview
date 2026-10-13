@@ -365,7 +365,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
           </p>
         ) : null}
         <p className="field-help" style={{ marginTop: 18 }}>
-          Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.
+          Questions? <a href="mailto:sales@customnation.co.za">Contact the team</a> or call +27 68 637 3249.
         </p>
       </div>
     </div>
@@ -472,7 +472,7 @@ function WhatsAppVerify({ user, onDone }: { user: ClientSession; onDone: () => v
           </form>
         )}
         <p className="field-help" style={{ marginTop: 18 }}>
-          Questions? <Link href="/contact">Contact the team</Link> or call +27 68 637 3249.{" "}
+          Questions? <a href="mailto:sales@customnation.co.za">Contact the team</a> or call +27 68 637 3249.{" "}
           <button className="text-link" type="button" onClick={() => void signOutClient()}>
             Sign out
           </button>

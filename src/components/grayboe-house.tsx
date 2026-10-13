@@ -75,6 +75,9 @@ function ModelBand({ model, alt }: { model: GrayboeModel; alt: boolean }) {
         <BarHeading>{model.name}</BarHeading>
         {model.kicker ? <p className="gh-kicker">{model.kicker}</p> : null}
         <p className="gh-intro">{model.intro}</p>
+        <a className="hb-button is-red gh-get-quote" href="#quote">
+          GET QUOTE
+        </a>
       </div>
       <div className="gh-features">
         <p className="gh-label">FEATURES</p>
@@ -162,7 +165,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
 
       <HouseHotspots slugs={["grayboe-hotspot"]} />
       <FieldGallery images={FIELD} />
-      <div className="hb-quote-wrap">
+      <div id="quote" className="hb-quote-wrap">
         <HouseQuote
           brandSlug={brand.slug}
           source="grayboe-house"

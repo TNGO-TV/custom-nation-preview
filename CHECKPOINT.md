@@ -1,3 +1,12 @@
+# Checkpoint — IBI build-outs on the IBI page; GET QUOTE buttons — 13 October 2026 (PR #90, #91)
+
+- IBI intro logo is the IBI Precision Systems wordmark from Drive "IBI Final CN" (`public/images/ibi/ibi-precision-systems-logo.png`); Figma 309:809 matches.
+- IBI page: the old "Request a quote" band is replaced by the IBI build-outs (same bands, options, prices and quote flow as Go Custom via `GoCustomBuildOuts`): HMB Tactical + IBI barrel + Diamond, HMB Tactical, Deuce 2.0, Centrefire Stainless, Centrefire Carbon, Rimfire 22LR. Section id `quote`.
+- GET QUOTE button in the Barrels, HMB Tactical and Deuce 2.0 copy jumps to that product's build-out.
+- `/brands/international-barrels/quote` now redirects to `/brands/international-barrels#quote` (separate quote page retired; Go Custom pages stay).
+- Grayboe: GET QUOTE in each model's copy jumps to the quote form (`#quote`).
+- Jonathan checking Odoo for Kroseg prices (came from his list).
+
 # Checkpoint — Go Custom + Specials polish live — 13 October 2026 (PR #87, #89)
 
 - Jonathan's review (12 Oct): hotspots off the page, sticker JPEGs, products on white, copy side keeps the dark background and alternates, subtle CN red line, alignment.

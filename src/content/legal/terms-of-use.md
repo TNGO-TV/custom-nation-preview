@@ -145,7 +145,7 @@ Operated by **The Tactical Nation, Inc**. Sister brands (Tervory AI, Shot Bonus,
 
 20.6 The same applies to international orders. For any manufacturer in the United States, we must provide an end-user list whenever the US authorities ask for it.
 
-20.7 For these reasons, orders placed for regulated goods are final. **No refunds will be permitted. No exceptions.**
+20.7 For these reasons, orders placed for regulated goods are final and cannot be returned. **We offer one solution: wait for us to resell the item.** Once Custom Nation has a client who takes the item, and that order is confirmed and paid for, we refund you (see 20.4). No other refunds will be permitted.
 
 These clauses also appear in the [Terms and Conditions](/terms) (9.5–9.11).
 

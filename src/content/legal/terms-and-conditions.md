@@ -131,7 +131,7 @@ We may refuse or cancel any order at our discretion where required by law, eligi
 
 9.10 The same applies to international orders. For any manufacturer in the United States, we must provide an end-user list whenever the US authorities ask for it.
 
-9.11 For these reasons, orders placed for regulated goods are final. **No refunds will be permitted. No exceptions.**
+9.11 For these reasons, orders placed for regulated goods are final and cannot be returned. **We offer one solution: wait for us to resell the item.** Once Custom Nation has a client who takes the item, and that order is confirmed and paid for, we refund you (see 9.8). No other refunds will be permitted.
 
 ---
 

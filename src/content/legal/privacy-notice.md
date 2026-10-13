@@ -75,6 +75,7 @@ We may share personal information with:
 - **Licensed intermediaries / dealers / shippers** as needed to fulfil regulated Products  
 - **Professional advisers** (legal, accounting) under confidentiality  
 - **Authorities** when required by law or to protect rights, safety, or property  
+- **US authorities and manufacturers**: for orders of regulated goods from US manufacturers, we must provide an end-user list whenever the US authorities ask for it  
 - **Successors** in a merger, acquisition, or restructuring of The Tactical Nation, Inc  
 
 We do not sell personal information for money. We do not merge Custom Nation customer databases with sister brands except where you use multiple brands and we need shared corporate operations, still under The Tactical Nation, Inc controls.

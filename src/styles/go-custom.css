@@ -15,9 +15,9 @@
 
 /* Bands: product always on white, copy + options always on the dark ink; sides alternate.
    A thin CN red rule runs down the seam. Outer edges share the page gutter (--hb-pad).
-   The product column is top-aligned and sticks while the options scroll, so photo and title line up. */
+   The product column is top-aligned and scrolls with the page (no sticky photo). */
 .gc-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #fff; scroll-margin-top: 90px; border-top: 1px solid #ece8de; }
-.gc-media { background: #fff; padding: 72px 56px 72px var(--hb-pad); display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; min-width: 0; align-self: start; position: sticky; top: 72px; }
+.gc-media { background: #fff; padding: 72px 56px 72px var(--hb-pad); display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; min-width: 0; align-self: start; }
 .gc-copy { position: relative; background: var(--hb-ink); color: #fcfaf4; padding: 72px var(--hb-pad) 72px 56px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .gc-copy::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--hb-red); opacity: 0.9; }
 .gc-band.is-flip .gc-media { order: 2; padding: 72px var(--hb-pad) 72px 56px; }

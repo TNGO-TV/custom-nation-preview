@@ -49,7 +49,7 @@ function StaffLandedCostDesk({ landedCostRates }: { landedCostRates: LandedCostR
       <p className="usa-kicker">OPERATIONS</p>
       <h3>LANDED COST DESK.</h3>
       <p className="usa-lead">
-        Public pages only show the estimate. This desk is the rate card. Import duty and VAT stay locked. Change Wise FX, freight and clearance here before the next quote.
+        Public pages show only the estimated total. Import duty and VAT are locked. Adjust Wise FX, freight and clearance here before you prepare a quote.
       </p>
       <label className="field">
         Invoice · USD
@@ -89,7 +89,7 @@ function StaffLandedCostDesk({ landedCostRates }: { landedCostRates: LandedCostR
         <div><dt>Net after VAT claim</dt><dd>{moneyZar(result.netZar)}</dd></div>
         <div><dt>Sell</dt><dd>{moneyZar(result.sellZar)}</dd></div>
       </dl>
-      <p className="field-help">Duty and VAT are statutory. They are not editable. Saving this card to the worker comes next — do not put D1 or secrets in GitHub.</p>
+      <p className="field-help">Duty and VAT are statutory and cannot be edited. Changes on this desk apply to this calculation only and are not saved.</p>
     </form>
   );
 }

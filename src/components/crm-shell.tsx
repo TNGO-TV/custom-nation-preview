@@ -105,14 +105,14 @@ export function CrmShell() {
   const opportunityRows = opportunities ?? [];
   const activityRows = activities ?? [];
   const companyLine = health?.companyName
-    ? `${health.companyName}${health.companyId === 2 ? " · company 2" : ""}`
+    ? health.companyName
     : "Custom Nation";
   const live = health?.ok === true && health.companyOk === true;
 
   return (
     <div className="crm-shell">
       <p className="crm-frame">
-        {companyLine}. This desk holds the relationship. Quote requests, books, and invoices stay on their own desks.
+        {companyLine}. Client relationships from Odoo. Quote requests and invoices have their own tabs.
       </p>
       <div className="crm-grid">
         <section className="crm-panel" aria-label="Clients">
@@ -141,7 +141,7 @@ export function CrmShell() {
             </button>
           </form>
           {failed || partners == null || (partnerRows.length === 0 && !live) ? (
-            <div className="crm-slot">Clients appear when the desk is connected.</div>
+            <div className="crm-slot">Client records from Odoo are not available right now.</div>
           ) : partnerRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (
@@ -155,7 +155,6 @@ export function CrmShell() {
               ))}
             </ul>
           )}
-          <p className="crm-path">/api/crm/partners</p>
         </section>
         <section className="crm-panel" aria-label="Pipeline">
           <p className="eyebrow">
@@ -164,7 +163,7 @@ export function CrmShell() {
           </p>
           <h2>Opportunities</h2>
           {failed || opportunities == null || (opportunityRows.length === 0 && !live) ? (
-            <div className="crm-slot">Opportunities appear when the desk is connected.</div>
+            <div className="crm-slot">Opportunities from Odoo are not available right now.</div>
           ) : opportunityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (
@@ -173,12 +172,11 @@ export function CrmShell() {
                 <li key={opportunity.id ?? index}>
                   <strong>{opportunity.name || "Opportunity"}</strong>
                   <small>{opportunity.stage || "No stage"} · {opportunity.partnerName || "No partner"}</small>
-                  <small>Sale {opportunity.saleOrderId ?? "none"} · Next {nextActivity(opportunity, activityRows)}</small>
+                  <small>{opportunity.saleOrderId != null ? `Sales order #${opportunity.saleOrderId}` : "No sales order"} · Next {nextActivity(opportunity, activityRows)}</small>
                 </li>
               ))}
             </ul>
           )}
-          <p className="crm-path">/api/crm/opportunities</p>
         </section>
         <section className="crm-panel crm-wide" aria-label="Activities">
           <p className="eyebrow">
@@ -187,7 +185,7 @@ export function CrmShell() {
           </p>
           <h2>Activities</h2>
           {failed || activities == null || (activityRows.length === 0 && !live) ? (
-            <div className="crm-slot">Activities appear when the desk is connected.</div>
+            <div className="crm-slot">Activities from Odoo are not available right now.</div>
           ) : activityRows.length === 0 ? (
             <div className="crm-slot">No records yet.</div>
           ) : (
@@ -205,7 +203,6 @@ export function CrmShell() {
               })}
             </ul>
           )}
-          <p className="crm-path">/api/crm/activities</p>
         </section>
         <section className="crm-panel crm-wide" aria-label="Odoo apps">
           <p className="eyebrow">
@@ -220,7 +217,7 @@ export function CrmShell() {
               {apps.map((app) => (
                 <li key={app.module}>
                   <strong>
-                    {app.name} · {app.installed === true ? "installed" : app.installed === false ? "not installed" : "unknown (API user can’t read the app list)"}
+                    {app.name} · {app.installed === true ? "installed" : app.installed === false ? "not installed" : "status unknown"}
                   </strong>
                   <small>{app.use}</small>
                 </li>

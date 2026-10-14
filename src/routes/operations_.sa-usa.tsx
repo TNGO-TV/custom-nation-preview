@@ -70,7 +70,7 @@ function SaUsaDeskPage() {
             CUSTOM NATION / SA-USA
           </div>
           <h1>SA-USA.</h1>
-          <p>Staff rate card. Public pages only spit the estimated total.</p>
+          <p>Staff rate card. Public pages show only the estimated total.</p>
         </div>
       </div>
       <StaffLandedCost />

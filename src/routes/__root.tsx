@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { comingSoonShouldRedirect } from "@/lib/coming-soon-gate";
+import { publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
 import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
@@ -11,7 +11,7 @@ const APP_NAME = "Custom Nation";
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     const staffPreview = await loadStaffPreview();
-    if (comingSoonShouldRedirect(location.pathname, staffPreview)) {
+    if (publicShouldRedirect(location.pathname, staffPreview)) {
       throw redirect({ to: "/" });
     }
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {

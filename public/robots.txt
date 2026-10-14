@@ -5,12 +5,21 @@ Allow: /usa
 Allow: /privacy
 Allow: /brands
 Allow: /news
+Allow: /specials
 Disallow: /operations
 Disallow: /operations/
 Disallow: /account
 Disallow: /account/
 Disallow: /auth/
 Disallow: /api/
+Disallow: /suppressors
+Disallow: /optics
+Disallow: /get-triggered
+# End anchor so /specials stays public.
+Disallow: /sale$
+Disallow: /calculator
+Disallow: /experience
+Disallow: /collection
 
 Sitemap: https://customnation.co.za/sitemap.xml
 Sitemap: https://customnation.co.za/news-sitemap.xml

@@ -23,13 +23,12 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
   it("leaves COMING_SOON_ONLY true — FullHome stays covered", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
-    assert.match(
-      readSrc("./coming-soon-gate.ts"),
-      /To reveal FullHome publicly: flip COMING_SOON_ONLY to false/,
-    );
+    assert.match(readSrc("./coming-soon-gate.ts"), /does NOT change the homepage/);
     const index = readSrc("../routes/index.tsx");
     const home = readSrc("../components/public-home.tsx");
-    assert.match(index, /comingSoon \? <PublicHome articles=\{articles\} \/> : <FullHome \/>/);
+    // The Figma homepage is the homepage before and after launch; the old FullHome is never served.
+    assert.match(index, /return <PublicHome articles=\{articles\} \/>;/);
+    assert.doesNotMatch(index, /FullHome/);
     assert.match(index, /loadNewsArticles/);
     assert.doesNotMatch(index, /ComingSoonHome/);
     assert.doesNotMatch(index, /AgeSplash/);

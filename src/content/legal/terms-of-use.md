@@ -78,7 +78,7 @@ You may not use the Platform to: violate law; solicit illegal firearms activity;
 
 ## 11. Third-party links; tools
 
-The Platform may link to third-party sites or embed tools (for example payments, sign-in and analytics from the service providers we use). We are not responsible for third-party terms or content. Your use of them is at your risk and subject to their terms.
+The Platform may link to third-party sites or embed tools (for example sign-in and analytics from the service providers we use). We are not responsible for third-party terms or content. Your use of them is at your risk and subject to their terms.
 
 ---
 

@@ -67,7 +67,7 @@ export function UsaBuyPage() {
         </section>
 
         <section className="usa-band is-white" id="how-it-works" aria-labelledby="usa-how-heading">
-          <BarHeading id="usa-how-heading">1 MILLION PRODUCTS: COMING SOON</BarHeading>
+          <BarHeading id="usa-how-heading">1 MILLION+ PRODUCTS: COMING SOON</BarHeading>
           <ol className="usa-steps is-three">
             {STEPS.map((step, index) => (
               <li key={step.title}>
@@ -145,7 +145,7 @@ export function UsaBuyPage() {
             </p>
           </div>
           <p className="usa-statement">
-            1.2 Million products. 1.2 Million prices. <strong>One single destination.</strong>
+            1 Million+ products. 1 Million+ prices. <strong>One single destination.</strong>
           </p>
         </section>
 

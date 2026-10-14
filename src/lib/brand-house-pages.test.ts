@@ -111,9 +111,9 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(sale, /\[PLACEHOLDER/);
     const crm = readSrc("../components/crm-shell.tsx");
     assert.doesNotMatch(crm, /\[PLACEHOLDER/);
-    assert.match(crm, /Clients appear when the desk is connected/);
-    assert.match(crm, /Opportunities appear when the desk is connected/);
-    assert.match(crm, /Activities appear when the desk is connected/);
+    assert.match(crm, /Client records from Odoo are not available right now/);
+    assert.match(crm, /Opportunities from Odoo are not available right now/);
+    assert.match(crm, /Activities from Odoo are not available right now/);
     const lists = readSrc("./crm-lists.ts");
     assert.match(crm, /listCnCrmPartners/);
     assert.match(crm, /listCnCrmOpportunities/);

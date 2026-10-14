@@ -20,12 +20,10 @@ export function DeliveryCard({
   journey,
   updates = [],
   documents = [],
-  onUpload,
 }: {
   journey?: Journey | null;
   updates?: Update[];
   documents?: Doc[];
-  onUpload?: (kind: "id" | "competency" | "dfo-proof", title: string, file: File) => void;
 }) {
   const live = Boolean(journey?.id);
   const checks = checksOf(journey);
@@ -80,20 +78,6 @@ export function DeliveryCard({
                           <span className="sub-tick">{ticked ? <Check size={11} /> : ""}</span>
                           {href && (sub.kind === "download" || sub.kind === "proof") ? (
                             <a href={href}>{sub.label}</a>
-                          ) : sub.kind === "upload" && onUpload && !ticked && open ? (
-                            <label className="upload-link">
-                              {sub.label}
-                              <input
-                                type="file"
-                                accept="image/*,.pdf"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (!file) return;
-                                  const kind = sub.id === "competency-upload" ? "competency" : sub.id === "dfo-proof" ? "dfo-proof" : "id";
-                                  onUpload(kind, sub.label, file);
-                                }}
-                              />
-                            </label>
                           ) : (
                             <span>{sub.label}</span>
                           )}

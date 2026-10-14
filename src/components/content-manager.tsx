@@ -16,6 +16,7 @@ import { money, parseZar } from "@/lib/money";
 import { configuratorStepKeys, configuratorStepLabels } from "@/lib/sellable-catalogue";
 import { HotspotBannerFields } from "@/components/hotspot-banner";
 import { PhotoUploadButton } from "@/components/photo-upload";
+import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
@@ -433,27 +434,27 @@ export function ContentManager() {
       )}
       {section === "collection" && (
         <p className="field-help cms-specials-note">
-          Informational collection entries. Save a draft, then publish it to update the website. Catalogue feeds and purchasing are not connected.
+          Product entries are for information only and cannot be bought online. Save a draft, then publish it to update the website.
         </p>
       )}
       {section === "special" && (
         <p className="field-help cms-specials-note">
-          Published active specials appear on the public Specials page. Drafts stay off the public site. Leave the price at 0 for Quoted later.
+          Published active specials appear on the public Specials page. Drafts stay off the public site. Leave the price at 0 when there is no approved price.
         </p>
       )}
       {section === "banner" && (
         <p className="field-help cms-specials-note">
-          One standard canvas: 1600×500. Choose artwork, drop pins, and set each label. Publish an active banner to show it on the homepage. Coming Soon stays on.
+          One standard canvas: 1600×500. Choose artwork, drop pins, and set each label. Publish an active banner to show it on the homepage.
         </p>
       )}
       {section === "article" && (
         <p className="field-help cms-specials-note">
-          Operations → News still saves, drafts and publishes. While Coming Soon is on, public /news stays closed. After launch the homepage shows the latest three and /news shows the rest. Drafts stay off the public site.
+          Save drafts and publish news articles here. While the site shows Coming Soon, the public News page stays closed. After launch the homepage shows the latest three articles and the News page shows the rest. Drafts stay off the public site.
         </p>
       )}
       {section === "configurator" && (
         <p className="field-help cms-specials-note">
-          Add the six groups first (stock, barrel brand, stainless spec, carbon addon, trigger, case), then add options. Publish the group before its options.
+          Add the six groups first (stock, barrel brand, stainless specification, carbon add-on, trigger, case), then add options. Publish each group before its options.
         </p>
       )}
       {notice && (
@@ -822,7 +823,7 @@ function ContentEditor({
                   <label className="field full">Slots introduction<textarea value={usaPage.slotsIntro} onChange={(e) => patch({ slotsIntro: e.target.value })} rows={3} maxLength={800} /></label>
                   <label className="field">Empty product slots
                     <input type="number" min={0} max={12} value={usaPage.slotCount} onChange={(e) => patch({ slotCount: Number(e.target.value) })} />
-                    <small className="field-help">0 hides the slots. Fill products later.</small>
+                    <small className="field-help">Set to 0 to hide the slots.</small>
                   </label>
                   <label className="field">Contact eyebrow<input value={usaPage.contactEyebrow} onChange={(e) => patch({ contactEyebrow: e.target.value })} maxLength={40} /></label>
                   <label className="field">Contact title<input value={usaPage.contactTitle} onChange={(e) => patch({ contactTitle: e.target.value })} maxLength={80} /></label>
@@ -985,7 +986,7 @@ function ContentEditor({
                   </label>
                   <div className="field full">
                     <strong>Photography · five slots</strong>
-                    <small className="field-help">Empty slots stay as placeholders. Collection products are a separate tab.</small>
+                    <small className="field-help">Empty slots stay off the page. Products have their own tab.</small>
                     {Array.from({ length: 5 }, (_, index) => {
                       const photo = (brand.gallery ?? [])[index] ?? { src: "", caption: "" };
                       const setPhoto = (next: { src?: string; caption?: string }) => {

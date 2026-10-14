@@ -146,7 +146,7 @@ function ConfiguratorTab() {
   return (
     <>
       <p className="cpq-frame">
-        Same screen as Sale. House photo, options, and the rand price. A staff sign-in does not send a shopper quote. Request quote turns on for a signed-in client who has accepted the terms and chosen a stock.
+        This is the configurator clients see. Staff can build a rifle here to check options, but a staff sign-in cannot send a quote request. Request quote works for a signed-in client who has accepted the terms and chosen a stock.
       </p>
       <CpqShell />
     </>
@@ -208,7 +208,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   return (
     <>
       <div className="notice" style={{ marginBottom: 25 }}>
-        A request is not an order. Enter the ZAR when ready, then use <strong>Send to Odoo</strong> to create the Sales quotation (Custom Nation). Leave amount at 0 for Quoted later.
+        A request is not an order. Enter the amount in rand, then use <strong>Send to Odoo</strong> to create the sales quotation. Leave the amount at 0 if the price is still to follow.
       </div>
       {quotes.length ? (
         <div className="staff-list">
@@ -282,7 +282,7 @@ function QuoteRow({
       </span>
       <span className="badge">{quote.status}</span>
       {quote.odoo_sale_order_id || quote.books_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
-      <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Quoted later"}</strong>
+      <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Price to follow"}</strong>
       <div style={{ flex: "1 1 100%" }}>
         {items.length || quote.build_json ? <QuoteItems quote={quote} /> : <small>Configuration saved</small>}
         {quote.message ? (
@@ -296,7 +296,7 @@ function QuoteRow({
         {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
           <label className="field">
             Quote amount · ZAR
-            <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00 = Quoted later" />
+            <input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00 = price to follow" />
           </label>
         ) : null}
         <label className="field">
@@ -483,7 +483,7 @@ function DeliveriesTab({ data, reload, setNotice, setError, busy, setBusy }: any
                 try {
                   await mutate({ action: "send-purchase-order", journeyId: edit.id });
                   await reload();
-                  setNotice("Purchase order queued for accounts@customnation.co.za. Process outbox to send.");
+                  setNotice("Purchase order queued for accounts@customnation.co.za. Send it from Settings with Process queue now.");
                 } catch (err) {
                   setError((err as Error).message);
                 } finally {
@@ -607,7 +607,7 @@ function DocumentsTab({ data, reload, setNotice, setError, busy, setBusy }: any)
               <strong>{document.number || document.kind}</strong>
               <small>{document.description} · {dateLabel(document.created_at)}</small>
             </span>
-            <strong>{document.amount_cents ? money(document.amount_cents) : "Quoted later"}</strong>
+            <strong>{document.amount_cents ? money(document.amount_cents) : "Price to follow"}</strong>
           </div>
         ))}
       </div>
@@ -752,6 +752,16 @@ function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
 }
 
 
+function outboxJobLabel(job: any) {
+  const type = String(job?.type || "");
+  if (type === "email.usa-po") return `USA purchase order ${job.payload?.purchaseOrder || ""}`.trim();
+  if (type.startsWith("odoo.")) return "Odoo quotation";
+  if (type.startsWith("quickbooks")) return "Accounting job";
+  if (type.startsWith("email.")) return "Email";
+  if (type.startsWith("whatsapp.") || type.startsWith("sms.")) return "Message";
+  return "Queued job";
+}
+
 function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   const [terms, setTerms] = useState(data?.terms || "");
   const [auto, setAuto] = useState({
@@ -886,7 +896,7 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
           {(data?.outbox || []).slice(0, 12).map((job: any) => (
             <div className="staff-row" key={job.id} style={{ cursor: "default" }}>
               <span className="row-primary">
-                <strong>{job.type === "email.usa-po" ? `USA purchase order ${job.payload?.purchaseOrder || ""}` : job.type}</strong>
+                <strong>{outboxJobLabel(job)}</strong>
                 <small>{job.error || job.note || "Waiting"}</small>
               </span>
               <span className={`badge ${job.status === "queued" ? "warm" : "neutral"}`}>{job.status}</span>

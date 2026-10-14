@@ -53,8 +53,8 @@ export const journeyGuide: JourneyStep[] = [
     summary: "SAPS Import Application Submitted",
     subs: [
       { id: "saps-import-proof", label: "View SAPS submission", kind: "proof" },
-      { id: "id-upload", label: "Upload ID", kind: "upload" },
-      { id: "competency-upload", label: "Upload competency", kind: "upload" },
+      { id: "id-upload", label: "Copy of ID received", kind: "upload" },
+      { id: "competency-upload", label: "Competency certificate received", kind: "upload" },
     ],
   },
   {
@@ -70,7 +70,7 @@ export const journeyGuide: JourneyStep[] = [
   {
     status: "International Delivery Confirmed",
     summary: "International Delivery Confirmed",
-    detail: "ETA is shown when staff confirm the date. No air waybill.",
+    detail: "Your ETA appears here once the team confirms the date.",
     subs: [{ id: "air-freight-logged", label: "Order logged for air freight" }],
   },
   {
@@ -94,7 +94,7 @@ export const journeyGuide: JourneyStep[] = [
   {
     status: "Submit at local DFO",
     summary: "Client to submit at local DFO",
-    subs: [{ id: "dfo-proof", label: "Upload proof of submission", kind: "upload" }],
+    subs: [{ id: "dfo-proof", label: "Proof of DFO submission received", kind: "upload" }],
   },
   {
     status: "Collection",

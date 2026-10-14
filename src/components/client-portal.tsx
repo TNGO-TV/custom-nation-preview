@@ -359,7 +359,7 @@ export function ClientPortal() {
                   </div>
                   <div className="staff-document-total">
                     <span>{dateLabel(d.issued_at || d.created_at)}</span>
-                    <strong>{money(Number(d.amount_cents || 0) + Number(d.tax_cents || 0))}</strong>
+                    <strong>{Number(d.amount_cents || 0) + Number(d.tax_cents || 0) > 0 ? money(Number(d.amount_cents || 0) + Number(d.tax_cents || 0)) : "Price to follow"}</strong>
                   </div>
                   <a className="text-link" href={`/account/documents/${d.id}`}>
                     Open document
@@ -380,7 +380,7 @@ export function ClientPortal() {
       {tab === "paperwork" && (
         <section>
           <div className="notice" style={{ marginBottom: 24 }}>
-            For your privacy we don’t upload ID documents through the website yet. Email clear copies to{" "}
+            For your privacy, ID documents are not uploaded through the website. Email clear copies to{" "}
             <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a> or send them on WhatsApp to{" "}
             <a href="https://wa.me/27839224211" target="_blank" rel="noreferrer">
               +27 83 922 4211

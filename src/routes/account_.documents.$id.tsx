@@ -61,8 +61,8 @@ function DocumentPage() {
             <p style={{ marginTop: 20, lineHeight: 1.7 }}>{doc.description}</p>
             {doc.serials ? <p className="field-help">Serials: {doc.serials}</p> : null}
             <div className="staff-document-total" style={{ marginTop: 28 }}>
-              <span>{doc.kind === "invoice" && paid ? `Paid ${money(paid)}` : "Custom Nation desk"}</span>
-              <strong>{doc.amount_cents + (doc.tax_cents || 0) > 0 ? money(doc.amount_cents + (doc.tax_cents || 0)) : "Quoted later"}</strong>
+              <span>{doc.kind === "invoice" && paid ? `Paid ${money(paid)}` : "Custom Nation"}</span>
+              <strong>{doc.amount_cents + (doc.tax_cents || 0) > 0 ? money(doc.amount_cents + (doc.tax_cents || 0)) : "Price to follow"}</strong>
             </div>
             <p className="field-help" style={{ marginTop: 18 }}>
               Bank details are not shown here. Pay by EFT using the details and reference on the invoice the team emails you.

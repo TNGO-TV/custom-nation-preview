@@ -11,7 +11,7 @@ export const configuratorStepLabels: Record<(typeof configuratorStepKeys)[number
   stock: "Stock / chassis",
   "barrel-brand": "Barrel brand",
   "stainless-spec": "Stainless specification",
-  "carbon-addon": "Carbon addon",
+  "carbon-addon": "Carbon add-on",
   trigger: "Trigger",
   case: "Case / bag",
 };

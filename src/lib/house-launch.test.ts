@@ -15,9 +15,9 @@ const houseSweep = [
 ];
 
 describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
-  it("leaves COMING_SOON_ONLY true — FullHome stays covered", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("leaves COMING_SOON_ONLY false — the Figma homepage stays the homepage", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
     assert.match(readSrc("./coming-soon-gate.ts"), /does NOT change the homepage/);
     const index = readSrc("../routes/index.tsx");
     const home = readSrc("../components/public-home.tsx");
@@ -56,10 +56,10 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(gate, /"\/news\/"/);
   });
 
-  it("enables newsletter signup while Coming Soon stays on", () => {
+  it("enables newsletter signup with Coming Soon off", () => {
     const gate = readSrc("./coming-soon-gate.ts");
     assert.match(gate, /export const NEWSLETTER_SIGNUP_AVAILABLE = true/);
-    assert.match(gate, /export const COMING_SOON_ONLY = true/);
+    assert.match(gate, /export const COMING_SOON_ONLY = false/);
     const worker = readSrc("../../server/newsletter-api.ts");
     assert.match(worker, /findOrCreateCnPartner/);
     assert.match(worker, /odooConfigured/);

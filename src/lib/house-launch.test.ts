@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
+import { COMING_SOON_ONLY, publicShouldRedirect } from "./coming-soon-gate.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -15,19 +15,16 @@ const houseSweep = [
 ];
 
 describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
-  it("leaves COMING_SOON_ONLY false — the Figma homepage stays the homepage", () => {
-    assert.equal(COMING_SOON_ONLY, false);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
-    assert.match(readSrc("./coming-soon-gate.ts"), /does NOT change the homepage/);
+  it("puts COMING_SOON_ONLY on so logged-out visitors get the wall", () => {
+    assert.equal(COMING_SOON_ONLY, true);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
     const index = readSrc("../routes/index.tsx");
     const home = readSrc("../components/public-home.tsx");
-    // The Figma homepage is the homepage before and after launch; the old FullHome is never served.
+    assert.match(index, /ComingSoonHome/);
     assert.match(index, /return <PublicHome articles=\{articles\} \/>;/);
     assert.doesNotMatch(index, /FullHome/);
     assert.match(index, /loadNewsArticles/);
-    assert.doesNotMatch(index, /ComingSoonHome/);
     assert.doesNotMatch(index, /AgeSplash/);
-    assert.doesNotMatch(index, /Coming soon/);
     assert.match(home, /lines: \["CUSTOM NATION\.", "BUILT ON", "EXCELLENCE\."\]/);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon\./);
     assert.match(home, /href=\{`\/brands\/\$\{tile\.slug\}`\}/);
@@ -35,8 +32,10 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /while the public pages finish/);
     assert.doesNotMatch(home, /className="public-mark"/);
     assert.doesNotMatch(home, /SiteLogo/);
-    assert.equal(comingSoonShouldRedirect("/news"), false);
-    assert.equal(comingSoonShouldRedirect("/"), false);
+    assert.equal(publicShouldRedirect("/"), false);
+    assert.equal(publicShouldRedirect("/specials"), true);
+    assert.equal(publicShouldRedirect("/usa"), true);
+    assert.equal(publicShouldRedirect("/brands/mdt"), true);
   });
 
   it("serves published Ops articles for launch day", () => {
@@ -47,19 +46,21 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(loader, /files\.articles/);
   });
 
-  it("allows public /news for published articles", () => {
-    assert.equal(comingSoonShouldRedirect("/news"), false);
-    assert.equal(comingSoonShouldRedirect("/news/hst-mechanik-arrives"), false);
-    assert.equal(comingSoonShouldRedirect("/"), false);
+  it("sends logged-out visitors on public pages to the wall", () => {
+    assert.equal(publicShouldRedirect("/news"), true);
+    assert.equal(publicShouldRedirect("/news/hst-mechanik-arrives"), true);
+    assert.equal(publicShouldRedirect("/"), false);
+    assert.equal(publicShouldRedirect("/specials"), true);
+    assert.equal(publicShouldRedirect("/usa"), true);
     const gate = readSrc("./coming-soon-gate.ts");
     assert.match(gate, /"\/news"/);
     assert.match(gate, /"\/news\/"/);
   });
 
-  it("enables newsletter signup with Coming Soon off", () => {
+  it("enables newsletter signup while the wall is up", () => {
     const gate = readSrc("./coming-soon-gate.ts");
     assert.match(gate, /export const NEWSLETTER_SIGNUP_AVAILABLE = true/);
-    assert.match(gate, /export const COMING_SOON_ONLY = false/);
+    assert.match(gate, /export const COMING_SOON_ONLY = true/);
     const worker = readSrc("../../server/newsletter-api.ts");
     assert.match(worker, /findOrCreateCnPartner/);
     assert.match(worker, /odooConfigured/);

@@ -1,18 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ComingSoonHome } from "@/components/coming-soon-home";
 import { PUBLIC_BRAND_LINE, PUBLIC_HEADLINE, PublicHome } from "@/components/public-home";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { loadNewsArticles } from "@/lib/news-loader";
 import { pageHead } from "@/lib/seo";
+import { useComingSoon } from "@/lib/use-coming-soon";
 
 export const Route = createFileRoute("/")({
   /** Published news only (same source as /news); seed drafts never show on the homepage. */
   loader: async () => ({ articles: await loadNewsArticles() }),
-  /** The Figma homepage is THE homepage, before and after launch (Jonathan, 14 Oct 2026). Never swap it out. */
-  head: () => pageHead(PUBLIC_HEADLINE, PUBLIC_BRAND_LINE, "/", { index: !COMING_SOON_ONLY }),
+  head: () =>
+    COMING_SOON_ONLY
+      ? pageHead(
+          "Coming soon | Custom Nation",
+          "Custom Nation is moving customnation.co.za onto a new home. Reach the Pretoria team by email or phone.",
+          "/",
+          { index: false },
+        )
+      : pageHead(PUBLIC_HEADLINE, PUBLIC_BRAND_LINE, "/", { index: true }),
   component: Home,
 });
 
 function Home() {
+  const comingSoon = useComingSoon();
   const { articles } = Route.useLoaderData();
+  if (comingSoon) return <ComingSoonHome />;
   return <PublicHome articles={articles} />;
 }

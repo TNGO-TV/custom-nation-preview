@@ -2,6 +2,7 @@ name: Delete already-merged branches
 
 # Side branch only. A push to grok/launch-20261007 is what deploys the website.
 # This file is not on that branch, and this workflow does not run there.
+# Delete run uses the same rules as the plan: fully merged tips only.
 
 on:
   push:

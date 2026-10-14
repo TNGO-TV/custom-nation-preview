@@ -15,6 +15,22 @@ say() {
   printf '%s\n' "$1" | tee -a "$RESULT"
 }
 
+gh_out() {
+  local attempt=1
+  local out
+  while true; do
+    if out=$("$@" 2>/tmp/gh-err.txt); then
+      printf '%s' "$out"
+      return 0
+    fi
+    if [ "$attempt" -ge 4 ] || ! grep -Eq 'HTTP 502|HTTP 503|HTTP 504|secondary rate limit' /tmp/gh-err.txt; then
+      return 1
+    fi
+    sleep $((attempt * 3))
+    attempt=$((attempt + 1))
+  done
+}
+
 publish() {
   local content sha
   content=$(base64 -w 0 "$RESULT")
@@ -69,7 +85,7 @@ fi
 
 created_today=$(gh api --paginate "repos/${OWNER}/${REPO}/events?per_page=100" --jq '.[] | select(.type=="CreateEvent" and .payload.ref_type=="branch") | select((.created_at|startswith("2026-10-14")) or (.created_at|startswith("2026-10-15"))) | .payload.ref' 2>/dev/null || true)
 
-if ! gh api --paginate "repos/${OWNER}/${REPO}/branches?per_page=100" --jq '.[] | [.name, .commit.sha] | @tsv' > /tmp/branches.tsv 2>/tmp/gh-err.txt; then
+if ! gh_out gh api --paginate "repos/${OWNER}/${REPO}/branches?per_page=100" --jq '.[] | [.name, .commit.sha] | @tsv' > /tmp/branches.tsv; then
   fail "(list)" "could not list branches: $(cat /tmp/gh-err.txt)"
 fi
 say "BRANCH COUNT: $(wc -l < /tmp/branches.tsv | tr -d ' ')"
@@ -97,7 +113,7 @@ while IFS="$(printf '\t')" read -r name sha; do
     kept=$((kept + 1))
     continue
   fi
-  if ! cmp=$(gh api "repos/${OWNER}/${REPO}/compare/${live_sha}...${sha}" --jq '[.ahead_by, .status] | @tsv' 2>/tmp/gh-err.txt); then
+  if ! cmp=$(gh_out gh api "repos/${OWNER}/${REPO}/compare/${live_sha}...${sha}" --jq '[.ahead_by, .status] | @tsv'); then
     fail "$name" "could not compare with the live branch: $(cat /tmp/gh-err.txt)"
   fi
   ahead=${cmp%%$'\t'*}
@@ -107,7 +123,7 @@ while IFS="$(printf '\t')" read -r name sha; do
     unmerged_n=$((unmerged_n + 1))
     continue
   fi
-  if ! dates=$(gh api "repos/${OWNER}/${REPO}/commits/${sha}" --jq '[.commit.author.date, .commit.committer.date] | @tsv' 2>/tmp/gh-err.txt); then
+  if ! dates=$(gh_out gh api "repos/${OWNER}/${REPO}/commits/${sha}" --jq '[.commit.author.date, .commit.committer.date] | @tsv'); then
     fail "$name" "could not read commit date: $(cat /tmp/gh-err.txt)"
   fi
   author=${dates%%$'\t'*}
@@ -156,11 +172,11 @@ if [ "$MODE" = "delete" ]; then
         fail "$name" "refused to delete a protected branch"
         ;;
     esac
-    fresh=$(gh api "repos/${OWNER}/${REPO}/branches/${name}" --jq .commit.sha 2>/tmp/gh-err.txt || true)
+    fresh=$(gh_out gh api "repos/${OWNER}/${REPO}/branches/${name}" --jq .commit.sha || true)
     if [ "$fresh" != "$sha" ]; then
       fail "$name" "branch moved or disappeared before delete, so it was left in place"
     fi
-    if ! cmp=$(gh api "repos/${OWNER}/${REPO}/compare/${live_sha}...${fresh}" --jq '[.ahead_by, .status] | @tsv' 2>/tmp/gh-err.txt); then
+    if ! cmp=$(gh_out gh api "repos/${OWNER}/${REPO}/compare/${live_sha}...${fresh}" --jq '[.ahead_by, .status] | @tsv'); then
       fail "$name" "could not re-check the live branch: $(cat /tmp/gh-err.txt)"
     fi
     ahead=${cmp%%$'\t'*}
@@ -168,12 +184,17 @@ if [ "$MODE" = "delete" ]; then
     if [ "$ahead" != "0" ] || { [ "$status" != "behind" ] && [ "$status" != "identical" ]; }; then
       fail "$name" "no longer fully merged (${status})"
     fi
-    dates=$(gh api "repos/${OWNER}/${REPO}/commits/${fresh}" --jq '[.commit.author.date, .commit.committer.date] | @tsv')
+    if ! dates=$(gh_out gh api "repos/${OWNER}/${REPO}/commits/${fresh}" --jq '[.commit.author.date, .commit.committer.date] | @tsv'); then
+      fail "$name" "could not read commit date before delete: $(cat /tmp/gh-err.txt)"
+    fi
     case "$dates" in
       *2026-10-14*|*2026-10-15*) fail "$name" "tip commit is from today, so it was left in place" ;;
     esac
-    if ! err=$(gh api --method DELETE "repos/${OWNER}/${REPO}/git/refs/heads/${name}" 2>&1); then
-      fail "$name" "delete failed: ${err}"
+    if ! err=$(gh_out gh api --method DELETE "repos/${OWNER}/${REPO}/git/refs/heads/${name}"); then
+      err=$(cat /tmp/gh-err.txt)
+      if ! printf '%s' "$err" | grep -q 'Reference does not exist'; then
+        fail "$name" "delete failed: ${err}"
+      fi
     fi
     say "DELETED: ${name}"
     deleted=$((deleted + 1))

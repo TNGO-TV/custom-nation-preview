@@ -1,0 +1,40 @@
+name: Delete already-merged branches
+
+# Side branch only. A push to grok/launch-20261007 is what deploys the website.
+# This file is not on that branch, and this workflow does not run there.
+
+on:
+  push:
+    branches: [cursor/merged-branch-cleanup-cf05]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: contains(github.event.head_commit.message, '[cleanup-plan]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Plan which merged branches can go
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEANUP_MODE: plan
+        run: bash .github/workflows/cleanup-body.sh
+
+  delete:
+    if: contains(github.event.head_commit.message, '[cleanup-delete]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete branches already merged into the live branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEANUP_MODE: delete
+        run: bash .github/workflows/cleanup-body.sh

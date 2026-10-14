@@ -3,6 +3,7 @@
 @import "./vendor/shadcn-tailwind-4.13.0.css";
 @import "./styles/globals.css";
 @import "./styles/brand-content.css";
+@import "./styles/coming-soon.css";
 @import "./styles/falcon-house.css";
 @import "./styles/hardy-house.css";
 @import "./styles/ibi-house.css";

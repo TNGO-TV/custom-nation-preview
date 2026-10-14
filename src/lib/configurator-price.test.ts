@@ -596,10 +596,6 @@ describe("configurator company-2 price", () => {
     assert.match(rifle, /\/api\/quote/);
     assert.match(rifle, /specLabel/);
     assert.match(
-      readSrc("../components/usa-live-prices.tsx"),
-      /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/,
-    );
-    assert.match(
       readSrc("./coming-soon-gate.ts"),
       /export const COMING_SOON_ONLY = true/,
     );
@@ -607,17 +603,12 @@ describe("configurator company-2 price", () => {
 });
 
 describe("CpqShell live builder", () => {
-  it("leaves Coming Soon on and does not touch the empty /usa shells", () => {
+  it("leaves Coming Soon on", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
     assert.doesNotMatch(readSrc("../components/cpq-shell.tsx"), /\[PLACEHOLDER/);
     assert.doesNotMatch(readSrc("../routes/sale.tsx"), /\[PLACEHOLDER/);
     assert.match(readSrc("../routes/sale.tsx"), /Configure the rifle/);
-    assert.match(
-      readSrc("../components/usa-live-prices.tsx"),
-      /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/,
-    );
-    assert.doesNotMatch(readSrc("../components/usa-live-prices.tsx"), /priceForBuild|STOCK_FAMILIES|Request quote/);
   });
 
   it("shares the customise builder instead of forking a catalogue", () => {

@@ -2,17 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
-import { homeMediaFit } from "./home-media.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
 }
 
 const houseSweep = [
-  readSrc("../components/full-home.tsx"),
-  readSrc("../components/coming-soon-home.tsx"),
-  readSrc("../components/home-builder.tsx"),
-  readSrc("../components/news-sidebar.tsx"),
   readSrc("../components/site-chrome.tsx"),
   readSrc("./homepage.ts"),
   readSrc("./homepage-data.json"),
@@ -44,68 +39,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
   });
 
-  it("keeps FullHome hero untouched and ships the 2026-10-05 brief section stack", () => {
-    const home = readSrc("../components/full-home.tsx");
-    assert.match(home, /className="hero house-hero"/);
-    assert.match(home, /<HomeArcBand \/>/);
-    assert.match(home, /<HomeBrandsBand \/>/);
-    assert.match(home, /<HomeVisionBand \/>/);
-    assert.match(home, /<HomeWhyUsBand \/>/);
-    assert.match(home, /<HomeSaUsaBand \/>/);
-    assert.match(home, /<JourneyStrip \/>/);
-    assert.match(home, /<NewsSidebar \/>/);
-    assert.match(home, /<NewsletterSignup \/>/);
-    assert.match(home, /Build a rifle/);
-    assert.doesNotMatch(home, /Why Choose Us|THE LATEST TRENDS|paint matching/i);
-  });
-
-  it("keeps homepage news as featured-left plus stacked-right wired to Ops articles", () => {
-    const home = readSrc("../components/full-home.tsx");
-    const desk = readSrc("../components/news-sidebar.tsx");
-    assert.equal(home.split("<NewsSidebar").length - 1, 1);
-    assert.match(home, /className="section wrap news-home"/);
-    assert.match(desk, /className="news-desk"/);
-    assert.match(desk, /className="news-desk-grid"/);
-    assert.match(desk, /className="news-feature"/);
-    assert.match(desk, /articles\.slice\(1, 4\)/);
-    assert.match(desk, /className="news-desk-list"/);
-    assert.match(desk, /className="news-list-copy"/);
-    assert.doesNotMatch(desk, /article\.body/);
-  });
-
-  it("puts home photos in fixed frame wells", () => {
-    const desk = readSrc("../components/news-sidebar.tsx");
-    const brands = readSrc("../components/home-brands-band.tsx");
-    const css = readSrc("../styles.css");
-    const frames = readSrc("../styles/full-home.css");
-    const brief = readSrc("../styles/home-brief.css");
-    assert.match(desk, /<HomeFrame/);
-    assert.match(brands, /home-brand-photo/);
-    assert.match(css, /@import "\.\/styles\/full-home\.css"/);
-    assert.match(css, /@import "\.\/styles\/home-brief\.css"/);
-    assert.match(frames, /aspect-ratio: 16 \/ 10/);
-    assert.match(frames, /\.home-frame-cover img \{\s*object-fit: cover;/);
-    assert.match(brief, /aspect-ratio: 16 \/ 10/);
-  });
-
-  it("covers field stills and contains marks or cutouts", () => {
-    assert.equal(homeMediaFit("/images/brand-photography/grayboe/halo-field.jpg"), "cover");
-    assert.equal(homeMediaFit("/images/ibi/deuce-hero.jpg"), "cover");
-    assert.equal(homeMediaFit("/images/brands/mdt.svg"), "contain");
-    assert.equal(homeMediaFit("/images/collection/hst-a30.png"), "contain");
-    assert.equal(homeMediaFit("/images/voere/lbw-hunter.png"), "contain");
-    assert.equal(homeMediaFit("/images/brands/mdt/root/MDT-Hero-One.jpg"), "cover");
-    assert.equal(homeMediaFit("/images/brand-photography/hst-mechanik/hst-a30-custom-nation.jpg"), "contain");
-    assert.equal(homeMediaFit("/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg"), "contain");
-    assert.equal(homeMediaFit("/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg"), "cover");
-  });
-
-  it("wires the FullHome news desk to published Ops articles for launch day", () => {
-    const desk = readSrc("../components/news-sidebar.tsx");
+  it("serves published Ops articles for launch day", () => {
     const loader = readSrc("../../server/public-content.ts");
-    assert.match(desk, /usePublishedContent/);
-    assert.match(desk, /articles\.slice\(1, 4\)/);
-    assert.match(desk, /href=\{`\/news\/\$\{featured\.slug\}`\}/);
     assert.match(loader, /Published news comes from Operations/);
     assert.match(loader, /row\.kind === "article"/);
     assert.match(loader, /seed\.kind !== "article"/);

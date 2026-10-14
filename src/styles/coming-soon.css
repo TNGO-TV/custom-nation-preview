@@ -1,0 +1,30 @@
+/* Coming Soon wall. Logged-out visitors see this instead of the public site. */
+.coming-soon{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;color:#fff;background:#1a2529;overflow:hidden}
+.coming-soon-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% center}
+.coming-soon-shade{position:absolute;inset:0;background:linear-gradient(90deg,#13201de8 0%,#131f2399 48%,#17212255 100%),linear-gradient(0deg,#141e24d8,transparent 42%)}
+.coming-soon-content{position:relative;z-index:1;padding-top:140px;padding-bottom:120px;max-width:820px}
+.coming-soon-kicker{margin-top:22px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#d4d9d4}
+.coming-soon h1{margin-top:14px;font-size:clamp(64px,12vw,128px);line-height:.9;letter-spacing:-.03em;color:#fff}
+.coming-soon-lead{margin-top:28px;max-width:540px;font-size:17px;line-height:1.65;color:#d4d9d4}
+.coming-soon-contact{margin-top:36px;display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;font-size:14px;color:#c2c9c3}
+.coming-soon-contact a{display:inline-flex;align-items:center;gap:8px;color:#e8ebe4}
+.coming-soon-contact a:hover{color:#fff}
+.coming-soon-portal{font-weight:600}
+.coming-soon-bottom{position:absolute;z-index:1;left:0;right:0;bottom:28px;border-top:1px solid #ffffff2a;padding-top:18px;display:flex;justify-content:space-between;gap:16px;font-size:12px;letter-spacing:.1em;color:#c2c9c3}
+@media(max-width:800px){
+  .coming-soon-content{padding-top:120px;padding-bottom:110px}
+  .coming-soon-shade{background:linear-gradient(90deg,#14201df0,#131f2366),linear-gradient(0deg,#141e24e0,transparent 55%)}
+  .coming-soon-bottom{letter-spacing:.04em}
+}
+@media(max-width:480px){
+  .coming-soon-content{padding-top:108px}
+  .coming-soon h1{font-size:clamp(56px,16vw,78px)}
+  .coming-soon-lead{font-size:16px}
+  .coming-soon-contact{flex-direction:column;align-items:flex-start;gap:12px}
+}
+.coming-soon-header .header-actions,.coming-soon-header .desktop-nav{display:none}
+.coming-soon-footer-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px}
+.coming-soon-footer .footer-bottom{justify-content:space-between}
+@media (max-width:720px){
+  .coming-soon-footer-grid{grid-template-columns:1fr}
+}

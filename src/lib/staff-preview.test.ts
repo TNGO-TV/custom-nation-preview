@@ -8,7 +8,7 @@ const env = { AUTH_SECRET: secret, CUSTOM_NATION_PUBLIC_ORIGIN: "https://customn
 const now = Math.floor(Date.now() / 1000);
 const session = (email: string, exp = now + 3600) => seal({ sub: "test", email, exp }, "staff", secret);
 
-const PUBLIC_PATHS = ["/", "/news", "/about", "/contact", "/brands", "/customise", "/usa", "/specials"];
+const PUBLIC_PATHS = ["/news", "/about", "/contact", "/brands", "/customise", "/usa", "/specials"];
 const HIDDEN_PATHS = ["/suppressors", "/optics", "/get-triggered", "/sale", "/calculator", "/experience", "/collection", "/collection/a-rifle"];
 
 for (const [name, token, allowed] of [
@@ -19,12 +19,13 @@ for (const [name, token, allowed] of [
   ["tampered session", session("staff@example.invalid") + "x", false],
 ] as const) {
   test(`${name}: staff preview access follows signed session`, () => {
-    assert.equal(COMING_SOON_ONLY, false);
+    assert.equal(COMING_SOON_ONLY, true);
     const request = new Request("https://customnation.co.za/news?preview=true", { headers: { cookie: `cn_staff_session=${token}` } });
     const preview = Boolean(staffUser(request, env));
     assert.equal(preview, allowed);
+    assert.equal(publicShouldRedirect("/", preview), false);
     for (const path of PUBLIC_PATHS) {
-      assert.equal(publicShouldRedirect(path, preview), false);
+      assert.equal(publicShouldRedirect(path, preview), !preview);
     }
     for (const path of HIDDEN_PATHS) {
       assert.equal(publicShouldRedirect(path, preview), !preview);

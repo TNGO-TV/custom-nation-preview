@@ -2,7 +2,7 @@ LIVE BRANCH: grok/launch-20261007
 LIVE SHA: 9f62d06ab6d30d3878110050f411f8dad5eb2197
 MODE: delete
 OPEN PULL REQUESTS: 0
-BRANCH COUNT: 163
+BRANCH COUNT: 162
 UNMERGED: backup/vps-send-to-odoo-ahead5 (diverged, 5 commit(s) not in the live branch)
 UNMERGED: checkpoint/cleanup-20261014 (diverged, 1 commit(s) not in the live branch)
 UNMERGED: checkpoint/go-custom-polish (diverged, 1 commit(s) not in the live branch)
@@ -56,5 +56,174 @@ UNMERGED: feat/arc-mdt-figma (diverged, 5 commit(s) not in the live branch)
 UNMERGED: feat/falcon-house (diverged, 1 commit(s) not in the live branch)
 UNMERGED: feat/footer-tag (diverged, 1 commit(s) not in the live branch)
 UNMERGED: feat/go-custom-pages (diverged, 3 commit(s) not in the live branch)
-FAILED: feat/grayboe-house
-could not compare with the live branch: gh: Server Error (HTTP 502)
+UNMERGED: feat/grayboe-house (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/hardy-camo-band (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/hardy-house (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/hide-accessories (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/home-configurator (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/home-pizzazz (diverged, 3 commit(s) not in the live branch)
+UNMERGED: feat/homepage-figma (diverged, 4 commit(s) not in the live branch)
+UNMERGED: feat/homepage-release (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/hotspots-drt-loops (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/hst-figma (diverged, 5 commit(s) not in the live branch)
+UNMERGED: feat/ibi-buildouts (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/ibi-house (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/ibi-logos (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/ibi-muzzle-fluting (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/ibi-no-rifling (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/ibi-quote-builder (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/ibi-quote-spec (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/kroseg-house (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/mail-from-sales (diverged, 3 commit(s) not in the live branch)
+UNMERGED: feat/news-launch (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/notion-hero-upload (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/notion-news-import (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/quote-email (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/quote-flow (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/specials-build-quotes (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/staff-automation (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/turnstile (diverged, 3 commit(s) not in the live branch)
+UNMERGED: feat/voere-intro-trim (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/voere-specs (diverged, 1 commit(s) not in the live branch)
+UNMERGED: feat/voere-v2 (diverged, 2 commit(s) not in the live branch)
+UNMERGED: feat/whatsapp-verify (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/configurator-quote-only (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/drt-loop-autoplay (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/footer-contacts (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/go-custom-photo-no-sticky (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/go-custom-polish (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/go-custom-prices-public (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/hardy-colours (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/hardy-in-line (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/home-hero-photo (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/ibi-cta-light (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/ibi-logo (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/mdt-hnt26-hotspot (diverged, 1 commit(s) not in the live branch)
+MERGED: fix/missing-imports-20261009 fdbeb07004df1d4f760d63671dc7e15e76d64976
+UNMERGED: fix/no-price-hold (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/notion-fetch-binding (diverged, 1 commit(s) not in the live branch)
+UNMERGED: fix/security-client-auth (diverged, 2 commit(s) not in the live branch)
+UNMERGED: fix/signup-capture (diverged, 4 commit(s) not in the live branch)
+UNMERGED: fix/site-test-findings (diverged, 11 commit(s) not in the live branch)
+UNMERGED: grok/brand-titles-on-version-266 (diverged, 16 commit(s) not in the live branch)
+UNMERGED: grok/configurator-workflow-20260929 (diverged, 2 commit(s) not in the live branch)
+MERGED: grok/kroseg-precision-page 7730ee4ffb2c15125f375ae2563909650140e4c3
+KEEP: grok/launch-20261007
+UNMERGED: launch/homepage-lock (diverged, 1 commit(s) not in the live branch)
+UNMERGED: legal/regulated-goods-reason (diverged, 1 commit(s) not in the live branch)
+UNMERGED: legal/resale-refund (diverged, 1 commit(s) not in the live branch)
+UNMERGED: legal/saps-refunds (diverged, 2 commit(s) not in the live branch)
+KEEP: main
+MERGED: ops/brand-page-fixes-20261003 43087c9818bbed5e9a7165488b902bf0b9d95f46
+MERGED: ops/brands-menu-dropdown-20261003 8ee554dc84440933bb5d29e80aec00686cb3687a
+MERGED: ops/coming-soon-off-15min-20261003 cdeb4beb8360149c55dcc4a4f107c3bba9457720
+MERGED: ops/coming-soon-on-20261003 b186b4c6175c9b63621db4fc61ebfa828b1649a5
+MERGED: ops/enqueue-usa-po-on-live-20261003 74d5ba1cdcec9b5fe2367207778f3fbc2898b092
+MERGED: ops/homepage-frame-fit-20261003 77a90b1d9763f8d8fbb2a58f670ca45060699f0d
+MERGED: ops/homepage-journey-steps-20261003 ccfa895e81f1c81155b4478cab179ffbd4750a07
+MERGED: ops/hostinger-agentic-email-20261003 74d5ba1cdcec9b5fe2367207778f3fbc2898b092
+MERGED: ops/hotspot-banner-20261003 77d317279ac57104307188a1fd1adcdef95c6d2b
+MERGED: ops/house-quote-sale-banners-20261004 302a42d92547639d7ee7a836c6522d3ae1a7ce72
+MERGED: ops/ibi-arc-check-20261005 ccfdf6846943fd51885538f8213ac49a7408954c
+MERGED: ops/invoice-loop-20261004 2428b011eda4ca4fcee52b53dc6e836cd46c9744
+UNMERGED: ops/journey-usa-steps-20261003 (diverged, 1 commit(s) not in the live branch)
+MERGED: ops/kroseg-body-fix-20261003 673c5abf66ecfe3b5fb1948b82d46275712a34e3
+MERGED: ops/kroseg-hero-polish-20261003 14cc53acfbb1f7c8dd5bb3b4cb5a6609236fdc73
+MERGED: ops/kroseg-media-fix-20261003 1ebab02347f199dc8d2edbec042ab64c0aead37f
+UNMERGED: ops/odoo-product-cards-20261004 (diverged, 1 commit(s) not in the live branch)
+MERGED: ops/odoo-product-cards-on-live-20261004 601b8b874040d72ebb9f38c3554418f7471c7797
+MERGED: ops/quote-persist-build-20261004 af81c49aaba9da566e4d7fe3daeaf8b8cb787e8f
+MERGED: ops/quote-po-build-20261004 7b53f5e8531057c97a573c4aa4607f6c0777f3b9
+UNMERGED: ops/shelf-actions-barrels-20261004 (diverged, 1 commit(s) not in the live branch)
+UNMERGED: ops/site-shell-journey-20261003 (diverged, 1 commit(s) not in the live branch)
+MERGED: ops/site-shell-on-live-20261003 5af5abf99e52caab620247a897956d64abe85fcc
+UNMERGED: photos/sweep (diverged, 1 commit(s) not in the live branch)
+UNMERGED: photos/unique-heroes (diverged, 1 commit(s) not in the live branch)
+UNMERGED: portal/wording-sweep (diverged, 1 commit(s) not in the live branch)
+KEEP: recover/launch-now-20260915-evening
+UNMERGED: recover/original-plus-latest-20260915 (diverged, 14 commit(s) not in the live branch)
+MERGED: review/arc-page-20261005 f56ca9ceaed0297556127e2396b8ebd7131076d9
+MERGED: review/arc-xylo-layout-20261005 bda1e582193356e854f927bb596dd9bd3a9a703f
+MERGED: review/brand-visual-20261005 2e45810153cb1003c3fc53b16e783085ddf3bdf1
+MERGED: review/curated-shelves-20261004 6347a73a56c6ed2d91ec46f088f388304f8399fc
+UNMERGED: review/fix-site-chrome-imports-20261005 (diverged, 1 commit(s) not in the live branch)
+MERGED: review/fix-useComingSoon-20261005 07c5a4814cbd34931a9610d1bd29856cd580c7d5
+MERGED: review/hardy-hero-diff-fix-20261005 a1ade05b76c597c79e1ed5c2b883b6a8f025c04d
+MERGED: review/hardy-title-hierarchy-20261005 822e78dce944127b46236ea37eed443d5dbac800
+MERGED: review/homepage-20261005 ffec7f4493b76fe1ba0ed33516b9734fe1334163
+MERGED: review/ibi-arc-qa-20261005 cd65654f15f4b08a5a01f9e07d8a828a58000c22
+UNMERGED: review/ibi-page-20261005 (diverged, 1 commit(s) not in the live branch)
+UNMERGED: review/overflow-clean-20261005 (diverged, 2 commit(s) not in the live branch)
+MERGED: review/remove-cta-arrows-20261005 8c7536e003909011a49f09341f90fed5fd609067
+MERGED: review/strip-all-button-arrows-20261005 7a97b1d443ad7f5aacc31c06a2dd23b81cffc9e3
+UNMERGED: review/visual-rollback-20261005 (diverged, 1 commit(s) not in the live branch)
+MERGED: review/voere-page-20261005 cbbb77c7c47a765d13853d33253b8e7f38cf7178
+UNMERGED: review/why-sa-usa-craft-20261005 (diverged, 1 commit(s) not in the live branch)
+MERGED: review/why-sa-usa-craft-fix-20261005 6e357ee65170a1d2295957a60b85aa389628e2d8
+MERGED: save/20260916-morning 6242c45a23562ca12e3732f98e7dc697b7bdb9b4
+UNMERGED: usa/figma-rebuild (diverged, 2 commit(s) not in the live branch)
+UNMERGED: usa/hero-photo (diverged, 1 commit(s) not in the live branch)
+UNMERGED: usa/how-copy (diverged, 1 commit(s) not in the live branch)
+UNMERGED: usa/jonathan-copy (diverged, 1 commit(s) not in the live branch)
+
+KEPT ON PURPOSE: 4
+LEFT BECAUSE THEY ARE FROM TODAY: 0
+LEFT BECAUSE THEY ARE NOT MERGED: 107
+MERGED INTO grok/launch-20261007: 51
+
+DELETING MERGED BRANCHES
+DELETED: codex/general-enquiries
+DELETED: codex/launch-cms
+DELETED: codex/launch-content
+DELETED: codex/launch-handoffs
+DELETED: codex/launch-release
+DELETED: codex/open-client-site-20260921
+DELETED: codex/ops-website-preview-20260921
+DELETED: codex/restore-coming-soon-20260921
+DELETED: codex/restore-source-and-staff-access
+DELETED: cursor/brand-tile-books-dd48
+DELETED: cursor/cn-live-houses-config-20260921
+DELETED: cursor/cn-m10-usa-buy-shell-cee9
+DELETED: cursor/cn-m18-arc-house-photos
+DELETED: cursor/cn-rebuild-houses-20260927
+DELETED: cursor/odoo-crm-company-2-732c
+DELETED: cursor/worker-client-auth-c87a
+DELETED: fix/missing-imports-20261009
+DELETED: grok/kroseg-precision-page
+DELETED: ops/brand-page-fixes-20261003
+DELETED: ops/brands-menu-dropdown-20261003
+DELETED: ops/coming-soon-off-15min-20261003
+DELETED: ops/coming-soon-on-20261003
+DELETED: ops/enqueue-usa-po-on-live-20261003
+DELETED: ops/homepage-frame-fit-20261003
+DELETED: ops/homepage-journey-steps-20261003
+DELETED: ops/hostinger-agentic-email-20261003
+DELETED: ops/hotspot-banner-20261003
+DELETED: ops/house-quote-sale-banners-20261004
+DELETED: ops/ibi-arc-check-20261005
+DELETED: ops/invoice-loop-20261004
+DELETED: ops/kroseg-body-fix-20261003
+DELETED: ops/kroseg-hero-polish-20261003
+DELETED: ops/kroseg-media-fix-20261003
+DELETED: ops/odoo-product-cards-on-live-20261004
+DELETED: ops/quote-persist-build-20261004
+DELETED: ops/quote-po-build-20261004
+DELETED: ops/site-shell-on-live-20261003
+DELETED: review/arc-page-20261005
+DELETED: review/arc-xylo-layout-20261005
+DELETED: review/brand-visual-20261005
+DELETED: review/curated-shelves-20261004
+DELETED: review/fix-useComingSoon-20261005
+DELETED: review/hardy-hero-diff-fix-20261005
+DELETED: review/hardy-title-hierarchy-20261005
+DELETED: review/homepage-20261005
+DELETED: review/ibi-arc-qa-20261005
+DELETED: review/remove-cta-arrows-20261005
+DELETED: review/strip-all-button-arrows-20261005
+DELETED: review/voere-page-20261005
+DELETED: review/why-sa-usa-craft-fix-20261005
+DELETED: save/20260916-morning
+LIVE BRANCH STILL EXISTS: grok/launch-20261007
+AUTO-DELETE SETTING FAILED: the cleanup token cannot change repository settings
+
+DELETED COUNT: 51

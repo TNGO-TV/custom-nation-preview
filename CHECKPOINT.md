@@ -1,3 +1,12 @@
+# Checkpoint — Cleanup morning — 14 October 2026 (PR #111–#113)
+
+- #111: / always serves the Figma PublicHome; turning Coming Soon off no longer swaps in the old FullHome. Legal: no payment processor, bank transfer (EFT) only.
+- #112: client and staff portal wording swept (no demo/placeholder/developer text); content-manager COMING_SOON_ONLY import fixed.
+- #113: dead code removed (FullHome, archive, template auth/app-data/multiplayer scaffolding, one-off scripts). 63 files, ~8.6k lines.
+- Figma brought to match live: IBI build-outs + GET QUOTE buttons, Grayboe GET QUOTE buttons, ARC quote section, MDT/ARC empty field rows hidden, removed slides hidden, draft prices hidden on Grayboe/MDT/Kroseg, homepage and Go Custom photos, About hidden sections, Connect dropdown drawn.
+- Not done here (blocked from this environment): deleting 130 merged GitHub branches (proxy refuses DELETE), ZA box (VPS) file cleanup (no SSH from here).
+- Open question for Jonathan: Go Custom, IBI and Specials cards still show "From R…" prices.
+
 # Checkpoint — Terms: SAPS and refunds clause; configurator quote only — 13 October 2026 (PR #95–#98)
 
 - PR #95: sign-up saves name, WhatsApp, city, email to Odoo (tag "Website sign-up") and emails CN_SIGNUP_NOTIFY_TO (falls back to staff until set). Configurator review prefills from the signed-in client; "WhatsApp number" label. Accessories question with multi-tick, note and Skip (that card only).

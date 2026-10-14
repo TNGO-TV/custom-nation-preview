@@ -1,0 +1,5 @@
+LIVE BRANCH: grok/launch-20261007
+LIVE SHA: fae497c7f2ac5428feab1f299b4fbf38c985a3e4
+MODE: plan
+Could not list open pull requests, so nothing was deleted and auto-delete was left off.
+gh: Resource not accessible by integration (HTTP 403)

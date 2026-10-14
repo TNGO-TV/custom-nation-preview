@@ -12,7 +12,6 @@ function readSrc(rel: string) {
 const brandSources = [
   readSrc("../routes/brands.tsx"),
   readSrc("../routes/brands_.$slug.tsx"),
-  readSrc("../archive/associated-brands/brands_.associated.tsx"),
   readSrc("../components/brand-directory.tsx"),
   readSrc("../components/brand-editorial.tsx"),
   readSrc("../styles/brand-content.css"),
@@ -24,16 +23,13 @@ describe("CN M15: brand pages house redesign", () => {
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
   });
 
-  it("gives listing an editorial house hero; associated page is archived not live", () => {
+  it("gives listing an editorial house hero; associated page is not live", () => {
     const listing = readSrc("../routes/brands.tsx");
-    const archived = readSrc("../archive/associated-brands/brands_.associated.tsx");
     assert.match(listing, /className="brand-house brand-index"/);
     assert.match(listing, /brand-index-hero/);
     assert.match(listing, /HOUSE_HERO/);
     assert.match(listing, /The line\./);
     assert.doesNotMatch(listing, /\/brands\/associated/);
-    assert.match(archived, /className="brand-house associated-house"/);
-    assert.match(archived, /brand-index-hero/);
     assert.doesNotMatch(listing, /directory-page/);
   });
 
@@ -181,7 +177,6 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.doesNotMatch(mdtHouse, /BrandProductLine|Talk to us/);
     assert.match(mdtHouse, /source: "mdt-house"/);
     assert.match(mdtHouse, /disabled=\{!signedIn \|\| loading \|\| busy\}/);
-    assert.doesNotMatch(readSrc("../archive/associated-brands/brands_.associated.tsx"), /BrandProductLine/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /relationship === "associated"/);
     assert.match(readSrc("../routes/brands_.$slug.tsx"), /throw notFound\(\)/);
 

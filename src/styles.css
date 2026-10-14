@@ -6,7 +6,6 @@
 @import "./styles/falcon-house.css";
 @import "./styles/hardy-house.css";
 @import "./styles/ibi-house.css";
-@import "./styles/full-home.css";
 @import "./styles/workspace.css";
 @import "./styles/cpq-shell.css";
 @import "./styles/grayboe-stock-block.css";
@@ -26,7 +25,6 @@
 @import "./styles/kroseg-figma.css";
 @import "./styles/falcon-figma.css";
 @import "./styles/ibi-figma.css";
-@import "./styles/age-splash.css";
 
 @layer base {
   button:not(:disabled),

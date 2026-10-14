@@ -300,9 +300,6 @@ describe("curated /usa live prices", () => {
       items.map((item) => [item.defaultCode, item.listPriceZar]),
       [["FS1-UMC-TIM", 6292.82]],
     );
-    const shells = readSrc("../components/usa-live-prices.tsx");
-    assert.match(shells, /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/);
-    assert.doesNotMatch(shells, /FS1-UMC|booksPriceAllowlist|brand-tile-skus/);
     assert.match(
       readSrc("../../server/usa-prices-api.ts"),
       /booksPriceAllowlist/,
@@ -317,25 +314,12 @@ describe("curated /usa live prices", () => {
     );
   });
 
-  it("renders empty product shells and leaves brand tiles off the shopper face", () => {
-    const page = readSrc("../components/usa-live-prices.tsx");
+  it("leaves brand tiles off the shopper face", () => {
     const face = [
-      page,
       readSrc("../components/usa-page.tsx"),
       readSrc("./usa-data.json"),
       usaBuyShellPublicText(),
     ].join("\n");
-    assert.match(page, /USA_EMPTY_SHELLS = \[0, 1, 2, 3\]/);
-    assert.match(page, /data-shell="empty"/);
-    assert.match(page, /usa-price-grid/);
-    assert.match(page, /usa-price-visual/);
-    assert.match(page, /usa-price-figure/);
-    assert.match(page, /priceHold/);
-    assert.doesNotMatch(
-      page,
-      /usaProductShells|brand-tile-skus|\/api\/usa\/prices/,
-    );
-    assert.doesNotMatch(page, /items\.length > 0/);
     const banned = [
       ...SEEDED,
       "American Rifle",
@@ -385,7 +369,6 @@ describe("curated /usa live prices", () => {
     assert.doesNotMatch(usaLivePriceCopy.unavailable, /stand-in/i);
     const files = [
       "../components/usa-page.tsx",
-      "../components/usa-live-prices.tsx",
       "../routes/usa.tsx",
       "./usa-data.json",
       "../../server/usa-prices-api.ts",

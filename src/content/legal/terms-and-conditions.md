@@ -77,7 +77,7 @@ We may refuse or cancel any order at our discretion where required by law, eligi
 
 6.2 Deposits or staged payments may be required for custom work. Unless your quote says otherwise, deposits for commenced custom work are **non-refundable** except where South African consumer law (including the Consumer Protection Act 68 of 2008, “**CPA**,” where it applies) requires otherwise.
 
-6.3 Payment methods may include bank transfer, card, or other processors we enable. Card payments may be processed by our third-party payment processor.
+6.3 Payment is by bank transfer (EFT) to the account details on your invoice. We do not take card payments on the Platform and do not use a third-party payment processor.
 
 6.4 Title to Products passes according to the fulfilment method stated in your confirmation (for example on delivery to you or to a licensed intermediary). Risk passes on delivery to the carrier or as otherwise stated, subject to mandatory law.
 

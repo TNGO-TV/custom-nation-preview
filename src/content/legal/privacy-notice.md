@@ -34,7 +34,7 @@ Depending on how you interact with us, we may collect:
 |----------|----------|
 | Identity & contact | Name, email, phone, shipping/billing address, company/dealer details |
 | Account | Username, credentials (hashed), role (client/dealer), preferences |
-| Transaction | Orders, quotes, deposits, invoices, payment status (card data handled by payment processors — we do not store full card numbers if processors tokenise) |
+| Transaction | Orders, quotes, deposits, invoices, payment status (payment is by bank transfer; we do not collect or store card details) |
 | Compliance | Licence/permit references, age attestation, end-user statements you submit (**we collect only what you provide for lawful fulfilment**) |
 | Technical | IP address, device/browser type, approximate location, logs, cookie IDs |
 | Communications | Emails, support tickets, form submissions, call notes if applicable |
@@ -71,7 +71,7 @@ You can control cookies via browser settings. Essential cookies may be required 
 
 We may share personal information with:
 
-- **Service providers** (hosting, email, payments, authentication, analytics, logistics) under appropriate agreements  
+- **Service providers** (hosting, email, authentication, analytics, logistics) under appropriate agreements  
 - **Licensed intermediaries / dealers / shippers** as needed to fulfil regulated Products  
 - **Professional advisers** (legal, accounting) under confidentiality  
 - **Authorities** when required by law or to protect rights, safety, or property  

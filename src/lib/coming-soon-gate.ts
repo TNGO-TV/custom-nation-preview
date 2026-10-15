@@ -149,6 +149,7 @@ export function isRoutedPublicPath(pathname: string) {
   if (EXACT_ROUTES.has(path)) return true;
   if (path.startsWith("/news/")) return true;
   if (path.startsWith("/specials/")) return true;
+  if (path === "/account" || path.startsWith("/account/")) return true;
   const brand = path.match(/^\/brands\/([^/]+)$/);
   return Boolean(brand && BRAND_SLUGS.has(brand[1]));
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { COMING_SOON_ONLY, publicShouldRedirect } from "./coming-soon-gate.ts";
+import { COMING_SOON_ONLY, publicShouldNotFound, publicShouldRedirect } from "./coming-soon-gate.ts";
 
 function readSrc(rel: string) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -48,6 +48,11 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
 
   it("sends logged-out visitors on public pages to the wall", () => {
     assert.equal(publicShouldRedirect("/news"), true);
+    assert.equal(publicShouldRedirect("/account"), true);
+    assert.equal(publicShouldRedirect("/account", true), false);
+    assert.equal(publicShouldNotFound("/account"), false);
+    assert.equal(publicShouldNotFound("/account/documents/test"), false);
+    assert.equal(publicShouldNotFound("/no-such-page"), true);
     assert.equal(publicShouldRedirect("/news/hst-mechanik-arrives"), true);
     assert.equal(publicShouldRedirect("/"), false);
     assert.equal(publicShouldRedirect("/specials"), true);

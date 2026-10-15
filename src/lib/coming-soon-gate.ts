@@ -1,5 +1,11 @@
 /** Coming Soon is on. Logged-out visitors see the wall on every public page, including the homepage. */
 export const COMING_SOON_ONLY = true;
+/**
+ * Workers.dev preview builds set VITE_CN_PREVIEW=1. Production builds leave it unset,
+ * so this stays false and the wall stays up. Preview pages stay noindex.
+ */
+export const PREVIEW_SITE =
+  typeof import.meta.env !== "undefined" && import.meta.env.VITE_CN_PREVIEW === "1";
 export const PUBLIC_CLIENT_LOGIN = true;
 /** Brand pages are launched (Jonathan, 11 Oct 2026): indexable and in the sitemap when the wall is off. */
 export const BRANDS_LIVE = true;

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ComingSoonHome } from "@/components/coming-soon-home";
 import { HERO_PHOTO, PUBLIC_BRAND_LINE, PUBLIC_HEADLINE, PublicHome } from "@/components/public-home";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, PREVIEW_SITE } from "@/lib/coming-soon-gate";
 import { loadNewsArticles } from "@/lib/news-loader";
 import { pageHead } from "@/lib/seo";
 import { useComingSoon } from "@/lib/use-coming-soon";
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
   /** Published news only (same source as /news); seed drafts never show on the homepage. */
   loader: async () => ({ articles: await loadNewsArticles() }),
   head: () =>
-    COMING_SOON_ONLY
+    COMING_SOON_ONLY && !PREVIEW_SITE
       ? pageHead(
           "Coming soon | Custom Nation",
           "Custom Nation is moving customnation.co.za onto a new home. Reach the Pretoria team by email or phone.",

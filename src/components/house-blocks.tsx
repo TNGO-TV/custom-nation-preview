@@ -61,8 +61,25 @@ function LoopVideo({ src, poster, label }: { src: string; poster: string | null;
 }
 
 /** A picture slot of fixed shape. Empty slots hold their space until the file arrives. */
-export function HouseWell({ img, className, eager }: { img: HouseImg; className?: string; eager?: boolean }) {
-  const cls = ["hb-well", img.fit === "contain" ? "is-contain" : "", className ?? ""].filter(Boolean).join(" ");
+export function HouseWell({
+  img,
+  className,
+  eager,
+  showEmpty = false,
+}: {
+  img: HouseImg;
+  className?: string;
+  eager?: boolean;
+  showEmpty?: boolean;
+}) {
+  const cls = [
+    "hb-well",
+    img.fit === "contain" ? "is-contain" : "",
+    img.fit === "cover" ? "is-cover" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
   if (img.video) {
     return (
       <span className={cls}>
@@ -70,8 +87,15 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
       </span>
     );
   }
-  // No photo yet: show nothing rather than an empty grey box on a public page.
-  if (!img.src) return null;
+  // No photo yet: hide the slot, unless this column is supposed to show the gap.
+  if (!img.src) {
+    if (!showEmpty) return null;
+    return (
+      <span className={`${cls} is-empty`}>
+        <span className="hb-well-empty">{img.alt}</span>
+      </span>
+    );
+  }
   const variant = SRCSET[img.src];
   const src = variant?.src || img.src;
   const sizes = "(max-width: 800px) 100vw, 960px";
@@ -344,8 +368,20 @@ export function PhotoCarousel({ slides, label }: { slides: readonly HouseImg[]; 
   );
 }
 
-export function TileRow({ tiles, cols, ratio, className }: { tiles: readonly HouseImg[]; cols: number; ratio: string; className?: string }) {
-  const shown = tiles.filter((t) => Boolean(t.src));
+export function TileRow({
+  tiles,
+  cols,
+  ratio,
+  className,
+  keepEmpty = false,
+}: {
+  tiles: readonly HouseImg[];
+  cols: number;
+  ratio: string;
+  className?: string;
+  keepEmpty?: boolean;
+}) {
+  const shown = keepEmpty ? tiles : tiles.filter((t) => Boolean(t.src));
   if (!shown.length) return null;
   return (
     <div
@@ -353,7 +389,7 @@ export function TileRow({ tiles, cols, ratio, className }: { tiles: readonly Hou
       style={{ ["--ratio" as string]: ratio }}
     >
       {shown.map((t, k) => (
-        <HouseWell key={`${t.src}-${k}`} img={t} />
+        <HouseWell key={`${t.src ?? t.alt}-${k}`} img={t} showEmpty={keepEmpty} />
       ))}
     </div>
   );

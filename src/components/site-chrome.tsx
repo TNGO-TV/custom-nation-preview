@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
+import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
 import { useComingSoon } from "@/lib/use-coming-soon";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 
@@ -141,6 +142,7 @@ const launchNavigation: NavItem[] = [
   ourBrands,
   goCustom,
   ...(SHOW_ACCESSORIES ? [accessories] : []),
+  { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
   connect,
@@ -255,13 +257,13 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             <Link href="/contact" className="button header-contact">
               Get in touch →
             </Link>
-            {!comingSoon ? (
+            {PUBLIC_CLIENT_LOGIN ? (
               <Link
                 href="/account"
                 className="portal-link"
                 aria-label="Client login"
               >
-                <span>Client Login</span>
+                <span>Client login</span>
               </Link>
             ) : null}
             <Dialog.Trigger asChild>
@@ -325,9 +327,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <Link href="/contact" className="button header-contact" onClick={() => setOpen(false)}>
                 Get in touch →
               </Link>
-              {!comingSoon ? (
+              {PUBLIC_CLIENT_LOGIN ? (
                 <Link href="/account" onClick={() => setOpen(false)}>
-                  Client Login
+                  Client login
                 </Link>
               ) : null}
             </nav>

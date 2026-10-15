@@ -57,11 +57,12 @@ export const arcPage = {
         ].join("\n"),
       },
     ],
-    main: { src: `${ARC}/xylo-full-build.jpg`, alt: "ARC XYLO chassis, full build" } satisfies HouseImg,
+    /** Close-ups only. The full-rifle banner stays off this column. */
+    main: { src: `${ARC}/xylo-chassis.png`, alt: "XYLO chassis, machined from one piece of 7075", fit: "cover" } satisfies HouseImg,
     tiles: [
-      { src: `${ARC}/xylo-chassis-walnut-grip.png`, alt: "XYLO walnut grip", fit: "contain" },
-      { src: `${ARC}/xylo-chassis-lop.png`, alt: "XYLO length of pull adjustment", fit: "contain" },
-      { src: `${ARC}/xylo-chassis-cheek-adjustment.png`, alt: "XYLO cheek adjustment", fit: "contain" },
+      { src: `${ARC}/xylo-chassis-level.png`, alt: "XYLO bubble level", fit: "cover" },
+      { src: `${ARC}/xylo-chassis-walnut-grip.png`, alt: "XYLO walnut grip", fit: "cover" },
+      { src: null, alt: "XYLO folding stock hinge" },
     ] satisfies HouseImg[],
   },
 

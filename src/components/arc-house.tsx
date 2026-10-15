@@ -49,7 +49,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         media={
           <>
             <HouseWell img={xylo.main} className="hb-media-main" />
-            <TileRow tiles={xylo.tiles} cols={3} ratio="1 / 1" />
+            <TileRow tiles={xylo.tiles} cols={3} ratio="1 / 1" keepEmpty />
           </>
         }
       />

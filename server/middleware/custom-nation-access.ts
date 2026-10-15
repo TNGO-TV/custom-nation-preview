@@ -1,4 +1,4 @@
-import { COMING_SOON_ONLY } from "../../src/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, PREVIEW_SITE } from "../../src/lib/coming-soon-gate";
 import * as cloudflareWorkers from "cloudflare:workers";
 import { env } from "cloudflare:workers";
 import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
@@ -111,7 +111,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });
     return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
   }
-  if (COMING_SOON_ONLY &&
+  if (COMING_SOON_ONLY && !PREVIEW_SITE &&
       (path === "/api/public/content" || path === "/_serverFn" || path.startsWith("/_serverFn/")) &&
       !staffUser(request, authEnv)) {
     return json(503, { error: "The full website is not available yet." });
@@ -218,7 +218,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     });
   const result = await next();
   if (result instanceof Response) {
-    if (COMING_SOON_ONLY && (result.status === 307 || result.status === 302)) {
+    if (PREVIEW_SITE || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
       result.headers.set("x-robots-tag", "noindex, nofollow");
     }
     if (request.method === "GET" || request.method === "HEAD") {

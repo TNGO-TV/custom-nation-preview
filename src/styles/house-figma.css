@@ -241,6 +241,8 @@
 .hb-tile-strip .hb-tiles,
 .hb-kit .hb-tiles,
 .hb-field .hb-tiles { gap: 8px; }
+/* HST A30 / A30S grids (frame 306:306) meet with no gap. The 8px is only above the grid. */
+.hb-tiles.is-flush { gap: 0; }
 .hb-tile-strip { padding: 0 var(--hb-pad) 64px; background: #fff; }
 .hb-tile-strip.is-white { padding-top: 0; }
 .hb-loops { margin-top: 8px; }
@@ -456,7 +458,7 @@
    becomes a full-height white panel (Falcon X40i pattern) instead of a boxed still. */
 .hb-media-panel { background: #fff; }
 .hb-media-panel img { object-fit: contain; padding: 32px; }
-.hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 4px; }
+.hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 8px; }
 .hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 360px; }
 .hb-gear.is-dark .hb-gear-media > .hb-media-panel img { position: absolute; inset: 0; }
 /* ---------- lists with a lead-in line ---------- */

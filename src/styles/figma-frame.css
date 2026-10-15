@@ -11,9 +11,10 @@
 
 html {
   overflow-x: clip;
-  /* 100vw is a length, so the registered gutter computes to pixels and
-     inherits. 656px is half of the 1312 column. */
-  --cn-gutter: max(32px, calc(50vw - 656px));
+  /* 64px at 1440, scaled with the viewport, never under 32px.
+     656px is half of the 1312 column, so wider screens keep that column
+     centred and the margin grows past the scaled 64px. */
+  --cn-gutter: max(32px, calc(50vw - 656px), calc(100vw * 64 / 1440));
 }
 
 .wrap {
@@ -168,10 +169,6 @@ html {
   width: fit-content;
 }
 
-@media (max-width: 1100px) {
-  html { --cn-gutter: 40px; }
-}
-
 @media (max-width: 900px) {
   .hb-crumbs {
     position: static;
@@ -182,14 +179,92 @@ html {
 }
 
 @media (max-width: 800px) {
-  html { --cn-gutter: 20px; }
   .wrap,
-  .hb-crumbs { width: calc(100% - 40px); max-width: none; }
+  .hb-crumbs { width: min(1312px, calc(100% - 2 * var(--cn-gutter))); max-width: none; }
 }
 
 @media (max-width: 480px) {
-  html { --cn-gutter: 18px; }
   .wrap,
-  .hb-crumbs { width: calc(100% - 36px); }
+  .hb-crumbs { width: min(1312px, calc(100% - 2 * var(--cn-gutter))); }
   .header-contact { display: none; }
+}
+
+/* Pictures, media columns, banners and carousels use the same side margin
+   as the text column. Hero backgrounds stay full bleed. */
+.hb-page .hb-gear:not(.is-flip) .hb-gear-media {
+  box-sizing: border-box;
+  margin-right: var(--cn-gutter);
+  margin-left: 0;
+  padding-right: 0;
+}
+.hb-page .hb-gear.is-flip .hb-gear-media {
+  box-sizing: border-box;
+  margin-left: var(--cn-gutter);
+  margin-right: 0;
+  padding-left: 0;
+}
+.hb-page .hb-hotspots {
+  box-sizing: border-box;
+  padding-inline: var(--cn-gutter);
+}
+.home-feature-hotspot .hotspot-canvas,
+.sp-hotspots .hotspot-canvas,
+.sale-hotspot-band .hotspot-canvas,
+.hotspot-band .hotspot-canvas {
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
+  max-width: 1312px;
+  margin-inline: auto;
+}
+.hotspot-frame .hotspot-canvas,
+.hb-page .hb-hotspots .hotspot-canvas {
+  width: 100%;
+  max-width: none;
+}
+.hb-page .hb-newsletter { position: relative; }
+.hb-page .hb-newsletter-bg {
+  top: 0;
+  bottom: 0;
+  left: var(--cn-gutter);
+  right: auto;
+  width: calc(100% - 2 * var(--cn-gutter));
+  height: 100%;
+}
+.hb-page .hh-camo { padding-inline: var(--cn-gutter); }
+.hb-page .hh-banner img {
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
+  margin-inline: auto;
+}
+.hb-page .fh-band:not(.is-flip) .fh-media {
+  box-sizing: border-box;
+  margin-right: var(--cn-gutter);
+  padding-right: 0;
+}
+.hb-page .fh-band.is-flip .fh-media {
+  box-sizing: border-box;
+  margin-left: var(--cn-gutter);
+  padding-left: 0;
+}
+
+@media (max-width: 1100px) {
+  .hb-page { --hb-pad: var(--cn-gutter); }
+  .hb-page .hb-gear:not(.is-flip) .hb-gear-media,
+  .hb-page .hb-gear.is-flip .hb-gear-media {
+    margin-left: var(--cn-gutter);
+    margin-right: var(--cn-gutter);
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .hb-page .fh-band .fh-media,
+  .hb-page .fh-band.is-flip .fh-media {
+    margin-left: var(--cn-gutter);
+    margin-right: var(--cn-gutter);
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .gc-band:not(.is-flip) .gc-media { padding-left: var(--cn-gutter); }
+  .gc-band.is-flip .gc-media { padding-right: var(--cn-gutter); }
+}
+
+@media (max-width: 760px) {
+  .hb-page { --hb-pad: var(--cn-gutter); }
 }

@@ -20,6 +20,17 @@ test('the existing Cloudflare Google redirect and bookmarks remain supported', a
   assert.equal((await accessResponse(req('/auth/google'), { env: { ...existing, CUSTOM_NATION_GOOGLE_CALLBACK_PATH: '//attacker.example' } })).status, 503);
 });
 
+test('staff session check is true only for a signed staff cookie', async () => {
+  const anonymous = await accessResponse(req('/api/staff/session'), { env });
+  assert.equal(anonymous.status, 401);
+  const staff = await accessResponse(signed('/api/staff/session'), { env });
+  assert.equal(staff.status, 200);
+  const body = await staff.json();
+  assert.equal(body.user.staff, true);
+  const outsider = req('/api/staff/session', { headers: { cookie: `cn_staff_session=${token('outsider@example.com')}` } });
+  assert.equal((await accessResponse(outsider, { env })).status, 401);
+});
+
 test('anonymous query parameters cannot grant staff or expose documents',async()=>{
   for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect','/api/crm/partners','/api/crm/opportunities','/api/crm/activities','/api/crm/invoice-after-accept']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');

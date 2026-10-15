@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PortalShell } from "@/components/portal-shell";
 import { StaffLandedCost } from "@/components/staff-landed-cost";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const Route = createFileRoute("/operations_/sa-usa")({
   head: () => ({
@@ -37,7 +38,7 @@ function SaUsaDeskPage() {
         <div className="workspace-title">
           <div>
             <div className="eyebrow">
-              <span className="red-line" />
+              <EyebrowPipe />
               CUSTOM NATION / SA-USA
             </div>
             <h1>SA-USA.</h1>
@@ -66,7 +67,7 @@ function SaUsaDeskPage() {
       <div className="workspace-title">
         <div>
           <div className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             CUSTOM NATION / SA-USA
           </div>
           <h1>SA-USA.</h1>

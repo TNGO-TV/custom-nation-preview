@@ -10,7 +10,7 @@
 .usa-steps h3 { margin: 14px 0 8px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
 .usa-steps p { margin: 0; color: var(--hb-muted); line-height: 1.55; }
 .usa-eyebrow { margin: 0; text-transform: uppercase; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--hb-cream); }
-.usa-eyebrow span { width: 32px; height: 2px; background: var(--hb-red); }
+.usa-eyebrow > span { width: var(--cn-pipe-width); height: var(--cn-pipe-height); background: var(--cn-pipe-color); }
 .usa-next-title { margin: 0; max-width: 14ch; font-family: var(--hb-display); font-size: clamp(40px, 6vw, 64px); line-height: 0.95; text-transform: uppercase; color: var(--hb-cream); }
 .usa-next-copy { margin: 0; max-width: 62ch; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; display: grid; gap: 14px; }
 .usa-next-copy p { margin: 0; }

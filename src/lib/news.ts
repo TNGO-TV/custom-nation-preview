@@ -16,6 +16,12 @@ export const articles = [...((data as { articles?: Article[] }).articles ?? [])]
   b.publishedAt.localeCompare(a.publishedAt),
 );
 
+/**
+ * Placeholder homepage stories (news-data.json). Leave the stories in place.
+ * Set this to false to show published articles only.
+ */
+export const SHOW_PLACEHOLDER_NEWS = true;
+
 export function articleBySlug(slug: string) {
   return articles.find((item) => item.slug === slug);
 }

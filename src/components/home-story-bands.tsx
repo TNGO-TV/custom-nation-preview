@@ -5,6 +5,7 @@ import { Link } from "@/components/site-chrome";
 import { HOME_FEATURE_HOTSPOTS, HOME_GO_CUSTOM, HOME_SA_USA, HOME_VISION, HOME_WHY_US, HOME_WHY_US_FIGURES } from "@/lib/home-brief";
 import { asPublishedHotspotBanners, staticHotspotBanners, withSeedPins } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 const WHY_ICONS = { shield: ShieldCheck, flag: BadgeCheck, file: FileCheck2, plane: Plane } as const;
 
@@ -66,7 +67,7 @@ export function HomeVisionBand() {
     <section className="home-vision-band" aria-label="Our vision">
       <div className="wrap home-vision-inner">
         <div className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           {HOME_VISION.eyebrow}
         </div>
         <p className="home-vision-mantra">{HOME_VISION.mantra}</p>
@@ -84,7 +85,7 @@ export function HomeWhyUsBand() {
       <div className="wrap home-why-v2-inner">
         <div className="home-why-v2-head">
           <p className="home-why-v2-eyebrow">
-            <span aria-hidden="true" />
+            <EyebrowPipe />
             {HOME_WHY_US.eyebrow}
           </p>
           <h2 id="home-why-heading" className="home-why-v2-lead">
@@ -147,7 +148,7 @@ export function HomeGoCustomBand() {
       <div className="wrap">
         <div className="home-go-custom-head">
           <p className="home-why-v2-eyebrow is-dark">
-            <span aria-hidden="true" />
+            <EyebrowPipe />
             GO CUSTOM
           </p>
           <h2 id="home-go-custom-heading">Build it from the parts up.</h2>
@@ -181,7 +182,7 @@ export function HomeSaUsaBand() {
     <section className="home-sa-usa-band" aria-label="SA to USA">
       <div className="wrap home-sa-usa-inner">
         <div className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           {HOME_SA_USA.eyebrow}
         </div>
         <h2>{HOME_SA_USA.title}</h2>
@@ -214,7 +215,7 @@ export function HomeConfiguratorBand() {
       <div className="wrap home-config-inner">
         <div className="home-config-head">
           <p className="home-why-v2-eyebrow">
-            <span aria-hidden="true" />
+            <EyebrowPipe />
             RIFLE CONFIGURATOR
           </p>
           <h2 id="home-config-heading">

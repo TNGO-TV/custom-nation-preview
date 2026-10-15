@@ -5,6 +5,7 @@ import { BrandHouseClose } from "@/components/brand-editorial";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { pageHead } from "@/lib/seo";
 import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const Route = createFileRoute("/brands")({
   head: () =>
@@ -34,7 +35,7 @@ function BrandsPage() {
           <div className="hero-shade" />
           <div className="hero-content wrap">
             <p className="eyebrow">
-              <span className="red-line" />
+              <EyebrowPipe />
               South Africa
             </p>
             <h1>The line.</h1>

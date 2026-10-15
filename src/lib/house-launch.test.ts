@@ -111,6 +111,15 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     }
     assert.match(home, /15-30% lower pricing/);
     assert.match(home, /YOUR NEXT CONNECTION/);
+    assert.match(home, /fillers/);
+    assert.match(home, /slice\(0, 4\)/);
+    assert.match(home, /SHOW_PLACEHOLDER_NEWS/);
+    assert.match(readSrc("./news.ts"), /export const SHOW_PLACEHOLDER_NEWS = true/);
+    assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-width: 3px/);
+    assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-height: 14px/);
+    assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-gap: 12px/);
+    assert.match(readSrc("../components/coming-soon-home.tsx"), /EyebrowPipe/);
+    assert.match(readSrc("../components/house-blocks.tsx"), /EyebrowPipe/);
     assert.match(home, /sales@customnation\.co\.za/);
     assert.doesNotMatch(home, /info@customnation/);
     assert.doesNotMatch(home, /coming soon/i);
@@ -133,6 +142,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(loader, /publicPublishedContent/);
     assert.match(staff, /createIsomorphicFn/);
     assert.doesNotMatch(staff, /createServerFn/);
+    assert.match(staff, /\/api\/staff\/session/);
+    assert.doesNotMatch(staff, /\.client\(\(\) => false\)/);
     assert.match(root, /loadPublishedContent/);
     assert.match(root, /loadStaffPreview/);
   });

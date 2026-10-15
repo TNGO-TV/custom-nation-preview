@@ -14,7 +14,7 @@
 .usa-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--cn-pipe-gap);
   margin: 0 0 14px;
   padding: 0;
   border: 0;
@@ -26,9 +26,9 @@
 }
 .usa-kicker::before {
   content: "";
-  width: 26px;
-  height: 2px;
-  background: var(--red);
+  width: var(--cn-pipe-width);
+  height: var(--cn-pipe-height);
+  background: var(--cn-pipe-color);
   flex-shrink: 0;
 }
 .usa-lead {

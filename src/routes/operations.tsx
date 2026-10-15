@@ -7,6 +7,7 @@ import { ContentManager } from "@/components/content-manager";
 import { CpqShell } from "@/components/cpq-shell";
 import { CrmShell } from "@/components/crm-shell";
 import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf, timeLabel } from "@/lib/workspace";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 const OPS_TABS = new Set([
   "overview",
@@ -89,7 +90,7 @@ function OperationsPage() {
         <div className="workspace-title">
           <div>
             <div className="eyebrow">
-              <span className="red-line" />
+              <EyebrowPipe />
               CUSTOM NATION / OPERATIONS
             </div>
             <h1>YOUR WEBSITE CONTENT.</h1>
@@ -118,7 +119,7 @@ function OperationsPage() {
       <div className="workspace-title">
         <div>
           <div className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             CUSTOM NATION / {tab === "configurator" ? "BUILD" : tab.toUpperCase()}
           </div>
           <h1>{titles[tab] || "THE WORKSPACE."}</h1>

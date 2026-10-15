@@ -7,6 +7,7 @@ import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 import { asPublishedHotspotBanners, hotspotBannersFor } from "@/lib/hotspot-banner";
 import srcsetManifest from "@/lib/image-srcset.json";
 import { usePublishedContent } from "@/lib/use-published-content";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 type SrcVariant = { src: string; width: number; height: number; webp: string; avif?: string };
 const SRCSET = srcsetManifest as Record<string, SrcVariant>;
@@ -212,7 +213,7 @@ export function HouseHero({
       <div className="hb-hero-shade" aria-hidden="true" />
       <div className="hb-hero-copy">
         <p className="hb-hero-country">
-          <span aria-hidden="true" />
+          <EyebrowPipe />
           {country}
         </p>
         <h1>{title}</h1>

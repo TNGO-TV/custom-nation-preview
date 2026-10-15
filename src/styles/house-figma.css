@@ -120,7 +120,7 @@
   text-transform: uppercase;
   color: var(--hb-cream);
 }
-.hb-hero-country > span { width: 28px; height: 2px; background: var(--hb-red); }
+.hb-hero-country > span { width: var(--cn-pipe-width); height: var(--cn-pipe-height); background: var(--cn-pipe-color); }
 .hb-page .hb-hero h1 {
   margin: 0;
   font-family: var(--hb-display);

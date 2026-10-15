@@ -19,6 +19,36 @@ html {
   --cn-gap-8: 8px;
   --cn-gap-24: 24px;
   --cn-tile-scale: 0.9;
+  /* Type at the 1440 Figma frame. Barlow Condensed SemiBold and Inter.
+     Clamps below use these as the ceiling so a wide window cannot grow past the frame. */
+  --cn-font-display: "CN Figma Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --cn-font-sans: "CN Figma Sans", Inter, Arial, Helvetica, sans-serif;
+  --cn-title-hero: 104px;
+  --cn-title-hero-lh: 1.02;
+  --cn-title-section: 56px;
+  --cn-title-page: 72px;
+  --cn-title-page-lh: 0.96;
+  --cn-title-page-ls: -0.045em;
+  --cn-title-tag: 28px;
+  --cn-title-tag-lh: 1.15;
+  --cn-title-tag-ls: -0.02em;
+  --cn-title-bar: 64px;
+  --cn-title-bar-lh: 1.02;
+  --cn-title-contact: 72px;
+  --cn-title-contact-lh: 1.02;
+  --cn-title-news: 48px;
+  --cn-title-news-stack: 26px;
+  --cn-title-brand: 30px;
+  --cn-title-newsletter: 120px;
+  --cn-title-newsletter-lh: 0.88;
+  --cn-contact: #73785c;
+  --cn-nav: 13px;
+  --cn-nav-login: 12px;
+  /* Figma eyebrow "Red rule": 3×14 rectangle, fill #ad322c, 12px before the label. */
+  --cn-pipe-width: 3px;
+  --cn-pipe-height: 14px;
+  --cn-pipe-color: #ad322c;
+  --cn-pipe-gap: 12px;
   /* 64px at 1440, scaled with the viewport, never under 32px.
      Half the 1312 column is 656px, so wider screens keep that column
      centred and the margin grows past the scaled inset. */
@@ -120,23 +150,161 @@ html {
 
 .public-home h1,
 .public-home h2,
+.public-home h3,
 .hb-page h1,
-.hb-page h2 {
-  font-family: "CN Figma Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+.hb-page h2,
+.hb-page h3 {
+  font-family: var(--cn-font-display);
   font-weight: 600;
   letter-spacing: 0;
 }
 
-.hb-page .hb-hero h1 {
-  font-size: clamp(40px, 5vw, 72px);
-  line-height: 0.96;
-  letter-spacing: -0.045em;
+.desktop-nav,
+.desktop-nav a,
+.desktop-nav .nav-parent {
+  font-family: var(--cn-font-sans);
+  font-size: var(--cn-nav);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.portal-link {
+  border-left: 0;
+  border-right: 1px solid #ffffff38;
+  padding-left: 0;
+  padding-right: 24px;
+  font-family: var(--cn-font-sans);
+  font-size: var(--cn-nav-login);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.header-contact {
+  font-family: var(--cn-font-sans);
+  font-size: var(--cn-nav);
+  font-weight: 600;
+}
+
+.hb-page .hb-hero h1,
+.about-page .hb-hero h1,
+.contact-page .hb-hero h1,
+.usa-page .hb-hero h1,
+.gc-page .hb-hero h1,
+.specials-page .hb-hero h1 {
+  font-size: clamp(40px, 5vw, var(--cn-title-page));
+  line-height: var(--cn-title-page-lh);
+  letter-spacing: var(--cn-title-page-ls);
+}
+.hb-hero-tagline {
+  font-family: var(--cn-font-display);
+  font-weight: 400;
+  font-size: clamp(22px, 1.95vw, var(--cn-title-tag));
+  line-height: var(--cn-title-tag-lh);
+  letter-spacing: var(--cn-title-tag-ls);
 }
 
 .hb-page .hb-overview h2,
 .hb-page .hb-bar-heading {
-  font-size: clamp(36px, 4.45vw, 64px);
+  font-size: clamp(36px, 4.45vw, var(--cn-title-bar));
+  line-height: var(--cn-title-bar-lh);
+  letter-spacing: 0;
+}
+
+.public-home .public-section-title {
+  font-size: var(--cn-title-section);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.hf .hf-hero h1 {
+  font-size: clamp(56px, 7.222vw, var(--cn-title-hero));
+  line-height: var(--cn-title-hero-lh);
+  letter-spacing: 0;
+}
+.public-home .home-mantra h2 {
+  font-size: clamp(32px, 3.889vw, var(--cn-title-section));
   line-height: 1.02;
+  letter-spacing: 0;
+}
+.public-home .home-brand-card h3 {
+  font-size: var(--cn-title-brand);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.public-home .home-news time {
+  font-family: var(--cn-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.public-home .home-news-lead h3 {
+  font-size: var(--cn-title-news);
+  line-height: 1;
+  letter-spacing: 0;
+}
+.public-home .home-news-lead p {
+  font-family: var(--cn-font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: #686b60;
+}
+.public-home .home-news-stack h3 {
+  font-size: var(--cn-title-news-stack);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+.hf .hf-contact {
+  background: var(--cn-contact);
+  gap: 80px;
+  padding-block: 72px;
+}
+.hf .hf-contact-eyebrow,
+.hf .hf-contact-lines dt {
+  letter-spacing: 0.018em;
+}
+.hf .hf-contact h2 {
+  font-size: clamp(44px, 5vw, var(--cn-title-contact));
+  line-height: var(--cn-title-contact-lh);
+  letter-spacing: 0;
+}
+.hf .hf-contact-copy > p:last-child {
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+.hf .hf-contact-lines a {
+  font-size: 23px;
+  line-height: normal;
+  letter-spacing: 0;
+}
+.hb-page .hb-newsletter h2 {
+  font-size: clamp(64px, 8.333vw, var(--cn-title-newsletter));
+  line-height: var(--cn-title-newsletter-lh);
+  letter-spacing: 0;
+}
+
+.about-page .hb-bar-heading,
+.contact-page .hb-bar-heading,
+.usa-page .hb-bar-heading {
+  font-size: clamp(32px, 3.611vw, 52px);
+  line-height: 1;
+}
+.usa-page .usa-next-title {
+  font-size: clamp(40px, 5vw, var(--cn-title-page));
+  line-height: 0.92;
+  letter-spacing: 0;
+}
+.iq-page .iq-head h1 {
+  font-size: clamp(36px, 4.45vw, var(--cn-title-bar));
+  line-height: 1;
+  letter-spacing: 0;
+}
+.hf .hf-contact-lines a[href^="tel:"] { font-size: 22px; }
+.home-why-v2-lead,
+.home-go-custom-head h2,
+.home-go-custom-title,
+.home-why-v2-figure {
+  letter-spacing: 0;
 }
 
 .usa-page .usa-setups li.is-duty {
@@ -328,4 +496,29 @@ html {
 
 @media (max-width: 760px) {
   .hb-page { --hb-pad: var(--cn-gutter); }
+}
+
+/* One eyebrow mark. Page heroes, Coming Soon, and every .red-line share it. */
+.cn-pipe,
+.red-line,
+.hb-hero-country > span,
+.usa-eyebrow > span,
+.home-why-v2-eyebrow > span,
+.usa-kicker::before {
+  display: block;
+  width: var(--cn-pipe-width);
+  height: var(--cn-pipe-height);
+  min-width: var(--cn-pipe-width);
+  flex: 0 0 var(--cn-pipe-width);
+  align-self: center;
+  background: var(--cn-pipe-color);
+}
+
+.eyebrow:has(.cn-pipe),
+.eyebrow:has(.red-line),
+.hb-hero-country,
+.usa-eyebrow,
+.home-why-v2-eyebrow,
+.usa-kicker {
+  gap: var(--cn-pipe-gap);
 }

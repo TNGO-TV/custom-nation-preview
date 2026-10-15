@@ -4,6 +4,7 @@ import { Link } from "@/components/site-chrome";
 import { salesFor } from "@/lib/brand-sales";
 import { brandTileForSlug, type BrandTileSku } from "@/lib/brand-tile-skus";
 import { modelHousePhoto, photoHouseFit } from "@/lib/brand-house";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 /**
  * Exclusive-brand product line.
@@ -20,7 +21,7 @@ export function BrandProductLine({ brandSlug, cards = true }: { brandSlug: strin
     <section className="brand-product-line" aria-label={cards ? "Product line" : "Quote"}>
       {cards ? (
         <p className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           Product line
         </p>
       ) : null}

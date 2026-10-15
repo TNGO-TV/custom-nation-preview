@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import {
   listCnCrmActivities,
   listCnCrmOpportunities,
@@ -117,7 +118,7 @@ export function CrmShell() {
       <div className="crm-grid">
         <section className="crm-panel" aria-label="Clients">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Clients
           </p>
           <h2>Partners</h2>
@@ -158,7 +159,7 @@ export function CrmShell() {
         </section>
         <section className="crm-panel" aria-label="Pipeline">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Pipeline
           </p>
           <h2>Opportunities</h2>
@@ -180,7 +181,7 @@ export function CrmShell() {
         </section>
         <section className="crm-panel crm-wide" aria-label="Activities">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Activities
           </p>
           <h2>Activities</h2>
@@ -206,7 +207,7 @@ export function CrmShell() {
         </section>
         <section className="crm-panel crm-wide" aria-label="Odoo apps">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Automation
           </p>
           <h2>Odoo apps for Custom Nation</h2>

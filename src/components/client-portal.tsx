@@ -5,6 +5,7 @@ import { QuoteItems, quoteTitle } from "@/components/quote-items";
 import { DeliveryCard } from "@/components/delivery-card";
 import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 type Row = Record<string, any>;
 type PortalData = {
@@ -163,7 +164,7 @@ export function ClientPortal() {
       <div className="workspace-title">
         <div>
           <div className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             {tab === "overview" ? "YOUR PRIVATE CLIENT SPACE" : tab === "deliveries" ? "YOUR JOURNEY" : tab.toUpperCase()}
           </div>
           <h1>{titles[tab]}</h1>

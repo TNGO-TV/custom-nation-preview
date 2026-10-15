@@ -5,6 +5,7 @@ import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import {
   accessoryLabels,
   actionLabel,
@@ -128,7 +129,7 @@ export function CpqShell() {
       <div className="cpq-stage">
         <section className="cpq-panel cpq-visual" aria-label="Visual">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Visual
           </p>
           <div className="cpq-photo-well">
@@ -140,7 +141,7 @@ export function CpqShell() {
           {done ? (
             <div className="cpq-received">
               <p className="eyebrow">
-                <span className="red-line" />
+                <EyebrowPipe />
                 Quote received
               </p>
               <strong>With the team.</strong>
@@ -213,7 +214,7 @@ export function CpqShell() {
       </div>
       <section className="cpq-panel" aria-label="Options">
         <p className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           Options
         </p>
         <div className="cpq-scroller" role="tablist">
@@ -241,7 +242,7 @@ export function CpqShell() {
       </section>
       <section className="cpq-panel" aria-label="Selected specs">
         <p className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           Specs
         </p>
         <ol className="cpq-specs">

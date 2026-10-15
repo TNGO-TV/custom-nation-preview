@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BrandConfigSplit, ChangeChoice, ConfigTiles, HardyPrice } from "@/components/brand-config-tiles";
 import { HARDY_STOCKS } from "@/lib/rifle-builder";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 /** Hardy stays off /customise. This picker is the brand page only. */
 export function HardyStockBlock() {
@@ -10,7 +11,7 @@ export function HardyStockBlock() {
   return (
     <BrandConfigSplit label="Choose a Hardy rifle">
       <p className="eyebrow">
-        <span className="red-line" />
+        <EyebrowPipe />
         Build this rifle
       </p>
       <h2>Choose a Hardy.</h2>

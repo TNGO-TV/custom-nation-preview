@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import {
   BrandConfigSplit,
   ChangeChoice,
@@ -17,7 +18,7 @@ export function KrosegStockBlock() {
   return (
     <BrandConfigSplit label="Choose a Kroseg stock">
       <p className="eyebrow">
-        <span className="red-line" />
+        <EyebrowPipe />
         Build this stock
       </p>
       <h2>Model. Colour.</h2>

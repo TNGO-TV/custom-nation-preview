@@ -4,6 +4,7 @@ import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
 import { useComingSoon } from "@/lib/use-coming-soon";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const SITE_SOCIALS = [
   { label: "Instagram", href: "https://www.instagram.com/customnationsa", Icon: Instagram },
@@ -403,7 +404,7 @@ export function PageIntro({
   return (
     <div className={className ? `page-intro wrap ${className}` : "page-intro wrap"}>
       <div className="eyebrow">
-        <span className="red-line" />
+        <EyebrowPipe />
         {number}
       </div>
       <h1>{title}</h1>

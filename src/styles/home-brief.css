@@ -77,7 +77,7 @@
   margin: 0 0 18px; display: flex; align-items: center; gap: 12px;
   font: 600 13px/1 "CN Figma Sans", Arial, sans-serif; letter-spacing: 0.18em; color: #b8baab;
 }
-.home-why-v2-eyebrow > span { width: 32px; height: 2px; background: #ad322c; }
+.home-why-v2-eyebrow > span { width: var(--cn-pipe-width); height: var(--cn-pipe-height); background: var(--cn-pipe-color); }
 .home-why-v2-eyebrow.is-dark { color: #686b60; }
 .home-why-v2-lead {
   margin: 0; max-width: 14ch; font-family: "CN Figma Display", "Arial Narrow", Arial, sans-serif; font-weight: 600;

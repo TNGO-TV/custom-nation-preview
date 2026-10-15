@@ -5,7 +5,7 @@ import { HouseNewsletter } from "@/components/house-blocks";
 import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
-import { articleDate, articles as seedArticles, type Article } from "@/lib/news";
+import { articleDate, articles as seedArticles, SHOW_PLACEHOLDER_NEWS, type Article } from "@/lib/news";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
@@ -107,7 +107,7 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
   // Figma 346:585 is one lead and three stacked cards. Published stories lead;
   // seed stories fill the empty column and stay off /news/<slug> until published.
   const published = articles.filter((article, index) => articles.findIndex((item) => sameStory(item, article)) === index);
-  const fillers = seedArticles.filter((article) => !published.some((item) => sameStory(item, article)));
+  const fillers = (SHOW_PLACEHOLDER_NEWS ? seedArticles : []).filter((article) => !published.some((item) => sameStory(item, article)));
   const list = [...published, ...fillers].slice(0, 4);
   const [lead, ...rest] = list;
   const stacked = rest.slice(0, 3);

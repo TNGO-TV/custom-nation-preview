@@ -4,6 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { CpqShell } from "@/components/cpq-shell";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { pageHead } from "@/lib/seo";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const Route = createFileRoute("/sale")({
   head: () =>
@@ -23,7 +24,7 @@ function SalePage() {
       <main id="main" className="sale-page">
         <div className="wrap sale-intro">
           <p className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             Sale
           </p>
           <h1>Configure the rifle.</h1>

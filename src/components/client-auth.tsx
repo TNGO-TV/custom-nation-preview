@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@/components/site-chrome";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export type ClientSession = {
   id: string;
@@ -245,7 +246,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
     <div className="wrap configurator">
       <div className="configurator-complete" style={{ maxWidth: 560, margin: "0 auto" }}>
         <div className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           VERIFIED CLIENTS ONLY
         </div>
         <h2>{mode === "login" ? "SIGN IN." : mode === "code" ? "CHECK YOUR EMAIL." : "REGISTER TO BUILD."}</h2>
@@ -416,7 +417,7 @@ function WhatsAppVerify({ user, onDone }: { user: ClientSession; onDone: () => v
     <div className="wrap configurator">
       <div className="configurator-complete" style={{ maxWidth: 560, margin: "0 auto" }}>
         <div className="eyebrow">
-          <span className="red-line" />
+          <EyebrowPipe />
           ONE LAST STEP
         </div>
         <h2>{sentTo ? "CHECK WHATSAPP." : "CONFIRM YOUR WHATSAPP."}</h2>

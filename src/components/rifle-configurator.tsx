@@ -8,6 +8,7 @@ import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builde
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import {
   BUILDER_STEPS,
   buildLines,
@@ -169,7 +170,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             <Check size={24} />
           </div>
           <div className="eyebrow">
-            <span className="red-line" />
+            <EyebrowPipe />
             QUOTE RECEIVED
           </div>
           <h2>WITH THE TEAM.</h2>

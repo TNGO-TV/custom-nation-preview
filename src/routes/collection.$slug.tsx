@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ProductCard } from "@/components/product-card";
 import { brandPath } from "@/lib/catalogue";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const Route = createFileRoute("/collection/$slug")({
   loader: ({ params, context }) => {
@@ -68,7 +69,7 @@ function CollectionItemPage() {
         <div className="detail-copy">
           <div>
             <div className="eyebrow">
-              <span className="red-line" />
+              <EyebrowPipe />
               {item.category.toUpperCase()}
             </div>
             <h1>{item.name.toUpperCase()}</h1>

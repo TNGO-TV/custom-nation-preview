@@ -1,5 +1,6 @@
 import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { ComingSoonFooter, ComingSoonHeader } from "@/components/site-chrome";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export function ComingSoonHome() {
   return (
@@ -18,7 +19,7 @@ export function ComingSoonHome() {
           <div className="coming-soon-shade" />
           <div className="coming-soon-content wrap">
             <div className="eyebrow light">
-              <span className="red-line" />
+              <EyebrowPipe />
               CUSTOM NATION · SOUTH AFRICA
             </div>
             <p className="coming-soon-kicker">New website on the way</p>

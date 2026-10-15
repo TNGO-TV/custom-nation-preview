@@ -44,6 +44,11 @@ html {
   --cn-contact: #73785c;
   --cn-nav: 13px;
   --cn-nav-login: 12px;
+  /* Figma eyebrow "Red rule": 3×14 rectangle, fill #ad322c, 12px before the label. */
+  --cn-pipe-width: 3px;
+  --cn-pipe-height: 14px;
+  --cn-pipe-color: #ad322c;
+  --cn-pipe-gap: 12px;
   /* 64px at 1440, scaled with the viewport, never under 32px.
      Half the 1312 column is 656px, so wider screens keep that column
      centred and the margin grows past the scaled inset. */
@@ -491,4 +496,29 @@ html {
 
 @media (max-width: 760px) {
   .hb-page { --hb-pad: var(--cn-gutter); }
+}
+
+/* One eyebrow mark. Page heroes, Coming Soon, and every .red-line share it. */
+.cn-pipe,
+.red-line,
+.hb-hero-country > span,
+.usa-eyebrow > span,
+.home-why-v2-eyebrow > span,
+.usa-kicker::before {
+  display: block;
+  width: var(--cn-pipe-width);
+  height: var(--cn-pipe-height);
+  min-width: var(--cn-pipe-width);
+  flex: 0 0 var(--cn-pipe-width);
+  align-self: center;
+  background: var(--cn-pipe-color);
+}
+
+.eyebrow:has(.cn-pipe),
+.eyebrow:has(.red-line),
+.hb-hero-country,
+.usa-eyebrow,
+.home-why-v2-eyebrow,
+.usa-kicker {
+  gap: var(--cn-pipe-gap);
 }

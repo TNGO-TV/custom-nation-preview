@@ -2,6 +2,7 @@ import "@/styles/usa-page.css";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { UsaLinkForm } from "@/components/usa-link-form";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 /** SA–USA, rebuilt from Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)". Quote only: no prices, no rates, no formula. */
 const STEPS = [
@@ -68,7 +69,7 @@ export function UsaBuyPage() {
 
         <section className="usa-band is-dark" id="coming-next" aria-labelledby="usa-next-heading">
           <p className="usa-eyebrow">
-            <span aria-hidden="true" /> Our search engine
+            <EyebrowPipe /> Our search engine
           </p>
           <h2 id="usa-next-heading" className="usa-next-title">
             This is RIG.

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CpqPriceCard } from "@/components/cpq-shell";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import {
   BrandConfigSplit,
   ChangeChoice,
@@ -32,7 +33,7 @@ export function GrayboeStockBlock() {
   return (
     <BrandConfigSplit label="Choose a Grayboe stock">
       <p className="eyebrow">
-        <span className="red-line" />
+        <EyebrowPipe />
         Build this stock
       </p>
       <h2>Stock. Colour. Inlet.</h2>

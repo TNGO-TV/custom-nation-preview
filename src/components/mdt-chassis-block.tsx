@@ -4,6 +4,7 @@ import { BrandConfigSplit, ChangeChoice, ChoiceChips, ConfigTiles } from "@/comp
 import { MDT_CHASSIS } from "@/lib/mdt-chassis-build";
 import { mdtProducts } from "@/lib/mdt-house";
 import { ACTION_BRANDS, ACTION_MODELS, MDT_MODELS } from "@/lib/rifle-builder";
+import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 const ADDON_SOURCE: Record<string, string> = {
   elite: "acc-elite",
@@ -57,7 +58,7 @@ export function MdtChassisBlock() {
   return (
     <BrandConfigSplit label="Choose an MDT chassis" aside={<ChassisFilm modelId={modelId} />}>
       <p className="eyebrow">
-        <span className="red-line" />
+        <EyebrowPipe />
         Build this chassis
       </p>
       <h2>Chassis. Colour. Action.</h2>

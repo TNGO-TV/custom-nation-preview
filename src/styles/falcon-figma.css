@@ -7,8 +7,9 @@
 .fh-copy { background: var(--hb-ink); color: var(--hb-cream); padding: 64px var(--hb-pad); min-width: 0; }
 .fh-copy .hb-bar-heading { color: var(--hb-cream); margin-bottom: 24px; }
 .fh-copy .hb-tabs .hb-copy, .fh-copy .hb-tabpanel { color: var(--hb-muted-dark); }
-.fh-media { padding: 64px var(--hb-pad); display: grid; align-content: center; min-width: 0; }
-.hb-falcon .fh-media .hb-carousel-photo { background: #fff; aspect-ratio: 4 / 3; }
+.fh-media { padding: var(--hb-photo-inset, 64px); display: grid; align-content: start; min-width: 0; }
+.hb-falcon .fh-media .hb-carousel { width: 100%; }
+.hb-falcon .fh-media .hb-carousel-photo { background: transparent; aspect-ratio: 2 / 1; }
 
 .hb-page .fh-intro p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: var(--hb-muted-dark); }
 .hb-page .fh-intro .fh-lead { font-weight: 600; color: var(--hb-cream); }

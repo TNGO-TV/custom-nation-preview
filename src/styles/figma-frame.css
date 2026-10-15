@@ -15,6 +15,9 @@ html {
      656px is half of the 1312 column, so wider screens keep that column
      centred and the margin grows past the scaled 64px. */
   --cn-gutter: max(32px, calc(50vw - 656px), calc(100vw * 64 / 1440));
+  /* Inset inside a half-width photo column. 64px while the 1440 frame
+     is on screen; below that it scales with the viewport. */
+  --hb-photo-inset: min(64px, calc(100vw * 64 / 1440));
 }
 
 .wrap {
@@ -189,29 +192,127 @@ html {
   .header-contact { display: none; }
 }
 
-/* The desktop photo half is the Figma 720px group, flush with the 1440
-   frame, so XYLO's three squares stay 234.67. Wider screens centre that
-   frame. Under 1100 the band stacks and both sides keep the page margin.
+/* Desktop half-columns are 720px inside a centred 1440 frame. The photo
+   itself is inset 64px on the top, bottom and outer side (656×328 for a
+   2:1, 656×369 for a 16:9). The inset area stays the band colour. Wider
+   screens centre the frame; narrower ones scale the inset and the photo.
    Hero backgrounds stay full bleed. */
 @media (min-width: 1101px) {
-  .hb-page .hb-gear {
+  .hb-page .hb-gear,
+  .hb-page .fh-band {
     width: min(1440px, 100%);
     margin-inline: auto;
+    --hb-media: min(720px, 50%);
   }
-  .hb-page .hb-gear.is-white .hb-gear-media,
-  .hb-page .hb-gear.is-light .hb-gear-media,
-  .hb-page .hb-gear.is-white.is-flip .hb-gear-media {
-    padding-left: 0;
-    padding-right: 0;
+  .hb-page:not(.hb-kroseg) .hb-gear:not(.is-flip) .hb-gear-media,
+  .hb-page .fh-band:not(.is-flip) .fh-media {
+    box-sizing: border-box;
+    padding: 0;
+    margin: var(--hb-photo-inset) var(--hb-photo-inset) var(--hb-photo-inset) 0;
+  }
+  .hb-page:not(.hb-kroseg) .hb-gear.is-flip .hb-gear-media,
+  .hb-page .fh-band.is-flip .fh-media {
+    box-sizing: border-box;
+    padding: 0;
+    margin: var(--hb-photo-inset) 0 var(--hb-photo-inset) var(--hb-photo-inset);
+  }
+  /* Kroseg's three technology photos are already 624 wide. Shift the column
+     box in by the same inset so the column itself is not on the screen edge. */
+  .hb-page.hb-kroseg .hb-gear.is-flip .hb-gear-media {
+    margin-left: var(--hb-photo-inset);
+    padding: 0;
   }
 }
 .hb-page .hb-gear-media > .hb-media-main,
-.hb-page .hb-gear-media > .hb-tiles {
-  width: min(720px, 100%);
-  max-width: 720px;
+.hb-page .hb-gear-media > .hb-carousel,
+.hb-page .hb-gear-media > .hb-media-panel,
+.hb-page .hb-gear-media > .hb-diagram,
+.hb-page .hb-gear-media > .hb-films,
+.hb-page .fh-media > .hb-carousel {
+  width: 100%;
+  max-width: 100%;
 }
-.hb-page .hb-gear.is-edge .hb-gear-media { padding: 0; }
-.hb-page .hb-gear.is-edge .hb-media-main { aspect-ratio: 720 / 405; }
+/* 720×405 barreled photo becomes 656×369 once the outer inset is in. */
+.hb-page .hb-gear.is-edge .hb-media-main { aspect-ratio: 656 / 369; }
+
+/* Square groups are 10% under the old column-filling size, gutters unchanged,
+   and the group is centred in its column rather than stretched. */
+.hb-page .hb-gear-media > .hb-tiles.is-cols-3:not(.is-flush) {
+  --sq: min(211.2px, calc(100vw * 211.2 / 1440));
+  grid-template-columns: repeat(3, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-page .hb-gear-media > .hb-tiles.is-cols-2:not(.is-flush) {
+  --sq: min(320.4px, calc(100vw * 320.4 / 1440));
+  grid-template-columns: repeat(2, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-page .hb-gear-media > .hb-tiles.is-flush {
+  width: 100%;
+  max-width: 100%;
+}
+.hb-page .hb-tile-strip .hb-tiles.is-cols-6 {
+  --sq: min(190.2px, calc(100vw * 190.2 / 1440));
+  grid-template-columns: repeat(6, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-page .hb-kit .hb-tiles.is-cols-4 {
+  --sq: min(288.9px, calc(100vw * 288.9 / 1440));
+  grid-template-columns: repeat(4, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-voere .vh-tiles.is-cols-4 {
+  --sq: min(279px, calc(100vw * 279 / 1440));
+  grid-template-columns: repeat(4, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-voere .vh-tiles.is-cols-5 {
+  --sq: min(218.7px, calc(100vw * 218.7 / 1440));
+  grid-template-columns: repeat(5, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.hb-voere .vh-tiles.is-cols-3 {
+  --sq: min(378.9px, calc(100vw * 378.9 / 1440));
+  grid-template-columns: repeat(3, var(--sq));
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* LSS kit photos sit in the same half-column: 656 wide, 64px on the outer side. */
+@media (min-width: 1101px) {
+  .hb-page .hb-kit { padding-inline: 0; }
+  .hb-page .hb-kit-head {
+    width: min(1440px, 100%);
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(720px, 50%));
+    gap: 0;
+  }
+  .hb-page .hb-kit-head .hb-gear-copy { padding: 64px 64px 64px var(--cn-gutter); }
+  .hb-page .hb-kit-head .hb-media-main {
+    width: calc(100% - var(--hb-photo-inset));
+    max-width: none;
+    margin: var(--hb-photo-inset) var(--hb-photo-inset) var(--hb-photo-inset) 0;
+  }
+  .hb-page .hb-kit-points,
+  .hb-page .hb-kit > .hb-tiles { 
+    width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
+    margin-inline: auto;
+  }
+  .hb-page .hb-kit > .hb-tiles { width: max-content; }
+}
 .hb-page .hb-hotspots {
   box-sizing: border-box;
   padding-inline: var(--cn-gutter);
@@ -243,15 +344,9 @@ html {
   width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
   margin-inline: auto;
 }
-.hb-page .fh-band:not(.is-flip) .fh-media {
-  box-sizing: border-box;
-  margin-right: var(--cn-gutter);
-  padding-right: 0;
-}
+.hb-page .fh-band:not(.is-flip) .fh-media,
 .hb-page .fh-band.is-flip .fh-media {
   box-sizing: border-box;
-  margin-left: var(--cn-gutter);
-  padding-left: 0;
 }
 
 @media (max-width: 1100px) {

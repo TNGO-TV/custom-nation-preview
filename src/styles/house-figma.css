@@ -214,8 +214,9 @@
 .hb-gear-copy { padding: 64px var(--hb-pad); min-width: 0; }
 .hb-gear-media { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 0; }
 .hb-gear.is-white .hb-gear-media,
-.hb-gear.is-light .hb-gear-media { padding: 64px var(--hb-pad) 64px 0; gap: 8px; }
-.hb-gear.is-white.is-flip .hb-gear-media { padding: 64px 0 64px var(--hb-pad); }
+.hb-gear.is-light .hb-gear-media { padding: var(--hb-photo-inset, 64px) var(--hb-photo-inset, 64px) var(--hb-photo-inset, 64px) 0; gap: 8px; }
+.hb-gear.is-white.is-flip .hb-gear-media,
+.hb-gear.is-light.is-flip .hb-gear-media { padding: var(--hb-photo-inset, 64px) 0 var(--hb-photo-inset, 64px) var(--hb-photo-inset, 64px); }
 .hb-media-main { aspect-ratio: 2 / 1; }
 .hb-media-main img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hb-media-main.is-contain-soft { background: #fff; }
@@ -237,6 +238,13 @@
 .hb-tiles > .hb-well { aspect-ratio: var(--ratio, 1 / 1); align-self: start; min-width: 0; }
 .hb-tiles > .hb-well img,
 .hb-tiles > .hb-well video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Square slots use the whole photo. Cover would crop it; a non-square slot would letterbox. */
+.hb-tiles[style*="--ratio:1 / 1"] > .hb-well,
+.hb-tiles[style*="--ratio: 1 / 1"] > .hb-well { background: transparent; }
+.hb-tiles[style*="--ratio:1 / 1"] > .hb-well img,
+.hb-tiles[style*="--ratio:1 / 1"] > .hb-well video,
+.hb-tiles[style*="--ratio: 1 / 1"] > .hb-well img,
+.hb-tiles[style*="--ratio: 1 / 1"] > .hb-well video { object-fit: contain; }
 .is-white .hb-tiles,
 .hb-tile-strip .hb-tiles,
 .hb-kit .hb-tiles,
@@ -457,9 +465,11 @@
    Never sit a white-backed photo on off-white. On a dark band the media column
    becomes a full-height white panel (Falcon X40i pattern) instead of a boxed still. */
 .hb-media-panel { background: #fff; }
-.hb-media-panel img { object-fit: contain; padding: 32px; }
+.hb-media-panel img { object-fit: contain; padding: 0; }
 .hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 8px; }
-.hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 360px; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 0 0 auto; width: 100%; min-height: 0; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel.is-a30 { aspect-ratio: 720 / 428; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel.is-a30s { aspect-ratio: 720 / 541; }
 .hb-gear.is-dark .hb-gear-media > .hb-media-panel img { position: absolute; inset: 0; }
 /* ---------- lists with a lead-in line ---------- */
 .hb-list-group { display: grid; gap: 8px; }

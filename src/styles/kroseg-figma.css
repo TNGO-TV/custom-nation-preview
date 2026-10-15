@@ -12,15 +12,27 @@
   color: var(--hb-cream);
 }
 .hb-kroseg .hb-gear.is-dark .hb-copy { color: var(--hb-muted-dark); }
-.kh-verticals { display: grid; gap: 32px; align-content: center; padding: 64px var(--hb-pad); height: 100%; }
-.kh-verticals img { width: 100%; height: auto; display: block; }
+/* Leading technology (308:306): three 624×195 photos, 24px apart, inset 64px from the frame. */
+.kh-verticals {
+  display: grid;
+  gap: 24px;
+  align-content: center;
+  box-sizing: border-box;
+  width: min(720px, 100%);
+  height: 100%;
+  padding: 88px 32px 88px 64px;
+}
+.kh-verticals img { width: 100%; aspect-ratio: 624 / 195; object-fit: cover; display: block; }
 
 .kh-models { background: #fff; padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 .kh-models-col { display: grid; gap: 40px; }
 .kh-models-col .hb-bar-heading { margin: 0; }
 .kh-model { display: grid; gap: 16px; }
 .hb-page .kh-model h3 { margin: 0; font-size: 26px; text-transform: uppercase; color: #111814; }
-.hb-kroseg .kh-model .hb-carousel-photo { background: #fff; }
+/* Visible model block: Slider instances are 624×338.4. Prices stay off the page. */
+.hb-kroseg .kh-model .hb-carousel-photo { background: #fff; aspect-ratio: 624 / 338.4; width: min(624px, 100%); }
+.hb-kroseg .kh-model .hb-carousel-photo img { position: absolute; inset: 0; object-fit: cover; }
+.hb-kroseg .kh-model .hb-carousel { width: min(624px, 100%); }
 .hb-page .kh-actions-intro { margin: 0 0 16px; font-family: var(--hb-display); font-weight: 600; font-size: 30px; line-height: 1.1; color: #111814; }
 .kh-actions { list-style: none; margin: 0 0 40px; padding: 0; }
 .kh-actions li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px 0; border-top: 1px solid var(--hb-index); }
@@ -39,6 +51,9 @@
 .kh-quote select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--hb-index); background: #fff; font: inherit; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--hb-ink); }
 .kh-quote .button { justify-self: start; }
 
+@media (max-width: 1100px) {
+  .kh-verticals { width: 100%; padding: 24px 0; }
+}
 @media (max-width: 1000px) {
   .kh-models, .kh-colours { grid-template-columns: 1fr; gap: 40px; }
 }

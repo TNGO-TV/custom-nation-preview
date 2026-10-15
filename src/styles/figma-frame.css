@@ -189,20 +189,29 @@ html {
   .header-contact { display: none; }
 }
 
-/* Pictures, media columns, banners and carousels use the same side margin
-   as the text column. Hero backgrounds stay full bleed. */
-.hb-page .hb-gear:not(.is-flip) .hb-gear-media {
-  box-sizing: border-box;
-  margin-right: var(--cn-gutter);
-  margin-left: 0;
-  padding-right: 0;
+/* The desktop photo half is the Figma 720px group, flush with the 1440
+   frame, so XYLO's three squares stay 234.67. Wider screens centre that
+   frame. Under 1100 the band stacks and both sides keep the page margin.
+   Hero backgrounds stay full bleed. */
+@media (min-width: 1101px) {
+  .hb-page .hb-gear {
+    width: min(1440px, 100%);
+    margin-inline: auto;
+  }
+  .hb-page .hb-gear.is-white .hb-gear-media,
+  .hb-page .hb-gear.is-light .hb-gear-media,
+  .hb-page .hb-gear.is-white.is-flip .hb-gear-media {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
-.hb-page .hb-gear.is-flip .hb-gear-media {
-  box-sizing: border-box;
-  margin-left: var(--cn-gutter);
-  margin-right: 0;
-  padding-left: 0;
+.hb-page .hb-gear-media > .hb-media-main,
+.hb-page .hb-gear-media > .hb-tiles {
+  width: min(720px, 100%);
+  max-width: 720px;
 }
+.hb-page .hb-gear.is-edge .hb-gear-media { padding: 0; }
+.hb-page .hb-gear.is-edge .hb-media-main { aspect-ratio: 720 / 405; }
 .hb-page .hb-hotspots {
   box-sizing: border-box;
   padding-inline: var(--cn-gutter);

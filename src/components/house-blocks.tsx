@@ -446,6 +446,7 @@ export function GearBand({
   media,
   id,
   label,
+  className,
 }: {
   tone: "dark" | "white" | "light";
   flip?: boolean;
@@ -453,9 +454,10 @@ export function GearBand({
   media: ReactNode;
   id?: string;
   label: string;
+  className?: string;
 }) {
   return (
-    <section id={id} className={`hb-gear is-${tone}${flip ? " is-flip" : ""}`} aria-label={label}>
+    <section id={id} className={`hb-gear is-${tone}${flip ? " is-flip" : ""}${className ? ` ${className}` : ""}`} aria-label={label}>
       <div className="hb-gear-copy">{copy}</div>
       <div className="hb-gear-media">{media}</div>
     </section>

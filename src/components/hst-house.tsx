@@ -80,6 +80,7 @@ export function HstHouse({ brand }: { brand: Brand }) {
       <GearBand
         id={barreled.id}
         tone="white"
+        className="is-edge"
         label="Barreled actions"
         copy={
           <>
@@ -87,12 +88,7 @@ export function HstHouse({ brand }: { brand: Brand }) {
             <RichCopy text={barreled.intro} className="is-justified" />
           </>
         }
-        media={
-          <>
-            <HouseWell img={barreled.photo} className="hb-media-main" />
-            <TileRow tiles={barreled.tiles} cols={3} ratio="1 / 1" />
-          </>
-        }
+        media={<HouseWell img={{ ...barreled.photo, fit: undefined }} className="hb-media-main" />}
       />
 
       {/* Grey area: contour diagram left, Lothar Walther contours right */}

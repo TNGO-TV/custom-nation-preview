@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { useComingSoon } from "@/lib/use-coming-soon";
-import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 
 export const SITE_SOCIALS = [
@@ -147,19 +146,16 @@ const launchNavigation: NavItem[] = [
   connect,
 ];
 
-const footerLinks = (comingSoon: boolean) => comingSoon
-  ? [
-      { label: "Our Brands", href: "/brands" },
-      { label: "Build Your Rifle", href: "/customise" },
-      { label: "SA-USA", href: "/usa" },
-    ]
-  : [
-      { label: "Our Brands", href: "/brands" },
-      { label: "Specials", href: "/specials" },
-      { label: "Build Your Rifle", href: "/customise" },
-      { label: "SA-USA", href: "/usa" },
-      { label: "Connect", href: "/contact" },
-    ];
+const footerExplore = [
+  ...ourBrands.children!.map((item) => ({ label: item.label, href: item.href })),
+  ...goCustom.children!.map((item) => ({ label: item.label, href: item.href })),
+  { label: "Specials", href: "/specials" },
+  { label: "Build Your Rifle", href: "/customise" },
+  { label: "SA-USA", href: "/usa" },
+  { label: "News", href: "/news" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
 
 function navActive(path: string, href?: string, children?: { href: string }[]) {
   if (
@@ -256,6 +252,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
+            <Link href="/contact" className="button header-contact">
+              Get in touch →
+            </Link>
             {!comingSoon ? (
               <Link
                 href="/account"
@@ -323,6 +322,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   </Link>
                 ),
               )}
+              <Link href="/contact" className="button header-contact" onClick={() => setOpen(false)}>
+                Get in touch →
+              </Link>
               {!comingSoon ? (
                 <Link href="/account" onClick={() => setOpen(false)}>
                   Client Login
@@ -339,7 +341,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
 export function SiteFooter() {
   const comingSoon = useComingSoon();
-  const footerExplore = footerLinks(comingSoon);
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -374,12 +375,11 @@ export function SiteFooter() {
           <FooterContacts />
           <SiteSocials />
           <SisterSites />
-          {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <span>Part of The Tactical Nation, Inc.</span>
+        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <LegalFooterLinks />
       </div>
     </footer>

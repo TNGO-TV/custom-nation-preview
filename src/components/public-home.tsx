@@ -5,7 +5,7 @@ import { HouseNewsletter } from "@/components/house-blocks";
 import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
-import { articleDate, type Article } from "@/lib/news";
+import { articleDate, articles as seedArticles, type Article } from "@/lib/news";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
@@ -100,14 +100,17 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
 }
 
 function NewsBlock({ articles }: { articles: readonly Article[] }) {
-  const [lead, ...rest] = articles;
+  // Seed stories stay off /news/<slug> until Operations publishes them. The homepage still shows the section.
+  const preview = articles.length > 0;
+  const list = preview ? articles : seedArticles;
+  const [lead, ...rest] = list;
   const stacked = rest.slice(0, 3);
   if (!lead) return null;
   return (
     <section className="public-section home-news" aria-labelledby="home-news-title">
       <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>
       <div className="home-news-grid">
-        <Link className="home-news-lead" href={`/news/${lead.slug}`}>
+        <Link className="home-news-lead" href={preview ? `/news/${lead.slug}` : "/news"}>
           <ImageWell image={{ src: lead.image || null, alt: lead.name, width: 1600, height: 900 }} className="home-news-lead-photo" />
           <time dateTime={lead.publishedAt}>{articleDate(lead.publishedAt)}</time>
           <h3>{lead.name}</h3>
@@ -116,7 +119,7 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
         <ul className="home-news-stack">
           {stacked.map((article) => (
             <li key={article.slug}>
-              <Link href={`/news/${article.slug}`}>
+              <Link href={preview ? `/news/${article.slug}` : "/news"}>
                 <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
                 <span>
                   <time dateTime={article.publishedAt}>{articleDate(article.publishedAt)}</time>

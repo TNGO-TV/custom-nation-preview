@@ -144,6 +144,7 @@ export const ibiCtaTiles = [
 ] as const;
 
 export const ibiField = [
+  { src: `${H}/field-ridge.jpg`, alt: "IBI barrels on a ridge in the field" },
   { src: `${H}/field-competition.jpg`, alt: "IBI barrel on the competition line" },
   { src: `${H}/field-snow.jpg`, alt: "IBI rifle in the snow" },
   { src: `${H}/field-indoor.jpg`, alt: "IBI precision rifle on a bipod" },

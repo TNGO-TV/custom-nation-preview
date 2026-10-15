@@ -26,6 +26,7 @@
 @import "./styles/kroseg-figma.css";
 @import "./styles/falcon-figma.css";
 @import "./styles/ibi-figma.css";
+@import "./styles/figma-frame.css";
 
 @layer base {
   button:not(:disabled),

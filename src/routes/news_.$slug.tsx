@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { NewsArticleView } from "@/components/news-page";
 import { loadNewsArticles } from "@/lib/news-loader";
-import { pageHead } from "@/lib/seo";
+import { absoluteUrl, jsonLdScript, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/news_/$slug")({
   loader: async ({ params }) => {
@@ -21,13 +21,13 @@ export const Route = createFileRoute("/news_/$slug")({
     );
     if (!article) return head;
     // Google's article markup. "<" is escaped so article text can never close the script tag.
-    const jsonLd = JSON.stringify({
+    const jsonLd = jsonLdScript({
       "@context": "https://schema.org",
       "@type": "NewsArticle",
       headline: article.name.slice(0, 110),
       description: article.seoDescription || article.description,
       datePublished: article.publishedAt,
-      dateModified: article.publishedAt,
+      dateModified: article.updatedAt || article.publishedAt,
       mainEntityOfPage: `https://customnation.co.za/news/${article.slug}`,
       ...(image ? { image: [image] } : {}),
       author: { "@type": "Organization", name: "Custom Nation", url: "https://customnation.co.za" },
@@ -35,12 +35,16 @@ export const Route = createFileRoute("/news_/$slug")({
         "@type": "Organization",
         name: "Custom Nation",
         url: "https://customnation.co.za",
+        logo: {
+          "@type": "ImageObject",
+          url: absoluteUrl("/images/custom-nation-logo.png"),
+        },
       },
-    }).replace(/</g, "\\u003c");
+    });
     return {
       ...head,
       meta: head.meta.map((tag) => ("property" in tag && tag.property === "og:type" ? { ...tag, content: "article" } : tag)),
-      scripts: [{ type: "application/ld+json", children: jsonLd }],
+      scripts: [...(head.scripts ?? []), jsonLd],
     };
   },
   component: NewsArticle,

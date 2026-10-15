@@ -32,7 +32,7 @@ export function GeneralEnquiryForm({
       subject: String(data.get("subject") || (compact ? defaultSubject || "Connection" : "")),
       message: String(data.get("message") || ""),
       website: String(data.get("website") || ""),
-      consent: Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
+      consent: true,
     };
     try {
       const response = await fetch("/api/enquiries", {
@@ -78,18 +78,18 @@ export function GeneralEnquiryForm({
       <form className="contact-enquiry-form" onSubmit={onSubmit}>
         <div className="form-grid">
           <label className="field">
-            {compact ? "Name" : "Full name"}
-            <input name="name" autoComplete="name" required minLength={2} maxLength={120} />
+            {compact ? "Name" : "NAME"}
+            <input name="name" autoComplete="name" required minLength={2} maxLength={120} placeholder={compact ? undefined : "Your name"} />
           </label>
           <label className="field">
-            {compact ? "Email" : "Email address"}
-            <input name="email" type="email" autoComplete="email" required maxLength={254} />
+            {compact ? "Email" : "EMAIL"}
+            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder={compact ? undefined : "you@email.com"} />
           </label>
           {compact ? <input type="hidden" name="subject" value={defaultSubject || "Connection"} /> : (
             <>
               <label className="field">
-                Contact number <span className="field-help">(optional)</span>
-                <input name="phone" type="tel" autoComplete="tel" maxLength={32} />
+                {compact ? "Contact number" : "PHONE"} <span className="field-help">(optional)</span>
+                <input name="phone" type="tel" autoComplete="tel" maxLength={32} placeholder={compact ? undefined : "Phone number"} />
               </label>
               {subjectOptions?.length ? (
                 <label className="field">
@@ -114,8 +114,8 @@ export function GeneralEnquiryForm({
             </>
           )}
           <label className="field full">
-            {compact ? "Note" : "Your message"}
-            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} />
+            {compact ? "Note" : "MESSAGE"}
+            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} placeholder={compact ? undefined : "Your message"} />
           </label>
         </div>
         <div className="enquiry-trap" aria-hidden="true">
@@ -124,19 +124,13 @@ export function GeneralEnquiryForm({
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
         </div>
-        <label className="field enquiry-consent">
-          <span>
-            <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to
-            respond to my enquiry. <a href="/privacy">Privacy notice</a>.
-          </span>
-        </label>
         <div className="form-actions">
           <button className="button red" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending…" : "Send message"}
+            {status === "sending" ? "Sending…" : compact ? "Send message" : "Send message →"}
           </button>
           {compact ? null : (
             <span className="field-help">
-              Or email <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
+              We reply from <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
             </span>
           )}
         </div>

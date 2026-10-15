@@ -67,7 +67,7 @@ export const mdtDrt: MdtBlock = {
     img(`${F}/drt/10-integral-adjustable-cheekpiece.jpg`, "DRT adjustable cheek piece", { video: "/videos/mdt/drt/drt-adjustable-cheek-piece.webm" }),
     img(`${F}/drt/02-integrated-adjustable-friction-folder.jpg`, "DRT folding stock", { video: "/videos/mdt/drt/drt-folding-stock.webm" }),
   ],
-  diagram: img(`${M}/root/Optical-Alignment.avif`, "DRT 20 MOA scope base and 20 MOA NV bridge alignment", { fit: "contain" }),
+  diagram: img(`${M}/root/drt-scope-nv.jpg`, "DRT scope and night-vision alignment diagram", { fit: "contain" }),
   tiles: [
     img(`${F}/drt/01-skeletonized-magnesium-chassis-buttstock.jpg`, "Skeletonized magnesium chassis and buttstock"),
     img(`${F}/drt/03-skeletonized-20-moa-nv-bridge.jpg`, "Skeletonized 20 MOA NV bridge"),
@@ -113,6 +113,7 @@ export const mdtElite: MdtBlock = {
     img(`${F}/acc-elite/04-integrated-wide-agressive-barricade-stop.jpg`, "Integrated barricade stop"),
     img(`${F}/acc-elite/16-space-for-optional-dowels-for-tighter-magazine-fit.jpg`, "Magazine well"),
   ],
+  diagram: img(`${M}/root/acc-elite-dimensions.avif`, "ACC Elite chassis dimensions", { fit: "contain" }),
   tabs: [
     {
       label: "FEATURES",

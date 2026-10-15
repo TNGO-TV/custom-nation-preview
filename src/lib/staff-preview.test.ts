@@ -28,7 +28,7 @@ for (const [name, token, allowed] of [
       assert.equal(publicShouldRedirect(path, preview), !preview);
     }
     for (const path of HIDDEN_PATHS) {
-      assert.equal(publicShouldRedirect(path, preview), !preview);
+      assert.equal(publicShouldRedirect(path, preview), false);
     }
   });
 }

@@ -85,15 +85,78 @@ export function comingSoonWallPath(pathname: string) {
 
 export function comingSoonShouldRedirect(pathname: string, staffPreview = false) {
   if (!COMING_SOON_ONLY || staffPreview) return false;
+  if (isHiddenPublicPath(pathname)) return false;
   return !isComingSoonAllowedPath(pathname);
 }
 
-/** Send logged-out visitors to the Coming Soon wall. Staff keep the real pages. */
-export function publicShouldRedirect(pathname: string, staffPreview = false) {
-  if (staffPreview) return false;
-  if (COMING_SOON_ONLY && comingSoonWallPath(pathname)) return true;
+const BRAND_SLUGS = new Set([
+  "hardy",
+  "grayboe",
+  "kroseg",
+  "mdt",
+  "american-rifle-company",
+  "international-barrels",
+  "voere",
+  "hst-mechanik",
+  "falcon-optics",
+  "arc",
+  "ibi",
+  "falcon",
+  "hst",
+  "kroseg-precision",
+]);
+
+const EXACT_ROUTES = new Set([
+  "/",
+  "/about",
+  "/contact",
+  "/customise",
+  "/usa",
+  "/privacy",
+  "/terms",
+  "/terms-of-use",
+  "/brands",
+  "/news",
+  "/specials",
+  "/go-custom/actions",
+  "/go-custom/barrels",
+  "/go-custom/barreled-actions",
+  "/brands/international-barrels/quote",
+]);
+
+function isPassthroughPath(pathname: string) {
+  const path = normalizePath(pathname);
+  if (path === "/" || path === "/favicon.ico" || path === "/favicon.svg" || path === "/robots.txt") return true;
+  if (path === "/sitemap.xml" || path === "/news-sitemap.xml" || path === "/site.webmanifest") return true;
+  if (STATIC_EXT.test(path)) return true;
+  return WALL_EXEMPT.some((prefix) => path === prefix || path.startsWith(prefix));
+}
+
+/** A real public route. Unknown paths are not in this set, so they 404 instead of bouncing home. */
+export function isRoutedPublicPath(pathname: string) {
+  const path = normalizePath(pathname);
+  if (EXACT_ROUTES.has(path)) return true;
+  if (path.startsWith("/news/")) return true;
+  if (path.startsWith("/specials/")) return true;
+  const brand = path.match(/^\/brands\/([^/]+)$/);
+  return Boolean(brand && BRAND_SLUGS.has(brand[1]));
+}
+
+/**
+ * Hidden pages and paths with no route 404.
+ * Known public pages still redirect to the wall while Coming Soon is on.
+ */
+export function publicShouldNotFound(pathname: string) {
   if (isHiddenPublicPath(pathname)) return true;
-  return comingSoonShouldRedirect(pathname, false);
+  if (isPassthroughPath(pathname)) return false;
+  return !isRoutedPublicPath(pathname);
+}
+
+/** Send logged-out visitors on a real public page to the Coming Soon wall. Hidden and unknown paths 404. */
+export function publicShouldRedirect(pathname: string, staffPreview = false) {
+  if (staffPreview || isHiddenPublicPath(pathname)) return false;
+  if (!COMING_SOON_ONLY || !comingSoonWallPath(pathname)) return false;
+  return isRoutedPublicPath(pathname);
 }
 
 export const NEWSLETTER_SIGNUP_AVAILABLE = true;

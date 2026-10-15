@@ -445,14 +445,19 @@ export async function handleNewsImportApi(
 }
 
 /** Public sitemap of published articles: /news-sitemap.xml. */
-export function newsSitemap(articles: { slug: string; publishedAt?: string }[]) {
+export function newsSitemap(articles: { slug: string; name?: string; publishedAt?: string; updatedAt?: string }[]) {
   const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const newest = articles.map((article) => article.updatedAt || article.publishedAt || "").sort().at(-1) || "";
   const urls = [
-    `  <url><loc>${PUBLIC_ORIGIN}/news</loc>${articles[0]?.publishedAt ? `<lastmod>${escape(articles[0].publishedAt)}</lastmod>` : ""}<changefreq>daily</changefreq></url>`,
-    ...articles.map(
-      (article) =>
-        `  <url><loc>${PUBLIC_ORIGIN}/news/${escape(article.slug)}</loc>${article.publishedAt ? `<lastmod>${escape(article.publishedAt)}</lastmod>` : ""}</url>`,
-    ),
+    `  <url><loc>${PUBLIC_ORIGIN}/news</loc>${newest ? `<lastmod>${escape(newest.slice(0, 10))}</lastmod>` : ""}</url>`,
+    ...articles.map((article) => {
+      const lastmod = (article.updatedAt || article.publishedAt || "").slice(0, 10);
+      const title = escape(article.name || article.slug);
+      const news = lastmod
+        ? `<news:news><news:publication><news:name>Custom Nation</news:name><news:language>en</news:language></news:publication><news:publication_date>${escape(lastmod)}</news:publication_date><news:title>${title}</news:title></news:news>`
+        : "";
+      return `  <url><loc>${PUBLIC_ORIGIN}/news/${escape(article.slug)}</loc>${lastmod ? `<lastmod>${escape(lastmod)}</lastmod>` : ""}${news}</url>`;
+    }),
   ];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }

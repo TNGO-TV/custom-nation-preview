@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { GO_CUSTOM_HERO, GoCustomCardBand, GoCustomShowcase, useGoCustomPrices } from "@/components/go-custom-page";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { SalesIndex } from "@/components/sales-template";
 import { Link } from "@/components/site-chrome";
@@ -68,7 +69,7 @@ export function SpecialsPageBody() {
         country="SALES"
         title="Specials"
         tagline="Full rifle builds and barreled actions on special"
-        cta={{ label: "See the specials", href: "#specials" }}
+        cta={{ label: "Request a quote", href: "#quote" }}
         image={GO_CUSTOM_HERO.specials}
       />
       <nav className="hb-index gc-tabs" aria-label="Specials">
@@ -84,9 +85,17 @@ export function SpecialsPageBody() {
       </nav>
       <FullRifleBuilds />
       <div id="specials">
-        <GoCustomShowcase kind="specials" withHow={false} />
+        <GoCustomShowcase kind="specials" withHow={false} withIndex={false} />
       </div>
       {offers.length ? <SalesIndex offers={offers} layout={layout} /> : null}
+      <HouseQuote
+        brandSlug="specials"
+        source="specials"
+        specFamily="specials"
+        models={["ARC", "Grayboe", "ACC Elite", "Premier Gen 2", "HNT26"]}
+        builderHref="/specials#quote"
+        builderLabel="Request a quote"
+      />
       <HouseNewsletter />
     </main>
   );

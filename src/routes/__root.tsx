@@ -1,8 +1,9 @@
-import { createRootRoute, HeadContent, Outlet, redirect, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { publicShouldRedirect } from "@/lib/coming-soon-gate";
+import { publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
+import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
 
@@ -11,8 +12,14 @@ const APP_NAME = "Custom Nation";
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     const staffPreview = await loadStaffPreview();
-    if (publicShouldRedirect(location.pathname, staffPreview)) {
-      throw redirect({ to: "/" });
+    const showSite = import.meta.env.DEV && import.meta.env.VITE_CN_SHOW_SITE === "1";
+    if (publicShouldNotFound(location.pathname)) throw notFound();
+    if (publicShouldRedirect(location.pathname, Boolean(staffPreview) || showSite)) {
+      throw redirect({
+        to: "/",
+        statusCode: 307,
+        headers: { "x-robots-tag": "noindex, nofollow" },
+      });
     }
     if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
       return { staffPreview, publishedContent: null };
@@ -28,10 +35,28 @@ export const Route = createRootRoute({
       { name: "application-name", content: APP_NAME },
     ],
     links: [
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "icon", type: "image/png", href: "/images/custom-nation-precision-rifle-works.png" },
-      { rel: "apple-touch-icon", href: "/images/custom-nation-precision-rifle-works.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/site.webmanifest" },
+      {
+        rel: "preload",
+        href: "/fonts/figma/barlow-condensed-600.woff",
+        as: "font",
+        type: "font/woff",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        href: "/fonts/figma/inter-400.woff",
+        as: "font",
+        type: "font/woff",
+        crossOrigin: "anonymous",
+      },
       { rel: "stylesheet", href: appCss.includes("?") ? `${appCss}&direct` : `${appCss}?direct` },
     ],
+    scripts: [jsonLdScript(organizationJsonLd())],
   }),
   component: RootDocument,
 });

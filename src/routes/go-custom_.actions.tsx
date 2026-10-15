@@ -6,9 +6,16 @@ import { pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/go-custom_/actions")({
   head: () =>
     pageHead(
-      "Actions | Custom Nation",
-      "Actions we quote with a Custom Nation rifle.",
+      "Custom rifle actions in South Africa | Custom Nation",
+      "Actions Custom Nation quotes with a rifle: Lone Peak, ARC, HST, Terminus and the rest of the house list. Ask for a build. Prices stay off the page.",
       "/go-custom/actions",
+      {
+        crumbs: [
+          { name: "Home", path: "/" },
+          { name: "Go Custom", path: "/go-custom/actions" },
+          { name: "Actions", path: "/go-custom/actions" },
+        ],
+      },
     ),
   component: Page,
 });

@@ -37,6 +37,7 @@ import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
 import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
 import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
 import { Route as AccountDocumentsIdRouteImport } from './routes/account_.documents.$id'
+import { Route as BrandsInternationalBarrelsQuoteRouteImport } from './routes/brands_.international-barrels_.quote'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -178,6 +179,12 @@ const AccountDocumentsIdRoute = AccountDocumentsIdRouteImport.update({
   path: '/account/documents/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrandsInternationalBarrelsQuoteRoute =
+  BrandsInternationalBarrelsQuoteRouteImport.update({
+    id: '/brands_/international-barrels_/quote',
+    path: '/brands/international-barrels/quote',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
+  '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -238,6 +246,7 @@ export interface FileRoutesByTo {
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
+  '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -269,6 +278,7 @@ export interface FileRoutesById {
   '/operations_/sa-usa': typeof OperationsSaUsaRoute
   '/specials_/$slug': typeof SpecialsSlugRoute
   '/account_/documents/$id': typeof AccountDocumentsIdRoute
+  '/brands_/international-barrels_/quote': typeof BrandsInternationalBarrelsQuoteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/operations/sa-usa'
     | '/specials/$slug'
     | '/account/documents/$id'
+    | '/brands/international-barrels/quote'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/operations/sa-usa'
     | '/specials/$slug'
     | '/account/documents/$id'
+    | '/brands/international-barrels/quote'
   id:
     | '__root__'
     | '/'
@@ -361,6 +373,7 @@ export interface FileRouteTypes {
     | '/operations_/sa-usa'
     | '/specials_/$slug'
     | '/account_/documents/$id'
+    | '/brands_/international-barrels_/quote'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,6 +405,7 @@ export interface RootRouteChildren {
   OperationsSaUsaRoute: typeof OperationsSaUsaRoute
   SpecialsSlugRoute: typeof SpecialsSlugRoute
   AccountDocumentsIdRoute: typeof AccountDocumentsIdRoute
+  BrandsInternationalBarrelsQuoteRoute: typeof BrandsInternationalBarrelsQuoteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -592,6 +606,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountDocumentsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/brands_/international-barrels_/quote': {
+      id: '/brands_/international-barrels_/quote'
+      path: '/brands/international-barrels/quote'
+      fullPath: '/brands/international-barrels/quote'
+      preLoaderRoute: typeof BrandsInternationalBarrelsQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -624,6 +645,7 @@ const rootRouteChildren: RootRouteChildren = {
   OperationsSaUsaRoute: OperationsSaUsaRoute,
   SpecialsSlugRoute: SpecialsSlugRoute,
   AccountDocumentsIdRoute: AccountDocumentsIdRoute,
+  BrandsInternationalBarrelsQuoteRoute: BrandsInternationalBarrelsQuoteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

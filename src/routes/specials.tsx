@@ -8,10 +8,16 @@ import { salesPage } from "@/lib/sales-page";
 export const Route = createFileRoute("/specials")({
   head: () =>
     pageHead(
-      "Current specials | Custom Nation",
-      salesPage.description,
+      "Current rifle specials in South Africa | Custom Nation",
+      salesPage.description || "Full rifle builds on special at Custom Nation. ARC, Grayboe, ACC Elite, Premier Gen 2 and HNT26. Ask for a quote.",
       "/specials",
-      { index: !COMING_SOON_ONLY },
+      {
+        index: !COMING_SOON_ONLY,
+        crumbs: [
+          { name: "Home", path: "/" },
+          { name: "Specials", path: "/specials" },
+        ],
+      },
     ),
   component: SpecialsPage,
 });

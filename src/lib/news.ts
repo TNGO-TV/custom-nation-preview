@@ -6,6 +6,7 @@ export type Article = {
   description: string;
   body: string;
   publishedAt: string;
+  updatedAt?: string;
   seoTitle?: string;
   seoDescription?: string;
   image?: string;

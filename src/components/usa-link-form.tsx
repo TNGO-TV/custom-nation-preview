@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
+import { useClientSession } from "@/components/client-auth";
+import { Link } from "@/components/site-chrome";
 
 /** SA–USA "send us a link" form. Goes through the general enquiry inbox (/api/enquiries) as an SA–USA request. */
 export function UsaLinkForm() {
+  const { user, loading } = useClientSession();
+  const signedIn = Boolean(user?.email);
   const [id] = useState(() => crypto.randomUUID());
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reference, setReference] = useState("");
@@ -17,15 +21,19 @@ export function UsaLinkForm() {
     const link = String(data.get("link") || "").trim();
     const quantity = String(data.get("quantity") || "1").trim();
     const note = String(data.get("note") || "").trim();
+    if (!user?.email) {
+      setStatus("idle");
+      return;
+    }
     const body = {
       id,
-      name: String(data.get("name") || ""),
-      email: String(data.get("email") || ""),
-      phone: String(data.get("phone") || ""),
+      name: user.name,
+      email: user.email,
+      phone: user.phone,
       subject: "SA–USA: quote from a link",
       message: [`Product link: ${link}`, `Quantity: ${quantity}`, note ? `Note: ${note}` : ""].filter(Boolean).join("\n"),
       website: String(data.get("website") || ""),
-      consent: Boolean((form.elements.namedItem("consent") as HTMLInputElement | null)?.checked),
+      consent: true,
     };
     try {
       const response = await fetch("/api/enquiries", {
@@ -69,18 +77,6 @@ export function UsaLinkForm() {
         <span>Quantity</span>
         <input name="quantity" type="number" min={1} max={99} defaultValue={1} required />
       </label>
-      <label className="usa-field">
-        <span>WhatsApp number</span>
-        <input name="phone" type="tel" autoComplete="tel" maxLength={32} required />
-      </label>
-      <label className="usa-field">
-        <span>Name</span>
-        <input name="name" autoComplete="name" required minLength={2} maxLength={120} />
-      </label>
-      <label className="usa-field">
-        <span>Email</span>
-        <input name="email" type="email" autoComplete="email" required maxLength={254} />
-      </label>
       <label className="usa-field is-full">
         <span>Note (optional)</span>
         <textarea name="note" rows={4} maxLength={1500} placeholder="Calibre, colour, anything we should know" />
@@ -91,14 +87,16 @@ export function UsaLinkForm() {
           <input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <label className="usa-consent is-full">
-        <input type="checkbox" name="consent" required /> I agree that Custom Nation may use these details to quote
-        this request. <a href="/privacy">Privacy notice</a>.
-      </label>
       <div className="usa-link-actions is-full">
-        <button className="hb-button is-red" type="submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Request a quote →"}
-        </button>
+        {signedIn ? (
+          <button className="hb-button is-red" type="submit" disabled={status === "sending" || loading}>
+            {status === "sending" ? "Sending…" : "Request a quote →"}
+          </button>
+        ) : (
+          <Link className="hb-button is-red" href="/account">
+            Sign in to submit
+          </Link>
+        )}
       </div>
     </form>
   );

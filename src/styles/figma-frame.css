@@ -1,0 +1,139 @@
+/* Figma frame 345:486 is 1440 wide with a 1312 content column (64px gutters).
+   At 1920 the same column stays centred. Full-bleed heroes stay full viewport. */
+
+html { overflow-x: clip; }
+
+.wrap {
+  width: min(1312px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.hb-page,
+.public-home {
+  --hb-pad: max(24px, calc((100vw - 1312px) / 2));
+}
+
+.hotspot-frame {
+  width: min(1440px, 100%);
+  margin-inline: auto;
+}
+
+.hb-crumbs {
+  width: min(1312px, calc(100% - 64px));
+  margin: 18px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-family: "CN Figma Sans", Inter, Arial, sans-serif;
+  font-size: 13px;
+  color: #686b60;
+}
+
+.hb-crumbs a:hover { color: #ad322c; }
+
+.public-home h1,
+.public-home h2,
+.hb-page h1,
+.hb-page h2 {
+  font-family: "CN Figma Display", "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.hb-page .hb-hero h1 {
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+
+.hb-page .hb-overview h2,
+.hb-page .hb-bar-heading {
+  font-size: clamp(36px, 4.45vw, 64px);
+  line-height: 1.02;
+}
+
+.public-home .home-go-custom .home-go-custom-tile,
+.hb-page .hb-tiles > .hb-well {
+  aspect-ratio: 1 / 1;
+}
+
+.hb-page .hb-media-main,
+.hb-page .hb-carousel-photo,
+.hb-hardy .hh-model .hb-carousel-photo,
+.hb-grayboe .gh-umc-media .hb-carousel-photo,
+.hb-falcon .fh-media .hb-carousel-photo,
+.ib-white-slider .hb-carousel-photo {
+  aspect-ratio: 16 / 9;
+}
+
+.hb-page .hb-well img,
+.public-home .home-go-custom .home-go-custom-tile img {
+  object-fit: contain;
+  background: #f4f1ea;
+}
+
+.hb-page .hb-hero .hb-well img,
+.public-home .hf-hero img {
+  object-fit: cover;
+  background: #111814;
+}
+
+.usa-page .usa-setups li.is-duty {
+  background: #f2efe7;
+  color: #1a201d;
+}
+.usa-page .usa-setups li.is-duty dt { color: #686b60; }
+.usa-page .usa-setups li.is-duty dd { color: #1a201d; }
+
+.usa-statement {
+  font-family: "CN Figma Sans", Inter, Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #686b60;
+}
+
+.gc-page .gc-price,
+.gc-page .is-request {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.header-contact {
+  background: #74785b;
+  color: #fff;
+  min-height: 50px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.header-contact:hover { background: #5f6350; color: #fff; }
+
+.nav-sheet .header-contact {
+  margin-top: 18px;
+  justify-content: center;
+  width: fit-content;
+}
+
+@media (max-width: 1100px) {
+  .wrap { width: min(1312px, calc(100% - 64px)); }
+}
+
+@media (max-width: 800px) {
+  .wrap,
+  .hb-crumbs { width: calc(100% - 40px); }
+  .hb-page,
+  .public-home { --hb-pad: 20px; }
+}
+
+@media (max-width: 480px) {
+  .wrap,
+  .hb-crumbs { width: calc(100% - 36px); }
+  .hb-page,
+  .public-home { --hb-pad: 18px; }
+  .header-contact { display: none; }
+}

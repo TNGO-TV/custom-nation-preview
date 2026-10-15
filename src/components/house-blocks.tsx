@@ -5,7 +5,11 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link } from "@/components/site-chrome";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
 import { asPublishedHotspotBanners, hotspotBannersFor } from "@/lib/hotspot-banner";
+import srcsetManifest from "@/lib/image-srcset.json";
 import { usePublishedContent } from "@/lib/use-published-content";
+
+type SrcVariant = { src: string; width: number; height: number; webp: string; avif?: string };
+const SRCSET = srcsetManifest as Record<string, SrcVariant>;
 
 /**
  * Shared brand-page blocks, built to Jonathan's ARC (10:2) and MDT (106:26) Figma masters.
@@ -68,9 +72,24 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
   }
   // No photo yet: show nothing rather than an empty grey box on a public page.
   if (!img.src) return null;
+  const variant = SRCSET[img.src];
+  const src = variant?.src || img.src;
+  const sizes = "(max-width: 800px) 100vw, 960px";
   return (
     <span className={cls}>
-      <img src={encodeURI(img.src)} alt={img.alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : undefined} />
+      <picture>
+        {variant?.avif ? <source type="image/avif" srcSet={variant.avif} sizes={sizes} /> : null}
+        {variant?.webp ? <source type="image/webp" srcSet={variant.webp} sizes={sizes} /> : null}
+        <img
+          src={encodeURI(src)}
+          alt={img.alt}
+          width={variant?.width}
+          height={variant?.height}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={eager ? "high" : undefined}
+        />
+      </picture>
     </span>
   );
 }
@@ -303,7 +322,7 @@ export function PhotoCarousel({ slides, label }: { slides: readonly HouseImg[]; 
   return (
     <div className="hb-carousel" role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="hb-carousel-frame">
-        <HouseWell img={slides[i]} className="hb-carousel-photo" />
+        <HouseWell img={slides[i]} className="hb-carousel-photo" eager={i === 0} />
         {n > 1 ? (
           <>
             <button type="button" className="hb-carousel-arrow is-prev" aria-label="Previous photo" onClick={() => go(-1)}>

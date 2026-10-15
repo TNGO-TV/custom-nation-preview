@@ -26,6 +26,7 @@ import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
+import { publicSitemapXml } from "../../src/lib/sitemap";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -84,13 +85,18 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   if (path === "/api/news/import") {
     return handleNewsImportApi(request, staffUser(request, authEnv), env.DB, env);
   }
-  if (path === "/news-sitemap.xml" && (request.method === "GET" || request.method === "HEAD")) {
+  if ((path === "/sitemap.xml" || path === "/news-sitemap.xml") && (request.method === "GET" || request.method === "HEAD")) {
     try {
-      return new Response(newsSitemap(await publishedArticles()), {
+      const articles = await publishedArticles();
+      const body = path === "/sitemap.xml" ? publicSitemapXml(articles) : newsSitemap(articles);
+      return new Response(body, {
         headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=900" },
       });
     } catch {
-      return new Response("Sitemap unavailable", { status: 503, headers: { "cache-control": "no-store" } });
+      const body = path === "/sitemap.xml" ? publicSitemapXml([]) : newsSitemap([]);
+      return new Response(body, {
+        headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" },
+      });
     }
   }
   if (path === "/api/media" || path.startsWith("/images/uploads/")) {
@@ -211,11 +217,19 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       error: "This account or integration service is not connected.",
     });
   const result = await next();
-  if (
-    result instanceof Response &&
-    (path.startsWith("/operations") || request.method === "GET")
-  ) {
-    result.headers.set("cache-control", "private, no-store");
+  if (result instanceof Response) {
+    if (COMING_SOON_ONLY && (result.status === 307 || result.status === 302)) {
+      result.headers.set("x-robots-tag", "noindex, nofollow");
+    }
+    if (request.method === "GET" || request.method === "HEAD") {
+      if (path.startsWith("/images/_resp/") || path.startsWith("/fonts/")) {
+        result.headers.set("cache-control", "public, max-age=31536000, immutable");
+      } else if (path.startsWith("/images/")) {
+        result.headers.set("cache-control", "public, max-age=86400");
+      } else if (path.startsWith("/operations") || path.startsWith("/account") || request.method === "GET") {
+        result.headers.set("cache-control", "private, no-store");
+      }
+    }
   }
   return result;
 }

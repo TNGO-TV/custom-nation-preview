@@ -26,7 +26,7 @@ export function UsaBuyPage() {
           country="UNITED STATES → SOUTH AFRICA"
           title="SA – USA"
           tagline="Anything from the US, sourced and quoted for you"
-          cta={{ label: "Send us a link", href: "/usa#send-a-link" }}
+          cta={{ label: "Start searching", href: "/usa#coming-next" }}
           image={{ src: "/images/usa/usa-hero-pof.jpg", alt: "POF USA rifle with a scope, resting against a muddy steel track" }}
         />
         <nav className="hb-index" aria-label="SA–USA">
@@ -66,28 +66,6 @@ export function UsaBuyPage() {
           </div>
         </section>
 
-        <section className="usa-band is-white" id="how-it-works" aria-labelledby="usa-how-heading">
-          <BarHeading id="usa-how-heading">1 MILLION+ PRODUCTS: COMING SOON</BarHeading>
-          <ol className="usa-steps is-three">
-            {STEPS.map((step, index) => (
-              <li key={step.title}>
-                <span className="usa-step-number">{String(index + 1).padStart(2, "0")}</span>
-                <h3>{step.title}</h3>
-              </li>
-            ))}
-          </ol>
-          <div className="usa-copy">
-            <p>
-              <strong>We take care of everything in one client portal:</strong> export, to import, to the SAPS
-              motivation letter for your new system.
-            </p>
-            <p>
-              Any delay, refusal or SAPS abuse is met by a fierce legal team. We do not back down, we do not cower, and
-              we are proving that Custom Nation actively fights for the rights of our business and your freedom.
-            </p>
-          </div>
-        </section>
-
         <section className="usa-band is-dark" id="coming-next" aria-labelledby="usa-next-heading">
           <p className="usa-eyebrow">
             <span aria-hidden="true" /> Our search engine
@@ -115,7 +93,7 @@ export function UsaBuyPage() {
           <p className="usa-example-label">EXAMPLE · STACCATO P — 3 COMPLETE SETUPS</p>
           <ul className="usa-setups">
             {SETUPS.map((setup, index) => (
-              <li key={setup.name}>
+              <li key={setup.name} className={setup.name === "Duty" ? "is-duty" : undefined}>
                 <p className="usa-setup-name">
                   <span>{String(index + 1).padStart(2, "0")}</span> {setup.name}
                 </p>
@@ -133,6 +111,28 @@ export function UsaBuyPage() {
           <p className="usa-preview-tag">
             <span>PREVIEW · EXAMPLE SETUPS</span> Powered by RIG
           </p>
+        </section>
+
+        <section className="usa-band is-white" id="how-it-works" aria-labelledby="usa-how-heading">
+          <BarHeading id="usa-how-heading">1 MILLION+ PRODUCTS: COMING SOON</BarHeading>
+          <ol className="usa-steps is-three">
+            {STEPS.map((step, index) => (
+              <li key={step.title}>
+                <span className="usa-step-number">{String(index + 1).padStart(2, "0")}</span>
+                <h3>{step.title}</h3>
+              </li>
+            ))}
+          </ol>
+          <div className="usa-copy">
+            <p>
+              <strong>We take care of everything in one client portal:</strong> export, to import, to the SAPS
+              motivation letter for your new system.
+            </p>
+            <p>
+              Any delay, refusal or SAPS abuse is met by a fierce legal team. We do not back down, we do not cower, and
+              we are proving that Custom Nation actively fights for the rights of our business and your freedom.
+            </p>
+          </div>
         </section>
 
         <section className="usa-band is-white" id="old-school" aria-labelledby="usa-old-school-heading">

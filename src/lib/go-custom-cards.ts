@@ -142,7 +142,7 @@ const otherBarrel = (part = 1, rifle = false): OptionGroup => ({
   title: part === 0 ? "Options" : "Barrel",
   part,
   fields: [
-    ...(rifle ? [f("rifle", "Rifle or action")] : []),
+    ...(rifle ? [f("rifle", "Rifle or action", IBI_CENTREFIRE_RIFLES)] : []),
     f("barrelCalibre", "Calibre"),
     f("barrelContour", "Contour"),
     f("barrelLength", "Barrel length", IBI_CENTREFIRE_SPEC.lengths),
@@ -245,13 +245,13 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     id: "ibi-hmb-tactical", kind: "actions", brand: "IBI Precision Systems", title: "IBI HMB Tactical",
     blurb: "Remington 700 footprint with a robust thick tang. Machined in-house with wire-EDM'd raceways for ultra-smooth cycling.",
     image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical", RULE.hmbTactical)], href: "/brands/international-barrels#hmb-tactical",
-    groups: [actionGroup("ibi", 0, [finish])], builder: { action: B.hmb },
+    groups: [actionGroup("ibi", 0)], builder: { action: B.hmb },
   },
   {
     id: "ibi-deuce", kind: "actions", brand: "IBI Precision Systems", title: "IBI Deuce 2.0",
     blurb: "The full-size 22LR action, Remington 700 compatible, with a three-lug 60-degree bolt and AICS-pattern rimfire magazines.",
     image: "/images/ibi/deuce-2-0-nitride.png", parts: [part("IBI Deuce 2.0", RULE.deuce)], href: "/brands/international-barrels#deuce-2-0",
-    groups: [{ title: "Options", part: 0, fields: [finish, f("actionHand", "Hand", HAND)] }],
+    groups: [{ title: "Options", part: 0, fields: [finish] }],
   },
   {
     id: "arc-cdg", kind: "actions", brand: "American Rifle Company", title: "Coup de Grâce",

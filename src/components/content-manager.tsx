@@ -17,6 +17,7 @@ import { configuratorStepKeys, configuratorStepLabels } from "@/lib/sellable-cat
 import { HotspotBannerFields } from "@/components/hotspot-banner";
 import { PhotoUploadButton } from "@/components/photo-upload";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { safeMedia } from "@/lib/cms-media";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
@@ -1097,7 +1098,7 @@ function ContentEditor({
                   <textarea value={article.body} onChange={(e) => patch({ body: e.target.value })} required rows={16} />
                   <small className="field-help">
                     Leave a blank line between paragraphs. Start a line with <code>## </code> for a subheading, <code>- </code> for a bullet,
-                    or <code>&gt; </code> for a pull quote. Use “Add photo to article” to place a photo where the text ends; you can move the
+                    or <code>> </code> for a pull quote. Use “Add photo to article” to place a photo where the text ends; you can move the
                     photo line anywhere and change the caption between the square brackets.
                   </small>
                   <PhotoUploadButton

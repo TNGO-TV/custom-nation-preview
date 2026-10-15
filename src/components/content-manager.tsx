@@ -17,6 +17,7 @@ import { configuratorStepKeys, configuratorStepLabels } from "@/lib/sellable-cat
 import { HotspotBannerFields } from "@/components/hotspot-banner";
 import { PhotoUploadButton } from "@/components/photo-upload";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { safeMedia } from "@/lib/cms-media";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,

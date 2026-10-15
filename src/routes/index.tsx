@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ComingSoonHome } from "@/components/coming-soon-home";
-import { PUBLIC_BRAND_LINE, PUBLIC_HEADLINE, PublicHome } from "@/components/public-home";
+import { HERO_PHOTO, PUBLIC_BRAND_LINE, PUBLIC_HEADLINE, PublicHome } from "@/components/public-home";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { loadNewsArticles } from "@/lib/news-loader";
 import { pageHead } from "@/lib/seo";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
           "/",
           { index: false },
         )
-      : pageHead(PUBLIC_HEADLINE, PUBLIC_BRAND_LINE, "/", { index: true }),
+      : pageHead(PUBLIC_HEADLINE, PUBLIC_BRAND_LINE, "/", { index: true, lcp: HERO_PHOTO }),
   component: Home,
 });
 

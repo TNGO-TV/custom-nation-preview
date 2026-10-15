@@ -1,4 +1,8 @@
+import srcsetManifest from "./image-srcset.json";
 import { COMING_SOON_ONLY } from "./coming-soon-gate";
+
+type SrcVariant = { src: string; webp?: string; avif?: string };
+const SRCSET = srcsetManifest as Record<string, SrcVariant>;
 
 const SITE = "https://customnation.co.za";
 export const DEFAULT_SHARE_IMAGE = `${SITE}/images/heroes/share-default.jpg`;
@@ -15,6 +19,8 @@ export type PageHeadOptions = {
   type?: string;
   crumbs?: Crumb[];
   jsonLd?: unknown[];
+  /** LCP photo. Emits a preload with the responsive srcset when one exists. */
+  lcp?: string;
 };
 
 export function absoluteUrl(pathOrUrl: string) {
@@ -104,6 +110,30 @@ export function productJsonLd(input: { name: string; description: string; image?
   };
 }
 
+function encodeSrcSet(value: string) {
+  return value
+    .split(", ")
+    .map((part) => {
+      const splitAt = part.lastIndexOf(" ");
+      if (splitAt === -1) return encodeURI(part);
+      return `${encodeURI(part.slice(0, splitAt))} ${part.slice(splitAt + 1)}`;
+    })
+    .join(", ");
+}
+
+/** Preload the hero the browser will paint, including the AVIF/WebP srcset. */
+export function imagePreloadLink(src: string) {
+  const variant = SRCSET[src];
+  const imageSrcSet = [variant?.avif, variant?.webp].filter(Boolean).map(encodeSrcSet).join(", ");
+  return {
+    rel: "preload" as const,
+    as: "image" as const,
+    href: encodeURI(variant?.src || src),
+    ...(imageSrcSet ? { imageSrcSet, imageSizes: "100vw" } : {}),
+    fetchPriority: "high" as const,
+  };
+}
+
 export function pageHead(title: string, description: string, path: string, options?: PageHeadOptions) {
   const url = absoluteUrl(path);
   const image = absoluteUrl(options?.image || DEFAULT_SHARE_IMAGE);
@@ -135,7 +165,7 @@ export function pageHead(title: string, description: string, path: string, optio
       { name: "twitter:image", content: image },
       { name: "twitter:image:alt", content: imageAlt },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: url }, ...(options?.lcp ? [imagePreloadLink(options.lcp)] : [])],
     scripts,
   };
 }

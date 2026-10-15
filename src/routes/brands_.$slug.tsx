@@ -63,6 +63,7 @@ export const Route = createFileRoute("/brands_/$slug")({
       index: !COMING_SOON_ONLY && BRANDS_LIVE,
       image,
       imageAlt: brand ? `${brand.name} at Custom Nation` : title,
+      lcp: seo?.lcp,
       crumbs: [
         { name: "Home", path: "/" },
         { name: "Brands", path: "/brands" },

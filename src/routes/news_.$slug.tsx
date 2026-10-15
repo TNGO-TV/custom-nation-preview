@@ -13,11 +13,21 @@ export const Route = createFileRoute("/news_/$slug")({
   head: ({ loaderData }) => {
     const article = loaderData?.article;
     const image = article?.image ? (article.image.startsWith("http") ? article.image : `https://customnation.co.za${article.image}`) : undefined;
+    const path = `/news/${article?.slug ?? ""}`;
     const head = pageHead(
       article?.seoTitle || `${article?.name ?? "News"} | Custom Nation`,
       article?.seoDescription || article?.description || "",
-      `/news/${article?.slug ?? ""}`,
-      image ? { image } : undefined,
+      path,
+      {
+        ...(image ? { image, imageAlt: article?.name } : {}),
+        type: "article",
+        lcp: article?.image?.startsWith("/") ? article.image : undefined,
+        crumbs: [
+          { name: "Home", path: "/" },
+          { name: "News", path: "/news" },
+          { name: article?.name ?? "Article", path },
+        ],
+      },
     );
     if (!article) return head;
     // Google's article markup. "<" is escaped so article text can never close the script tag.

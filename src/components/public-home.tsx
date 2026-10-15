@@ -69,7 +69,7 @@ const CONTACT = {
 } as const;
 
 /** Figma "Karoo landscape" fill (345:502), exported from the homepage frame. */
-const HERO_PHOTO = "/images/heroes/home-hero-mountain.jpg";
+export const HERO_PHOTO = "/images/heroes/home-hero-mountain.jpg";
 const CN_ICON = "/images/custom-nation-precision-rifle-works.png";
 
 function SectionTitle({ children, id }: { children: string; id?: string }) {

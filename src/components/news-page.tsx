@@ -103,7 +103,11 @@ export function NewsArticleView({ article, others }: { article: Article; others:
         <article>
           <header className="cn-article-head">
             <nav className="cn-article-crumb" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true"> / </span>
               <Link href="/news">News</Link>
+              <span aria-hidden="true"> / </span>
+              <span>{article.name}</span>
             </nav>
             <small>{articleDateCaps(article.publishedAt)}</small>
             <h1>{article.name}</h1>
@@ -111,7 +115,7 @@ export function NewsArticleView({ article, others }: { article: Article; others:
           </header>
           {article.image ? (
             <figure className="cn-article-hero">
-              <img src={article.image} alt="" width={1312} height={738} />
+              <img src={article.image} alt={article.name} width={1312} height={738} fetchPriority="high" decoding="async" />
             </figure>
           ) : null}
           <div className="cn-article-body">
@@ -144,6 +148,9 @@ export function NewsArticleView({ article, others }: { article: Article; others:
           <Link className="cn-article-back" href="/news">
             <ArrowLeft size={17} aria-hidden="true" />
             All news
+          </Link>
+          <Link className="cn-article-back" href="/brands">
+            The brands
           </Link>
         </article>
         {others.length ? (

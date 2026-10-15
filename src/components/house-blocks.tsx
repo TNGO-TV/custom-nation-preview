@@ -207,6 +207,9 @@ export function HousePageIndex({ slug, current }: { slug: string; current: strin
             <Link href={`/brands/${b.slug}`}>{b.label}</Link>
           </li>
         ))}
+        <li>
+          <Link href="/news">News</Link>
+        </li>
       </ul>
     </nav>
   );

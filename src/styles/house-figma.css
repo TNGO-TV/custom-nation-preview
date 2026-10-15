@@ -212,29 +212,35 @@
 .hb-gear.is-flip { grid-template-columns: minmax(0, var(--hb-media)) minmax(0, 1fr); }
 .hb-gear.is-flip .hb-gear-copy { order: 2; }
 .hb-gear-copy { padding: 64px var(--hb-pad); min-width: 0; }
-.hb-gear-media { min-width: 0; display: grid; align-content: start; gap: 4px; padding: 0; }
+.hb-gear-media { min-width: 0; display: grid; align-content: start; gap: 8px; padding: 0; }
 .hb-gear.is-white .hb-gear-media,
-.hb-gear.is-light .hb-gear-media { padding: 64px var(--hb-pad) 64px 0; gap: 16px; }
+.hb-gear.is-light .hb-gear-media { padding: 64px var(--hb-pad) 64px 0; gap: 8px; }
 .hb-gear.is-white.is-flip .hb-gear-media { padding: 64px 0 64px var(--hb-pad); }
 .hb-media-main { aspect-ratio: 2 / 1; }
+.hb-media-main img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hb-media-main.is-contain-soft { background: #fff; }
 .hb-media-main.is-contain-soft img { object-fit: contain; }
 
-/* ---------- tiles ---------- */
+/* ---------- tiles ----------
+   Figma image grids (ARC 67:4, CDG 86:16, MDT 106:106 and the full-width strips)
+   use an 8px gutter. Square slots stay 1:1 because the picture is taken out of
+   flow; a wide source file cannot stretch the box. */
 .hb-tiles {
   display: grid;
   --cols: 3;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 4px;
+  gap: 8px;
 }
 .hb-tiles.is-cols-2 { --cols: 2; }
 .hb-tiles.is-cols-4 { --cols: 4; }
 .hb-tiles.is-cols-6 { --cols: 6; }
-.hb-tiles > .hb-well { aspect-ratio: var(--ratio, 1 / 1); }
+.hb-tiles > .hb-well { aspect-ratio: var(--ratio, 1 / 1); align-self: start; min-width: 0; }
+.hb-tiles > .hb-well img,
+.hb-tiles > .hb-well video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .is-white .hb-tiles,
 .hb-tile-strip .hb-tiles,
 .hb-kit .hb-tiles,
-.hb-field .hb-tiles { gap: 16px; }
+.hb-field .hb-tiles { gap: 8px; }
 .hb-tile-strip { padding: 0 var(--hb-pad) 64px; background: #fff; }
 .hb-tile-strip.is-white { padding-top: 0; }
 .hb-loops { margin-top: 8px; }

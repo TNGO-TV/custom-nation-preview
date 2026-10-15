@@ -1,30 +1,89 @@
-/* Figma frame 345:486 is 1440 wide with a 1312 content column (64px gutters).
-   At 1920 the same column stays centred. Full-bleed heroes stay full viewport. */
+/* Figma's desktop frame is 1440 wide with a 1312 content column.
+   At 1440 the column sits about 64px in from each edge. Wider screens
+   keep that same column centred. The gutter uses the layout width, not
+   100vw, so a scrollbar cannot shove the column to the right or clip it. */
 
-html { overflow-x: clip; }
+@property --cn-gutter {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 64px;
+}
+
+html {
+  overflow-x: clip;
+  /* 100vw is a length, so the registered gutter computes to pixels and
+     inherits. 656px is half of the 1312 column. */
+  --cn-gutter: max(32px, calc(50vw - 656px));
+}
 
 .wrap {
-  width: min(1312px, calc(100% - 64px));
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
+  max-width: 1312px;
   margin-inline: auto;
+  box-sizing: border-box;
 }
 
 /* brand-content.css pins .wrap to 1180px with !important from 1200px up.
    The approved frame is a 1312px column, so this wins. */
 @media (min-width: 1200px) {
   .wrap {
-    width: min(1312px, calc(100% - 64px)) !important;
-    max-width: min(1312px, calc(100% - 64px)) !important;
+    width: min(1312px, calc(100% - 2 * var(--cn-gutter))) !important;
+    max-width: 1312px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
 }
 
 .hb-page,
 .public-home {
-  --hb-pad: max(24px, calc((100vw - 1312px) / 2));
+  --hb-pad: var(--cn-gutter);
 }
 
 .hotspot-frame {
-  width: min(1440px, 100%);
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
   margin-inline: auto;
+}
+
+/* Homepage bands, hero copy, and the contact strip share the header column. */
+.home-mantra,
+.hf-brands,
+.hf-why,
+.hf-sa-usa,
+.home-means,
+.home-journey,
+.home-news {
+  padding-inline: var(--cn-gutter);
+}
+
+.hf .hf-hero-copy,
+.public-home .public-hero-copy {
+  left: var(--cn-gutter);
+  right: var(--cn-gutter);
+}
+
+.hf .hf-strip,
+.hf .hf-contact {
+  padding-inline: var(--cn-gutter);
+}
+
+/* These shells were a centred 1440 frame plus --hb-pad. Using the viewport
+   gutter as that padding as well shoved the copy right. One inset is enough. */
+.hb-page.cn-news .cn-news-band,
+.hb-page.cn-news .cn-news-more,
+.hb-page.cn-news article {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--cn-gutter);
+}
+
+.iq-form,
+.iq-done {
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 2 * var(--cn-gutter)));
+  max-width: none;
+  padding-inline: 0;
 }
 
 .hb-crumbs {
@@ -33,7 +92,7 @@ html { overflow-x: clip; }
   top: 136px;
   left: 0;
   right: 0;
-  width: min(1312px, calc(100% - 64px));
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -66,69 +125,6 @@ html { overflow-x: clip; }
 .hb-page .hb-bar-heading {
   font-size: clamp(36px, 4.45vw, 64px);
   line-height: 1.02;
-}
-
-.public-home .home-go-custom .home-go-custom-tile,
-.hb-page .hb-tiles > .hb-well {
-  aspect-ratio: 1 / 1;
-}
-
-.hb-page .hb-media-main,
-.hb-page .hb-carousel-photo,
-.hb-hardy .hh-model .hb-carousel-photo,
-.hb-grayboe .gh-umc-media .hb-carousel-photo,
-.hb-falcon .fh-media .hb-carousel-photo,
-.ib-white-slider .hb-carousel-photo {
-  aspect-ratio: 16 / 9;
-}
-
-.hb-page .hb-well img,
-.public-home .home-go-custom .home-go-custom-tile img {
-  object-fit: contain;
-  background: #f4f1ea;
-}
-
-/* Dark editorial columns (ARC XYLO, Coup de Grâce) are edge-to-edge cover photos on the same ink as the copy. */
-.hb-page .hb-gear.is-dark .hb-gear-media:not(:has(> .hb-media-panel)) {
-  gap: 8px;
-  background: #242722;
-}
-.hb-page .hb-gear.is-dark .hb-media-main:not(.hb-media-panel) {
-  aspect-ratio: 2 / 1;
-}
-.hb-page .hb-gear.is-dark .hb-tiles {
-  gap: 8px;
-}
-.hb-page .hb-well.is-cover,
-.hb-page .hb-well.is-cover img,
-.hb-page .hb-gear.is-dark .hb-well:not(.hb-media-panel):not(.is-contain):not(.hb-diagram) img {
-  object-fit: cover;
-  background: #242722;
-}
-.hb-page .hb-media-panel,
-.hb-page .hb-media-panel img {
-  object-fit: contain;
-  background: #fff;
-}
-.hb-well-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 12px;
-  text-align: center;
-  font-family: "CN Figma Sans", Inter, Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #b8baab;
-}
-
-.hb-page .hb-hero .hb-well img,
-.public-home .hf-hero img {
-  object-fit: cover;
-  background: #111814;
 }
 
 .usa-page .usa-setups li.is-duty {
@@ -173,7 +169,7 @@ html { overflow-x: clip; }
 }
 
 @media (max-width: 1100px) {
-  .wrap { width: min(1312px, calc(100% - 64px)); }
+  html { --cn-gutter: 40px; }
 }
 
 @media (max-width: 900px) {
@@ -186,16 +182,14 @@ html { overflow-x: clip; }
 }
 
 @media (max-width: 800px) {
+  html { --cn-gutter: 20px; }
   .wrap,
-  .hb-crumbs { width: calc(100% - 40px); }
-  .hb-page,
-  .public-home { --hb-pad: 20px; }
+  .hb-crumbs { width: calc(100% - 40px); max-width: none; }
 }
 
 @media (max-width: 480px) {
+  html { --cn-gutter: 18px; }
   .wrap,
   .hb-crumbs { width: calc(100% - 36px); }
-  .hb-page,
-  .public-home { --hb-pad: 18px; }
   .header-contact { display: none; }
 }

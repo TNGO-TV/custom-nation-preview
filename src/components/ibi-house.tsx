@@ -9,6 +9,7 @@ import {
   HouseWell,
   PhotoCarousel,
   SpecTabs,
+  TileRow,
   YouTubeCard,
   useHashScroll,
 } from "@/components/house-blocks";
@@ -101,6 +102,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           </div>
           <HouseWell img={ibiBarrels.hero} className="ib-barrels-hero" />
         </div>
+        <TileRow tiles={ibiBarrels.factory} cols={3} ratio="3 / 2" className="ib-factory" />
         <SpecTabs
           label="Barrel options and contours"
           tone="light"

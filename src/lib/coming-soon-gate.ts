@@ -6,6 +6,11 @@ export const COMING_SOON_ONLY = true;
  */
 export const PREVIEW_SITE =
   typeof import.meta.env !== "undefined" && import.meta.env.VITE_CN_PREVIEW === "1";
+/** Local screenshots only. Production builds have DEV false, so the wall stays up. */
+export const DEV_SHOW_SITE =
+  typeof import.meta.env !== "undefined" &&
+  import.meta.env.DEV === true &&
+  import.meta.env.VITE_CN_SHOW_SITE === "1";
 export const PUBLIC_CLIENT_LOGIN = true;
 /** Brand pages are launched (Jonathan, 11 Oct 2026): indexable and in the sitemap when the wall is off. */
 export const BRANDS_LIVE = true;

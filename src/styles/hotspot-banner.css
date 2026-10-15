@@ -38,9 +38,9 @@
 
 .hotspot-canvas {
   position: relative;
-  width: min(1440px, 100%);
+  width: min(100%, 1600px);
   margin-inline: auto;
-  background: transparent;
+  background: #111814;
   overflow: hidden;
 }
 
@@ -48,7 +48,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .hotspot-canvas-editor {

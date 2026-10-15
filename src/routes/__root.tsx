@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
+import { DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadPublishedContent } from "@/lib/published-content-loader";
 import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import { loadStaffPreview } from "@/lib/staff-preview";
@@ -12,7 +12,7 @@ const APP_NAME = "Custom Nation";
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     const staffPreview = await loadStaffPreview();
-    const showSite = PREVIEW_SITE || (import.meta.env.DEV && import.meta.env.VITE_CN_SHOW_SITE === "1");
+    const showSite = PREVIEW_SITE || DEV_SHOW_SITE;
     if (publicShouldNotFound(location.pathname)) throw notFound();
     if (publicShouldRedirect(location.pathname, Boolean(staffPreview) || showSite)) {
       throw redirect({

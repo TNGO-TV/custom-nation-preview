@@ -8,6 +8,15 @@ html { overflow-x: clip; }
   margin-inline: auto;
 }
 
+/* brand-content.css pins .wrap to 1180px with !important from 1200px up.
+   The approved frame is a 1312px column, so this wins. */
+@media (min-width: 1200px) {
+  .wrap {
+    width: min(1312px, calc(100% - 64px)) !important;
+    max-width: min(1312px, calc(100% - 64px)) !important;
+  }
+}
+
 .hb-page,
 .public-home {
   --hb-pad: max(24px, calc((100vw - 1312px) / 2));
@@ -21,7 +30,7 @@ html { overflow-x: clip; }
 .hb-crumbs {
   position: absolute;
   z-index: 40;
-  top: 118px;
+  top: 136px;
   left: 0;
   right: 0;
   width: min(1312px, calc(100% - 64px));

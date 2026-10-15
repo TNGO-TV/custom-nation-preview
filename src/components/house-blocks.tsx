@@ -60,9 +60,45 @@ function LoopVideo({ src, poster, label }: { src: string; poster: string | null;
   );
 }
 
+const IMAGE_SIZES = "(max-width: 800px) 100vw, 960px";
+
+/** Responsive picture: AVIF and WebP candidates when the build has them, lazy unless it is the first paint. */
+export function ResponsiveImg({
+  src,
+  alt,
+  eager,
+  width,
+  height,
+}: {
+  src: string;
+  alt: string;
+  eager?: boolean;
+  width?: number;
+  height?: number;
+}) {
+  const variant = SRCSET[src];
+  const file = variant?.src || src;
+  return (
+    <picture>
+      {variant?.avif ? <source type="image/avif" srcSet={variant.avif} sizes={IMAGE_SIZES} /> : null}
+      {variant?.webp ? <source type="image/webp" srcSet={variant.webp} sizes={IMAGE_SIZES} /> : null}
+      <img
+        src={encodeURI(file)}
+        alt={alt}
+        width={width ?? variant?.width}
+        height={height ?? variant?.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={eager ? "high" : undefined}
+      />
+    </picture>
+  );
+}
+
 /** A picture slot of fixed shape. Empty slots hold their space until the file arrives. */
 export function HouseWell({ img, className, eager }: { img: HouseImg; className?: string; eager?: boolean }) {
-  const cls = ["hb-well", img.fit === "contain" ? "is-contain" : "", className ?? ""].filter(Boolean).join(" ");
+  const fit = img.fit === "cover" ? "is-cover" : img.fit === "contain" ? "is-contain" : "";
+  const cls = ["hb-well", fit, className ?? ""].filter(Boolean).join(" ");
   if (img.video) {
     return (
       <span className={cls}>
@@ -72,24 +108,9 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
   }
   // No photo yet: show nothing rather than an empty grey box on a public page.
   if (!img.src) return null;
-  const variant = SRCSET[img.src];
-  const src = variant?.src || img.src;
-  const sizes = "(max-width: 800px) 100vw, 960px";
   return (
     <span className={cls}>
-      <picture>
-        {variant?.avif ? <source type="image/avif" srcSet={variant.avif} sizes={sizes} /> : null}
-        {variant?.webp ? <source type="image/webp" srcSet={variant.webp} sizes={sizes} /> : null}
-        <img
-          src={encodeURI(src)}
-          alt={img.alt}
-          width={variant?.width}
-          height={variant?.height}
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={eager ? "high" : undefined}
-        />
-      </picture>
+      <ResponsiveImg src={img.src} alt={img.alt} eager={eager} />
     </span>
   );
 }
@@ -101,7 +122,7 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
  */
 export function RichCopy({ text, className }: { text: string; className?: string }) {
   const blocks = text
-    .replace(/​/g, "")
+    .replace(/\u200b/g, "")
     .split(/\n\s*\n/)
     .map((b) => b.trim())
     .filter(Boolean);
@@ -317,29 +338,86 @@ export function SpecTabs({ tabs, tone = "dark", label }: { tabs: readonly SpecTa
   );
 }
 
-export function PhotoCarousel({ slides, label }: { slides: readonly HouseImg[]; label: string }) {
+export type HouseSlide = HouseImg & { caption?: string; colour?: string };
+
+/**
+ * One carousel for every brand page.
+ * `overlay` puts the arrows on the photo. `strip` puts the caption and arrows in a row under it,
+ * with optional colour swatches (VOERE).
+ */
+export function PhotoCarousel({
+  slides,
+  label,
+  variant = "overlay",
+  swatches = false,
+}: {
+  slides: readonly HouseSlide[];
+  label: string;
+  variant?: "overlay" | "strip";
+  swatches?: boolean;
+}) {
   const [i, setI] = useState(0);
   const n = slides.length;
   if (!n) return null;
   const go = (d: number) => setI((c) => (c + d + n) % n);
+  const slide = slides[i];
+  const previous = (
+    <button type="button" className="hb-carousel-arrow is-prev" aria-label="Previous photo" onClick={() => go(-1)}>
+      <ChevronLeft size={16} aria-hidden="true" />
+    </button>
+  );
+  const next = (
+    <button type="button" className="hb-carousel-arrow is-next" aria-label="Next photo" onClick={() => go(1)}>
+      <ChevronRight size={16} aria-hidden="true" />
+    </button>
+  );
   return (
-    <div className="hb-carousel" role="region" aria-roledescription="carousel" aria-label={label}>
+    <div className={`hb-carousel${variant === "strip" ? " is-strip" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="hb-carousel-frame">
-        <HouseWell img={slides[i]} className="hb-carousel-photo" eager={i === 0} />
-        {n > 1 ? (
+        <HouseWell img={slide} className="hb-carousel-photo" eager={i === 0} />
+        {variant === "overlay" && n > 1 ? (
           <>
-            <button type="button" className="hb-carousel-arrow is-prev" aria-label="Previous photo" onClick={() => go(-1)}>
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="hb-carousel-arrow is-next" aria-label="Next photo" onClick={() => go(1)}>
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
+            {previous}
+            {next}
           </>
         ) : null}
       </div>
-      <p className="hb-carousel-count" aria-live="polite">
-        {i + 1} / {n}
-      </p>
+      {variant === "strip" ? (
+        <div className="hb-carousel-controls">
+          <p className="hb-carousel-caption" aria-live="polite">
+            {slide.caption}
+          </p>
+          {n > 1 ? (
+            <p className="hb-carousel-count">
+              {previous}
+              <span>
+                {i + 1} / {n}
+              </span>
+              {next}
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p className="hb-carousel-count" aria-live="polite">
+          {i + 1} / {n}
+        </p>
+      )}
+      {swatches ? (
+        <div className="hb-carousel-swatches" role="group" aria-label={`${label} colours`}>
+          {slides.map((item, index) => (
+            <button
+              key={item.src ?? index}
+              type="button"
+              className={index === i ? "is-active" : undefined}
+              aria-pressed={index === i}
+              onClick={() => setI(index)}
+            >
+              <span className="hb-carousel-swatch">{item.src ? <ResponsiveImg src={item.src} alt="" /> : null}</span>
+              <span className="hb-carousel-swatch-label">{item.colour}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -347,15 +425,18 @@ export function PhotoCarousel({ slides, label }: { slides: readonly HouseImg[]; 
 export function TileRow({ tiles, cols, ratio, className }: { tiles: readonly HouseImg[]; cols: number; ratio: string; className?: string }) {
   const shown = tiles.filter((t) => Boolean(t.src));
   if (!shown.length) return null;
+  const square = ratio.replace(/\s/g, "") === "1/1";
   return (
-    <div
-      className={["hb-tiles", `is-cols-${cols}`, className ?? ""].filter(Boolean).join(" ")}
+    <ul
+      className={["hb-tiles", `is-cols-${cols}`, square ? "is-square" : "", className ?? ""].filter(Boolean).join(" ")}
       style={{ ["--ratio" as string]: ratio }}
     >
       {shown.map((t, k) => (
-        <HouseWell key={`${t.src}-${k}`} img={t} />
+        <li key={`${t.src}-${k}`}>
+          <HouseWell img={t} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -448,7 +529,7 @@ export function GearBand({
   label,
   className,
 }: {
-  tone: "dark" | "white" | "light";
+  tone: "dark" | "white" | "light" | "split";
   flip?: boolean;
   copy: ReactNode;
   media: ReactNode;

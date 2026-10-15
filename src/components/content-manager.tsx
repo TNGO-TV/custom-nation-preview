@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Check,
   FileText,
@@ -398,7 +398,7 @@ export function ContentManager() {
         ) : (
           <button className="button red small" type="button" onClick={() => setEditor(newRecord(section === "banner" ? "hotspot-banner" : section))}>
             <Plus size={16} />
-            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "article" ? "article" : section === "banner" ? "banner" : "special"}
+            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "banner" ? "banner" : "special"}
           </button>
         )}
       </div>

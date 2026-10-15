@@ -29,6 +29,7 @@ const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
   actions: { src: "/images/heroes/gc-actions-hero.jpg", alt: "American Rifle Company chassis rifles on a tripod in the field" },
   barrels: { src: "/images/heroes/gc-barrels-hero.jpg", alt: "Row of fluted precision rifle barrels" },
   specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
+  builds: { src: "/images/heroes/specials-hero-rock.jpg", alt: "A complete Custom Nation rifle build" },
 };
 export const GO_CUSTOM_HERO = HERO;
 const WHATSAPP = "https://wa.me/27839224211";
@@ -56,6 +57,11 @@ const HOW: Record<GoCustomKind, Array<[string, string]>> = {
   specials: [
     ["Choose a special", "Barreled actions on special."],
     ["Add your trigger", "TriggerTech or Timney, single or two stage."],
+    ["We price it by hand", "Your quotation arrives in your client space."],
+  ],
+  builds: [
+    ["Choose your build", "A complete rifle around one of our partner chassis or stocks."],
+    ["Set your options", "Stock, colour, barrel and trigger."],
     ["We price it by hand", "Your quotation arrives in your client space."],
   ],
 };

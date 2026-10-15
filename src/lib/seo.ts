@@ -124,7 +124,7 @@ function encodeSrcSet(value: string) {
 /** Preload the hero the browser will paint, including the AVIF/WebP srcset. */
 export function imagePreloadLink(src: string) {
   const variant = SRCSET[src];
-  const imageSrcSet = [variant?.avif, variant?.webp].filter(Boolean).map(encodeSrcSet).join(", ");
+  const imageSrcSet = [variant?.avif, variant?.webp].filter((value): value is string => Boolean(value)).map(encodeSrcSet).join(", ");
   return {
     rel: "preload" as const,
     as: "image" as const,

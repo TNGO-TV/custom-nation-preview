@@ -31,24 +31,7 @@
 .hb-page .vh-model-title { margin: 0; font-family: var(--hb-display); font-weight: 600; font-size: 26px; line-height: 1.1; color: #111814; }
 .hb-page .vh-model-body { margin: 0; font-size: 16px; line-height: 1.6; color: var(--hb-muted); }
 
-.vh-slider { display: grid; gap: 12px; min-width: 0; }
-.vh-slider-photo { aspect-ratio: 624 / 338; background: #fff; }
-.vh-slider-photo img { object-fit: contain; }
-.vh-slider-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.hb-page .vh-slider-caption { margin: 0; font-size: 13px; font-weight: 600; color: #111814; }
-.hb-page .vh-slider-count { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--hb-muted); }
-.hb-page .vh-slider-count button {
-  display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--hb-index);
-  border-radius: 50%; background: #fff; color: #111814; cursor: pointer;
-}
-.hb-page .vh-slider-count button:hover { border-color: var(--hb-red); color: var(--hb-red); }
-.vh-colours { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.vh-colours button { display: grid; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
-.vh-colour-photo { display: block; aspect-ratio: 3 / 1; border: 1px solid var(--hb-index); background: #fff; }
-.vh-colour-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.vh-colours button.is-active .vh-colour-photo { border: 2px solid var(--hb-red); }
-.vh-colour-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hb-muted); }
-.vh-colours button.is-active .vh-colour-label { color: #111814; }
+.hb-voere .hb-carousel.is-strip .hb-carousel-photo { aspect-ratio: 624 / 338; background: #fff; }
 
 .vh-specs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
 .vh-spec-column { display: grid; gap: 12px; align-content: start; }
@@ -58,9 +41,6 @@
 .vh-spec-column ul ul { margin-top: 4px; }
 .vh-spec-column strong { font-weight: 600; color: #111814; }
 
-.hb-voere .vh-tiles.is-cols-3 { --cols: 3; }
-.hb-voere .vh-tiles.is-cols-5 { --cols: 5; }
-.hb-voere .vh-tiles { gap: 24px; }
 .hb-voere .vh-tiles .hb-well { background: #fff; }
 
 /* hunting */
@@ -83,5 +63,5 @@
   .hb-page .vh-strip h2 { font-size: 40px; }
   .vh-model-copy .hb-bar-heading { font-size: 40px; }
   .hb-voere .vh-tiles.is-cols-5, .hb-voere .vh-tiles.is-cols-3 { --cols: 2; }
-  .hb-voere .vh-tiles { gap: 12px; }
+  .hb-page.hb-voere .vh-tiles.is-square { --tile-gap: 12px; }
 }

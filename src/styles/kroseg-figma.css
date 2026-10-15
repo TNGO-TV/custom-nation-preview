@@ -15,14 +15,15 @@
 /* Leading technology (308:306): three 624×195 photos, 24px apart, inset 64px from the frame. */
 .kh-verticals {
   display: grid;
-  gap: 24px;
+  gap: var(--cn-gap-24);
   align-content: center;
   box-sizing: border-box;
   width: min(720px, 100%);
   height: 100%;
   padding: 88px 32px 88px 0;
 }
-.kh-verticals img { width: 100%; aspect-ratio: 624 / 195; object-fit: cover; display: block; }
+.kh-verticals picture { display: block; min-width: 0; }
+.kh-verticals img { width: 100%; height: auto; aspect-ratio: 624 / 195; object-fit: contain; display: block; }
 
 .kh-models { background: #fff; padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
 .kh-models-col { display: grid; gap: 40px; }
@@ -31,11 +32,10 @@
 .hb-page .kh-model h3 { margin: 0; font-size: 26px; text-transform: uppercase; color: #111814; }
 /* Visible model block: Slider instances are 624×338.4. Prices stay off the page. */
 .hb-kroseg .kh-model .hb-carousel-photo { background: #fff; aspect-ratio: 624 / 338.4; width: min(624px, 100%); }
-.hb-kroseg .kh-model .hb-carousel-photo img { position: absolute; inset: 0; object-fit: cover; }
 .hb-kroseg .kh-model .hb-carousel { width: min(624px, 100%); }
 .hb-page .kh-actions-intro { margin: 0 0 16px; font-family: var(--hb-display); font-weight: 600; font-size: 30px; line-height: 1.1; color: #111814; }
 .kh-actions { list-style: none; margin: 0 0 40px; padding: 0; }
-.kh-actions li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: center; padding: 20px 0; border-top: 1px solid var(--hb-index); }
+.kh-actions li { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--cn-gap-24); align-items: center; padding: 20px 0; border-top: 1px solid var(--hb-index); }
 .kh-actions li:last-child { border-bottom: 1px solid var(--hb-index); }
 .kh-actions img { width: 180px; height: 64px; object-fit: contain; }
 .hb-page .kh-actions p { margin: 0; font-size: 15px; color: var(--hb-muted); }

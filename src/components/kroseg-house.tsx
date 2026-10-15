@@ -9,6 +9,7 @@ import {
   HouseOverview,
   HousePageIndex,
   PhotoCarousel,
+  ResponsiveImg,
   useHashScroll,
 } from "@/components/house-blocks";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
@@ -247,7 +248,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
         media={
           <div className="kh-verticals">
             {VERTICALS.map((photo) => (
-              <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+              <ResponsiveImg key={photo.src} src={photo.src} alt={photo.alt} />
             ))}
           </div>
         }
@@ -268,7 +269,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
           <ul className="kh-actions">
             {ACTIONS.map((action) => (
               <li key={action.src}>
-                <img src={action.src} alt={action.alt} loading="lazy" decoding="async" />
+                <ResponsiveImg src={action.src} alt={action.alt} />
                 <p>{action.caption}</p>
               </li>
             ))}

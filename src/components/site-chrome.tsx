@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
@@ -32,6 +32,7 @@ type LinkProps = {
   "aria-label"?: string;
   tabIndex?: number;
   onClick?: () => void;
+  style?: CSSProperties;
 };
 
 export function Link({ href, to, onClick, ...rest }: LinkProps) {

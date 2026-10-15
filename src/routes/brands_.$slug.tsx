@@ -10,10 +10,10 @@ import { IbiHouse } from "@/components/ibi-house";
 import { KrosegHouse } from "@/components/kroseg-house";
 import { MdtHouse } from "@/components/mdt-house";
 import { VoereHouse } from "@/components/voere-house";
-import { salesFor } from "@/lib/brand-sales";
+import { seoForBrand } from "@/lib/brand-seo";
 import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
-import { pageHead } from "@/lib/seo";
-import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
+import { BRANDS_LIVE, COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { pageHead, productJsonLd } from "@/lib/seo";
 
 /** Short aliases → canonical exclusive brand slugs (no invented pages). */
 const BRAND_SLUG_ALIASES: Record<string, string> = {
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/brands_/$slug")({
   loader: ({ params, context }) => {
     const aliasTarget = BRAND_SLUG_ALIASES[params.slug];
     if (aliasTarget) {
-      throw redirect({ to: "/brands/$slug", params: { slug: aliasTarget } });
+      throw redirect({ to: "/brands/$slug", params: { slug: aliasTarget }, statusCode: 301 });
     }
     const published = context.publishedContent?.brands ?? [];
     const brand =
@@ -54,13 +54,25 @@ export const Route = createFileRoute("/brands_/$slug")({
   },
   head: ({ loaderData }) => {
     const brand = loaderData?.brand;
-    const sales = brand ? salesFor(brand.slug) : undefined;
-    return pageHead(
-      `${brand?.name ?? "Brand"} | Custom Nation`,
-      sales?.description ?? brand?.description ?? "",
-      `/brands/${brand?.slug ?? ""}`,
-      { index: BRANDS_LIVE },
-    );
+    const seo = brand ? seoForBrand(brand.slug) : undefined;
+    const title = seo?.title || `${brand?.name ?? "Brand"} rifles in South Africa | Custom Nation`;
+    const description = seo?.description || brand?.description || "Custom Nation represents this maker in South Africa. Ask the house for a quote.";
+    const path = `/brands/${brand?.slug ?? ""}`;
+    const image = seo?.image || brand?.heroImage;
+    return pageHead(title, description, path, {
+      index: !COMING_SOON_ONLY && BRANDS_LIVE,
+      image,
+      imageAlt: brand ? `${brand.name} at Custom Nation` : title,
+      lcp: seo?.lcp,
+      crumbs: [
+        { name: "Home", path: "/" },
+        { name: "Brands", path: "/brands" },
+        { name: brand?.name ?? "Brand", path },
+      ],
+      jsonLd: brand
+        ? [productJsonLd({ name: brand.name, description, image, brand: brand.name, path })]
+        : [],
+    });
   },
   component: BrandPage,
 });
@@ -72,6 +84,13 @@ function BrandPage() {
   return (
     <>
       <SiteHeader overlay />
+      <nav className="hb-crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/brands">Brands</a>
+        <span aria-hidden="true">/</span>
+        <span>{brand.name}</span>
+      </nav>
       <House brand={brand} />
       <SiteFooter />
     </>

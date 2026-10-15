@@ -9,7 +9,6 @@ import {
   HouseHero,
   HouseNewsletter,
   HousePageIndex,
-  PhotoCarousel,
   SpecTabs,
   useHashScroll,
 } from "@/components/house-blocks";
@@ -36,10 +35,12 @@ import type { Brand } from "@/lib/catalogue";
 
 /** Hardy Rifle — Figma "Hardy Rifle • Desktop — DRAFT (MDT template)" (311:306), 11 Oct 2026. */
 
-function ModelBand({ model, tone }: { model: HardyModel; tone: "white" | "light" }) {
-  const slides = model.photos.map((frame) => ({ src: frame.src ?? null, alt: model.headline, fit: "contain" as const }));
+function ModelBand({ model, tone, mediaLeft = false }: { model: HardyModel; tone: "white" | "light"; mediaLeft?: boolean }) {
+  const photos = model.photos.filter((frame) => frame.src);
+  const banner = photos[0];
+  const tiles = photos.slice(1, 5);
   return (
-    <section id={model.id} className={`hh-model is-${tone}`} aria-label={model.headline}>
+    <section id={model.id} className={`hh-model is-${tone}${mediaLeft ? " is-media-left" : ""}`} aria-label={model.headline}>
       <div className="hh-model-copy">
         <img className="hh-model-logo" src={encodeURI(model.logo)} alt="" aria-hidden="true" loading="lazy" decoding="async" {...hardyImageSize(model.logo)} />
         <BarHeading>{model.headline}</BarHeading>
@@ -62,27 +63,40 @@ function ModelBand({ model, tone }: { model: HardyModel; tone: "white" | "light"
         ) : null}
       </div>
       <div className="hh-model-media">
-        <PhotoCarousel slides={slides} label={`${model.headline} photos`} />
+        {banner?.src ? (
+          <div className="hh-lifestyle">
+            <img className="hh-lifestyle-banner" src={encodeURI(banner.src)} alt={model.headline} width={624} height={400} />
+            {tiles.length ? (
+              <div className="hh-lifestyle-tiles">
+                {tiles.map((frame) => (
+                  <img key={frame.src} src={encodeURI(frame.src!)} alt="" width={304} height={228} />
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      <div className="hh-specs">
-        <p className="hh-label">SPECIFICATIONS</p>
-        <dl>
-          {model.specs.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
+      <div className="hh-model-facts">
+        <div className="hh-specs">
+          <p className="hh-label">SPECIFICATIONS</p>
+          <dl>
+            {model.specs.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="hh-features">
+          <p className="hh-label">FEATURES</p>
+          {model.features.map((feature) => (
+            <article key={feature.title}>
+              <h4>{feature.title}</h4>
+              <p>{feature.body}</p>
+            </article>
           ))}
-        </dl>
-      </div>
-      <div className="hh-features">
-        <p className="hh-label">FEATURES</p>
-        {model.features.map((feature) => (
-          <article key={feature.title}>
-            <h4>{feature.title}</h4>
-            <p>{feature.body}</p>
-          </article>
-        ))}
+        </div>
       </div>
     </section>
   );
@@ -320,7 +334,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
       </section>
       {hardyModels.map((model, index) => (
         <div key={model.id}>
-          <ModelBand model={model} tone={index % 2 === 0 ? "white" : "light"} />
+          <ModelBand model={model} tone={index % 2 === 0 ? "white" : "light"} mediaLeft={index % 2 === 1} />
           {model.id === "hybrid" ? (
             <figure className="hh-banner">
               <img src={encodeURI(hardyHybridBanner)} alt="Hardy Hybrid" loading="lazy" decoding="async" {...hardyImageSize(hardyHybridBanner)} />

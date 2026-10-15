@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
+import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
 import { useComingSoon } from "@/lib/use-coming-soon";
-import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 
 export const SITE_SOCIALS = [
@@ -32,6 +32,7 @@ type LinkProps = {
   "aria-label"?: string;
   tabIndex?: number;
   onClick?: () => void;
+  style?: CSSProperties;
 };
 
 export function Link({ href, to, onClick, ...rest }: LinkProps) {
@@ -142,24 +143,22 @@ const launchNavigation: NavItem[] = [
   ourBrands,
   goCustom,
   ...(SHOW_ACCESSORIES ? [accessories] : []),
+  { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
   connect,
 ];
 
-const footerLinks = (comingSoon: boolean) => comingSoon
-  ? [
-      { label: "Our Brands", href: "/brands" },
-      { label: "Build Your Rifle", href: "/customise" },
-      { label: "SA-USA", href: "/usa" },
-    ]
-  : [
-      { label: "Our Brands", href: "/brands" },
-      { label: "Specials", href: "/specials" },
-      { label: "Build Your Rifle", href: "/customise" },
-      { label: "SA-USA", href: "/usa" },
-      { label: "Connect", href: "/contact" },
-    ];
+const footerExplore = [
+  ...ourBrands.children!.map((item) => ({ label: item.label, href: item.href })),
+  ...goCustom.children!.map((item) => ({ label: item.label, href: item.href })),
+  { label: "Specials", href: "/specials" },
+  { label: "Build Your Rifle", href: "/customise" },
+  { label: "SA-USA", href: "/usa" },
+  { label: "News", href: "/news" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+];
 
 function navActive(path: string, href?: string, children?: { href: string }[]) {
   if (
@@ -256,13 +255,16 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
-            {!comingSoon ? (
+            <Link href="/contact" className="button header-contact">
+              Get in touch →
+            </Link>
+            {PUBLIC_CLIENT_LOGIN ? (
               <Link
                 href="/account"
                 className="portal-link"
                 aria-label="Client login"
               >
-                <span>Client Login</span>
+                <span>Client login</span>
               </Link>
             ) : null}
             <Dialog.Trigger asChild>
@@ -323,9 +325,12 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                   </Link>
                 ),
               )}
-              {!comingSoon ? (
+              <Link href="/contact" className="button header-contact" onClick={() => setOpen(false)}>
+                Get in touch →
+              </Link>
+              {PUBLIC_CLIENT_LOGIN ? (
                 <Link href="/account" onClick={() => setOpen(false)}>
-                  Client Login
+                  Client login
                 </Link>
               ) : null}
             </nav>
@@ -339,7 +344,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
 export function SiteFooter() {
   const comingSoon = useComingSoon();
-  const footerExplore = footerLinks(comingSoon);
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
@@ -374,12 +378,11 @@ export function SiteFooter() {
           <FooterContacts />
           <SiteSocials />
           <SisterSites />
-          {!comingSoon ? <NewsletterSignup compact /> : null}
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <span>Part of The Tactical Nation, Inc.</span>
+        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
         <LegalFooterLinks />
       </div>
     </footer>

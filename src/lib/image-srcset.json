@@ -1,0 +1,463 @@
+{
+  "/images/heroes/newsletter-project-x.jpg": {
+    "src": "/images/_resp/heroes__newsletter-project-x-1280.webp",
+    "width": 2560,
+    "height": 800,
+    "webp": "/images/_resp/heroes__newsletter-project-x-2560.webp 2560w, /images/_resp/heroes__newsletter-project-x-1920.webp 1920w, /images/_resp/heroes__newsletter-project-x-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__newsletter-project-x-2560.avif 2560w, /images/_resp/heroes__newsletter-project-x-1920.avif 1920w"
+  },
+  "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-lifestyle-0G7A2874.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-Sand1-24.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-Sand1-24-1280.webp",
+    "width": 1920,
+    "height": 3740,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-Sand1-24-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-Sand1-24-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-Sand1-24-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-carbon-hunter-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-carbon-hunter-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-carbon-hunter-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hardy__hardy-rifle-project-x-carbon-hunter-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-carbon-hunter-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-hybrid-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1182,
+    "webp": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hardy__hardy-rifle-hybrid-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-custom-nation-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/S10i-Leaves-LG400.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__S10i-Leaves-LG400-1280.webp",
+    "width": 1920,
+    "height": 1238,
+    "webp": "/images/_resp/brands__falcon__endura__S10i-Leaves-LG400-1920.webp 1920w, /images/_resp/brands__falcon__endura__S10i-Leaves-LG400-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__S10i-Leaves-LG400-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1278,
+    "webp": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hardy__hardy-rifle-project-x-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-custom-nation-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/S10i-Snow-LG400.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__S10i-Snow-LG400-1280.webp",
+    "width": 1743,
+    "height": 1326,
+    "webp": "/images/_resp/brands__falcon__endura__S10i-Snow-LG400-1920.webp 1920w, /images/_resp/brands__falcon__endura__S10i-Snow-LG400-1280.webp 1280w"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-project-x-hunter-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-hunter-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-hunter-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hardy__hardy-rifle-project-x-hunter-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hardy-rifle-project-x-hunter-custom-nation-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/1000002526-Reduced-copy.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__1000002526-Reduced-copy-1280.webp",
+    "width": 1920,
+    "height": 1440,
+    "webp": "/images/_resp/brands__falcon__s40i__1000002526-Reduced-copy-1920.webp 1920w, /images/_resp/brands__falcon__s40i__1000002526-Reduced-copy-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__1000002526-Reduced-copy-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/Point2-Mil-Grid-Bahnschrift-Heavy.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1920.webp 1920w, /images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/IMG_6469.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__IMG_6469-1280.webp",
+    "width": 1920,
+    "height": 2560,
+    "webp": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.webp 1920w, /images/_resp/brands__falcon__s40i__IMG_6469-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/IMG_6473.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__IMG_6473-1280.webp",
+    "width": 1920,
+    "height": 2560,
+    "webp": "/images/_resp/brands__falcon__s40i__IMG_6473-1920.webp 1920w, /images/_resp/brands__falcon__s40i__IMG_6473-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__IMG_6473-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Left.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Left-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Left-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Kit-Stock-copy.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Metal-Flips-Stock.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-Stock-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-Stock-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Metal-Flips-Stock-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-Stock-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Metal-Flips.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Metal-Flips-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Promo-Hoya-Left.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Left-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Left-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Left-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Left-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Promo-Hoya-Right.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Right-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Right-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Right-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Promo-Hoya-Right-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Promo-Point-2-MRAD-Grid.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Promo-Point-2-MRAD-Grid-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Promo-Point-2-MRAD-Grid-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Promo-Point-2-MRAD-Grid-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Promo-Point-2-MRAD-Grid-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Rear.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Rear-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Rear-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Rear-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Rear-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Right.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Right-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Right-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Right-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Right-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Stock-Rear.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Stock-Rear-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Stock-Rear-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Stock-Rear-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Stock-Rear-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Stock-Shade.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Stock-Shade-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Stock-Shade-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Stock-Shade-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Stock-Shade-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Stock.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Stock-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Stock-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Stock-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Stock-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Top.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Top-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Top-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Top-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Top-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Zero-Stop.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Zero-Stop-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Zero-Stop-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Zero-Stop-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Zero-Stop-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-ZeroStop-Installed-Stock.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-ZeroStop-Installed-Stock-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-ZeroStop-Installed-Stock-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-ZeroStop-Installed-Stock-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-ZeroStop-Installed-Stock-1920.avif 1920w"
+  },
+  "/images/brands/hardy/hybrid/2Q7A9538.jpg": {
+    "src": "/images/_resp/brands__hardy__hybrid__2Q7A9538-1280.webp",
+    "width": 1920,
+    "height": 1182,
+    "webp": "/images/_resp/brands__hardy__hybrid__2Q7A9538-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__2Q7A9538-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__hybrid__2Q7A9538-1920.avif 1920w"
+  },
+  "/images/brands/hardy/hybrid/2Q7A9587.jpg": {
+    "src": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.avif 1920w"
+  },
+  "/images/brands/hardy/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg": {
+    "src": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x/20241014-DSC_5789.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x__20241014-DSC_5789-1280.webp",
+    "width": 1920,
+    "height": 1278,
+    "webp": "/images/_resp/brands__hardy__project-x__20241014-DSC_5789-1920.webp 1920w, /images/_resp/brands__hardy__project-x__20241014-DSC_5789-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x__20241014-DSC_5789-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x/PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x__PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION-1280.webp",
+    "width": 1920,
+    "height": 1278,
+    "webp": "/images/_resp/brands__hardy__project-x__PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION-1920.webp 1920w, /images/_resp/brands__hardy__project-x__PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x__PROJECT-X-300-PRC-TAKE-6-CUSTOM-NATION-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x/DSC_3022.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x__DSC_3022-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x__DSC_3022-1920.webp 1920w, /images/_resp/brands__hardy__project-x__DSC_3022-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x__DSC_3022-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x/project-x-take-6-custom-nation-tactical-nation.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x__project-x-take-6-custom-nation-tactical-nation-1280.webp",
+    "width": 1920,
+    "height": 1020,
+    "webp": "/images/_resp/brands__hardy__project-x__project-x-take-6-custom-nation-tactical-nation-1920.webp 1920w, /images/_resp/brands__hardy__project-x__project-x-take-6-custom-nation-tactical-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x__project-x-take-6-custom-nation-tactical-nation-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1-1920.webp 1920w, /images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2-1920.webp 1920w, /images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-2-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-carbon-hunter/project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1920.webp 1920w, /images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-carbon-hunter__project-x-carbon-hunter-take-6-custom-nation-tactical-nation-2026-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-294.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-294-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-294-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-294-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-294-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-342.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-342-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-342-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-342-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-342-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-348.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-348-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-348-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-348-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-348-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/CamHenderson_GohuntNZ_2025-389.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-389-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-389-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-389-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__CamHenderson_GohuntNZ_2025-389-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/hadry-rilfe-project-hunter-custom-nation.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1920.avif 1920w"
+  },
+  "/images/configurator/ac-01-american-rifle-company.png": {
+    "src": "/images/_resp/configurator__ac-01-american-rifle-company-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__ac-01-american-rifle-company-1920.webp 1920w, /images/_resp/configurator__ac-01-american-rifle-company-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__ac-01-american-rifle-company-1920.avif 1920w"
+  },
+  "/images/configurator/ac-03-hst-tecnik-germany.png": {
+    "src": "/images/_resp/configurator__ac-03-hst-tecnik-germany-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__ac-03-hst-tecnik-germany-1920.webp 1920w, /images/_resp/configurator__ac-03-hst-tecnik-germany-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__ac-03-hst-tecnik-germany-1920.avif 1920w"
+  },
+  "/images/brands/hardy/project-x-hunter/hardy-rifle-project-x-hunter-custom-nation.jpg": {
+    "src": "/images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1920.avif 1920w"
+  },
+  "/images/configurator/br-02-lothar-walther.png": {
+    "src": "/images/_resp/configurator__br-02-lothar-walther-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__br-02-lothar-walther-1920.webp 1920w, /images/_resp/configurator__br-02-lothar-walther-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__br-02-lothar-walther-1920.avif 1920w"
+  },
+  "/images/configurator/ac-04-terminus-actions.png": {
+    "src": "/images/_resp/configurator__ac-04-terminus-actions-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__ac-04-terminus-actions-1920.webp 1920w, /images/_resp/configurator__ac-04-terminus-actions-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__ac-04-terminus-actions-1920.avif 1920w"
+  },
+  "/images/configurator/ac-05-lone-peak-arms.png": {
+    "src": "/images/_resp/configurator__ac-05-lone-peak-arms-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.webp 1920w, /images/_resp/configurator__ac-05-lone-peak-arms-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.avif 1920w"
+  },
+  "/images/configurator/gb-01-grayboe-flagstaff.png": {
+    "src": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.webp 1920w, /images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.avif 1920w"
+  },
+  "/images/configurator/gb-02-grayboe-halo.png": {
+    "src": "/images/_resp/configurator__gb-02-grayboe-halo-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-02-grayboe-halo-1920.webp 1920w, /images/_resp/configurator__gb-02-grayboe-halo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-02-grayboe-halo-1920.avif 1920w"
+  },
+  "/images/configurator/gb-03-grayboe-phoenix-2.png": {
+    "src": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.webp 1920w, /images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.avif 1920w"
+  },
+  "/images/configurator/gb-04-grayboe-core.png": {
+    "src": "/images/_resp/configurator__gb-04-grayboe-core-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-04-grayboe-core-1920.webp 1920w, /images/_resp/configurator__gb-04-grayboe-core-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-04-grayboe-core-1920.avif 1920w"
+  },
+  "/images/configurator/tr-01-triggertech-triggers.png": {
+    "src": "/images/_resp/configurator__tr-01-triggertech-triggers-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.webp 1920w, /images/_resp/configurator__tr-01-triggertech-triggers-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.avif 1920w"
+  },
+  "/images/configurator/tr-02-timney-triggers.png": {
+    "src": "/images/_resp/configurator__tr-02-timney-triggers-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tr-02-timney-triggers-1920.webp 1920w, /images/_resp/configurator__tr-02-timney-triggers-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tr-02-timney-triggers-1920.avif 1920w"
+  },
+  "/images/configurator/tr-03-bix-n-andy-triggers.png": {
+    "src": "/images/_resp/configurator__tr-03-bix-n-andy-triggers-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tr-03-bix-n-andy-triggers-1920.webp 1920w, /images/_resp/configurator__tr-03-bix-n-andy-triggers-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tr-03-bix-n-andy-triggers-1920.avif 1920w"
+  },
+  "/images/hardy-media/8b10a8_8767662b916444a982c271e26e02e730~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__8b10a8_8767662b916444a982c271e26e02e730~mv2-1280.webp",
+    "width": 1920,
+    "height": 1662,
+    "webp": "/images/_resp/hardy-media__8b10a8_8767662b916444a982c271e26e02e730~mv2-1920.webp 1920w, /images/_resp/hardy-media__8b10a8_8767662b916444a982c271e26e02e730~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__8b10a8_8767662b916444a982c271e26e02e730~mv2-1920.avif 1920w"
+  },
+  "/images/hardy-media/8b10a8_58db20db245a4d6db53ab2d2f3b5e2b4~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__8b10a8_58db20db245a4d6db53ab2d2f3b5e2b4~mv2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/hardy-media__8b10a8_58db20db245a4d6db53ab2d2f3b5e2b4~mv2-1920.webp 1920w, /images/_resp/hardy-media__8b10a8_58db20db245a4d6db53ab2d2f3b5e2b4~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__8b10a8_58db20db245a4d6db53ab2d2f3b5e2b4~mv2-1920.avif 1920w"
+  },
+  "/images/hardy-media/8b10a8_8b594573f82142d09f3b42fb01c5a7f0~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__8b10a8_8b594573f82142d09f3b42fb01c5a7f0~mv2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/hardy-media__8b10a8_8b594573f82142d09f3b42fb01c5a7f0~mv2-1920.webp 1920w, /images/_resp/hardy-media__8b10a8_8b594573f82142d09f3b42fb01c5a7f0~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__8b10a8_8b594573f82142d09f3b42fb01c5a7f0~mv2-1920.avif 1920w"
+  },
+  "/images/hardy-media/8b10a8_c8dd55f2c598407aa0b46bc55563f4cb~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__8b10a8_c8dd55f2c598407aa0b46bc55563f4cb~mv2-1280.webp",
+    "width": 1920,
+    "height": 1160,
+    "webp": "/images/_resp/hardy-media__8b10a8_c8dd55f2c598407aa0b46bc55563f4cb~mv2-1920.webp 1920w, /images/_resp/hardy-media__8b10a8_c8dd55f2c598407aa0b46bc55563f4cb~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__8b10a8_c8dd55f2c598407aa0b46bc55563f4cb~mv2-1920.avif 1920w"
+  },
+  "/images/hardy-media/b25d29_8d43e40d38784f9fb85990452d0b1957~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__b25d29_8d43e40d38784f9fb85990452d0b1957~mv2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/hardy-media__b25d29_8d43e40d38784f9fb85990452d0b1957~mv2-1920.webp 1920w, /images/_resp/hardy-media__b25d29_8d43e40d38784f9fb85990452d0b1957~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__b25d29_8d43e40d38784f9fb85990452d0b1957~mv2-1920.avif 1920w"
+  },
+  "/images/hardy-media/8b10a8_dff50031aadb4aa0b65acb7a4e745791~mv2.jpg": {
+    "src": "/images/_resp/hardy-media__8b10a8_dff50031aadb4aa0b65acb7a4e745791~mv2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/hardy-media__8b10a8_dff50031aadb4aa0b65acb7a4e745791~mv2-1920.webp 1920w, /images/_resp/hardy-media__8b10a8_dff50031aadb4aa0b65acb7a4e745791~mv2-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__8b10a8_dff50031aadb4aa0b65acb7a4e745791~mv2-1920.avif 1920w"
+  },
+  "/images/ibi/deuce-2-0-banner.png": {
+    "src": "/images/_resp/ibi__deuce-2-0-banner-1280.webp",
+    "width": 1920,
+    "height": 600,
+    "webp": "/images/_resp/ibi__deuce-2-0-banner-1920.webp 1920w, /images/_resp/ibi__deuce-2-0-banner-1280.webp 1280w",
+    "avif": "/images/_resp/ibi__deuce-2-0-banner-1920.avif 1920w"
+  },
+  "/images/hardy-media/carbon-hunter.jpg": {
+    "src": "/images/_resp/hardy-media__carbon-hunter-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/hardy-media__carbon-hunter-1920.webp 1920w, /images/_resp/hardy-media__carbon-hunter-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__carbon-hunter-1920.avif 1920w"
+  },
+  "/images/voere/hunting/voere-victor-3-hunter.png": {
+    "src": "/images/_resp/voere__hunting__voere-victor-3-hunter-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/voere__hunting__voere-victor-3-hunter-1920.webp 1920w, /images/_resp/voere__hunting__voere-victor-3-hunter-1280.webp 1280w",
+    "avif": "/images/_resp/voere__hunting__voere-victor-3-hunter-1920.avif 1920w"
+  }
+}

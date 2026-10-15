@@ -591,8 +591,8 @@ describe("configurator company-2 price", () => {
     assert.match(shell, /disabled/);
     const rifle = readSrc("../components/rifle-configurator.tsx");
     assert.match(rifle, /CpqPriceCard/);
-    assert.match(rifle, /priceForBuild/);
-    assert.match(rifle, /\/api\/usa\/prices/);
+    assert.doesNotMatch(rifle, /priceForBuild|configurator-price/);
+    assert.doesNotMatch(rifle, /\/api\/usa\/prices/);
     assert.match(rifle, /\/api\/quote/);
     assert.match(rifle, /specLabel/);
     assert.match(
@@ -631,9 +631,8 @@ describe("CpqShell live builder", () => {
 
   it("prices Flagstaff black from company 2 and posts quote lines", () => {
     const shell = readSrc("../components/cpq-shell.tsx");
-    assert.match(shell, /fetch\("\/api\/usa\/prices"/);
-    assert.match(shell, /companyId: 2/);
-    assert.match(shell, /priceForBuild/);
+    assert.doesNotMatch(shell, /fetch\("\/api\/usa\/prices"/);
+    assert.doesNotMatch(shell, /priceForBuild|configurator-price|listPriceZar/);
     assert.match(shell, /fetch\("\/api\/quote"/);
     assert.match(shell, /rifleQuoteRequestBody/);
     assert.match(shell, /specFamily: specFamilyFromBuild\(build\)/);

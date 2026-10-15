@@ -1,46 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Check } from "lucide-react";
-import { CpqPriceCard } from "@/components/cpq-shell";
-import { hardyNameFits, matchingListPrice, type CompanyPriceRow } from "@/lib/brand-config-price";
+import type { CompanyPriceRow } from "@/lib/brand-config-price";
 
 export type ConfigTile = { id: string; name: string; image?: string };
 
 export type { CompanyPriceRow };
-
-/** Company-2 list rows. Empty when the book has no usable prices. */
-export function useCompanyPriceRows() {
-  const [rows, setRows] = useState<CompanyPriceRow[] | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/usa/prices", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data?.currency !== "ZAR" || data?.companyId !== 2 || !Array.isArray(data.items)) {
-          setRows([]);
-          return;
-        }
-        setRows(
-          data.items.flatMap((item: { defaultCode?: string; listPriceZar?: number; name?: string }) => {
-            const listPriceZar = typeof item.listPriceZar === "number" ? item.listPriceZar : 0;
-            if (!item.defaultCode || !(listPriceZar > 0)) return [];
-            return [
-              {
-                defaultCode: item.defaultCode,
-                listPriceZar,
-                name: item.name ?? "",
-                companyId: 2,
-              },
-            ];
-          }),
-        );
-      })
-      .catch(() => setRows([]));
-    return () => controller.abort();
-  }, []);
-
-  return rows;
-}
 
 export function QuoteOnRequest() {
   return <p className="brand-config-quote">Quote on request</p>;
@@ -159,24 +123,20 @@ export function ChoiceChips({
 }
 
 export function KrosegPrice({
-  rows,
   modelName,
   colourName,
 }: {
-  rows: CompanyPriceRow[] | null;
+  rows?: CompanyPriceRow[] | null;
   modelName: string;
   colourName: string;
 }) {
   // Quote only: no price to the client, ever (Jonathan, 13 Oct 2026).
-  void rows;
   void modelName;
   void colourName;
   return <QuoteOnRequest />;
 }
 
-export function HardyPrice({ rows, modelName }: { rows: CompanyPriceRow[] | null; modelName: string }) {
-  if (!rows || !modelName) return null;
-  const price = matchingListPrice(rows, /hardy/i, [modelName], (name) => hardyNameFits(name, modelName));
-  if (price.kind === "priced") return <CpqPriceCard totalZar={price.totalZar} />;
+export function HardyPrice({ modelName }: { rows?: CompanyPriceRow[] | null; modelName: string }) {
+  void modelName;
   return null;
 }

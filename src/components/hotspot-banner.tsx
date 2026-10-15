@@ -1,5 +1,4 @@
 import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
-import { Eye, EyeOff } from "lucide-react";
 import {
   HOTSPOT_BANNER_HEIGHT,
   HOTSPOT_BANNER_WIDTH,
@@ -11,9 +10,10 @@ import {
 import { usePublishedContent } from "@/lib/use-published-content";
 
 function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
-  const align = pin.x > 68 ? "end" : "start";
+  const align = pin.x > 50 ? "end" : "start";
+  const vertical = pin.y > 62 ? "up" : "down";
   return (
-    <div className={`hotspot-label align-${align}`} role="dialog" aria-label={pin.name}>
+    <div className={`hotspot-label align-${align} align-${vertical}`} role="dialog" aria-label={pin.name}>
       {pin.image ? <img src={pin.image} alt="" /> : null}
       <strong>{pin.name}</strong>
       {pin.price ? <span>{pin.price}</span> : null}
@@ -28,32 +28,20 @@ function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
 }
 
 export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
-  const [shown, setShown] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
-  const hasPins = banner.pins.length > 0;
   return (
     <div className="hotspot-banner">
-      <div className="hotspot-banner-bar">
-        <p>{banner.name}</p>
-        {hasPins ? (
-          <button type="button" aria-pressed={shown} onClick={() => { setShown((value) => !value); setOpenId(null); }}>
-            {shown ? <EyeOff size={16} /> : <Eye size={16} />}
-            {shown ? "Hide products" : "Show products"}
-          </button>
-        ) : null}
-      </div>
       <div
         className="hotspot-canvas"
         style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
       >
         <img
           src={banner.artwork}
-          alt=""
+          alt={banner.name}
           width={HOTSPOT_BANNER_WIDTH}
           height={HOTSPOT_BANNER_HEIGHT}
         />
-        {shown
-          ? banner.pins.map((pin) => (
+        {banner.pins.map((pin) => (
               <div key={pin.id} className={`hotspot-spot${openId === pin.id ? " open" : ""}`} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>
                 <button
                   type="button"
@@ -66,8 +54,7 @@ export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
                 </button>
                 {openId === pin.id ? <PinLabel pin={pin} onClose={() => setOpenId(null)} /> : null}
               </div>
-            ))
-          : null}
+            ))}
       </div>
     </div>
   );
@@ -79,7 +66,7 @@ export function SalesHotspotSlots() {
   const banners = asPublishedHotspotBanners(hotspotBanners ?? []).slice(0, SALES_HOTSPOT_SLOTS);
   return (
     <section className="hotspot-band sale-hotspot-band" aria-label="Sales banners">
-      <div className="wrap">
+      <div className="hotspot-frame">
         {Array.from({ length: SALES_HOTSPOT_SLOTS }, (_, index) => {
           const banner = banners[index];
           if (banner) return <HotspotBannerView key={banner.slug} banner={banner} />;
@@ -109,7 +96,7 @@ export function SpecialsHotspotBanners() {
   if (!banners.length) return null;
   return (
     <section className="hotspot-band specials-hotspot-band" aria-label="Featured specials">
-      <div className="wrap">
+      <div className="hotspot-frame">
         {banners.map((banner) => (
           <HotspotBannerView key={banner.slug} banner={banner} />
         ))}
@@ -125,7 +112,7 @@ export function HomeHotspotBanners() {
   if (!banners.length) return null;
   return (
     <section className="hotspot-band" aria-label="Featured">
-      <div className="wrap">
+      <div className="hotspot-frame">
         {banners.map((banner) => (
           <HotspotBannerView key={banner.slug} banner={banner} />
         ))}

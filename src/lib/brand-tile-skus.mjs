@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Company-2 sellable tiles for exclusive brand pages.
  * Codes are the 2026-09-26 Price List seed. Do not invent default_codes.
@@ -74,11 +73,13 @@ const SELLABLE = BRAND_TILE_SKUS.filter((tile) => tile.defaultCode && tile.name)
 const BY_SLUG = new Map(BRAND_TILE_SKUS.map((tile) => [tile.brandSlug, tile]));
 const BY_CODE = new Map(SELLABLE.map((tile) => [tile.defaultCode, tile]));
 
+/** @param {any} slug */
 export function brandTileForSlug(slug) {
   return BY_SLUG.get(slug) ?? null;
 }
 
-/** Prefer `code`, then `default_code`, then `sku`. Blank strings are ignored. */
+/** Prefer `code`, then `default_code`, then `sku`. Blank strings are ignored.
+ * @param {any} row */
 export function quoteLineCode(row) {
   if (!row || typeof row !== "object") return undefined;
   for (const value of [row.code, row.default_code, row.sku]) {
@@ -90,6 +91,7 @@ export function quoteLineCode(row) {
 /**
  * Keep only company-2 seed lines. Client-supplied names are replaced with the
  * Odoo product name so an invented label cannot ride on a real default_code.
+ * @param {any} raw
  */
 export function canonicalBrandTileLines(raw) {
   if (!Array.isArray(raw)) return [];
@@ -112,6 +114,7 @@ export function canonicalBrandTileLines(raw) {
   return lines;
 }
 
+/** @param {any} code */
 export function brandSlugForTileCode(code) {
   return BY_CODE.get(code)?.brandSlug ?? null;
 }

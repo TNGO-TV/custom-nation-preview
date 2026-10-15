@@ -1,12 +1,9 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   BarHeading,
   HouseHero,
   HouseNewsletter,
   HouseOverview,
   HousePageIndex,
-  HouseWell,
   PhotoCarousel,
   TileRow,
   useHashScroll,
@@ -31,53 +28,6 @@ import {
  * VOERE — Figma "VOERE • Desktop — DRAFT (MDT template)" (310:1661), Jonathan 11 Oct 2026.
  * Every model band is white so white-backed product photos sit on white, never on cream.
  */
-
-function RifleSlider({ model }: { model: VoereModel }) {
-  const [index, setIndex] = useState(0);
-  const count = model.slides.length;
-  const current = model.slides[index] ?? model.slides[0];
-  if (!current) return null;
-  const go = (delta: number) => setIndex((i) => (i + delta + count) % count);
-  return (
-    <div className="vh-slider" role="region" aria-roledescription="carousel" aria-label={`${model.name} photos`}>
-      <HouseWell img={current} className="vh-slider-photo" />
-      <div className="vh-slider-controls">
-        <p className="vh-slider-caption" aria-live="polite">
-          {current.caption}
-        </p>
-        {count > 1 ? (
-          <p className="vh-slider-count">
-            <button type="button" aria-label="Previous photo" onClick={() => go(-1)}>
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <span>
-              {index + 1} / {count}
-            </span>
-            <button type="button" aria-label="Next photo" onClick={() => go(1)}>
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </p>
-        ) : null}
-      </div>
-      {model.colours ? (
-        <div className="vh-colours" role="group" aria-label={`${model.name} colours`}>
-          {model.slides.map((slide, i) => (
-            <button
-              key={slide.src ?? i}
-              type="button"
-              className={i === index ? "is-active" : undefined}
-              aria-pressed={i === index}
-              onClick={() => setIndex(i)}
-            >
-              <span className="vh-colour-photo">{slide.src ? <img src={encodeURI(slide.src)} alt="" loading="lazy" decoding="async" /> : null}</span>
-              <span className="vh-colour-label">{slide.colour}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 function SpecLine({ text }: { text: string }) {
   const colon = text.indexOf(":");
@@ -124,7 +74,7 @@ function ModelBand({ model }: { model: VoereModel }) {
           <p className="vh-model-title">{model.title}</p>
           <p className="vh-model-body">{model.body}</p>
         </div>
-        <RifleSlider model={model} />
+        <PhotoCarousel slides={model.slides} label={`${model.name} photos`} variant="strip" swatches={Boolean(model.colours)} />
       </div>
       {model.specs?.length ? (
         <div className="vh-specs">

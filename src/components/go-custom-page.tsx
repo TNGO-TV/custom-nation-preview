@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
+import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
 import {
   GO_CUSTOM_CARDS,
@@ -28,6 +29,7 @@ const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
   actions: { src: "/images/heroes/gc-actions-hero.jpg", alt: "American Rifle Company chassis rifles on a tripod in the field" },
   barrels: { src: "/images/heroes/gc-barrels-hero.jpg", alt: "Row of fluted precision rifle barrels" },
   specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
+  builds: { src: "/images/heroes/specials-hero-rock.jpg", alt: "A complete Custom Nation rifle build" },
 };
 export const GO_CUSTOM_HERO = HERO;
 const WHATSAPP = "https://wa.me/27839224211";
@@ -55,6 +57,11 @@ const HOW: Record<GoCustomKind, Array<[string, string]>> = {
   specials: [
     ["Choose a special", "Barreled actions on special."],
     ["Add your trigger", "TriggerTech or Timney, single or two stage."],
+    ["We price it by hand", "Your quotation arrives in your client space."],
+  ],
+  builds: [
+    ["Choose your build", "A complete rifle around one of our partner chassis or stocks."],
+    ["Set your options", "Stock, colour, barrel and trigger."],
     ["We price it by hand", "Your quotation arrives in your client space."],
   ],
 };
@@ -257,7 +264,7 @@ export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; i
 }
 
 /** Intro, product index, how it works, and one band per product. Used by Go Custom and Specials. */
-export function GoCustomShowcase({ kind, withHow = true }: { kind: GoCustomKind; withHow?: boolean }) {
+export function GoCustomShowcase({ kind, withHow = true, withIndex = true }: { kind: GoCustomKind; withHow?: boolean; withIndex?: boolean }) {
   const page = GO_CUSTOM_PAGES[kind];
   const cards = cardsFor(kind);
   const prices = useGoCustomPrices();
@@ -266,7 +273,7 @@ export function GoCustomShowcase({ kind, withHow = true }: { kind: GoCustomKind;
       <section className="gc-intro" aria-labelledby={`gc-${kind}-heading`}>
         <BarHeading id={`gc-${kind}-heading`}>{page.heading}</BarHeading>
         <p>{page.intro}</p>
-        <ul className="gc-index" aria-label={`${page.title}: products`}>
+        {withIndex ? <ul className="gc-index" aria-label={`${page.title}: products`}>
           {cards.map((card, i) => (
             <li key={card.id}>
               <a href={`#${card.id}`}>
@@ -274,7 +281,7 @@ export function GoCustomShowcase({ kind, withHow = true }: { kind: GoCustomKind;
               </a>
             </li>
           ))}
-        </ul>
+        </ul> : null}
       </section>
       {withHow ? (
         <ol className="gc-how" aria-label="How it works">
@@ -312,7 +319,7 @@ export function GoCustomPage({ kind }: { kind: Exclude<GoCustomKind, "specials">
   const page = GO_CUSTOM_PAGES[kind];
   return (
     <main id="main" className="hb-page gc-page">
-      <HouseHero country="GO CUSTOM" title={page.title} tagline={page.intro.split(". ")[0]} cta={{ label: "Request a quote", href: `#gc-${kind}-heading` }} image={HERO[kind]} />
+      <HouseHero country="GO CUSTOM" title={page.title} tagline={page.intro.split(". ")[0]} cta={{ label: "Request a quote", href: "#quote" }} image={HERO[kind]} />
       <nav className="hb-index gc-tabs" aria-label="Go Custom">
         <p>CUSTOM NATION / GO CUSTOM / {page.title.toUpperCase()}</p>
         <ul>
@@ -326,6 +333,12 @@ export function GoCustomPage({ kind }: { kind: Exclude<GoCustomKind, "specials">
         </ul>
       </nav>
       <GoCustomShowcase kind={kind} />
+      <HouseQuote
+        brandSlug={kind}
+        source={`go-custom-${kind}`}
+        specFamily={kind}
+        models={cardsFor(kind).map((card) => card.title)}
+      />
       <HouseNewsletter />
     </main>
   );

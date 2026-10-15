@@ -2,13 +2,8 @@
 .hb-falcon .hb-overview-logo { width: 177px; height: 40px; object-fit: cover; }
 .hb-page.hb-falcon .hb-overview h2 { text-transform: none; }
 
-.fh-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #fff; }
-.fh-band.is-flip .fh-copy { order: 2; }
-.fh-copy { background: var(--hb-ink); color: var(--hb-cream); padding: 64px var(--hb-pad); min-width: 0; }
-.fh-copy .hb-bar-heading { color: var(--hb-cream); margin-bottom: 24px; }
-.fh-copy .hb-tabs .hb-copy, .fh-copy .hb-tabpanel { color: var(--hb-muted-dark); }
-.fh-media { padding: 64px var(--hb-pad); display: grid; align-content: center; min-width: 0; }
-.hb-falcon .fh-media .hb-carousel-photo { background: #fff; aspect-ratio: 4 / 3; }
+.hb-falcon .hb-gear.is-split .hb-bar-heading { margin-bottom: 24px; }
+.hb-falcon .hb-gear.is-split .hb-carousel-photo { background: transparent; }
 
 .hb-page .fh-intro p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: var(--hb-muted-dark); }
 .hb-page .fh-intro .fh-lead { font-weight: 600; color: var(--hb-cream); }
@@ -25,11 +20,9 @@
 .fh-reticles img { width: 100%; height: auto; display: block; background: #fff; }
 
 @media (max-width: 1000px) {
-  .fh-band { grid-template-columns: 1fr; }
-  .fh-band.is-flip .fh-copy { order: 0; }
   .fh-marks { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 320px; }
 }
 @media (max-width: 640px) {
-  .fh-copy, .fh-media { padding: 40px var(--hb-pad); }
+  .hb-falcon .hb-gear.is-split .hb-gear-copy { padding: 40px var(--hb-pad); }
   .fh-facts { grid-template-columns: 1fr; }
 }

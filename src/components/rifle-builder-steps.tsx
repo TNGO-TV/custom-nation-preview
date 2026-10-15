@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import {
   EXTRAS,
@@ -514,7 +514,7 @@ function accessoriesBeside(
 ): { depth: number; node: ReactNode; guide: string } {
   const skip = () => {
     patch({ accessories: [], accessoryOther: "" });
-    beside.nextStep?.();
+    beside.nextStep();
   };
   return {
     depth: 0,
@@ -522,11 +522,9 @@ function accessoriesBeside(
     node: (
       <ScreenNav back={beside.back} next={beside.nextStep}>
         <ExtrasQuestion build={build} patch={patch} />
-        {beside.nextStep ? (
-          <button type="button" className="text-link cpq-extras-skip" onClick={skip}>
-            Skip
-          </button>
-        ) : null}
+        <button type="button" className="text-link cpq-extras-skip" onClick={skip}>
+          Skip
+        </button>
       </ScreenNav>
     ),
   };

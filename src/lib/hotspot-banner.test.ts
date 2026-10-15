@@ -61,6 +61,16 @@ test("sale page reserves five 1600x500 hotspot slots", () => {
   assert.doesNotMatch(sale, /add to cart|cart/i);
 });
 
+test("the public page overlays published banners and the seed file is not rewritten on save", () => {
+  const hook = readFileSync(new URL("./use-published-content.ts", import.meta.url), "utf8");
+  const plugin = readFileSync(new URL("../../scripts/cms-api-plugin.mjs", import.meta.url), "utf8");
+  const editorial = readFileSync(new URL("../../server/editorial.ts", import.meta.url), "utf8");
+  assert.match(hook, /\/api\/public\/content/);
+  assert.match(editorial, /hotspot-banner/);
+  assert.match(plugin, /mergedHotspotBanners/);
+  assert.doesNotMatch(plugin, /writeJson\(join\(process\.cwd\(\), "src\/lib\/hotspot-banner-data\.json"\)/);
+});
+
 test("seed hotspot banners carry pins, and bare published banners keep them", () => {
   const seeds = staticHotspotBanners();
   for (const slug of ["mdt-hnt26-hotspot", "grayboe-hotspot", "american-rifle-company-hotspot", "mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot"]) {

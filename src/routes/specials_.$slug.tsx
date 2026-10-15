@@ -12,9 +12,16 @@ export const Route = createFileRoute("/specials_/$slug")({
   head: ({ loaderData }) =>
     pageHead(
       loaderData?.special ? `${loaderData.special.name} | Custom Nation` : "Special | Custom Nation",
-      loaderData?.special?.summary || loaderData?.special?.description || "Current package.",
+      loaderData?.special?.summary || loaderData?.special?.description || "A current Custom Nation rifle package. Ask the house for a quote. No public price.",
       `/specials/${loaderData?.special?.slug ?? ""}`,
-      { index: !COMING_SOON_ONLY },
+      {
+        index: !COMING_SOON_ONLY,
+        crumbs: [
+          { name: "Home", path: "/" },
+          { name: "Specials", path: "/specials" },
+          { name: loaderData?.special?.name || "Special", path: `/specials/${loaderData?.special?.slug ?? ""}` },
+        ],
+      },
     ),
   component: SpecialPage,
 });

@@ -4,11 +4,11 @@
    Colours: ink #242722, cream #fcfaf4, light #f2efe7, index #e8e4da, muted #686b60,
    muted-on-dark #b8baab, sage #74785b, CN red #ad322c. */
 
-@font-face { font-family: "CN Figma Display"; src: url("/fonts/figma/barlow-condensed-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "CN Figma Display"; src: url("/fonts/figma/barlow-condensed-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-400.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-600.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-800.woff") format("woff"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "CN Figma Display"; src: url("/fonts/figma/barlow-condensed-400.woff2") format("woff2"), url("/fonts/figma/barlow-condensed-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "CN Figma Display"; src: url("/fonts/figma/barlow-condensed-600.woff2") format("woff2"), url("/fonts/figma/barlow-condensed-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-400.woff2") format("woff2"), url("/fonts/figma/inter-400.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-600.woff2") format("woff2"), url("/fonts/figma/inter-600.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "CN Figma Sans"; src: url("/fonts/figma/inter-800.woff2") format("woff2"), url("/fonts/figma/inter-800.woff") format("woff"); font-weight: 800; font-display: swap; }
 
 .hb-page {
   --hb-ink: #242722;
@@ -19,8 +19,8 @@
   --hb-muted-dark: #b8baab;
   --hb-sage: #74785b;
   --hb-red: #ad322c;
-  --hb-pad: 64px;
-  --hb-media: 720px;
+  --hb-pad: var(--cn-gutter);
+  --hb-media: calc(var(--cn-half) * 1px);
   --hb-display: "CN Figma Display", "Arial Narrow", Arial, sans-serif;
   --hb-sans: "CN Figma Sans", Arial, Helvetica, sans-serif;
   background: #fff;
@@ -46,22 +46,42 @@
 .hb-bar-heading > span { color: var(--hb-red); }
 .is-dark .hb-bar-heading { color: var(--hb-cream); }
 
-/* ---------- media wells ---------- */
+/* ---------- media wells ----------
+   The slot is a grid cell. The picture fills that cell; it is not taken out
+   of flow with absolute positioning. Contain is the default so a square file
+   is not cropped. Cover is only the hero, an explicit is-cover photo, and a
+   photographic frame whose slot is the crop (2:1 main, non-square tiles). */
 .hb-well {
-  position: relative;
-  display: block;
+  display: grid;
   overflow: hidden;
   background: #1d201b;
 }
+.hb-well > picture,
+.hb-well > video {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.hb-well picture { display: grid; }
 .hb-well img,
 .hb-well video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  min-height: 0;
+  object-fit: contain;
   display: block;
 }
-.hb-well.is-contain { background: transparent; }
-.hb-well.is-contain img { object-fit: contain; }
+.hb-hero-photo img,
+.hb-hero-photo video,
+.hb-well.is-cover img,
+.hb-well.is-cover video,
+.hb-media-main:not(.is-contain-soft) img,
+.hb-media-main:not(.is-contain-soft) video,
+.hb-tiles:not(.is-square) img,
+.hb-tiles:not(.is-square) video { object-fit: cover; }
+.hb-well.is-contain,
+.hb-tiles.is-square .hb-well { background: transparent; }
 .hb-well.is-empty {
   background: repeating-linear-gradient(135deg, #ece8de 0 12px, #e4dfd3 12px 24px);
 }
@@ -71,23 +91,22 @@
 
 /* ---------- hero ---------- */
 .hb-hero {
-  position: relative;
+  display: grid;
   height: 682px;
   overflow: hidden;
   background: var(--hb-ink);
   color: var(--hb-cream);
 }
-.hb-hero-photo { position: absolute; inset: 0; }
+.hb-hero-photo,
+.hb-hero-shade,
+.hb-hero-copy { grid-area: 1 / 1; }
 .hb-hero-shade {
-  position: absolute;
-  inset: 0;
   background: linear-gradient(90deg, #171a16d9 0%, #171a1666 45%, #171a1600 75%), linear-gradient(0deg, #171a16a6 0%, #171a1600 45%);
 }
 .hb-hero-copy {
-  position: absolute;
-  left: var(--hb-pad);
-  right: var(--hb-pad);
-  bottom: 72px;
+  align-self: end;
+  justify-self: stretch;
+  margin: 0 var(--hb-pad) 72px;
   display: grid;
   justify-items: start;
   gap: 14px;
@@ -209,35 +228,52 @@
 .hb-gear.is-white { background: #fff; }
 .hb-gear.is-light { background: var(--hb-index); }
 .hb-gear.is-dark { background: var(--hb-ink); color: var(--hb-cream); }
+/* Falcon scopes: ink copy, white media, one shared band. */
+.hb-gear.is-split { background: #fff; }
+.hb-gear.is-split .hb-gear-copy { background: var(--hb-ink); color: var(--hb-cream); }
+.hb-gear.is-split .hb-bar-heading,
+.hb-gear.is-split .hb-tabs.is-dark .hb-tablist [role="tab"][aria-selected="true"] { color: var(--hb-cream); }
+.hb-gear.is-split .hb-tabs .hb-copy,
+.hb-gear.is-split .hb-tabpanel { color: var(--hb-muted-dark); }
 .hb-gear.is-flip { grid-template-columns: minmax(0, var(--hb-media)) minmax(0, 1fr); }
 .hb-gear.is-flip .hb-gear-copy { order: 2; }
-.hb-gear-copy { padding: 64px var(--hb-pad); min-width: 0; }
-.hb-gear-media { min-width: 0; display: grid; align-content: start; gap: 4px; padding: 0; }
+.hb-gear-copy { padding: var(--hb-photo-inset) var(--hb-pad); min-width: 0; }
+.hb-gear-media { min-width: 0; display: grid; align-content: start; gap: var(--cn-gap-8); padding: 0; }
 .hb-gear.is-white .hb-gear-media,
-.hb-gear.is-light .hb-gear-media { padding: 64px var(--hb-pad) 64px 0; gap: 16px; }
-.hb-gear.is-white.is-flip .hb-gear-media { padding: 64px 0 64px var(--hb-pad); }
+.hb-gear.is-light .hb-gear-media { padding: var(--hb-photo-inset) var(--hb-photo-inset) var(--hb-photo-inset) 0; gap: var(--cn-gap-8); }
+.hb-gear.is-white.is-flip .hb-gear-media,
+.hb-gear.is-light.is-flip .hb-gear-media { padding: var(--hb-photo-inset) 0 var(--hb-photo-inset) var(--hb-photo-inset); }
 .hb-media-main { aspect-ratio: 2 / 1; }
 .hb-media-main.is-contain-soft { background: #fff; }
 .hb-media-main.is-contain-soft img { object-fit: contain; }
 
-/* ---------- tiles ---------- */
+/* ---------- tiles ----------
+   Square groups are sized in figma-frame.css from --cn-tile-scale.
+   aspect-ratio: 1 keeps the cell square; contain keeps the whole photo. */
 .hb-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
   --cols: 3;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--cn-gap-8);
 }
+.hb-tiles > li { min-width: 0; margin: 0; padding: 0; }
 .hb-tiles.is-cols-2 { --cols: 2; }
+.hb-tiles.is-cols-3 { --cols: 3; }
 .hb-tiles.is-cols-4 { --cols: 4; }
+.hb-tiles.is-cols-5 { --cols: 5; }
 .hb-tiles.is-cols-6 { --cols: 6; }
-.hb-tiles > .hb-well { aspect-ratio: var(--ratio, 1 / 1); }
-.is-white .hb-tiles,
-.hb-tile-strip .hb-tiles,
-.hb-kit .hb-tiles,
-.hb-field .hb-tiles { gap: 16px; }
-.hb-tile-strip { padding: 0 var(--hb-pad) 64px; background: #fff; }
+.hb-tiles .hb-well { aspect-ratio: var(--ratio, 1 / 1); align-self: start; min-width: 0; }
+.hb-tiles.is-square .hb-well { aspect-ratio: 1; }
+.hb-tiles.is-square img,
+.hb-tiles.is-square video { object-fit: contain; }
+/* HST A30 / A30S grids meet with no gap. The tile gap is only above the grid. */
+.hb-tiles.is-flush { gap: 0; }
+.hb-tile-strip { padding: 0 var(--hb-pad) var(--hb-photo-inset); background: #fff; }
 .hb-tile-strip.is-white { padding-top: 0; }
-.hb-loops { margin-top: 8px; }
+.hb-loops { margin-top: var(--cn-gap-8); }
 
 /* ---------- diagram ---------- */
 .hb-diagram { aspect-ratio: 686 / 360; background: #000; }
@@ -265,8 +301,8 @@
 .hb-tabs.is-dark .hb-tablist [role="tab"] { color: var(--hb-muted-dark); }
 .hb-tabs.is-dark .hb-tablist [role="tab"][aria-selected="true"] { color: var(--hb-cream); }
 .hb-gear.is-dark .hb-tabs .hb-copy { color: var(--hb-muted-dark); }
-.hb-gear:not(.is-dark) .hb-tabs.is-dark .hb-tablist [role="tab"] { color: var(--hb-muted); }
-.hb-gear:not(.is-dark) .hb-tabs.is-dark .hb-tablist [role="tab"][aria-selected="true"] { color: var(--hb-ink); }
+.hb-gear:not(.is-dark):not(.is-split) .hb-tabs.is-dark .hb-tablist [role="tab"] { color: var(--hb-muted); }
+.hb-gear:not(.is-dark):not(.is-split) .hb-tabs.is-dark .hb-tablist [role="tab"][aria-selected="true"] { color: var(--hb-ink); }
 .hb-tab-figures { display: grid; gap: 28px; margin-top: 24px; }
 .hb-tab-figures figure { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 24px; align-items: center; }
 .hb-tab-figures figure.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -275,17 +311,20 @@
 .hb-tab-figures .hb-well.is-empty { border: 1px dashed #ffffff33; }
 .hb-tab-figures figcaption { display: grid; gap: 8px; font-size: 15px; line-height: 1.6; }
 .hb-tab-figures strong { color: var(--hb-cream); font-weight: 800; }
-.hb-gear:not(.is-dark) .hb-tab-figures strong { color: var(--hb-ink); }
+.hb-gear:not(.is-dark):not(.is-split) .hb-tab-figures strong { color: var(--hb-ink); }
 
-/* ---------- carousel ---------- */
+/* ---------- carousel ----------
+   Overlay arrows share the photo's grid cell. Strip arrows sit in the
+   control row, so they are not children of the frame. */
 .hb-carousel { display: grid; gap: 14px; }
-.hb-carousel-frame { position: relative; }
+.hb-carousel-frame { display: grid; }
+.hb-carousel-frame > .hb-carousel-photo,
+.hb-carousel-frame > .hb-carousel-arrow { grid-area: 1 / 1; }
 .hb-carousel-photo { aspect-ratio: 2 / 1; background: #fff; }
 .hb-carousel-photo img { object-fit: contain; }
-.hb-carousel-arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+.hb-carousel-frame > .hb-carousel-arrow {
+  align-self: center;
+  z-index: 1;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -295,9 +334,37 @@
   display: grid;
   place-items: center;
 }
-.hb-carousel-arrow.is-prev { left: 0; }
-.hb-carousel-arrow.is-next { right: 0; }
+.hb-carousel-frame > .hb-carousel-arrow.is-prev { justify-self: start; }
+.hb-carousel-frame > .hb-carousel-arrow.is-next { justify-self: end; }
 .hb-carousel-count { text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--hb-ink); }
+.hb-carousel.is-strip .hb-carousel-controls { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.hb-carousel.is-strip .hb-carousel-caption { margin: 0; font-size: 13px; font-weight: 600; color: #111814; }
+.hb-carousel.is-strip .hb-carousel-count {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0;
+  color: var(--hb-muted);
+}
+.hb-carousel.is-strip .hb-carousel-arrow {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--hb-index);
+  border-radius: 50%;
+  background: #fff;
+  color: #111814;
+  display: grid;
+  place-items: center;
+}
+.hb-carousel.is-strip .hb-carousel-arrow:hover { border-color: var(--hb-red); color: var(--hb-red); }
+.hb-carousel-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hb-carousel-swatches button { display: grid; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; }
+.hb-carousel-swatch { display: block; aspect-ratio: 3 / 1; overflow: hidden; border: 1px solid var(--hb-index); background: #fff; }
+.hb-carousel-swatch img { width: 100%; height: 100%; object-fit: contain; }
+.hb-carousel-swatches button.is-active .hb-carousel-swatch { border: 2px solid var(--hb-red); }
+.hb-carousel-swatch-label { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hb-muted); }
+.hb-carousel-swatches button.is-active .hb-carousel-swatch-label { color: #111814; }
 
 /* ---------- videos ---------- */
 .hb-films { display: grid; gap: 4px; }
@@ -338,7 +405,7 @@
 .hb-journey-band p:not([class]) { font-size: 14px; line-height: 1.65; color: var(--hb-muted); }
 
 /* ---------- LSS kits ---------- */
-.hb-kit { padding: 64px var(--hb-pad); display: grid; gap: 40px; background: #fff; }
+.hb-kit { padding: var(--hb-photo-inset) var(--hb-pad); display: grid; gap: 40px; background: #fff; }
 .hb-kit-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--hb-media)); gap: 64px; align-items: start; }
 .hb-kit-head .hb-gear-copy { padding: 0; }
 .hb-kit-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
@@ -384,8 +451,27 @@
   gap: 80px;
   align-items: center;
 }
-.hb-newsletter-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none; }
+.hb-newsletter-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.hb-newsletter-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
 .hb-newsletter > :not(.hb-newsletter-bg) { position: relative; }
+@media (min-width: 1101px) {
+  .hb-newsletter { aspect-ratio: 3.2 / 1; }
+  .hb-newsletter-bg img { object-fit: cover; }
+}
 .hb-newsletter-copy { display: grid; gap: 18px; }
 .hb-newsletter-eyebrow { font: 600 12px/1 "CN Figma Sans", Inter, sans-serif; letter-spacing: 0.18em; color: var(--hb-red); }
 .hb-page .hb-newsletter h2 { font-family: "CN Figma Display", "Barlow Condensed", sans-serif; font-weight: 600; font-size: clamp(64px, 8.3vw, 120px); line-height: 0.88; color: var(--hb-cream); }
@@ -407,7 +493,6 @@
 
 /* ---------- tablet / phone ---------- */
 @media (max-width: 1100px) {
-  .hb-page { --hb-pad: 40px; }
   .hb-gear,
   .hb-gear.is-flip,
   .hb-kit-head { grid-template-columns: minmax(0, 1fr); }
@@ -419,9 +504,8 @@
   .hb-tiles.is-cols-6 { --cols: 3; }
 }
 @media (max-width: 760px) {
-  .hb-page { --hb-pad: 20px; }
   .hb-hero { height: 560px; }
-  .hb-hero-copy { bottom: 40px; }
+  .hb-hero-copy { margin-bottom: 40px; }
   .hb-index { flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 14px; }
   .hb-index ul { gap: 6px 18px; }
   .hb-overview { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 48px; }
@@ -431,7 +515,6 @@
   .hb-kit-points .hb-copy { text-align: left; }
   .hb-kit-points { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .hb-tiles.is-cols-4 { --cols: 2; }
-  .hb-tiles { gap: 8px !important; }
   .hb-tab-figures figure { grid-template-columns: minmax(0, 1fr); }
   .hb-journey-band { grid-template-columns: 48px minmax(0, 1fr); gap: 20px; padding-block: 48px; }
   .hb-journey-band img { width: 48px; height: 48px; }
@@ -449,10 +532,11 @@
    Never sit a white-backed photo on off-white. On a dark band the media column
    becomes a full-height white panel (Falcon X40i pattern) instead of a boxed still. */
 .hb-media-panel { background: #fff; }
-.hb-media-panel img { object-fit: contain; padding: 32px; }
-.hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: 4px; }
-.hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 1 1 auto; aspect-ratio: auto; min-height: 360px; }
-.hb-gear.is-dark .hb-gear-media > .hb-media-panel img { position: absolute; inset: 0; }
+.hb-media-panel img { object-fit: contain; padding: 0; }
+.hb-gear.is-dark .hb-gear-media:has(> .hb-media-panel) { display: flex; flex-direction: column; gap: var(--cn-gap-8); }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel { flex: 0 0 auto; width: 100%; min-height: 0; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel.is-a30 { aspect-ratio: 720 / 428; }
+.hb-gear.is-dark .hb-gear-media > .hb-media-panel.is-a30s { aspect-ratio: 720 / 541; }
 /* ---------- lists with a lead-in line ---------- */
 .hb-list-group { display: grid; gap: 8px; }
 .hb-copy .hb-list-lead { font-weight: 800; color: var(--hb-ink); }

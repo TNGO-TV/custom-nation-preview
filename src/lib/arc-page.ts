@@ -57,11 +57,12 @@ export const arcPage = {
         ].join("\n"),
       },
     ],
-    main: { src: `${ARC}/xylo-full-build.jpg`, alt: "ARC XYLO chassis, full build" } satisfies HouseImg,
+    /* Figma "Xylo photos" (67:2): main 720×360, then three 1:1 tiles. The tile files are 1000×1000. */
+    main: { src: `${ARC}/xylo-chassis-main.jpg`, alt: "XYLO chassis" } satisfies HouseImg,
     tiles: [
-      { src: `${ARC}/xylo-chassis-walnut-grip.png`, alt: "XYLO walnut grip", fit: "contain" },
-      { src: `${ARC}/xylo-chassis-lop.png`, alt: "XYLO length of pull adjustment", fit: "contain" },
-      { src: `${ARC}/xylo-chassis-cheek-adjustment.png`, alt: "XYLO cheek adjustment", fit: "contain" },
+      { src: `${ARC}/xylo-tile-level.jpg`, alt: "XYLO bubble level" },
+      { src: `${ARC}/xylo-tile-walnut.jpg`, alt: "XYLO walnut grip" },
+      { src: `${ARC}/xylo-tile-hinge.jpg`, alt: "XYLO folding stock hinge" },
     ] satisfies HouseImg[],
   },
 

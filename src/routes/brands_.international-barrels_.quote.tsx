@@ -1,8 +1,33 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { IbiQuoteBuilder } from "@/components/ibi-quote-builder";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { pageHead } from "@/lib/seo";
 
-/** The IBI quote now lives on the IBI page itself (build-outs at #quote). Old links land there. */
 export const Route = createFileRoute("/brands_/international-barrels_/quote")({
-  beforeLoad: () => {
-    throw redirect({ to: "/brands/$slug", params: { slug: "international-barrels" }, hash: "quote" });
-  },
+  head: () =>
+    pageHead(
+      "IBI quote request | Custom Nation",
+      "Request a quote for an IBI barrel, HMB action or Deuce rimfire. Custom Nation replies from sales@customnation.co.za. No public price.",
+      "/brands/international-barrels/quote",
+      {
+        index: false,
+        crumbs: [
+          { name: "Home", path: "/" },
+          { name: "Brands", path: "/brands" },
+          { name: "IBI Precision Systems", path: "/brands/international-barrels" },
+          { name: "Quote", path: "/brands/international-barrels/quote" },
+        ],
+      },
+    ),
+  component: QuotePage,
 });
+
+function QuotePage() {
+  return (
+    <>
+      <SiteHeader />
+      <IbiQuoteBuilder />
+      <SiteFooter />
+    </>
+  );
+}

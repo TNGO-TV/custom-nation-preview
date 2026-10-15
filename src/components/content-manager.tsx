@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Check,
   FileText,
@@ -398,7 +398,7 @@ export function ContentManager() {
         ) : (
           <button className="button red small" type="button" onClick={() => setEditor(newRecord(section === "banner" ? "hotspot-banner" : section))}>
             <Plus size={16} />
-            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "article" ? "article" : section === "banner" ? "banner" : "special"}
+            Add {section === "brand" ? "brand" : section === "collection" ? "product" : section === "banner" ? "banner" : "special"}
           </button>
         )}
       </div>
@@ -445,7 +445,7 @@ export function ContentManager() {
       )}
       {section === "banner" && (
         <p className="field-help cms-specials-note">
-          One standard canvas: 1600×500. Choose artwork, drop pins, and set each label. Publish an active banner to show it on the homepage.
+          One standard canvas: 1600×500. The banners already on the site are listed here. Open one, click the artwork to add a pin, drag a pin to move it, then edit or remove it. Save draft keeps the public page as it is. Publish shows the pins on that banner’s page. Unpublish puts the built-in pins back.
         </p>
       )}
       {section === "article" && (
@@ -1072,11 +1072,6 @@ function ContentEditor({
                   Additional editorial text
                   <textarea value={item.editorial || ""} onChange={(e) => patch({ editorial: e.target.value })} rows={5} />
                 </label>
-              ) : isBanner ? (
-                <HotspotBannerFields
-                  banner={banner}
-                  onChange={(value) => patch({ ...value, width: HOTSPOT_BANNER_WIDTH, height: HOTSPOT_BANNER_HEIGHT })}
-                />
               ) : isSpecial ? (
                 <>
                   <label className="field full">

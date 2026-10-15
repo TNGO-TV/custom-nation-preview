@@ -9,42 +9,12 @@
       "active": true,
       "sortOrder": 10,
       "pins": [
-        {
-          "id": "xylo-chassis",
-          "x": 9,
-          "y": 48,
-          "name": "XYLO Chassis",
-          "price": "",
-          "href": "/brands/american-rifle-company",
-          "image": ""
-        },
-        {
-          "id": "walnut-grip",
-          "x": 29,
-          "y": 51,
-          "name": "XYLO walnut grip",
-          "price": "",
-          "href": "/brands/american-rifle-company",
-          "image": ""
-        },
-        {
-          "id": "coup-de-grace",
-          "x": 36,
-          "y": 34,
-          "name": "Coup de Grâce action",
-          "price": "",
-          "href": "/brands/american-rifle-company",
-          "image": ""
-        },
-        {
-          "id": "barrel",
-          "x": 80,
-          "y": 34,
-          "name": "Barrel",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        }
+        { "id": "xylo-chassis", "x": 18, "y": 55, "name": "Xylo chassis", "price": "", "href": "/brands/american-rifle-company", "image": "" },
+        { "id": "walnut-grip", "x": 30, "y": 68, "name": "Xylo walnut grip", "price": "", "href": "/brands/american-rifle-company", "image": "" },
+        { "id": "coup-de-grace", "x": 40, "y": 42, "name": "Coup de Grâce", "price": "", "href": "/brands/american-rifle-company", "image": "" },
+        { "id": "timney-hit", "x": 36, "y": 74, "name": "Timney HIT", "price": "", "href": "/customise", "image": "" },
+        { "id": "lothar-barrel", "x": 68, "y": 38, "name": "Lothar Walther barrel", "price": "", "href": "/go-custom/barrels", "image": "" },
+        { "id": "arc-brake", "x": 90, "y": 40, "name": "ARC muzzle brake", "price": "", "href": "/brands/american-rifle-company", "image": "" }
       ]
     },
     {
@@ -56,80 +26,10 @@
       "active": true,
       "sortOrder": 20,
       "pins": [
-        {
-          "id": "grayboe-stock",
-          "x": 12,
-          "y": 56,
-          "name": "Grayboe stock",
-          "price": "",
-          "href": "/brands/grayboe",
-          "image": ""
-        },
-        {
-          "id": "riflescope",
-          "x": 29,
-          "y": 26,
-          "name": "Riflescope",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        },
-        {
-          "id": "bipod",
-          "x": 75,
-          "y": 61,
-          "name": "Bipod",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        },
-        {
-          "id": "suppressor",
-          "x": 84,
-          "y": 42,
-          "name": "Suppressor",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        }
-      ]
-    },
-    {
-      "slug": "mdt-hnt26-hotspot",
-      "name": "MDT HNT26",
-      "artwork": "/images/hotspots/mdt-hnt26-hotspot.jpg",
-      "width": 1600,
-      "height": 500,
-      "active": true,
-      "sortOrder": 30,
-      "pins": [
-        {
-          "id": "hnt26-chassis",
-          "x": 9,
-          "y": 53,
-          "name": "HNT26 Chassis",
-          "price": "",
-          "href": "/brands/mdt",
-          "image": ""
-        },
-        {
-          "id": "hnt26-fore-end",
-          "x": 55,
-          "y": 48,
-          "name": "HNT26 carbon fore-end",
-          "price": "",
-          "href": "/brands/mdt",
-          "image": ""
-        },
-        {
-          "id": "riflescope",
-          "x": 50,
-          "y": 19,
-          "name": "Riflescope",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        }
+        { "id": "grayboe-stock", "x": 18, "y": 55, "name": "Grayboe stock", "price": "", "href": "/brands/grayboe", "image": "" },
+        { "id": "ibi-hmb", "x": 40, "y": 42, "name": "IBI HMB Tactical", "price": "", "href": "/brands/international-barrels", "image": "" },
+        { "id": "timney", "x": 36, "y": 74, "name": "Timney trigger", "price": "", "href": "/customise", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" }
       ]
     },
     {
@@ -139,73 +39,45 @@
       "width": 1600,
       "height": 500,
       "active": true,
-      "sortOrder": 40,
+      "sortOrder": 30,
       "pins": [
-        {
-          "id": "acc-elite-chassis",
-          "x": 9,
-          "y": 53,
-          "name": "ACC Elite Chassis",
-          "price": "",
-          "href": "/brands/mdt",
-          "image": ""
-        },
-        {
-          "id": "riflescope",
-          "x": 40,
-          "y": 21,
-          "name": "Riflescope",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        },
-        {
-          "id": "muzzle-brake",
-          "x": 93,
-          "y": 42,
-          "name": "Muzzle brake",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        }
+        { "id": "acc-elite-chassis", "x": 18, "y": 55, "name": "ACC Elite chassis", "price": "", "href": "/brands/mdt", "image": "" },
+        { "id": "lone-peak", "x": 40, "y": 42, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
+        { "id": "ibi-brake", "x": 90, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
       ]
     },
     {
       "slug": "mdt-acc-premier-hotspot",
-      "name": "MDT ACC Premier Chassis",
+      "name": "Premier Gen 2 Full Build",
       "artwork": "/images/hotspots/mdt-acc-premier-hotspot.jpg",
+      "width": 1600,
+      "height": 500,
+      "active": true,
+      "sortOrder": 40,
+      "pins": [
+        { "id": "acc-premier-chassis", "x": 18, "y": 54, "name": "ACC Premier Gen 2 chassis", "price": "", "href": "/brands/mdt", "image": "" },
+        { "id": "lone-peak", "x": 41, "y": 41, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 73, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 37, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
+        { "id": "ibi-brake", "x": 90, "y": 39, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
+      ]
+    },
+    {
+      "slug": "mdt-hnt26-hotspot",
+      "name": "MDT HNT26",
+      "artwork": "/images/hotspots/mdt-hnt26-hotspot.jpg",
       "width": 1600,
       "height": 500,
       "active": true,
       "sortOrder": 50,
       "pins": [
-        {
-          "id": "acc-premier-chassis",
-          "x": 6,
-          "y": 53,
-          "name": "ACC Premier Gen 2",
-          "price": "",
-          "href": "/brands/mdt",
-          "image": ""
-        },
-        {
-          "id": "riflescope",
-          "x": 39,
-          "y": 24,
-          "name": "Riflescope",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        },
-        {
-          "id": "muzzle-brake",
-          "x": 94.5,
-          "y": 43,
-          "name": "Muzzle brake",
-          "price": "",
-          "href": "/customise",
-          "image": ""
-        }
+        { "id": "hnt26-chassis", "x": 18, "y": 56, "name": "HNT26 chassis", "price": "", "href": "/brands/mdt", "image": "" },
+        { "id": "lone-peak", "x": 40, "y": 43, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
+        { "id": "ibi-barrel", "x": 67, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
+        { "id": "ibi-brake", "x": 89, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
       ]
     }
   ]

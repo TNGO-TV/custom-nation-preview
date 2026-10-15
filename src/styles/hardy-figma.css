@@ -13,12 +13,33 @@
 .hh-difference-photo { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 420px; }
 .hh-lineup-head { background: #fff; padding: 96px var(--hb-pad) 0; }
 
-.hh-model { padding: 72px var(--hb-pad) 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
+.hh-model {
+  padding: 72px var(--hb-pad) 96px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "copy ." "facts media";
+  gap: 48px 64px;
+  align-items: start;
+}
+.hh-model.is-media-left { grid-template-areas: "copy ." "media facts"; }
+.hh-model-copy { grid-area: copy; max-width: 624px; }
+.hh-model-media { grid-area: media; }
+.hh-model-facts { grid-area: facts; display: grid; gap: 28px; align-content: start; max-width: 624px; }
 .hh-model.is-white { background: #fff; }
 .hh-model.is-light { background: var(--hb-light); }
 .hh-model-logo { width: 220px; height: auto; display: block; margin-bottom: 20px; }
 .hh-model-copy .hb-bar-heading { margin-bottom: 20px; font-size: clamp(30px, 2.9vw, 42px); text-transform: uppercase; }
-.hb-hardy .hh-model .hb-carousel-photo { background: #fff; aspect-ratio: 3 / 2; }
+/* Model details (frame 311:306): 624×400 banner, then 304×228 tiles, 16px gutters. */
+.hh-lifestyle { display: grid; gap: 16px; width: min(624px, 100%); }
+.hh-lifestyle-banner,
+.hh-lifestyle-tiles img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.hh-lifestyle-banner { aspect-ratio: 624 / 400; }
+.hh-lifestyle-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.hh-lifestyle-tiles img { aspect-ratio: 304 / 228; }
 .hh-specs { background: var(--hb-index); padding: 28px 32px; }
 .hh-model.is-light .hh-specs { background: #fff; }
 .hb-page .hh-label { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
@@ -47,7 +68,8 @@
   .hh-films { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 1000px) {
-  .hh-model { grid-template-columns: 1fr; gap: 32px; }
+  .hh-model, .hh-model.is-media-left { grid-template-columns: 1fr; grid-template-areas: "copy" "media" "facts"; gap: 32px; }
+  .hh-model-copy, .hh-model-facts { max-width: none; }
 }
 @media (max-width: 640px) {
   .hh-model, .hh-class, .hh-quote-wrap { padding: 56px var(--hb-pad); }

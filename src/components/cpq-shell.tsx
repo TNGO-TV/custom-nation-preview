@@ -3,7 +3,6 @@ import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
-import { priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import {
@@ -63,7 +62,6 @@ export function CpqShell() {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
-  const [priceBook, setPriceBook] = useState<unknown[]>([]);
 
   const signedIn = signedInConfiguratorClient(client);
 
@@ -75,27 +73,7 @@ export function CpqShell() {
     setCity((current) => current || client.city || "");
   }, [client]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/usa/prices", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data?.currency !== "ZAR" || data?.companyId !== 2 || !Array.isArray(data.items)) return;
-        setPriceBook(
-          data.items.map((item: { defaultCode?: string; listPriceZar?: number; name?: string }) => ({
-            defaultCode: item.defaultCode,
-            listPriceZar: item.listPriceZar,
-            name: item.name,
-            companyId: 2,
-          })),
-        );
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
-
   const lines = useMemo(() => buildLines(build), [build]);
-  const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
   const active = CPQ_STEPS[step] ?? CPQ_STEPS[0];
   const quoteReason = quoteRequestReason({
     signedIn,
@@ -158,7 +136,7 @@ export function CpqShell() {
           </div>
         </section>
         <aside className="cpq-panel cpq-price" aria-label="Quote">
-          <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+          <CpqPriceCard totalZar={null} />
           {done ? (
             <div className="cpq-received">
               <p className="eyebrow">

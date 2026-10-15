@@ -1,5 +1,6 @@
 import {
   BarHeading,
+  GearBand,
   HouseButton,
   HouseHero,
   HouseNewsletter,
@@ -7,6 +8,7 @@ import {
   HousePageIndex,
   OrderJourneyBand,
   PhotoCarousel,
+  ResponsiveImg,
   SpecTabs,
   useHashScroll,
   type SpecTab,
@@ -57,7 +59,7 @@ function tabsFor(scope: FalconScope): SpecTab[] {
       body: scope.reticles.length ? (
         <div className="fh-reticles">
           {scope.reticles.map((img) => (
-            <img key={img.src} src={encodeURI(img.src || "")} alt={img.alt} loading="lazy" decoding="async" />
+            <ResponsiveImg key={img.src} src={img.src || ""} alt={img.alt} />
           ))}
         </div>
       ) : (
@@ -69,24 +71,28 @@ function tabsFor(scope: FalconScope): SpecTab[] {
 
 function ScopeBand({ scope, flip }: { scope: FalconScope; flip: boolean }) {
   return (
-    <section id={scope.id} className={`fh-band${flip ? " is-flip" : ""}`} aria-label={scope.heading}>
-      <div className="fh-copy">
-        <BarHeading>{scope.heading}</BarHeading>
-        <SpecTabs label={`${scope.heading} details`} tabs={tabsFor(scope)} />
-        {scope.ctas?.length ? (
-          <div className="hb-ctas">
-            {scope.ctas.map((cta) => (
-              <HouseButton key={cta.label} href={cta.href} tone={cta.tone}>
-                {cta.label}
-              </HouseButton>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <div className="fh-media">
-        <PhotoCarousel slides={scope.photos} label={`${scope.heading} photos`} />
-      </div>
-    </section>
+    <GearBand
+      id={scope.id}
+      tone="split"
+      flip={flip}
+      label={scope.heading}
+      copy={
+        <>
+          <BarHeading>{scope.heading}</BarHeading>
+          <SpecTabs label={`${scope.heading} details`} tabs={tabsFor(scope)} />
+          {scope.ctas?.length ? (
+            <div className="hb-ctas">
+              {scope.ctas.map((cta) => (
+                <HouseButton key={cta.label} href={cta.href} tone={cta.tone}>
+                  {cta.label}
+                </HouseButton>
+              ))}
+            </div>
+          ) : null}
+        </>
+      }
+      media={<PhotoCarousel slides={scope.photos} label={`${scope.heading} photos`} />}
+    />
   );
 }
 

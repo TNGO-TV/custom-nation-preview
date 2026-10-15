@@ -648,7 +648,7 @@ export async function createCnSalesQuotation(input: {
   // Product onchange can put company default sale tax back on the line. Force empty for company 2.
   await clearCnQuotationLineTaxes(saleOrderId);
 
-  let state = row.state || "draft";
+  const state = row.state || "draft";
   // Jonathan lock: quotes stay on-site until client registered+signed-in. Never mark sent.
   if (input.markSent) {
     throw new CnOdooError(

@@ -1,5 +1,6 @@
 import catalogue from "../src/lib/catalogue-data.json";
 import home from "../src/lib/homepage-data.json";
+import hotspots from "../src/lib/hotspot-banner-data.json";
 import usa from "../src/lib/usa-data.json";
 import news from "../src/lib/news-data.json";
 import { parseContent, type EditorialKind } from "../scripts/cms-schema.ts";
@@ -13,6 +14,7 @@ export function editorialSeeds(): SeedRecord[] {
     ["configurator-group", (catalogue as { configuratorGroups?: unknown[] }).configuratorGroups ?? []],
     ["configurator-option", (catalogue as { configuratorOptions?: unknown[] }).configuratorOptions ?? []],
     ["article", news.articles],
+    ["hotspot-banner", hotspots.banners ?? []],
     [
       "page",
       [

@@ -69,22 +69,29 @@ export function ResponsiveImg({
   eager,
   width,
   height,
+  className,
+  sizes,
+  decorative,
 }: {
   src: string;
   alt: string;
   eager?: boolean;
   width?: number;
   height?: number;
+  className?: string;
+  sizes?: string;
+  decorative?: boolean;
 }) {
   const variant = SRCSET[src];
   const file = variant?.src || src;
+  const sizeAttr = sizes ?? IMAGE_SIZES;
   return (
-    <picture>
-      {variant?.avif ? <source type="image/avif" srcSet={variant.avif} sizes={IMAGE_SIZES} /> : null}
-      {variant?.webp ? <source type="image/webp" srcSet={variant.webp} sizes={IMAGE_SIZES} /> : null}
+    <picture className={className} aria-hidden={decorative ? true : undefined}>
+      {variant?.avif ? <source type="image/avif" srcSet={variant.avif} sizes={sizeAttr} /> : null}
+      {variant?.webp ? <source type="image/webp" srcSet={variant.webp} sizes={sizeAttr} /> : null}
       <img
         src={encodeURI(file)}
-        alt={alt}
+        alt={decorative ? "" : alt}
         width={width ?? variant?.width}
         height={height ?? variant?.height}
         loading={eager ? "eager" : "lazy"}
@@ -498,7 +505,13 @@ export function HouseNewsletter() {
   if (!NEWSLETTER_SIGNUP_AVAILABLE) return null;
   return (
     <section className="hb-newsletter" aria-labelledby="hb-newsletter-heading">
-      <img className="hb-newsletter-bg" src="/images/heroes/newsletter-valley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+      <ResponsiveImg
+        className="hb-newsletter-bg"
+        src="/images/heroes/newsletter-project-x.jpg"
+        alt=""
+        decorative
+        sizes="100vw"
+      />
       <div className="hb-newsletter-copy">
         <span className="hb-newsletter-eyebrow">STAY IN THE KNOW</span>
         <h2 id="hb-newsletter-heading">NEWSLETTER</h2>

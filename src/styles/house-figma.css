@@ -451,8 +451,27 @@
   gap: 80px;
   align-items: center;
 }
-.hb-newsletter-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none; }
+.hb-newsletter-bg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0.2;
+  pointer-events: none;
+}
+.hb-newsletter-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
 .hb-newsletter > :not(.hb-newsletter-bg) { position: relative; }
+@media (min-width: 1101px) {
+  .hb-newsletter { aspect-ratio: 3.2 / 1; }
+  .hb-newsletter-bg img { object-fit: cover; }
+}
 .hb-newsletter-copy { display: grid; gap: 18px; }
 .hb-newsletter-eyebrow { font: 600 12px/1 "CN Figma Sans", Inter, sans-serif; letter-spacing: 0.18em; color: var(--hb-red); }
 .hb-page .hb-newsletter h2 { font-family: "CN Figma Display", "Barlow Condensed", sans-serif; font-weight: 600; font-size: clamp(64px, 8.3vw, 120px); line-height: 0.88; color: var(--hb-cream); }

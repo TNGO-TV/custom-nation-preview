@@ -1,4 +1,11 @@
 {
+  "/images/heroes/newsletter-project-x.jpg": {
+    "src": "/images/_resp/heroes__newsletter-project-x-1280.webp",
+    "width": 2560,
+    "height": 800,
+    "webp": "/images/_resp/heroes__newsletter-project-x-2560.webp 2560w, /images/_resp/heroes__newsletter-project-x-1920.webp 1920w, /images/_resp/heroes__newsletter-project-x-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__newsletter-project-x-2560.avif 2560w, /images/_resp/heroes__newsletter-project-x-1920.avif 1920w"
+  },
   "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg": {
     "src": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1280.webp",
     "width": 1920,

@@ -308,15 +308,6 @@ html {
   width: 100%;
   max-width: none;
 }
-.hb-page .hb-newsletter { position: relative; }
-.hb-page .hb-newsletter-bg {
-  top: 0;
-  bottom: 0;
-  left: var(--cn-gutter);
-  right: auto;
-  width: calc(100% - 2 * var(--cn-gutter));
-  height: 100%;
-}
 .hb-page .hh-camo { padding-inline: var(--cn-gutter); }
 .hb-page .hh-banner img {
   width: min(1312px, calc(100% - 2 * var(--cn-gutter)));

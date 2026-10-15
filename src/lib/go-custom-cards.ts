@@ -1,10 +1,6 @@
 /**
  * Go Custom product cards (Jonathan's brief, 12 Oct 2026): Barreled Actions, Actions, Barrels.
- *
- * Each card's price is "From R…": the lowest sellable Custom Nation (company 2) Odoo price of the
- * products whose name contains every `terms` entry and none of `exclude`. A combination card adds
- * up its parts. If any part has no product in Odoo yet, the card says "Price on request".
- * One indicative total only: no price build-up is ever shown to shoppers.
+ * Shoppers see one "From" total from /api/go-custom/prices. The matching rules stay on the server.
  */
 
 import { ACTION_BOLT_FACE, GRAYBOE_MODELS, IBI_CARBON_CONTOURS, IBI_FLUTING, IBI_STAINLESS_CONTOURS, MDT_MODELS, type RifleBuild } from "./rifle-builder.ts";
@@ -28,9 +24,7 @@ export function fieldOptions(field: OptionField, sel: Record<string, string>): r
 }
 export type OptionGroup = { title: "Stock" | "Action" | "Barrel" | "Trigger" | "Options"; part?: number; fields: OptionField[] };
 
-export type PriceRule = { terms: string[]; exclude?: string[] };
-
-export type CardPart = { label: string; rule: PriceRule };
+export type CardPart = { label: string };
 
 export type GoCustomCard = {
   id: string;
@@ -54,38 +48,7 @@ export type GoCustomCard = {
 
 const P = "/images/configurator";
 
-const RULE = {
-  cdg: { terms: ["Coup De Gr", "Bolt Action"], exclude: ["Lightweight"] },
-  hmbTactical: { terms: ["Ultimatum HMB", "Tactical"] },
-  deuce: { terms: ["Deuce 2.0"] },
-  hstA30: { terms: ["HST Short Action A30 "] },
-  hstA30s: { terms: ["HST Short Action A30s"] },
-  zeus: { terms: ["Terminus", "Zeus"] },
-  apollo: { terms: ["Terminus", "Apollo"] },
-  fuzion: { terms: ["Lone Peak Fuzion - "] },
-  razor: { terms: ["Lone Peak Razor - "] },
-  ibiSteel: { terms: ["Steel Centrefire Prefits"] },
-  ibiCarbon: { terms: ["Carbon Centrefire Prefits"] },
-  ibiRimfire: { terms: ["22LR Rimfire"] },
-  lothar: { terms: ["Lothar Walther"] },
-  proof: { terms: ["Proof Research"], exclude: ["Grayboe"] },
-  proofSteel: { terms: ["Proof Research", "Stainless"], exclude: ["Grayboe", "Carbon"] },
-  proofPxt: { terms: ["Proof Research", "PXT"], exclude: ["Grayboe"] },
-  timney: { terms: ["Timney"] },
-  bix: { terms: ["Bix"] },
-  diamond: { terms: ["Triggertech Diamond"], exclude: ["Rough"] },
-  timneyHit: { terms: ["Timney", "HIT"] },
-  xylo: { terms: ["ARC Xylo Chassis"] },
-  arcBrake: { terms: ["ARC", "Muzzle Brake"] },
-  ibiBrake: { terms: ["IBI", "Muzzle Brake"] },
-  grayboe: { terms: ["Grayboe"], exclude: ["Proof Research", "Bag"] },
-  mftBag: { terms: ["MFT", "Bag"] },
-  mdtElite: { terms: ["MDT Chassis - ACC Elite"], exclude: ["System"] },
-  mdtPremier: { terms: ["MDT Chassis - ACC Premier Gen2"], exclude: ["System"] },
-  mdtHnt26: { terms: ["MDT Chassis - HNT-26"], exclude: ["System"] },
-} satisfies Record<string, PriceRule>;
-
-const part = (label: string, rule: PriceRule): CardPart => ({ label, rule });
+const part = (label: string): CardPart => ({ label });
 
 const f = (key: string, label: string, options?: readonly string[]): OptionField => ({ key, label, options });
 const STAGES = ["Single stage", "Two stage"];
@@ -200,7 +163,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     title: "Coup de Grâce + IBI Barrel + Timney Trigger",
     blurb: "American Rifle Company's Coup de Grâce, an IBI match barrel chambered and fitted to it, and a Timney trigger. Quoted as one barreled action.",
     image: `${P}/am-01-american-rifle-company-coup-de-grace.png`,
-    parts: [part("American Rifle Company Coup de Grâce", RULE.cdg), part("IBI Precision Barrel", RULE.ibiSteel), part("Timney Trigger", RULE.timney)],
+    parts: [part("American Rifle Company Coup de Grâce"), part("IBI Precision Barrel"), part("Timney Trigger")],
     groups: [actionGroup("arc", 0), ibiSteel(1), triggerGroup(2, false)],
     builder: { action: B.cdg, barrel: B.ibiSteel, trigger: B.timney },
   },
@@ -212,7 +175,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     title: "IBI HMB Tactical + IBI Precision Barrel + TriggerTech Diamond",
     blurb: "IBI's in-house HMB Tactical on a Remington 700 footprint, an IBI barrel fitted to it, and the zero-creep TriggerTech Diamond.",
     image: `${P}/am-02-ibi-hmb-tactical.png`,
-    parts: [part("IBI HMB Tactical Bolt Action", RULE.hmbTactical), part("IBI Precision Barrel", RULE.ibiSteel), part("TriggerTech Diamond", RULE.diamond)],
+    parts: [part("IBI HMB Tactical Bolt Action"), part("IBI Precision Barrel"), part("TriggerTech Diamond")],
     groups: [actionGroup("ibi", 0, [finish]), ibiSteel(1), triggerGroup(2, true)],
     builder: { action: B.hmb, barrel: B.ibiSteel, trigger: B.diamond },
   },
@@ -224,7 +187,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     title: "HST A30 + Lothar Walther + Bix'n Andy",
     blurb: "German engineering end to end: the HST A30 short action with a Lothar Walther barrel, hand inspected, polished and fitted, and a Bix'n Andy trigger.",
     image: `${P}/am-03-hst-bolt-action.png`,
-    parts: [part("HST A30 Bolt Action", RULE.hstA30), part("Lothar Walther Barrel", RULE.lothar), part("Bix'n Andy Trigger", RULE.bix)],
+    parts: [part("HST A30 Bolt Action"), part("Lothar Walther Barrel"), part("Bix'n Andy Trigger")],
     groups: [actionGroup("hst", 0), otherBarrel(1), triggerGroup(2, false)],
     builder: { action: B.a30, barrel: B.lothar, trigger: B.bix },
   },
@@ -236,7 +199,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     title: "Terminus Zeus + IBI Precision Barrel + TriggerTech Diamond",
     blurb: "The over-built Terminus Zeus 3-lug tactical action with an IBI barrel and the TriggerTech Diamond.",
     image: `${P}/am-05-terminus-zeus.png`,
-    parts: [part("Terminus Zeus", RULE.zeus), part("IBI Precision Barrel", RULE.ibiSteel), part("TriggerTech Diamond", RULE.diamond)],
+    parts: [part("Terminus Zeus"), part("IBI Precision Barrel"), part("TriggerTech Diamond")],
     groups: [actionGroup("terminus", 0), ibiSteel(1), triggerGroup(2, true)],
     builder: { action: B.zeus, barrel: B.ibiSteel, trigger: B.diamond },
   },
@@ -244,86 +207,86 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "ibi-hmb-tactical", kind: "actions", brand: "IBI Precision Systems", title: "IBI HMB Tactical",
     blurb: "Remington 700 footprint with a robust thick tang. Machined in-house with wire-EDM'd raceways for ultra-smooth cycling.",
-    image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical", RULE.hmbTactical)], href: "/brands/international-barrels#hmb-tactical",
+    image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical")], href: "/brands/international-barrels#hmb-tactical",
     groups: [actionGroup("ibi", 0)], builder: { action: B.hmb },
   },
   {
     id: "ibi-deuce", kind: "actions", brand: "IBI Precision Systems", title: "IBI Deuce 2.0",
     blurb: "The full-size 22LR action, Remington 700 compatible, with a three-lug 60-degree bolt and AICS-pattern rimfire magazines.",
-    image: "/images/ibi/deuce-2-0-nitride.png", parts: [part("IBI Deuce 2.0", RULE.deuce)], href: "/brands/international-barrels#deuce-2-0",
+    image: "/images/ibi/deuce-2-0-nitride.png", parts: [part("IBI Deuce 2.0")], href: "/brands/international-barrels#deuce-2-0",
     groups: [{ title: "Options", part: 0, fields: [finish] }],
   },
   {
     id: "arc-cdg", kind: "actions", brand: "American Rifle Company", title: "Coup de Grâce",
     blurb: "ARC's flagship bolt action, short or long, with the bolt face and hand you need.",
-    image: `${P}/am-01-american-rifle-company-coup-de-grace.png`, parts: [part("ARC Coup de Grâce", RULE.cdg)], href: "/brands/american-rifle-company",
+    image: `${P}/am-01-american-rifle-company-coup-de-grace.png`, parts: [part("ARC Coup de Grâce")], href: "/brands/american-rifle-company",
     groups: [actionGroup("arc", 0)], builder: { action: B.cdg },
   },
   {
     id: "hst-a30", kind: "actions", brand: "HST Mechanik", title: "HST A30",
     blurb: "Remington 700-footprint short action: 60° throw, 880 grams, integral lug and a 20 MOA rail. Machined in Germany from the solid.",
-    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30", RULE.hstA30)], href: "/brands/hst-mechanik",
+    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30")], href: "/brands/hst-mechanik",
     groups: [actionGroup("hst", 0)], builder: { action: B.a30 },
   },
   {
     id: "hst-a30s", kind: "actions", brand: "HST Mechanik", title: "HST A30S",
     blurb: "The A30 with the gold bolt: DLC or TiN coated, lock time 1.6 ms, AICS magazines.",
-    image: `${P}/am-04-hst-bolt-action.png`, parts: [part("HST A30S", RULE.hstA30s)], href: "/brands/hst-mechanik",
+    image: `${P}/am-04-hst-bolt-action.png`, parts: [part("HST A30S")], href: "/brands/hst-mechanik",
     groups: [actionGroup("hst", 0)], builder: { action: B.a30s },
   },
   {
     id: "terminus-zeus", kind: "actions", brand: "Terminus Actions", title: "Terminus Zeus",
     blurb: "3-lug tactical action with integral lug and 20 MOA rail, full DLC, Remington 700 footprint. Made in the USA by a veteran-owned company.",
-    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus)],
+    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus")],
     groups: [actionGroup("terminus", 0)], builder: { action: B.zeus },
   },
   {
     id: "terminus-apollo", kind: "actions", brand: "Terminus Actions", title: "Terminus Apollo",
     blurb: "The lighter 3-lug sibling of the Zeus, DLC-treated and made in the USA.",
-    image: `${P}/am-06-terminus-apollo.png`, parts: [part("Terminus Apollo", RULE.apollo)],
+    image: `${P}/am-06-terminus-apollo.png`, parts: [part("Terminus Apollo")],
     groups: [actionGroup("terminus", 0)], builder: { action: B.apollo },
   },
   {
     id: "lone-peak-fuzion", kind: "actions", brand: "Lone Peak Arms", title: "Lone Peak Fuzion",
     blurb: "Integral recoil lug and Picatinny rail, 416R stainless or titanium, Remington 700 footprint. Made in Utah.",
-    image: `${P}/am-07-lone-peak-arms-fuzion.png`, parts: [part("Lone Peak Fuzion", RULE.fuzion)],
+    image: `${P}/am-07-lone-peak-arms-fuzion.png`, parts: [part("Lone Peak Fuzion")],
     groups: [actionGroup("lone-peak", 0)], builder: { action: B.fuzion },
   },
   {
     id: "lone-peak-razor", kind: "actions", brand: "Lone Peak Arms", title: "Lone Peak Razor",
     blurb: "The original Utah action: integral recoil lug, hunting-leaning, 416R stainless or titanium.",
-    image: `${P}/am-08-lone-peak-arms-razor.png`, parts: [part("Lone Peak Razor", RULE.razor)],
+    image: `${P}/am-08-lone-peak-arms-razor.png`, parts: [part("Lone Peak Razor")],
     groups: [actionGroup("lone-peak", 0)], builder: { action: B.razor },
   },
   // ── Barrels ──
   {
     id: "ibi-centrefire-steel", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Centrefire Stainless",
     blurb: "German 416R stainless, double stress relieved, honed to within 0.0001″ and hand lapped. 5R rifling as standard, lengths up to 32″.",
-    image: "/images/ibi/house/barrel-options.png", parts: [part("IBI Centrefire Stainless Prefit", RULE.ibiSteel)], href: "/brands/international-barrels#barrels",
+    image: "/images/ibi/house/barrel-options.png", parts: [part("IBI Centrefire Stainless Prefit")], href: "/brands/international-barrels#barrels",
     groups: [{ ...ibiSteel(0, true), title: "Options" }], builder: { barrel: B.ibiSteel },
   },
   {
     id: "ibi-centrefire-carbon", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Centrefire Carbon",
     blurb: "IBI carbon fiber barrels in the Alpine and Hunter contours: the same match-grade core, a fraction of the weight.",
-    image: "/images/ibi/house/tile-barrels.png", parts: [part("IBI Centrefire Carbon Prefit", RULE.ibiCarbon)], href: "/brands/international-barrels#barrels",
+    image: "/images/ibi/house/tile-barrels.png", parts: [part("IBI Centrefire Carbon Prefit")], href: "/brands/international-barrels#barrels",
     groups: [ibiCarbon], builder: { barrel: B.ibiCarbon },
   },
   {
     id: "ibi-rimfire", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Rimfire 22LR",
     blurb: "22LR prefits and drop-ins for the rimfire rifles and actions you already shoot.",
-    image: "/images/ibi/ibi-rimfire-prefit.png", parts: [part("IBI Rimfire 22LR Barrel", RULE.ibiRimfire)], href: "/brands/international-barrels#barrels",
+    image: "/images/ibi/ibi-rimfire-prefit.png", parts: [part("IBI Rimfire 22LR Barrel")], href: "/brands/international-barrels#barrels",
     groups: [ibiRimfire],
   },
   {
     id: "lothar-walther", kind: "barrels", brand: "Lothar Walther", title: "Lothar Walther",
     blurb: "Button-rifled barrels from the house Lothar Walther founded in 1925, still the preferred choice for shooters across Europe.",
-    image: "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", parts: [part("Lothar Walther Barrel", RULE.lothar)],
+    image: "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", parts: [part("Lothar Walther Barrel")],
     groups: [otherBarrel(0, true)], builder: { barrel: B.lothar },
   },
   {
     id: "proof-research", kind: "barrels", brand: "Proof Research", title: "Proof Research",
     blurb: "From Columbia Falls, Montana: a 416R stainless core wrapped in aerospace carbon, and a steel line beside it.",
-    image: null, parts: [part("Proof Research Barrel", RULE.proof)],
+    image: null, parts: [part("Proof Research Barrel")],
     groups: [otherBarrel(0, true)],
   },
   // ── Specials: barreled actions (Jonathan, 12 Oct 2026). Trigger: TriggerTech or Timney. ──
@@ -331,21 +294,21 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     id: "special-cdg-lothar",
     thumbs: [`${P}/am-01-american-rifle-company-coup-de-grace.png`, "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "ARC · Lothar Walther", title: "Coup de Grâce + Lothar Walther",
     blurb: "The Coup de Grâce with a Lothar Walther barrel. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-01-american-rifle-company-coup-de-grace.png`, parts: [part("American Rifle Company Coup de Grâce", RULE.cdg), part("Lothar Walther Barrel", RULE.lothar)],
+    image: `${P}/am-01-american-rifle-company-coup-de-grace.png`, parts: [part("American Rifle Company Coup de Grâce"), part("Lothar Walther Barrel")],
     groups: [actionGroup("arc", 0), otherBarrel(1), specialTrigger], builder: { action: B.cdg, barrel: B.lothar },
   },
   {
     id: "special-hmb-ibi",
     thumbs: [`${P}/am-02-ibi-hmb-tactical.png`, "/images/ibi/house/barrel-options.png", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "IBI Precision Systems", title: "IBI HMB Tactical + IBI Precision Barrel",
     blurb: "IBI's HMB Tactical with an IBI barrel fitted to it. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical Bolt Action", RULE.hmbTactical), part("IBI Precision Barrel", RULE.ibiSteel)],
+    image: `${P}/am-02-ibi-hmb-tactical.png`, parts: [part("IBI HMB Tactical Bolt Action"), part("IBI Precision Barrel")],
     groups: [actionGroup("ibi", 0, [finish]), ibiSteel(1), specialTrigger], builder: { action: B.hmb, barrel: B.ibiSteel },
   },
   {
     id: "special-hst-lothar",
     thumbs: [`${P}/am-03-hst-bolt-action.png`, "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "HST · Lothar Walther", title: "HST + Lothar Walther",
     blurb: "An HST A30 or A30S with the barrel HST recommends: Lothar Walther. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30 / A30S Bolt Action", RULE.hstA30), part("Lothar Walther Barrel", RULE.lothar)],
+    image: `${P}/am-03-hst-bolt-action.png`, parts: [part("HST A30 / A30S Bolt Action"), part("Lothar Walther Barrel")],
     groups: [{ ...actionGroup("hst", 0), fields: [f("hstModel", "Action", ["HST A30", "HST A30S"]), ...actionGroup("hst", 0).fields] }, otherBarrel(1), specialTrigger],
     builder: { action: B.a30, barrel: B.lothar },
   },
@@ -353,49 +316,49 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     id: "special-zeus-proof-ss",
     thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research SS",
     blurb: "The Terminus Zeus with a Proof Research stainless barrel. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus), part("Proof Research Stainless Barrel", RULE.proofSteel)],
+    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus"), part("Proof Research Stainless Barrel")],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],
   },
   {
     id: "special-zeus-proof-pxt",
     thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research PXT",
     blurb: "The Terminus Zeus with a Proof Research PXT carbon barrel. Add a TriggerTech or Timney trigger.",
-    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus", RULE.zeus), part("Proof Research PXT Carbon Barrel", RULE.proofPxt)],
+    image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus"), part("Proof Research PXT Carbon Barrel")],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],
   },
   // ── Full rifle builds on the Specials page (Jonathan, 13 Oct 2026): one quote form under each build photo. ──
   {
     id: "build-arc", kind: "builds", brand: "ARC · Lothar Walther · Timney", title: "ARC full build",
     blurb: "The build in the photo: ARC Xylo chassis and Coup de Grâce action, a Lothar Walther barrel with the ARC muzzle brake, and a Timney HIT trigger. Quoted as one rifle.",
-    image: null, parts: [part("ARC Xylo Chassis", RULE.xylo), part("ARC Coup de Grâce", RULE.cdg), part("Lothar Walther Barrel", RULE.lothar), part("ARC Muzzle Brake", RULE.arcBrake), part("Timney HIT Trigger", RULE.timneyHit)],
+    image: null, parts: [part("ARC Xylo Chassis"), part("ARC Coup de Grâce"), part("Lothar Walther Barrel"), part("ARC Muzzle Brake"), part("Timney HIT Trigger")],
     groups: [xyloChassis, actionGroup("arc", 1), otherBarrel(2)],
     builder: { stock: B.xylo, action: B.cdg, barrel: B.lothar, trigger: B.timneyHit },
   },
   {
     id: "build-grayboe", kind: "builds", brand: "Grayboe · IBI · Timney · MFT", title: "Grayboe full build",
     blurb: "A Grayboe stock in the colour you choose, an IBI HMB Tactical action with an IBI Precision barrel, a Timney trigger and an MFT rifle bag. Quoted as one rifle.",
-    image: null, parts: [part("Grayboe Stock", RULE.grayboe), part("IBI HMB Tactical", RULE.hmbTactical), part("IBI Precision Barrel", RULE.ibiSteel), part("Timney Trigger", RULE.timney), part("MFT Rifle Bag", RULE.mftBag)],
+    image: null, parts: [part("Grayboe Stock"), part("IBI HMB Tactical"), part("IBI Precision Barrel"), part("Timney Trigger"), part("MFT Rifle Bag")],
     groups: [grayboeStock, actionGroup("ibi", 1, [finish]), ibiSteel(2), { title: "Trigger", part: 3, fields: [f("timneyModel", "Timney", ["Timney HIT", "Timney Calvin Elite"])] }],
     builder: { stock: B.grayboe, action: B.hmb, barrel: B.ibiSteel, trigger: B.timney },
   },
   {
     id: "build-mdt-hnt26", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT HNT26 full build",
     blurb: "The HNT26 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
-    image: null, parts: [part("MDT HNT26 Chassis", RULE.mdtHnt26), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    image: null, parts: [part("MDT HNT26 Chassis"), part("Lone Peak Arms Fuzion"), part("IBI Precision Barrel"), part("IBI Muzzle Brake"), part("TriggerTech Diamond")],
     groups: [mdtChassis("hnt26"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
     builder: { stock: B.mdtHnt26, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
   },
   {
     id: "build-mdt-acc-elite", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Elite full build",
     blurb: "The ACC Elite chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
-    image: null, parts: [part("MDT ACC Elite Chassis", RULE.mdtElite), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    image: null, parts: [part("MDT ACC Elite Chassis"), part("Lone Peak Arms Fuzion"), part("IBI Precision Barrel"), part("IBI Muzzle Brake"), part("TriggerTech Diamond")],
     groups: [mdtChassis("elite"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
     builder: { stock: B.mdtElite, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
   },
   {
     id: "build-mdt-acc-premier", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Premier full build",
     blurb: "The ACC Premier Gen 2 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
-    image: null, parts: [part("MDT ACC Premier Gen 2 Chassis", RULE.mdtPremier), part("Lone Peak Arms Fuzion", RULE.fuzion), part("IBI Precision Barrel", RULE.ibiSteel), part("IBI Muzzle Brake", RULE.ibiBrake), part("TriggerTech Diamond", RULE.diamond)],
+    image: null, parts: [part("MDT ACC Premier Gen 2 Chassis"), part("Lone Peak Arms Fuzion"), part("IBI Precision Barrel"), part("IBI Muzzle Brake"), part("TriggerTech Diamond")],
     groups: [mdtChassis("premier-gen-2"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
     builder: { stock: B.mdtPremier, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
   },
@@ -436,29 +399,6 @@ export const GO_CUSTOM_PAGES: Record<GoCustomKind, { title: string; heading: str
 
 export function cardsFor(kind: GoCustomKind) {
   return GO_CUSTOM_CARDS.filter((card) => card.kind === kind);
-}
-
-export type PricedProduct = { name: string; list_price: number };
-
-const has = (name: string, term: string) => name.toLowerCase().includes(term.toLowerCase());
-
-/** Lowest price among products matching a rule; null when none. */
-export function lowestPrice(rule: PriceRule, products: readonly PricedProduct[]): number | null {
-  const prices = products
-    .filter((p) => p.list_price > 0 && rule.terms.every((t) => has(p.name, t)) && !(rule.exclude || []).some((t) => has(p.name, t)))
-    .map((p) => p.list_price);
-  return prices.length ? Math.min(...prices) : null;
-}
-
-/** "From" price for a card in whole rand, or null for "Price on request". */
-export function cardFromPrice(card: GoCustomCard, productsFor: (rule: PriceRule) => readonly PricedProduct[]): number | null {
-  let total = 0;
-  for (const p of card.parts) {
-    const price = lowestPrice(p.rule, productsFor(p.rule));
-    if (price === null) return null;
-    total += price;
-  }
-  return Math.round(total);
 }
 
 export function formatRand(value: number) {

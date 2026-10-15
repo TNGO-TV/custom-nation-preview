@@ -1,14 +1,12 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import {
   BrandConfigSplit,
   ChangeChoice,
   ChoiceChips,
   ConfigTiles,
-  useCompanyPriceRows,
 } from "@/components/brand-config-tiles";
-import { priceForBuild } from "@/lib/configurator-price";
-import { GRAYBOE_MODELS, emptyBuild, type RifleBuild } from "@/lib/rifle-builder";
+import { GRAYBOE_MODELS } from "@/lib/rifle-builder";
 
 /** Same inlet list as the main rifle configurator stock step. */
 export const GRAYBOE_INLETS = [
@@ -24,31 +22,12 @@ export const GRAYBOE_INLETS = [
   "Savage 110 Long Action",
 ] as const;
 
-function inletLength(inlet: string) {
-  if (/long action/i.test(inlet)) return "Long";
-  if (inlet) return "Short";
-  return "";
-}
-
 /** Half-page Grayboe picker for /brands/grayboe. Photos are GRAYBOE_MODELS. */
 export function GrayboeStockBlock() {
   const [modelId, setModelId] = useState("");
   const [colourId, setColourId] = useState("");
   const [inlet, setInlet] = useState("");
-  const rows = useCompanyPriceRows();
   const model = GRAYBOE_MODELS.find((item) => item.id === modelId);
-
-  const build: RifleBuild = useMemo(
-    () => ({
-      ...emptyBuild(),
-      stockFamily: modelId ? "grayboe" : "",
-      stockModel: modelId,
-      stockColour: colourId,
-      actionLength: modelId === "phoenix-2" ? inletLength(inlet) : "",
-    }),
-    [modelId, colourId, inlet],
-  );
-  const price = useMemo(() => priceForBuild(build, rows ?? []), [build, rows]);
 
   return (
     <BrandConfigSplit label="Choose a Grayboe stock">
@@ -96,7 +75,7 @@ export function GrayboeStockBlock() {
       {model && colourId ? (
         <ChoiceChips label="Inlet" items={[...GRAYBOE_INLETS]} value={inlet} onChange={setInlet} />
       ) : null}
-      <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+      <CpqPriceCard totalZar={null} />
     </BrandConfigSplit>
   );
 }

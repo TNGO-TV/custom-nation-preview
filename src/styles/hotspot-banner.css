@@ -101,7 +101,7 @@
   display: grid;
   gap: 6px;
   width: max-content;
-  max-width: 220px;
+  max-width: min(220px, 46vw);
   padding: 12px;
   background: #f9f8f5;
   color: var(--ink);
@@ -112,6 +112,7 @@
 
 .hotspot-label.align-start { left: 0; }
 .hotspot-label.align-end { right: 0; }
+.hotspot-label.align-up { top: auto; bottom: 26px; }
 
 .hotspot-label img {
   width: 100%;

@@ -1,5 +1,6 @@
 import { CN_COMPANY_ID, cnOdooCall, odooConfigured } from "./odoo-cn";
-import { GO_CUSTOM_CARDS, cardFromPrice, type PricedProduct, type PriceRule } from "../src/lib/go-custom-cards";
+import { GO_CUSTOM_CARDS } from "../src/lib/go-custom-cards";
+import { cardFromPrice, priceSearchTerms, type PricedProduct, type PriceRule } from "../src/lib/go-custom-price";
 
 /**
  * GET /api/go-custom/prices — "From" price per Go Custom card, in whole rand, from sellable
@@ -19,7 +20,7 @@ export async function handleGoCustomPricesApi(request: Request): Promise<Respons
   const ids = GO_CUSTOM_CARDS.map((card) => card.id);
   if (!odooConfigured()) return json(200, { prices: Object.fromEntries(ids.map((id) => [id, null])) });
   const byTerm = new Map<string, PricedProduct[]>();
-  const terms = [...new Set(GO_CUSTOM_CARDS.flatMap((card) => card.parts.map((p) => p.rule.terms[0])))];
+  const terms = priceSearchTerms();
   try {
     await Promise.all(
       terms.map(async (term) => {
@@ -45,6 +46,6 @@ export async function handleGoCustomPricesApi(request: Request): Promise<Respons
     return json(200, { prices: Object.fromEntries(ids.map((id) => [id, null])) });
   }
   const productsFor = (rule: PriceRule) => byTerm.get(rule.terms[0]) || [];
-  const prices = Object.fromEntries(GO_CUSTOM_CARDS.map((card) => [card.id, cardFromPrice(card, productsFor)]));
+  const prices = Object.fromEntries(GO_CUSTOM_CARDS.map((card) => [card.id, cardFromPrice(card.id, productsFor)]));
   return json(200, { prices }, 600);
 }

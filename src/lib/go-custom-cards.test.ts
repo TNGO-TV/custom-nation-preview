@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { GO_CUSTOM_CARDS, cardFromPrice, cardQuoteRequest, cardsFor, fieldOptions, formatRand, missingChoices, type PriceRule } from "./go-custom-cards.ts";
+import { readFileSync } from "node:fs";
+import { GO_CUSTOM_CARDS, cardQuoteRequest, cardsFor, fieldOptions, formatRand, missingChoices } from "./go-custom-cards.ts";
+import { cardFromPrice, priceRulesFor, type PriceRule } from "./go-custom-price.ts";
 import { quoteSections } from "./quote-mail.ts";
 import { buildPartQueries } from "./odoo-build-match.ts";
 
@@ -25,9 +27,16 @@ describe("Go Custom cards", () => {
 
   it("prices a combination as the sum of each part's lowest matching price, and never shows a build-up", () => {
     // HMB Tactical (hunter excluded by the 'Tactical' term) + steel prefit + Diamond.
-    assert.equal(cardFromPrice(card("hmb-ibi-diamond"), productsFor), 39398);
-    assert.equal(cardFromPrice(card("ibi-hmb-tactical"), productsFor), 18114);
-    assert.equal(cardFromPrice(card("cdg-ibi-timney"), productsFor), null);
+    assert.equal(cardFromPrice("hmb-ibi-diamond", productsFor), 39398);
+    assert.equal(cardFromPrice("ibi-hmb-tactical", productsFor), 18114);
+    assert.equal(cardFromPrice("cdg-ibi-timney", productsFor), null);
+    for (const item of GO_CUSTOM_CARDS) {
+      assert.equal(priceRulesFor(item.id)?.length, item.parts.length, item.id);
+    }
+    const client = readFileSync(new URL("./go-custom-cards.ts", import.meta.url), "utf8");
+    const page = readFileSync(new URL("../components/go-custom-page.tsx", import.meta.url), "utf8");
+    assert.doesNotMatch(client, /terms:|exclude:|lowestPrice|cardFromPrice/);
+    assert.doesNotMatch(page, /go-custom-price|cardFromPrice|list_price/);
     assert.equal(formatRand(39398), "R 39 398");
   });
 

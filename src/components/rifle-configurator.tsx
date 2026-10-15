@@ -5,7 +5,6 @@ import type { ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
-import { priceForBuild } from "@/lib/configurator-price";
 import { quoteRequestReason } from "@/lib/quote-request-gate";
 import { rifleQuoteRequestBody } from "@/lib/rifle-quote-body";
 import { DEFAULT_CONFIGURATOR_TERMS } from "@/lib/rifle-quote";
@@ -42,7 +41,6 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
-  const [priceBook, setPriceBook] = useState<unknown[]>([]);
 
   const signedInClient = signedInConfiguratorClient(client);
   // The session loads after first render: fill the contact fields from the signed-in client once it arrives.
@@ -80,25 +78,6 @@ export function RifleConfigurator({ terms, client }: Props) {
     };
   }, [done]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/usa/prices", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        if (data?.currency !== "ZAR" || data?.companyId !== 2 || !Array.isArray(data.items)) return;
-        setPriceBook(
-          data.items.map((item: { defaultCode?: string; listPriceZar?: number; name?: string }) => ({
-            defaultCode: item.defaultCode,
-            listPriceZar: item.listPriceZar,
-            name: item.name,
-            companyId: 2,
-          })),
-        );
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
-
   const current = BUILDER_STEPS[step];
   const quoteReason = quoteRequestReason({
     signedIn: signedInClient,
@@ -106,7 +85,6 @@ export function RifleConfigurator({ terms, client }: Props) {
     stockReady: stockReady(build),
   });
   const lines = useMemo(() => buildLines(build), [build]);
-  const price = useMemo(() => priceForBuild(build, priceBook), [build, priceBook]);
   const reviewFrames = useMemo(() => buildVisualStack(build), [build]);
   const progressSteps = BUILDER_STEPS.filter((item) => item.id !== "submit");
 
@@ -195,7 +173,7 @@ export function RifleConfigurator({ terms, client }: Props) {
             QUOTE RECEIVED
           </div>
           <h2>WITH THE TEAM.</h2>
-          <CpqPriceCard totalZar={price.state === "live" ? price.totalZar : null} />
+          <CpqPriceCard totalZar={null} />
           <dl className="studio-review">
             <div>
               <dt>Ref</dt>

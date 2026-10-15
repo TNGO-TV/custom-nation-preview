@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { BrandConfigSplit, ChangeChoice, ConfigTiles, HardyPrice, useCompanyPriceRows } from "@/components/brand-config-tiles";
+import { BrandConfigSplit, ChangeChoice, ConfigTiles, HardyPrice } from "@/components/brand-config-tiles";
 import { HARDY_STOCKS } from "@/lib/rifle-builder";
 
 /** Hardy stays off /customise. This picker is the brand page only. */
 export function HardyStockBlock() {
   const [modelId, setModelId] = useState("");
-  const rows = useCompanyPriceRows();
   const model = HARDY_STOCKS.find((item) => item.id === modelId);
 
   return (
@@ -22,7 +21,7 @@ export function HardyStockBlock() {
         onChange={setModelId}
       />
       {modelId ? <ChangeChoice label="Change model" onClick={() => setModelId("")} /> : null}
-      <HardyPrice rows={rows} modelName={model?.name ?? ""} />
+      <HardyPrice modelName={model?.name ?? ""} />
     </BrandConfigSplit>
   );
 }

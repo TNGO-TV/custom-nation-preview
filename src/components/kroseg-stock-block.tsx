@@ -4,7 +4,6 @@ import {
   ChangeChoice,
   ConfigTiles,
   KrosegPrice,
-  useCompanyPriceRows,
 } from "@/components/brand-config-tiles";
 import { KROSEG_MODELS } from "@/lib/rifle-builder";
 
@@ -12,7 +11,6 @@ import { KROSEG_MODELS } from "@/lib/rifle-builder";
 export function KrosegStockBlock() {
   const [modelId, setModelId] = useState("");
   const [colourId, setColourId] = useState("");
-  const rows = useCompanyPriceRows();
   const model = KROSEG_MODELS.find((item) => item.id === modelId);
   const colour = model?.colours?.find((item) => item.id === colourId);
 
@@ -54,7 +52,7 @@ export function KrosegStockBlock() {
           {colourId ? <ChangeChoice label="Change colour" onClick={() => setColourId("")} /> : null}
         </>
       ) : null}
-      <KrosegPrice rows={rows} modelName={model?.name ?? ""} colourName={colour?.name ?? ""} />
+      <KrosegPrice modelName={model?.name ?? ""} colourName={colour?.name ?? ""} />
     </BrandConfigSplit>
   );
 }

@@ -199,15 +199,53 @@ function writePublishedUsa(ledger) {
 }
 
 
-function writePublishedHotspots(ledger) {
-  const banners = publishedOf(ledger, "hotspot-banner")
-    .filter((banner) => banner && banner.active !== false && banner.width === 1600 && banner.height === 500 && banner.artwork)
-    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || String(a.name || "").localeCompare(String(b.name || "")));
-  writeJson(join(process.cwd(), "src/lib/hotspot-banner-data.json"), { banners });
+const HOTSPOT_FILE = join(process.cwd(), "src/lib/hotspot-banner-data.json");
+
+function hotspotSeedBanners() {
+  try {
+    const data = readJson(HOTSPOT_FILE);
+    return Array.isArray(data.banners) ? data.banners.filter((banner) => banner && banner.slug) : [];
+  } catch {
+    return [];
+  }
 }
 
-function writePublishedSite(ledger) {
-  writePublishedHotspots(ledger);
+/** Built-in markers stay in the seed file. A ledger row replaces its slug; an unpublished new banner drops off. */
+function mergedHotspotBanners(ledger) {
+  const bySlug = new Map(hotspotSeedBanners().map((banner) => [banner.slug, banner]));
+  for (const row of ledger.records.filter((item) => item.kind === "hotspot-banner")) {
+    if (row.published && row.published.active !== false && row.published.artwork) bySlug.set(row.slug, row.published);
+    else if (!hotspotSeedBanners().some((banner) => banner.slug === row.slug)) bySlug.delete(row.slug);
+  }
+  return [...bySlug.values()].sort(
+    (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0) || String(a.name || "").localeCompare(String(b.name || "")),
+  );
+}
+
+function writePublishedHotspots() {
+  // Do not rewrite hotspot-banner-data.json. A content save used to replace that
+  // file with the ledger's published banners, which wiped the built-in markers
+  // whenever none were published. The public page reads the seed file, then
+  // overlays /api/public/content.
+}
+
+function writesRepoContent() {
+  const override = process.env.CUSTOM_NATION_DATA_DIR;
+  if (!override) return true;
+  const normal = join(process.cwd(), ".local-data");
+  return override === normal || override.startsWith(`${normal}/`);
+}
+
+function writePublishedSite(ledger, kind) {
+  // A throwaway data dir (the automated editor test) must not rewrite the
+  // repo's published JSON. A hotspot save must not replace news, catalogue,
+  // homepage, or SA–USA copy with whatever else is in the ledger.
+  if (!writesRepoContent()) return;
+  if (kind === "hotspot-banner") {
+    writePublishedHotspots();
+    return;
+  }
+  writePublishedHotspots();
   writePublishedNews(ledger);
   writePublishedCatalogue(ledger);
   writePublishedHomepage(ledger);
@@ -519,8 +557,23 @@ function applyAcceptedAutomation(ws, quote, now) {
 function handleContent(req, res) {
   if (req.method === "GET") {
     const ledger = readJson(CMS_FILE);
+    const records = ledger.records.map(publicRecord);
+    const listed = new Set(records.filter((row) => row.kind === "hotspot-banner").map((row) => row.slug));
+    for (const banner of hotspotSeedBanners()) {
+      if (listed.has(banner.slug)) continue;
+      records.push(
+        publicRecord({
+          kind: "hotspot-banner",
+          slug: banner.slug,
+          revision: 0,
+          draft: banner,
+          published: banner,
+          updated_at: "",
+        }),
+      );
+    }
     send(res, 200, {
-      records: ledger.records.map(publicRecord),
+      records,
       user: req.customNationStaff,
     });
     return;
@@ -541,12 +594,13 @@ function handleContent(req, res) {
       const now = new Date().toISOString();
       const revision = (action.revision || 0) + 1;
       if (action.action === "save") {
+        const seed = action.kind === "hotspot-banner" ? hotspotSeedBanners().find((banner) => banner.slug === action.slug) : null;
         const row = {
           kind: action.kind,
           slug: action.slug,
           revision,
           status: "draft",
-          published: old?.published || null,
+          published: old?.published || seed || null,
           draft: action.content,
           updated_at: now,
         };
@@ -564,7 +618,7 @@ function handleContent(req, res) {
         old.updated_at = now;
       }
       writeJson(CMS_FILE, ledger);
-      writePublishedSite(ledger);
+      writePublishedSite(ledger, action.kind);
       send(res, 200, { ok: true, revision });
     })
     .catch((error) => send(res, 400, { error: error.message }));
@@ -1537,6 +1591,11 @@ export function cmsApiPlugin() {
       server.middlewares.use((req, res, next) => {
         const path = (req.url || "").split("?")[0];
         try {
+          if (path === "/api/public/content" && (req.method || "GET") === "GET") {
+            const ledger = readJson(CMS_FILE);
+            send(res, 200, { hotspotBanners: mergedHotspotBanners(ledger) });
+            return;
+          }
           if (path === "/api/content") {
             handleContent(req, res);
             return;

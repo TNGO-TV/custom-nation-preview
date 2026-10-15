@@ -10,9 +10,10 @@ import {
 import { usePublishedContent } from "@/lib/use-published-content";
 
 function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
-  const align = pin.x > 68 ? "end" : "start";
+  const align = pin.x > 50 ? "end" : "start";
+  const vertical = pin.y > 62 ? "up" : "down";
   return (
-    <div className={`hotspot-label align-${align}`} role="dialog" aria-label={pin.name}>
+    <div className={`hotspot-label align-${align} align-${vertical}`} role="dialog" aria-label={pin.name}>
       {pin.image ? <img src={pin.image} alt="" /> : null}
       <strong>{pin.name}</strong>
       {pin.price ? <span>{pin.price}</span> : null}

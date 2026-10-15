@@ -255,9 +255,6 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
             )}
           </nav>
           <div className="header-actions">
-            <Link href="/contact" className="button header-contact">
-              Get in touch →
-            </Link>
             {PUBLIC_CLIENT_LOGIN ? (
               <Link
                 href="/account"
@@ -267,6 +264,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
                 <span>Client login</span>
               </Link>
             ) : null}
+            <Link href="/contact" className="button header-contact">
+              Get in touch →
+            </Link>
             <Dialog.Trigger asChild>
               <button
                 aria-label="Open navigation"

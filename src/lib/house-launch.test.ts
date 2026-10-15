@@ -111,6 +111,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     }
     assert.match(home, /15-30% lower pricing/);
     assert.match(home, /YOUR NEXT CONNECTION/);
+    assert.match(home, /fillers/);
+    assert.match(home, /slice\(0, 4\)/);
     assert.match(home, /sales@customnation\.co\.za/);
     assert.doesNotMatch(home, /info@customnation/);
     assert.doesNotMatch(home, /coming soon/i);
@@ -133,6 +135,8 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(loader, /publicPublishedContent/);
     assert.match(staff, /createIsomorphicFn/);
     assert.doesNotMatch(staff, /createServerFn/);
+    assert.match(staff, /\/api\/staff\/session/);
+    assert.doesNotMatch(staff, /\.client\(\(\) => false\)/);
     assert.match(root, /loadPublishedContent/);
     assert.match(root, /loadStaffPreview/);
   });

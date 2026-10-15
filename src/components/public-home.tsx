@@ -99,18 +99,25 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
   );
 }
 
+function sameStory(a: Article, b: Article) {
+  return a.slug === b.slug || a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+}
+
 function NewsBlock({ articles }: { articles: readonly Article[] }) {
-  // Seed stories stay off /news/<slug> until Operations publishes them. The homepage still shows the section.
-  const preview = articles.length > 0;
-  const list = preview ? articles : seedArticles;
+  // Figma 346:585 is one lead and three stacked cards. Published stories lead;
+  // seed stories fill the empty column and stay off /news/<slug> until published.
+  const published = articles.filter((article, index) => articles.findIndex((item) => sameStory(item, article)) === index);
+  const fillers = seedArticles.filter((article) => !published.some((item) => sameStory(item, article)));
+  const list = [...published, ...fillers].slice(0, 4);
   const [lead, ...rest] = list;
   const stacked = rest.slice(0, 3);
+  const hrefFor = (article: Article) => (published.some((item) => item.slug === article.slug) ? `/news/${article.slug}` : "/news");
   if (!lead) return null;
   return (
     <section className="public-section home-news" aria-labelledby="home-news-title">
       <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>
       <div className="home-news-grid">
-        <Link className="home-news-lead" href={preview ? `/news/${lead.slug}` : "/news"}>
+        <Link className="home-news-lead" href={hrefFor(lead)}>
           <ImageWell image={{ src: lead.image || null, alt: lead.name, width: 1600, height: 900 }} className="home-news-lead-photo" />
           <time dateTime={lead.publishedAt}>{articleDate(lead.publishedAt)}</time>
           <h3>{lead.name}</h3>
@@ -119,7 +126,7 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
         <ul className="home-news-stack">
           {stacked.map((article) => (
             <li key={article.slug}>
-              <Link href={preview ? `/news/${article.slug}` : "/news"}>
+              <Link href={hrefFor(article)}>
                 <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
                 <span>
                   <time dateTime={article.publishedAt}>{articleDate(article.publishedAt)}</time>

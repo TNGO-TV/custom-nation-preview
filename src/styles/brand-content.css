@@ -56,7 +56,7 @@
 .header-actions .icon-button,.header-actions .portal-link{min-width:44px;min-height:44px}
 .range-select,.range-search input,.search-field input{font-size:1rem!important}
 .range-controls>*{min-width:0}.range-search input{width:100%;min-width:0}
-@media(max-width:1200px){.desktop-nav{display:none}.mobile-menu{display:inline-flex}}
+@media(max-width:1000px){.desktop-nav{display:none}.mobile-menu{display:inline-flex}}
 @media(max-width:800px){
   .brand-background{grid-template-columns:minmax(0,1fr);gap:1.25rem}
   .collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

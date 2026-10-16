@@ -114,17 +114,86 @@ export function HouseWell({ img, className, eager }: { img: HouseImg; className?
       </span>
     );
   }
-  // No photo yet: keep the slot and name it. Do not invent a picture.
-  if (!img.src) {
-    return (
-      <span className={`${cls} is-empty`} role="img" aria-label={img.alt}>
-        <span className="hb-well-name">{img.alt}</span>
-      </span>
-    );
-  }
+  // No photo yet: show nothing rather than an empty grey box on a public page.
+  if (!img.src) return null;
   return (
     <span className={cls}>
       <ResponsiveImg src={img.src} alt={img.alt} eager={eager} />
     </span>
   );
+}
+
+/**
+ * Renders copy written the way the Figma sheets are written:
+ * blocks split by a blank line; a short ALL-CAPS line is a subheading;
+ * lines starting with "•" are a list; other lines keep their breaks.
+ */
+export function RichCopy({ text, className }: { text: string; className?: string }) {
+  const blocks = text
+    .replace(/\u200b/g, "")
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  return (
+    <div className={className ? `hb-copy ${className}` : "hb-copy"}>
+      {blocks.map((block, i) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (lines.every((l) => l.startsWith("•"))) {
+          return (
+            <ul key={i}>
+              {lines.map((l) => (
+                <li key={l}>{l.replace(/^\u2022\s*/, "")}</li>
+              ))}
+            </ul>
+          );
+        }
+        const firstBullet = lines.findIndex((l) => l.startsWith("•"));
+        if (firstBullet > 0 && lines.slice(firstBullet).every((l) => l.startsWith("•"))) {
+          return (
+            <div key={i} className="hb-list-group">
+              {lines.slice(0, firstBullet).map((l) => (
+                <p key={l} className="hb-list-lead">
+                  {l}
+                </p>
+              ))}
+              <ul>
+                {lines.slice(firstBullet).map((l) => (
+                  <li key={l}>{l.replace(/^\u2022\s*/, "")}</li>
+                ))}
+              </ul>
+            </div>
+          );
+        }
+        if (lines.length === 1 && lines[0].length < 64 && /[A-Z]/.test(lines[0]) && lines[0] === lines[0].toUpperCase()) {
+          return <h4 key={i}>{lines[0]}</h4>;
+        }
+        return (
+          <p key={i}>
+            {lines.map((l, k) => (
+              <span key={k}>
+                {k > 0 ? <br /> : null}
+                {l}
+              </span>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Product heading: the red "|" bar, then the name. */
+export function BarHeading({ children, as: Tag = "h2", id }: { children: string; as?: "h2" | "h3"; id?: string }) {
+  return (
+    <Tag className="hb-bar-heading" id={id}>
+      <span aria-hidden="true">|</span> {children}
+    </Tag>
+  );
+}
+
+export function useHashScroll() {
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
 }

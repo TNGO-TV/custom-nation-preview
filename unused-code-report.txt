@@ -1,0 +1,82 @@
+UNUSED CODE SCAN
+Live tree plus this side-branch workflow. Nothing was deleted.
+
+UNREACHABLE FILES: 7
+DEAD: scripts/build-responsive-images.mjs  (3183 bytes)
+DEAD: scripts/cut-backgrounds.py  (2200 bytes)
+DEAD: scripts/optimize-brand-photos.sh  (487 bytes)
+DEAD: src/components/house-photo-scroller.tsx  (1202 bytes)
+DEAD: src/lib/brand-sales-rebuild.ts  (1389 bytes)
+DEAD: src/lib/mdt-chassis-build.ts  (3459 bytes)
+DEAD: src/lib/sales-with-rebuild.ts  (478 bytes)
+
+REACHED ONLY FROM TESTS: 3
+TEST-ONLY: scripts/cms-import.mjs
+TEST-ONLY: scripts/general-enquiries-ui.mjs
+TEST-ONLY: scripts/general-enquiries.mjs
+
+NAMED SOMEWHERE BUT NOT IMPORTED: 9
+NAMED: scripts/cms-binding-types.mjs  (named in docs/handoffs/TASK-1-MIGRATION.md)
+NAMED: scripts/cn-odoo-matrix-sync.py  (named in docs/CN-MATRIX-WORKERS-DEPLOY-STOP-2026-09-26.md)
+NAMED: scripts/node-test-loader.mjs  (named in scripts/node-test-hooks.mjs)
+NAMED: server/middleware/00-general-enquiries.ts  (named in docs/RECOVERY-AND-MIGRATION-20260915.md)
+NAMED: src/components/brand-product-line.tsx  (named in src/lib/brand-house-pages.test.ts)
+NAMED: src/components/mdt-chassis-block.tsx  (named in src/lib/brand-config-block.test.ts)
+NAMED: src/lib/arc-house.ts  (named in src/lib/brand-house-pages.test.ts)
+NAMED: src/lib/kroseg-house.ts  (named in src/lib/brand-config-block.test.ts)
+NAMED: src/lib/mdt-house.ts  (named in docs/archive/HANDOFF-20260919-MORNING.md)
+
+DEPENDENCIES NOT IMPORTED BY NAME: 46
+DEP: @hookform/resolvers
+DEP: @radix-ui/react-accordion
+DEP: @radix-ui/react-alert-dialog
+DEP: @radix-ui/react-avatar
+DEP: @radix-ui/react-checkbox
+DEP: @radix-ui/react-collapsible
+DEP: @radix-ui/react-dropdown-menu
+DEP: @radix-ui/react-label
+DEP: @radix-ui/react-popover
+DEP: @radix-ui/react-progress
+DEP: @radix-ui/react-radio-group
+DEP: @radix-ui/react-scroll-area
+DEP: @radix-ui/react-select
+DEP: @radix-ui/react-separator
+DEP: @radix-ui/react-slider
+DEP: @radix-ui/react-slot
+DEP: @radix-ui/react-switch
+DEP: @radix-ui/react-tabs
+DEP: @radix-ui/react-toggle
+DEP: @radix-ui/react-toggle-group
+DEP: @radix-ui/react-tooltip
+DEP: @tanstack/react-query
+DEP: @tanstack/react-table
+DEP: @tanstack/router-plugin
+DEP: @types/node
+DEP: @types/pg
+DEP: @types/react
+DEP: @types/react-dom
+DEP: class-variance-authority
+DEP: clsx
+DEP: cmdk
+DEP: date-fns
+DEP: eslint
+DEP: eslint-plugin-prettier
+DEP: lightningcss
+DEP: prettier
+DEP: react-day-picker
+DEP: react-dom
+DEP: react-hook-form
+DEP: react-resizable-panels
+DEP: recharts
+DEP: sonner
+DEP: tailwind-merge
+DEP: typescript
+DEP: vaul
+DEP: zustand
+
+MARKERS
+MARKER: server/cloudflare-bindings.d.ts:80: * @deprecated dump() will be removed soon, only applies to deprecated alpha v1 databases.
+
+APP SEEDS: 61
+TEST SEEDS: 36
+FILES READ INTO THE APP GRAPH: 274

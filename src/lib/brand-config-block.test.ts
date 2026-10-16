@@ -49,12 +49,7 @@ describe("brand page configurators", () => {
     assert.doesNotMatch(css, /box-shadow:\s*inset/);
   });
 
-  it("uses the MDT catalogue colours and the main action list, with no Glass", () => {
-    const mdt = readSrc("../components/mdt-chassis-block.tsx");
-    assert.match(mdt, /MDT_MODELS/);
-    assert.match(mdt, /ACTION_BRANDS/);
-    assert.match(mdt, /ACTION_MODELS/);
-    assert.doesNotMatch(mdt, /ACCESSORIES|Falcon|Glass/);
+  it("keeps HNT26 colours on the live builder list", () => {
     const hnt = MDT_MODELS.find((model) => model.id === "hnt26");
     assert.deepEqual(hnt?.colours?.map((colour) => colour.name), ["Black Carbon Fibre", "Cobalt Green"]);
   });

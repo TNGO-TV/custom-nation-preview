@@ -31,7 +31,7 @@ export function UsaBuyPage() {
           image={{ src: "/images/usa/usa-hero-pof.jpg", alt: "POF USA rifle with a scope, resting against a muddy steel track" }}
         />
         <nav className="hb-index" aria-label="SA–USA">
-          <p>CUSTOM NATION / SA–USA</p>
+          <p>CUSTOM NATION / SA – USA</p>
           <ul>
             <li>
               <a href="#how-it-works">How it works</a>

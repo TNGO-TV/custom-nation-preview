@@ -19,6 +19,7 @@ export const Route = createFileRoute("/collection/$slug")({
       {
         title: loaderData ? `${loaderData.brand.name} ${loaderData.item.name} | Custom Nation` : "Collection",
       },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
   component: CollectionItemPage,

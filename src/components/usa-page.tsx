@@ -31,7 +31,7 @@ export function UsaBuyPage() {
           image={{ src: "/images/usa/usa-hero-pof.jpg", alt: "POF USA rifle with a scope, resting against a muddy steel track" }}
         />
         <nav className="hb-index" aria-label="SA–USA">
-          <p>CUSTOM NATION / SA–USA</p>
+          <p>CUSTOM NATION / SA – USA</p>
           <ul>
             <li>
               <a href="#how-it-works">How it works</a>
@@ -154,8 +154,8 @@ export function UsaBuyPage() {
           <div>
             <BarHeading id="usa-send-heading">DON'T WAIT. SEND A LINK.</BarHeading>
             <p className="usa-lead-copy">
-              Found it on a US store? Paste the link and tell us what you need. We will quote it by hand and come back
-              to you.
+              Found it on a US store? Paste the link and tell us what you need. We will quote it by hand and send the
+              quotation to your client space.
             </p>
           </div>
           <UsaLinkForm />

@@ -4,10 +4,10 @@ import { Link, ourBrands } from "@/components/site-chrome";
 
 const ENTITIES = [
   { name: "Swartland Armory (Pty) Ltd", line: "A registered firearms dealer in South Africa." },
-  { name: "Custom Nation (Pty) Ltd", line: "The official production channel for Swartland Armory (Pty) Ltd." },
+  { name: "Custom Nation (Pty) Ltd", line: "The official production channel for Swartland Armory." },
   {
     name: "The Tactical Nation, Inc.",
-    line: "Owner of Swartland Armory and Custom Nation. A registered company based at 111B South Governors Drive, Dover, Delaware.",
+    line: "Owner of Swartland Armory and Custom Nation. 111B South Governors Drive, Dover, Delaware.",
   },
 ];
 
@@ -20,7 +20,7 @@ export function AboutPageBody() {
         country="CUSTOM NATION"
         title="About us"
         tagline="Built by shooters, for shooters"
-        cta={{ label: "Who we are", href: "/about#who-we-are" }}
+        cta={{ label: "Our story", href: "/about#who-we-are" }}
         image={{ src: "/images/heroes/about-hero-ridge.jpg", alt: "Carbon rifle on a bipod on a misty mountain ridge" }}
       />
       <nav className="hb-index" aria-label="About">

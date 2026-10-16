@@ -94,7 +94,7 @@ export function UsaLinkForm() {
           </button>
         ) : (
           <Link className="hb-button is-red" href="/account">
-            Sign in to submit
+            Sign in to submit.
           </Link>
         )}
       </div>

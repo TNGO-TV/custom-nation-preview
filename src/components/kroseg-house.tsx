@@ -162,7 +162,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
           <label className="field">
             Model
             <select value={model} required onChange={(event) => setModel(event.target.value)}>
-              <option value="">Choose a model</option>
+              <option value="">Choose model</option>
               {QUOTE_MODELS.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -173,7 +173,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
           <label className="field">
             Inlet
             <select value={inlet} required onChange={(event) => setInlet(event.target.value)}>
-              <option value="">Choose an inlet</option>
+              <option value="">Choose inlet</option>
               {QUOTE_INLETS.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -184,7 +184,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
           <label className="field">
             Colour
             <select value={colour} required onChange={(event) => setColour(event.target.value)}>
-              <option value="">Choose a colour</option>
+              <option value="">Choose colour</option>
               {QUOTE_COLOURS.map((item) => (
                 <option key={item} value={item}>
                   {item}
@@ -203,7 +203,7 @@ function KrosegQuote({ brandSlug }: { brandSlug: string }) {
             </p>
           ) : null}
           <button type="submit" className="button red" disabled={!signedIn || loading || busy}>
-            {busy ? "Sending…" : "Submit"}
+            {busy ? "Sending…" : "Request a quote"}
           </button>
         </form>
       )}
@@ -260,6 +260,7 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
           {MODELS.map((model) => (
             <div key={model.id} id={model.id} className="kh-model">
               <h3>{model.label}</h3>
+              <p>PRICE TBC</p>
               <PhotoCarousel slides={model.photos} label={`Kroseg ${model.label} photos`} />
             </div>
           ))}

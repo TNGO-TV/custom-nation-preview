@@ -1,0 +1,56 @@
+/* Four launch-layout fixes. Loaded after the house and homepage sheets. */
+
+/* ARC and the three MDT hotspot banners show the whole rifle. Grayboe stays cropped. */
+.hotspot-canvas.is-fit > img {
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Homepage part-by-part tiles. Product photos arrive later. */
+.home-config-placeholder {
+  flex-direction: column;
+  gap: 6px;
+  background: #f2efe7;
+  border: 1px solid #d5d0c4;
+  border-top: 3px solid #ad322c;
+}
+
+.home-config-kicker {
+  font: 600 11px/1.2 "CN Figma Sans", Arial, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #686b60;
+  text-align: center;
+}
+
+.home-config-part {
+  font: 600 18px/1 "CN Figma Display", "Arial Narrow", Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #111814;
+  text-align: center;
+}
+
+/* ACC Premier films: equal space above, between, and under the two cards. */
+.hb-gear.is-dark .hb-films.is-spaced {
+  gap: 32px;
+  padding: 32px 0;
+}
+
+/* IBI HMB on a light band, image on the left. */
+.hb-ibi .hb-gear.is-white .hb-gear-copy > p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--hb-muted);
+}
+
+.hb-ibi .hb-gear.is-white .hb-gear-copy .hb-bar-heading {
+  margin: 0 0 20px;
+  color: var(--hb-ink);
+}
+
+.hb-ibi .hb-gear.is-white .hb-gear-media {
+  background: #fff;
+  align-content: center;
+}

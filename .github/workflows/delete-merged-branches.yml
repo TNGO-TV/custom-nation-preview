@@ -1,0 +1,45 @@
+name: Classify merged branches and unused code
+
+# Side branch only. A push to grok/launch-20261007 deploys the website.
+# This file is not on that branch, and this workflow does not run there.
+
+on:
+  push:
+    branches: [cursor/branch-merge-check-2bf6]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-merge-check-2bf6
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: contains(github.event.head_commit.message, '[cleanup-plan]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Classify branches and scan unused code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEANUP_MODE: plan
+        run: bash .github/workflows/cleanup-body.sh
+
+  delete:
+    if: contains(github.event.head_commit.message, '[cleanup-delete]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Delete listed branches that are still fully merged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLEANUP_MODE: delete
+        run: bash .github/workflows/cleanup-body.sh

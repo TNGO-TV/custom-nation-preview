@@ -9,6 +9,7 @@ export const Route = createFileRoute("/optics")({
       "Optics | Custom Nation",
       "Optics we quote with a Custom Nation rifle.",
       "/optics",
+      { index: false },
     ),
   component: Page,
 });

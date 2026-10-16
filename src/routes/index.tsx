@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoonHome } from "@/components/coming-soon-home";
+import { COMING_SOON_DESCRIPTION, COMING_SOON_TITLE, ComingSoonHome } from "@/components/coming-soon-home";
 import { HERO_PHOTO, PUBLIC_BRAND_LINE, PUBLIC_HEADLINE, PublicHome } from "@/components/public-home";
 import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE } from "@/lib/coming-soon-gate";
 import { loadNewsArticles } from "@/lib/news-loader";
@@ -11,13 +11,13 @@ export const Route = createFileRoute("/")({
   loader: async () => ({ articles: await loadNewsArticles() }),
   head: () =>
     COMING_SOON_ONLY && !PREVIEW_SITE && !DEV_SHOW_SITE
-      ? pageHead(
-          "Coming soon | Custom Nation",
-          "Custom Nation is moving customnation.co.za onto a new home. Reach the Pretoria team by email or phone.",
+      ? pageHead(COMING_SOON_TITLE, COMING_SOON_DESCRIPTION, "/", { index: false })
+      : pageHead(
+          PUBLIC_HEADLINE,
+          `Rooted in South Africa. Connected to the world. ${PUBLIC_BRAND_LINE}`,
           "/",
-          { index: false },
-        )
-      : pageHead(PUBLIC_HEADLINE, PUBLIC_BRAND_LINE, "/", { index: true, lcp: HERO_PHOTO }),
+          { index: true, lcp: HERO_PHOTO },
+        ),
   component: Home,
 });
 

@@ -83,17 +83,17 @@ export function GeneralEnquiryForm({
           </label>
           <label className="field">
             {compact ? "Email" : "EMAIL"}
-            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder={compact ? undefined : "you@email.com"} />
+            <input name="email" type="email" autoComplete="email" required maxLength={254} placeholder={compact ? undefined : "you@example.com"} />
           </label>
           {compact ? <input type="hidden" name="subject" value={defaultSubject || "Connection"} /> : (
             <>
               <label className="field">
-                {compact ? "Contact number" : "PHONE"} <span className="field-help">(optional)</span>
-                <input name="phone" type="tel" autoComplete="tel" maxLength={32} placeholder={compact ? undefined : "Phone number"} />
+                {compact ? "Contact number" : "PHONE"}
+                <input name="phone" type="tel" autoComplete="tel" maxLength={32} placeholder={compact ? undefined : "+27 …"} />
               </label>
               {subjectOptions?.length ? (
                 <label className="field">
-                  About
+                  ABOUT
                   <select name="subject" required defaultValue="">
                     <option value="" disabled>
                       Choose…
@@ -115,7 +115,7 @@ export function GeneralEnquiryForm({
           )}
           <label className="field full">
             {compact ? "Note" : "MESSAGE"}
-            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} placeholder={compact ? undefined : "Your message"} />
+            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} placeholder={compact ? undefined : "How can we help?"} />
           </label>
         </div>
         <div className="enquiry-trap" aria-hidden="true">

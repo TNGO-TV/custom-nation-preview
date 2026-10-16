@@ -1,3 +1,4 @@
+import "../styles/deferred.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/components/site-chrome";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";

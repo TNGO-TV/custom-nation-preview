@@ -9,6 +9,7 @@ export const Route = createFileRoute("/get-triggered")({
       "Get Triggered | Custom Nation",
       "Triggers we quote with a Custom Nation rifle.",
       "/get-triggered",
+      { index: false },
     ),
   component: Page,
 });

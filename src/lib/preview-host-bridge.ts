@@ -7,11 +7,12 @@
 
 import { z } from "zod";
 import { CONNECTOR_TOKEN_READY_EVENT } from "./app-data/types";
-import { resolveParentEmbedderOrigin } from "./preview-embedder-origin";
+import { resolveCurrentEmbedderOrigin } from "./preview-embedder-origin";
 
 export {
   isGrokEmbedderOrigin,
   isSandboxPreviewGuestHost,
+  resolveCurrentEmbedderOrigin,
   resolveParentEmbedderOrigin,
 } from "./preview-embedder-origin";
 
@@ -59,25 +60,6 @@ export function isSafeBridgePath(path: string): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * Origin of the Grok embedder framing this page, or null when the page runs
- * top-level (download/export, local `npm run dev`, deployed sites) or under a
- * non-Grok parent. Client-only; null during SSR.
- */
-export function resolveCurrentEmbedderOrigin(): string | null {
-  if (typeof window === "undefined") return null;
-  const ancestorOrigin =
-    typeof location.ancestorOrigins !== 'undefined' && location.ancestorOrigins.length > 0
-      ? location.ancestorOrigins[0]
-      : null;
-  return resolveParentEmbedderOrigin(
-    window.parent === window,
-    document.referrer,
-    ancestorOrigin,
-    window.location.hostname,
-  );
 }
 
 /**

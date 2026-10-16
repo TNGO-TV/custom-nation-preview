@@ -71,7 +71,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
         cta={{ label: "Build with IBI", href: builderHref }}
         image={{ src: ibiHero, alt: brand.heroAlt || "IBI Precision Systems" }}
       />
-      <HousePageIndex slug={brand.slug || "international-barrels"} current="IBI" />
+      <HousePageIndex slug={brand.slug || "international-barrels"} current="IBI Precision Systems" />
 
       <HouseOverview
         logo={{ src: ibiLogo, alt: "IBI Precision Systems", width: 290, height: 60 }}
@@ -194,12 +194,22 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
       <section id="quote" className="gc-intro ib-buildouts-intro" aria-labelledby="ib-quote-heading">
         <BarHeading id="ib-quote-heading">GET YOUR IBI QUOTE</BarHeading>
-        <p>Pick an IBI build below, set the options, and send the request. We price it by hand.</p>
+        <p>Pick an IBI build below, choose your options and request your quote. Prices are quoted by hand.</p>
       </section>
       <div className="ib-buildouts">
         <GoCustomBuildOuts ids={IBI_BUILD_OUTS} />
       </div>
       <FieldGallery images={ibiField} />
+      <section className="gc-intro" aria-labelledby="ib-request-heading">
+        <BarHeading id="ib-request-heading">REQUEST A QUOTE</BarHeading>
+        <p>
+          Choose a barreled action, an action or a barrel, then pick your options step by step. We price it and send the
+          quote to your client portal.
+        </p>
+        <Link className="hb-button is-red" href="/brands/international-barrels/quote">
+          Build your IBI quote
+        </Link>
+      </section>
       <HouseNewsletter />
     </main>
   );

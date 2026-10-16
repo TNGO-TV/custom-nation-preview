@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SalesHotspotSlots } from "@/components/hotspot-banner";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { CpqShell } from "@/components/cpq-shell";
-import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { pageHead } from "@/lib/seo";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
@@ -12,7 +11,7 @@ export const Route = createFileRoute("/sale")({
       "Configure the rifle | Custom Nation",
       "Configure the rifle. The price is in rand. Request a quote from Custom Nation.",
       "/sale",
-      { index: !COMING_SOON_ONLY },
+      { index: false },
     ),
   component: SalePage,
 });

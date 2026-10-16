@@ -356,8 +356,8 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
     builder: { stock: B.mdtElite, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
   },
   {
-    id: "build-mdt-acc-premier", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Premier full build",
-    blurb: "The ACC Premier Gen 2 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
+    id: "build-mdt-acc-premier", kind: "builds", brand: "MDT · Lone Peak · IBI · TriggerTech", title: "MDT ACC Premier Gen 2 full build",
+    blurb: "The ACC PREMIER GEN 2 chassis in the photo with a Lone Peak Fuzion action, an IBI Precision barrel and IBI muzzle brake, and a TriggerTech Diamond trigger. Quoted as one rifle.",
     image: null, parts: [part("MDT ACC Premier Gen 2 Chassis"), part("Lone Peak Arms Fuzion"), part("IBI Precision Barrel"), part("IBI Muzzle Brake"), part("TriggerTech Diamond")],
     groups: [mdtChassis("premier-gen-2"), actionGroup("lone-peak", 1), ibiSteel(2), triggerGroup(4, true)],
     builder: { stock: B.mdtPremier, action: B.fuzion, barrel: B.ibiSteel, trigger: B.diamond },
@@ -380,7 +380,7 @@ export const GO_CUSTOM_PAGES: Record<GoCustomKind, { title: string; heading: str
   specials: {
     title: "Barreled Action Specials",
     heading: "BARRELED ACTION SPECIALS",
-    intro: "Barreled actions on special. Choose your options, add a TriggerTech or Timney trigger, and request a quote.",
+    intro: "Barreled actions on special: choose your options and request a quote.",
     href: "/specials",
   },
   builds: {

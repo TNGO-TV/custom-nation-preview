@@ -57,7 +57,7 @@ export function AboutPageBody() {
           ))}
         </ul>
       </section>
-      <section className="about-band is-white about-brands-band" id="our-brands" aria-labelledby="brands-heading">
+      <section className="about-brands-band" id="our-brands" aria-labelledby="brands-heading">
         <div className="about-brands-copy">
           <p className="about-brands-label" id="brands-heading">OUR PARTNER BRANDS</p>
           <p className="about-brands-line">
@@ -73,7 +73,7 @@ export function AboutPageBody() {
           <Link className="hb-button is-red" href="/customise">
             Build your rifle →
           </Link>
-          <Link className="hb-button" href="/contact">
+          <Link className="hb-button is-outline-ink" href="/contact">
             Get in touch
           </Link>
         </div>

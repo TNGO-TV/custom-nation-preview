@@ -178,8 +178,8 @@
 }
 .hb-index p { color: var(--hb-ink); }
 .hb-index ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; }
-.hb-index a { color: var(--hb-muted); }
-.hb-index a:hover { color: var(--hb-red); }
+.hb-index a { color: #ad332b; }
+.hb-index a:hover { color: var(--hb-ink); }
 
 /* ---------- overview ---------- */
 .hb-overview {

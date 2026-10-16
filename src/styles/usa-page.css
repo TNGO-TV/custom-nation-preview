@@ -1,23 +1,29 @@
 /* SA–USA — Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)" */
-.usa-band { padding: 96px var(--hb-pad) 72px; background: var(--hb-light); display: grid; gap: 22px; }
-.usa-band.is-white { background: #fff; }
+/* Zenas: cream/white bands → charcoal (coming-next already dark) */
+.usa-band { padding: 96px var(--hb-pad) 72px; background: #242722; color: #fcfaf4; display: grid; gap: 22px; }
+.usa-band.is-white { background: #242722; color: #fcfaf4; }
 .usa-band.is-dark { background: #1b1e1a; color: var(--hb-cream); }
-.usa-lead-copy { margin: 0; max-width: 62ch; color: var(--hb-muted); font-size: 18px; line-height: 1.6; }
+.usa-band .hb-bar-heading { color: #fcfaf4; }
+.usa-copy strong { color: #fcfaf4; }
+.usa-statement { color: #fcfaf4; }
+.usa-statement strong { color: var(--hb-red); }
+
+.usa-lead-copy { margin: 0; max-width: 62ch; color: #b8baab; font-size: 18px; line-height: 1.6; }
 .usa-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .usa-steps.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1000px; }
-.usa-copy strong { color: var(--hb-ink); }
+.usa-copy strong { color: #fcfaf4; }
 .usa-step-number { display: block; font-family: var(--hb-display); font-size: 44px; line-height: 1; color: var(--hb-red); }
-.usa-steps h3 { margin: 14px 0 8px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
-.usa-steps p { margin: 0; color: var(--hb-muted); line-height: 1.55; }
+.usa-steps h3 { margin: 14px 0 8px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; color: #fcfaf4; }
+.usa-steps p { margin: 0; color: #b8baab; line-height: 1.55; }
 .usa-eyebrow { margin: 0; text-transform: uppercase; display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--hb-cream); }
 .usa-eyebrow > span { width: var(--cn-pipe-width); height: var(--cn-pipe-height); background: var(--cn-pipe-color); }
 .usa-next-title { margin: 0; max-width: 14ch; font-family: var(--hb-display); font-size: clamp(40px, 6vw, 64px); line-height: 0.95; text-transform: uppercase; color: var(--hb-cream); }
 .usa-next-copy { margin: 0; max-width: 62ch; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; display: grid; gap: 14px; }
 .usa-next-copy p { margin: 0; }
 .usa-copy { display: grid; gap: 18px; max-width: 820px; }
-.usa-copy strong { color: var(--hb-ink); }
-.usa-copy p { margin: 0; color: var(--hb-muted); font-size: 18px; line-height: 1.6; }
-.usa-statement { margin: 4px 0 0; font-family: var(--hb-display); font-size: clamp(22px, 2.8vw, 32px); line-height: 1.05; text-transform: uppercase; color: var(--hb-ink); max-width: 28ch; }
+.usa-copy strong { color: #fcfaf4; }
+.usa-copy p { margin: 0; color: #b8baab; font-size: 18px; line-height: 1.6; }
+.usa-statement { margin: 4px 0 0; font-family: var(--hb-display); font-size: clamp(22px, 2.8vw, 32px); line-height: 1.05; text-transform: uppercase; color: #fcfaf4; max-width: 28ch; }
 .usa-statement strong { color: var(--hb-red); font-weight: inherit; }
 .usa-search-preview { display: flex; align-items: center; gap: 14px; padding: 9px 9px 9px 22px; background: #fff; color: var(--hb-ink); max-width: 1180px; }
 .usa-search-text { flex: 1; font-size: 18px; }
@@ -38,7 +44,7 @@
 .usa-link-card p { margin: 0; }
 .usa-link-card .is-full { grid-column: 1 / -1; }
 .usa-field { display: grid; gap: 6px; }
-.usa-field span { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-ink); }
+.usa-field span { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-ink); } /* on cream card */
 .usa-field input, .usa-field textarea { width: 100%; min-height: 45px; padding: 10px 14px; border: 1px solid #cfcabd; font: inherit; background: #fff; }
 .usa-field textarea { min-height: 90px; height: 90px; resize: vertical; }
 .usa-consent { font-size: 13px; color: var(--hb-muted); line-height: 1.5; }

@@ -390,10 +390,10 @@
   height: 17px;
 }
 .site-footer .footer-grid > .footer-connect {
-  gap: 16px;
+  gap: 20px;
 }
 .site-footer .site-socials {
-  gap: 16px;
+  gap: 20px;
 }
 
 /* Pass 2 lock: Figma footer ~528 (homepage footer frame 531) */
@@ -405,3 +405,19 @@
   margin-top: 40px;
   padding-top: 24px;
 }
+
+/* Zenas Pass2b: non-homepage house pages charcoal (homepage .public-home unchanged) */
+.hb-page.about-page,
+.hb-page.contact-page,
+.hb-page.usa-page,
+.hb-page.gc-page,
+.hb-page.hb-hardy,
+.hb-page.hb-ibi,
+.hb-page.iq-page,
+.iq-page {
+  background: #242722;
+  color: #fcfaf4;
+}
+
+/* about brands eyebrow stays CN red on charcoal */
+.about-page .about-brands-label { color: #ad322c; }

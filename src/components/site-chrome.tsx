@@ -123,7 +123,7 @@ const accessories: NavItem = {
 /** Connect menu (Jonathan, 13 Oct 2026): About Us and Contact Us, nothing else. */
 const connect: NavItem = {
   label: "Connect",
-  href: "/contact",
+  // No parent href: active state comes from /about|/contact children only (avoids looking like "Contact").
   children: [
     { label: "About Us", href: "/about" },
     { label: "Contact Us", href: "/contact" },

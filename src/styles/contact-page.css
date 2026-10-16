@@ -1,7 +1,8 @@
-/* Contact page — Figma "Contact • Desktop — DESIGN (13 Oct 2026)" */
+/* Contact page — Figma Contact • Desktop; Zenas: cream band → charcoal #242722 */
 .contact-band {
   padding: 72px var(--hb-pad);
-  background: var(--hb-light);
+  background: #242722;
+  color: #fcfaf4;
   display: grid;
   grid-template-columns: minmax(0, 440px) minmax(0, 668px);
   justify-content: space-between;
@@ -10,6 +11,10 @@
   min-height: 698px;
   box-sizing: border-box;
 }
+.contact-band .hb-bar-heading { color: #fcfaf4; }
+.contact-intro { color: #b8baab !important; }
+.contact-lines dd a { color: #fcfaf4 !important; }
+.contact-lines > div { border-bottom-color: rgba(252,250,244,0.14); }
 .contact-details { display: grid; gap: 20px; }
 .contact-intro { margin: 0; color: var(--hb-muted); font-size: 16px; line-height: 1.6; max-width: 40ch; }
 .contact-lines { margin: 0; display: grid; }
@@ -57,34 +62,65 @@
   .contact-form-card { padding: 22px 16px; }
 }
 
-/* About page — Figma "About • Desktop — DESIGN (13 Oct 2026)" */
-.about-band { padding: 88px var(--hb-pad); background: var(--hb-light); display: grid; gap: 28px; }
-.about-band.is-white { background: #fff; padding: 72px var(--hb-pad); gap: 24px; }
-.about-entities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-.about-entities li { background: #fff; padding: 24px; border-top: 3px solid var(--hb-red); }
-.about-entities h3 { margin: 0 0 10px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--hb-ink); }
-.about-entities p { margin: 0; color: var(--hb-muted); line-height: 1.6; }
-.about-brands { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; max-width: 900px; }
-.about-brands a { font-family: var(--hb-display); font-size: 18px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--hb-ink); text-decoration: none; }
-.about-brands a:hover { color: var(--hb-red); }
-.about-brands li:not(:last-child)::after { content: "·"; margin-left: 20px; color: var(--hb-muted); font-weight: 700; }
-.about-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
-@media (max-width: 900px) {
-  .about-band { padding: 56px 16px; }
-  .about-entities { grid-template-columns: minmax(0, 1fr); }
+/* About — Zenas: white/cream bands → charcoal #242722 (homepage unchanged). Cards cream for contrast. */
+.about-band {
+  padding: 96px var(--hb-pad);
+  background: #242722;
+  color: #fcfaf4;
+  display: grid;
+  gap: 32px;
 }
+.about-band .hb-bar-heading { color: #fcfaf4; }
+.about-entities {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.about-entities li {
+  background: #f2efe7;
+  padding: 24px 24px 28px;
+  border-top: 3px solid var(--hb-red);
+}
+.about-entities h3 {
+  margin: 0 0 10px;
+  font-family: var(--hb-display);
+  font-size: 26px;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--hb-ink);
+}
+.about-entities p {
+  margin: 0;
+  color: var(--hb-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.about-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+.about-actions .hb-button.is-outline-ink {
+  border: 1px solid #fcfaf4;
+  color: #fcfaf4;
+  background: transparent;
+}
+.about-actions .hb-button.is-outline-ink:hover {
+  background: #fcfaf4;
+  color: var(--hb-ink);
+}
+.about-page .hb-index a { color: #ad332b; }
+.about-page .hb-index a:hover { color: var(--hb-ink); }
 
-
-/* About · Brands and next step — Figma 464:840 (1440×215, pad 72) */
 .about-brands-band {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px 48px;
-  padding: 72px var(--hb-pad);
-  background: #fff;
+  gap: 40px;
+  padding: 72px var(--hb-pad) 80px;
+  background: #242722;
+  color: #fcfaf4;
   min-height: 215px;
-  height: 215px;
   box-sizing: border-box;
 }
 .about-brands-copy { display: grid; gap: 12px; min-width: 0; }
@@ -92,9 +128,9 @@
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--hb-ink);
+  color: #ad322c;
 }
 .about-brands-line a { color: inherit; text-decoration: none; }
 .about-brands-line a:hover { color: var(--hb-red); }
@@ -106,8 +142,12 @@
   line-height: 1.2;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--hb-ink);
+  color: #fcfaf4;
   max-width: 829px;
 }
-.about-brands-band .about-actions { margin: 0; }
-.about-band.is-white:not(.about-brands-band) { background: #fff; padding: 72px var(--hb-pad); gap: 24px; }
+@media (max-width: 900px) {
+  .about-band { padding: 56px 16px; }
+  .about-brands-band { padding: 48px 16px; grid-template-columns: 1fr; }
+  .about-entities { grid-template-columns: minmax(0, 1fr); }
+}
+

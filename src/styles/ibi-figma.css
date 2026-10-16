@@ -71,12 +71,12 @@
 }
 
 /* IBI quote CTA on the brand page */
-.ib-quote-band { background: var(--hb-light); padding: 72px var(--hb-pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.ib-quote-band { background: #242722; padding: 72px var(--hb-pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
 .ib-quote-band .hb-bar-heading { margin: 0 0 8px; }
 .hb-page .ib-quote-band p { margin: 0; max-width: 640px; font-size: 16px; line-height: 1.6; color: var(--hb-muted); }
 
 /* IBI quote builder (/brands/international-barrels/quote) */
-.iq-page { background: #fff; }
+.iq-page { background: #242722; color: #fcfaf4; }
 .iq-head { background: var(--hb-ink); color: var(--hb-cream); padding: 170px var(--hb-pad) 48px; }
 .hb-page .iq-kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hb-muted-dark); }
 .iq-kicker a { color: inherit; }
@@ -89,7 +89,7 @@
 .iq-step .hb-bar-heading { margin: 0 0 28px; font-size: clamp(28px, 2.6vw, 38px); }
 .iq-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .iq-product, .iq-action {
-  appearance: none; border: 2px solid var(--hb-index); background: #fff; cursor: pointer; text-align: left; font: inherit; color: var(--hb-ink);
+  appearance: none; border: 2px solid rgba(252,250,244,0.22); background: #f2efe7; cursor: pointer; text-align: left; font: inherit; color: var(--hb-ink);
   display: grid; gap: 8px; padding: 0 0 20px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .iq-product:hover, .iq-action:hover { border-color: var(--hb-muted-dark); }
@@ -125,7 +125,7 @@
   margin: 24px 0 0;
   padding: 16px 20px;
   border: 1px solid var(--hb-index);
-  background: var(--hb-light);
+  background: #2e312b;
   display: grid;
   gap: 8px;
 }

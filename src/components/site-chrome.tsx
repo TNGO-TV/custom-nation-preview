@@ -17,8 +17,8 @@ export function SiteSocials() {
     <nav className="site-socials" aria-label="Social">
       {SITE_SOCIALS.map(({ label, href, Icon }) => (
         <a key={label} href={href} target="_blank" rel="noreferrer">
-          <Icon size={18} aria-hidden="true" />
-          <span>{label}</span>
+          <Icon size={17} aria-hidden="true" />
+          <span>{label} ↗</span>
         </a>
       ))}
     </nav>
@@ -150,15 +150,13 @@ const launchNavigation: NavItem[] = [
   connect,
 ];
 
+/** Figma footer EXPLORE (464:741): five top-level links only. */
 const footerExplore = [
-  ...ourBrands.children!.map((item) => ({ label: item.label, href: item.href })),
-  ...goCustom.children!.map((item) => ({ label: item.label, href: item.href })),
+  { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
-  { label: "News", href: "/news" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Connect", href: "/contact" },
 ];
 
 function navActive(path: string, href?: string, children?: { href: string }[]) {
@@ -348,33 +346,31 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
-        <div>
+        <div className="footer-brand">
           <Link href="/" className="logo-link">
-            <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={180} height={87} loading="lazy" />
+            <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={228} height={108} loading="lazy" />
           </Link>
-          <p>
-            Rooted in South Africa.
-            <br />
-            Connected to the world.
-          </p>
+          <p>Rooted in South Africa. Connected to the world.</p>
         </div>
-        <div>
-          <span className="eyebrow">EXPLORE</span>
-          {footerExplore.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+        <div className="footer-nav-cols">
+          <div>
+            <span className="eyebrow">EXPLORE</span>
+            {footerExplore.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <span className="eyebrow">YOUR SPACE</span>
+            {!comingSoon ? <Link href="/account">Client Login</Link> : null}
+            {!comingSoon ? <Link href="/news">News</Link> : null}
+            <a href="mailto:sales@customnation.co.za">Contact the team</a>
+            {!comingSoon && <Link href="/contact#enquiry">Send a general enquiry</Link>}
+            {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
+          </div>
         </div>
-        <div>
-          <span className="eyebrow">YOUR SPACE</span>
-          {!comingSoon ? <Link href="/account">Client Login</Link> : null}
-          {!comingSoon ? <Link href="/news">News</Link> : null}
-          <a href="mailto:sales@customnation.co.za">Contact the team</a>
-          {!comingSoon && <Link href="/contact#enquiry">Send a general enquiry</Link>}
-          {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
-        </div>
-        <div>
+        <div className="footer-connect">
           <span className="eyebrow">STAY CONNECTED</span>
           <FooterContacts />
           <SiteSocials />
@@ -382,8 +378,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>Part of The Tactical Nation, Inc.</span>
-        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+        <div className="footer-corporate">
+          <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+          <span>Part of The Tactical Nation, Inc.</span>
+        </div>
         <LegalFooterLinks />
       </div>
     </footer>
@@ -487,17 +485,19 @@ const FOOTER_PHONES = [
 function FooterContacts() {
   return (
     <>
-      {FOOTER_PHONES.map((p) => (
-        <a
-          key={p.label}
-          className="footer-phone"
-          href={p.href}
-          {...(p.href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}
-        >
-          <span>{p.label}</span>
-          <small>{p.note}</small>
-        </a>
-      ))}
+      <div className="footer-phones">
+        {FOOTER_PHONES.map((p) => (
+          <a
+            key={p.label}
+            className="footer-phone"
+            href={p.href}
+            {...(p.href.startsWith("https://") ? { target: "_blank", rel: "noreferrer" } : {})}
+          >
+            <span>{p.label}</span>
+            <small>{p.note}</small>
+          </a>
+        ))}
+      </div>
       <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a>
     </>
   );

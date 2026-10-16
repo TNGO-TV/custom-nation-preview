@@ -2,8 +2,9 @@
 .hb-hardy .hh-logo { width: 220px; height: 80px; object-fit: contain; object-position: left center; }
 .hb-page .hh-eyebrow { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
 .hb-page .hh-slogan {
-  margin: 0; padding: 72px var(--hb-pad); background: var(--hb-light); text-align: center;
+  margin: 0; padding: 120px var(--hb-pad); background: var(--hb-light); text-align: center;
   font-family: var(--hb-display); font-weight: 600; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; color: #111814;
+  min-height: 350px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
 }
 .hb-page .hh-band-heading {
   margin: 0 0 28px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 3.9vw, 56px);
@@ -67,7 +68,7 @@
 .hb-hardy .hh-films .film-load { background-size: cover; background-position: center; min-height: 0; height: 100%; }
 .hb-hardy .hh-films .library-player-copy h3 { margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: var(--hb-muted-dark); }
 
-.hh-quote-wrap { background: var(--hb-light); padding: 96px var(--hb-pad); }
+.hh-quote-wrap { background: var(--hb-light); padding: 96px var(--hb-pad); min-height: 1252px; box-sizing: border-box; }
 .hh-quote-wrap .hardy-quote { max-width: 760px; }
 .hb-page .hh-quote-wrap .hardy-quote h2 { margin: 0 0 24px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 3.9vw, 56px); color: #111814; }
 .hb-hardy .hardy-quote .field-help, .hb-hardy .hardy-quote .hardy-quote-status { margin: 0; color: var(--hb-muted); }
@@ -100,3 +101,21 @@
 .hh-camo img { display: block; width: 100%; max-width: 1200px; height: auto; }
 @media (max-width: 720px) { .hh-camo { padding: 8px 0 48px; } }
 
+
+/* Pass2 Hardy — Figma 311:306 band targets (model + details combined in one section) */
+.hb-hardy .hb-overview.hh-overview { min-height: 438px; box-sizing: border-box; padding: 72px var(--hb-pad); }
+.hb-hardy #difference.hb-gear { min-height: 652px; }
+.hh-model#hybrid { min-height: 1804px; box-sizing: border-box; }
+.hh-model#project-x,
+.hh-model#project-x-hunter,
+.hh-model#project-x-carbon-hunter { min-height: 1443px; box-sizing: border-box; }
+.hh-lineup-head { min-height: 184px; box-sizing: border-box; }
+/* Model lifestyle photos: keep Figma tile sizes even when lazy src is pending */
+.hh-lifestyle-banner picture,
+.hh-lifestyle-tiles picture { display: block; width: 100%; height: 100%; }
+.hh-chips { gap: 12px; margin-bottom: 24px; }
+.hh-chips li {
+  width: 140px; height: 140px; border-radius: 50%; border: 1px solid var(--hb-ink);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 12px; font: 600 11px/1.2 "Barlow Condensed", sans-serif; letter-spacing: .04em;
+}

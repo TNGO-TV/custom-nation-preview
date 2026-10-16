@@ -144,7 +144,7 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
 export function PublicHome({ articles = [] }: { articles?: readonly Article[] }) {
   return (
     <div className="public-home hf">
-      <SiteHeader overlay />
+      <SiteHeader />
       <main id="main">
         <section className="hf-hero" aria-labelledby="hf-hero-title">
           <ResponsiveImg className="hf-hero-image" src={HERO_PHOTO} alt="Two hunters climbing a mountain ridge with their rifles" eager width={2400} height={1137} sizes="100vw" />

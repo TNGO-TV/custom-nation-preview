@@ -79,7 +79,7 @@ export function UsaLinkForm() {
       </label>
       <label className="usa-field is-full">
         <span>Note (optional)</span>
-        <textarea name="note" rows={4} maxLength={1500} placeholder="Calibre, colour, anything we should know" />
+        <textarea name="note" rows={3} maxLength={1500} placeholder="Calibre, colour, anything we should know" />
       </label>
       <div className="enquiry-trap" aria-hidden="true">
         <label>

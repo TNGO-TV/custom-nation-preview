@@ -163,3 +163,245 @@
 .button svg,.text-link svg,a.button svg{display:none!important}
 .product-arrow,.round-arrow,.maker-logo>svg{display:none!important}
 .footer-grid a.footer-phone{flex-direction:column;align-items:flex-start;gap:2px}.footer-grid a.footer-phone small{font-size:12px;color:#9da795}
+
+
+/* Figma Footer 464:734 — Contact and footer stack (452 NL + 528 footer = 980) */
+.site-footer {
+  background: #242722;
+  color: #fcfaf4;
+  padding: 56px 0 28px;
+}
+.site-footer .wrap {
+  width: min(1312px, calc(100% - 128px));
+  margin-inline: auto;
+}
+.site-footer .footer-grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr) 280px;
+  gap: 72px;
+  align-items: start;
+  padding-bottom: 0;
+}
+.site-footer .footer-brand {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.site-footer .footer-brand .logo-link,
+.site-footer .footer-brand .logo-link img {
+  width: 228px;
+  height: auto;
+  display: block;
+}
+.site-footer .footer-brand p {
+  margin: 0;
+  color: #b8baab;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.site-footer .footer-grid > .footer-nav-cols {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex-direction: unset;
+  gap: 48px;
+  align-items: start;
+  padding-top: 0;
+}
+.site-footer .footer-grid > .footer-nav-cols > div,
+.site-footer .footer-grid > .footer-connect {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 0;
+}
+.site-footer .footer-grid > div:not(:first-child) {
+  /* beat legacy .footer-grid>div:not(:first-child) flex column */
+  gap: 20px;
+}
+.site-footer .footer-grid .eyebrow {
+  margin: 0 0 0;
+  color: #a4a68a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.site-footer .footer-connect .eyebrow {
+  font-size: 11px;
+}
+.site-footer .footer-grid a:not(.logo-link) {
+  font-size: 13px;
+  color: #fcfaf4;
+  align-items: center;
+}
+.site-footer .footer-grid a:not(.logo-link):not(.footer-phone) {
+  gap: 10px;
+}
+.site-footer .footer-phone {
+  gap: 2px !important;
+}
+.site-footer .footer-grid a:not(.logo-link):hover {
+  color: #fff;
+}
+.site-footer .footer-phone {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.site-footer .footer-phone small {
+  font-size: 11px;
+  color: #fcfaf4;
+  opacity: 0.65;
+}
+.site-footer .site-socials {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.site-footer .site-socials a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.site-footer .footer-sisters {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12px;
+  color: #b8baab;
+}
+.site-footer .footer-sisters a {
+  color: #b8baab;
+  font-size: 12px;
+}
+.site-footer .footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 48px;
+  border-top: 1px solid #4d5046;
+  padding: 28px 0 0;
+  font-size: 11px;
+  color: #b8baab;
+}
+.site-footer .footer-corporate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.site-footer .footer-legal {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.site-footer .footer-legal a {
+  color: #b8baab;
+  font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .site-footer .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .site-footer .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .site-footer .wrap { width: calc(100% - 48px); }
+  .site-footer .footer-grid,
+  .site-footer .footer-nav-cols {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .site-footer .footer-bottom {
+    flex-direction: column;
+    margin-top: 36px;
+  }
+}
+
+.site-footer .footer-phones { display: flex; flex-direction: column; gap: 12px; }
+
+.site-footer .footer-grid > .footer-connect {
+  gap: 20px;
+}
+.site-footer .footer-phones { gap: 12px; }
+.site-footer .footer-phone {
+  min-height: 0;
+  line-height: 1.2;
+  gap: 2px;
+}
+.site-footer .footer-phone span {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.site-footer .footer-phone small {
+  font-size: 11px;
+  line-height: 1.2;
+  opacity: 0.65;
+}
+.site-footer .site-socials {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+.site-footer .site-socials a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.2;
+  min-height: 0;
+}
+.site-footer .footer-grid a:not(.logo-link) {
+  line-height: 1.2;
+  min-height: 0;
+}
+.site-footer .footer-nav-cols > div {
+  gap: 20px;
+}
+.site-footer .footer-nav-cols > div > a {
+  font-size: 13px;
+  line-height: 1.2;
+}
+.site-footer .footer-grid .eyebrow {
+  line-height: 1.4;
+  margin-bottom: 0;
+}
+
+
+.site-footer .footer-bottom {
+  margin-top: 48px;
+  padding-top: 24px;
+  padding-bottom: 0;
+  min-height: 0;
+  line-height: 1.3;
+}
+.site-footer .footer-corporate span,
+.site-footer .footer-legal a {
+  line-height: 1.3;
+  font-size: 11px;
+}
+.site-footer .site-socials a svg {
+  width: 17px;
+  height: 17px;
+}
+.site-footer .footer-grid > .footer-connect {
+  gap: 16px;
+}
+.site-footer .site-socials {
+  gap: 16px;
+}
+
+/* Pass 2 lock: Figma footer ~528 (homepage footer frame 531) */
+.site-footer {
+  padding-top: 56px;
+  padding-bottom: 24px;
+}
+.site-footer .footer-bottom {
+  margin-top: 40px;
+  padding-top: 24px;
+}

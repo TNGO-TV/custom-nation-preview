@@ -2,6 +2,10 @@ import { Mail, Phone, ArrowUpRight } from "lucide-react";
 import { ComingSoonFooter, ComingSoonHeader } from "@/components/site-chrome";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
+export const COMING_SOON_TITLE = "Coming soon | Custom Nation";
+export const COMING_SOON_DESCRIPTION =
+  "We are moving customnation.co.za onto a new home. The full brand site will be back shortly. In the meantime you can still reach the team by email or phone.";
+
 export function ComingSoonHome() {
   return (
     <>
@@ -28,10 +32,7 @@ export function ComingSoonHome() {
               <br />
               SOON<span className="red-dot">■</span>
             </h1>
-            <p className="coming-soon-lead">
-              We are moving customnation.co.za onto a new home. The full brand site will be back shortly.
-              In the meantime you can still reach the team by email or phone.
-            </p>
+            <p className="coming-soon-lead">{COMING_SOON_DESCRIPTION}</p>
             <div className="coming-soon-contact">
               <a href="mailto:sales@customnation.co.za">
                 <Mail size={16} aria-hidden="true" />

@@ -26,7 +26,8 @@ import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
-import { publicSitemapXml } from "../../src/lib/sitemap";
+import { publicSitemapXml, SITEMAP_REVISION } from "../../src/lib/sitemap";
+import { comingSoonSitemapXml, emptyNewsSitemapXml, robotsTxt } from "../../src/lib/public-seo";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -85,7 +86,21 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   if (path === "/api/news/import") {
     return handleNewsImportApi(request, staffUser(request, authEnv), env.DB, env);
   }
+  if (path === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+    return new Response(robotsTxt(), {
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "public, max-age=300",
+      },
+    });
+  }
   if ((path === "/sitemap.xml" || path === "/news-sitemap.xml") && (request.method === "GET" || request.method === "HEAD")) {
+    if (COMING_SOON_ONLY) {
+      const body = path === "/sitemap.xml" ? comingSoonSitemapXml(SITEMAP_REVISION) : emptyNewsSitemapXml();
+      return new Response(body, {
+        headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=300" },
+      });
+    }
     try {
       const articles = await publishedArticles();
       const body = path === "/sitemap.xml" ? publicSitemapXml(articles) : newsSitemap(articles);

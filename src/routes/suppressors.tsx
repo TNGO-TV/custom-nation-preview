@@ -9,6 +9,7 @@ export const Route = createFileRoute("/suppressors")({
       "Suppressors | Custom Nation",
       "Suppressors we quote with a Custom Nation rifle.",
       "/suppressors",
+      { index: false },
     ),
   component: Page,
 });

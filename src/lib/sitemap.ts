@@ -1,8 +1,10 @@
 import { exclusiveBrands, specials } from "./catalogue";
+import { COMING_SOON_ONLY } from "./coming-soon-gate";
+import { comingSoonSitemapXml } from "./public-seo";
 
 const SITE = "https://customnation.co.za";
 /** Revision date for static routes. Article lastmod uses publishedAt. */
-export const SITEMAP_REVISION = "2026-10-15";
+export const SITEMAP_REVISION = "2026-10-16";
 
 const STATIC_PATHS = [
   "/",
@@ -29,8 +31,9 @@ function urlEntry(path: string, lastmod: string) {
   return `  <url><loc>${SITE}${escapeXml(path)}</loc><lastmod>${escapeXml(lastmod)}</lastmod></url>`;
 }
 
-/** Public sitemap. Hidden pages, Operations, account and the quote step stay out. */
+/** Public sitemap. Hidden pages, Operations, account and the quote step stay out. While Coming Soon is on, only the homepage is listed. */
 export function publicSitemapXml(articles: { slug: string; publishedAt?: string; updatedAt?: string }[] = []) {
+  if (COMING_SOON_ONLY) return comingSoonSitemapXml(SITEMAP_REVISION);
   const paths = new Map<string, string>();
   for (const path of STATIC_PATHS) paths.set(path, SITEMAP_REVISION);
   for (const brand of exclusiveBrands) paths.set(`/brands/${brand.slug}`, SITEMAP_REVISION);

@@ -81,7 +81,7 @@
 .home-brand-card:focus-visible h3 {
   color: #ad322c;
 }
-.home-brand-card:hover .home-well img {
+.home-brand-card:hover .home-well img, .home-well picture, .home-well picture img {
   transform: scale(1.03);
 }
 
@@ -93,7 +93,7 @@
   overflow: hidden;
   background: #d1ccc2;
 }
-.home-well img {
+.home-well img, .home-well picture, .home-well picture img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -445,12 +445,13 @@
 @media (prefers-reduced-motion: reduce) {
   .journey-tracker-live i,
   .journey-tracker-step.is-flash { animation: none; }
-  .home-well img { transition: none; }
+  .home-well img, .home-well picture, .home-well picture img { transition: none; }
 }
 
 /* ── Figma homepage (345:486), 12 Oct 2026: Arrival, brand strip, contact invitation ── */
-.hf .hf-hero { position: relative; height: 786px; overflow: hidden; background: #242722; color: #fcfaf4; }
-.hf .hf-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+.hf .hf-hero { position: relative; height: 682px; overflow: hidden; background: #242722; color: #fcfaf4; }
+.hf .hf-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hf .hf-hero-image img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; display: block; }
 .hf .hf-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #1a1d18cc 0%, #1a1d1866 45%, transparent 75%), linear-gradient(180deg, #1a1d18aa 0%, transparent 22%), linear-gradient(0deg, #1a1d18b3 0%, transparent 40%); }
 .hf .hf-hero-copy { position: absolute; z-index: 1; left: 64px; right: 64px; bottom: 56px; display: flex; flex-direction: column; align-items: flex-start; }
 .hf .hf-hero-eyebrow { margin: 0 0 20px; font: 600 14px/1.3 "CN Figma Sans", Inter, sans-serif; letter-spacing: .02em; }

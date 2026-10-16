@@ -44,6 +44,7 @@
   overflow: hidden;
 }
 
+.hotspot-canvas > picture { display: block; width: 100%; height: 100%; }
 .hotspot-canvas img {
   display: block;
   width: 100%;

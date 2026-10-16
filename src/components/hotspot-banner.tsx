@@ -1,3 +1,4 @@
+import { ResponsiveImg } from "@/components/house-blocks";
 import { useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
   HOTSPOT_BANNER_HEIGHT,
@@ -14,7 +15,7 @@ function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
   const vertical = pin.y > 62 ? "up" : "down";
   return (
     <div className={`hotspot-label align-${align} align-${vertical}`} role="dialog" aria-label={pin.name}>
-      {pin.image ? <img src={pin.image} alt="" /> : null}
+      {pin.image ? <ResponsiveImg src={pin.image} alt="" decorative sizes="80px" /> : null}
       <strong>{pin.name}</strong>
       {pin.price ? <span>{pin.price}</span> : null}
       {pin.href ? (
@@ -210,7 +211,7 @@ export function HotspotBannerFields({
           onClick={place}
         >
           {banner.artwork ? (
-            <img src={banner.artwork} alt="" width={HOTSPOT_BANNER_WIDTH} height={HOTSPOT_BANNER_HEIGHT} />
+            <ResponsiveImg src={banner.artwork} alt="" decorative width={HOTSPOT_BANNER_WIDTH} height={HOTSPOT_BANNER_HEIGHT} sizes="(max-width: 1440px) 100vw, 1312px" />
           ) : (
             <span className="hotspot-canvas-empty">Artwork sits here. Size stays 1600×500.</span>
           )}

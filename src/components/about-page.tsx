@@ -20,7 +20,7 @@ export function AboutPageBody() {
         country="CUSTOM NATION"
         title="About us"
         tagline="Built by shooters, for shooters"
-        cta={{ label: "Who we are", href: "/about#who-we-are" }}
+        cta={{ label: "Our story", href: "/about#who-we-are" }}
         image={{ src: "/images/heroes/about-hero-ridge.jpg", alt: "Carbon rifle on a bipod on a misty mountain ridge" }}
       />
       <nav className="hb-index" aria-label="About">

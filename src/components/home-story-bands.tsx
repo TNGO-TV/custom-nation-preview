@@ -1,3 +1,4 @@
+import { ResponsiveImg } from "@/components/house-blocks";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-react";
 import { HotspotBannerView } from "@/components/hotspot-banner";
@@ -156,7 +157,7 @@ export function HomeGoCustomBand() {
         <div className="home-go-custom-grid">
           {HOME_GO_CUSTOM.map((tile, index) => (
             <Link key={tile.href} className="home-go-custom-tile" href={tile.href} style={{ ["--i" as string]: index }}>
-              <img src={encodeURI(tile.photo)} alt="" loading="lazy" decoding="async" width={960} height={1200} />
+              <ResponsiveImg src={tile.photo} alt="" width={960} height={1200} sizes="(max-width: 900px) 90vw, 421px" />
               <span className="home-go-custom-shade" aria-hidden="true" />
               <span className="home-go-custom-num" aria-hidden="true">
                 0{index + 1}
@@ -233,7 +234,7 @@ export function HomeConfiguratorBand() {
           {CONFIGURATOR_STEPS.map((step, index) => (
             <li key={step.label} style={{ ["--i" as string]: index }}>
               <span className="home-config-photo">
-                <img src={encodeURI(step.photo)} alt="" loading="lazy" decoding="async" />
+                <ResponsiveImg src={step.photo} alt="" sizes="(max-width: 900px) 100vw, 656px" />
               </span>
               <span className="home-config-num" aria-hidden="true">
                 0{index + 1}

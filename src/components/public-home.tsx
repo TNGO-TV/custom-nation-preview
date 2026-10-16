@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgePercent, Timer, Users, Zap, type LucideProps } from "lucide-react";
 import { ClientJourneyTracker } from "@/components/client-journey-tracker";
-import { HouseNewsletter } from "@/components/house-blocks";
+import { ResponsiveImg, HouseNewsletter } from "@/components/house-blocks";
 import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
@@ -87,13 +87,13 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
   if (!image.src) return <span className={`${cls} is-empty`} role="img" aria-label={image.alt} />;
   return (
     <span className={cls}>
-      <img
-        src={encodeURI(image.src)}
+      <ResponsiveImg
+        src={image.src}
         alt={image.alt}
         width={image.width}
         height={image.height}
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
+        eager={eager}
+        sizes="(max-width: 900px) 90vw, 421px"
       />
     </span>
   );
@@ -147,7 +147,7 @@ export function PublicHome({ articles = [] }: { articles?: readonly Article[] })
       <SiteHeader overlay />
       <main id="main">
         <section className="hf-hero" aria-labelledby="hf-hero-title">
-          <img className="hf-hero-image" src={HERO_PHOTO} alt="Two hunters climbing a mountain ridge with their rifles" fetchPriority="high" width={2400} height={1137} />
+          <ResponsiveImg className="hf-hero-image" src={HERO_PHOTO} alt="Two hunters climbing a mountain ridge with their rifles" eager width={2400} height={1137} sizes="100vw" />
           <div className="hf-hero-shade" aria-hidden="true" />
           <div className="hf-hero-copy">
             <p className="hf-hero-eyebrow">{HERO.eyebrow}</p>

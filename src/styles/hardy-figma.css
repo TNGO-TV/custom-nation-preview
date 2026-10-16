@@ -32,14 +32,22 @@
 /* Model details (frame 311:306): 624×400 banner, then 304×228 tiles, 16px gutters. */
 .hh-lifestyle { display: grid; gap: 16px; width: min(624px, 100%); }
 .hh-lifestyle-banner,
-.hh-lifestyle-tiles img {
+.hh-lifestyle-banner img,
+.hh-lifestyle-tiles img,
+.hh-lifestyle-tiles picture {
   display: block;
   width: 100%;
   object-fit: cover;
 }
-.hh-lifestyle-banner { aspect-ratio: 624 / 400; }
+.hh-lifestyle-banner {
+  aspect-ratio: 624 / 400;
+  overflow: hidden;
+}
+.hh-lifestyle-banner img { height: 100%; }
 .hh-lifestyle-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.hh-lifestyle-tiles img { aspect-ratio: 304 / 228; }
+.hh-lifestyle-tiles img,
+.hh-lifestyle-tiles picture { aspect-ratio: 304 / 228; overflow: hidden; }
+.hh-lifestyle-tiles picture img { width: 100%; height: 100%; object-fit: cover; }
 .hh-specs { background: var(--hb-index); padding: 28px 32px; }
 .hh-model.is-light .hh-specs { background: #fff; }
 .hb-page .hh-label { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
@@ -50,7 +58,7 @@
 .hb-page .hh-features h4 { margin: 0 0 4px; font-family: var(--hb-display); font-weight: 600; font-size: 18px; color: #111814; }
 .hb-page .hh-features p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--hb-muted); }
 .hh-banner { margin: 0; background: #111814; }
-.hh-banner img { width: 100%; height: auto; display: block; }
+.hh-banner img, .hh-banner picture, .hh-banner picture img { width: 100%; height: auto; display: block; }
 
 .hh-class { background: var(--hb-ink); padding: 96px var(--hb-pad); }
 .hh-films { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
@@ -91,3 +99,4 @@
 .hh-camo { background: #000; padding: 24px var(--hb-pad) 72px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
 .hh-camo img { display: block; width: 100%; max-width: 1200px; height: auto; }
 @media (max-width: 720px) { .hh-camo { padding: 8px 0 48px; } }
+

@@ -77,14 +77,14 @@
 
 /* IBI quote builder (/brands/international-barrels/quote) */
 .iq-page { background: #fff; }
-.iq-head { background: var(--hb-ink); color: var(--hb-cream); padding: 140px var(--hb-pad) 56px; }
+.iq-head { background: var(--hb-ink); color: var(--hb-cream); padding: 170px var(--hb-pad) 48px; }
 .hb-page .iq-kicker { margin: 0 0 12px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--hb-muted-dark); }
 .iq-kicker a { color: inherit; }
 .iq-kicker a:hover { color: #fff; }
 .iq-head h1 { margin: 0 0 12px; font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 4.4vw, 64px); line-height: 1; text-transform: uppercase; color: var(--hb-cream); }
 .hb-page .iq-head > p:last-child { margin: 0; max-width: 680px; font-size: 17px; line-height: 1.6; color: var(--hb-muted-dark); }
 .iq-form { max-width: 1120px; margin: 0 auto; padding: 24px var(--hb-pad) 96px; }
-.iq-step { padding: 48px 0; border-bottom: 1px solid var(--hb-index); }
+.iq-step { padding: 48px 0 40px; border-bottom: 1px solid var(--hb-index); }
 .hb-page .iq-step-n { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: var(--hb-red); }
 .iq-step .hb-bar-heading { margin: 0 0 28px; font-size: clamp(28px, 2.6vw, 38px); }
 .iq-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
@@ -93,14 +93,18 @@
   display: grid; gap: 8px; padding: 0 0 20px; transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .iq-product:hover, .iq-action:hover { border-color: var(--hb-muted-dark); }
-.iq-product.is-on, .iq-action.is-on { border-color: var(--hb-red); box-shadow: 0 0 0 1px var(--hb-red); }
-.iq-product-photo { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #fff; }
-.iq-product-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.iq-product.is-on, .iq-action.is-on { border-color: var(--hb-red); box-shadow: none; outline: 2px solid var(--hb-red); outline-offset: -2px; }
+.iq-product-photo { display: block; aspect-ratio: 356 / 265; overflow: hidden; background: #fff; }
+.iq-product-photo img,
+.iq-product-photo picture,
+.iq-product-photo picture img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .iq-product-title { padding: 0 20px; font-family: var(--hb-display); font-weight: 600; font-size: 26px; text-transform: uppercase; line-height: 1.05; }
 .iq-product-text { padding: 0 20px; font-size: 14px; line-height: 1.5; color: var(--hb-muted); }
 .iq-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 12px; }
-.iq-action { padding: 16px 16px 20px; }
-.iq-action img { width: 100%; aspect-ratio: 2 / 1; object-fit: contain; display: block; }
+.iq-action { padding: 18px 18px 20px; }
+.iq-action img,
+.iq-action picture,
+.iq-action picture img { width: 100%; aspect-ratio: 514 / 259; object-fit: contain; display: block; }
 .iq-action span { font-family: var(--hb-display); font-weight: 600; font-size: 22px; text-transform: uppercase; }
 .iq-field { border: 0; margin: 24px 0 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
 .iq-field legend, .iq-legend { padding: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hb-ink); }
@@ -117,8 +121,28 @@
 .iq-field select:focus-visible, .iq-field input:focus-visible, .iq-field textarea:focus-visible, .iq-chips button:focus-visible, .iq-product:focus-visible, .iq-action:focus-visible { outline: 2px solid var(--hb-red); outline-offset: 2px; }
 .iq-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
 .hb-page .iq-help { margin: 20px 0 0; font-size: 14px; line-height: 1.6; color: var(--hb-muted); }
+.iq-rules-note {
+  margin: 24px 0 0;
+  padding: 16px 20px;
+  border: 1px solid var(--hb-index);
+  background: var(--hb-light);
+  display: grid;
+  gap: 8px;
+}
+.iq-rules-note strong {
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  font-weight: 700;
+  color: var(--hb-ink);
+}
+.iq-rules-note p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--hb-muted);
+}
 .iq-help a { color: var(--hb-red); }
-.iq-summary { margin: 24px 0 0; padding: 20px 24px; background: var(--hb-light); font-family: var(--hb-sans); font-size: 14px; line-height: 1.6; color: var(--hb-ink); white-space: pre-wrap; }
+.iq-summary { margin: 24px 0 0; padding: 20px 24px; background: var(--hb-light); font-family: var(--hb-sans); font-size: 14px; line-height: 1.45; color: var(--hb-ink); white-space: pre-wrap; max-height: 458px; overflow: auto; }
 .hb-page .iq-error { margin: 16px 0 0; color: var(--hb-red); font-weight: 600; }
 .iq-submit { margin-top: 28px; border: 0; cursor: pointer; }
 .iq-submit:disabled { opacity: 0.45; cursor: not-allowed; }

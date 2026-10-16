@@ -25,7 +25,7 @@ export const Route = createFileRoute("/brands_/international-barrels_/quote")({
 function QuotePage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader overlay />
       <IbiQuoteBuilder />
       <SiteFooter />
     </>

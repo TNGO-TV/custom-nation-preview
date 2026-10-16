@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
-import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
+import { BarHeading, HouseHero, HouseNewsletter, ResponsiveImg, useHashScroll } from "@/components/house-blocks";
 import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
 import {
@@ -91,7 +91,7 @@ function Photo({ src, alt, className }: { src: string | null; alt: string; class
   }
   return (
     <span className={`gc-photo ${className || ""}`}>
-      <img src={encodeURI(src)} alt={alt} loading="lazy" decoding="async" />
+      <ResponsiveImg src={src} alt={alt} sizes="(max-width: 900px) 100vw, 592px" />
     </span>
   );
 }

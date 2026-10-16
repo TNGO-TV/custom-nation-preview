@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { BarHeading, HouseNewsletter } from "@/components/house-blocks";
+import { BarHeading, HouseNewsletter, ResponsiveImg } from "@/components/house-blocks";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
 import {
@@ -93,7 +93,23 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 export function IbiQuoteBuilder() {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
-  const [s, setS] = useState<IbiQuoteState>(IBI_EMPTY);
+  const [s, setS] = useState<IbiQuoteState>(() => ({
+    ...IBI_EMPTY,
+    // Figma desk sample (428:476): full 4-step layout on load.
+    product: "barreled-action",
+    action: "hmb-tactical",
+    actionLength: "Short",
+    actionHand: "Right",
+    boltFace: ".480 308",
+    finish: "Black Nitride",
+    material: "stainless",
+    calibre: "6.5 Creedmoor",
+    contour: 'MTU .93@26"',
+    length: '26"',
+    twist: "1/8",
+    muzzle: "5/8-24 thread",
+    fluting: "Spiral",
+  }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
@@ -186,7 +202,7 @@ export function IbiQuoteBuilder() {
                   onClick={() => update({ product: p.id })}
                 >
                   <span className="iq-product-photo">
-                    <img src={p.image} alt="" width={1000} height={1000} loading="lazy" decoding="async" />
+                    <ResponsiveImg src={p.image} alt="" sizes="(max-width: 900px) 40vw, 356px" width={1000} height={1000} />
                   </span>
                   <span className="iq-product-title">{p.title}</span>
                   <span className="iq-product-text">{p.text}</span>
@@ -207,7 +223,7 @@ export function IbiQuoteBuilder() {
                     className={`iq-action${s.action === a.id ? " is-on" : ""}`}
                     onClick={() => update({ action: a.id })}
                   >
-                    <img src={a.image} alt="" loading="lazy" decoding="async" />
+                    <ResponsiveImg src={a.image} alt="" sizes="(max-width: 900px) 90vw, 514px" />
                     <span>{a.name}</span>
                   </button>
                 ))}
@@ -283,6 +299,17 @@ export function IbiQuoteBuilder() {
                 German 416R stainless steel{rimfire ? "" : " or carbon fiber"}.{" "}
                 {rimfire ? null : <Link href="/brands/international-barrels#barrels">See the contour charts</Link>}
               </p>
+              <aside className="iq-rules-note" aria-label="How this step changes">
+                <strong>HOW THIS STEP CHANGES</strong>
+                <p>
+                  Rimfire (Deuce 2.0, or Barrel → Rimfire): stainless only · calibre fixed .22LR · lengths 22&quot; / 24&quot; ·
+                  twist 1/16, 1/14, 1/12 · contour Straight .92&quot; or Straight 1.02&quot; · muzzle 1/2-28 thread or crown ·
+                  no fluting. Centrefire: stainless or carbon (each opens its own contour list from the IBI charts) ·
+                  calibre typed by the client · lengths 20 / 22 / 24 / 26 / 28 / 32&quot; · twist 1/10, 1/9, 1/8, 1/7.5, 1/7 ·
+                  fluting on stainless only. Barrel only: adds Centrefire/Rimfire, Prefit/Drop In and &quot;For which rifle
+                  or action&quot; before the barrel options.
+                </p>
+              </aside>
             </Step>
           ) : null}
 

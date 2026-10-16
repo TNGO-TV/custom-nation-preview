@@ -1,10 +1,10 @@
 {
-  "/images/heroes/newsletter-project-x.jpg": {
-    "src": "/images/_resp/heroes__newsletter-project-x-1280.webp",
-    "width": 2560,
-    "height": 800,
-    "webp": "/images/_resp/heroes__newsletter-project-x-2560.webp 2560w, /images/_resp/heroes__newsletter-project-x-1920.webp 1920w, /images/_resp/heroes__newsletter-project-x-1280.webp 1280w",
-    "avif": "/images/_resp/heroes__newsletter-project-x-2560.avif 2560w, /images/_resp/heroes__newsletter-project-x-1920.avif 1920w"
+  "/images/brand-photography/grayboe/eagle-lifestyle-0G7A2874.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.avif 1920w"
   },
   "/images/brand-photography/falcon/falcon-t50i-plus-custom-nation.jpg": {
     "src": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1280.webp",
@@ -12,13 +12,6 @@
     "height": 1920,
     "webp": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1280.webp 1280w",
     "avif": "/images/_resp/brand-photography__falcon__falcon-t50i-plus-custom-nation-1920.avif 1920w"
-  },
-  "/images/brand-photography/grayboe/eagle-lifestyle-0G7A2874.jpg": {
-    "src": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp",
-    "width": 1920,
-    "height": 1280,
-    "webp": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1280.webp 1280w",
-    "avif": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-0G7A2874-1920.avif 1920w"
   },
   "/images/brand-photography/grayboe/phoenix-Sand1-24.jpg": {
     "src": "/images/_resp/brand-photography__grayboe__phoenix-Sand1-24-1280.webp",
@@ -82,13 +75,6 @@
     "webp": "/images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1920.webp 1920w, /images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1280.webp 1280w",
     "avif": "/images/_resp/brands__falcon__s40i__Point2-Mil-Grid-Bahnschrift-Heavy-1920.avif 1920w"
   },
-  "/images/brands/falcon/s40i/IMG_6469.jpg": {
-    "src": "/images/_resp/brands__falcon__s40i__IMG_6469-1280.webp",
-    "width": 1920,
-    "height": 2560,
-    "webp": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.webp 1920w, /images/_resp/brands__falcon__s40i__IMG_6469-1280.webp 1280w",
-    "avif": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.avif 1920w"
-  },
   "/images/brands/falcon/s40i/IMG_6473.jpg": {
     "src": "/images/_resp/brands__falcon__s40i__IMG_6473-1280.webp",
     "width": 1920,
@@ -96,12 +82,12 @@
     "webp": "/images/_resp/brands__falcon__s40i__IMG_6473-1920.webp 1920w, /images/_resp/brands__falcon__s40i__IMG_6473-1280.webp 1280w",
     "avif": "/images/_resp/brands__falcon__s40i__IMG_6473-1920.avif 1920w"
   },
-  "/images/brands/falcon/s40i/S40i-Left.jpg": {
-    "src": "/images/_resp/brands__falcon__s40i__S40i-Left-1280.webp",
+  "/images/brands/falcon/s40i/IMG_6469.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__IMG_6469-1280.webp",
     "width": 1920,
-    "height": 1920,
-    "webp": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Left-1280.webp 1280w",
-    "avif": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.avif 1920w"
+    "height": 2560,
+    "webp": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.webp 1920w, /images/_resp/brands__falcon__s40i__IMG_6469-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__IMG_6469-1920.avif 1920w"
   },
   "/images/brands/falcon/s40i/S40i-Kit-Stock-copy.jpg": {
     "src": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1280.webp",
@@ -109,6 +95,13 @@
     "height": 1920,
     "webp": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1280.webp 1280w",
     "avif": "/images/_resp/brands__falcon__s40i__S40i-Kit-Stock-copy-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/S40i-Left.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__S40i-Left-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.webp 1920w, /images/_resp/brands__falcon__s40i__S40i-Left-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__S40i-Left-1920.avif 1920w"
   },
   "/images/brands/falcon/s40i/S40i-Metal-Flips-Stock.jpg": {
     "src": "/images/_resp/brands__falcon__s40i__S40i-Metal-Flips-Stock-1280.webp",
@@ -208,19 +201,19 @@
     "webp": "/images/_resp/brands__hardy__hybrid__2Q7A9538-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__2Q7A9538-1280.webp 1280w",
     "avif": "/images/_resp/brands__hardy__hybrid__2Q7A9538-1920.avif 1920w"
   },
-  "/images/brands/hardy/hybrid/2Q7A9587.jpg": {
-    "src": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp",
-    "width": 1920,
-    "height": 1280,
-    "webp": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp 1280w",
-    "avif": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.avif 1920w"
-  },
   "/images/brands/hardy/hybrid/hardy-rifle-hybrid-the-custom-nation-Forest-1.jpg": {
     "src": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1280.webp",
     "width": 1920,
     "height": 1280,
     "webp": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1280.webp 1280w",
     "avif": "/images/_resp/brands__hardy__hybrid__hardy-rifle-hybrid-the-custom-nation-Forest-1-1920.avif 1920w"
+  },
+  "/images/brands/hardy/hybrid/2Q7A9587.jpg": {
+    "src": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.webp 1920w, /images/_resp/brands__hardy__hybrid__2Q7A9587-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__hybrid__2Q7A9587-1920.avif 1920w"
   },
   "/images/brands/hardy/project-x/20241014-DSC_5789.jpg": {
     "src": "/images/_resp/brands__hardy__project-x__20241014-DSC_5789-1280.webp",
@@ -348,19 +341,19 @@
     "webp": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.webp 1920w, /images/_resp/configurator__ac-05-lone-peak-arms-1280.webp 1280w",
     "avif": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.avif 1920w"
   },
-  "/images/configurator/gb-01-grayboe-flagstaff.png": {
-    "src": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp",
-    "width": 1600,
-    "height": 1200,
-    "webp": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.webp 1920w, /images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp 1280w",
-    "avif": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.avif 1920w"
-  },
   "/images/configurator/gb-02-grayboe-halo.png": {
     "src": "/images/_resp/configurator__gb-02-grayboe-halo-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__gb-02-grayboe-halo-1920.webp 1920w, /images/_resp/configurator__gb-02-grayboe-halo-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-02-grayboe-halo-1920.avif 1920w"
+  },
+  "/images/configurator/gb-01-grayboe-flagstaff.png": {
+    "src": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.webp 1920w, /images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.avif 1920w"
   },
   "/images/configurator/gb-03-grayboe-phoenix-2.png": {
     "src": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp",
@@ -369,19 +362,19 @@
     "webp": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.webp 1920w, /images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.avif 1920w"
   },
-  "/images/configurator/gb-04-grayboe-core.png": {
-    "src": "/images/_resp/configurator__gb-04-grayboe-core-1280.webp",
-    "width": 1600,
-    "height": 1200,
-    "webp": "/images/_resp/configurator__gb-04-grayboe-core-1920.webp 1920w, /images/_resp/configurator__gb-04-grayboe-core-1280.webp 1280w",
-    "avif": "/images/_resp/configurator__gb-04-grayboe-core-1920.avif 1920w"
-  },
   "/images/configurator/tr-01-triggertech-triggers.png": {
     "src": "/images/_resp/configurator__tr-01-triggertech-triggers-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.webp 1920w, /images/_resp/configurator__tr-01-triggertech-triggers-1280.webp 1280w",
     "avif": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.avif 1920w"
+  },
+  "/images/configurator/gb-04-grayboe-core.png": {
+    "src": "/images/_resp/configurator__gb-04-grayboe-core-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__gb-04-grayboe-core-1920.webp 1920w, /images/_resp/configurator__gb-04-grayboe-core-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__gb-04-grayboe-core-1920.avif 1920w"
   },
   "/images/configurator/tr-02-timney-triggers.png": {
     "src": "/images/_resp/configurator__tr-02-timney-triggers-1280.webp",
@@ -459,5 +452,1276 @@
     "height": 1080,
     "webp": "/images/_resp/voere__hunting__voere-victor-3-hunter-1920.webp 1920w, /images/_resp/voere__hunting__voere-victor-3-hunter-1280.webp 1280w",
     "avif": "/images/_resp/voere__hunting__voere-victor-3-hunter-1920.avif 1920w"
+  },
+  "/images/arc/xylo-lifestyle.jpg": {
+    "src": "/images/_resp/arc__xylo-lifestyle-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/arc__xylo-lifestyle-1920.webp 1920w, /images/_resp/arc__xylo-lifestyle-1280.webp 1280w",
+    "avif": "/images/_resp/arc__xylo-lifestyle-1920.avif 1920w"
+  },
+  "/images/brand-heroes/grayboe-rifle-stocks.jpeg": {
+    "src": "/images/_resp/brand-heroes__grayboe-rifle-stocks-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-heroes__grayboe-rifle-stocks-1920.webp 1920w, /images/_resp/brand-heroes__grayboe-rifle-stocks-1280.webp 1280w",
+    "avif": "/images/_resp/brand-heroes__grayboe-rifle-stocks-1920.avif 1920w"
+  },
+  "/images/brand-heroes/american-rifle-company.jpeg": {
+    "src": "/images/_resp/brand-heroes__american-rifle-company-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-heroes__american-rifle-company-1920.webp 1920w, /images/_resp/brand-heroes__american-rifle-company-1280.webp 1280w",
+    "avif": "/images/_resp/brand-heroes__american-rifle-company-1920.avif 1920w"
+  },
+  "/images/brand-heroes/ibi-precision-systems.jpeg": {
+    "src": "/images/_resp/brand-heroes__ibi-precision-systems-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-heroes__ibi-precision-systems-1920.webp 1920w, /images/_resp/brand-heroes__ibi-precision-systems-1280.webp 1280w",
+    "avif": "/images/_resp/brand-heroes__ibi-precision-systems-1920.avif 1920w"
+  },
+  "/images/brand-heroes/kroseg-rifle-stocks.jpeg": {
+    "src": "/images/_resp/brand-heroes__kroseg-rifle-stocks-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-heroes__kroseg-rifle-stocks-1920.webp 1920w, /images/_resp/brand-heroes__kroseg-rifle-stocks-1280.webp 1280w",
+    "avif": "/images/_resp/brand-heroes__kroseg-rifle-stocks-1920.avif 1920w"
+  },
+  "/images/brand-heroes/voere-rifles.jpeg": {
+    "src": "/images/_resp/brand-heroes__voere-rifles-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-heroes__voere-rifles-1920.webp 1920w, /images/_resp/brand-heroes__voere-rifles-1280.webp 1280w",
+    "avif": "/images/_resp/brand-heroes__voere-rifles-1920.avif 1920w"
+  },
+  "/images/brand-photography/american-rifle-company/american-rifle-company-xylo-lifestyle-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-xylo-lifestyle-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-xylo-lifestyle-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__american-rifle-company__american-rifle-company-xylo-lifestyle-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-xylo-lifestyle-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-coup-de-grace-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-coup-de-grace-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__american-rifle-company__american-rifle-company-coup-de-grace-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__american-rifle-company__american-rifle-company-coup-de-grace-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/associated/terminus-apollo-lite-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__associated__terminus-apollo-lite-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__associated__terminus-apollo-lite-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__associated__terminus-apollo-lite-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__associated__terminus-apollo-lite-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/associated/terminus-zeus-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__associated__terminus-zeus-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__associated__terminus-zeus-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__associated__terminus-zeus-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__associated__terminus-zeus-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/barrels/hardy-carbon-fiber-house.jpg": {
+    "src": "/images/_resp/brand-photography__barrels__hardy-carbon-fiber-house-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__barrels__hardy-carbon-fiber-house-1920.webp 1920w, /images/_resp/brand-photography__barrels__hardy-carbon-fiber-house-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__barrels__hardy-carbon-fiber-house-1920.avif 1920w"
+  },
+  "/images/brand-photography/falcon/falcon-endura-s10i-plus-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__falcon__falcon-endura-s10i-plus-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brand-photography__falcon__falcon-endura-s10i-plus-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__falcon__falcon-endura-s10i-plus-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__falcon__falcon-endura-s10i-plus-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/falcon/falcon-s10i-leaves-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__falcon__falcon-s10i-leaves-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1236,
+    "webp": "/images/_resp/brand-photography__falcon__falcon-s10i-leaves-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__falcon__falcon-s10i-leaves-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__falcon__falcon-s10i-leaves-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/falcon/falcon-s40i-kit-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__falcon__falcon-s40i-kit-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brand-photography__falcon__falcon-s40i-kit-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__falcon__falcon-s40i-kit-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__falcon__falcon-s40i-kit-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-detail-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-detail-a-1280.webp",
+    "width": 1200,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-detail-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-detail-a-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-detail-a-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-detail-b.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-detail-b-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-detail-b-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-detail-b-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-detail-b-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-detail-c.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-detail-c-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-detail-c-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-detail-c-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-detail-c-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-field-b.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-field-b-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-field-b-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-field-b-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-field-b-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-field-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-field-a-1280.webp",
+    "width": 1200,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-field-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-field-a-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-field-a-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-field-c.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-field-c-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-field-c-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-field-c-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-field-c-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-hero.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-hero-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-hero-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-hero-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-hero-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-field-d.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-field-d-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-field-d-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-field-d-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-field-d-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-lifestyle-DSC02482.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-DSC02482-1280.webp",
+    "width": 1333,
+    "height": 2000,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-lifestyle-DSC02482-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-lifestyle-DSC02482-1280.webp 1280w"
+  },
+  "/images/brand-photography/grayboe/eagle-pair.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-pair-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-pair-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-pair-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-pair-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/eagle-studio-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__eagle-studio-a-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__grayboe__eagle-studio-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__eagle-studio-a-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__eagle-studio-a-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-field-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-field-a-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-field-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-field-a-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-field-a-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-field-b.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-field-b-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-field-b-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-field-b-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-field-b-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-field-c.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-field-c-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-field-c-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-field-c-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-field-c-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-field-d.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-field-d-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-field-d-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-field-d-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-field-d-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-field.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-field-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-field-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-field-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-field-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/flagstaff-hero.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__flagstaff-hero-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__grayboe__flagstaff-hero-1920.webp 1920w, /images/_resp/brand-photography__grayboe__flagstaff-hero-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__flagstaff-hero-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/halo-detail-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__halo-detail-a-1280.webp",
+    "width": 1201,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__halo-detail-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__halo-detail-a-1280.webp 1280w"
+  },
+  "/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__grayboe-eagle-field-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__grayboe__grayboe-eagle-field-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__grayboe__grayboe-eagle-field-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__grayboe-eagle-field-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/halo-field-b.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__halo-field-b-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__grayboe__halo-field-b-1920.webp 1920w, /images/_resp/brand-photography__grayboe__halo-field-b-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__halo-field-b-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/halo-field-c.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__halo-field-c-1280.webp",
+    "width": 1201,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__halo-field-c-1920.webp 1920w, /images/_resp/brand-photography__grayboe__halo-field-c-1280.webp 1280w"
+  },
+  "/images/brand-photography/grayboe/halo-field-d.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__halo-field-d-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__grayboe__halo-field-d-1920.webp 1920w, /images/_resp/brand-photography__grayboe__halo-field-d-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__halo-field-d-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-bench.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-bench-1280.webp",
+    "width": 1800,
+    "height": 1440,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-bench-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-bench-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-bench-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-DSC00842.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-DSC00842-1280.webp",
+    "width": 1920,
+    "height": 2400,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-DSC00842-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-DSC00842-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-DSC00842-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-field-a.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-field-a-1280.webp",
+    "width": 1800,
+    "height": 1440,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-field-a-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-field-a-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-field-a-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-field-b.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-field-b-1280.webp",
+    "width": 1800,
+    "height": 1440,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-field-b-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-field-b-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-field-b-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-field-c.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-field-c-1280.webp",
+    "width": 1440,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-field-c-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-field-c-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-field-c-1920.avif 1920w"
+  },
+  "/images/brand-photography/grayboe/phoenix-hero.jpg": {
+    "src": "/images/_resp/brand-photography__grayboe__phoenix-hero-1280.webp",
+    "width": 1440,
+    "height": 1800,
+    "webp": "/images/_resp/brand-photography__grayboe__phoenix-hero-1920.webp 1920w, /images/_resp/brand-photography__grayboe__phoenix-hero-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__grayboe__phoenix-hero-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/carbon-hunter.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__carbon-hunter-1280.webp",
+    "width": 1800,
+    "height": 1202,
+    "webp": "/images/_resp/brand-photography__hardy__carbon-hunter-1920.webp 1920w, /images/_resp/brand-photography__hardy__carbon-hunter-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__carbon-hunter-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-hero-custom-nation-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-hero-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hardy__hardy-rifle-hybrid-hero-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hardy-rifle-hybrid-hero-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hybrid-action.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hybrid-action-1280.webp",
+    "width": 1600,
+    "height": 1068,
+    "webp": "/images/_resp/brand-photography__hardy__hybrid-action-1920.webp 1920w, /images/_resp/brand-photography__hardy__hybrid-action-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hybrid-action-1920.avif 1920w"
+  },
+  "/images/brand-photography/hardy/hybrid-alpine.jpg": {
+    "src": "/images/_resp/brand-photography__hardy__hybrid-alpine-1280.webp",
+    "width": 1800,
+    "height": 1200,
+    "webp": "/images/_resp/brand-photography__hardy__hybrid-alpine-1920.webp 1920w, /images/_resp/brand-photography__hardy__hybrid-alpine-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hardy__hybrid-alpine-1920.avif 1920w"
+  },
+  "/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__hst-mechanik__hst-field-hero-custom-nation-1280.webp",
+    "width": 1700,
+    "height": 910,
+    "webp": "/images/_resp/brand-photography__hst-mechanik__hst-field-hero-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__hst-mechanik__hst-field-hero-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__hst-mechanik__hst-field-hero-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/action-days-1.jpg": {
+    "src": "/images/_resp/brand-photography__voere__action-days-1-1280.webp",
+    "width": 1600,
+    "height": 1068,
+    "webp": "/images/_resp/brand-photography__voere__action-days-1-1920.webp 1920w, /images/_resp/brand-photography__voere__action-days-1-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__action-days-1-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/action-days-2.jpg": {
+    "src": "/images/_resp/brand-photography__voere__action-days-2-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__voere__action-days-2-1920.webp 1920w, /images/_resp/brand-photography__voere__action-days-2-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__action-days-2-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/action-days-4.jpg": {
+    "src": "/images/_resp/brand-photography__voere__action-days-4-1280.webp",
+    "width": 1800,
+    "height": 1350,
+    "webp": "/images/_resp/brand-photography__voere__action-days-4-1920.webp 1920w, /images/_resp/brand-photography__voere__action-days-4-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__action-days-4-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/action-days-3.jpg": {
+    "src": "/images/_resp/brand-photography__voere__action-days-3-1280.webp",
+    "width": 1920,
+    "height": 1440,
+    "webp": "/images/_resp/brand-photography__voere__action-days-3-1920.webp 1920w, /images/_resp/brand-photography__voere__action-days-3-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__action-days-3-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/lbw-stock.jpg": {
+    "src": "/images/_resp/brand-photography__voere__lbw-stock-1280.webp",
+    "width": 1920,
+    "height": 1536,
+    "webp": "/images/_resp/brand-photography__voere__lbw-stock-1920.webp 1920w, /images/_resp/brand-photography__voere__lbw-stock-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__lbw-stock-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/voere-action-days-custom-nation.jpg": {
+    "src": "/images/_resp/brand-photography__voere__voere-action-days-custom-nation-1280.webp",
+    "width": 1600,
+    "height": 1068,
+    "webp": "/images/_resp/brand-photography__voere__voere-action-days-custom-nation-1920.webp 1920w, /images/_resp/brand-photography__voere__voere-action-days-custom-nation-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__voere-action-days-custom-nation-1920.avif 1920w"
+  },
+  "/images/brand-photography/voere/x3-action.jpg": {
+    "src": "/images/_resp/brand-photography__voere__x3-action-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/brand-photography__voere__x3-action-1920.webp 1920w, /images/_resp/brand-photography__voere__x3-action-1280.webp 1280w",
+    "avif": "/images/_resp/brand-photography__voere__x3-action-1920.avif 1920w"
+  },
+  "/images/brands/arc/xylo-lifestyle.jpg": {
+    "src": "/images/_resp/brands__arc__xylo-lifestyle-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__arc__xylo-lifestyle-1920.webp 1920w, /images/_resp/brands__arc__xylo-lifestyle-1280.webp 1280w",
+    "avif": "/images/_resp/brands__arc__xylo-lifestyle-1920.avif 1920w"
+  },
+  "/images/brands/arc/coupe-de-grace-bolt-action.png": {
+    "src": "/images/_resp/brands__arc__coupe-de-grace-bolt-action-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__arc__coupe-de-grace-bolt-action-1920.webp 1920w, /images/_resp/brands__arc__coupe-de-grace-bolt-action-1280.webp 1280w",
+    "avif": "/images/_resp/brands__arc__coupe-de-grace-bolt-action-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/MP1-SFP-Reticle-Diagram.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-Diagram-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-Diagram-1920.webp 1920w, /images/_resp/brands__falcon__endura__MP1-SFP-Reticle-Diagram-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-Diagram-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/MP1-SFP-Reticle.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-1920.webp 1920w, /images/_resp/brands__falcon__endura__MP1-SFP-Reticle-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__MP1-SFP-Reticle-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/P22-MP1-Ret-Comparison.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__P22-MP1-Ret-Comparison-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__P22-MP1-Ret-Comparison-1920.webp 1920w, /images/_resp/brands__falcon__endura__P22-MP1-Ret-Comparison-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__P22-MP1-Ret-Comparison-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Left.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Left-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Left-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Left-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Left-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Rear-Full.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Rear-Full-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Rear-Full-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Rear-Full-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Rear-Full-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Rear.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Rear-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Rear-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Rear-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Rear-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Right.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Right-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Right-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Right-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Right-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Sunshade.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Sunshade-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Sunshade-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Sunshade-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Sunshade-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock-Top.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-Top-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-Top-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-Top-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-Top-1920.avif 1920w"
+  },
+  "/images/brands/falcon/endura/Stock.jpg": {
+    "src": "/images/_resp/brands__falcon__endura__Stock-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__endura__Stock-1920.webp 1920w, /images/_resp/brands__falcon__endura__Stock-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__endura__Stock-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s30i/MP2-Fine-Grid-10x-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__s30i__MP2-Fine-Grid-10x-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s30i__MP2-Fine-Grid-10x-scaled-1920.webp 1920w, /images/_resp/brands__falcon__s30i__MP2-Fine-Grid-10x-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s30i__MP2-Fine-Grid-10x-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/s40i/2-Mil-Grid-10x-Revised-Heavy-Bahnschrift.jpg": {
+    "src": "/images/_resp/brands__falcon__s40i__2-Mil-Grid-10x-Revised-Heavy-Bahnschrift-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__s40i__2-Mil-Grid-10x-Revised-Heavy-Bahnschrift-1920.webp 1920w, /images/_resp/brands__falcon__s40i__2-Mil-Grid-10x-Revised-Heavy-Bahnschrift-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__s40i__2-Mil-Grid-10x-Revised-Heavy-Bahnschrift-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/MP2-Full-Illumination-Heavy-10x-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-10x-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-10x-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-10x-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-10x-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/MP2-Full-Illumination-Heavy-30x-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-30x-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-30x-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-30x-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__MP2-Full-Illumination-Heavy-30x-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/X40iA-Full-Front-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__X40iA-Full-Front-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__X40iA-Full-Front-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__X40iA-Full-Front-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__X40iA-Full-Front-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/X40iA-Right-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__X40iA-Right-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__X40iA-Right-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__X40iA-Right-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__X40iA-Right-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/X40iA-Stock-Rear-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/X40iA-Stock-Rear-w-Rings-and-Covers-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-w-Rings-and-Covers-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-w-Rings-and-Covers-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-w-Rings-and-Covers-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__X40iA-Stock-Rear-w-Rings-and-Covers-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x40i/X40iA-Stock-w-Covers-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x40i__X40iA-Stock-w-Covers-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x40i__X40iA-Stock-w-Covers-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x40i__X40iA-Stock-w-Covers-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x40i__X40iA-Stock-w-Covers-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x60i/X60i-Ultra-Full-Front-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Front-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Front-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Front-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Front-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x60i/X60i-Ultra-Full-Rear-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Rear-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Rear-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Rear-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Full-Rear-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x60i/X60i-Ultra-Stock-Front-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Front-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Front-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Front-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Front-scaled-1920.avif 1920w"
+  },
+  "/images/brands/falcon/x60i/X60i-Ultra-Stock-Rear-scaled.jpg": {
+    "src": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Rear-scaled-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Rear-scaled-1920.webp 1920w, /images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Rear-scaled-1280.webp 1280w",
+    "avif": "/images/_resp/brands__falcon__x60i__X60i-Ultra-Stock-Rear-scaled-1920.avif 1920w"
+  },
+  "/images/brands/hardy/page/Hardy Rifle Hero Image.jpeg": {
+    "src": "/images/_resp/brands__hardy__page__Hardy Rifle Hero Image-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__hardy__page__Hardy Rifle Hero Image-1920.webp 1920w, /images/_resp/brands__hardy__page__Hardy Rifle Hero Image-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__page__Hardy Rifle Hero Image-1920.avif 1920w"
+  },
+  "/images/brands/hardy/page/Hardy Rifle Hybrid Banner.png": {
+    "src": "/images/_resp/brands__hardy__page__Hardy Rifle Hybrid Banner-1280.webp",
+    "width": 1920,
+    "height": 600,
+    "webp": "/images/_resp/brands__hardy__page__Hardy Rifle Hybrid Banner-1920.webp 1920w, /images/_resp/brands__hardy__page__Hardy Rifle Hybrid Banner-1280.webp 1280w",
+    "avif": "/images/_resp/brands__hardy__page__Hardy Rifle Hybrid Banner-1920.avif 1920w"
+  },
+  "/images/brands/heroes/American Rifle Company.jpeg": {
+    "src": "/images/_resp/brands__heroes__American Rifle Company-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__American Rifle Company-1920.webp 1920w, /images/_resp/brands__heroes__American Rifle Company-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__American Rifle Company-1920.avif 1920w"
+  },
+  "/images/brands/heroes/Grayboe.jpeg": {
+    "src": "/images/_resp/brands__heroes__Grayboe-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__Grayboe-1920.webp 1920w, /images/_resp/brands__heroes__Grayboe-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__Grayboe-1920.avif 1920w"
+  },
+  "/images/brands/heroes/Hardy Rifle.jpeg": {
+    "src": "/images/_resp/brands__heroes__Hardy Rifle-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__Hardy Rifle-1920.webp 1920w, /images/_resp/brands__heroes__Hardy Rifle-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__Hardy Rifle-1920.avif 1920w"
+  },
+  "/images/brands/heroes/IBI Precision Systems.jpeg": {
+    "src": "/images/_resp/brands__heroes__IBI Precision Systems-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__IBI Precision Systems-1920.webp 1920w, /images/_resp/brands__heroes__IBI Precision Systems-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__IBI Precision Systems-1920.avif 1920w"
+  },
+  "/images/brands/heroes/Kroseg Rifle Stocks.jpeg": {
+    "src": "/images/_resp/brands__heroes__Kroseg Rifle Stocks-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__Kroseg Rifle Stocks-1920.webp 1920w, /images/_resp/brands__heroes__Kroseg Rifle Stocks-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__Kroseg Rifle Stocks-1920.avif 1920w"
+  },
+  "/images/brands/heroes/Voere Rifles.jpeg": {
+    "src": "/images/_resp/brands__heroes__Voere Rifles-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__heroes__Voere Rifles-1920.webp 1920w, /images/_resp/brands__heroes__Voere Rifles-1280.webp 1280w",
+    "avif": "/images/_resp/brands__heroes__Voere Rifles-1920.avif 1920w"
+  },
+  "/images/brands/mdt/acc-elite/ACC-Elite-Adjustable-Cheek-Piece.webp": {
+    "src": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Adjustable-Cheek-Piece-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Adjustable-Cheek-Piece-1920.webp 1920w, /images/_resp/brands__mdt__acc-elite__ACC-Elite-Adjustable-Cheek-Piece-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Adjustable-Cheek-Piece-1920.avif 1920w"
+  },
+  "/images/brands/mdt/acc-elite/ACC-Elite-Thumb-Rest.webp": {
+    "src": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Thumb-Rest-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Thumb-Rest-1920.webp 1920w, /images/_resp/brands__mdt__acc-elite__ACC-Elite-Thumb-Rest-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__acc-elite__ACC-Elite-Thumb-Rest-1920.avif 1920w"
+  },
+  "/images/brands/mdt/acc-premier/ACCPremierGEN2_11.webp": {
+    "src": "/images/_resp/brands__mdt__acc-premier__ACCPremierGEN2_11-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__acc-premier__ACCPremierGEN2_11-1920.webp 1920w, /images/_resp/brands__mdt__acc-premier__ACCPremierGEN2_11-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__acc-premier__ACCPremierGEN2_11-1920.avif 1920w"
+  },
+  "/images/brands/mdt/drt/DRT-Hero-One.jpg": {
+    "src": "/images/_resp/brands__mdt__drt__DRT-Hero-One-1280.webp",
+    "width": 1920,
+    "height": 668,
+    "webp": "/images/_resp/brands__mdt__drt__DRT-Hero-One-1920.webp 1920w, /images/_resp/brands__mdt__drt__DRT-Hero-One-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__drt__DRT-Hero-One-1920.avif 1920w"
+  },
+  "/images/brands/mdt/drt/DRT-Lifestyle-4.webp": {
+    "src": "/images/_resp/brands__mdt__drt__DRT-Lifestyle-4-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__drt__DRT-Lifestyle-4-1920.webp 1920w, /images/_resp/brands__mdt__drt__DRT-Lifestyle-4-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__drt__DRT-Lifestyle-4-1920.avif 1920w"
+  },
+  "/images/brands/mdt/lss/LSS-GEN3-Competitor3-white.jpeg": {
+    "src": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-white-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-white-1920.webp 1920w, /images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-white-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-white-1920.avif 1920w"
+  },
+  "/images/brands/mdt/lss/LSS-GEN3-Competitor3.jpeg": {
+    "src": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-1920.webp 1920w, /images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor3-1920.avif 1920w"
+  },
+  "/images/brands/mdt/lss/LSS-GEN3-Competitor4-white.jpeg": {
+    "src": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor4-white-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor4-white-1920.webp 1920w, /images/_resp/brands__mdt__lss__LSS-GEN3-Competitor4-white-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__lss__LSS-GEN3-Competitor4-white-1920.avif 1920w"
+  },
+  "/images/brands/mdt/root/MDT-Hero-One.jpg": {
+    "src": "/images/_resp/brands__mdt__root__MDT-Hero-One-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__root__MDT-Hero-One-1920.webp 1920w, /images/_resp/brands__mdt__root__MDT-Hero-One-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__root__MDT-Hero-One-1920.avif 1920w"
+  },
+  "/images/brands/mdt/root/image-2.jpg": {
+    "src": "/images/_resp/brands__mdt__root__image-2-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__root__image-2-1920.webp 1920w, /images/_resp/brands__mdt__root__image-2-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__root__image-2-1920.avif 1920w"
+  },
+  "/images/brands/mdt/timbr/TIMBRCore-Buttstock-Walnut.webp": {
+    "src": "/images/_resp/brands__mdt__timbr__TIMBRCore-Buttstock-Walnut-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/brands__mdt__timbr__TIMBRCore-Buttstock-Walnut-1920.webp 1920w, /images/_resp/brands__mdt__timbr__TIMBRCore-Buttstock-Walnut-1280.webp 1280w",
+    "avif": "/images/_resp/brands__mdt__timbr__TIMBRCore-Buttstock-Walnut-1920.avif 1920w"
+  },
+  "/images/collection/falcon-endura-s10i.jpg": {
+    "src": "/images/_resp/collection__falcon-endura-s10i-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/collection__falcon-endura-s10i-1920.webp 1920w, /images/_resp/collection__falcon-endura-s10i-1280.webp 1280w",
+    "avif": "/images/_resp/collection__falcon-endura-s10i-1920.avif 1920w"
+  },
+  "/images/collection/falcon-t50i.jpg": {
+    "src": "/images/_resp/collection__falcon-t50i-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/collection__falcon-t50i-1920.webp 1920w, /images/_resp/collection__falcon-t50i-1280.webp 1280w",
+    "avif": "/images/_resp/collection__falcon-t50i-1920.avif 1920w"
+  },
+  "/images/collection/grayboe-flagstaff.jpg": {
+    "src": "/images/_resp/collection__grayboe-flagstaff-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/collection__grayboe-flagstaff-1920.webp 1920w, /images/_resp/collection__grayboe-flagstaff-1280.webp 1280w",
+    "avif": "/images/_resp/collection__grayboe-flagstaff-1920.avif 1920w"
+  },
+  "/images/collection/grayboe-halo.jpg": {
+    "src": "/images/_resp/collection__grayboe-halo-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/collection__grayboe-halo-1920.webp 1920w, /images/_resp/collection__grayboe-halo-1280.webp 1280w",
+    "avif": "/images/_resp/collection__grayboe-halo-1920.avif 1920w"
+  },
+  "/images/collection/lone-peak-fuzion-razor.jpg": {
+    "src": "/images/_resp/collection__lone-peak-fuzion-razor-1280.webp",
+    "width": 1920,
+    "height": 800,
+    "webp": "/images/_resp/collection__lone-peak-fuzion-razor-1920.webp 1920w, /images/_resp/collection__lone-peak-fuzion-razor-1280.webp 1280w",
+    "avif": "/images/_resp/collection__lone-peak-fuzion-razor-1920.avif 1920w"
+  },
+  "/images/collection/terminus-zeus-apollo.png": {
+    "src": "/images/_resp/collection__terminus-zeus-apollo-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/collection__terminus-zeus-apollo-1920.webp 1920w, /images/_resp/collection__terminus-zeus-apollo-1280.webp 1280w",
+    "avif": "/images/_resp/collection__terminus-zeus-apollo-1920.avif 1920w"
+  },
+  "/images/configurator/am-01-american-rifle-company-coup-de-grace.png": {
+    "src": "/images/_resp/configurator__am-01-american-rifle-company-coup-de-grace-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-01-american-rifle-company-coup-de-grace-1920.webp 1920w, /images/_resp/configurator__am-01-american-rifle-company-coup-de-grace-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-01-american-rifle-company-coup-de-grace-1920.avif 1920w"
+  },
+  "/images/configurator/ac-02-ibi-bolt-actions.png": {
+    "src": "/images/_resp/configurator__ac-02-ibi-bolt-actions-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__ac-02-ibi-bolt-actions-1920.webp 1920w, /images/_resp/configurator__ac-02-ibi-bolt-actions-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__ac-02-ibi-bolt-actions-1920.avif 1920w"
+  },
+  "/images/configurator/am-02-ibi-hmb-tactical.png": {
+    "src": "/images/_resp/configurator__am-02-ibi-hmb-tactical-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-02-ibi-hmb-tactical-1920.webp 1920w, /images/_resp/configurator__am-02-ibi-hmb-tactical-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-02-ibi-hmb-tactical-1920.avif 1920w"
+  },
+  "/images/configurator/am-03-hst-bolt-action.png": {
+    "src": "/images/_resp/configurator__am-03-hst-bolt-action-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-03-hst-bolt-action-1920.webp 1920w, /images/_resp/configurator__am-03-hst-bolt-action-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-03-hst-bolt-action-1920.avif 1920w"
+  },
+  "/images/configurator/am-04-hst-bolt-action.png": {
+    "src": "/images/_resp/configurator__am-04-hst-bolt-action-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-04-hst-bolt-action-1920.webp 1920w, /images/_resp/configurator__am-04-hst-bolt-action-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-04-hst-bolt-action-1920.avif 1920w"
+  },
+  "/images/configurator/am-05-terminus-zeus.png": {
+    "src": "/images/_resp/configurator__am-05-terminus-zeus-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-05-terminus-zeus-1920.webp 1920w, /images/_resp/configurator__am-05-terminus-zeus-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-05-terminus-zeus-1920.avif 1920w"
+  },
+  "/images/configurator/am-06-terminus-apollo.png": {
+    "src": "/images/_resp/configurator__am-06-terminus-apollo-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-06-terminus-apollo-1920.webp 1920w, /images/_resp/configurator__am-06-terminus-apollo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-06-terminus-apollo-1920.avif 1920w"
+  },
+  "/images/configurator/am-07-lone-peak-arms-fuzion.png": {
+    "src": "/images/_resp/configurator__am-07-lone-peak-arms-fuzion-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-07-lone-peak-arms-fuzion-1920.webp 1920w, /images/_resp/configurator__am-07-lone-peak-arms-fuzion-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-07-lone-peak-arms-fuzion-1920.avif 1920w"
+  },
+  "/images/configurator/am-08-lone-peak-arms-razor.png": {
+    "src": "/images/_resp/configurator__am-08-lone-peak-arms-razor-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__am-08-lone-peak-arms-razor-1920.webp 1920w, /images/_resp/configurator__am-08-lone-peak-arms-razor-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__am-08-lone-peak-arms-razor-1920.avif 1920w"
+  },
+  "/images/configurator/core-carbon-gap-camo.png": {
+    "src": "/images/_resp/configurator__core-carbon-gap-camo-1280.webp",
+    "width": 1600,
+    "height": 1100,
+    "webp": "/images/_resp/configurator__core-carbon-gap-camo-1920.webp 1920w, /images/_resp/configurator__core-carbon-gap-camo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-carbon-gap-camo-1920.avif 1920w"
+  },
+  "/images/configurator/br-01-ibi-precision-systems.png": {
+    "src": "/images/_resp/configurator__br-01-ibi-precision-systems-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__br-01-ibi-precision-systems-1920.webp 1920w, /images/_resp/configurator__br-01-ibi-precision-systems-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__br-01-ibi-precision-systems-1920.avif 1920w"
+  },
+  "/images/configurator/core-carbon-hunter-orange-camo.png": {
+    "src": "/images/_resp/configurator__core-carbon-hunter-orange-camo-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__core-carbon-hunter-orange-camo-1920.webp 1920w, /images/_resp/configurator__core-carbon-hunter-orange-camo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-carbon-hunter-orange-camo-1920.avif 1920w"
+  },
+  "/images/configurator/core-carbon-zombie-green-camo.png": {
+    "src": "/images/_resp/configurator__core-carbon-zombie-green-camo-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__core-carbon-zombie-green-camo-1920.webp 1920w, /images/_resp/configurator__core-carbon-zombie-green-camo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-carbon-zombie-green-camo-1920.avif 1920w"
+  },
+  "/images/configurator/core-forged-carbon.png": {
+    "src": "/images/_resp/configurator__core-forged-carbon-1280.webp",
+    "width": 1600,
+    "height": 1100,
+    "webp": "/images/_resp/configurator__core-forged-carbon-1920.webp 1920w, /images/_resp/configurator__core-forged-carbon-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-forged-carbon-1920.avif 1920w"
+  },
+  "/images/configurator/core-gap.png": {
+    "src": "/images/_resp/configurator__core-gap-1280.webp",
+    "width": 1600,
+    "height": 1100,
+    "webp": "/images/_resp/configurator__core-gap-1920.webp 1920w, /images/_resp/configurator__core-gap-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-gap-1920.avif 1920w"
+  },
+  "/images/configurator/core-gunner-gray.png": {
+    "src": "/images/_resp/configurator__core-gunner-gray-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__core-gunner-gray-1920.webp 1920w, /images/_resp/configurator__core-gunner-gray-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-gunner-gray-1920.avif 1920w"
+  },
+  "/images/configurator/core-gunner.png": {
+    "src": "/images/_resp/configurator__core-gunner-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__core-gunner-1920.webp 1920w, /images/_resp/configurator__core-gunner-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-gunner-1920.avif 1920w"
+  },
+  "/images/configurator/core-kodiak.png": {
+    "src": "/images/_resp/configurator__core-kodiak-1280.webp",
+    "width": 1600,
+    "height": 1100,
+    "webp": "/images/_resp/configurator__core-kodiak-1920.webp 1920w, /images/_resp/configurator__core-kodiak-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-kodiak-1920.avif 1920w"
+  },
+  "/images/configurator/core-orange.png": {
+    "src": "/images/_resp/configurator__core-orange-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__core-orange-1920.webp 1920w, /images/_resp/configurator__core-orange-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-orange-1920.avif 1920w"
+  },
+  "/images/configurator/core-ranger.png": {
+    "src": "/images/_resp/configurator__core-ranger-1280.webp",
+    "width": 1600,
+    "height": 1100,
+    "webp": "/images/_resp/configurator__core-ranger-1920.webp 1920w, /images/_resp/configurator__core-ranger-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__core-ranger-1920.avif 1920w"
+  },
+  "/images/configurator/flagstaff-alpine.png": {
+    "src": "/images/_resp/configurator__flagstaff-alpine-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__flagstaff-alpine-1920.webp 1920w, /images/_resp/configurator__flagstaff-alpine-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__flagstaff-alpine-1920.avif 1920w"
+  },
+  "/images/configurator/flagstaff-black.png": {
+    "src": "/images/_resp/configurator__flagstaff-black-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__flagstaff-black-1920.webp 1920w, /images/_resp/configurator__flagstaff-black-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__flagstaff-black-1920.avif 1920w"
+  },
+  "/images/configurator/flagstaff-pine.png": {
+    "src": "/images/_resp/configurator__flagstaff-pine-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__flagstaff-pine-1920.webp 1920w, /images/_resp/configurator__flagstaff-pine-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__flagstaff-pine-1920.avif 1920w"
+  },
+  "/images/configurator/flagstaff-sonoran.png": {
+    "src": "/images/_resp/configurator__flagstaff-sonoran-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__flagstaff-sonoran-1920.webp 1920w, /images/_resp/configurator__flagstaff-sonoran-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__flagstaff-sonoran-1920.avif 1920w"
+  },
+  "/images/configurator/flagstaff-timber.png": {
+    "src": "/images/_resp/configurator__flagstaff-timber-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__flagstaff-timber-1920.webp 1920w, /images/_resp/configurator__flagstaff-timber-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__flagstaff-timber-1920.avif 1920w"
+  },
+  "/images/configurator/grayboe-flagstaff-alpine.png": {
+    "src": "/images/_resp/configurator__grayboe-flagstaff-alpine-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__grayboe-flagstaff-alpine-1920.webp 1920w, /images/_resp/configurator__grayboe-flagstaff-alpine-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__grayboe-flagstaff-alpine-1920.avif 1920w"
+  },
+  "/images/configurator/grayboe-flagstaff-black.png": {
+    "src": "/images/_resp/configurator__grayboe-flagstaff-black-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__grayboe-flagstaff-black-1920.webp 1920w, /images/_resp/configurator__grayboe-flagstaff-black-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__grayboe-flagstaff-black-1920.avif 1920w"
+  },
+  "/images/configurator/grayboe-flagstaff-pine.png": {
+    "src": "/images/_resp/configurator__grayboe-flagstaff-pine-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__grayboe-flagstaff-pine-1920.webp 1920w, /images/_resp/configurator__grayboe-flagstaff-pine-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__grayboe-flagstaff-pine-1920.avif 1920w"
+  },
+  "/images/configurator/grayboe-flagstaff-sonoran.png": {
+    "src": "/images/_resp/configurator__grayboe-flagstaff-sonoran-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__grayboe-flagstaff-sonoran-1920.webp 1920w, /images/_resp/configurator__grayboe-flagstaff-sonoran-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__grayboe-flagstaff-sonoran-1920.avif 1920w"
+  },
+  "/images/configurator/grayboe-flagstaff-timber-camo.png": {
+    "src": "/images/_resp/configurator__grayboe-flagstaff-timber-camo-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__grayboe-flagstaff-timber-camo-1920.webp 1920w, /images/_resp/configurator__grayboe-flagstaff-timber-camo-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__grayboe-flagstaff-timber-camo-1920.avif 1920w"
+  },
+  "/images/configurator/halo-alpine.png": {
+    "src": "/images/_resp/configurator__halo-alpine-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__halo-alpine-1920.webp 1920w, /images/_resp/configurator__halo-alpine-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__halo-alpine-1920.avif 1920w"
+  },
+  "/images/configurator/halo-black.png": {
+    "src": "/images/_resp/configurator__halo-black-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__halo-black-1920.webp 1920w, /images/_resp/configurator__halo-black-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__halo-black-1920.avif 1920w"
+  },
+  "/images/configurator/halo-sonoran.png": {
+    "src": "/images/_resp/configurator__halo-sonoran-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__halo-sonoran-1920.webp 1920w, /images/_resp/configurator__halo-sonoran-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__halo-sonoran-1920.avif 1920w"
+  },
+  "/images/configurator/halo-timber.png": {
+    "src": "/images/_resp/configurator__halo-timber-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/configurator__halo-timber-1920.webp 1920w, /images/_resp/configurator__halo-timber-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__halo-timber-1920.avif 1920w"
+  },
+  "/images/configurator/st-01-grayboe.png": {
+    "src": "/images/_resp/configurator__st-01-grayboe-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__st-01-grayboe-1920.webp 1920w, /images/_resp/configurator__st-01-grayboe-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__st-01-grayboe-1920.avif 1920w"
+  },
+  "/images/configurator/st-02-kroseg-precision.png": {
+    "src": "/images/_resp/configurator__st-02-kroseg-precision-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__st-02-kroseg-precision-1920.webp 1920w, /images/_resp/configurator__st-02-kroseg-precision-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__st-02-kroseg-precision-1920.avif 1920w"
+  },
+  "/images/configurator/st-03-american-rifle-company.png": {
+    "src": "/images/_resp/configurator__st-03-american-rifle-company-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__st-03-american-rifle-company-1920.webp 1920w, /images/_resp/configurator__st-03-american-rifle-company-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__st-03-american-rifle-company-1920.avif 1920w"
+  },
+  "/images/configurator/st-04-mdt.png": {
+    "src": "/images/_resp/configurator__st-04-mdt-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__st-04-mdt-1920.webp 1920w, /images/_resp/configurator__st-04-mdt-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__st-04-mdt-1920.avif 1920w"
+  },
+  "/images/configurator/tm-01-triggertech-special.png": {
+    "src": "/images/_resp/configurator__tm-01-triggertech-special-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-01-triggertech-special-1920.webp 1920w, /images/_resp/configurator__tm-01-triggertech-special-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-01-triggertech-special-1920.avif 1920w"
+  },
+  "/images/configurator/tm-02-triggertech-rough-diamond.png": {
+    "src": "/images/_resp/configurator__tm-02-triggertech-rough-diamond-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-02-triggertech-rough-diamond-1920.webp 1920w, /images/_resp/configurator__tm-02-triggertech-rough-diamond-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-02-triggertech-rough-diamond-1920.avif 1920w"
+  },
+  "/images/configurator/tm-03-triggertech-diamond.png": {
+    "src": "/images/_resp/configurator__tm-03-triggertech-diamond-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-03-triggertech-diamond-1920.webp 1920w, /images/_resp/configurator__tm-03-triggertech-diamond-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-03-triggertech-diamond-1920.avif 1920w"
+  },
+  "/images/configurator/tm-04-bix-n-andy-tacsport-pro.png": {
+    "src": "/images/_resp/configurator__tm-04-bix-n-andy-tacsport-pro-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-04-bix-n-andy-tacsport-pro-1920.webp 1920w, /images/_resp/configurator__tm-04-bix-n-andy-tacsport-pro-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-04-bix-n-andy-tacsport-pro-1920.avif 1920w"
+  },
+  "/images/configurator/tm-05-bix-n-andy-pro-x.png": {
+    "src": "/images/_resp/configurator__tm-05-bix-n-andy-pro-x-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-05-bix-n-andy-pro-x-1920.webp 1920w, /images/_resp/configurator__tm-05-bix-n-andy-pro-x-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-05-bix-n-andy-pro-x-1920.avif 1920w"
+  },
+  "/images/configurator/tm-06-bix-n-andy-competition.png": {
+    "src": "/images/_resp/configurator__tm-06-bix-n-andy-competition-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-06-bix-n-andy-competition-1920.webp 1920w, /images/_resp/configurator__tm-06-bix-n-andy-competition-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-06-bix-n-andy-competition-1920.avif 1920w"
+  },
+  "/images/configurator/tm-07-bix-n-andy-barnard-competition-bench-rest.png": {
+    "src": "/images/_resp/configurator__tm-07-bix-n-andy-barnard-competition-bench-rest-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-07-bix-n-andy-barnard-competition-bench-rest-1920.webp 1920w, /images/_resp/configurator__tm-07-bix-n-andy-barnard-competition-bench-rest-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-07-bix-n-andy-barnard-competition-bench-rest-1920.avif 1920w"
+  },
+  "/images/configurator/tm-08-timney-triggers-calvin-elite.png": {
+    "src": "/images/_resp/configurator__tm-08-timney-triggers-calvin-elite-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-08-timney-triggers-calvin-elite-1920.webp 1920w, /images/_resp/configurator__tm-08-timney-triggers-calvin-elite-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-08-timney-triggers-calvin-elite-1920.avif 1920w"
+  },
+  "/images/configurator/tm-09-timney-trigger-hit.png": {
+    "src": "/images/_resp/configurator__tm-09-timney-trigger-hit-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/configurator__tm-09-timney-trigger-hit-1920.webp 1920w, /images/_resp/configurator__tm-09-timney-trigger-hit-1280.webp 1280w",
+    "avif": "/images/_resp/configurator__tm-09-timney-trigger-hit-1920.avif 1920w"
+  },
+  "/images/grayboe-house/umc-bottom.png": {
+    "src": "/images/_resp/grayboe-house__umc-bottom-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/grayboe-house__umc-bottom-1920.webp 1920w, /images/_resp/grayboe-house__umc-bottom-1280.webp 1280w",
+    "avif": "/images/_resp/grayboe-house__umc-bottom-1920.avif 1920w"
+  },
+  "/images/grayboe-house/umc-left.png": {
+    "src": "/images/_resp/grayboe-house__umc-left-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/grayboe-house__umc-left-1920.webp 1920w, /images/_resp/grayboe-house__umc-left-1280.webp 1280w",
+    "avif": "/images/_resp/grayboe-house__umc-left-1920.avif 1920w"
+  },
+  "/images/grayboe-house/umc-right.png": {
+    "src": "/images/_resp/grayboe-house__umc-right-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/grayboe-house__umc-right-1920.webp 1920w, /images/_resp/grayboe-house__umc-right-1280.webp 1280w",
+    "avif": "/images/_resp/grayboe-house__umc-right-1920.avif 1920w"
+  },
+  "/images/grayboe-house/umc-top.png": {
+    "src": "/images/_resp/grayboe-house__umc-top-1280.webp",
+    "width": 1600,
+    "height": 1000,
+    "webp": "/images/_resp/grayboe-house__umc-top-1920.webp 1920w, /images/_resp/grayboe-house__umc-top-1280.webp 1280w",
+    "avif": "/images/_resp/grayboe-house__umc-top-1920.avif 1920w"
+  },
+  "/images/hardy-media/hybrid-cutout.png": {
+    "src": "/images/_resp/hardy-media__hybrid-cutout-1280.webp",
+    "width": 1920,
+    "height": 592,
+    "webp": "/images/_resp/hardy-media__hybrid-cutout-1920.webp 1920w, /images/_resp/hardy-media__hybrid-cutout-1280.webp 1280w",
+    "avif": "/images/_resp/hardy-media__hybrid-cutout-1920.avif 1920w"
+  },
+  "/images/heroes/about-hero-ridge.jpg": {
+    "src": "/images/_resp/heroes__about-hero-ridge-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__about-hero-ridge-1920.webp 1920w, /images/_resp/heroes__about-hero-ridge-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__about-hero-ridge-1920.avif 1920w"
+  },
+  "/images/heroes/contact-hero-camp.jpg": {
+    "src": "/images/_resp/heroes__contact-hero-camp-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__contact-hero-camp-1920.webp 1920w, /images/_resp/heroes__contact-hero-camp-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__contact-hero-camp-1920.avif 1920w"
+  },
+  "/images/heroes/gc-actions-hero.jpg": {
+    "src": "/images/_resp/heroes__gc-actions-hero-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__gc-actions-hero-1920.webp 1920w, /images/_resp/heroes__gc-actions-hero-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__gc-actions-hero-1920.avif 1920w"
+  },
+  "/images/heroes/gc-barrels-hero.jpg": {
+    "src": "/images/_resp/heroes__gc-barrels-hero-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__gc-barrels-hero-1920.webp 1920w, /images/_resp/heroes__gc-barrels-hero-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__gc-barrels-hero-1920.avif 1920w"
+  },
+  "/images/heroes/home-hero-mountain.jpg": {
+    "src": "/images/_resp/heroes__home-hero-mountain-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__home-hero-mountain-1920.webp 1920w, /images/_resp/heroes__home-hero-mountain-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__home-hero-mountain-1920.avif 1920w"
+  },
+  "/images/heroes/specials-hero-rock.jpg": {
+    "src": "/images/_resp/heroes__specials-hero-rock-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/heroes__specials-hero-rock-1920.webp 1920w, /images/_resp/heroes__specials-hero-rock-1280.webp 1280w",
+    "avif": "/images/_resp/heroes__specials-hero-rock-1920.avif 1920w"
+  },
+  "/images/homepage/sa-usa-gohunt-342.jpg": {
+    "src": "/images/_resp/homepage__sa-usa-gohunt-342-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/homepage__sa-usa-gohunt-342-1920.webp 1920w, /images/_resp/homepage__sa-usa-gohunt-342-1280.webp 1280w",
+    "avif": "/images/_resp/homepage__sa-usa-gohunt-342-1920.avif 1920w"
+  },
+  "/images/hotspots/grayboe-hotspot.jpg": {
+    "src": "/images/_resp/hotspots__grayboe-hotspot-1280.webp",
+    "width": 1920,
+    "height": 600,
+    "webp": "/images/_resp/hotspots__grayboe-hotspot-1920.webp 1920w, /images/_resp/hotspots__grayboe-hotspot-1280.webp 1280w",
+    "avif": "/images/_resp/hotspots__grayboe-hotspot-1920.avif 1920w"
+  },
+  "/images/hotspots/mdt-acc-elite-hotspot.jpg": {
+    "src": "/images/_resp/hotspots__mdt-acc-elite-hotspot-1280.webp",
+    "width": 1920,
+    "height": 600,
+    "webp": "/images/_resp/hotspots__mdt-acc-elite-hotspot-1920.webp 1920w, /images/_resp/hotspots__mdt-acc-elite-hotspot-1280.webp 1280w",
+    "avif": "/images/_resp/hotspots__mdt-acc-elite-hotspot-1920.avif 1920w"
+  },
+  "/images/hotspots/mdt-hnt26-hotspot.jpg": {
+    "src": "/images/_resp/hotspots__mdt-hnt26-hotspot-1280.webp",
+    "width": 1920,
+    "height": 600,
+    "webp": "/images/_resp/hotspots__mdt-hnt26-hotspot-1920.webp 1920w, /images/_resp/hotspots__mdt-hnt26-hotspot-1280.webp 1280w",
+    "avif": "/images/_resp/hotspots__mdt-hnt26-hotspot-1920.avif 1920w"
+  },
+  "/images/ibi/deuce-hero.jpg": {
+    "src": "/images/_resp/ibi__deuce-hero-1280.webp",
+    "width": 1920,
+    "height": 768,
+    "webp": "/images/_resp/ibi__deuce-hero-1920.webp 1920w, /images/_resp/ibi__deuce-hero-1280.webp 1280w",
+    "avif": "/images/_resp/ibi__deuce-hero-1920.avif 1920w"
+  },
+  "/images/ibi/house/barrels-in-the-field.jpg": {
+    "src": "/images/_resp/ibi__house__barrels-in-the-field-1280.webp",
+    "width": 1600,
+    "height": 1068,
+    "webp": "/images/_resp/ibi__house__barrels-in-the-field-1920.webp 1920w, /images/_resp/ibi__house__barrels-in-the-field-1280.webp 1280w",
+    "avif": "/images/_resp/ibi__house__barrels-in-the-field-1920.avif 1920w"
+  },
+  "/images/ibi/house/field-indoor.jpg": {
+    "src": "/images/_resp/ibi__house__field-indoor-1280.webp",
+    "width": 1600,
+    "height": 1200,
+    "webp": "/images/_resp/ibi__house__field-indoor-1920.webp 1920w, /images/_resp/ibi__house__field-indoor-1280.webp 1280w",
+    "avif": "/images/_resp/ibi__house__field-indoor-1920.avif 1920w"
+  },
+  "/images/ibi/house/field-ridge.jpg": {
+    "src": "/images/_resp/ibi__house__field-ridge-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/ibi__house__field-ridge-1920.webp 1920w, /images/_resp/ibi__house__field-ridge-1280.webp 1280w",
+    "avif": "/images/_resp/ibi__house__field-ridge-1920.avif 1920w"
+  },
+  "/images/usa/usa-hero-pof.jpg": {
+    "src": "/images/_resp/usa__usa-hero-pof-1280.webp",
+    "width": 1920,
+    "height": 910,
+    "webp": "/images/_resp/usa__usa-hero-pof-1920.webp 1920w, /images/_resp/usa__usa-hero-pof-1280.webp 1280w",
+    "avif": "/images/_resp/usa__usa-hero-pof-1920.avif 1920w"
+  },
+  "/images/voere/alpha-3/voere-alpha-3-folded-stock.png": {
+    "src": "/images/_resp/voere__alpha-3__voere-alpha-3-folded-stock-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/voere__alpha-3__voere-alpha-3-folded-stock-1920.webp 1920w, /images/_resp/voere__alpha-3__voere-alpha-3-folded-stock-1280.webp 1280w",
+    "avif": "/images/_resp/voere__alpha-3__voere-alpha-3-folded-stock-1920.avif 1920w"
+  },
+  "/images/voere/alpha-3/voere-alpha-3-left.png": {
+    "src": "/images/_resp/voere__alpha-3__voere-alpha-3-left-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/voere__alpha-3__voere-alpha-3-left-1920.webp 1920w, /images/_resp/voere__alpha-3__voere-alpha-3-left-1280.webp 1280w",
+    "avif": "/images/_resp/voere__alpha-3__voere-alpha-3-left-1920.avif 1920w"
+  },
+  "/images/voere/alpha-3/voere-alpha-3-stainless-steel-barrel.png": {
+    "src": "/images/_resp/voere__alpha-3__voere-alpha-3-stainless-steel-barrel-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/voere__alpha-3__voere-alpha-3-stainless-steel-barrel-1920.webp 1920w, /images/_resp/voere__alpha-3__voere-alpha-3-stainless-steel-barrel-1280.webp 1280w",
+    "avif": "/images/_resp/voere__alpha-3__voere-alpha-3-stainless-steel-barrel-1920.avif 1920w"
+  },
+  "/images/voere/alpha-3/voere-alpha-3-va3-4.jpg": {
+    "src": "/images/_resp/voere__alpha-3__voere-alpha-3-va3-4-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/voere__alpha-3__voere-alpha-3-va3-4-1920.webp 1920w, /images/_resp/voere__alpha-3__voere-alpha-3-va3-4-1280.webp 1280w",
+    "avif": "/images/_resp/voere__alpha-3__voere-alpha-3-va3-4-1920.avif 1920w"
+  },
+  "/images/voere/hunter-deluxe.png": {
+    "src": "/images/_resp/voere__hunter-deluxe-1280.webp",
+    "width": 1642,
+    "height": 288,
+    "webp": "/images/_resp/voere__hunter-deluxe-1920.webp 1920w, /images/_resp/voere__hunter-deluxe-1280.webp 1280w",
+    "avif": "/images/_resp/voere__hunter-deluxe-1920.avif 1920w"
+  },
+  "/images/voere/alpha-3/voere-alpha-3.png": {
+    "src": "/images/_resp/voere__alpha-3__voere-alpha-3-1280.webp",
+    "width": 1920,
+    "height": 1080,
+    "webp": "/images/_resp/voere__alpha-3__voere-alpha-3-1920.webp 1920w, /images/_resp/voere__alpha-3__voere-alpha-3-1280.webp 1280w",
+    "avif": "/images/_resp/voere__alpha-3__voere-alpha-3-1920.avif 1920w"
+  },
+  "/images/voere/hunting/voere-2165.png": {
+    "src": "/images/_resp/voere__hunting__voere-2165-1280.webp",
+    "width": 1920,
+    "height": 672,
+    "webp": "/images/_resp/voere__hunting__voere-2165-1920.webp 1920w, /images/_resp/voere__hunting__voere-2165-1280.webp 1280w",
+    "avif": "/images/_resp/voere__hunting__voere-2165-1920.avif 1920w"
+  },
+  "/images/voere/hunting/voere-lbw-deluxe.png": {
+    "src": "/images/_resp/voere__hunting__voere-lbw-deluxe-1280.webp",
+    "width": 1920,
+    "height": 672,
+    "webp": "/images/_resp/voere__hunting__voere-lbw-deluxe-1920.webp 1920w, /images/_resp/voere__hunting__voere-lbw-deluxe-1280.webp 1280w",
+    "avif": "/images/_resp/voere__hunting__voere-lbw-deluxe-1920.avif 1920w"
+  },
+  "/images/voere/m2/voere-m2-fde-buttstock.jpg": {
+    "src": "/images/_resp/voere__m2__voere-m2-fde-buttstock-1280.webp",
+    "width": 1920,
+    "height": 1920,
+    "webp": "/images/_resp/voere__m2__voere-m2-fde-buttstock-1920.webp 1920w, /images/_resp/voere__m2__voere-m2-fde-buttstock-1280.webp 1280w",
+    "avif": "/images/_resp/voere__m2__voere-m2-fde-buttstock-1920.avif 1920w"
+  },
+  "/images/voere/m2/voere-m2-special-od-green-edition.jpg": {
+    "src": "/images/_resp/voere__m2__voere-m2-special-od-green-edition-1280.webp",
+    "width": 1920,
+    "height": 1280,
+    "webp": "/images/_resp/voere__m2__voere-m2-special-od-green-edition-1920.webp 1920w, /images/_resp/voere__m2__voere-m2-special-od-green-edition-1280.webp 1280w",
+    "avif": "/images/_resp/voere__m2__voere-m2-special-od-green-edition-1920.avif 1920w"
+  },
+  "/images/voere/m2/voere-m2-trigger-guard.jpg": {
+    "src": "/images/_resp/voere__m2__voere-m2-trigger-guard-1280.webp",
+    "width": 1920,
+    "height": 1922,
+    "webp": "/images/_resp/voere__m2__voere-m2-trigger-guard-1920.webp 1920w, /images/_resp/voere__m2__voere-m2-trigger-guard-1280.webp 1280w",
+    "avif": "/images/_resp/voere__m2__voere-m2-trigger-guard-1920.avif 1920w"
   }
 }

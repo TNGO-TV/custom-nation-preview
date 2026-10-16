@@ -56,16 +56,17 @@
 }
 
 /* About page — Figma "About • Desktop — DESIGN (13 Oct 2026)" */
-.about-band { padding: 96px var(--hb-pad); background: var(--hb-light); display: grid; gap: 32px; }
-.about-band.is-white { background: #fff; }
+.about-band { padding: 96px var(--hb-pad) 96px; background: var(--hb-light); display: grid; gap: 32px; }
+.about-band.is-white { background: #fff; padding: 72px var(--hb-pad); gap: 24px; }
 .about-entities { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.about-entities li { background: #fff; padding: 28px; border-top: 3px solid var(--hb-red); }
+.about-entities li { background: #fff; padding: 24px; border-top: 3px solid var(--hb-red); }
 .about-entities h3 { margin: 0 0 10px; font-family: var(--hb-display); font-size: 24px; line-height: 1.1; text-transform: uppercase; color: var(--hb-ink); }
 .about-entities p { margin: 0; color: var(--hb-muted); line-height: 1.6; }
-.about-brands { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
-.about-brands a { font-family: var(--hb-display); font-size: 22px; letter-spacing: 0.5px; text-transform: uppercase; color: var(--hb-ink); text-decoration: none; }
+.about-brands { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; max-width: 900px; }
+.about-brands a { font-family: var(--hb-display); font-size: 18px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--hb-ink); text-decoration: none; }
 .about-brands a:hover { color: var(--hb-red); }
-.about-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.about-brands li:not(:last-child)::after { content: "·"; margin-left: 20px; color: var(--hb-muted); font-weight: 700; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
 @media (max-width: 900px) {
   .about-band { padding: 56px 16px; }
   .about-entities { grid-template-columns: minmax(0, 1fr); }

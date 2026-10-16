@@ -9,6 +9,7 @@ import {
   HouseHero,
   HouseNewsletter,
   HousePageIndex,
+  ResponsiveImg,
   SpecTabs,
   useHashScroll,
 } from "@/components/house-blocks";
@@ -65,11 +66,11 @@ function ModelBand({ model, tone, mediaLeft = false }: { model: HardyModel; tone
       <div className="hh-model-media">
         {banner?.src ? (
           <div className="hh-lifestyle">
-            <img className="hh-lifestyle-banner" src={encodeURI(banner.src)} alt={model.headline} width={624} height={400} />
+            <ResponsiveImg className="hh-lifestyle-banner" src={banner.src} alt={model.headline} width={624} height={400} sizes="(max-width: 900px) 100vw, 624px" />
             {tiles.length ? (
               <div className="hh-lifestyle-tiles">
                 {tiles.map((frame) => (
-                  <img key={frame.src} src={encodeURI(frame.src!)} alt="" width={304} height={228} />
+                  <ResponsiveImg key={frame.src} src={frame.src!} alt="" width={304} height={228} sizes="(max-width: 900px) 45vw, 304px" />
                 ))}
               </div>
             ) : null}
@@ -337,7 +338,7 @@ export function HardyHouse({ brand }: { brand: Brand }) {
           <ModelBand model={model} tone={index % 2 === 0 ? "white" : "light"} mediaLeft={index % 2 === 1} />
           {model.id === "hybrid" ? (
             <figure className="hh-banner">
-              <img src={encodeURI(hardyHybridBanner)} alt="Hardy Hybrid" loading="lazy" decoding="async" {...hardyImageSize(hardyHybridBanner)} />
+              <ResponsiveImg src={hardyHybridBanner} alt="Hardy Hybrid" sizes="(max-width: 900px) 100vw, 656px" {...hardyImageSize(hardyHybridBanner)} />
             </figure>
           ) : null}
         </div>

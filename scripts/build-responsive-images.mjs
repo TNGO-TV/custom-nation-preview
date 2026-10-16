@@ -1,21 +1,45 @@
 import { spawn } from "node:child_process";
-import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(fileURLToPath(new URL("../package.json", import.meta.url)));
 const IMAGES = join(ROOT, "public/images");
 const OUT = join(IMAGES, "_resp");
-const MIN_BYTES = 1_200_000;
-const manifest = {};
+const MANIFEST_PATH = join(ROOT, "src/lib/image-srcset.json");
+/** File size floor for candidates; dimension check below also admits smaller high-res files. */
+const MIN_BYTES = 200_000;
+const MIN_EDGE = 1600;
+let manifest = {};
+try {
+  manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+} catch {
+  manifest = {};
+}
 
-function walk(dir, files = []) {
+function probeSize(file) {
+  return new Promise((resolve) => {
+    const child = spawn("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", file], { stdio: ["ignore", "pipe", "ignore"] });
+    let out = "";
+    child.stdout.on("data", (chunk) => { out += chunk; });
+    child.on("exit", () => {
+      const [w, h] = String(out).trim().split(",").map((n) => Number(n) || 0);
+      resolve({ w, h });
+    });
+  });
+}
+
+async function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (name === "_resp" || name === "originals") continue;
     const stat = statSync(path);
-    if (stat.isDirectory()) walk(path, files);
-    else if (stat.size >= MIN_BYTES && /\.(jpe?g|png|webp|avif)$/i.test(name)) files.push(path);
+    if (stat.isDirectory()) await walk(path, files);
+    else if (/\.(jpe?g|png|webp|avif)$/i.test(name)) {
+      if (stat.size < MIN_BYTES) continue;
+      const { w, h } = await probeSize(path);
+      if (Math.max(w, h) >= MIN_EDGE || stat.size >= 1_200_000) files.push(path);
+    }
   }
   return files;
 }
@@ -35,12 +59,17 @@ async function pool(items, limit, worker) {
   await Promise.all(runners);
 }
 
-const files = walk(IMAGES);
+const files = await walk(IMAGES);
 console.log(`optimising ${files.length} images`);
 
+const force = process.env.FORCE_RESP === "1";
 await pool(files, 3, async (file) => {
   const rel = `/${relative(join(ROOT, "public"), file)}`.replaceAll("\\", "/");
   const stem = relative(IMAGES, file).replace(extname(file), "").replaceAll("/", "__");
+  if (!force && manifest[rel]?.avif && manifest[rel]?.webp) {
+    console.log("skip", rel);
+    return;
+  }
   const webp1920 = join(OUT, `${stem}-1920.webp`);
   const webp1280 = join(OUT, `${stem}-1280.webp`);
   const avif1920 = join(OUT, `${stem}-1920.avif`);

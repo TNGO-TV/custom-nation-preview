@@ -154,8 +154,8 @@ export function UsaBuyPage() {
           <div>
             <BarHeading id="usa-send-heading">DON'T WAIT. SEND A LINK.</BarHeading>
             <p className="usa-lead-copy">
-              Found it on a US store? Paste the link and tell us what you need. We will quote it by hand and come back
-              to you.
+              Found it on a US store? Paste the link and tell us what you need. We will quote it by hand and send the
+              quotation to your client space.
             </p>
           </div>
           <UsaLinkForm />

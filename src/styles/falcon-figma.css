@@ -5,6 +5,10 @@
 .hb-falcon .hb-gear.is-split .hb-bar-heading { margin-bottom: 24px; }
 .hb-falcon .hb-gear.is-split .hb-carousel-photo { background: transparent; }
 
+/* Photo half is white. Copy half stays charcoal. Figma 309:306. */
+.hb-falcon .hb-gear.is-split .hb-gear-copy { background: #242722; }
+.hb-falcon .hb-gear.is-split .hb-gear-media { background: #ffffff; }
+
 .hb-page .fh-intro p { margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: var(--hb-muted-dark); }
 .hb-page .fh-intro .fh-lead { font-weight: 600; color: var(--hb-cream); }
 .fh-marks { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }

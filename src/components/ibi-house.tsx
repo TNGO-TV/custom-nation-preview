@@ -194,7 +194,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
       <section id="quote" className="gc-intro ib-buildouts-intro" aria-labelledby="ib-quote-heading">
         <BarHeading id="ib-quote-heading">GET YOUR IBI QUOTE</BarHeading>
-        <p>Pick an IBI build below, set the options, and send the request. We price it by hand.</p>
+        <p>Pick an IBI build below, choose your options and request your quote. Prices are quoted by hand.</p>
       </section>
       <div className="ib-buildouts">
         <GoCustomBuildOuts ids={IBI_BUILD_OUTS} />

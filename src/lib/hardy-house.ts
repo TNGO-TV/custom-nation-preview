@@ -4,7 +4,7 @@ import type { BrandFilm } from "./catalogue";
 export const hardyHero = {
   eyebrow: "HARDY RIFLES",
   headline: "Hardy Rifle",
-  body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftsmanship, trusted by those who know the difference.",
+  body: "In a quiet corner of New Zealand, Hardy Rifle Engineering was born from a belief that rifles should be made with as much intention as they’re carried. Built in-house, Hardy rifles are a blend of modern innovation and traditional craftmanship, trusted by those who know the difference.",
 };
 
 /** Figma 311:306 overview heading (kept in data; the component never hard-codes it). */
@@ -153,19 +153,19 @@ export const hardyModels: HardyModel[] = [
       {
         label: "Weight",
         value:
-          "24\" carbon wrapped barrel 6.7lbs. 24\" stainless steel barrel 9.6lbs. Includes bolt and magazine, excludes optic and bipod.",
+          "24\" carbon wrapped barrel - 6.7lbs 24\" stainless steel barrel - 9.6lbs Includes bolt & magazine, excludes optic & bipod",
       },
-      { label: "Trigger", value: "TriggerTech Special, user adjustable from 1-3.5lbs." },
-      { label: "Caliber range", value: "a large range from .223 Rem to .338 Lapua." },
+      { label: "Trigger", value: "TriggerTech Special, user adjustable from 1-3.5lbs" },
+      { label: "Caliber range", value: "A large range from .223 Rem to .338 Lapua" },
     ],
     features: [
       {
         title: "CARBON FIBER STOCK",
-        body: "New Zealand is at the forefront of carbon fiber innovation. The HYBRID utilizes this proven technology to bring you a stock that epitomizes our vision of bringing you the apex of revolutionary equipment. Made from moulded carbon fiber so there is no compromise in strength and integrity. We also assure an ergonomic, lightweight and rigid stock that performs flawlessly on recoil no matter the caliber, no matter the application.",
+        body: "New Zealand is at the forefront of carbon fiber innovation. The HYBRID utilizes this proven technology to bring you a stock that epitomizes our vision of bringing you the apex of revolutionary equipment. Made from moulded carbon fiber so there is no compromise in strength & integrity. We also assure an ergonomic, lightweight and rigid stock that performs flawlessly on recoil no matter the caliber, no matter the application.",
       },
       {
         title: "NEXT LEVEL ADJUSTABILITY",
-        body: "The all new Hybrid Cheek Riser is perfect for the discerning marksman who needs that little something extra in their shooting life. It allows you to set up the rifle to suit your shooting, not changing your shooting to suit the rifle.",
+        body: "The all new Hybrid Cheek Riser is perfect for the discerning marksman who needs that little something extra in their shooting life! It allows you to set up the rifle to suit your shooting, not changing your shooting to suit the rifle.",
       },
       {
         title: "LIGHTWEIGHT OPTIMIZED DESIGN",
@@ -183,16 +183,16 @@ export const hardyModels: HardyModel[] = [
     logo: `${ROOT}/logos/Project X.jpeg`,
     headline: "Introducing Project X",
     intro: [
-      "Purpose-built for shooters demanding uncompromising performance, the Project X shares advanced engineering with the Hybrid, featuring carbon-fibre construction for lightweight strength and long precision. It ensures flawless cycling with its buttress thread advanced primary extraction feature. For those seeking precision without barrel changes, this is the ultimate single-calibre solution.",
+      "Purpose-built for shooters demanding uncompromising performance, the Project X shares advanced engineering with the Hybrid, featuring carbon-fibre construction for lightweight strength and long precision. It ensures flawless cycling with its buttress thread advanced primary extraction feature. For those seeking precision without barrel changes, this is the ultimate single-calibre solution",
     ],
     specs: [
       {
         label: "Weight",
         value:
-          "dependent on your specific build, from full carbon fibre to full chassis competition rifle, between 6-25lb.",
+          "Dependent on your specific build, from full carbon fibre to full chassis competition rifle - between 6-25lb",
       },
-      { label: "Trigger", value: "TriggerTech special, user adjustable from 1-3.5lbs." },
-      { label: "Caliber range", value: "from .223 Rem to .338 Lapua and everything in-between." },
+      { label: "Trigger", value: "TriggerTech special, user adjustable from 1-3.5lbs" },
+      { label: "Caliber range", value: "From .223 Rem to .338 Lapua and everything in-between" },
     ],
     features: [
       {
@@ -216,9 +216,9 @@ export const hardyModels: HardyModel[] = [
       "Purpose-built for hunters who value accuracy, dependability, and weight, it is the lightest rifle we produce, perfect for long days in the field and challenging terrain. The Project X Hunter combines proven engineering with streamlined, weight-conscious build for unmatched handling and performance in a conventional hunting platform.",
     ],
     specs: [
-      { label: "Weight", value: "dependent on your specific build, from 5.5 lbs." },
-      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5-4lbs." },
-      { label: "Caliber range", value: "from .223 Rem to .300 PRC and everything in-between." },
+      { label: "Weight", value: "Dependent on your specific build, from 5.5 lbs" },
+      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5 - 4lbs" },
+      { label: "Caliber range", value: "From .223 Rem to .300 PRC and everything in-between" },
     ],
     features: [
       {
@@ -251,9 +251,9 @@ export const hardyModels: HardyModel[] = [
       "Born from the same spirit of innovation and precision that defined our previous rifles. This rifle refines these strengths into a rifle purpose-built for traditional hunting applications delivering a firearm that is both rooted in our legacy and suited to real hunting environments.",
     ],
     specs: [
-      { label: "Weight", value: "dependent on your specific build, from 5.5 lbs." },
-      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5-4lbs." },
-      { label: "Caliber range", value: "from .223 Rem to .300 PRC and everything in-between." },
+      { label: "Weight", value: "Dependent on your specific build, from 5.5 lbs" },
+      { label: "Trigger", value: "TriggerTech Primary, user adjustable from 1.5 - 4lbs" },
+      { label: "Caliber range", value: "From .223 Rem to .300 PRC and everything in-between" },
     ],
     features: [
       {

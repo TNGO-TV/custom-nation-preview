@@ -33,7 +33,7 @@ function FullRifleBuilds() {
     <>
       <section className="gc-intro sp-builds" aria-labelledby="sp-builds-heading">
         <BarHeading id="sp-builds-heading">FULL RIFLE BUILDS</BarHeading>
-        <p>Complete rifles built around our partner chassis and stocks. Tap a hot spot on any build to see the parts, then choose your options under the build and request a quote.</p>
+        <p>Complete rifles built around our partner chassis and stocks. Tap a hot spot on any build to see the parts.</p>
       </section>
       <div className="sp-hotspots" aria-label="Full rifle builds">
         {banners.map((banner) => {

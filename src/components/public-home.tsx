@@ -5,7 +5,7 @@ import { HouseNewsletter } from "@/components/house-blocks";
 import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
-import { articleDate, articles as seedArticles, SHOW_PLACEHOLDER_NEWS, type Article } from "@/lib/news";
+import type { Article } from "@/lib/news";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
@@ -99,40 +99,36 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
   );
 }
 
-function sameStory(a: Article, b: Article) {
-  return a.slug === b.slug || a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
-}
+/** Figma 346:585. Three placeholders only. Old article text stays off this band. */
+const PLACEHOLDER_NEWS = [
+  { id: "article-one", name: "Article one — being written", slot: "Article one photo" },
+  { id: "article-two", name: "Article two — being written", slot: "Article two photo" },
+  { id: "article-three", name: "Article three — being written", slot: "Article three photo" },
+] as const;
 
-function NewsBlock({ articles }: { articles: readonly Article[] }) {
-  // Figma 346:585 is one lead and three stacked cards. Published stories lead;
-  // seed stories fill the empty column and stay off /news/<slug> until published.
-  const published = articles.filter((article, index) => articles.findIndex((item) => sameStory(item, article)) === index);
-  const fillers = (SHOW_PLACEHOLDER_NEWS ? seedArticles : []).filter((article) => !published.some((item) => sameStory(item, article)));
-  const list = [...published, ...fillers].slice(0, 4);
-  const [lead, ...rest] = list;
-  const stacked = rest.slice(0, 3);
-  const hrefFor = (article: Article) => (published.some((item) => item.slug === article.slug) ? `/news/${article.slug}` : "/news");
-  if (!lead) return null;
+function NewsBlock() {
+  const [lead, ...stacked] = PLACEHOLDER_NEWS;
   return (
     <section className="public-section home-news" aria-labelledby="home-news-title">
       <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>
       <div className="home-news-grid">
-        <Link className="home-news-lead" href={hrefFor(lead)}>
-          <ImageWell image={{ src: lead.image || null, alt: lead.name, width: 1600, height: 900 }} className="home-news-lead-photo" />
-          <time dateTime={lead.publishedAt}>{articleDate(lead.publishedAt)}</time>
+        <article className="home-news-lead">
+          <ImageWell image={{ src: null, alt: lead.slot, width: 1600, height: 900 }} className="home-news-lead-photo" />
+          <p>COMING</p>
           <h3>{lead.name}</h3>
-          {lead.description ? <p>{lead.description}</p> : null}
-        </Link>
+          <p>Copy still to come.</p>
+        </article>
         <ul className="home-news-stack">
           {stacked.map((article) => (
-            <li key={article.slug}>
-              <Link href={hrefFor(article)}>
-                <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
+            <li key={article.id}>
+              <article>
+                <ImageWell image={{ src: null, alt: article.slot, width: 800, height: 534 }} className="home-news-thumb" />
                 <span>
-                  <time dateTime={article.publishedAt}>{articleDate(article.publishedAt)}</time>
+                  <p>COMING</p>
                   <h3>{article.name}</h3>
+                  <p>Copy still to come.</p>
                 </span>
-              </Link>
+              </article>
             </li>
           ))}
         </ul>
@@ -142,6 +138,7 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
 }
 
 export function PublicHome({ articles = [] }: { articles?: readonly Article[] }) {
+  void articles;
   return (
     <div className="public-home hf">
       <SiteHeader overlay />
@@ -224,7 +221,7 @@ export function PublicHome({ articles = [] }: { articles?: readonly Article[] })
         <HomeGoCustomBand />
         <HomeFeatureHotspots />
 
-        <NewsBlock articles={articles} />
+        <NewsBlock />
 
         <section className="hf-contact" aria-labelledby="hf-contact-title">
           <div className="hf-contact-copy">

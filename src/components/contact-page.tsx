@@ -24,6 +24,11 @@ export function ContactPageBody() {
       />
       <nav className="hb-index" aria-label="Contact">
         <p>CUSTOM NATION / CONTACT</p>
+        <ul>
+          <li>
+            <a href="#enquiry">Message us</a>
+          </li>
+        </ul>
       </nav>
       <section className="contact-band" aria-labelledby="contact-heading">
         <div className="contact-details">
@@ -34,25 +39,22 @@ export function ContactPageBody() {
           </p>
           <dl className="contact-lines">
             <div>
-              <dt>Sales</dt>
+              <dt>SALES</dt>
               <dd>
                 <a href={`mailto:${SALES_EMAIL}`}>{SALES_EMAIL}</a>
               </dd>
             </div>
             <div>
-              <dt>Phone</dt>
+              <dt>PHONE</dt>
               <dd>
                 <a href={`tel:${PHONE_TEL}`}>{PHONE_DISPLAY}</a>
               </dd>
             </div>
             <div>
-              <dt>WhatsApp</dt>
+              <dt>WHATSAPP</dt>
               <dd>
                 <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
-                  {WHATSAPP_DISPLAY}
-                </a>
-                <a className="contact-wa-open" href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer">
-                  Open WhatsApp <span aria-hidden="true">→</span>
+                  {WHATSAPP_DISPLAY} · Open WhatsApp →
                 </a>
               </dd>
             </div>

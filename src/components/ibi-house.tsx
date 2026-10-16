@@ -7,6 +7,7 @@ import {
   HouseOverview,
   HousePageIndex,
   HouseWell,
+  OrderJourneyBand,
   PhotoCarousel,
   SpecTabs,
   TileRow,
@@ -136,7 +137,8 @@ export function IbiHouse({ brand }: { brand: Brand }) {
 
       <GearBand
         id={ibiHmbTactical.id}
-        tone="dark"
+        tone="white"
+        flip
         label={ibiHmbTactical.title}
         copy={
           <>
@@ -146,6 +148,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
             ))}
             <SpecTabs
               label="HMB Tactical specifications"
+              tone="light"
               tabs={ibiHmbTactical.tabs.map((tab) => ({ label: tab.label, body: <Bullets items={tab.items} /> }))}
             />
           </>
@@ -159,6 +162,8 @@ export function IbiHouse({ brand }: { brand: Brand }) {
           </div>
         }
       />
+
+      <OrderJourneyBand />
 
       <section id={ibiDeuce.id} className="ib-deuce" aria-labelledby="ib-deuce-heading">
         <div className="ib-deuce-copy">

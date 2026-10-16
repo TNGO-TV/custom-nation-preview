@@ -67,10 +67,10 @@ function tabsFor(tabs: readonly MdtTab[]): SpecTab[] {
   }));
 }
 
-function Films({ videos }: { videos: readonly MdtVideo[] }) {
+function Films({ videos, spaced = false }: { videos: readonly MdtVideo[]; spaced?: boolean }) {
   if (!videos.length) return null;
   return (
-    <div className="hb-films">
+    <div className={spaced ? "hb-films is-spaced" : "hb-films"}>
       {videos.map((v) => (
         <YouTubeCard key={v.id} id={v.id} title={v.title} shape={v.shape} />
       ))}
@@ -131,7 +131,7 @@ function ChassisBlock({ block }: { block: MdtBlock }) {
         <div className="hb-tile-strip">
           <TileRow tiles={block.tiles} cols={6} ratio="1 / 1" />
         </div>
-        <GearBand tone="dark" label={`${block.heading} details`} copy={tabs} media={<Films videos={block.videos} />} />
+        <GearBand tone="dark" label={`${block.heading} details`} copy={tabs} media={<Films videos={block.videos} spaced={block.id === "acc-premier"} />} />
       </>
     );
   }

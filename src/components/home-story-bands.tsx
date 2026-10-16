@@ -199,13 +199,13 @@ export function HomeSaUsaBand() {
   );
 }
 
-/** Rifle configurator — its own feature band on the homepage. Products on white tiles, steps in build order. */
+/** Rifle configurator — labeled placeholders until product photos arrive. */
 const CONFIGURATOR_STEPS = [
-  { label: "Stock", line: "Chassis or stock", photo: "/images/configurator/st-03-american-rifle-company.png" },
-  { label: "Action", line: "The heart of the rifle", photo: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png" },
-  { label: "Barrel", line: "Calibre, contour, length", photo: "/images/ibi/house/barrel-options.png" },
-  { label: "Trigger", line: "Single or two stage", photo: "/images/configurator/tm-03-triggertech-diamond.png" },
-  { label: "Glass", line: "Optics and accessories", photo: "/images/configurator/falcon-s40i.png" },
+  { label: "Stock", line: "Chassis or stock" },
+  { label: "Action", line: "The heart of the rifle" },
+  { label: "Barrel", line: "Calibre, contour, length" },
+  { label: "Trigger", line: "Single or two stage" },
+  { label: "Glass", line: "Optics and accessories" },
 ] as const;
 
 export function HomeConfiguratorBand() {
@@ -232,8 +232,9 @@ export function HomeConfiguratorBand() {
         <ol className="home-config-steps">
           {CONFIGURATOR_STEPS.map((step, index) => (
             <li key={step.label} style={{ ["--i" as string]: index }}>
-              <span className="home-config-photo">
-                <img src={encodeURI(step.photo)} alt="" loading="lazy" decoding="async" />
+              <span className="home-config-photo home-config-placeholder">
+                <span className="home-config-kicker">Photo coming</span>
+                <span className="home-config-part">{step.label}</span>
               </span>
               <span className="home-config-num" aria-hidden="true">
                 0{index + 1}

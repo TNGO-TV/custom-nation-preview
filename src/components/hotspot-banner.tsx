@@ -8,6 +8,15 @@ import {
   type HotspotPin,
 } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
+import "../styles/figma-finish.css";
+
+/** ARC and the three MDT rifle banners show the whole rifle. Grayboe stays cropped. */
+const WHOLE_RIFLE_BANNERS = new Set([
+  "american-rifle-company-hotspot",
+  "mdt-acc-elite-hotspot",
+  "mdt-acc-premier-hotspot",
+  "mdt-hnt26-hotspot",
+]);
 
 function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
   const align = pin.x > 50 ? "end" : "start";
@@ -32,7 +41,7 @@ export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
   return (
     <div className="hotspot-banner">
       <div
-        className="hotspot-canvas"
+        className={WHOLE_RIFLE_BANNERS.has(banner.slug) ? "hotspot-canvas is-fit" : "hotspot-canvas"}
         style={{ aspectRatio: `${HOTSPOT_BANNER_WIDTH} / ${HOTSPOT_BANNER_HEIGHT}` }}
       >
         <img

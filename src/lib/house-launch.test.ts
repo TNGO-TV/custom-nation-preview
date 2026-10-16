@@ -27,7 +27,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(index, /AgeSplash/);
     assert.match(home, /lines: \["CUSTOM NATION\.", "BUILT ON", "EXCELLENCE\."\]/);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon\./);
-    assert.match(home, /href=\{\`\/brands\/\$\{tile\.slug\}\`\}/);
+    assert.match(home, /href=\{`\/brands\/\$\{tile\.slug\}`\}/);
     assert.doesNotMatch(home, /coming soon/i);
     assert.doesNotMatch(home, /while the public pages finish/);
     assert.doesNotMatch(home, /className="public-mark"/);

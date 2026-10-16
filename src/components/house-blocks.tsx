@@ -1,3 +1,4 @@
+import "../styles/deferred.css";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { HotspotBannerView } from "@/components/hotspot-banner";

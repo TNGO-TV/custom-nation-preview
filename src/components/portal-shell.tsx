@@ -1,3 +1,4 @@
+import "../styles/deferred.css";
 import type { ReactNode } from "react";
 import {
   LayoutDashboard,

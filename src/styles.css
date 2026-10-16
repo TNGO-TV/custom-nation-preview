@@ -2,27 +2,8 @@
 @import "tw-animate-css";
 @import "./vendor/shadcn-tailwind-4.13.0.css";
 @import "./styles/globals.css";
-@import "./styles/brand-content.css";
+@import "./styles/frame-critical.css";
 @import "./styles/coming-soon.css";
-@import "./styles/workspace.css";
-@import "./styles/cpq-shell.css";
-@import "./styles/grayboe-stock-block.css";
-@import "./styles/legal.css";
-@import "./styles/public-home.css";
-@import "./styles/home-brief.css";
-@import "./styles/home-figma.css";
-@import "./styles/quote-items.css";
-@import "./styles/go-custom.css";
-@import "./styles/hotspot-banner.css";
-@import "./styles/house-figma.css";
-@import "./styles/news-figma.css";
-@import "./styles/voere-house.css";
-@import "./styles/grayboe-figma.css";
-@import "./styles/hardy-figma.css";
-@import "./styles/kroseg-figma.css";
-@import "./styles/falcon-figma.css";
-@import "./styles/ibi-figma.css";
-@import "./styles/figma-frame.css";
 
 @layer base {
   button:not(:disabled),

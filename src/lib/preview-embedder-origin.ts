@@ -54,3 +54,22 @@ export function resolveParentEmbedderOrigin(
   }
   return null;
 }
+
+/**
+ * Origin of the Grok embedder framing this page, or null when the page runs
+ * top-level (download/export, local `npm run dev`, deployed sites) or under a
+ * non-Grok parent. Client-only; null during SSR.
+ */
+export function resolveCurrentEmbedderOrigin(): string | null {
+  if (typeof window === "undefined") return null;
+  const ancestorOrigin =
+    typeof location.ancestorOrigins !== "undefined" && location.ancestorOrigins.length > 0
+      ? location.ancestorOrigins[0]
+      : null;
+  return resolveParentEmbedderOrigin(
+    window.parent === window,
+    document.referrer,
+    ancestorOrigin,
+    window.location.hostname,
+  );
+}

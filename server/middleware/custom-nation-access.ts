@@ -231,6 +231,11 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     return json(503, {
       error: "This account or integration service is not connected.",
     });
+  if (request.method === "GET" && anonymousPublicDocument(request, path)) {
+    const cache = edgeCache();
+    const hit = cache ? await cache.match(documentCacheKey(request)) : undefined;
+    if (hit) return hit;
+  }
   const result = await next();
   if (result instanceof Response) {
     if (PREVIEW_SITE || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
@@ -241,10 +246,64 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         result.headers.set("cache-control", "public, max-age=31536000, immutable");
       } else if (path.startsWith("/images/")) {
         result.headers.set("cache-control", "public, max-age=86400");
-      } else if (path.startsWith("/operations") || path.startsWith("/account") || request.method === "GET") {
+      } else if (
+        path.startsWith("/operations") ||
+        path.startsWith("/account") ||
+        path.startsWith("/auth/") ||
+        path.startsWith("/api/")
+      ) {
         result.headers.set("cache-control", "private, no-store");
+      } else if (anonymousPublicDocument(request, path) && result.status === 200) {
+        // Same Coming Soon page for every logged-out visitor. Let the browser
+        // and this data centre reuse it. Staff cookies never match this branch.
+        result.headers.set("cache-control", "public, max-age=120");
+        const cache = edgeCache();
+        const type = result.headers.get("content-type") || "";
+        if (cache && type.includes("text/html") && !result.headers.has("set-cookie")) {
+          const stored = cache.put(documentCacheKey(request), result.clone());
+          const waitUntil = (cloudflareWorkers as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
+          if (typeof waitUntil === "function") waitUntil(stored);
+          else await stored;
+        }
       }
     }
   }
   return result;
+}
+
+/** Logged-out shoppers all receive the same public HTML. Signed-in pages stay private. */
+function anonymousPublicDocument(request: Request, path: string) {
+  if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (
+    path.startsWith("/api/") ||
+    path.startsWith("/auth/") ||
+    path.startsWith("/_") ||
+    path.startsWith("/operations") ||
+    path.startsWith("/account") ||
+    path === "/robots.txt" ||
+    path === "/sitemap.xml" ||
+    path === "/news-sitemap.xml"
+  ) {
+    return false;
+  }
+  if (/\.(?:css|js|mjs|map|png|jpe?g|webp|gif|avif|svg|ico|woff2?|ttf|json|xml|txt|webmanifest|mp4)$/i.test(path)) {
+    return false;
+  }
+  const cookie = request.headers.get("cookie") || "";
+  if (cookie.includes("cn_staff_session=") || cookie.includes("cn_session=")) return false;
+  return true;
+}
+
+function documentCacheKey(request: Request) {
+  const url = new URL(request.url);
+  url.hash = "";
+  return new Request(url.toString(), { method: "GET" });
+}
+
+function edgeCache() {
+  try {
+    return "caches" in globalThis ? caches.default : null;
+  } catch {
+    return null;
+  }
 }

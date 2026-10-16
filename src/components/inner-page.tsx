@@ -1,3 +1,4 @@
+import "../styles/deferred.css";
 import type { ReactNode } from "react";
 import { GeneralEnquiryForm } from "@/components/general-enquiry-form";
 import {

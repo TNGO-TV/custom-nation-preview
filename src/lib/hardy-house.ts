@@ -197,7 +197,7 @@ export const hardyModels: HardyModel[] = [
     features: [
       {
         title: "WHY DID WE CREATE PROJECT X?",
-        body: "Simple. There's nothing else out there that contains all the features that we wanted from a rifle of this kind. We wanted to use our cutting-edge Hybrid technology but incorporate it into a simplified version without the interchangeable barrel feature. Here at Hardy Rifle, we pride ourselves on our courage to continually push the boundaries and to challenge and disrupt the market. We see failure only as an opportunity to learn, grow and better exceed your expectations. We are guided and stay true to our core values.",
+        body: "Simple. There's nothing else out there that contains all the features that we wanted from a rifle of this kind. We wanted to use our cutting-edge Hybrid technology but incorporate it into a simplified version without the interchangeable barrel feature. Here at Hardy Rifle, we pride ourselves on our courage to continually push the boundaries and to challenge and disrupt the market. We see failure only as an opportunity to learn, grow and better exceed your expectations. We are guided and stay true to our core values...",
       },
     ],
     photos: [
@@ -223,7 +223,7 @@ export const hardyModels: HardyModel[] = [
     features: [
       {
         title: "WEIGHT-CONSCIOUS ENGINEERING",
-        body: "Project X Hunter is engineered with purpose-selected materials like 4140 alloy steel, 7075-T6 aluminum, carbon fiber, and chrome silicon, delivering a rifle that’s lighter, stronger, and precision-optimized where it matters most.",
+        body: "Project X Hunter is engineered with purpose-selected materials like 4140 alloy steel, 7075-T6 aluminum, carbon fiber, and chrome silicon delivering a rifle that’s lighter, stronger, and precision-optimized where it matters most.",
       },
       {
         title: "HUNTER CARBON STOCK DESIGN",

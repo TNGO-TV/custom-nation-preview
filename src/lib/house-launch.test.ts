@@ -27,7 +27,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(index, /AgeSplash/);
     assert.match(home, /lines: \["CUSTOM NATION\.", "BUILT ON", "EXCELLENCE\."\]/);
     assert.match(home, /Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon\./);
-    assert.match(home, /href=\{`\/brands\/\$\{tile\.slug\}`\}/);
+    assert.match(home, /href=\{\`\/brands\/\$\{tile\.slug\}\`\}/);
     assert.doesNotMatch(home, /coming soon/i);
     assert.doesNotMatch(home, /while the public pages finish/);
     assert.doesNotMatch(home, /className="public-mark"/);
@@ -91,7 +91,7 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
       "<ClientJourneyTracker />",
       "<HomeGoCustomBand />",
       "<HomeFeatureHotspots />",
-      "<NewsBlock articles={articles} />",
+      "<NewsBlock />",
       'className="hf-contact"',
       "<HouseNewsletter />",
       "<SiteFooter />",
@@ -111,9 +111,11 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     }
     assert.match(home, /15-30% lower pricing/);
     assert.match(home, /YOUR NEXT CONNECTION/);
-    assert.match(home, /fillers/);
-    assert.match(home, /slice\(0, 4\)/);
-    assert.match(home, /SHOW_PLACEHOLDER_NEWS/);
+    assert.match(home, /Article one — being written/);
+    assert.match(home, /Article two — being written/);
+    assert.match(home, /Article three — being written/);
+    assert.match(home, /Copy still to come\./);
+    assert.doesNotMatch(home, /SHOW_PLACEHOLDER_NEWS/);
     assert.match(readSrc("./news.ts"), /export const SHOW_PLACEHOLDER_NEWS = true/);
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-width: 3px/);
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-height: 14px/);

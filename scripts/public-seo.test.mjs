@@ -157,7 +157,7 @@ test("public titles and descriptions are unique and do not describe the pricing 
   const headline = home.match(/export const PUBLIC_HEADLINE = "([^"]+)"/);
   assert.ok(headline, "homepage title missing");
   titles.push(headline[1]);
-  assert.match(home, /Rooted in South Africa\. Connected to the world\./);
+  assert.match(read("src/components/public-home-view.tsx"), /Rooted in South Africa\. Connected to the world\./);
   const uniqueTitles = new Set(titles);
   assert.equal(uniqueTitles.size, titles.length, `duplicate title in ${titles.join(" | ")}`);
   const uniqueDescriptions = new Set(descriptions);

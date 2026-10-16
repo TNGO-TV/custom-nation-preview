@@ -19,7 +19,11 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
     const index = readSrc("../routes/index.tsx");
-    const home = readSrc("../components/public-home.tsx");
+    const loader = readSrc("../components/public-home.tsx");
+    const home = readSrc("../components/public-home-view.tsx");
+    assert.match(loader, /import\("\.\/public-home-view"\)/);
+    assert.doesNotMatch(loader, /Article one/);
+    assert.doesNotMatch(loader, /hf-hero/);
     assert.match(index, /ComingSoonHome/);
     assert.match(index, /return <PublicHome articles=\{articles\} \/>;/);
     assert.doesNotMatch(index, /FullHome/);
@@ -73,13 +77,20 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
   });
 
   it("ships the public homepage frame-for-frame from Figma 345:486 (12 Oct 2026)", () => {
-    const home = readSrc("../components/public-home.tsx");
+    const home = readSrc("../components/public-home-view.tsx");
+    const loader = readSrc("../components/public-home.tsx");
     const images = readSrc("./home-images.ts");
     const css = readSrc("../styles/home-figma.css");
     const root = readSrc("../routes/__root.tsx");
     const styles = readSrc("../styles.css");
     assert.match(root, /\/images\/custom-nation-precision-rifle-works\.png/);
-    assert.match(styles, /@import "\.\/styles\/home-figma\.css";/);
+    assert.match(readSrc("../styles/deferred.css"), /@import "\.\/home-figma\.css";/);
+    assert.doesNotMatch(styles, /home-figma\.css/);
+    assert.doesNotMatch(styles, /deferred\.css/);
+    assert.match(home, /import "\.\.\/styles\/deferred\.css"/);
+    assert.match(loader, /import\("\.\/public-home-view"\)/);
+    assert.match(readSrc("../components/house-blocks.tsx"), /import "\.\.\/styles\/deferred\.css"/);
+    assert.match(readSrc("../components/house-blocks.tsx"), /hb-well-name/);
     const order = [
       'className="hf-hero"',
       'className="hf-strip"',

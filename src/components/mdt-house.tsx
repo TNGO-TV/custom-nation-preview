@@ -195,11 +195,11 @@ const PRODUCTS: { id: string; render: () => ReactNode }[] = [
 
 /** Quote form kept from the previous MDT page (posts to /api/quote; sign-in required). */
 const MDT_QUOTE_MODELS = [
-  "DRT Chassis System",
+  "DRT Chassis",
   "ACC Elite Chassis",
-  "ACC Premier Gen 2",
-  "LSS GEN 3 Tactical Kit",
-  "LSS GEN 3 Competitors Kit",
+  "ACC Premier GEN2",
+  "LSS GEN 3 — The Tactical Kit",
+  "LSS GEN 3 — The Competitors Kit",
   "HNT26 Chassis",
   "TIMBR CORE",
 ] as const;

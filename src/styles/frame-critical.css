@@ -1,0 +1,55 @@
+/* Shared column and eyebrow mark. Coming Soon needs these on the first stylesheet.
+   The rest of the Figma frame loads with the open pages (figma-frame.css). */
+
+@property --cn-gutter {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 64px;
+}
+
+html {
+  --cn-frame: 1440;
+  --cn-column: 1312;
+  --cn-inset: 64;
+  --cn-pipe-width: 3px;
+  --cn-pipe-height: 14px;
+  --cn-pipe-color: #ad322c;
+  --cn-pipe-gap: 12px;
+  --cn-gutter: max(
+    32px,
+    calc(50vw - var(--cn-column) * 1px / 2),
+    calc(100vw * var(--cn-inset) / var(--cn-frame))
+  );
+}
+
+.wrap {
+  width: min(1312px, calc(100% - 2 * var(--cn-gutter)));
+  max-width: 1312px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1200px) {
+  .wrap {
+    width: min(1312px, calc(100% - 2 * var(--cn-gutter))) !important;
+    max-width: 1312px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+.cn-pipe,
+.red-line {
+  display: block;
+  width: var(--cn-pipe-width);
+  height: var(--cn-pipe-height);
+  min-width: var(--cn-pipe-width);
+  flex: 0 0 var(--cn-pipe-width);
+  align-self: center;
+  background: var(--cn-pipe-color);
+}
+
+.eyebrow:has(.cn-pipe),
+.eyebrow:has(.red-line) {
+  gap: var(--cn-pipe-gap);
+}

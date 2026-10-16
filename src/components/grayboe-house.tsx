@@ -93,7 +93,7 @@ function ModelBand({ model, alt }: { model: GrayboeModel; alt: boolean }) {
       <div className="gh-video">{id ? <YouTubeCard id={id} title={`Grayboe ${title}`} /> : null}</div>
       <div className="gh-slider">
         <PhotoCarousel
-          slides={model.colours.map((colour) => ({ src: colour.src, alt: colour.caption, fit: "contain" as const }))}
+          slides={model.colours.map((colour) => ({ src: colour.src, alt: colour.caption, caption: colour.caption, fit: "contain" as const }))}
           label={`${title} colours`}
         />
         {COLOURS[model.id] ? <p className="gh-colours">{COLOURS[model.id]}</p> : null}
@@ -127,7 +127,6 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
           {grayboeIntro.map((paragraph) => (
             <p key={paragraph.slice(0, 32)}>{paragraph}</p>
           ))}
-          <p className="hb-overview-origin">Made In Arizona, USA</p>
         </div>
       </section>
 

@@ -1,8 +1,7 @@
 import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
-import { loadPublishedContent } from "@/lib/published-content-loader";
+import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
@@ -12,18 +11,25 @@ const APP_NAME = "Custom Nation";
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     const staffPreview = await loadStaffPreview();
-    const showSite = PREVIEW_SITE || DEV_SHOW_SITE;
+    const showSite = PREVIEW_SITE || DEV_SHOW_SITE || Boolean(staffPreview);
     if (publicShouldNotFound(location.pathname)) throw notFound();
-    if (publicShouldRedirect(location.pathname, Boolean(staffPreview) || showSite)) {
+    if (publicShouldRedirect(location.pathname, showSite)) {
       throw redirect({
         to: "/",
         statusCode: 307,
         headers: { "x-robots-tag": "noindex, nofollow" },
       });
     }
-    if (location.pathname.startsWith("/operations") || location.pathname.startsWith("/account")) {
+    // The Coming Soon wall does not render catalogue, news, or hotspot data.
+    // Keep that work out of the first response and out of the browser download.
+    if (
+      location.pathname.startsWith("/operations") ||
+      location.pathname.startsWith("/account") ||
+      (COMING_SOON_ONLY && !showSite)
+    ) {
       return { staffPreview, publishedContent: null };
     }
+    const { loadPublishedContent } = await import("@/lib/published-content-loader");
     return { staffPreview, publishedContent: await loadPublishedContent() };
   },
   head: () => ({

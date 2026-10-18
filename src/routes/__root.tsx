@@ -79,6 +79,14 @@ function RootDocument() {
           <Outlet />
         </AuthProvider>
         <Scripts />
+        <script
+          src="/assets/custom-nation-widget.js"
+          data-accent="#b84c41"
+          data-casing="#baae91"
+          data-email="sales@customnation.co.za"
+          data-phone="+27 68 637 3249"
+          defer
+        />
       </body>
     </html>
   );

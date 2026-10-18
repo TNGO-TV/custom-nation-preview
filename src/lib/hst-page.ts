@@ -141,6 +141,7 @@ export const hstPage = {
       { src: `${HST}/hst-barrel-inspection-custom-nation.jpg`, alt: "Barrel bore inspection" },
       { src: `${HST}/hst-lothar-walther-barrels-custom-nation.jpg`, alt: "Lothar Walther barrel blanks", fit: "contain" },
     ] satisfies HouseImg[],
+    barrels: { src: `${HST}/hst-lothar-walther-barrels-2-custom-nation.jpg`, alt: "Lothar Walther barrel blanks, hand inspected and fitted by HST" } satisfies HouseImg,
     diagram: { src: `${HST}/hst-barrel-contour-diagram.jpg`, alt: "HST barrel contour diagram", fit: "contain" } satisfies HouseImg,
     lead: "HST recommends Lothar Walther who remain the preferred choice for shooters across Europe. We hand inspect, polish and fit the HST A30 or A30s perfectly.",
     groups: [

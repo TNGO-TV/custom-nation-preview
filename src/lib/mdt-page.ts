@@ -67,7 +67,7 @@ export const mdtDrt: MdtBlock = {
     img(`${F}/drt/10-integral-adjustable-cheekpiece.jpg`, "DRT adjustable cheek piece", { video: "/videos/mdt/drt/drt-adjustable-cheek-piece.webm" }),
     img(`${F}/drt/02-integrated-adjustable-friction-folder.jpg`, "DRT folding stock", { video: "/videos/mdt/drt/drt-folding-stock.webm" }),
   ],
-  diagram: img(`${M}/root/Optical-Alignment.avif`, "DRT 20 MOA scope base and 20 MOA NV bridge alignment", { fit: "contain" }),
+  diagram: img(`${M}/root/drt-scope-nv.jpg`, "DRT 20 MOA scope base and 20 MOA NV bridge alignment", { fit: "contain" }),
   tiles: [
     img(`${F}/drt/01-skeletonized-magnesium-chassis-buttstock.jpg`, "Skeletonized magnesium chassis and buttstock"),
     img(`${F}/drt/03-skeletonized-20-moa-nv-bridge.jpg`, "Skeletonized 20 MOA NV bridge"),
@@ -121,6 +121,7 @@ export const mdtElite: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS & FINISH\nHard anodized 6061 aluminum with Cerakote finish\n\nLENGTH OF PULL (LOP)\n12.25" - 14.75" with included buttstock\n\nWEIGHT\n6.10 lbs\n\nMAGAZINE COMPATIBLITY\nAICS magazines\n\nBUTTSTOCK INTERFACE\nXTN Interface - Buttstock included\n\nMAX BARREL DIAMETER\n1.350"',
+      images: [{ img: img(`${M}/acc-elite/ACC-Elite-Dimensions-Diagram.avif`, "ACC Elite dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -160,6 +161,11 @@ export const mdtPremier: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS / FINISH\nHard anodized 6061 aluminum\nCerakote finish\n\nLENGTH OF PULL ADJUSTMENTS\n1" via 1/4" spacers\n12.32" - 13.32" - SRS-X Lite Buttstock\n12.5" - 13.5" - SRS-XF Premier Folding Buttstock\n\nWEIGHT\n4.8 lbs - System with SRS-X Lite Buttstock\n5.2 lbs - System SRS-XF Premier Folding Buttstock\n(Depending on rifle model and added weights)',
+      images: [
+        { img: img(`${M}/acc-premier/ACC-Premier-Non-Folding-Buttstock.avif`, "ACC Premier GEN2 dimensions with the SRS-X Lite buttstock", { fit: "contain" }) },
+        { img: img(`${M}/acc-premier/ACC-Premier-Folding-Buttstock-Out.avif`, "ACC Premier GEN2 dimensions with the SRS-XF Premier folding buttstock, out", { fit: "contain" }) },
+        { img: img(`${M}/acc-premier/ACC-Premier-Folding-Buttstock-Folded-In.avif`, "ACC Premier GEN2 dimensions with the SRS-XF Premier folding buttstock, folded", { fit: "contain" }) },
+      ],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -276,6 +282,7 @@ export const mdtHnt26: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'WEIGHT\n26–31 oz, buttstock and forend dependent\n\nMATERIALS AND FINISH\nAZ61A magnesium alloy chassis base. Carbon fiber buttstock, forend, and grip\n\nLENGTH OF PULL\n12.5"–13.5"\n\nLENGTH\n29.8" buttstock deployed. 20.6" buttstock folded\n\nGRIP COMPATIBILITY\nMDT pistol grips, MDT vertical grips, AR-15 style grips\n\nMAGAZINE COMPATIBILITY\nAICS\n\nBUTTSTOCK INTERFACE\nXTN\n\nFOREND LENGTH\n11.9"\n\nMAX BARREL DIAMETER\n1.250"',
+      images: [{ img: img(`${M}/hnt26/HNT26-Dimensions.avif`, "HNT26 chassis dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -318,6 +325,7 @@ export const mdtTimbr: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS / FINISH\nClear coated black walnut. Clear coated laminate birch. Aluminum micro chassis.\n\nWEIGHT\nWithout bottom metal: 2.6 lbs.\nWith MDT CORE Bottom Metal: 2.83 lbs.\nWith MDT Hunting Bottom Metal: 2.81 lbs.\nWith MDT Precision Bottom Metal: 2.92 lbs.\n\nLENGTH OF PULL\n1" via 1/4" spacers.\n13.6"–14.6", shortest to longest.\n\nMAGAZINE COMPATIBILITY\nAICS magazine compatible using an MDT CORE bottom metal.\n\nOVERALL LENGTH\n32.6"\n\nFOREND LENGTH\n11"',
+      images: [{ img: img(`${T}/TMBR-Walnut-Dimensions.avif`, "TIMBR CORE dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "BOTTOM METALS",

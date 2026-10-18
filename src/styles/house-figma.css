@@ -308,6 +308,11 @@
 .hb-tab-figures figure.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .hb-tab-figures figure.is-stacked .hb-well { order: 2; aspect-ratio: 3 / 1; }
 .hb-tab-figures .hb-well { aspect-ratio: 16 / 9; background: transparent; }
+/* Figma "dimensions tile": dark panel, 16px inset, 1px white rule, diagram fitted (MDT spec tabs 249:157 / 181:147 / 249:158 / 249:159) */
+.hb-tab-figures figure.is-diagram { gap: 0; }
+.hb-tab-figures figure.is-diagram .hb-well { aspect-ratio: auto; background: #1e1e1e; border: 1px solid #fff; padding: 16px; display: block; }
+.hb-tab-figures figure.is-diagram .hb-well img { width: 100%; height: auto; object-fit: contain; display: block; }
+.hb-tab-figures figure.is-diagram:empty, .hb-tab-figures figure.is-diagram figcaption:empty { display: none; }
 .hb-tab-figures .hb-well.is-empty { border: 1px dashed #ffffff33; }
 .hb-tab-figures figcaption { display: grid; gap: 8px; font-size: 15px; line-height: 1.6; }
 .hb-tab-figures strong { color: var(--hb-cream); font-weight: 800; }
@@ -566,6 +571,13 @@
 .hb-gear.is-light.is-flip .hb-gear-media { padding: 0; background: #fff; display: flex; }
 .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { flex: 1 1 auto; aspect-ratio: auto; min-height: 420px; }
 .hb-gear.is-light .hb-contour-diagram img { padding: 32px; }
+/* HST: Lothar Walther barrels photo above the contour diagram, one white panel (Figma 605:367) */
+.hb-gear.is-light .hb-gear-media > .hb-contour-stack { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 56px; background: #fff; }
+.hb-contour-stack .hb-contour-photo { aspect-ratio: 16 / 9; background: #fff; }
+.hb-contour-stack .hb-contour-photo img { width: 100%; height: 100%; object-fit: contain; }
+.hb-contour-stack .hb-contour-diagram { aspect-ratio: auto; min-height: 0; }
+.hb-contour-stack .hb-contour-diagram img { padding: 0; }
+@media (max-width: 1100px) { .hb-gear.is-light .hb-gear-media > .hb-contour-stack { padding: 24px; gap: 20px; } }
 .hb-quote-wrap .house-quote h2 { font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 4.45vw, 64px); color: var(--hb-ink); }
 @media (max-width: 1100px) {
   .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { min-height: 280px; }

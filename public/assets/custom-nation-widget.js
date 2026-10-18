@@ -1,10 +1,12 @@
 (() => {
   const script = document.currentScript;
   const config = {
-    accent: script?.dataset.accent || "#b84c41",
+    accent: script?.dataset.accent || "#ad322c",
     casing: script?.dataset.casing || "#baae91",
     email: script?.dataset.email || "sales@customnation.co.za",
     phone: script?.dataset.phone || "+27 68 637 3249",
+    whatsapp: script?.dataset.whatsapp || "https://wa.me/27839224211",
+    endpoint: script?.dataset.endpoint || "/api/enquiries",
     title: script?.dataset.title || "Custom Nation",
     model: script?.dataset.model || "",
   };
@@ -59,7 +61,7 @@
     host.id = "custom-nation-chat";
     const root = host.attachShadow({ mode: "open" });
     const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 154" fill="none">
-<style>:root{--accent:#b84c41;--casing:#baae91}.tab{animation:tab 2.4s cubic-bezier(.32,.06,.21,.99) infinite;transform-origin:31px 20px;transform-box:view-box}.trigger{animation:trigger 2.4s cubic-bezier(.32,.06,.21,.99) infinite;transform-origin:67px 90px;transform-box:view-box}@keyframes tab{0%,10%,100%{transform:translateX(0)}38%,64%{transform:translateX(6px)}76%{transform:translateX(5px)}}@keyframes trigger{0%,10%,100%{transform:rotate(0)}38%,64%{transform:rotate(-9deg)}76%{transform:rotate(-7deg)}}@media(prefers-reduced-motion:reduce){.tab,.trigger{animation:none}}</style>
+<style>:root{--accent:#ad322c;--casing:#baae91}.tab{animation:tab 2.4s cubic-bezier(.32,.06,.21,.99) infinite;transform-origin:31px 20px;transform-box:view-box}.trigger{animation:trigger 2.4s cubic-bezier(.32,.06,.21,.99) infinite;transform-origin:67px 90px;transform-box:view-box}@keyframes tab{0%,10%,100%{transform:translateX(0)}38%,64%{transform:translateX(6px)}76%{transform:translateX(5px)}}@keyframes trigger{0%,10%,100%{transform:rotate(0)}38%,64%{transform:rotate(-9deg)}76%{transform:rotate(-7deg)}}@media(prefers-reduced-motion:reduce){.tab,.trigger{animation:none}}</style>
 <path d="M35 22h91q21 0 21 21v31q0 22-21 22H35Q13 96 13 74V44q0-22 22-22Z" fill="#292e2c" stroke="var(--casing)" stroke-width="3"/>
 <path d="M17 18h31v7H23v12h-6Z" fill="#202422" stroke="var(--casing)"/>
 <g class="tab"><path d="M18 14q0-4 4-4h8q4 0 4 4v17q0 4-4 4h-8q-4 0-4-4Z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.3"/></g>
@@ -69,14 +71,45 @@
 </svg>`;
     root.innerHTML = `
     <style>
-      :host{--cn-accent:${config.accent};--cn-casing:${config.casing};font-family:Arial,sans-serif}
-      *{box-sizing:border-box}.launcher{position:fixed;z-index:2147483646;right:20px;bottom:20px;width:68px;height:68px;border:1px solid color-mix(in srgb,var(--cn-accent) 78%,#fff);border-radius:21px;background:var(--cn-accent);box-shadow:0 12px 30px #0008;cursor:pointer;display:grid;place-items:center;padding:0}.launcher svg,.launcher canvas{width:54px;height:54px}.launcher canvas{display:block}.launcher .svg-icon[hidden],.launcher canvas[hidden]{display:none}.panel{position:fixed;z-index:2147483645;right:20px;bottom:101px;width:min(360px,calc(100vw - 32px));height:min(470px,calc(100vh - 125px));border:1px solid #ded9cf;border-radius:18px;overflow:hidden;background:#fbfaf6;box-shadow:0 20px 60px #0009;display:flex;flex-direction:column;animation:cnIn .22s ease-out}.panel[hidden]{display:none}@keyframes cnIn{from{opacity:0;transform:translateY(8px) scale(.98)}}.head{display:flex;align-items:center;gap:11px;padding:12px;border-bottom:1px solid #e6e0d7}.avatar{width:44px;height:44px;border-radius:13px;background:var(--cn-accent);display:grid;place-items:center}.avatar svg{width:35px;height:35px}.identity{flex:1;color:#272822}.identity b{display:block;font-family:Georgia,serif;font-size:16px}.identity span{font-size:11px;color:#777}.close{border:1px solid #e4ddd2;border-radius:9px;background:#fff;width:31px;height:31px;cursor:pointer}.body{flex:1;padding:18px 14px;color:#484740;font-size:13px;line-height:1.5;overflow:auto}.bubble{max-width:90%;padding:11px 12px;border:1px solid #e2ddd3;border-radius:4px 14px 14px;background:#fff}.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.actions a{padding:7px 10px;border:1px solid #ddd6ca;border-radius:999px;color:#393a34;text-decoration:none;font-size:11px}.foot{padding:11px;border-top:1px solid #e6e0d7}.compose{display:flex;gap:7px}.compose input{flex:1;min-width:0;border:1px solid #ddd7cd;border-radius:11px;padding:11px}.compose button{border:0;border-radius:10px;padding:0 14px;color:#fff;background:var(--cn-accent);cursor:pointer}.note{margin:7px 2px 0;color:#888;font-size:9px}
-      @media(max-width:480px){.launcher{right:14px;bottom:14px}.panel{right:14px;bottom:94px;width:calc(100vw - 28px)}}
+      :host{--cn-accent:${config.accent};--cn-casing:${config.casing};font-family:inherit}
+      *{box-sizing:border-box}
+      .launcher{position:fixed;z-index:2147483646;right:20px;bottom:20px;width:68px;height:68px;border:1px solid color-mix(in srgb,var(--cn-accent) 78%,#fff);border-radius:21px;background:var(--cn-accent);box-shadow:0 12px 30px #0008;cursor:pointer;display:grid;place-items:center;padding:0}
+      .launcher svg,.launcher canvas{width:54px;height:54px}.launcher canvas{display:block}.launcher .svg-icon[hidden],.launcher canvas[hidden]{display:none}
+      .panel{position:fixed;z-index:2147483645;right:20px;bottom:101px;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 125px);border:1px solid #ded9cf;border-radius:4px;overflow:hidden;background:#f9f8f5;color:#202321;box-shadow:0 20px 60px #0009;display:flex;flex-direction:column;animation:cnIn .22s ease-out}
+      .panel[hidden]{display:none}@keyframes cnIn{from{opacity:0;transform:translateY(8px) scale(.98)}}@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+      .head{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid #e6e0d7;background:#1a201d;color:#fff}
+      .avatar{width:40px;height:40px;border-radius:4px;background:var(--cn-accent);display:grid;place-items:center;flex-shrink:0}.avatar svg{width:32px;height:32px}
+      .identity{flex:1;min-width:0}.identity b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}.identity span{font-size:11px;color:#c5c8bb;letter-spacing:.08em;text-transform:uppercase}
+      .close{border:1px solid #ffffff33;border-radius:4px;background:transparent;color:#fff;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1}
+      .body{flex:1;padding:16px 14px;font-size:13px;line-height:1.5;overflow:auto;color:#484740}
+      .bubble{max-width:92%;padding:11px 12px;border:1px solid #e2ddd3;border-radius:2px 12px 12px;background:#fff}
+      .actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}.actions a{padding:7px 11px;border:1px solid #ddd6ca;border-radius:999px;color:#393a34;text-decoration:none;font-size:11px;font-weight:600;background:#fff}.actions a:hover{border-color:var(--cn-accent);color:var(--cn-accent)}
+      .form{display:grid;gap:8px}.form label{display:grid;gap:4px;font-size:11px;color:#5c6954;letter-spacing:.04em}
+      .form input,.form textarea{width:100%;border:1px solid #d4dccb;border-radius:2px;padding:9px 10px;background:#fff;color:#243120;font:inherit;font-size:13px}
+      .form textarea{min-height:72px;resize:vertical}.form input:focus-visible,.form textarea:focus-visible{outline:2px solid var(--cn-accent);outline-offset:1px}
+      .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+      .send{border:0;border-radius:2px;padding:12px 14px;color:#fff;background:var(--cn-accent);cursor:pointer;font:inherit;font-size:13px;font-weight:600;letter-spacing:.015em}.send:hover{background:#8d2824}.send:disabled{opacity:.6;cursor:wait}
+      .note{margin:8px 2px 0;color:#777d74;font-size:10px;line-height:1.5}.note a{color:inherit;text-decoration:underline}
+      .status{margin-top:10px;padding:10px 12px;border-left:3px solid #749a61;background:#f0f5ec;color:#57714a;font-size:12px;line-height:1.5}.status.error{border-left-color:#b23a2d;background:#faf0ed;color:#963a31}.status[hidden]{display:none}
+      @media(max-width:480px){.launcher{right:14px;bottom:14px}.panel{right:14px;bottom:94px;width:calc(100vw - 28px)}.row{grid-template-columns:1fr}}
     </style>
     <section class="panel" hidden role="dialog" aria-label="${config.title} chat">
       <header class="head"><div class="avatar">${icon}</div><div class="identity"><b>${config.title}</b><span>Store support</span></div><button class="close" aria-label="Close chat">×</button></header>
-      <div class="body"><div class="bubble">Welcome to ${config.title}. How can the team help?</div><div class="actions"><a href="mailto:${config.email}?subject=Precision%20rifle%20work">Precision rifle work</a><a href="mailto:${config.email}?subject=Existing%20order">Existing order</a><a href="tel:${config.phone.replace(/\s/g, "")}">Call the team</a></div></div>
-      <footer class="foot"><form class="compose"><input aria-label="Message" placeholder="Write a message…"><button>Send</button></form><p class="note">Messages open your email app until a live chat service is connected.</p></footer>
+      <div class="body">
+        <div class="bubble">Welcome to ${config.title}. Leave the team a message here and we reply to your email, or reach us straight away:</div>
+        <div class="actions"><a href="${config.whatsapp}" target="_blank" rel="noopener">WhatsApp the team</a><a href="tel:${config.phone.replace(/\s/g, "")}">Call ${config.phone}</a><a href="mailto:${config.email}">Email</a></div>
+        <form class="form" novalidate>
+          <div class="row">
+            <label>Name<input name="name" autocomplete="name" required minlength="2" maxlength="120"></label>
+            <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+          </div>
+          <label>Message<textarea name="message" required minlength="5" maxlength="3000" placeholder="What can we help with?"></textarea></label>
+          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="send" type="submit">Send message</button>
+          <p class="status" hidden role="status"></p>
+        </form>
+        <p class="note">We use your details only to reply. See our <a href="/privacy">privacy notice</a>.</p>
+      </div>
     </section>
     <button class="launcher" aria-label="Open store chat" aria-expanded="false"><span class="svg-icon">${icon}</span><canvas hidden aria-hidden="true"></canvas></button>`;
     document.body.append(host);
@@ -90,11 +123,47 @@
     };
     launcher.addEventListener("click", () => toggle(panel.hidden));
     close.addEventListener("click", () => toggle(false));
-    root.querySelector("form").addEventListener("submit", (event) => {
+    const form = root.querySelector("form");
+    const status = root.querySelector(".status");
+    const sendButton = root.querySelector(".send");
+    const enquiryId = (crypto.randomUUID && crypto.randomUUID()) || "";
+    const showStatus = (text, error) => {
+      status.textContent = text;
+      status.classList.toggle("error", Boolean(error));
+      status.hidden = false;
+    };
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const input = root.querySelector("input");
-      const text = input.value.trim();
-      if (text) location.href = `mailto:${config.email}?subject=Website%20chat%20enquiry&body=${encodeURIComponent(text)}`;
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const body = {
+        id: enquiryId,
+        name: String(data.get("name") || ""),
+        email: String(data.get("email") || ""),
+        phone: "",
+        subject: "Website chat",
+        message: String(data.get("message") || ""),
+        website: String(data.get("website") || ""),
+        consent: true,
+      };
+      sendButton.disabled = true;
+      try {
+        const response = await fetch(config.endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Your message could not be sent.");
+        form.querySelectorAll("input,textarea,button").forEach((field) => { field.disabled = true; });
+        showStatus(`Thanks ${body.name.split(" ")[0]} — the team has your message and will reply to ${body.email}. Reference ${(payload.id || enquiryId).slice(0, 8)}.`);
+      } catch (error) {
+        sendButton.disabled = false;
+        showStatus(`${error instanceof Error ? error.message : "Your message could not be sent."} You can also email ${config.email}.`, true);
+      }
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) toggle(false);
     });
 
     const viewer = createTriggerViewer(root.querySelector("canvas"), root.querySelector(".svg-icon"));

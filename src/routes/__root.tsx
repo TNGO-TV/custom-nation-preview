@@ -81,10 +81,11 @@ function RootDocument() {
         <Scripts />
         <script
           src="/assets/custom-nation-widget.js"
-          data-accent="#b84c41"
+          data-accent="#ad322c"
           data-casing="#baae91"
           data-email="sales@customnation.co.za"
           data-phone="+27 68 637 3249"
+          data-whatsapp="https://wa.me/27839224211"
           defer
         />
       </body>

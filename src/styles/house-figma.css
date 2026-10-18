@@ -572,12 +572,13 @@
 .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { flex: 1 1 auto; aspect-ratio: auto; min-height: 420px; }
 .hb-gear.is-light .hb-contour-diagram img { padding: 32px; }
 /* HST: Lothar Walther barrels photo above the contour diagram, one white panel (Figma 605:367) */
-.hb-gear.is-light .hb-gear-media > .hb-contour-stack { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding: 56px; background: #fff; }
-.hb-contour-stack .hb-contour-photo { aspect-ratio: 16 / 9; background: #fff; }
-.hb-contour-stack .hb-contour-photo img { width: 100%; height: 100%; object-fit: contain; }
-.hb-contour-stack .hb-contour-diagram { aspect-ratio: auto; min-height: 0; }
+.hb-gear.is-light .hb-gear-media > .hb-contour-stack { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: 0; background: #fff; }
+/* the barrels render has its own soft grey studio background, so it runs edge to edge — no box inside the panel */
+.hb-contour-stack .hb-contour-photo { aspect-ratio: 16 / 9; background: #f4f4f4; }
+.hb-contour-stack .hb-contour-photo img { width: 100%; height: 100%; object-fit: cover; }
+.hb-contour-stack .hb-contour-diagram { aspect-ratio: auto; min-height: 0; padding: 40px 56px 56px; }
 .hb-contour-stack .hb-contour-diagram img { padding: 0; }
-@media (max-width: 1100px) { .hb-gear.is-light .hb-gear-media > .hb-contour-stack { padding: 24px; gap: 20px; } }
+@media (max-width: 1100px) { .hb-contour-stack .hb-contour-diagram { padding: 20px 24px 24px; } }
 .hb-quote-wrap .house-quote h2 { font-family: var(--hb-display); font-weight: 600; font-size: clamp(40px, 4.45vw, 64px); color: var(--hb-ink); }
 @media (max-width: 1100px) {
   .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { min-height: 280px; }

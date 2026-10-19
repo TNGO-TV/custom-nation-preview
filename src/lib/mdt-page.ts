@@ -187,7 +187,9 @@ export const mdtLss = {
     "The LSS Gen 3 was launched by MDT at Shot Shot 2025 and in under 18 months has become one of the most popular chassis kits in the USA.\n\nThe Custom Nation will be building a number of full rifles using both the Tactical Kit and the Competitors Kit and we look forward to bringing these rifles that have been built on the quality of chassis MDT represents.\n\nThe Tactical Kit and Competitors Kit for the LSS Gen 3 remain the most popular models on the PRS circuit and below we introduce both of these options.",
   slides: [
     img(`${LSS}/LSS-GEN3-Competitor-white.jpeg`, "MDT LSS GEN 3 chassis"),
+    img(`${LSS}/LSS-GEN3-Tactical-FDE.webp`, "MDT LSS GEN 3 Tactical Kit chassis in FDE"),
     img(`${LSS}/LSS-GEN3-Competitor_01.jpeg`, "MDT LSS GEN 3 chassis"),
+    img(`${LSS}/LSS-GEN3-Tactical-Full-Tripod.webp`, "MDT LSS GEN 3 Tactical Kit rifle on a tripod"),
     img(`${LSS}/LSS-GEN3-Competitor_06.jpeg`, "MDT LSS GEN 3 chassis"),
   ],
   kits: [
@@ -196,17 +198,17 @@ export const mdtLss = {
       heading: "The Tactical Kit",
       intro:
         "Need one rifle that can do it all? Start here. The MDT LSS GEN3 Tactical Kit is built around flexibility, reliability, and rugged performance. Whether it’s your go-to truck gun, your backcountry bolt rig, or something you just want to trick out at the range—this kit is your answer.\n\nSporting a similar AR-15 feel that you’re used to, with bolt-action precision. Fully capable, and fully upgradeable",
-      build: img(null, "MDT LSS GEN 3 Tactical Kit, full build"),
+      build: img(`${LSS}/LSS-GEN3-Tactical-Full-Build.webp`, "MDT LSS GEN 3 Tactical Kit, full build"),
       points: [
         "A MODULAR MONSTER\n\nA pre configured kit built on the LSS GEN3 platform. That means you can swap parts down the line. New grip or forend? New stock for a different job? All doable.",
         "ROOM TO CUSTOMIZE\n\nThe Tactical Forend features M-LOK slots on all 5 faces. Mount a bipod, weights, a sling, a light, spare rounds whatever your mission calls for.",
         "BUILT FOR ANYTHING\n\nRugged reliability and endless flexibility. A build for tactical use, truck carry, or just want a build that can do a bit of everything this is the chassis system for the job.",
       ],
       tiles: [
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
+        img(`${LSS}/LSS-GEN3-Tactical-1.avif`, "LSS GEN 3 Tactical Kit: fitting the barreled action"),
+        img(`${LSS}/LSS-GEN3-Tactical-2.avif`, "LSS GEN 3 Tactical Kit: adjusting the SCS buttstock"),
+        img(`${LSS}/LSS-GEN3-Tactical-3.avif`, "LSS GEN 3 Tactical Kit: SCS buttstock and cheek riser"),
+        img(`${LSS}/LSS-GEN3-Tactical-4.avif`, "LSS GEN 3 Tactical Kit: Elite pistol grip and magazine well"),
       ],
     },
     {
@@ -235,11 +237,11 @@ export const mdtLss = {
       images: [
         {
           text: 'TACTICAL KIT\n\nMax barrel diameter 1.25" contour barrel\nForend length from recoil lug pocket 13.7"\nWeight 4.3 lbs\nMaterial / finish 6061 aluminum, Cerakote finish',
-          img: img(null, "LSS GEN 3 Tactical Kit dimension drawing", { fit: "contain" }),
+          img: img(`${LSS}/LSS-GEN3-Tactical-Dimensions.webp`, "LSS GEN 3 Tactical Kit dimension drawing", { fit: "contain" }),
         },
         {
           text: 'COMPETITORS KIT\n\nMax barrel diameter 1.25" straight diameter barrel\nForend length from recoil lug pocket 14.32"\nWeight 4.6 lbs (73.6 oz)\nMaterial 6061 aluminum, Cerakote finish',
-          img: img(null, "LSS GEN 3 Competitors Kit dimension drawing", { fit: "contain" }),
+          img: img(`${LSS}/LSS-GEN3-Competitor-Dimensions.webp`, "LSS GEN 3 Competitors Kit dimension drawing", { fit: "contain" }),
         },
       ],
     },

@@ -175,7 +175,10 @@ export function SpecTabs({ tabs, tone = "dark", label }: { tabs: readonly SpecTa
       <div className="hb-tablist" role="tablist" aria-label={label}>
         {visible.map((t, i) => <button key={t.label} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`${base}-t${i}`} aria-selected={i === active} aria-controls={`${base}-p${i}`} tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)} onKeyDown={(e) => onKey(e, i)}>{t.label}</button>)}
       </div>
-      {visible.map((t, i) => <div key={t.label} role="tabpanel" id={`${base}-p${i}`} aria-labelledby={`${base}-t${i}`} hidden={i !== active}>{typeof t.body === "string" ? <RichCopy text={t.body} /> : t.body}</div>)}
+      {/* All panels stay laid out (hidden ones invisible) so the band keeps the height of the tallest tab: no page jump on switch (Jonathan, 19 Oct 2026). */}
+      <div className="hb-tabpanels">
+        {visible.map((t, i) => <div key={t.label} role="tabpanel" id={`${base}-p${i}`} aria-labelledby={`${base}-t${i}`} aria-hidden={i !== active} className={i === active ? undefined : "is-inactive"} tabIndex={i === active ? undefined : -1}>{typeof t.body === "string" ? <RichCopy text={t.body} /> : t.body}</div>)}
+      </div>
     </div>
   );
 }

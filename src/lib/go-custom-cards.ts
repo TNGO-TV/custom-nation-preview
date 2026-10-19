@@ -262,7 +262,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "ibi-centrefire-steel", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Centrefire Stainless",
     blurb: "German 416R stainless, double stress relieved, honed to within 0.0001″ and hand lapped. 5R rifling as standard, lengths up to 32″.",
-    image: "/images/ibi/house/barrel-options.png", parts: [part("IBI Centrefire Stainless Prefit")], href: "/brands/international-barrels#barrels",
+    image: "/images/brand-photography/barrels/go-custom-ibi-stainless-barrels.jpg", parts: [part("IBI Centrefire Stainless Prefit")], href: "/brands/international-barrels#barrels",
     groups: [{ ...ibiSteel(0, true), title: "Options" }], builder: { barrel: B.ibiSteel },
   },
   {
@@ -274,7 +274,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "ibi-rimfire", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Rimfire 22LR",
     blurb: "22LR prefits and drop-ins for the rimfire rifles and actions you already shoot.",
-    image: "/images/ibi/ibi-rimfire-prefit.png", parts: [part("IBI Rimfire 22LR Barrel")], href: "/brands/international-barrels#barrels",
+    image: "/images/brand-photography/barrels/go-custom-ibi-rimfire-barrels.jpg", parts: [part("IBI Rimfire 22LR Barrel")], href: "/brands/international-barrels#barrels",
     groups: [ibiRimfire],
   },
   {

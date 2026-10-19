@@ -360,9 +360,9 @@ export const MDT_ORDER = ["drt", "acc-elite", "acc-premier", "lss-gen3", "hnt26"
 
 export const mdtHotspots = ["mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot", "mdt-hnt26-hotspot"];
 
-/** Field photos come with the image pass; the studio shots on white are not field photos. */
+/** In the field — the three photos Jonathan placed in the Figma gallery (106:222: Gallery 1–3). */
 export const mdtField: HouseImg[] = [
-  img(null, "MDT chassis in the field"),
-  img(null, "MDT chassis in the field"),
-  img(null, "MDT chassis in the field"),
+  img(`${M}/drt/DRT-Lifestyle-2.webp`, "MDT DRT chassis and carbon fibre grip on a plate carrier", { fit: "cover" }),
+  img(`${M}/drt/DRT-Lifestyle-3.webp`, "Shooter behind a suppressed MDT DRT rifle with a night-vision clip-on", { fit: "cover" }),
+  img(`${M}/drt/DRT-Lifestyle-4.webp`, "Hunter moving through long grass with an MDT DRT rifle", { fit: "cover" }),
 ];

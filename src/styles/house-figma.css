@@ -269,6 +269,9 @@
 .hb-tiles.is-square .hb-well { aspect-ratio: 1; }
 .hb-tiles.is-square img,
 .hb-tiles.is-square video { object-fit: contain; }
+/* An explicit is-cover tile (e.g. the "In the field" gallery, FILL-cropped on the Figma desk) still crops. */
+.hb-tiles.is-square .hb-well.is-cover img,
+.hb-tiles.is-square .hb-well.is-cover video { object-fit: cover; }
 /* HST A30 / A30S grids meet with no gap. The tile gap is only above the grid. */
 .hb-tiles.is-flush { gap: 0; }
 .hb-tile-strip { padding: 0 var(--hb-pad) var(--hb-photo-inset); background: #fff; }

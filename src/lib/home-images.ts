@@ -9,11 +9,11 @@ const photo = (src: string, alt: string, width = 2400, height = 1350): HomeImage
 
 export const HOME_IMAGES = {
   brands: {
-    hardy: photo("/images/brand-photography/hardy/hardy-rifle-hybrid-hero-custom-nation.jpg", "Hardy Hybrid rifle in camo", 2400, 1600),
-    grayboe: photo("/images/brand-heroes/grayboe-rifle-stocks.jpeg", "Shooter on a Grayboe rifle stock"),
+    hardy: photo("/images/brand-photography/hardy/hybrid-studio.jpg", "Hardy Hybrid rifle, studio", 1600, 1067),
+    grayboe: photo("/images/brand-photography/grayboe/halo-field.jpg", "Grayboe Halo stock in the field", 1800, 1201),
     kroseg: photo("/images/brand-heroes/kroseg-rifle-stocks.jpeg", "Kroseg Precision carbon-fibre rifle stock"),
-    mdt: photo("/images/brands/mdt/root/MDT-Hero-One.jpg", "MDT chassis and accessories", 1920, 1080),
-    "american-rifle-company": photo("/images/brand-heroes/american-rifle-company.jpeg", "American Rifle Company rifle on a tripod"),
+    mdt: photo("/images/brands/mdt/lss/LSS-GEN3-Competitor3.jpeg", "MDT LSS GEN 3 Competitors Kit rifle on a tripod", 1920, 1080),
+    "american-rifle-company": photo("/images/arc/coup-de-grace-render-f.png", "American Rifle Company Coup de Grâce action", 1920, 1080),
     "international-barrels": photo("/images/brand-heroes/ibi-precision-systems.jpeg", "IBI Precision Systems action close up"),
     voere: photo("/images/brand-heroes/voere-rifles.jpeg", "VOERE precision rifles on the range"),
     "hst-mechanik": photo("/images/brand-photography/hst-mechanik/hst-field-hero-custom-nation.jpg", "Shooter behind an HST Mechanik rifle", 1700, 909),

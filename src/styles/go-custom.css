@@ -34,7 +34,9 @@
 .gc-parts li { position: relative; display: grid; gap: 6px; align-content: start; }
 .gc-parts li + li::before { content: ""; position: absolute; left: -16px; top: 0; bottom: 0; border-left: 1px solid #ece8de; }
 .gc-parts .gc-photo { aspect-ratio: 4 / 3; }
-.gc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* The trigger pair fills the same 4:3 box as the single-part slots, so the three labels sit on one line. */
+.gc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; aspect-ratio: 4 / 3; }
+.gc-parts .gc-pair .gc-photo { aspect-ratio: auto; height: 100%; }
 .gc-parts li > small { margin-top: 6px; }
 .gc-parts small { color: var(--hb-red); font: 600 10px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; }
 .gc-parts strong { font: 600 13px/1.3 var(--hb-sans); color: var(--hb-ink); }

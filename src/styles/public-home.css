@@ -737,6 +737,11 @@
   margin-top: 4px;
 }
 
+/* Footer socials, Figma 106:290: stacked, with the outward arrow. */
+.site-footer .site-socials { flex-direction: column; gap: 14px; }
+.site-footer .site-socials-arrow { opacity: 0.8; margin-top: -3px; }
+.site-footer .footer-colophon { line-height: 1.6; }
+
 @keyframes public-red-flash {
   0%,
   100% {

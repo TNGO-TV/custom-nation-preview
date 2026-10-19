@@ -112,7 +112,6 @@ export const falconScopes: readonly FalconScope[] = [
       ph("endura", "Stock-Rear-Full.jpg", "Endura S10i+ eyepiece"),
       ph("endura", "Stock-Sunshade.jpg", "Endura S10i+ with sunshade"),
       { src: `${F}/endura/S10i-Leaves-LG400.jpg`, alt: "Endura S10i+ in the field" },
-      { src: `${F}/endura/S10i-Snow-LG400.jpg`, alt: "Endura S10i+ in the snow" },
     ],
     reticles: [
       ph("endura", "MP1-SFP-Reticle.jpg", "MP1 SFP reticle"),

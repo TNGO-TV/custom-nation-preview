@@ -46,7 +46,7 @@ export const HOME_GO_CUSTOM = [
     title: "Actions",
     line: "The heart of a precision rifle.",
     href: "/go-custom/actions",
-    photo: "/images/brand-photography/american-rifle-company/american-rifle-company-coup-de-grace-custom-nation.jpg",
+    photo: "/images/brand-photography/american-rifle-company/american-rifle-company-gallery-3-custom-nation.jpg",
   },
   {
     title: "Barrels",

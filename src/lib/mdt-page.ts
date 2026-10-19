@@ -60,7 +60,10 @@ export const mdtDrt: MdtBlock = {
     "Dead Right There. That's the only outcome you're hunting for tonight.\n\nNo wind. No distractions. Just the cold, dark night and the faint shape of a hog working the fence line two hundred yards out, its signature ghosting through your thermal. You've been sitting on this field for three hours, and your legs are stiff, but the rifle at your feet hasn't asked anything of you all night.\n\nGet closer, and the ground turns to broken pasture and deadfall. A heavy rig punishes you here, every extra pound another reason to second guess the stalk. The DRT doesn't. Magnesium construction keeps it light for the walk in, then locks down hard the second you settle into position. Fold it for the fence line crossing. Drop into a tripod when the shot presents itself.\n\nBehind the glass, the white heat washes in and everything else drops away. No noise. No stiff knees. Just the reticle and the shape moving through your scope. The DRT's NV bridge keeps your clip on running true to that reticle, so the crosshair and the signature are always tracking on the same spot. There's no guessing here. You settle the shot, and you send it.\n\nDead Right There. Every time",
   slides: [
     img(`${M}/drt/DRT-Hero-One.jpg`, "MDT DRT chassis"),
-    img(`${M}/drt/DRT-Lifestyle-4.webp`, "MDT DRT chassis in the field"),
+    img(`${M}/drt/DRT-Lifestyle.webp`, "MDT DRT chassis in the field"),
+    img(`${M}/drt/DRT-Lifestyle-2.webp`, "MDT DRT chassis and carbon fibre grip on a plate carrier"),
+    img(`${M}/drt/DRT-Lifestyle-3.webp`, "Shooter behind a suppressed MDT DRT rifle with a night-vision clip-on"),
+    img(`${M}/drt/DRT-Lifestyle-4.webp`, "Hunter moving through long grass with an MDT DRT rifle"),
   ],
   loops: [
     img(`${F}/drt/13-adjustable-length-of-pull.jpg`, "DRT adjustable length of pull", { video: "/videos/mdt/drt/drt-adjustable-length-of-pull.webm" }),

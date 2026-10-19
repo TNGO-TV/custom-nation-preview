@@ -375,8 +375,7 @@
 .hb-carousel-swatches button.is-active .hb-carousel-swatch-label { color: #111814; }
 
 /* ---------- videos ---------- */
-.hb-films { display: grid; gap: 4px; }
-.hb-gear.is-white .hb-films { gap: 16px; }
+.hb-films { display: grid; gap: 16px; }
 .hb-video { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
 .hb-video.is-tall { aspect-ratio: 16 / 12; }
 .hb-video button { all: unset; cursor: pointer; position: absolute; inset: 0; display: block; }
@@ -417,7 +416,9 @@
 .hb-kit-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--hb-media)); gap: 64px; align-items: start; }
 .hb-kit-head .hb-gear-copy { padding: 0; }
 .hb-kit-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-.hb-kit-points .hb-copy { gap: 12px; text-align: justify; }
+/* Heading row has a fixed height so the three bodies start on one line, whether or not a heading wraps. Left-aligned: justified text in narrow columns gaps the words. */
+.hb-kit-points .hb-copy { gap: 16px; text-align: left; grid-template-rows: 44px 1fr; align-items: end; }
+.hb-kit-points .hb-copy p { align-self: start; }
 
 /* ---------- MDT quote (kept from the previous page) ---------- */
 .hb-quote-wrap { padding: 64px var(--hb-pad); background: var(--hb-light); }

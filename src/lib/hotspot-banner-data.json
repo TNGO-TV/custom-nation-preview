@@ -9,12 +9,12 @@
       "active": true,
       "sortOrder": 10,
       "pins": [
-        { "id": "xylo-chassis", "x": 18, "y": 55, "name": "Xylo chassis", "price": "", "href": "/brands/american-rifle-company", "image": "" },
-        { "id": "walnut-grip", "x": 30, "y": 68, "name": "Xylo walnut grip", "price": "", "href": "/brands/american-rifle-company", "image": "" },
-        { "id": "coup-de-grace", "x": 40, "y": 42, "name": "Coup de Grâce", "price": "", "href": "/brands/american-rifle-company", "image": "" },
-        { "id": "timney-hit", "x": 36, "y": 74, "name": "Timney HIT", "price": "", "href": "/customise", "image": "" },
-        { "id": "lothar-barrel", "x": 68, "y": 38, "name": "Lothar Walther barrel", "price": "", "href": "/go-custom/barrels", "image": "" },
-        { "id": "arc-brake", "x": 90, "y": 40, "name": "ARC muzzle brake", "price": "", "href": "/brands/american-rifle-company", "image": "" }
+        { "id": "xylo-chassis", "x": 18, "y": 55, "name": "Xylo chassis", "price": "", "href": "/brands/american-rifle-company#xylo", "image": "" },
+        { "id": "walnut-grip", "x": 30, "y": 68, "name": "Xylo walnut grip", "price": "", "href": "/brands/american-rifle-company#xylo", "image": "" },
+        { "id": "coup-de-grace", "x": 40, "y": 42, "name": "Coup de Grâce", "price": "", "href": "/brands/american-rifle-company#coup-de-grace", "image": "" },
+        { "id": "timney-hit", "x": 36, "y": 74, "name": "Timney HIT", "price": "", "href": "/specials#build-arc", "image": "" },
+        { "id": "lothar-barrel", "x": 68, "y": 38, "name": "Lothar Walther barrel", "price": "", "href": "/go-custom/barrels#lothar-walther", "image": "" },
+        { "id": "arc-brake", "x": 90, "y": 40, "name": "ARC muzzle brake", "price": "", "href": "/specials#build-arc", "image": "" }
       ]
     },
     {
@@ -26,10 +26,10 @@
       "active": true,
       "sortOrder": 20,
       "pins": [
-        { "id": "grayboe-stock", "x": 18, "y": 55, "name": "Grayboe stock", "price": "", "href": "/brands/grayboe", "image": "" },
-        { "id": "ibi-hmb", "x": 40, "y": 42, "name": "IBI HMB Tactical", "price": "", "href": "/brands/international-barrels", "image": "" },
-        { "id": "timney", "x": 36, "y": 74, "name": "Timney trigger", "price": "", "href": "/customise", "image": "" },
-        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" }
+        { "id": "grayboe-stock", "x": 18, "y": 55, "name": "Grayboe stock", "price": "", "href": "/brands/grayboe#phoenix-2", "image": "" },
+        { "id": "ibi-hmb", "x": 40, "y": 42, "name": "IBI HMB Tactical", "price": "", "href": "/brands/international-barrels#hmb-tactical", "image": "" },
+        { "id": "timney", "x": 36, "y": 74, "name": "Timney trigger", "price": "", "href": "/specials#build-grayboe", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels#barrels", "image": "" }
       ]
     },
     {
@@ -41,11 +41,11 @@
       "active": true,
       "sortOrder": 30,
       "pins": [
-        { "id": "acc-elite-chassis", "x": 18, "y": 55, "name": "ACC Elite chassis", "price": "", "href": "/brands/mdt", "image": "" },
-        { "id": "lone-peak", "x": 40, "y": 42, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
-        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
-        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
-        { "id": "ibi-brake", "x": 90, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
+        { "id": "acc-elite-chassis", "x": 18, "y": 55, "name": "ACC Elite chassis", "price": "", "href": "/brands/mdt#acc-elite", "image": "" },
+        { "id": "lone-peak", "x": 40, "y": 42, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions#lone-peak-fuzion", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/specials#build-mdt-acc-elite", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels#barrels", "image": "" },
+        { "id": "ibi-brake", "x": 90, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/specials#build-mdt-acc-elite", "image": "" }
       ]
     },
     {
@@ -57,11 +57,11 @@
       "active": true,
       "sortOrder": 40,
       "pins": [
-        { "id": "acc-premier-chassis", "x": 18, "y": 54, "name": "ACC Premier Gen 2 chassis", "price": "", "href": "/brands/mdt", "image": "" },
-        { "id": "lone-peak", "x": 41, "y": 41, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
-        { "id": "triggertech", "x": 36, "y": 73, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
-        { "id": "ibi-barrel", "x": 68, "y": 37, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
-        { "id": "ibi-brake", "x": 90, "y": 39, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
+        { "id": "acc-premier-chassis", "x": 18, "y": 54, "name": "ACC Premier Gen 2 chassis", "price": "", "href": "/brands/mdt#acc-premier", "image": "" },
+        { "id": "lone-peak", "x": 41, "y": 41, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions#lone-peak-fuzion", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 73, "name": "TriggerTech Diamond", "price": "", "href": "/specials#build-mdt-acc-premier", "image": "" },
+        { "id": "ibi-barrel", "x": 68, "y": 37, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels#barrels", "image": "" },
+        { "id": "ibi-brake", "x": 90, "y": 39, "name": "IBI muzzle brake", "price": "", "href": "/specials#build-mdt-acc-premier", "image": "" }
       ]
     },
     {
@@ -73,11 +73,11 @@
       "active": true,
       "sortOrder": 50,
       "pins": [
-        { "id": "hnt26-chassis", "x": 18, "y": 56, "name": "HNT26 chassis", "price": "", "href": "/brands/mdt", "image": "" },
-        { "id": "lone-peak", "x": 40, "y": 43, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions", "image": "" },
-        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/customise", "image": "" },
-        { "id": "ibi-barrel", "x": 67, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels", "image": "" },
-        { "id": "ibi-brake", "x": 89, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/brands/international-barrels", "image": "" }
+        { "id": "hnt26-chassis", "x": 18, "y": 56, "name": "HNT26 chassis", "price": "", "href": "/brands/mdt#hnt26", "image": "" },
+        { "id": "lone-peak", "x": 40, "y": 43, "name": "Lone Peak Fuzion", "price": "", "href": "/go-custom/actions#lone-peak-fuzion", "image": "" },
+        { "id": "triggertech", "x": 36, "y": 74, "name": "TriggerTech Diamond", "price": "", "href": "/specials#build-mdt-hnt26", "image": "" },
+        { "id": "ibi-barrel", "x": 67, "y": 38, "name": "IBI Precision barrel", "price": "", "href": "/brands/international-barrels#barrels", "image": "" },
+        { "id": "ibi-brake", "x": 89, "y": 40, "name": "IBI muzzle brake", "price": "", "href": "/specials#build-mdt-hnt26", "image": "" }
       ]
     }
   ]

@@ -10,7 +10,6 @@ import {
   cardQuoteRequest,
   cardsFor,
   fieldOptions,
-  formatRand,
   missingChoices,
   type GoCustomCard,
   type GoCustomKind,
@@ -20,7 +19,7 @@ import {
 /**
  * Go Custom pages (Barreled Actions, Actions, Barrels) and the Specials barreled actions.
  * Figma: "Go Custom — … • Desktop — DESIGN (12 Oct 2026)" 441:476 / 441:1088 / 441:1734, Specials 443:476.
- * One showcase band per product: photo (+ part photos), copy, "From" price, options, Request a quote.
+ * One showcase band per product: photo (+ part photos), copy, options, Request a quote. No prices.
  */
 
 /** Neutral hero per page (no single brand's logo across a multi-brand page). */
@@ -67,20 +66,6 @@ const HOW: Record<GoCustomKind, Array<[string, string]>> = {
 };
 const PART_LABEL = ["Action", "Barrel", "Trigger"];
 
-/** "From" prices for every card, from Odoo via /api/go-custom/prices. */
-export function useGoCustomPrices() {
-  const [prices, setPrices] = useState<Record<string, number | null> | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/go-custom/prices", { signal: controller.signal })
-      .then((r) => r.json())
-      .then((data: { prices?: Record<string, number | null> }) => setPrices(data.prices || {}))
-      .catch(() => setPrices({}));
-    return () => controller.abort();
-  }, []);
-  return prices;
-}
-
 function Photo({ src, alt, className }: { src: string | null; alt: string; className?: string }) {
   if (!src) {
     return (
@@ -96,7 +81,8 @@ function Photo({ src, alt, className }: { src: string | null; alt: string; class
   );
 }
 
-export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; index: number; price: number | null | undefined }) {
+/** No price on Go Custom (Jonathan, 19 Oct 2026): the band ends on the options and the quote button. */
+export function GoCustomCardBand({ card, index }: { card: GoCustomCard; index: number; price?: number | null }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
   const [sel, setSel] = useState<Selections>({});
@@ -178,17 +164,6 @@ export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; i
             </ul>
           </div>
         ) : null}
-        <p className="gc-price" aria-live="polite">
-          {price ? (
-            <>
-              <small>From</small> {formatRand(price)}
-            </>
-          ) : price === null ? (
-            <span className="is-request">Price on request</span>
-          ) : (
-            <span className="is-loading">&nbsp;</span>
-          )}
-        </p>
 
         {doneId ? (
           <div className="gc-done" role="status">
@@ -267,7 +242,6 @@ export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; i
 export function GoCustomShowcase({ kind, withHow = true, withIndex = true }: { kind: GoCustomKind; withHow?: boolean; withIndex?: boolean }) {
   const page = GO_CUSTOM_PAGES[kind];
   const cards = cardsFor(kind);
-  const prices = useGoCustomPrices();
   return (
     <>
       <section className="gc-intro" aria-labelledby={`gc-${kind}-heading`}>
@@ -295,7 +269,7 @@ export function GoCustomShowcase({ kind, withHow = true, withIndex = true }: { k
         </ol>
       ) : null}
       {cards.map((card, i) => (
-        <GoCustomCardBand key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
+        <GoCustomCardBand key={card.id} card={card} index={i} />
       ))}
     </>
   );
@@ -303,12 +277,11 @@ export function GoCustomShowcase({ kind, withHow = true, withIndex = true }: { k
 
 /** Build-out bands for chosen cards (used on brand pages, e.g. IBI). Same bands, options and quote flow as Go Custom. */
 export function GoCustomBuildOuts({ ids }: { ids: readonly string[] }) {
-  const prices = useGoCustomPrices();
   const cards = ids.map((id) => GO_CUSTOM_CARDS.find((card) => card.id === id)).filter((card): card is GoCustomCard => Boolean(card));
   return (
     <>
       {cards.map((card, i) => (
-        <GoCustomCardBand key={card.id} card={card} index={i} price={prices ? (prices[card.id] ?? null) : undefined} />
+        <GoCustomCardBand key={card.id} card={card} index={i} />
       ))}
     </>
   );
@@ -333,12 +306,14 @@ export function GoCustomPage({ kind }: { kind: Exclude<GoCustomKind, "specials">
         </ul>
       </nav>
       <GoCustomShowcase kind={kind} />
-      <HouseQuote
-        brandSlug={kind}
-        source={`go-custom-${kind}`}
-        specFamily={kind}
-        models={cardsFor(kind).map((card) => card.title)}
-      />
+      <div className="hb-quote-wrap">
+        <HouseQuote
+          brandSlug={kind}
+          source={`go-custom-${kind}`}
+          specFamily={kind}
+          models={cardsFor(kind).map((card) => card.title)}
+        />
+      </div>
       <HouseNewsletter />
     </main>
   );

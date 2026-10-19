@@ -314,14 +314,14 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   },
   {
     id: "special-zeus-proof-ss",
-    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research SS",
+    thumbs: [`${P}/am-05-terminus-zeus.png`, `${P}/br-03-proof-research.jpg`, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research SS",
     blurb: "The Terminus Zeus with a Proof Research stainless barrel. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus"), part("Proof Research Stainless Barrel")],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],
   },
   {
     id: "special-zeus-proof-pxt",
-    thumbs: [`${P}/am-05-terminus-zeus.png`, null, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research PXT",
+    thumbs: [`${P}/am-05-terminus-zeus.png`, `${P}/br-03-proof-research.jpg`, [`${P}/tm-03-triggertech-diamond.png`, `${P}/tm-09-timney-trigger-hit.png`]], kind: "specials", brand: "Terminus · Proof Research", title: "Terminus Zeus + Proof Research PXT",
     blurb: "The Terminus Zeus with a Proof Research PXT carbon barrel. Add a TriggerTech or Timney trigger.",
     image: `${P}/am-05-terminus-zeus.png`, parts: [part("Terminus Zeus"), part("Proof Research PXT Carbon Barrel")],
     groups: [actionGroup("terminus", 0), otherBarrel(1), specialTrigger],

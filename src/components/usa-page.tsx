@@ -146,7 +146,7 @@ export function UsaBuyPage() {
             </p>
           </div>
           <p className="usa-statement">
-            1 Million+ products. 1 Million+ prices. <strong>One single destination.</strong>
+            1 Million+ products. <strong>A single destination.</strong>
           </p>
         </section>
 

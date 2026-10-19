@@ -79,14 +79,10 @@ function RootDocument() {
           <Outlet />
         </AuthProvider>
         <Scripts />
-        <script
-          src="/assets/custom-nation-widget.js"
-          data-accent="#b84c41"
-          data-casing="#baae91"
-          data-email="sales@customnation.co.za"
-          data-phone="+27 68 637 3249"
-          defer
-        />
+        {/* Store chat is hidden until the built-in two-way chat ships (Jonathan, 18 Oct 2026).
+            The widget lives at public/assets/custom-nation-widget.js; re-add the script tag to show it:
+            <script src="/assets/custom-nation-widget.js" data-accent="#ad322c" data-casing="#baae91"
+              data-email="sales@customnation.co.za" data-phone="+27 68 637 3249" data-whatsapp="https://wa.me/27839224211" defer /> */}
       </body>
     </html>
   );

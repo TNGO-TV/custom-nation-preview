@@ -3,7 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
 import { useComingSoon } from "@/lib/use-coming-soon";
-import { Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
+import { ArrowUpRight, Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const SITE_SOCIALS = [
@@ -19,6 +19,7 @@ export function SiteSocials() {
         <a key={label} href={href} target="_blank" rel="noreferrer">
           <Icon size={18} aria-hidden="true" />
           <span>{label}</span>
+          <ArrowUpRight size={12} aria-hidden="true" className="site-socials-arrow" />
         </a>
       ))}
     </nav>
@@ -150,15 +151,13 @@ const launchNavigation: NavItem[] = [
   connect,
 ];
 
+/** Footer directory, Figma 106:272: five links. The brand and Go Custom lists live in the header menus, not here. */
 const footerExplore = [
-  ...ourBrands.children!.map((item) => ({ label: item.label, href: item.href })),
-  ...goCustom.children!.map((item) => ({ label: item.label, href: item.href })),
+  { label: "Our Brands", href: "/brands" },
   { label: "Specials", href: "/specials" },
   { label: "Build Your Rifle", href: "/customise" },
   { label: "SA-USA", href: "/usa" },
-  { label: "News", href: "/news" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "About Us", href: "/about" },
 ];
 
 function navActive(path: string, href?: string, children?: { href: string }[]) {
@@ -352,11 +351,7 @@ export function SiteFooter() {
           <Link href="/" className="logo-link">
             <img src="/images/custom-nation-logo.png" alt="Custom Nation" width={180} height={87} loading="lazy" />
           </Link>
-          <p>
-            Rooted in South Africa.
-            <br />
-            Connected to the world.
-          </p>
+          <p>Rooted in South Africa. Connected to the world.</p>
         </div>
         <div>
           <span className="eyebrow">EXPLORE</span>
@@ -370,8 +365,7 @@ export function SiteFooter() {
           <span className="eyebrow">YOUR SPACE</span>
           {!comingSoon ? <Link href="/account">Client Login</Link> : null}
           {!comingSoon ? <Link href="/news">News</Link> : null}
-          <a href="mailto:sales@customnation.co.za">Contact the team</a>
-          {!comingSoon && <Link href="/contact#enquiry">Send a general enquiry</Link>}
+          <Link href="/contact#enquiry">Contact the team</Link>
           {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
         </div>
         <div>
@@ -382,8 +376,11 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>Part of The Tactical Nation, Inc.</span>
-        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+        <span className="footer-colophon">
+          © {new Date().getFullYear()} Custom Nation (Pty) Ltd
+          <br />
+          Part of The Tactical Nation, Inc.
+        </span>
         <LegalFooterLinks />
       </div>
     </footer>
@@ -453,11 +450,7 @@ export function ComingSoonFooter() {
               height={87}
             />
           </Link>
-          <p>
-            Rooted in South Africa.
-            <br />
-            Connected to the world.
-          </p>
+          <p>Rooted in South Africa. Connected to the world.</p>
         </div>
         <div>
           <span className="eyebrow">STAY CONNECTED</span>

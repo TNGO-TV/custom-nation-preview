@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { GO_CUSTOM_HERO, GoCustomCardBand, GoCustomShowcase, useGoCustomPrices } from "@/components/go-custom-page";
+import { GO_CUSTOM_HERO, GoCustomCardBand, GoCustomShowcase } from "@/components/go-custom-page";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
 import { HouseQuote } from "@/components/house-quote";
 import { HotspotBannerView } from "@/components/hotspot-banner";
@@ -25,7 +25,6 @@ const BUILD_LINKS: Record<string, { brand: string; href: string; card: string }>
  */
 function FullRifleBuilds() {
   const { hotspotBanners } = usePublishedContent();
-  const prices = useGoCustomPrices();
   const published = asPublishedHotspotBanners(hotspotBanners ?? []);
   const banners = [...published, ...staticHotspotBanners().filter((seed) => !published.some((b) => b.slug === seed.slug))];
   if (!banners.length) return null;
@@ -48,7 +47,7 @@ function FullRifleBuilds() {
                   Explore {link.brand} <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-              {card ? <GoCustomCardBand card={card} index={0} price={prices ? (prices[card.id] ?? null) : undefined} /> : null}
+              {card ? <GoCustomCardBand card={card} index={0} /> : null}
             </div>
           );
         })}
@@ -88,14 +87,16 @@ export function SpecialsPageBody() {
         <GoCustomShowcase kind="specials" withHow={false} withIndex={false} />
       </div>
       {offers.length ? <SalesIndex offers={offers} layout={layout} /> : null}
-      <HouseQuote
-        brandSlug="specials"
-        source="specials"
-        specFamily="specials"
-        models={["ARC", "Grayboe", "ACC Elite", "Premier Gen 2", "HNT26"]}
-        builderHref="/specials#quote"
-        builderLabel="Request a quote"
-      />
+      <div className="hb-quote-wrap">
+        <HouseQuote
+          brandSlug="specials"
+          source="specials"
+          specFamily="specials"
+          models={["ARC", "Grayboe", "ACC Elite", "Premier Gen 2", "HNT26"]}
+          builderHref="/customise"
+          builderLabel="Build your rifle"
+        />
+      </div>
       <HouseNewsletter />
     </main>
   );

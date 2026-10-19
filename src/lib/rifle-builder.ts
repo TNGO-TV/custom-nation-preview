@@ -249,8 +249,8 @@ export const ACTION_BOLT_FACE: Record<string, string[]> = {
 export const BARREL_BRANDS: PhotoCard[] = [
   { id: "ibi", name: "IBI", image: photos.barrel.ibi, code: "BR-01" },
   { id: "lothar-walther", name: "Lothar Walther", image: photos.barrel.lotharWalther, code: "BR-02" },
-  /** Price on request; no cut-out yet, so the tile shows "Photo to come". */
-  { id: "proof", name: "Proof Research", image: "" },
+  /** Price on request. Jonathan's 1600x1200 render (19 Oct 2026), the same one as the Go Custom card. */
+  { id: "proof", name: "Proof Research", image: photos.barrel.proofResearch, code: "BR-03" },
 ];
 
 /** Two text tabs. No family photo row, and no rimfire tab. */

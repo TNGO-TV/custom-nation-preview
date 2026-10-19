@@ -178,6 +178,7 @@ export const photos = {
   barrel: {
     ibi: src("br-01-ibi-precision-systems.png"),
     lotharWalther: src("br-02-lothar-walther.png"),
+    proofResearch: src("br-03-proof-research.jpg"),
   },
   triggerBrand: {
     triggertech: src("tr-01-triggertech-triggers.png"),

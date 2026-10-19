@@ -156,7 +156,7 @@ export function IbiQuoteBuilder() {
           <Link href="/brands/international-barrels">IBI Precision Systems</Link> / Quote
         </p>
         <h1>Build your IBI quote</h1>
-        <p>Choose what you need, then only the options for it open. We price every request by hand and send the quote to your client portal.</p>
+        <p>Choose what you need, then only the options for it open. Get your quote in your client portal.</p>
       </header>
 
       {doneId ? (

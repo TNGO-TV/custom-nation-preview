@@ -586,3 +586,22 @@
 @media (max-width: 1100px) {
   .hb-gear.is-light .hb-gear-media > .hb-contour-diagram { min-height: 280px; }
 }
+
+/* HST (Jonathan, 19 Oct 2026): the photo half of every split band is a white panel edge to edge — on the dark A30/A30S
+   bands and the cream contours band alike — with the photos inset inside it, and the A30/A30S 2x2 tiles spaced. */
+.hb-hst .hb-gear.is-dark .hb-gear-media,
+.hb-hst .hb-gear.is-light .hb-gear-media,
+.hb-hst .hb-gear.is-light.is-flip .hb-gear-media { background: #fff; padding: var(--hb-photo-inset) !important; margin: 0 !important; align-self: stretch; }
+.hb-hst .hb-gear.is-dark .hb-gear-media > * { margin: 0; }
+.hb-hst .hb-gear.is-dark .hb-tiles.is-flush { gap: var(--cn-gap-8); }
+.hb-hst .hb-contour-stack .hb-contour-photo { background: #fff; }
+@media (max-width: 1100px) {
+  .hb-hst .hb-gear.is-dark .hb-gear-media,
+  .hb-hst .hb-gear.is-light .hb-gear-media,
+  .hb-hst .hb-gear.is-light.is-flip .hb-gear-media { padding: 24px var(--hb-pad); }
+}
+
+/* Tab panels stack in one grid cell: the band is as tall as the tallest tab, so switching tabs never moves the page. */
+.hb-tabpanels { display: grid; }
+.hb-tabpanels > [role="tabpanel"] { grid-area: 1 / 1; min-width: 0; }
+.hb-tabpanels > [role="tabpanel"].is-inactive { visibility: hidden; pointer-events: none; }

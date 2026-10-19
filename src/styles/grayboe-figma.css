@@ -11,13 +11,13 @@
 .gh-logos.is-small { gap: 16px 24px; }
 .gh-logos.is-small img { height: 36px; width: 78px; object-fit: contain; }
 
-.gh-model { background: var(--hb-light); padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
+/* Every model band is white: the stock photos carry their own white studio background, so a cream band turned them into stamps (Jonathan, 19 Oct 2026). The cream features box keeps the rhythm between bands. */
+.gh-model { background: #fff; padding: 96px var(--hb-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; }
 .gh-model.is-alt { background: #fff; }
 .gh-model-copy .hb-bar-heading { margin: 0 0 12px; }
 .hb-page .gh-kicker { margin: 0 0 16px; font-family: var(--hb-display); font-weight: 600; font-size: 22px; color: #111814; }
 .hb-page .gh-intro { margin: 0; font-size: 16px; line-height: 1.65; color: var(--hb-muted); }
-.gh-features { background: #fff; border: 1px solid var(--hb-index); padding: 28px 32px; }
-.gh-model.is-alt .gh-features { background: var(--hb-light); border-color: transparent; }
+.gh-features { background: var(--hb-light); border: 1px solid transparent; padding: 28px 32px; }
 .hb-page .gh-label { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hb-red); }
 .gh-features ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 15px; line-height: 1.55; color: var(--hb-ink); }
 .gh-features li::marker { color: var(--hb-red); }

@@ -122,12 +122,10 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     }
     assert.match(home, /15-30% lower pricing/);
     assert.match(home, /YOUR NEXT CONNECTION/);
-    assert.match(home, /Article one — being written/);
-    assert.match(home, /Article two — being written/);
-    assert.match(home, /Article three — being written/);
-    assert.match(home, /Copy still to come\./);
-    assert.doesNotMatch(home, /SHOW_PLACEHOLDER_NEWS/);
-    assert.match(readSrc("./news.ts"), /export const SHOW_PLACEHOLDER_NEWS = true/);
+    // Live since 19 Oct 2026: the news block renders the published articles and nothing invented.
+    assert.doesNotMatch(home, /being written/);
+    assert.doesNotMatch(home, /Copy still to come/);
+    assert.match(home, /<NewsBlock articles=\{articles\} \/>/);
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-width: 3px/);
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-height: 14px/);
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-gap: 12px/);

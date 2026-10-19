@@ -199,13 +199,13 @@ export function HomeSaUsaBand() {
   );
 }
 
-/** Rifle configurator — labeled placeholders until product photos arrive. */
+/** Rifle configurator — one real product per step, each a part the configurator sells (Jonathan, 19 Oct 2026). */
 const CONFIGURATOR_STEPS = [
-  { label: "Stock", line: "Chassis or stock" },
-  { label: "Action", line: "The heart of the rifle" },
-  { label: "Barrel", line: "Calibre, contour, length" },
-  { label: "Trigger", line: "Single or two stage" },
-  { label: "Glass", line: "Optics and accessories" },
+  { label: "Stock", line: "Chassis or stock", src: "/images/configurator/md-01-co3-elite-chassis-black.png", alt: "MDT ACC Elite chassis, black" },
+  { label: "Action", line: "The heart of the rifle", src: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png", alt: "American Rifle Company Coup de Grâce action" },
+  { label: "Barrel", line: "Calibre, contour, length", src: "/images/brand-photography/barrels/go-custom-ibi-stainless-barrels.jpg", alt: "IBI stainless steel barrels" },
+  { label: "Trigger", line: "Single or two stage", src: "/images/configurator/tm-03-triggertech-diamond.png", alt: "TriggerTech Diamond trigger" },
+  { label: "Glass", line: "Optics and accessories", src: "/images/configurator/falcon-s40i.png", alt: "Falcon S40i riflescope" },
 ] as const;
 
 export function HomeConfiguratorBand() {
@@ -222,8 +222,8 @@ export function HomeConfiguratorBand() {
             Build your rifle. <span className="is-red">Part by part.</span>
           </h2>
           <p className="home-config-copy">
-            Choose your stock or chassis, then the action, barrel, trigger and glass. Watch the build come together, then send it to us. We price every
-            part by hand and the quotation lands in your client space.
+            Choose your stock or chassis, then the action, barrel, trigger and glass. Watch the build come together, then send it to us and get your
+            quote in your client space.
           </p>
           <Link className="hb-button is-red home-config-cta" href="/customise">
             Start your build <ArrowRight size={16} aria-hidden="true" />
@@ -232,9 +232,8 @@ export function HomeConfiguratorBand() {
         <ol className="home-config-steps">
           {CONFIGURATOR_STEPS.map((step, index) => (
             <li key={step.label} style={{ ["--i" as string]: index }}>
-              <span className="home-config-photo home-config-placeholder">
-                <span className="home-config-kicker">Photo coming</span>
-                <span className="home-config-part">{step.label}</span>
+              <span className="home-config-photo">
+                <img src={step.src} alt={step.alt} loading="lazy" decoding="async" />
               </span>
               <span className="home-config-num" aria-hidden="true">
                 0{index + 1}

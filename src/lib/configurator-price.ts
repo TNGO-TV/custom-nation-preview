@@ -16,7 +16,7 @@ import {
 } from "./builder-books-matrix.ts";
 import { buildLines, type RifleBuild } from "./rifle-builder.ts";
 
-export const CPQ_PRICE_HOLD = "Priced by hand";
+export const CPQ_PRICE_HOLD = "Price on request";
 export const CPQ_CURRENCY = "ZAR" as const;
 export const CN_QUOTE_COMPANY_ID = 2;
 

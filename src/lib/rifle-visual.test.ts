@@ -126,7 +126,7 @@ describe("configurator steps match the homepage band", () => {
     assert.match(ACTION_BRANDS.find((item) => item.id === "hst")?.image ?? "", /ac-03-hst-tecnik-germany\.png$/);
     const proof = BARREL_BRANDS.find((item) => item.id === "proof");
     assert.equal(proof?.name, "Proof Research");
-    assert.equal(proof?.image, "");
+    assert.match(proof?.image ?? "", /br-03-proof-research\.jpg$/);
     const withGlass = buildVisualStack({ ...emptyBuild(), accessories: ["falcon-s40"] });
     assert.equal(withGlass.at(-1)?.id, "glass");
     assert.deepEqual(accessoryLabels({ ...emptyBuild(), accessories: ["falcon-s40"] }), ["Falcon S40i+"]);

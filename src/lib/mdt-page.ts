@@ -67,7 +67,7 @@ export const mdtDrt: MdtBlock = {
     img(`${F}/drt/10-integral-adjustable-cheekpiece.jpg`, "DRT adjustable cheek piece", { video: "/videos/mdt/drt/drt-adjustable-cheek-piece.webm" }),
     img(`${F}/drt/02-integrated-adjustable-friction-folder.jpg`, "DRT folding stock", { video: "/videos/mdt/drt/drt-folding-stock.webm" }),
   ],
-  diagram: img(`${M}/root/Optical-Alignment.avif`, "DRT 20 MOA scope base and 20 MOA NV bridge alignment", { fit: "contain" }),
+  diagram: img(`${M}/root/drt-scope-nv.jpg`, "DRT 20 MOA scope base and 20 MOA NV bridge alignment", { fit: "contain" }),
   tiles: [
     img(`${F}/drt/01-skeletonized-magnesium-chassis-buttstock.jpg`, "Skeletonized magnesium chassis and buttstock"),
     img(`${F}/drt/03-skeletonized-20-moa-nv-bridge.jpg`, "Skeletonized 20 MOA NV bridge"),
@@ -121,6 +121,7 @@ export const mdtElite: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS & FINISH\nHard anodized 6061 aluminum with Cerakote finish\n\nLENGTH OF PULL (LOP)\n12.25" - 14.75" with included buttstock\n\nWEIGHT\n6.10 lbs\n\nMAGAZINE COMPATIBLITY\nAICS magazines\n\nBUTTSTOCK INTERFACE\nXTN Interface - Buttstock included\n\nMAX BARREL DIAMETER\n1.350"',
+      images: [{ img: img(`${M}/acc-elite/ACC-Elite-Dimensions-Diagram.avif`, "ACC Elite dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -160,6 +161,11 @@ export const mdtPremier: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS / FINISH\nHard anodized 6061 aluminum\nCerakote finish\n\nLENGTH OF PULL ADJUSTMENTS\n1" via 1/4" spacers\n12.32" - 13.32" - SRS-X Lite Buttstock\n12.5" - 13.5" - SRS-XF Premier Folding Buttstock\n\nWEIGHT\n4.8 lbs - System with SRS-X Lite Buttstock\n5.2 lbs - System SRS-XF Premier Folding Buttstock\n(Depending on rifle model and added weights)',
+      images: [
+        { img: img(`${M}/acc-premier/ACC-Premier-Non-Folding-Buttstock.avif`, "ACC Premier GEN2 dimensions with the SRS-X Lite buttstock", { fit: "contain" }) },
+        { img: img(`${M}/acc-premier/ACC-Premier-Folding-Buttstock-Out.avif`, "ACC Premier GEN2 dimensions with the SRS-XF Premier folding buttstock, out", { fit: "contain" }) },
+        { img: img(`${M}/acc-premier/ACC-Premier-Folding-Buttstock-Folded-In.avif`, "ACC Premier GEN2 dimensions with the SRS-XF Premier folding buttstock, folded", { fit: "contain" }) },
+      ],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -181,7 +187,9 @@ export const mdtLss = {
     "The LSS Gen 3 was launched by MDT at Shot Shot 2025 and in under 18 months has become one of the most popular chassis kits in the USA.\n\nThe Custom Nation will be building a number of full rifles using both the Tactical Kit and the Competitors Kit and we look forward to bringing these rifles that have been built on the quality of chassis MDT represents.\n\nThe Tactical Kit and Competitors Kit for the LSS Gen 3 remain the most popular models on the PRS circuit and below we introduce both of these options.",
   slides: [
     img(`${LSS}/LSS-GEN3-Competitor-white.jpeg`, "MDT LSS GEN 3 chassis"),
+    img(`${LSS}/LSS-GEN3-Tactical-FDE.webp`, "MDT LSS GEN 3 Tactical Kit chassis in FDE"),
     img(`${LSS}/LSS-GEN3-Competitor_01.jpeg`, "MDT LSS GEN 3 chassis"),
+    img(`${LSS}/LSS-GEN3-Tactical-Full-Tripod.webp`, "MDT LSS GEN 3 Tactical Kit rifle on a tripod"),
     img(`${LSS}/LSS-GEN3-Competitor_06.jpeg`, "MDT LSS GEN 3 chassis"),
   ],
   kits: [
@@ -190,17 +198,17 @@ export const mdtLss = {
       heading: "The Tactical Kit",
       intro:
         "Need one rifle that can do it all? Start here. The MDT LSS GEN3 Tactical Kit is built around flexibility, reliability, and rugged performance. Whether it’s your go-to truck gun, your backcountry bolt rig, or something you just want to trick out at the range—this kit is your answer.\n\nSporting a similar AR-15 feel that you’re used to, with bolt-action precision. Fully capable, and fully upgradeable",
-      build: img(null, "MDT LSS GEN 3 Tactical Kit, full build"),
+      build: img(`${LSS}/LSS-GEN3-Tactical-Full-Build.webp`, "MDT LSS GEN 3 Tactical Kit, full build"),
       points: [
         "A MODULAR MONSTER\n\nA pre configured kit built on the LSS GEN3 platform. That means you can swap parts down the line. New grip or forend? New stock for a different job? All doable.",
         "ROOM TO CUSTOMIZE\n\nThe Tactical Forend features M-LOK slots on all 5 faces. Mount a bipod, weights, a sling, a light, spare rounds whatever your mission calls for.",
         "BUILT FOR ANYTHING\n\nRugged reliability and endless flexibility. A build for tactical use, truck carry, or just want a build that can do a bit of everything this is the chassis system for the job.",
       ],
       tiles: [
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
-        img(null, "LSS GEN 3 Tactical Kit detail"),
+        img(`${LSS}/LSS-GEN3-Tactical-1.avif`, "LSS GEN 3 Tactical Kit: fitting the barreled action"),
+        img(`${LSS}/LSS-GEN3-Tactical-2.avif`, "LSS GEN 3 Tactical Kit: adjusting the SCS buttstock"),
+        img(`${LSS}/LSS-GEN3-Tactical-3.avif`, "LSS GEN 3 Tactical Kit: SCS buttstock and cheek riser"),
+        img(`${LSS}/LSS-GEN3-Tactical-4.avif`, "LSS GEN 3 Tactical Kit: Elite pistol grip and magazine well"),
       ],
     },
     {
@@ -229,11 +237,11 @@ export const mdtLss = {
       images: [
         {
           text: 'TACTICAL KIT\n\nMax barrel diameter 1.25" contour barrel\nForend length from recoil lug pocket 13.7"\nWeight 4.3 lbs\nMaterial / finish 6061 aluminum, Cerakote finish',
-          img: img(null, "LSS GEN 3 Tactical Kit dimension drawing", { fit: "contain" }),
+          img: img(`${LSS}/LSS-GEN3-Tactical-Dimensions.webp`, "LSS GEN 3 Tactical Kit dimension drawing", { fit: "contain" }),
         },
         {
           text: 'COMPETITORS KIT\n\nMax barrel diameter 1.25" straight diameter barrel\nForend length from recoil lug pocket 14.32"\nWeight 4.6 lbs (73.6 oz)\nMaterial 6061 aluminum, Cerakote finish',
-          img: img(null, "LSS GEN 3 Competitors Kit dimension drawing", { fit: "contain" }),
+          img: img(`${LSS}/LSS-GEN3-Competitor-Dimensions.webp`, "LSS GEN 3 Competitors Kit dimension drawing", { fit: "contain" }),
         },
       ],
     },
@@ -276,6 +284,7 @@ export const mdtHnt26: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'WEIGHT\n26–31 oz, buttstock and forend dependent\n\nMATERIALS AND FINISH\nAZ61A magnesium alloy chassis base. Carbon fiber buttstock, forend, and grip\n\nLENGTH OF PULL\n12.5"–13.5"\n\nLENGTH\n29.8" buttstock deployed. 20.6" buttstock folded\n\nGRIP COMPATIBILITY\nMDT pistol grips, MDT vertical grips, AR-15 style grips\n\nMAGAZINE COMPATIBILITY\nAICS\n\nBUTTSTOCK INTERFACE\nXTN\n\nFOREND LENGTH\n11.9"\n\nMAX BARREL DIAMETER\n1.250"',
+      images: [{ img: img(`${M}/hnt26/HNT26-Dimensions.avif`, "HNT26 chassis dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "WHAT’S IN THE BOX",
@@ -318,6 +327,7 @@ export const mdtTimbr: MdtBlock = {
     {
       label: "SPECIFICATIONS",
       body: 'MATERIALS / FINISH\nClear coated black walnut. Clear coated laminate birch. Aluminum micro chassis.\n\nWEIGHT\nWithout bottom metal: 2.6 lbs.\nWith MDT CORE Bottom Metal: 2.83 lbs.\nWith MDT Hunting Bottom Metal: 2.81 lbs.\nWith MDT Precision Bottom Metal: 2.92 lbs.\n\nLENGTH OF PULL\n1" via 1/4" spacers.\n13.6"–14.6", shortest to longest.\n\nMAGAZINE COMPATIBILITY\nAICS magazine compatible using an MDT CORE bottom metal.\n\nOVERALL LENGTH\n32.6"\n\nFOREND LENGTH\n11"',
+      images: [{ img: img(`${T}/TMBR-Walnut-Dimensions.avif`, "TIMBR CORE dimensions diagram", { fit: "contain" }) }],
     },
     {
       label: "BOTTOM METALS",
@@ -352,9 +362,9 @@ export const MDT_ORDER = ["drt", "acc-elite", "acc-premier", "lss-gen3", "hnt26"
 
 export const mdtHotspots = ["mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot", "mdt-hnt26-hotspot"];
 
-/** Field photos come with the image pass; the studio shots on white are not field photos. */
+/** In the field — the three photos Jonathan placed in the Figma gallery (106:222: Gallery 1–3). */
 export const mdtField: HouseImg[] = [
-  img(null, "MDT chassis in the field"),
-  img(null, "MDT chassis in the field"),
-  img(null, "MDT chassis in the field"),
+  img(`${M}/drt/DRT-Lifestyle-2.webp`, "MDT DRT chassis and carbon fibre grip on a plate carrier", { fit: "cover" }),
+  img(`${M}/drt/DRT-Lifestyle-3.webp`, "Shooter behind a suppressed MDT DRT rifle with a night-vision clip-on", { fit: "cover" }),
+  img(`${M}/drt/DRT-Lifestyle-4.webp`, "Hunter moving through long grass with an MDT DRT rifle", { fit: "cover" }),
 ];

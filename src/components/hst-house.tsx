@@ -115,7 +115,12 @@ export function HstHouse({ brand }: { brand: Brand }) {
             ))}
           </div>
         }
-        media={<HouseWell img={barreled.diagram} className="hb-contour-diagram" />}
+        media={
+          <div className="hb-contour-stack">
+            <HouseWell img={barreled.barrels} className="hb-contour-photo" />
+            <HouseWell img={barreled.diagram} className="hb-contour-diagram" />
+          </div>
+        }
       />
 
       <div className="hb-quote-wrap">

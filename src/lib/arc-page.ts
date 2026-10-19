@@ -120,10 +120,6 @@ export const arcPage = {
 
   hotspots: ["american-rifle-company-hotspot"],
 
-  /** Figma has placeholders here; the hero already uses the XYLO field photo, so these wait for the image pass. */
-  field: [
-    { src: null, alt: "American Rifle Company in the field" },
-    { src: null, alt: "American Rifle Company in the field" },
-    { src: null, alt: "American Rifle Company in the field" },
-  ] satisfies HouseImg[],
+  /** In the field is hidden on the Figma ARC desk (10:166) — no photos yet, so the band stays off. */
+  field: [] satisfies HouseImg[],
 };

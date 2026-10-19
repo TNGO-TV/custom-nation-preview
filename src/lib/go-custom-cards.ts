@@ -262,31 +262,31 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "ibi-centrefire-steel", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Centrefire Stainless",
     blurb: "German 416R stainless, double stress relieved, honed to within 0.0001″ and hand lapped. 5R rifling as standard, lengths up to 32″.",
-    image: "/images/ibi/house/barrel-options.png", parts: [part("IBI Centrefire Stainless Prefit")], href: "/brands/international-barrels#barrels",
+    image: "/images/brand-photography/barrels/go-custom-ibi-stainless-barrels.jpg", parts: [part("IBI Centrefire Stainless Prefit")], href: "/brands/international-barrels#barrels",
     groups: [{ ...ibiSteel(0, true), title: "Options" }], builder: { barrel: B.ibiSteel },
   },
   {
     id: "ibi-centrefire-carbon", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Centrefire Carbon",
     blurb: "IBI carbon fiber barrels in the Alpine and Hunter contours: the same match-grade core, a fraction of the weight.",
-    image: "/images/ibi/house/tile-barrels.png", parts: [part("IBI Centrefire Carbon Prefit")], href: "/brands/international-barrels#barrels",
+    image: "/images/brand-photography/barrels/go-custom-ibi-barrels.jpg", parts: [part("IBI Centrefire Carbon Prefit")], href: "/brands/international-barrels#barrels",
     groups: [ibiCarbon], builder: { barrel: B.ibiCarbon },
   },
   {
     id: "ibi-rimfire", kind: "barrels", brand: "IBI Precision Systems", title: "IBI Rimfire 22LR",
     blurb: "22LR prefits and drop-ins for the rimfire rifles and actions you already shoot.",
-    image: "/images/ibi/ibi-rimfire-prefit.png", parts: [part("IBI Rimfire 22LR Barrel")], href: "/brands/international-barrels#barrels",
+    image: "/images/brand-photography/barrels/go-custom-ibi-rimfire-barrels.jpg", parts: [part("IBI Rimfire 22LR Barrel")], href: "/brands/international-barrels#barrels",
     groups: [ibiRimfire],
   },
   {
     id: "lothar-walther", kind: "barrels", brand: "Lothar Walther", title: "Lothar Walther",
     blurb: "Button-rifled barrels from the house Lothar Walther founded in 1925, still the preferred choice for shooters across Europe.",
-    image: "/images/brand-photography/hst-mechanik/hst-lothar-walther-barrels-custom-nation.jpg", parts: [part("Lothar Walther Barrel")],
+    image: "/images/brand-photography/barrels/go-custom-lothar-walther-barrels.jpg", parts: [part("Lothar Walther Barrel")],
     groups: [otherBarrel(0, true)], builder: { barrel: B.lothar },
   },
   {
     id: "proof-research", kind: "barrels", brand: "Proof Research", title: "Proof Research",
     blurb: "From Columbia Falls, Montana: a 416R stainless core wrapped in aerospace carbon, and a steel line beside it.",
-    image: null, parts: [part("Proof Research Barrel")],
+    image: "/images/brand-photography/barrels/go-custom-proof-research-barrels.jpg", parts: [part("Proof Research Barrel")],
     groups: [otherBarrel(0, true)],
   },
   // ── Specials: barreled actions (Jonathan, 12 Oct 2026). Trigger: TriggerTech or Timney. ──

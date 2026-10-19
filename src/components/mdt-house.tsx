@@ -51,7 +51,7 @@ function tabsFor(tabs: readonly MdtTab[]): SpecTab[] {
         {tab.body ? <RichCopy text={tab.body} /> : null}
         <div className="hb-tab-figures">
           {tab.images.map((item) => (
-            <figure key={item.img.alt + (item.title ?? "")} className={item.title ? undefined : "is-stacked"}>
+            <figure key={item.img.alt + (item.title ?? "")} className={item.title ? undefined : "is-stacked is-diagram"}>
               <HouseWell img={item.img} />
               <figcaption>
                 {item.title ? <strong>{item.title}</strong> : null}

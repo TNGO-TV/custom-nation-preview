@@ -42,27 +42,27 @@ const HOW: Record<GoCustomKind, Array<[string, string]>> = {
   "barreled-actions": [
     ["Choose your build", "Pick the combination below."],
     ["Set your options", "Length, hand, bolt face, calibre, contour and trigger."],
-    ["We price it by hand", "Your quotation arrives in your client space."],
+    ["Get your quote", "Your quotation arrives in your client space."],
   ],
   actions: [
-    ["Choose your action", "Nine actions from five makers."],
+    ["Choose your action", "IBI, American Rifle Company, HST, Terminus and Lone Peak Arms."],
     ["Set your options", "Length, hand, bolt face and finish."],
-    ["We price it by hand", "Your quotation arrives in your client space."],
+    ["Get your quote", "Your quotation arrives in your client space."],
   ],
   barrels: [
     ["Choose your barrel", "IBI, Lothar Walther or Proof Research."],
     ["Set your options", "Fit, rifle, calibre, contour, length, twist and muzzle."],
-    ["We price it by hand", "Your quotation arrives in your client space."],
+    ["Get your quote", "Your quotation arrives in your client space."],
   ],
   specials: [
     ["Choose a special", "Barreled actions on special."],
     ["Add your trigger", "TriggerTech or Timney, single or two stage."],
-    ["We price it by hand", "Your quotation arrives in your client space."],
+    ["Get your quote", "Your quotation arrives in your client space."],
   ],
   builds: [
     ["Choose your build", "A complete rifle around one of our partner chassis or stocks."],
     ["Set your options", "Stock, colour, barrel and trigger."],
-    ["We price it by hand", "Your quotation arrives in your client space."],
+    ["Get your quote", "Your quotation arrives in your client space."],
   ],
 };
 const PART_LABEL = ["Action", "Barrel", "Trigger"];
@@ -193,7 +193,7 @@ export function GoCustomCardBand({ card, index, price }: { card: GoCustomCard; i
         {doneId ? (
           <div className="gc-done" role="status">
             <strong>Quote request received · {doneId.slice(0, 8).toUpperCase()}</strong>
-            <p>We&rsquo;ll price it by hand and send the quotation to your client space.</p>
+            <p>Your quotation will be sent to your client space.</p>
             <Link className="hb-button is-red" href="/account">
               Open my client space
             </Link>

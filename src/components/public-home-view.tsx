@@ -99,46 +99,48 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
   );
 }
 
-/** Figma 346:585. Three placeholders only. Old article text stays off this band. */
-const PLACEHOLDER_NEWS = [
-  { id: "article-one", name: "Article one — being written", slot: "Article one photo" },
-  { id: "article-two", name: "Article two — being written", slot: "Article two photo" },
-  { id: "article-three", name: "Article three — being written", slot: "Article three photo" },
-] as const;
-
-function NewsBlock() {
-  const [lead, ...stacked] = PLACEHOLDER_NEWS;
+/** Figma 346:585: one lead + a stack. Shows the published articles (newest first); nothing is invented when fewer than three exist. */
+function NewsBlock({ articles }: { articles: readonly Article[] }) {
+  const [lead, ...stacked] = articles.slice(0, 3);
+  if (!lead) return null;
+  const dateOf = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
   return (
     <section className="public-section home-news" aria-labelledby="home-news-title">
       <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>
       <div className="home-news-grid">
         <article className="home-news-lead">
-          <ImageWell image={{ src: null, alt: lead.slot, width: 1600, height: 900 }} className="home-news-lead-photo" />
-          <p>COMING</p>
-          <h3>{lead.name}</h3>
-          <p>Copy still to come.</p>
+          <Link href={`/news/${lead.slug}`}>
+            <ImageWell image={{ src: lead.image || null, alt: lead.name, width: 1600, height: 900 }} className="home-news-lead-photo" />
+            <p>{dateOf(lead.publishedAt)}</p>
+            <h3>{lead.name}</h3>
+            <p>{lead.description}</p>
+          </Link>
         </article>
-        <ul className="home-news-stack">
-          {stacked.map((article) => (
-            <li key={article.id}>
-              <article>
-                <ImageWell image={{ src: null, alt: article.slot, width: 800, height: 534 }} className="home-news-thumb" />
-                <span>
-                  <p>COMING</p>
-                  <h3>{article.name}</h3>
-                  <p>Copy still to come.</p>
-                </span>
-              </article>
-            </li>
-          ))}
-        </ul>
+        {stacked.length > 0 && (
+          <ul className="home-news-stack">
+            {stacked.map((article) => (
+              <li key={article.slug}>
+                <article>
+                  <Link href={`/news/${article.slug}`}>
+                    <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
+                    <span>
+                      <p>{dateOf(article.publishedAt)}</p>
+                      <h3>{article.name}</h3>
+                      <p>{article.description}</p>
+                    </span>
+                  </Link>
+                </article>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
 }
 
 export function PublicHomeView({ articles = [] }: { articles?: readonly Article[] }) {
-  void articles;
   return (
     <div className="public-home hf">
       <SiteHeader overlay />
@@ -221,7 +223,7 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
         <HomeGoCustomBand />
         <HomeFeatureHotspots />
 
-        <NewsBlock />
+        <NewsBlock articles={articles} />
 
         <section className="hf-contact" aria-labelledby="hf-contact-title">
           <div className="hf-contact-copy">

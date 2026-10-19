@@ -46,7 +46,7 @@ describe("configurator company-2 price", () => {
   it("leaves Coming Soon on", () => {
     assert.equal(COMING_SOON_ONLY, true);
     assert.equal(CN_QUOTE_COMPANY_ID, 2);
-    assert.equal(CPQ_PRICE_HOLD, "Priced by hand");
+    assert.equal(CPQ_PRICE_HOLD, "Price on request");
     assert.deepEqual(matrixDefaultCodes(), [
       "FS1-UMC-BLK",
       "FS1-UMC-TIM",

@@ -260,7 +260,6 @@ export function KrosegHouse({ brand }: { brand: Brand }) {
           {MODELS.map((model) => (
             <div key={model.id} id={model.id} className="kh-model">
               <h3>{model.label}</h3>
-              <p>PRICE TBC</p>
               <PhotoCarousel slides={model.photos} label={`Kroseg ${model.label} photos`} />
             </div>
           ))}

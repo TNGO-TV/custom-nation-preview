@@ -1,5 +1,5 @@
 /** Coming Soon is on. Logged-out visitors see the wall on every public page, including the homepage. */
-export const COMING_SOON_ONLY = true;
+export const COMING_SOON_ONLY = false;
 /**
  * Workers.dev preview builds set VITE_CN_PREVIEW=1. Production builds leave it unset,
  * so this stays false and the wall stays up. Preview pages stay noindex.

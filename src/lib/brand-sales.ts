@@ -51,7 +51,6 @@ const grayboeModels: Record<string, string> = {
   halo: "Halo",
   phoenix: "Phoenix 2",
   core: "Core",
-  eagle: "Eagle",
   trekker: "Trekker",
 };
 
@@ -144,7 +143,7 @@ export const brandSales: Record<string, BrandSales> = {
       { slug: "grayboe-flagstaff", name: "Flagstaff", image: "/images/brand-photography/grayboe/flagstaff-hero.jpg" },
       { slug: "grayboe-phoenix-2", name: "Phoenix 2", image: "/images/brand-photography/grayboe/phoenix-hero.jpg" },
       { slug: "grayboe-halo", name: "Halo", image: "/images/brand-photography/grayboe/halo-hero.jpg" },
-      { slug: "grayboe-core", name: "The Core", image: "/images/brand-photography/grayboe/eagle-hero.jpg" },
+      { slug: "grayboe-core", name: "The Core", image: "/images/brand-photography/grayboe/core-kodiak.jpg" },
     ],
     cta: { label: "Build on a Grayboe", href: "/customise?lock=grayboe" },
     captionFor: (src, fallback) => modelCaption(grayboeModels, src, fallback || "Grayboe"),
@@ -153,7 +152,7 @@ export const brandSales: Record<string, BrandSales> = {
       { src: "/images/brand-photography/grayboe/halo-hero.jpg", caption: "Halo" },
       { src: "/images/brand-photography/grayboe/flagstaff-hero.jpg", caption: "Flagstaff" },
       { src: "/images/brand-photography/grayboe/phoenix-hero.jpg", caption: "Phoenix 2" },
-      { src: "/images/brand-photography/grayboe/eagle-hero.jpg", caption: "Core" },
+      { src: "/images/brand-photography/grayboe/core-carbon.jpg", caption: "Core" },
     ],
   },
   "international-barrels": {

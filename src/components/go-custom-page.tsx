@@ -24,11 +24,11 @@ import {
 
 /** Neutral hero per page (no single brand's logo across a multi-brand page). */
 const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
-  "barreled-actions": { src: "/images/brand-photography/grayboe/eagle-field-c.jpg", alt: "Hunter shouldering a precision rifle in the forest" },
+  "barreled-actions": { src: "/images/brand-photography/grayboe/flagstaff-field-c.jpg", alt: "Shooter prone behind a precision rifle on a pack" },
   actions: { src: "/images/brand-photography/grayboe/flagstaff-field-a.jpg", alt: "Shooter prone on a rock behind a suppressed precision rifle" },
   barrels: { src: "/images/brand-photography/grayboe/halo-field-d.jpg", alt: "Shooter kneeling behind a tripod-mounted rifle in the snow" },
   specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
-  builds: { src: "/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg", alt: "A complete rifle on a Grayboe Eagle stock in the field" },
+  builds: { src: "/images/brand-photography/grayboe/phoenix-field-c.jpg", alt: "A complete rifle on a Grayboe Phoenix 2 stock, on the range" },
 };
 export const GO_CUSTOM_HERO = HERO;
 const WHATSAPP = "https://wa.me/27839224211";

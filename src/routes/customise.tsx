@@ -10,7 +10,7 @@ export const Route = createFileRoute("/customise")({
       "Build Your Rifle | Custom Nation",
       "Build a custom precision rifle. Stock, action, barrel, trigger. A quote is not an order.",
       "/customise",
-      { image: "https://customnation.co.za/images/brand-photography/grayboe/eagle-lifestyle-0G7A2874.jpg" },
+      { image: "https://customnation.co.za/images/brand-photography/grayboe/flagstaff-field-d.jpg" },
     ),
   component: CustomisePage,
 });

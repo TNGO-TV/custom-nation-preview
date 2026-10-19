@@ -252,12 +252,14 @@ export function HouseHotspots({ slugs }: { slugs: readonly string[] }) {
   return <section className="hb-hotspots" aria-label="Featured">{banners.map((b) => <HotspotBannerView key={b.slug} banner={b} />)}</section>;
 }
 
+/** Figma field galleries are three square, FILL-cropped tiles (MDT 106:222), whatever the photo's own shape. */
 export function FieldGallery({ images }: { images: readonly HouseImg[] }) {
   if (!images.length) return null;
+  const tiles = images.map((img) => ({ ...img, fit: "cover" as const }));
   return (
     <section className="hb-field" aria-labelledby="hb-field-heading">
       <h2 id="hb-field-heading">IN THE FIELD ACROSS THE WORLD</h2>
-      <TileRow tiles={images} cols={3} ratio="1 / 1" />
+      <TileRow tiles={tiles} cols={3} ratio="1 / 1" />
     </section>
   );
 }

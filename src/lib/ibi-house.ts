@@ -102,15 +102,6 @@ export const ibiHmbTactical = {
         "Silicon chrome firing pin spring and replaceable bolt handles.",
       ],
     },
-    {
-      label: "Additional Hardware",
-      items: [
-        "Notched feed ramp for long loading.",
-        "Side bolt stop.",
-        "Hard anodized 20 MOA rail (includes four 8-40 Torx screws).",
-        "Pinned recoil lug included.",
-      ],
-    },
   ],
 };
 

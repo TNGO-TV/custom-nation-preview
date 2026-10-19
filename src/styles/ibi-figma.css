@@ -12,7 +12,8 @@
 .ib-logos img[alt="Tikka"], .ib-logos img[alt="Ruger"] { height: 72px; }
 
 /* Barrels */
-.ib-barrels { background: var(--hb-light); padding: 96px var(--hb-pad); }
+/* White band like the other option/spec bands, so the barrel cut-out sits on the page, not in a box (Jonathan, 19 Oct 2026). */
+.ib-barrels { background: #fff; padding: 96px var(--hb-pad); }
 .ib-barrels-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px 64px; align-items: center; margin-bottom: 16px; }
 .ib-barrels-copy .hb-bar-heading { margin: 0 0 20px; }
 .hb-page .ib-barrels-copy p { margin: 0 0 16px; font-size: 16px; line-height: 1.65; color: var(--hb-muted); text-align: justify; hyphens: auto; }

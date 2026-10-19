@@ -50,7 +50,7 @@ const models: Record<string, string> = {
   "grayboe-flagstaff": "/images/brand-photography/grayboe/flagstaff-hero.jpg",
   "grayboe-halo": "/images/brand-photography/grayboe/halo-hero.jpg",
   "grayboe-phoenix-2": "/images/brand-photography/grayboe/phoenix-hero.jpg",
-  "grayboe-core": "/images/brand-photography/grayboe/eagle-hero.jpg",
+  "grayboe-core": "/images/brand-photography/grayboe/core-kodiak.jpg",
   "kroseg-hunter": "/images/configurator/hy-01-kroseg-precision-hunter.png",
   "kroseg-competition": "/images/configurator/hy-02-kroseg-precision-competition.png",
   "kroseg-tactical": "/images/configurator/hy-03-kroseg-precision-tactical.png",

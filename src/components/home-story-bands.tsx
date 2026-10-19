@@ -203,7 +203,7 @@ export function HomeSaUsaBand() {
 const CONFIGURATOR_STEPS = [
   { label: "Stock", line: "Chassis or stock", src: "/images/configurator/md-01-co3-elite-chassis-black.png", alt: "MDT ACC Elite chassis, black" },
   { label: "Action", line: "The heart of the rifle", src: "/images/configurator/am-01-american-rifle-company-coup-de-grace.png", alt: "American Rifle Company Coup de Grâce action" },
-  { label: "Barrel", line: "Calibre, contour, length", src: "/images/brand-photography/barrels/go-custom-ibi-stainless-barrels.jpg", alt: "IBI stainless steel barrels" },
+  { label: "Barrel", line: "Calibre, contour, length", src: "/images/brand-photography/international-barrels/rimfire-prefit.jpg", alt: "IBI rimfire prefit barrel" },
   { label: "Trigger", line: "Single or two stage", src: "/images/configurator/tm-03-triggertech-diamond.png", alt: "TriggerTech Diamond trigger" },
   { label: "Glass", line: "Optics and accessories", src: "/images/configurator/falcon-s40i.png", alt: "Falcon S40i riflescope" },
 ] as const;

@@ -48,9 +48,9 @@ const UMC_SLIDES: HouseImg[] = [
 ];
 
 const FIELD: HouseImg[] = [
-  { src: "/images/brand-photography/grayboe/eagle-detail-a.jpg", alt: "Grayboe in the field" },
-  { src: "/images/brand-photography/grayboe/eagle-detail-b.jpg", alt: "Grayboe in the field" },
-  { src: "/images/brand-photography/grayboe/eagle-detail-c.jpg", alt: "Grayboe in the field" },
+  { src: "/images/brand-photography/grayboe/flagstaff-field-b.jpg", alt: "Grayboe Flagstaff in the field" },
+  { src: "/images/brand-photography/grayboe/halo-field-b.jpg", alt: "Grayboe Halo in the field" },
+  { src: "/images/brand-photography/grayboe/phoenix-field-b.jpg", alt: "Grayboe Phoenix 2 on the range" },
 ];
 
 function videoId(url: string) {

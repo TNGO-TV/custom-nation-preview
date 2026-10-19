@@ -213,7 +213,7 @@ export const GO_CUSTOM_CARDS: GoCustomCard[] = [
   {
     id: "ibi-deuce", kind: "actions", brand: "IBI Precision Systems", title: "IBI Deuce 2.0",
     blurb: "The full-size 22LR action, Remington 700 compatible, with a three-lug 60-degree bolt and AICS-pattern rimfire magazines.",
-    image: "/images/ibi/deuce-2-0-nitride.png", parts: [part("IBI Deuce 2.0")], href: "/brands/international-barrels#deuce-2-0",
+    image: "/images/ibi/deuce-nitride.png", parts: [part("IBI Deuce 2.0")], href: "/brands/international-barrels#deuce-2-0",
     groups: [{ title: "Options", part: 0, fields: [finish] }],
   },
   {

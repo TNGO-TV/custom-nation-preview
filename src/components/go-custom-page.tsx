@@ -24,9 +24,9 @@ import {
 
 /** Neutral hero per page (no single brand's logo across a multi-brand page). */
 const HERO: Record<GoCustomKind, { src: string; alt: string }> = {
-  "barreled-actions": { src: "/images/heroes/gc-barreled-actions-hero.jpg", alt: "Hardy precision rifle on a bipod, studio light" },
+  "barreled-actions": { src: "/images/brand-photography/grayboe/eagle-field-c.jpg", alt: "Hunter shouldering a precision rifle in the forest" },
   actions: { src: "/images/brand-photography/grayboe/flagstaff-field-a.jpg", alt: "Shooter prone on a rock behind a suppressed precision rifle" },
-  barrels: { src: "/images/heroes/gc-barrels-hero.jpg", alt: "Row of fluted precision rifle barrels" },
+  barrels: { src: "/images/brand-photography/grayboe/halo-field-d.jpg", alt: "Shooter kneeling behind a tripod-mounted rifle in the snow" },
   specials: { src: "/images/heroes/specials-hero-rock.jpg", alt: "Hardy Project X rifle on a bipod against a rock outcrop" },
   builds: { src: "/images/brand-photography/grayboe/grayboe-eagle-field-custom-nation.jpg", alt: "A complete rifle on a Grayboe Eagle stock in the field" },
 };

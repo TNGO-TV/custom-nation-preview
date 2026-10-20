@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
+import { formatRand, setUsaQuoteDraft, useUsaQuoteDraft } from "@/lib/usa-quote-draft";
 
 /** SA–USA "send us a link" form. Goes through the general enquiry inbox (/api/enquiries) as an SA–USA request. */
 export function UsaLinkForm() {
@@ -10,6 +11,7 @@ export function UsaLinkForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
+  const draft = useUsaQuoteDraft();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,13 +27,20 @@ export function UsaLinkForm() {
       setStatus("idle");
       return;
     }
+    const productLine = draft
+      ? `Product: ${[draft.brand, draft.name].filter(Boolean).join(" ")}${draft.code ? ` (${draft.source === "rig" ? "RIG" : "CN"} ${draft.code})` : ""}${
+          draft.priceZar ? ` — shown ${formatRand(draft.priceZar)} indicative` : ""
+        }`
+      : "";
     const body = {
       id,
       name: user.name,
       email: user.email,
       phone: user.phone,
-      subject: "SA–USA: quote from a link",
-      message: [`Product link: ${link}`, `Quantity: ${quantity}`, note ? `Note: ${note}` : ""].filter(Boolean).join("\n"),
+      subject: draft ? "SA–USA: quote from search" : "SA–USA: quote from a link",
+      message: [productLine, link ? `Product link: ${link}` : "", `Quantity: ${quantity}`, note ? `Note: ${note}` : ""]
+        .filter(Boolean)
+        .join("\n"),
       website: String(data.get("website") || ""),
       consent: true,
     };
@@ -45,6 +54,7 @@ export function UsaLinkForm() {
       if (!response.ok) throw new Error(payload.error || "Your request could not be sent. Please try again.");
       setReference(payload.id || id);
       setStatus("sent");
+      setUsaQuoteDraft(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Your request could not be sent. Please try again.");
       setStatus("error");
@@ -69,9 +79,21 @@ export function UsaLinkForm() {
           {error}
         </p>
       ) : null}
+      {draft ? (
+        <div className="usa-draft is-full" aria-live="polite">
+          <p className="usa-draft-label">Quote for</p>
+          <p className="usa-draft-name">
+            {[draft.brand, draft.name].filter(Boolean).join(" ")}
+            {draft.priceZar ? <span> · {formatRand(draft.priceZar)} indicative</span> : null}
+          </p>
+          <button type="button" className="usa-draft-clear" onClick={() => setUsaQuoteDraft(null)}>
+            Remove
+          </button>
+        </div>
+      ) : null}
       <label className="usa-field is-full">
-        <span>Product link</span>
-        <input name="link" type="url" inputMode="url" placeholder="https://…" required maxLength={1000} />
+        <span>{draft ? "Product link (optional)" : "Product link"}</span>
+        <input name="link" type="url" inputMode="url" placeholder="https://…" required={!draft} maxLength={1000} />
       </label>
       <label className="usa-field">
         <span>Quantity</span>

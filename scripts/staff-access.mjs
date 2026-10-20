@@ -126,6 +126,8 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/api/public/content' && request.method === 'GET') return null;
   // Curated /usa sales prices. Seed codes only; the handler fail-closes without Books.
   if (path === '/api/usa/prices' && request.method === 'GET') return null;
+  // SA–USA live search: RIG public search plus our own catalogue; one rand figure at most, rate limited in the handler.
+  if (path === '/api/usa/search' && request.method === 'GET') return null;
   // Go Custom cards: one "From" total per card for shoppers (no price build-up).
   if (path === '/api/go-custom/prices' && request.method === 'GET') return null;
   // One indicative landed-cost total for the public calculator. The rate card itself stays staff-only (/api/usa/rates).

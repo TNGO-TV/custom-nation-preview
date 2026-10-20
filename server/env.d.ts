@@ -14,6 +14,10 @@ declare namespace Cloudflare {
     NOTION_TOKEN?: string;
     /** Optional override of the Custom Nation Articles database id. */
     NOTION_CN_ARTICLES_DATABASE?: string;
+    /** RIG (Tervory AI) search host; defaults to https://rig.tervory.com. */
+    RIG_URL?: string;
+    /** RIG public shop key for Custom Nation (a shop identifier, not a secret). */
+    RIG_PUBLIC_KEY?: string;
     // QBO_* secrets may still exist on the Worker until deleted in the dashboard.
   }
 }

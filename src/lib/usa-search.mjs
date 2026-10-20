@@ -149,3 +149,39 @@ export function mergeUsaSearch(cn, rig, limit = 18) {
   }
   return results;
 }
+
+/**
+ * RIG /v1/rig/graph/{id} body → one centre product and its "parts that fit", grouped by role.
+ * @param {any} body
+ */
+export function normaliseRigGraph(body) {
+  const centre = body && body.centre ? normaliseRigResults({ results: [body.centre] }).results[0] || null : null;
+  const branches = body && Array.isArray(body.branches) ? body.branches : [];
+  /** @type {{ role: string, products: UsaSearchResult[] }[]} */
+  const groups = [];
+  for (const branch of branches) {
+    const role = text(branch && branch.role) || text(branch && branch.category);
+    const products = normaliseRigResults({ results: branch && branch.products }).results;
+    if (!role || products.length === 0) continue;
+    groups.push({ role, products });
+  }
+  return { centre, groups };
+}
+
+/**
+ * RIG /v1/rig/setups body → the ids RIG picks by default, one per role.
+ * @param {any} body
+ */
+export function rigDefaultPicks(body) {
+  const setups = body && Array.isArray(body.setups) ? body.setups : [];
+  const first = setups[0];
+  const parts = first && Array.isArray(first.parts) ? first.parts : [];
+  /** @type {Record<string, string>} */
+  const picks = {};
+  for (const part of parts) {
+    const role = text(part && part.role);
+    const id = text(part && part.product && part.product.id);
+    if (role && id) picks[role] = `rig:${id}`;
+  }
+  return picks;
+}

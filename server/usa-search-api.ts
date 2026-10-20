@@ -6,7 +6,7 @@
  */
 import { handleUsaPricesApi } from "./usa-prices-api";
 import { clientIp, hit, RateLimitError } from "./rate-limit";
-import { mergeUsaSearch, normaliseRigResults, searchCnCatalogue, text } from "../src/lib/usa-search.mjs";
+import { mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue, text } from "../src/lib/usa-search.mjs";
 
 const RIG_URL_DEFAULT = "https://rig.tervory.com";
 const RIG_KEY_DEFAULT = "rk_pub_customnation";
@@ -31,6 +31,42 @@ const json = (status: number, body: unknown) =>
     status,
     headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
   });
+
+function rigBase(env: RigEnv) {
+  return (text(env.RIG_URL) || RIG_URL_DEFAULT).replace(/\/+$/, "");
+}
+
+function rigHeaders(env: RigEnv, json = false): Record<string, string> {
+  const headers: Record<string, string> = { accept: "application/json", "x-rig-key": text(env.RIG_PUBLIC_KEY) || RIG_KEY_DEFAULT };
+  if (json) headers["content-type"] = "application/json";
+  return headers;
+}
+
+async function rigFetch(url: string, env: RigEnv, init: RequestInit = {}, ms = 5000): Promise<unknown | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal, headers: { ...rigHeaders(env, Boolean(init.body)), ...(init.headers as Record<string, string> | undefined) } });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Parts that fit one RIG product, with RIG's own default pick per role. */
+async function rigSetup(id: string, env: RigEnv) {
+  const base = rigBase(env);
+  const [graph, setups] = await Promise.all([
+    rigFetch(`${base}/v1/rig/graph/${encodeURIComponent(id)}`, env),
+    rigFetch(`${base}/v1/rig/setups`, env, { method: "POST", body: JSON.stringify({ product_id: id }) }),
+  ]);
+  if (!graph) return null;
+  const shaped = normaliseRigGraph(graph) as { centre: UsaSearchResult | null; groups: { role: string; products: UsaSearchResult[] }[] };
+  return { ...shaped, picks: rigDefaultPicks(setups) as Record<string, string> };
+}
 
 async function searchRig(q: string, env: RigEnv): Promise<{ results: UsaSearchResult[]; exact: boolean | null; message: string }> {
   const base = (text(env.RIG_URL) || RIG_URL_DEFAULT).replace(/\/+$/, "");
@@ -64,6 +100,21 @@ async function cnCatalogue(request: Request): Promise<unknown[]> {
   } catch {
     return catalogueCache?.items || [];
   }
+}
+
+export async function handleUsaSetupApi(request: Request, db: D1Database, env: RigEnv): Promise<Response> {
+  if (request.method !== "GET") return json(405, { ok: false, error: "Method not allowed." });
+  try {
+    await hit(db, `usa-setup-ip:${clientIp(request)}`, 300, 3600);
+  } catch (error) {
+    if (error instanceof RateLimitError) return json(429, { ok: false, error: "Too many requests. Please try again shortly." });
+    throw error;
+  }
+  const id = text(new URL(request.url).searchParams.get("id")).slice(0, 120);
+  if (!id.startsWith("rig:")) return json(200, { ok: true, centre: null, groups: [], picks: {} });
+  const setup = await rigSetup(id.slice(4), env);
+  if (!setup || !setup.centre) return json(404, { ok: false, error: "No such product." });
+  return json(200, { ok: true, ...setup });
 }
 
 export async function handleUsaSearchApi(request: Request, db: D1Database, env: RigEnv): Promise<Response> {

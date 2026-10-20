@@ -19,7 +19,7 @@ import { handleClientAuthApi } from "../client-auth-api";
 import { handleCrmApi } from "../crm-api";
 import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
-import { handleUsaSearchApi } from "../usa-search-api";
+import { handleUsaSearchApi, handleUsaSetupApi } from "../usa-search-api";
 import { handleGoCustomPricesApi } from "../go-custom-api";
 import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
@@ -201,6 +201,9 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     if (path === "/api/usa/search") {
       return handleUsaSearchApi(request, env.DB, env);
+    }
+    if (path === "/api/usa/setup") {
+      return handleUsaSetupApi(request, env.DB, env);
     }
     if (path === "/api/go-custom/prices") {
       return handleGoCustomPricesApi(request);

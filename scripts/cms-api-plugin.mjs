@@ -5,7 +5,23 @@ import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices.mjs";
 import { readDevUsaPrices } from "./usa-prices-dev.mjs";
-import { mergeUsaSearch, normaliseRigResults, searchCnCatalogue } from "../src/lib/usa-search.mjs";
+import { mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue } from "../src/lib/usa-search.mjs";
+
+/** Dev mirror of server/usa-search-api.ts (setup): RIG graph + default picks. */
+async function handleDevUsaSetup(req) {
+  const id = String(new URL(req.url || "/", "http://localhost").searchParams.get("id") || "").trim().slice(0, 120);
+  if (!id.startsWith("rig:")) return { status: 200, body: { ok: true, centre: null, groups: [], picks: {} } };
+  const rigBase = (process.env.RIG_URL || "https://rig.tervory.com").replace(/\/+$/, "");
+  const headers = { accept: "application/json", "x-rig-key": process.env.RIG_PUBLIC_KEY || "rk_pub_customnation" };
+  const rid = id.slice(4);
+  const get = (url, init) => fetch(url, { ...init, headers: { ...headers, ...(init && init.body ? { "content-type": "application/json" } : {}) }, signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [graph, setups] = await Promise.all([
+    get(`${rigBase}/v1/rig/graph/${encodeURIComponent(rid)}`),
+    get(`${rigBase}/v1/rig/setups`, { method: "POST", body: JSON.stringify({ product_id: rid }) }),
+  ]);
+  if (!graph) return { status: 404, body: { ok: false, error: "No such product." } };
+  return { status: 200, body: { ok: true, ...normaliseRigGraph(graph), picks: rigDefaultPicks(setups) } };
+}
 
 /** Dev mirror of server/usa-search-api.ts: RIG public search + the local price read. */
 async function handleDevUsaSearch(req) {
@@ -1650,6 +1666,10 @@ export function cmsApiPlugin() {
                   error: "Live prices are unavailable.",
                 }),
               );
+            return;
+          }
+          if (path === "/api/usa/setup") {
+            handleDevUsaSetup(req).then((result) => send(res, result.status, result.body));
             return;
           }
           if (path === "/api/usa/search") {

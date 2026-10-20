@@ -1,5 +1,5 @@
 /* SA–USA — Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)" */
-.usa-band { padding: 96px var(--hb-pad); background: var(--hb-light); display: grid; gap: 28px; }
+.usa-band { padding: 96px var(--hb-pad); background: var(--hb-light); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .usa-band.is-white { background: #fff; }
 .usa-band.is-dark { background: #1b1e1a; color: var(--hb-cream); }
 .usa-lead-copy { margin: 0; max-width: 62ch; color: var(--hb-muted); font-size: 18px; line-height: 1.6; }
@@ -17,12 +17,12 @@
 .usa-copy { display: grid; gap: 16px; max-width: 70ch; }
 .usa-copy strong { color: var(--hb-ink); }
 .usa-copy p { margin: 0; color: var(--hb-muted); font-size: 18px; line-height: 1.65; }
-.usa-statement { margin: 8px 0 0; font-family: var(--hb-display); font-size: clamp(30px, 4.4vw, 54px); line-height: 1; text-transform: uppercase; color: var(--hb-ink); max-width: 22ch; }
-.usa-statement strong { color: var(--hb-red); font-weight: inherit; }
+.hb-page.usa-page .usa-statement { margin: 0 0 8px; font-family: var(--hb-display); font-weight: 700; font-size: clamp(30px, 4.4vw, 54px); line-height: 1; text-transform: uppercase; color: var(--hb-ink); max-width: 26ch; }
+.hb-page.usa-page .usa-statement strong { color: var(--hb-red); font-weight: inherit; }
 .usa-search { display: grid; gap: 18px; max-width: 1180px; }
 .usa-search-bar { display: flex; align-items: center; gap: 14px; padding: 9px 9px 9px 22px; background: #fff; color: var(--hb-ink); }
 .usa-search-icon { font-size: 20px; color: var(--hb-muted); }
-.usa-search-input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 18px; color: var(--hb-ink); padding: 10px 0; outline: none; }
+.usa-search-input { flex: 1 1 0; width: 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 18px; color: var(--hb-ink); padding: 10px 0; outline: none; }
 .usa-search-input::placeholder { color: #8a8f86; }
 .usa-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .usa-search-button { background: var(--hb-red); color: #fff; padding: 14px 24px; font-weight: 700; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
@@ -56,7 +56,54 @@
 .usa-consent { font-size: 13px; color: var(--hb-muted); line-height: 1.5; }
 .usa-link-actions { display: flex; }
 .usa-link-card .notice { grid-column: 1 / -1; }
+
+/* RIG band: head row, quick searches, setup panel, facts (20 Oct 2026) */
+.usa-rig-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 48px; align-items: end; max-width: 1180px; }
+.usa-rig-head .usa-eyebrow { margin-bottom: 18px; }
+.usa-quick { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.usa-quick button { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-cream); background: transparent; border: 1px solid #4a4f48; padding: 8px 14px; cursor: pointer; }
+.usa-quick button:hover, .usa-quick button.is-on { border-color: var(--hb-red); background: var(--hb-red); }
+.usa-result.is-open { outline: 2px solid var(--hb-red); outline-offset: 0; }
+.usa-result-actions { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; align-self: end; }
+.usa-result-actions .usa-result-cta { margin-top: 0; align-self: auto; }
+.usa-result-link { font: inherit; font-size: 13px; font-weight: 600; color: var(--hb-cream); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.usa-setup { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "head sum" "groups sum"; gap: 24px 32px; background: #262a25; border-top: 3px solid var(--hb-red); padding: 28px; max-width: 1180px; }
+.usa-setup-head { grid-area: head; display: grid; gap: 8px; }
+.usa-setup-title { margin: 0; font-family: var(--hb-display); font-size: 34px; line-height: 1; text-transform: uppercase; color: var(--hb-cream); }
+.usa-setup-lead { margin: 0; max-width: 60ch; color: var(--hb-muted-dark); font-size: 14px; line-height: 1.55; }
+.usa-setup-groups { grid-area: groups; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.usa-setup-group h4 { margin: 0 0 8px; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-muted-dark); }
+.usa-setup-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.usa-part { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "brand price"; column-gap: 12px; text-align: left; font: inherit; color: var(--hb-cream); background: #1b1e1a; border: 1px solid #3a3f38; padding: 10px 12px; cursor: pointer; }
+.usa-part:hover { border-color: #6a6f68; }
+.usa-part.is-on { border-color: var(--hb-red); box-shadow: inset 3px 0 0 var(--hb-red); }
+.usa-part-name { grid-area: name; font-weight: 600; font-size: 14px; }
+.usa-part-brand { grid-area: brand; font-size: 12px; color: var(--hb-muted-dark); }
+.usa-part-price { grid-area: price; align-self: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.usa-setup-sum { grid-area: sum; align-self: start; position: sticky; top: 24px; background: #1b1e1a; padding: 20px; display: grid; gap: 14px; }
+.usa-setup-sum ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.usa-setup-sum li { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--hb-cream); border-bottom: 1px solid #2f332e; padding-bottom: 8px; }
+.usa-setup-sum li strong { font-weight: 600; white-space: nowrap; }
+.usa-setup-total { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--hb-cream); }
+.usa-setup-total span { font-size: 12px; color: var(--hb-muted-dark); }
+.usa-setup-total strong { font-size: 24px; font-weight: 600; }
+.usa-setup-sum .hb-button { justify-self: stretch; text-align: center; }
+.usa-why { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; }
+.usa-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
+.usa-facts li { background: #fff; border-top: 3px solid var(--hb-red); padding: 22px 20px; display: grid; gap: 10px; }
+.usa-facts strong { font-family: var(--hb-display); font-size: 28px; line-height: 1; text-transform: uppercase; color: var(--hb-ink); }
+.usa-facts span { font-size: 14px; line-height: 1.5; color: var(--hb-muted); }
+.usa-draft-parts { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; grid-column: 1; font-size: 13px; color: var(--hb-ink); }
+.usa-draft-parts li span { display: inline-block; min-width: 9ch; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-muted); }
+.usa-draft-parts li em { font-style: normal; color: var(--hb-muted); }
+.usa-draft-parts li.is-total { margin-top: 4px; font-weight: 600; }
+
 @media (max-width: 960px) {
+  .usa-rig-head, .usa-why { grid-template-columns: minmax(0, 1fr); }
+  .usa-setup { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "groups" "sum"; padding: 20px 16px; }
+  .usa-setup-groups { grid-template-columns: minmax(0, 1fr); }
+  .usa-setup-sum { position: static; }
+  .usa-facts { grid-template-columns: minmax(0, 1fr); }
   .usa-band { padding: 56px 16px; }
   .usa-steps, .usa-steps.is-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .usa-results { grid-template-columns: minmax(0, 1fr); }

@@ -3,19 +3,15 @@ import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/compone
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { UsaLinkForm } from "@/components/usa-link-form";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
+import { UsaSearch } from "@/components/usa-search";
 
-/** SA–USA, rebuilt from Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)". Quote only: no prices, no rates, no formula. */
+/** SA–USA, rebuilt from Figma "SA–USA • Desktop — DESIGN (13 Oct 2026)". Live search (RIG + our catalogue); one rand figure at most, no rates, no formula. */
 const STEPS = [
   { title: "Search it", body: "" },
   { title: "We quote it", body: "" },
   { title: "You confirm the order", body: "" },
 ];
 
-const SETUPS = [
-  { name: "Essential", items: [["Pistol", "Staccato P"], ["Red dot", "Holosun 507C X2"], ["Holster", "Kydex OWB, red-dot cut"]] },
-  { name: "Duty", items: [["Pistol", "Staccato P"], ["Red dot", "Trijicon RMR Type 2"], ["Holster", "Safariland 7360RDS"]] },
-  { name: "Competition", items: [["Pistol", "Staccato P"], ["Red dot", "Leupold DeltaPoint Pro"], ["Holster", "Competition holster"]] },
-];
 
 export function UsaBuyPage() {
   useHashScroll();
@@ -27,7 +23,7 @@ export function UsaBuyPage() {
           country="UNITED STATES → SOUTH AFRICA"
           title="SA – USA"
           tagline="Anything from the US, sourced and quoted for you"
-          cta={{ label: "Start searching", href: "/usa#coming-next" }}
+          cta={{ label: "Start searching", href: "/usa#search" }}
           image={{ src: "/images/usa/usa-hero-pof.jpg", alt: "POF USA rifle with a scope, resting against a muddy steel track" }}
         />
         <nav className="hb-index" aria-label="SA–USA">
@@ -37,7 +33,7 @@ export function UsaBuyPage() {
               <a href="#how-it-works">How it works</a>
             </li>
             <li>
-              <a href="#coming-next">Our search engine</a>
+              <a href="#search">Our search engine</a>
             </li>
             <li>
               <a href="#send-a-link">Send a link</a>
@@ -67,7 +63,7 @@ export function UsaBuyPage() {
           </div>
         </section>
 
-        <section className="usa-band is-dark" id="coming-next" aria-labelledby="usa-next-heading">
+        <section className="usa-band is-dark" id="search" aria-labelledby="usa-next-heading">
           <p className="usa-eyebrow">
             <EyebrowPipe /> Our search engine
           </p>
@@ -86,32 +82,7 @@ export function UsaBuyPage() {
               just have your dream weapon system, you will have it at the best price available. Worldwide.
             </p>
           </div>
-          <div className="usa-search-preview" aria-hidden="true">
-            <span>⌕</span>
-            <span className="usa-search-text">staccato p</span>
-            <span className="usa-search-button">Search</span>
-          </div>
-          <p className="usa-example-label">EXAMPLE · STACCATO P — 3 COMPLETE SETUPS</p>
-          <ul className="usa-setups">
-            {SETUPS.map((setup, index) => (
-              <li key={setup.name} className={setup.name === "Duty" ? "is-duty" : undefined}>
-                <p className="usa-setup-name">
-                  <span>{String(index + 1).padStart(2, "0")}</span> {setup.name}
-                </p>
-                <dl>
-                  {setup.items.map(([kind, item]) => (
-                    <div key={kind}>
-                      <dt>{kind}</dt>
-                      <dd>{item}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
-          <p className="usa-preview-tag">
-            <span>PREVIEW · EXAMPLE SETUPS</span> Powered by RIG
-          </p>
+          <UsaSearch />
         </section>
 
         <section className="usa-band is-white" id="how-it-works" aria-labelledby="usa-how-heading">

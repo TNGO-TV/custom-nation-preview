@@ -5,6 +5,29 @@ import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices.mjs";
 import { readDevUsaPrices } from "./usa-prices-dev.mjs";
+import { mergeUsaSearch, normaliseRigResults, searchCnCatalogue } from "../src/lib/usa-search.mjs";
+
+/** Dev mirror of server/usa-search-api.ts: RIG public search + the local price read. */
+async function handleDevUsaSearch(req) {
+  const q = String(new URL(req.url || "/", "http://localhost").searchParams.get("q") || "").trim().slice(0, 80);
+  if (q.length < 2) return { status: 400, body: { ok: false, error: "Type at least two characters." } };
+  const rigBase = (process.env.RIG_URL || "https://rig.tervory.com").replace(/\/+$/, "");
+  const rigKey = process.env.RIG_PUBLIC_KEY || "rk_pub_customnation";
+  const rig = await fetch(`${rigBase}/v1/rig/search?${new URLSearchParams({ q, limit: "12" })}`, {
+    headers: { accept: "application/json", "x-rig-key": rigKey },
+    signal: AbortSignal.timeout(5000),
+  })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((body) => normaliseRigResults(body))
+    .catch(() => ({ results: [], exact: null, message: "" }));
+  const prices = await readDevUsaPrices().catch(() => null);
+  const items = prices && prices.body && prices.body.ok && Array.isArray(prices.body.items) ? prices.body.items : [];
+  const cn = searchCnCatalogue(q, items);
+  return {
+    status: 200,
+    body: { ok: true, q, results: mergeUsaSearch(cn, rig.results), exactMatch: rig.exact, message: rig.message, sources: { rig: rig.results.length, customNation: cn.length } },
+  };
+}
 import { deliverUsaPoEmail, usaPoAddresses } from "../server/hostinger-mail.mjs";
 
 const PRIVATE_DIR = process.env.CUSTOM_NATION_DATA_DIR || join(process.cwd(), ".local-data");
@@ -1627,6 +1650,14 @@ export function cmsApiPlugin() {
                   error: "Live prices are unavailable.",
                 }),
               );
+            return;
+          }
+          if (path === "/api/usa/search") {
+            if ((req.method || "GET") !== "GET") {
+              send(res, 405, { ok: false, error: "Method not allowed." });
+              return;
+            }
+            handleDevUsaSearch(req).then((result) => send(res, result.status, result.body));
             return;
           }
           if (path === "/api/workspace") {

@@ -6,7 +6,9 @@
  */
 import { handleUsaPricesApi } from "./usa-prices-api";
 import { clientIp, hit, RateLimitError } from "./rate-limit";
-import { mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue, text } from "../src/lib/usa-search.mjs";
+import { applyLandedPricing, mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue, text } from "../src/lib/usa-search.mjs";
+import { liveCard } from "./landed-cost-api";
+import { publicLandedZar } from "../src/lib/landed-cost";
 
 const RIG_URL_DEFAULT = "https://rig.tervory.com";
 const RIG_KEY_DEFAULT = "rk_pub_customnation";
@@ -22,7 +24,19 @@ export type UsaSearchResult = {
   priceZar: number | null;
   indicative: boolean;
   code?: string;
+  attributes?: Record<string, string>;
+  stock?: { inStock: boolean | null; totalQuantity: number | null; distributors: number | null };
+  fflRequired?: boolean;
+  hazmat?: boolean;
+  /** Import rules: never priced on the public site. */
+  priceBlocked?: boolean;
 };
+
+/** USD → the one rounded public rand figure, with today's card. */
+async function landedConverter(db: D1Database): Promise<(usd: number) => number | null> {
+  const live = await liveCard(db);
+  return (usd: number) => publicLandedZar(usd, "other", live.card);
+}
 
 type RigEnv = { RIG_URL?: string; RIG_PUBLIC_KEY?: string };
 
@@ -112,8 +126,10 @@ export async function handleUsaSetupApi(request: Request, db: D1Database, env: R
   }
   const id = text(new URL(request.url).searchParams.get("id")).slice(0, 120);
   if (!id.startsWith("rig:")) return json(200, { ok: true, centre: null, groups: [], picks: {} });
-  const setup = await rigSetup(id.slice(4), env);
+  const [setup, toZar] = await Promise.all([rigSetup(id.slice(4), env), landedConverter(db)]);
   if (!setup || !setup.centre) return json(404, { ok: false, error: "No such product." });
+  applyLandedPricing([setup.centre], toZar);
+  for (const group of setup.groups) applyLandedPricing(group.products, toZar);
   return json(200, { ok: true, ...setup });
 }
 
@@ -128,7 +144,8 @@ export async function handleUsaSearchApi(request: Request, db: D1Database, env: 
   const q = text(new URL(request.url).searchParams.get("q")).slice(0, 80);
   if (q.length < 2) return json(400, { ok: false, error: "Type at least two characters." });
 
-  const [rig, catalogue] = await Promise.all([searchRig(q, env), cnCatalogue(request)]);
+  const [rig, catalogue, toZar] = await Promise.all([searchRig(q, env), cnCatalogue(request), landedConverter(db)]);
+  applyLandedPricing(rig.results, toZar);
   const cn = searchCnCatalogue(q, catalogue) as UsaSearchResult[];
   const results = mergeUsaSearch(cn, rig.results) as UsaSearchResult[];
 

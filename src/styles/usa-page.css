@@ -28,12 +28,18 @@
 .usa-search-button { background: var(--hb-red); color: #fff; padding: 14px 24px; font-weight: 700; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .usa-search-status { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--hb-muted-dark); }
 .usa-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 16px; }
-.usa-result { background: #262a25; border-top: 3px solid var(--hb-red); display: grid; grid-template-rows: auto 1fr; min-height: 100%; }
+.usa-result { background: #262a25; border-top: 3px solid var(--hb-red); display: flex; flex-direction: column; min-height: 100%; }
 .usa-result-media { display: block; aspect-ratio: 4 / 3; background: #fff; overflow: hidden; }
 .usa-result-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.usa-result-body { padding: 20px; display: grid; gap: 8px; grid-template-rows: auto auto auto 1fr; }
+.usa-result-body { padding: 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.usa-result-body > .usa-result-actions { margin-top: auto; padding-top: 10px; }
 .usa-result-meta { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-muted-dark); }
 .usa-result-name { margin: 0; font-family: var(--hb-display); font-size: 26px; line-height: 1; text-transform: uppercase; color: var(--hb-cream); }
+.usa-result-spec { margin: -2px 0 0; font-size: 13px; color: var(--hb-muted-dark); }
+.usa-result-stock { margin: 0; font-size: 12px; color: var(--hb-muted-dark); display: flex; align-items: center; gap: 8px; }
+.usa-result-stock::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #6a6f68; }
+.usa-result-stock.is-on { color: var(--hb-cream); }
+.usa-result-stock.is-on::before { background: #4caf6e; }
 .usa-result-price { margin: 4px 0 0; display: grid; gap: 2px; }
 .usa-result-price strong { font-size: 22px; color: var(--hb-cream); font-weight: 600; }
 .usa-result-price span { font-size: 12px; color: var(--hb-muted-dark); }
@@ -64,7 +70,7 @@
 .usa-quick button { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-cream); background: transparent; border: 1px solid #4a4f48; padding: 8px 14px; cursor: pointer; }
 .usa-quick button:hover, .usa-quick button.is-on { border-color: var(--hb-red); background: var(--hb-red); }
 .usa-result.is-open { outline: 2px solid var(--hb-red); outline-offset: 0; }
-.usa-result-actions { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; align-self: end; }
+.usa-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; align-self: end; }
 .usa-result-actions .usa-result-cta { margin-top: 0; align-self: auto; }
 .usa-result-link { font: inherit; font-size: 13px; font-weight: 600; color: var(--hb-cream); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .usa-setup { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "head sum" "groups sum"; gap: 24px 32px; background: #262a25; border-top: 3px solid var(--hb-red); padding: 28px; max-width: 1180px; }

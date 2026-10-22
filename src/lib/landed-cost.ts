@@ -35,37 +35,13 @@ export type LandedCostResult = {
   vatRefundDays: number;
 };
 
-export function landedCost(
-  usd: number,
-  origin: Origin,
-  card: LandedCostRates,
-): LandedCostResult {
-  const goods = Math.max(0, usd);
-  const fx = Math.max(0, card.usdZar);
-  const fobZar = goods * fx;
-  const customsPercent = origin === "eu" ? card.euCustomsPercent : card.otherCustomsPercent;
-  const customsZar = fobZar * (customsPercent / 100);
-  const adValoremZar = fobZar * (card.adValoremPercent / 100);
-  const freightZar = Math.max(0, card.freightUsd) * fx;
-  const clearanceZar = Math.max(0, card.clearanceZar);
-  const totalBeforeVatZar = fobZar + customsZar + adValoremZar + freightZar + clearanceZar;
-  const vatZar = totalBeforeVatZar * (card.vatPercent / 100);
-  const netZar = totalBeforeVatZar;
-  const sellZar = netZar * (1 + card.marginPercent / 100);
-  return {
-    origin,
-    usd: goods,
-    fobZar,
-    customsPercent,
-    customsZar,
-    adValoremZar,
-    freightZar,
-    clearanceZar,
-    totalBeforeVatZar,
-    vatZar,
-    cashZar: totalBeforeVatZar + vatZar,
-    netZar,
-    sellZar,
-    vatRefundDays: card.vatRefundDays,
-  };
+import { landedCost as landedCostJs, publicLandedZar as publicLandedZarJs } from "./landed-cost.mjs";
+
+export function landedCost(usd: number, origin: Origin, card: LandedCostRates): LandedCostResult {
+  return landedCostJs(usd, origin, card) as LandedCostResult;
+}
+
+/** One rounded public figure (R50 steps), or null when there is no USD price. */
+export function publicLandedZar(usd: number, origin: Origin, card: LandedCostRates): number | null {
+  return publicLandedZarJs(usd, origin, card) as number | null;
 }

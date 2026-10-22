@@ -5,7 +5,12 @@ import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices.mjs";
 import { readDevUsaPrices } from "./usa-prices-dev.mjs";
-import { mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue } from "../src/lib/usa-search.mjs";
+import { applyLandedPricing, mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue } from "../src/lib/usa-search.mjs";
+import { publicLandedZar } from "../src/lib/landed-cost.mjs";
+import landedRates from "../server/landed-cost-rates.json" with { type: "json" };
+
+/** Dev: static card, no live FX. */
+const devToZar = (usd) => publicLandedZar(usd, "other", landedRates);
 
 /** Dev mirror of server/usa-search-api.ts (setup): RIG graph + default picks. */
 async function handleDevUsaSetup(req) {
@@ -20,7 +25,10 @@ async function handleDevUsaSetup(req) {
     get(`${rigBase}/v1/rig/setups`, { method: "POST", body: JSON.stringify({ product_id: rid }) }),
   ]);
   if (!graph) return { status: 404, body: { ok: false, error: "No such product." } };
-  return { status: 200, body: { ok: true, ...normaliseRigGraph(graph), picks: rigDefaultPicks(setups) } };
+  const shaped = normaliseRigGraph(graph);
+  if (shaped.centre) applyLandedPricing([shaped.centre], devToZar);
+  for (const g of shaped.groups) applyLandedPricing(g.products, devToZar);
+  return { status: 200, body: { ok: true, ...shaped, picks: rigDefaultPicks(setups) } };
 }
 
 /** Dev mirror of server/usa-search-api.ts: RIG public search + the local price read. */
@@ -36,6 +44,7 @@ async function handleDevUsaSearch(req) {
     .then((r) => (r.ok ? r.json() : null))
     .then((body) => normaliseRigResults(body))
     .catch(() => ({ results: [], exact: null, message: "" }));
+  applyLandedPricing(rig.results, devToZar);
   const prices = await readDevUsaPrices().catch(() => null);
   const items = prices && prices.body && prices.body.ok && Array.isArray(prices.body.items) ? prices.body.items : [];
   const cn = searchCnCatalogue(q, items);

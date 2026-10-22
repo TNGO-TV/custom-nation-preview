@@ -1,7 +1,28 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { draftTotalZar, formatRand, productLabel, setUsaQuoteDraft, type UsaQuoteDraft, type UsaQuotePart } from "@/lib/usa-quote-draft";
 
-type Result = UsaQuoteDraft & { image: string | null; indicative: boolean };
+type Result = UsaQuoteDraft & {
+  image: string | null;
+  indicative: boolean;
+  attributes?: Record<string, string>;
+  stock?: { inStock: boolean | null; totalQuantity: number | null; distributors: number | null };
+  fflRequired?: boolean;
+  hazmat?: boolean;
+  priceBlocked?: boolean;
+};
+
+function specLine(item: Result): string {
+  const a = item.attributes || {};
+  return [a.caliber || a.gauge, a.action_type, a.barrel_length ? `${a.barrel_length}" barrel` : "", a.capacity ? `${a.capacity} rd` : ""].filter(Boolean).join(" · ");
+}
+
+function stockLine(item: Result): { text: string; on: boolean } | null {
+  const s = item.stock;
+  if (!s || s.inStock == null) return null;
+  if (!s.inStock) return { text: "Out of stock in the US", on: false };
+  const n = s.distributors && s.distributors > 1 ? ` · ${s.distributors} distributors` : "";
+  return { text: `In stock in the US${n}`, on: true };
+}
 
 type SearchState =
   | { kind: "idle" }
@@ -231,6 +252,7 @@ export function UsaSearch() {
                 <div className="usa-result-body">
                   <p className="usa-result-meta">{[item.brand, item.category].filter(Boolean).join(" · ")}</p>
                   <h3 className="usa-result-name">{item.name}</h3>
+                  {specLine(item) ? <p className="usa-result-spec">{specLine(item)}</p> : null}
                   <p className="usa-result-price">
                     {item.priceZar ? (
                       <>
@@ -238,9 +260,10 @@ export function UsaSearch() {
                         <span>{item.indicative ? "indicative, landed in SA" : "landed in SA"}</span>
                       </>
                     ) : (
-                      <span>Priced in your quote</span>
+                      <span>{item.priceBlocked ? "Priced in your quote · import rules apply" : "Priced in your quote"}</span>
                     )}
                   </p>
+                  {stockLine(item) ? <p className={stockLine(item)!.on ? "usa-result-stock is-on" : "usa-result-stock"}>{stockLine(item)!.text}</p> : null}
                   <div className="usa-result-actions">
                     <button type="button" className="hb-button is-red usa-result-cta" onClick={() => handOff(toDraft(item))}>
                       Get your quote →

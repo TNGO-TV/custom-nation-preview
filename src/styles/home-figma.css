@@ -179,6 +179,11 @@
   max-width: 68ch;
   margin-bottom: 32px !important;
 }
+
+/* The tracker panel needs air before the configurator band (22 Oct 2026). */
+.home-journey {
+  padding-bottom: 88px;
+}
 .journey-tracker {
   display: grid;
   gap: 18px;

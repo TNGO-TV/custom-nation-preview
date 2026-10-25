@@ -6,7 +6,8 @@
 - **Phones**: /usa no longer scrolls sideways at 390px (band grid column `minmax(0,1fr)`, shrinkable search input).
 - **Independent assessment 25 Oct**: rebased onto the live branch (duplicate #148 commit dropped); "match it by hand" copy replaced; fact tile now says "Every US order".
 - **Jonathan to confirm**: the setup panel and quote card show an "Indicative total" summing the parts (no duty/VAT/margin) — keep or remove.
-- Known, fixed in the homepage v2 work (not here): tracker clips "NEW ZEALAND" at 1440; at 390 "ARRIVED AT DEALERSHIP" runs into the next milestone label.
+- Known, still open on the live branch (pre-existing, not in this PR): tracker clips "NEW ZEALAND" at 1440; at 390 "ARRIVED AT DEALERSHIP" runs into the next milestone label.
+
 # Checkpoint — LIVE. Release day fixes — 19 October 2026 (PR #142–#145)
 
 - **Coming Soon is OFF** (PR #142, Jonathan, 09:30 PT). customnation.co.za is public: brand houses, Go Custom, Specials, Build Your Rifle, SA–USA, News, sitemaps. `HIDDEN_PUBLIC` still hides /suppressors, /optics, /get-triggered, /sale, /calculator, /experience, /collection.

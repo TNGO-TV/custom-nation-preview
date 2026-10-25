@@ -10,7 +10,7 @@ import { usdZarRate } from "./fx-rate";
 const card = rates as LandedCostRates;
 
 /** The card with today's exchange rate in place of the static one. */
-async function liveCard(db: D1Database) {
+export async function liveCard(db: D1Database) {
   const fx = await usdZarRate(db, card.usdZar);
   return { card: { ...card, usdZar: fx.rate }, fx };
 }

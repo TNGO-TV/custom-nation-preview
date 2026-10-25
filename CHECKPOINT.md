@@ -1,3 +1,12 @@
+# Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
+
+- **/usa rebuilt** (Figma "SA–USA • Desktop — v2 LIVE SEARCH (20 Oct 2026)", node 608:154, approved by Jonathan): search band straight under the hero; quick-search chips; written How-it-works steps; Welcome to the future + four fact tiles; "1 Million+ products. A single destination." as a display heading over Old school.
+- **Complete your setup**: new `/api/usa/setup` (rate limited 300/h/IP, GET only, fails soft) reads RIG's graph + default setup for a product; the panel lets the shopper swap/remove parts per role and shows an indicative rand total; "Get your quote for this setup" carries the parts list into the Send-a-link form and the enquiry email.
+- **FD catalogue ready on our side**: RIG rows priced in USD are converted on the Worker through the landed-cost card with live FX (`src/lib/landed-cost.mjs`, `applyLandedPricing` in `src/lib/usa-search.mjs`) to one figure rounded to R50; `priceUsd` is stripped before the response, the card never reaches the browser. Import rules `USA_NO_PRICE_PATTERNS` (NFA, select fire/full auto, destructive devices, SBR) → "Priced in your quote · import rules apply". Stock and spec lines on result cards.
+- **Phones**: /usa no longer scrolls sideways at 390px (band grid column `minmax(0,1fr)`, shrinkable search input).
+- **Independent assessment 25 Oct**: rebased onto the live branch (duplicate #148 commit dropped); "match it by hand" copy replaced; fact tile now says "Every US order".
+- **Jonathan to confirm**: the setup panel and quote card show an "Indicative total" summing the parts (no duty/VAT/margin) — keep or remove.
+- Known, fixed in the homepage v2 work (not here): tracker clips "NEW ZEALAND" at 1440; at 390 "ARRIVED AT DEALERSHIP" runs into the next milestone label.
 # Checkpoint — LIVE. Release day fixes — 19 October 2026 (PR #142–#145)
 
 - **Coming Soon is OFF** (PR #142, Jonathan, 09:30 PT). customnation.co.za is public: brand houses, Go Custom, Specials, Build Your Rifle, SA–USA, News, sitemaps. `HIDDEN_PUBLIC` still hides /suppressors, /optics, /get-triggered, /sale, /calculator, /experience, /collection.

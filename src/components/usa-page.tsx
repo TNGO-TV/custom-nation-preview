@@ -28,7 +28,7 @@ const FACTS = [
   { figure: "Own FFL", label: "Our group-owned US licence. No middlemen, no conduits inflating the price at stage one." },
   { figure: "4 of 5", label: "Regulatory steps closed internally. Export permits already approved." },
   { figure: "18 months", label: "Spent building the only live pipeline from the USA to South Africa." },
-  { figure: "Phoenix, AZ", label: "Every order ships from our US hub to OR Tambo and is tracked in your client space." },
+  { figure: "Phoenix, AZ", label: "Every US order ships from our hub to OR Tambo and is tracked in your client space." },
 ];
 
 export function UsaBuyPage() {

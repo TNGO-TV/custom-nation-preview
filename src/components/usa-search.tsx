@@ -283,7 +283,7 @@ export function UsaSearch() {
 
       {setup.kind === "none" ? (
         <p className="usa-search-status" role="status">
-          No approved parts fit this product yet. Request the quote and we will match it by hand.
+          No approved parts fit this product yet. Request the quote and we will match the parts for you.
         </p>
       ) : null}
 

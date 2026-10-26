@@ -255,7 +255,7 @@ export function ClientJourneyTracker() {
         </div>
       </div>
 
-      <svg className="journey-tracker-map" viewBox="0 0 1000 340" role="img" aria-label="Orders fly from the USA (via Phoenix, Arizona), Europe and New Zealand into OR Tambo International, then go by road to the dealer for collection">
+      <svg className="journey-tracker-map" viewBox="0 0 1040 340" role="img" aria-label="Orders fly from the USA (via Phoenix, Arizona), Europe and New Zealand into OR Tambo International, then go by road to the dealer for collection">
         <defs>
           <radialGradient id="journey-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0" stopColor={RED} stopOpacity="0.6" />
@@ -264,7 +264,7 @@ export function ClientJourneyTracker() {
         </defs>
         <g stroke="rgba(252,250,244,0.06)" strokeWidth="1">
           {[85, 170, 255].map((y) => (
-            <line key={`h${y}`} x1="0" y1={y} x2="1000" y2={y} />
+            <line key={`h${y}`} x1="0" y1={y} x2="1040" y2={y} />
           ))}
           {[200, 400, 600, 800].map((x) => (
             <line key={`v${x}`} x1={x} y1="0" x2={x} y2="340" />
@@ -273,7 +273,7 @@ export function ClientJourneyTracker() {
         <text x="30" y="325" className="journey-sub">USA · ALL ORDERS VIA PHOENIX</text>
         <text x="400" y="325" className="journey-sub">EUROPE</text>
         <text x="590" y="325" className="journey-sub">SOUTH AFRICA</text>
-        <text x="880" y="325" className="journey-sub">NEW ZEALAND</text>
+        <text x="900" y="325" className="journey-sub">NEW ZEALAND</text>
 
         <g fill="none" strokeLinecap="round">
           <path data-route-eu d={ROUTE_EU} stroke="rgba(173,50,44,0.45)" strokeWidth="2" strokeDasharray="4 8" />
@@ -289,7 +289,7 @@ export function ClientJourneyTracker() {
           <circle cx="430" cy="72" r="7" fill={DARK} stroke={RING} strokeWidth="2" />
           <text x="430" y="50" textAnchor="middle" className="journey-place">EUROPE</text>
           <circle cx="955" cy="280" r="7" fill={DARK} stroke={RING} strokeWidth="2" />
-          <text x="955" y="306" textAnchor="middle" className="journey-place">NEW ZEALAND</text>
+          <text x="960" y="306" textAnchor="middle" className="journey-place">NEW ZEALAND</text>
         </g>
         {STOPS.map((s, i) => (
           <g key={s.name}>

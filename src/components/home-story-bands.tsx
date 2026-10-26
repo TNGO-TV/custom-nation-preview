@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-react";
+import { ClientJourneyTracker } from "@/components/client-journey-tracker";
 import { HotspotBannerView } from "@/components/hotspot-banner";
 import { Link } from "@/components/site-chrome";
-import { HOME_FEATURE_HOTSPOTS, HOME_GO_CUSTOM, HOME_SA_USA, HOME_VISION, HOME_WHY_US, HOME_WHY_US_FIGURES } from "@/lib/home-brief";
+import {
+  HOME_FEATURE_HOTSPOTS,
+  HOME_GO_CUSTOM,
+  HOME_JOURNEY,
+  HOME_SA_USA,
+  HOME_VISION,
+  HOME_WHY_US,
+  HOME_WHY_US_FIGURES,
+} from "@/lib/home-brief";
 import { asPublishedHotspotBanners, staticHotspotBanners, withSeedPins } from "@/lib/hotspot-banner";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
@@ -77,6 +86,7 @@ export function HomeVisionBand() {
   );
 }
 
+/** Kept for other surfaces; homepage v2 uses the merged SA–USA band instead. */
 export function HomeWhyUsBand() {
   const [ref, seen] = useInView<HTMLElement>();
   const lead = HOME_WHY_US.lead.split(" ");
@@ -176,23 +186,60 @@ export function HomeGoCustomBand() {
   );
 }
 
+/**
+ * Merged SA–USA band (Figma 614:625, 22 Oct 2026):
+ * copy + why-us tiles, then client journey tracker full width.
+ */
 export function HomeSaUsaBand() {
-  const paragraphs = HOME_SA_USA.body;
+  const [ref, seen] = useInView<HTMLElement>();
   return (
-    <section className="home-sa-usa-band" aria-label="SA to USA">
-      <div className="wrap home-sa-usa-inner">
-        <div className="eyebrow">
-          <EyebrowPipe />
-          {HOME_SA_USA.eyebrow}
+    <section
+      ref={ref}
+      className={`home-sa-usa-merged${seen ? " is-in" : ""}`}
+      aria-labelledby="home-sa-usa-merged-heading"
+    >
+      <div className="home-sa-usa-merged-inner">
+        <div className="home-sa-usa-merged-head">
+          <div className="home-sa-usa-merged-copy">
+            <p className="home-why-v2-eyebrow">
+              <EyebrowPipe />
+              {HOME_SA_USA.eyebrow}
+            </p>
+            <h2 id="home-sa-usa-merged-heading">{HOME_SA_USA.title}</h2>
+            <p>{HOME_SA_USA.body[0]}</p>
+            <p>{HOME_SA_USA.body[1]}</p>
+            <div className="home-sa-usa-merged-ctas">
+              <Link className="hb-button is-red" href={HOME_SA_USA.cta.href}>
+                {HOME_SA_USA.cta.label} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link className="hb-button is-outline" href={HOME_SA_USA.searchCta.href}>
+                {HOME_SA_USA.searchCta.label} <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+          <ul className="home-sa-usa-merged-tiles" aria-label="Why Custom Nation">
+            {HOME_WHY_US.facts.map((fact, index) => {
+              const meta = HOME_WHY_US_FIGURES[index];
+              const Icon = WHY_ICONS[meta?.icon ?? "shield"];
+              const suffix = meta?.figure.replace(/^\d+/, "") ?? "";
+              return (
+                <li key={fact} style={{ ["--i" as string]: index }}>
+                  <Icon className="home-why-v2-icon" size={26} strokeWidth={1.6} aria-hidden="true" />
+                  <span className="home-why-v2-figure" aria-hidden="true">
+                    {meta?.count ? <CountUp to={meta.count} run={seen} suffix={suffix} /> : meta?.figure}
+                  </span>
+                  <span className="home-why-v2-fact">{fact}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <h2>{HOME_SA_USA.title}</h2>
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
-        <div className="actions">
-          <Link className="button red" href={HOME_SA_USA.cta.href}>
-            {HOME_SA_USA.cta.label}
-          </Link>
+
+        <div className="home-sa-usa-merged-journey">
+          <p className="home-sa-usa-merged-journey-eyebrow">{HOME_JOURNEY.eyebrow}</p>
+          <p className="home-sa-usa-merged-journey-body">{HOME_JOURNEY.body}</p>
+          {/* ClientJourneyTracker starts its stage loop via its own IntersectionObserver when scrolled into view. */}
+          <ClientJourneyTracker />
         </div>
       </div>
     </section>

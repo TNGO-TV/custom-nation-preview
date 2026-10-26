@@ -1,3 +1,20 @@
+# Checkpoint — Code clean-up — 26 October 2026
+
+- **~12,400 lines removed, no visual change.** Branch `cleanup-20261026`.
+- **Template scaffolding gone**: unused Better Auth / PGlite / Postgres dev stack (`src/lib/auth`, `src/lib/db.ts`, `migrations/auth`, migrate / check-auth / app-env scripts, two dev-only Vite plugins). Live sign-in is `server/client-auth-api.ts` + D1, unchanged.
+- **Dead code gone**: 5 unmounted brand components, 48 unused exports/helpers, `env.server.ts`, brand-media JSON.
+- **42 unused packages** (135 with their dependencies) out of package.json and the lockfile; no kept package changed version.
+- **Unused CSS**: ~1,560 rules / ~161 KB across 14 files; computed styles and page heights identical on 32 routes × 1440/390.
+- **Fix — hotspot banners**: pin links with `#anchors` (since #140) were rejected, so the homepage Featured MDT/Grayboe banners and the brand/Specials pins never rendered. One lowercase anchor is now allowed; `?`, `..`, `//` still blocked.
+- **Fix — stale pages after deploy**: the Worker's cached HTML is keyed per build, so a deploy never serves old HTML pointing at deleted CSS/JS.
+- **Checks**: typecheck 0 errors (first time), lint 0 errors, `npm test` 294 pass / 0 fail (3 skipped need a running site), production build passes.
+- Stale tests updated to the live site (Coming Soon off, homepage v2, SEO in public-seo.ts). No owner-rule assertion weakened.
+- **Not changed (owner decision)**: QuickBooks code still wired into Operations; Grok preview bridge and PWA install page kept; `COMING_SOON_ONLY` untouched.
+
+## Figma updates needed
+
+- Homepage v2 (614:154): Featured MDT and Featured Grayboe hotspot banners now render on live as designed — no Figma change, just confirm.
+
 # Checkpoint — SA–USA: no price build-up in the setup panel — 26 October 2026
 
 - **Removed** the per-part rand figures and the "Indicative total" from "Complete your setup" and from the quote block under "Send a link". A setup is priced in the quote; the public page never adds figures up.

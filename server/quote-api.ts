@@ -125,6 +125,11 @@ async function maybeSendQuoteReadyWhatsApp(db: D1Database, quote: QuoteRow) {
   let to = "";
   try {
     if (!whatsappQuoteConfigured()) return;
+    const prior = await db
+      .prepare("SELECT wa_quote_ready_sent_at FROM cn_wa_quote_ready_sent WHERE quote_id = ?")
+      .bind(quote.id)
+      .first<{ wa_quote_ready_sent_at: string | null }>();
+    if (prior?.wa_quote_ready_sent_at) return;
     const email = String(quote.email || "").toLowerCase();
     const clients = (await loadWorkspace(db)).clients as ClientRow[];
     const client = clients.find((row) => String(row.email || "").toLowerCase() === email);
@@ -135,7 +140,14 @@ async function maybeSendQuoteReadyWhatsApp(db: D1Database, quote: QuoteRow) {
     const result = await sendWhatsAppQuoteReady(to, clientFirstName(quote.full_name), quoteReference(quote.id));
     if (!result.ok) {
       console.error(`[quote] WhatsApp quote-ready not sent (${result.error}) …${to.slice(-4)}`);
+      return;
     }
+    await db
+      .prepare(
+        "INSERT INTO cn_wa_quote_ready_sent (quote_id, wa_quote_ready_sent_at) VALUES (?, ?) ON CONFLICT(quote_id) DO UPDATE SET wa_quote_ready_sent_at = excluded.wa_quote_ready_sent_at",
+      )
+      .bind(quote.id, new Date().toISOString())
+      .run();
   } catch (error) {
     const errCode = error instanceof Error ? error.name || "Error" : "Error";
     console.error(`[quote] WhatsApp quote-ready failed (${errCode}) …${to.slice(-4) || "----"}`);

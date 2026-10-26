@@ -32,8 +32,14 @@ function configure(extra = {}) {
 describe("WhatsApp quote-ready", { concurrency: false }, () => {
   beforeEach(() => configure());
 
-  test("whatsappQuoteConfigured needs token + phone id only (not OTP template)", () => {
+  test("whatsappQuoteConfigured needs token + phone id + WHATSAPP_QUOTE_TEMPLATE (not OTP template)", () => {
     configure({ WHATSAPP_TOKEN: "tok", WHATSAPP_PHONE_NUMBER_ID: "1343450212187429" });
+    assert.equal(whatsappQuoteConfigured(), false);
+    configure({
+      WHATSAPP_TOKEN: "tok",
+      WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
+    });
     assert.equal(whatsappQuoteConfigured(), true);
     assert.equal(whatsappConfigured(), false);
   });
@@ -64,11 +70,23 @@ describe("WhatsApp quote-ready", { concurrency: false }, () => {
     ]);
   });
 
-  test("defaults template name to cn_quote_ready and language to en", async () => {
-    configure({ WHATSAPP_TOKEN: "tok", WHATSAPP_PHONE_NUMBER_ID: "99" });
+  test("language defaults to en when WHATSAPP_TEMPLATE_LANG is unset", async () => {
+    configure({
+      WHATSAPP_TOKEN: "tok",
+      WHATSAPP_PHONE_NUMBER_ID: "99",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
+    });
     await sendWhatsAppQuoteReady("27820000001", "Sam", "REF00001");
     assert.equal(graphCalls[0].body.template.name, "cn_quote_ready");
     assert.deepEqual(graphCalls[0].body.template.language, { code: "en" });
+  });
+
+  test("no Graph call when WHATSAPP_QUOTE_TEMPLATE is unset", async () => {
+    configure({ WHATSAPP_TOKEN: "tok", WHATSAPP_PHONE_NUMBER_ID: "1343450212187429" });
+    const result = await sendWhatsAppQuoteReady("27820000001", "Jane", "ABCD1234");
+    assert.equal(result.ok, false);
+    assert.equal(result.error, "not-configured");
+    assert.equal(graphCalls.length, 0);
   });
 
   test("no Graph call when secrets are missing", async () => {
@@ -83,6 +101,7 @@ describe("WhatsApp quote-ready", { concurrency: false }, () => {
     configure({
       WHATSAPP_TOKEN: "tok",
       WHATSAPP_PHONE_NUMBER_ID: "99",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
       __WA_STATUS: 400,
     });
     const result = await sendWhatsAppQuoteReady("27820000001", "Jane", "ABCD1234");

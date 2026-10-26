@@ -5,8 +5,8 @@
  *   WHATSAPP_TOKEN            permanent system-user access token
  *   WHATSAPP_PHONE_NUMBER_ID  the Cloud API phone number id
  *   WHATSAPP_OTP_TEMPLATE     name of the approved AUTHENTICATION template (copy-code button)
- * Quote-ready notices (UTILITY template) need only token + phone number id:
- *   WHATSAPP_QUOTE_TEMPLATE   optional, default "cn_quote_ready"
+ * Quote-ready notices (UTILITY template) need token + phone number id + template name:
+ *   WHATSAPP_QUOTE_TEMPLATE   approved template name (e.g. cn_quote_ready) — unset keeps the feature off
  * Optional: WHATSAPP_TEMPLATE_LANG (default "en").
  * Never logs the token or a code. Full phone numbers are never logged (last 4 digits only).
  */
@@ -31,10 +31,14 @@ export function whatsappConfigured(): boolean {
   return Boolean(config.WHATSAPP_TOKEN?.trim() && config.WHATSAPP_PHONE_NUMBER_ID?.trim() && config.WHATSAPP_OTP_TEMPLATE?.trim());
 }
 
-/** Token + phone id only — quote notices must not require WHATSAPP_OTP_TEMPLATE. */
+/** Token + phone id + quote template — inert until WHATSAPP_QUOTE_TEMPLATE is set (after Meta approval). */
 export function whatsappQuoteConfigured(): boolean {
   const config = waEnv();
-  return Boolean(config.WHATSAPP_TOKEN?.trim() && config.WHATSAPP_PHONE_NUMBER_ID?.trim());
+  return Boolean(
+    config.WHATSAPP_TOKEN?.trim() &&
+      config.WHATSAPP_PHONE_NUMBER_ID?.trim() &&
+      config.WHATSAPP_QUOTE_TEMPLATE?.trim(),
+  );
 }
 
 function templateLang(config: WaEnv): string {
@@ -80,7 +84,8 @@ export async function sendWhatsAppCode(to: string, code: string): Promise<{ ok: 
 
 /**
  * Notify a client that their quotation is ready in the client space.
- * Template default cn_quote_ready (UTILITY): "Hi {{1}}, your Custom Nation quotation {{2}} is ready in your client space."
+ * Template name from WHATSAPP_QUOTE_TEMPLATE (UTILITY), e.g. cn_quote_ready:
+ * "Hi {{1}}, your Custom Nation quotation {{2}} is ready in your client space."
  * `to` is normalised to digits only.
  */
 export async function sendWhatsAppQuoteReady(
@@ -92,7 +97,7 @@ export async function sendWhatsAppQuoteReady(
   if (!whatsappQuoteConfigured()) return { ok: false, error: "not-configured" };
   const recipient = digitsOnly(to);
   if (!recipient) return { ok: false, error: "bad-to" };
-  const templateName = String(config.WHATSAPP_QUOTE_TEMPLATE || "cn_quote_ready").trim() || "cn_quote_ready";
+  const templateName = String(config.WHATSAPP_QUOTE_TEMPLATE).trim();
   const response = await fetch(`${GRAPH}/${encodeURIComponent(String(config.WHATSAPP_PHONE_NUMBER_ID).trim())}/messages`, {
     method: "POST",
     headers: {

@@ -341,8 +341,8 @@ describe("quote workflow", { concurrency: false }, () => {
     );
     const { id } = await created.json();
 
-    // Secrets present but mobile not verified → no WA.
-    configureWorker({ WHATSAPP_TOKEN: "wa-token", WHATSAPP_PHONE_NUMBER_ID: "1343450212187429" });
+    // Secrets + template present but mobile not verified → no WA.
+    configureWorker({ WHATSAPP_TOKEN: "wa-token", WHATSAPP_PHONE_NUMBER_ID: "1343450212187429", WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready" });
     outbox = [];
     waOutbox = [];
     let quoted = await handleQuoteApi(
@@ -396,6 +396,7 @@ describe("quote workflow", { concurrency: false }, () => {
     configureWorker({
       WHATSAPP_TOKEN: "wa-token",
       WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
     });
     const realFetchInner = globalThis.fetch;
     globalThis.fetch = async (url, init = {}) => {
@@ -441,6 +442,7 @@ describe("quote workflow", { concurrency: false }, () => {
     configureWorker({
       WHATSAPP_TOKEN: "wa-token",
       WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
     });
     outbox = [];
     waOutbox = [];
@@ -474,6 +476,7 @@ describe("quote workflow", { concurrency: false }, () => {
     configureWorker({
       WHATSAPP_TOKEN: "wa-token",
       WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
     });
     // update-status: (1) route loadWorkspace (2) commitWorkspace read (3) helper loadWorkspace — fail the helper read.
     let workspaceReads = 0;
@@ -501,6 +504,88 @@ describe("quote workflow", { concurrency: false }, () => {
     } finally {
       db.prepare = rawPrepare;
     }
+  });
+
+  test("WHATSAPP_QUOTE_TEMPLATE unset → Graph never called, quote still returns 200", async () => {
+    const db = await workspaceD1();
+    const cookie = await signUp(db);
+    await commitWorkspace(db, (state) => {
+      const client = state.clients.find((row) => String(row.email || "").toLowerCase() === shopper.email.toLowerCase());
+      assert.ok(client);
+      client.phone = "27820000001";
+      client.whatsapp_verified = true;
+      client.whatsapp_verified_at = new Date().toISOString();
+    });
+    const created = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      null,
+    );
+    const { id } = await created.json();
+    configureWorker({
+      WHATSAPP_TOKEN: "wa-token",
+      WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      // WHATSAPP_QUOTE_TEMPLATE intentionally unset — feature inert
+    });
+    outbox = [];
+    waOutbox = [];
+    const quoted = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", body: { action: "update-status", id, status: "quoted" } }),
+      staff,
+    );
+    assert.equal(quoted.status, 200, await quoted.clone().text());
+    assert.equal(workspaceSnapshot(db).quoteRequests.find((row) => row.id === id).status, "quoted");
+    assert.ok(outbox.some((mail) => String(mail.to).includes(shopper.email) && /ready/i.test(mail.subject)));
+    assert.equal(waOutbox.length, 0);
+  });
+
+  test("quoted → reviewing → quoted does not resend WhatsApp", async () => {
+    const db = await workspaceD1();
+    const cookie = await signUp(db);
+    await commitWorkspace(db, (state) => {
+      const client = state.clients.find((row) => String(row.email || "").toLowerCase() === shopper.email.toLowerCase());
+      assert.ok(client);
+      client.phone = "27820000001";
+      client.whatsapp_verified = true;
+      client.whatsapp_verified_at = new Date().toISOString();
+    });
+    configureWorker({
+      WHATSAPP_TOKEN: "wa-token",
+      WHATSAPP_PHONE_NUMBER_ID: "1343450212187429",
+      WHATSAPP_QUOTE_TEMPLATE: "cn_quote_ready",
+    });
+    const created = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      null,
+    );
+    const { id } = await created.json();
+    waOutbox = [];
+    const first = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", body: { action: "update-status", id, status: "quoted" } }),
+      staff,
+    );
+    assert.equal(first.status, 200, await first.clone().text());
+    assert.equal(waOutbox.length, 1);
+    const stamp = await db.prepare("SELECT wa_quote_ready_sent_at FROM cn_wa_quote_ready_sent WHERE quote_id = ?").bind(id).first();
+    assert.ok(stamp?.wa_quote_ready_sent_at);
+
+    await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", body: { action: "update-status", id, status: "reviewing" } }),
+      staff,
+    );
+    waOutbox = [];
+    const second = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", body: { action: "update-status", id, status: "quoted" } }),
+      staff,
+    );
+    assert.equal(second.status, 200, await second.clone().text());
+    assert.equal(workspaceSnapshot(db).quoteRequests.find((row) => row.id === id).status, "quoted");
+    assert.equal(waOutbox.length, 0);
   });
 
 

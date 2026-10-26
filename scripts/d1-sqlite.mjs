@@ -54,7 +54,7 @@ export function sqliteD1() {
 /** A D1 double with the workspace and client-auth migrations applied. */
 export async function workspaceD1() {
   const d1 = sqliteD1();
-  for (const file of ["../migrations/cms/0002_workspace.sql", "../migrations/cms/0005_client_auth.sql"]) {
+  for (const file of ["../migrations/cms/0002_workspace.sql", "../migrations/cms/0005_client_auth.sql", "../migrations/cms/0009_wa_quote_ready_sent.sql"]) {
     d1.raw.exec(await readFile(new URL(file, import.meta.url), "utf8"));
   }
   return d1;

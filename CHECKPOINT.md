@@ -9,11 +9,14 @@
 - **Fix — stale pages after deploy**: the Worker's cached HTML is keyed per build, so a deploy never serves old HTML pointing at deleted CSS/JS.
 - **Checks**: typecheck 0 errors (first time), lint 0 errors, `npm test` 294 pass / 0 fail (3 skipped need a running site), production build passes.
 - Stale tests updated to the live site (Coming Soon off, homepage v2, SEO in public-seo.ts). No owner-rule assertion weakened.
+- **Every hotspot banner has the full build quote form under it** (owner, 26 Oct): homepage Featured MDT/Grayboe, Specials (5), MDT (3), Grayboe, ARC — one shared `BuildHotspot` block (`src/components/build-hotspot.tsx`). No prices.
+- **Homepage green contact strip removed** (owner, 26 Oct): it doubled the footer, which already carries email and phone.
 - **Not changed (owner decision)**: QuickBooks code still wired into Operations; Grok preview bridge and PWA install page kept; `COMING_SOON_ONLY` untouched.
 
 ## Figma updates needed
 
-- Homepage v2 (614:154): Featured MDT and Featured Grayboe hotspot banners now render on live as designed — no Figma change, just confirm.
+- Homepage v2 (614:154): remove the green "Your next connection starts here" contact strip; add the full build quote form under Featured MDT and Featured Grayboe.
+- MDT, Grayboe and ARC brand frames: add the full build quote form under each hotspot banner (same as Specials 443:476).
 
 # Checkpoint — SA–USA: no price build-up in the setup panel — 26 October 2026
 

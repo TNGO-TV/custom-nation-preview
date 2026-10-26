@@ -105,7 +105,6 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
       "<HomeGoCustomBand />",
       "<HomeFeatureHotspots />",
       "<NewsBlock articles={articles} />",
-      'className="hf-contact"',
       "<HouseNewsletter />",
       "<SiteFooter />",
     ];
@@ -117,6 +116,8 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     }
     for (const gone of ["<HomeWhyUsBand />", "hf-sa-usa", "home-means", "home-journey"])
       assert.doesNotMatch(home, new RegExp(gone), `${gone} was removed in #152`);
+    // Owner, 26 Oct 2026: the green contact strip doubled the footer — removed.
+    assert.doesNotMatch(home, /hf-contact|YOUR NEXT CONNECTION/);
     assert.match(bands, /export function HomeSaUsaBand/);
     assert.match(bands, /<ClientJourneyTracker \/>/);
     assert.match(home, /A JOURNEY TO SOUTH AFRICA\. 8 COUNTRIES\. ONE VISION/);
@@ -126,7 +127,6 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     for (const name of ["Hardy Rifles", "Grayboe Rifle Stocks", "Kroseg Precision", "American Rifle Company", "IBI Precision Systems", "Voere Rifles", "HST Mechanik", "Falcon Optical Systems"]) {
       assert.match(home, new RegExp(`name: "${name}"`));
     }
-    assert.match(home, /YOUR NEXT CONNECTION/);
     // Live since 19 Oct 2026: the news block renders the published articles and nothing invented.
     assert.doesNotMatch(home, /being written/);
     assert.doesNotMatch(home, /Copy still to come/);
@@ -136,7 +136,8 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-gap: 12px/);
     assert.match(readSrc("../components/coming-soon-home.tsx"), /EyebrowPipe/);
     assert.match(readSrc("../components/house-blocks.tsx"), /EyebrowPipe/);
-    assert.match(home, /sales@customnation\.co\.za/);
+    // Contact lives in the footer (the homepage contact strip was removed 26 Oct 2026).
+    assert.match(readSrc("../components/site-chrome.tsx"), /sales@customnation\.co\.za/);
     assert.doesNotMatch(home, /info@customnation/);
     assert.doesNotMatch(home, /coming soon/i);
     assert.doesNotMatch(home, /usePublishedContent/);

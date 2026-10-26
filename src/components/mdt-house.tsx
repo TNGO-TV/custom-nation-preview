@@ -5,7 +5,6 @@ import {
   FieldGallery,
   GearBand,
   HouseHero,
-  HouseHotspots,
   HouseNewsletter,
   HouseOverview,
   HousePageIndex,
@@ -36,6 +35,7 @@ import {
   type MdtTab,
   type MdtVideo,
 } from "@/lib/mdt-page";
+import { BrandBuildHotspots } from "@/components/build-hotspot";
 
 /**
  * MDT — built to the Figma master "MDT • Desktop — DESIGN COMPLETE" (node 106:26).
@@ -327,7 +327,7 @@ export function MdtHouse({ brand }: { brand: Brand }) {
       <div className="hb-quote-wrap">
         <MdtQuote brandSlug={brand.slug} />
       </div>
-      <HouseHotspots slugs={mdtHotspots} />
+      <BrandBuildHotspots slugs={mdtHotspots} />
       <FieldGallery images={mdtField} />
       <HouseNewsletter />
     </main>

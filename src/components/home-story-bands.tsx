@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-react";
 import { ClientJourneyTracker } from "@/components/client-journey-tracker";
-import { HotspotBannerView } from "@/components/hotspot-banner";
+import { BuildHotspot } from "@/components/build-hotspot";
 import { Link } from "@/components/site-chrome";
 import {
   HOME_FEATURE_HOTSPOTS,
@@ -119,15 +119,7 @@ export function HomeFeatureHotspots() {
   return (
     <section className="home-feature-hotspots" aria-label="Featured">
       {items.map((item) => (
-        <div key={item.slug} className="home-feature-hotspot">
-          <HotspotBannerView banner={item.banner} />
-          <div className="wrap home-feature-hotspot-foot">
-            <span>Featured · {item.brand}</span>
-            <Link href={item.href}>
-              Explore {item.brand} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <BuildHotspot key={item.slug} banner={item.banner} label="Featured" brand={item.brand} href={item.href} />
       ))}
     </section>
   );

@@ -4,7 +4,6 @@ import {
   GearBand,
   HouseButton,
   HouseHero,
-  HouseHotspots,
   HouseNewsletter,
   HouseOverview,
   HousePageIndex,
@@ -17,6 +16,7 @@ import {
 import { HouseQuote } from "@/components/house-quote";
 import { ARC_SLUG, arcPage } from "@/lib/arc-page";
 import type { Brand } from "@/lib/catalogue";
+import { BrandBuildHotspots } from "@/components/build-hotspot";
 
 /** ARC quote choices: the two products on this page. */
 const ARC_QUOTE_MODELS = ["XYLO Chassis", "Coup de Grâce bolt action"] as const;
@@ -93,7 +93,7 @@ export function ArcHouse({ brand }: { brand: Brand }) {
         }
       />
 
-      <HouseHotspots slugs={arcPage.hotspots} />
+      <BrandBuildHotspots slugs={arcPage.hotspots} />
       <FieldGallery images={arcPage.field} />
       <div className="hb-quote-wrap">
         <HouseQuote

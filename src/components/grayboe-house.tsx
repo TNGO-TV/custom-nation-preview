@@ -2,7 +2,6 @@ import {
   BarHeading,
   FieldGallery,
   HouseHero,
-  HouseHotspots,
   HouseNewsletter,
   HousePageIndex,
   PhotoCarousel,
@@ -13,6 +12,7 @@ import {
 import { HouseQuote, selectHouseQuoteModel } from "@/components/house-quote";
 import type { Brand } from "@/lib/catalogue";
 import { grayboeIntro, grayboeModels, type GrayboeModel } from "@/lib/grayboe-house";
+import { BrandBuildHotspots } from "@/components/build-hotspot";
 
 /** Grayboe — Figma "Grayboe • Desktop — DRAFT (MDT template)" (310:306), 11 Oct 2026. */
 
@@ -169,7 +169,7 @@ export function GrayboeHouse({ brand }: { brand: Brand }) {
         </div>
       </section>
 
-      <HouseHotspots slugs={["grayboe-hotspot"]} />
+      <BrandBuildHotspots slugs={["grayboe-hotspot"]} />
       <FieldGallery images={FIELD} />
       <div className="hb-quote-wrap">
         <HouseQuote

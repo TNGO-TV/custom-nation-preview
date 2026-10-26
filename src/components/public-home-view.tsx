@@ -1,6 +1,6 @@
 import "../styles/deferred.css";
 import { useState } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { HouseNewsletter } from "@/components/house-blocks";
 import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeSaUsaBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -11,7 +11,7 @@ import type { Article } from "@/lib/news";
  * Public homepage (what visitors see while the launch gate is on).
  * Built from Figma "Homepage • Desktop — v2 (22 Oct 2026)" (614:154):
  * Arrival → Mantra → Our brands → SA–USA band (merged) → Rifle configurator → Go Custom
- * → Featured MDT → Featured Grayboe → In the news → Contact → Newsletter → Footer.
+ * → Featured MDT → Featured Grayboe (each with its quote form) → In the news → Newsletter → Footer.
  */
 
 const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.";
@@ -41,15 +41,6 @@ const BRAND_TILES: { slug: HomeBrandSlug; name: string }[] = [
   { slug: "hst-mechanik", name: "HST Mechanik" },
   { slug: "falcon-optics", name: "Falcon Optical Systems" },
 ];
-
-const CONTACT = {
-  eyebrow: "START A CONVERSATION",
-  title: ["YOUR NEXT CONNECTION", "STARTS HERE."],
-  body: "A question about a partner brand, a build or an order? Tell us what you have in mind.",
-  email: "sales@customnation.co.za",
-  phone: "+27 68 637 3249",
-  tel: "+27686373249",
-} as const;
 
 /** Figma "Karoo landscape" fill (345:502), exported from the homepage frame. */
 const HERO_PHOTO = "/images/heroes/home-hero-mountain.jpg";
@@ -242,34 +233,6 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
         <HomeFeatureHotspots />
 
         <NewsBlock articles={articles} />
-
-        <section className="hf-contact" aria-labelledby="hf-contact-title">
-          <div className="hf-contact-copy">
-            <p className="hf-contact-eyebrow">{CONTACT.eyebrow}</p>
-            <h2 id="hf-contact-title">
-              {CONTACT.title.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </h2>
-            <p>{CONTACT.body}</p>
-          </div>
-          <dl className="hf-contact-lines">
-            <div>
-              <dt>WRITE TO US</dt>
-              <dd>
-                <a href={`mailto:${CONTACT.email}`}>
-                  {CONTACT.email} <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>CALL US</dt>
-              <dd>
-                <a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a>
-              </dd>
-            </div>
-          </dl>
-        </section>
 
         {/* Same newsletter band as the brand pages; .hb-page supplies its tokens. */}
         <div className="hb-page hf-newsletter">

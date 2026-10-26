@@ -1,13 +1,10 @@
 import "../styles/deferred.css";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { HotspotBannerView } from "@/components/hotspot-banner";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { Link } from "@/components/site-chrome";
 import { NEWSLETTER_SIGNUP_AVAILABLE } from "@/lib/coming-soon-gate";
-import { asPublishedHotspotBanners, hotspotBannersFor } from "@/lib/hotspot-banner";
 import srcsetManifest from "@/lib/image-srcset.json";
-import { usePublishedContent } from "@/lib/use-published-content";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 type SrcVariant = { src: string; width: number; height: number; webp: string; avif?: string };
@@ -245,14 +242,6 @@ export function YouTubeCard({ id, title, shape = "wide" }: { id: string; title: 
       )}
     </div>
   );
-}
-
-export function HouseHotspots({ slugs }: { slugs: readonly string[] }) {
-  const { hotspotBanners } = usePublishedContent();
-  const published = asPublishedHotspotBanners(hotspotBanners ?? []);
-  const banners = hotspotBannersFor(slugs, published);
-  if (!banners.length) return null;
-  return <section className="hb-hotspots" aria-label="Featured">{banners.map((b) => <HotspotBannerView key={b.slug} banner={b} />)}</section>;
 }
 
 /** Figma field galleries are three square, FILL-cropped tiles (MDT 106:222), whatever the photo's own shape. */

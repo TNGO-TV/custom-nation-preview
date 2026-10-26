@@ -43,8 +43,8 @@ const SEEDED = [
 ];
 
 describe("curated /usa live prices", () => {
-  it("keeps Coming Soon on and reads sales price fields only", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("keeps Coming Soon off (site live) and reads sales price fields only", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     assert.equal(CN_PRICE_COMPANY_ID, 2);
     assert.deepEqual(USA_TILE_PRICE_FIELDS, [
       "name",
@@ -410,14 +410,14 @@ describe("curated /usa live prices", () => {
     );
     assert.match(
       readSrc("../../src/lib/coming-soon-gate.ts"),
-      /export const COMING_SOON_ONLY = true/,
+      /export const COMING_SOON_ONLY = false/,
     );
   });
 });
 
 describe("shelf products from company 2", () => {
-  it("keeps Coming Soon on and does not read cost", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("keeps Coming Soon off (site live) and does not read cost", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     assert.equal(SHELF_PRODUCT_FIELDS.includes("standard_price"), false);
     assert.equal(
       SHELF_PRODUCT_FIELDS.some((field) => /cost/i.test(field)),

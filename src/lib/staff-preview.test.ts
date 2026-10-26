@@ -19,13 +19,14 @@ for (const [name, token, allowed] of [
   ["tampered session", session("staff@example.invalid") + "x", false],
 ] as const) {
   test(`${name}: staff preview access follows signed session`, () => {
-    assert.equal(COMING_SOON_ONLY, true);
+    assert.equal(COMING_SOON_ONLY, false);
     const request = new Request("https://customnation.co.za/news?preview=true", { headers: { cookie: `cn_staff_session=${token}` } });
     const preview = Boolean(staffUser(request, env));
     assert.equal(preview, allowed);
     assert.equal(publicShouldRedirect("/", preview), false);
+    // The wall is off (site live since 19 Oct 2026): public pages are served with or without a staff session.
     for (const path of PUBLIC_PATHS) {
-      assert.equal(publicShouldRedirect(path, preview), !preview);
+      assert.equal(publicShouldRedirect(path, preview), false);
     }
     for (const path of HIDDEN_PATHS) {
       assert.equal(publicShouldRedirect(path, preview), false);

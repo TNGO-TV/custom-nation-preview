@@ -257,10 +257,6 @@ describe("quote workflow", { concurrency: false }, () => {
       "src/components/go-custom-page.tsx",
       "src/components/rifle-configurator.tsx",
       "src/components/cpq-shell.tsx",
-      "src/components/brand-config-tiles.tsx",
-      "src/components/grayboe-stock-block.tsx",
-      "src/components/hardy-stock-block.tsx",
-      "src/components/kroseg-stock-block.tsx",
     ];
     for (const file of clientFiles) {
       const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");

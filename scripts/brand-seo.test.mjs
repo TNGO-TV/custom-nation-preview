@@ -3,7 +3,9 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 test("every exclusive brand has a unique title and description", () => {
-  const src = readFileSync(new URL("../src/lib/brand-seo.ts", import.meta.url), "utf8");
+  // Since the SEO pass (#153) brand-seo.ts only re-exports; the brand titles live in public-seo.ts.
+  const seo = readFileSync(new URL("../src/lib/public-seo.ts", import.meta.url), "utf8");
+  const src = seo.slice(seo.indexOf("export const brandSeo"));
   const slugs = [
     "hardy",
     "grayboe",

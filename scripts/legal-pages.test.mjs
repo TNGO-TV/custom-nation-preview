@@ -6,18 +6,21 @@ function read(rel) {
   return readFileSync(new URL(rel, import.meta.url), "utf8");
 }
 
-test("Coming Soon stays on and legal paths are allowlisted", () => {
+test("Coming Soon is off (site live since 19 Oct 2026) and legal paths are allowlisted", () => {
   const gate = read("../src/lib/coming-soon-gate.ts");
-  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(gate, /export const COMING_SOON_ONLY = false/);
   assert.match(gate, /"\/privacy"/);
   assert.match(gate, /"\/terms"/);
   assert.match(gate, /"\/terms-of-use"/);
-  assert.doesNotMatch(gate, /COMING_SOON_ONLY = false/);
+  assert.doesNotMatch(gate, /COMING_SOON_ONLY = true/);
 });
 
 test("privacy route publishes the Privacy Notice for The Tactical Nation, Inc", () => {
   const route = read("../src/routes/privacy.tsx");
-  assert.match(route, /Privacy Notice \| Custom Nation/);
+  // Since the SEO pass (#153) the title lives in public-seo.ts and the route reads it by path.
+  assert.match(route, /seoForPath\("\/privacy"\)/);
+  const seo = read("../src/lib/public-seo.ts");
+  assert.match(seo, /"\/privacy": \{\s*title: "Privacy Notice \| Custom Nation"/);
   assert.match(route, /The Tactical Nation, Inc/);
   assert.match(route, /privacy-notice\.md/);
   assert.doesNotMatch(route, /Pty\) Ltd/);

@@ -6,15 +6,16 @@
  *   WHATSAPP_TOKEN=<system-user token> node scripts/whatsapp-template.mjs <WABA_ID> [template_name]
  *
  * The token comes from the environment only. It is never printed, logged or written anywhere.
- * Defaults: name cn_login_code, language en, category AUTHENTICATION, copy-code button,
- * security recommendation on, code expires in 10 minutes. Nothing else is created or changed.
+ * Defaults: name sign_up_otp (live AUTHENTICATION template on the CN WABA), language en,
+ * category AUTHENTICATION, copy-code button, security recommendation on, code expires in 10 minutes.
+ * Nothing else is created or changed. Do not invent a second login template name.
  */
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
 const token = String(process.env.WHATSAPP_TOKEN || "").trim();
 const wabaId = String(process.argv[2] || "").trim();
-const name = String(process.argv[3] || "cn_login_code").trim();
+const name = String(process.argv[3] || "sign_up_otp").trim();
 
 if (!token) fail("Set WHATSAPP_TOKEN in the environment (the permanent system-user token). It is not printed.");
 if (!/^\d{6,}$/.test(wabaId)) fail("Pass the WhatsApp Business Account id, e.g. node scripts/whatsapp-template.mjs 3673705886116306");

@@ -4,10 +4,10 @@
  * Sign-in codes (AUTHENTICATION template) need all three secrets:
  *   WHATSAPP_TOKEN            permanent system-user access token
  *   WHATSAPP_PHONE_NUMBER_ID  the Cloud API phone number id
- *   WHATSAPP_OTP_TEMPLATE     name of the approved AUTHENTICATION template (copy-code button)
+ *   WHATSAPP_OTP_TEMPLATE     approved AUTHENTICATION template (live: sign_up_otp)
  * Quote-ready notices (UTILITY template) need token + phone number id + template name:
- *   WHATSAPP_QUOTE_TEMPLATE   approved template name (e.g. cn_quote_ready) — unset keeps the feature off
- * Optional: WHATSAPP_TEMPLATE_LANG (default "en").
+ *   WHATSAPP_QUOTE_TEMPLATE   approved template name (live: cn_quote_ready) — unset keeps the feature off
+ * Optional: WHATSAPP_TEMPLATE_LANG (default "en"; live uses en).
  * Never logs the token or a code. Full phone numbers are never logged (last 4 digits only).
  */
 import { env } from "cloudflare:workers";

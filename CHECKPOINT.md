@@ -1,3 +1,9 @@
+# Checkpoint — WhatsApp OTP template name = sign_up_otp — 26 October 2026
+
+- Live Meta WABA has AUTHENTICATION template **sign_up_otp** (language `en`), not `cn_login_code`. Worker `WHATSAPP_OTP_TEMPLATE` must be `sign_up_otp`.
+- Quote-ready UTILITY template remains **cn_quote_ready** (`en`).
+- Repo cleanup: `scripts/whatsapp-template.mjs` default + comments/tests no longer say `cn_login_code` / fake `cn_code`.
+
 # Checkpoint — Hotspot form contrast + homepage band spacing — 26 October 2026
 
 - **Critical fix**: Featured MDT / Grayboe `GoCustomCardBand` forms were cream text on white. Root cause: `--hb-*` tokens are defined on `.hb-page`, but the homepage is `.public-home`, so `var(--hb-ink)` on `.gc-copy` resolved to nothing and the dark panel vanished. Dropdowns stayed readable because their colours are hardcoded.

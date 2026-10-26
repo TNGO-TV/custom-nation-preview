@@ -1,18 +1,17 @@
 import "../styles/deferred.css";
-import type { ComponentType } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgePercent, Timer, Users, Zap, type LucideProps } from "lucide-react";
-import { ClientJourneyTracker } from "@/components/client-journey-tracker";
+import { useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { HouseNewsletter } from "@/components/house-blocks";
-import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeWhyUsBand } from "@/components/home-story-bands";
+import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeSaUsaBand } from "@/components/home-story-bands";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
 import type { Article } from "@/lib/news";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
- * Built frame-for-frame from Figma "Homepage • Desktop" (345:486), 12 Oct 2026:
- * Arrival → Mantra → Our brands → Why us v2 → SA – USA → What this means → The client journey
- * → Go Custom → MDT and Grayboe hotspots → In the news → Contact invitation → Newsletter → Footer.
+ * Built from Figma "Homepage • Desktop — v2 (22 Oct 2026)" (614:154):
+ * Arrival → Mantra → Our brands → SA–USA band (merged) → Rifle configurator → Go Custom
+ * → Featured MDT → Featured Grayboe → In the news → Contact → Newsletter → Footer.
  */
 
 const PUBLIC_BRAND_LINE = "Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.";
@@ -21,8 +20,9 @@ const HERO = {
   eyebrow: "A JOURNEY TO SOUTH AFRICA. 8 COUNTRIES. ONE VISION",
   lines: ["CUSTOM NATION.", "BUILT ON", "EXCELLENCE."],
   lede: "Rooted in South Africa. Connected to the world.",
-  cta: "Explore our brands",
   strip: ["HARDY", "GRAYBOE", "KROSEG", "MDT", "ARC", "IBI", "VOERE", "HST", "FALCON"],
+  stripRight: "Rooted in South Africa. Connected to the world.",
+  searchNote: "Live US catalogue · one landed rand price · quoted into your client space",
 } as const;
 
 /* Copy: Jonathan's homepage brief, 9 Oct 2026 (verbatim; spelling fixes approved). */
@@ -41,23 +41,6 @@ const BRAND_TILES: { slug: HomeBrandSlug; name: string }[] = [
   { slug: "hst-mechanik", name: "HST Mechanik" },
   { slug: "falcon-optics", name: "Falcon Optical Systems" },
 ];
-
-const SA_USA = [
-  "The Custom Nation spent 18 months in pursuit of cutting out the middlemen like Easy Export and get our very own FFL registered. We did this so we are able to drive down the costs of goods and continue our pursuit of bringing this market genuinely fair pricing.",
-  "We now have our own API keys straight from the USA’s biggest distributors and these feeds will soon be live on the SA – USA page where customers will be able to purchase ANY brand they wish and we will facilitate the import from start to finish.",
-];
-
-type Point = { text: string; Icon: ComponentType<LucideProps> };
-
-const WHAT_THIS_MEANS: Point[] = [
-  { text: "15-30% lower pricing", Icon: BadgePercent },
-  { text: "Rapidly better delivery times", Icon: Timer },
-  { text: "The shake up needed in this industry", Icon: Zap },
-  { text: "You being part of change", Icon: Users },
-];
-
-const CLIENT_JOURNEY =
-  "We have implemented a complete tracking system right into your own client portal! Every order made will have a trackable journey from the USA, Europe or New Zealand to South Africa. The journey will include immediate updates as we get them so clients are kept up to date. We have also added a stage where clients can upload ALL paperwork to get your licence applications paperwork going too!";
 
 const CONTACT = {
   eyebrow: "START A CONVERSATION",
@@ -99,7 +82,51 @@ function ImageWell({ image, className, eager }: { image: HomeImage; className?: 
   );
 }
 
-/** Figma 346:585: one lead + a stack. Shows the published articles (newest first); nothing is invented when fewer than three exist. */
+/** Hero USA search — GET /usa?q=<term>#search */
+function HeroUsaSearch() {
+  const [q, setQ] = useState("");
+  function go() {
+    const term = q.trim();
+    const qs = term ? `?q=${encodeURIComponent(term)}` : "";
+    window.location.href = `/usa${qs}#search`;
+  }
+  return (
+    <form
+      className="hf-hero-search"
+      role="search"
+      action="/usa"
+      method="get"
+      onSubmit={(e) => {
+        e.preventDefault();
+        go();
+      }}
+    >
+      <label htmlFor="hf-hero-search-input" className="sr-only">
+        Search anything from the USA
+      </label>
+      <span className="hf-hero-search-icon" aria-hidden="true">
+        ⌕
+      </span>
+      <input
+        id="hf-hero-search-input"
+        className="hf-hero-search-input"
+        type="search"
+        name="q"
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Search anything from the USA — brand, model or part"
+        autoComplete="off"
+        enterKeyHint="search"
+        maxLength={80}
+      />
+      <button type="submit" className="hf-hero-search-button">
+        Search
+      </button>
+    </form>
+  );
+}
+
+/** Figma 346:585 / 614:492: one lead + a stack. Shows the published articles (newest first); nothing is invented when fewer than three exist. */
 function NewsBlock({ articles }: { articles: readonly Article[] }) {
   const [lead, ...stacked] = articles.slice(0, 3);
   if (!lead) return null;
@@ -117,24 +144,29 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
             <p>{lead.description}</p>
           </Link>
         </article>
-        {stacked.length > 0 && (
-          <ul className="home-news-stack">
-            {stacked.map((article) => (
-              <li key={article.slug}>
-                <article>
-                  <Link href={`/news/${article.slug}`}>
-                    <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
-                    <span>
-                      <p>{dateOf(article.publishedAt)}</p>
-                      <h3>{article.name}</h3>
-                      <p>{article.description}</p>
-                    </span>
-                  </Link>
-                </article>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="home-news-aside">
+          {stacked.length > 0 && (
+            <ul className="home-news-stack">
+              {stacked.map((article) => (
+                <li key={article.slug}>
+                  <article>
+                    <Link href={`/news/${article.slug}`}>
+                      <ImageWell image={{ src: article.image || null, alt: article.name, width: 800, height: 534 }} className="home-news-thumb" />
+                      <span>
+                        <p>{dateOf(article.publishedAt)}</p>
+                        <h3>{article.name}</h3>
+                        <p>{article.description}</p>
+                      </span>
+                    </Link>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link className="home-news-all hb-button is-outline" href="/news">
+            All news <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -146,7 +178,14 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
       <SiteHeader overlay />
       <main id="main">
         <section className="hf-hero" aria-labelledby="hf-hero-title">
-          <img className="hf-hero-image" src={HERO_PHOTO} alt="Two hunters climbing a mountain ridge with their rifles" fetchPriority="high" width={2400} height={1137} />
+          <img
+            className="hf-hero-image"
+            src={HERO_PHOTO}
+            alt="Two hunters climbing a mountain ridge with their rifles"
+            fetchPriority="high"
+            width={2400}
+            height={1137}
+          />
           <div className="hf-hero-shade" aria-hidden="true" />
           <div className="hf-hero-copy">
             <p className="hf-hero-eyebrow">{HERO.eyebrow}</p>
@@ -156,17 +195,25 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
               ))}
             </h1>
             <p className="hf-hero-lede">{HERO.lede}</p>
-            <a className="hf-hero-cta" href="#our-brands">
-              {HERO.cta} <ArrowRight size={16} aria-hidden="true" />
-            </a>
+            <HeroUsaSearch />
+            <p className="hf-hero-search-note">{HERO.searchNote}</p>
+            <div className="hf-hero-ctas">
+              <a className="hf-hero-cta is-red" href="#our-brands">
+                Explore our brands <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <Link className="hf-hero-cta is-outline" href="/customise">
+                Build your rifle <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
             <a className="hf-hero-down" href="#home-mantra-title" aria-label="Scroll down">
               <ArrowDown size={16} aria-hidden="true" />
             </a>
           </div>
         </section>
-        <p className="hf-strip" aria-label={PUBLIC_BRAND_LINE}>
-          {HERO.strip.join(" · ")}
-        </p>
+        <div className="hf-strip" aria-label={PUBLIC_BRAND_LINE}>
+          <span className="hf-strip-brands">{HERO.strip.join(" · ")}</span>
+          <span className="hf-strip-right">{HERO.stripRight}</span>
+        </div>
 
         <section className="home-mantra" aria-labelledby="home-mantra-title">
           <img className="home-mantra-icon" src={CN_ICON} alt="" width={72} height={72} />
@@ -188,36 +235,7 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
           </ul>
         </section>
 
-        <HomeWhyUsBand />
-
-        <section className="public-section hf-sa-usa" aria-labelledby="home-sa-usa-title">
-          <SectionTitle id="home-sa-usa-title">SA – USA</SectionTitle>
-          <div className="home-two-col">
-            {SA_USA.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-
-        <section className="public-section home-means" aria-labelledby="home-means-title">
-          <SectionTitle id="home-means-title">WHAT THIS MEANS</SectionTitle>
-          <ul className="home-means-list">
-            {WHAT_THIS_MEANS.map(({ text, Icon }) => (
-              <li key={text}>
-                <span className="home-icon" aria-hidden="true">
-                  <Icon size={26} strokeWidth={1.75} />
-                </span>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="public-section home-journey" aria-labelledby="home-journey-title">
-          <SectionTitle id="home-journey-title">THE CLIENT JOURNEY</SectionTitle>
-          <p className="home-journey-copy">{CLIENT_JOURNEY}</p>
-          <ClientJourneyTracker />
-        </section>
+        <HomeSaUsaBand />
 
         <HomeConfiguratorBand />
         <HomeGoCustomBand />

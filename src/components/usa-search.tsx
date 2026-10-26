@@ -117,13 +117,20 @@ export function UsaSearch() {
     void run(term);
   }
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initial = (params.get("q") || "").trim();
+    if (initial) {
+      setQ(initial);
+      void run(initial);
+    }
+    return () => {
       if (timer.current) window.clearTimeout(timer.current);
       abort.current?.abort();
-    },
-    [],
-  );
+    };
+    // Mount-only: fill from ?q= and run that search once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function toDraft(item: Result, parts?: UsaQuotePart[]): UsaQuoteDraft {
     return {

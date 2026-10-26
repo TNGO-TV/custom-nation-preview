@@ -61,15 +61,16 @@ export const HOME_SA_USA = {
   title: "Cutting out the middlemen.",
   body: [
     "The Custom Nation spent 18 months in pursuit of cutting out the middlemen like Easy Export and get our very own FFL registered. We did this so we are able to drive down the costs of goods and continue our pursuit of bringing this market genuinely fair pricing.",
-    "We now have our own API keys straight from the USA’s biggest distributors and these feeds will soon be live on the SA – USA page where customers will be able to purchase ANY brand they wish and we will facilitate the import from start to finish.",
+    "We now have our own API keys straight from the USA’s biggest distributors. The feeds are live on the SA – USA page: search any brand, see one landed rand price, and we facilitate the import from start to finish.",
   ],
   cta: { label: "Open SA – USA", href: "/usa" as const },
+  searchCta: { label: "Search the US catalogue", href: "/usa#search" as const },
 } as const;
 
 export const HOME_JOURNEY = {
-  eyebrow: "THE CLIENT JOURNEY",
+  eyebrow: "THE CLIENT JOURNEY · TRACKED FROM THE SOURCE TO YOUR RIFLE",
   title: "Tracked from the source to your rifle.",
-  body: "We have implemented a complete tracking system right into your own client portal! Every order made will have a trackable journey from the USA, Europe or New Zealand to South Africa. The journey will include immediate updates as we get them so clients are kept up to date. We have also added a stage where client’s can upload ALL paperwork to get your licence applications paperwork going too!",
+  body: "Every order has a trackable journey from the USA, Europe or New Zealand to South Africa, with live updates in your client portal and a stage to upload all your licence paperwork.",
 } as const;
 
 export const HOME_JOURNEY_STAGES = [

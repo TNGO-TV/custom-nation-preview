@@ -1,3 +1,20 @@
+# Checkpoint — Homepage v2 review fixes (PR #152) — 26 October 2026
+
+- **Independent review fixes** on `home-v2` (PR #152 → `grok/launch-20261007`). Did not merge; did not edit Figma.
+- **Hero copy offset**: `.hf-hero-copy` `top: 76px` → `152px` so the eyebrow sits fully below the overlay header/logo at 1280 / 1440 / 1920 and the copy ends inside the 860px hero.
+- **≤960px hero**: `min-height: 720px` → `800px`; `.hf-hero-copy` `top: 96px` → `136px`. Checked 960 / 768 / 390 — nothing under the header, nothing clipped; 390 `scrollWidth === 390`.
+- **Hero USA search** is a real `<form role="search" action="/usa" method="get">` with `name="q"`, submit button, no input `onKeyDown`; still lands on `/usa?q=<term>#search` (usa-search `?q=` fill + search-on-mount unchanged).
+- Screenshots are attached on the PR body (1440 / 1280 / 960 / 390); none are committed.
+- **Kept** `client-journey-tracker.tsx` viewBox / x-position change (owner-accepted NEW ZEALAND clipping fix).
+- Typecheck clean aside from pre-existing `caches.default` in `server/middleware/custom-nation-access.ts`.
+- Allowed files only; did not touch `COMING_SOON_ONLY`, `public-seo.ts`, or `server/`.
+
+## Figma updates needed
+
+- Sync Figma Homepage • Desktop — v2 (614:154) hero copy `top` to **152px** (was ~76) so the eyebrow clears the 122px overlay header at desktop widths; ≤960 hero min-height **800** and copy top **136**.
+- Keep / document the live journey-tracker **NEW ZEALAND** label padding (viewBox `0 0 1040 340` and x-position) — accepted as the clipping fix; Figma map frame should match so design ↔ code stay aligned.
+- Orientation strip layer 614:189 already un-hidden in a prior pass; leave as-is unless design wants a different brand-line / rooted line layout.
+
 # Checkpoint — WhatsApp quote-ready notification (cn_quote_ready) — 26 October 2026
 
 - **PR**: WhatsApp: quote-ready notification (`cn_quote_ready`). Branch `wa-quote-ready` from `grok/launch-20261007`.

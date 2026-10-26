@@ -1,3 +1,14 @@
+# Checkpoint — SA–USA: no price build-up in the setup panel — 26 October 2026
+
+- **Removed** the per-part rand figures and the "Indicative total" from "Complete your setup" and from the quote block under "Send a link". A setup is priced in the quote; the public page never adds figures up.
+- Each search result keeps its **one** rand figure (indicative, landed in SA). Nothing else on /usa shows a number.
+- **Copy**: "Old school?" paragraph no longer lists "duties, taxes, transport and exchange rates"; it now reads "Every product shows one Rand price, landed in South Africa."
+- Staff enquiry text no longer carries part prices or a "Setup total shown" line.
+
+## Figma updates needed
+
+- SA–USA v2 (608:154): remove the part prices and the "Indicative total" row from the setup panel; update the "Old school?" paragraph to the new sentence.
+
 # Checkpoint — SEO pass: titles, canonicals, OG, JSON-LD, sitemap, robots — 26 October 2026
 
 - **public-seo.ts** is the single source for public titles (≤60), descriptions (≤155), per-route OG/Twitter images (page hero; share-default only when none), and robots helpers. Homepage meta only via `HOME_SEO` / `src/lib/public-seo.ts`.

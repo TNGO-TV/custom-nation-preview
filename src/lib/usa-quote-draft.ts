@@ -54,21 +54,13 @@ export function formatRand(value: number): string {
   return `R ${Math.round(value).toLocaleString("en-ZA").replace(/,/g, " ")}`;
 }
 
-/** Centre + parts, when every line has a figure; null when any line is "priced in your quote". */
-export function draftTotalZar(d: UsaQuoteDraft): number | null {
-  const lines = [d.priceZar, ...(d.parts || []).map((p) => p.priceZar)];
-  if (lines.some((v) => v == null)) return null;
-  return lines.reduce<number>((sum, v) => sum + (v || 0), 0);
-}
-
 /** Plain-text lines for the enquiry message. */
 export function draftLines(d: UsaQuoteDraft): string[] {
   const label = productLabel;
   const price = (v: number | null) => (v ? ` — ${formatRand(v)} indicative` : "");
   const ref = d.code ? ` (${d.source === "rig" ? "RIG" : "CN"} ${d.code})` : "";
-  const out = [`Product: ${label(d.brand, d.name)}${ref}${price(d.priceZar)}`];
-  for (const part of d.parts || []) out.push(`  + ${part.role}: ${label(part.brand, part.name)} (RIG ${part.id.replace(/^rig:/, "")})${price(part.priceZar)}`);
-  const total = draftTotalZar(d);
-  if (total && (d.parts || []).length > 0) out.push(`Setup total shown: ${formatRand(total)} indicative`);
+  // A setup is priced in the quote: no per-part figures, no sums.
+  const out = [`Product: ${label(d.brand, d.name)}${ref}${d.parts?.length ? "" : price(d.priceZar)}`];
+  for (const part of d.parts || []) out.push(`  + ${part.role}: ${label(part.brand, part.name)} (RIG ${part.id.replace(/^rig:/, "")})`);
   return out;
 }

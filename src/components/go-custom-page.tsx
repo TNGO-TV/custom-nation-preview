@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";

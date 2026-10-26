@@ -129,7 +129,6 @@ export function UsaSearch() {
       abort.current?.abort();
     };
     // Mount-only: fill from ?q= and run that search once.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function toDraft(item: Result, parts?: UsaQuotePart[]): UsaQuoteDraft {

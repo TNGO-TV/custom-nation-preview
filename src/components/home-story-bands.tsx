@@ -8,7 +8,6 @@ import {
   HOME_GO_CUSTOM,
   HOME_JOURNEY,
   HOME_SA_USA,
-  HOME_VISION,
   HOME_WHY_US,
   HOME_WHY_US_FIGURES,
 } from "@/lib/home-brief";
@@ -70,22 +69,6 @@ function CountUp({ to, run, suffix = "" }: { to: number; run: boolean; suffix?: 
     </>
   );
 }
-
-export function HomeVisionBand() {
-  return (
-    <section className="home-vision-band" aria-label="Our vision">
-      <div className="wrap home-vision-inner">
-        <div className="eyebrow">
-          <EyebrowPipe />
-          {HOME_VISION.eyebrow}
-        </div>
-        <p className="home-vision-mantra">{HOME_VISION.mantra}</p>
-        <p className="home-vision-body">{HOME_VISION.body}</p>
-      </div>
-    </section>
-  );
-}
-
 /** Kept for other surfaces; homepage v2 uses the merged SA–USA band instead. */
 export function HomeWhyUsBand() {
   const [ref, seen] = useInView<HTMLElement>();

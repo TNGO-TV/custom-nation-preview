@@ -15,21 +15,6 @@ export type Article = {
 export const articles = [...((data as { articles?: Article[] }).articles ?? [])].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
 );
-
-/**
- * Placeholder homepage stories (news-data.json). Leave the stories in place.
- * Set this to false to show published articles only.
- */
-export const SHOW_PLACEHOLDER_NEWS = true;
-
-export function articleBySlug(slug: string) {
-  return articles.find((item) => item.slug === slug);
-}
-
-export function articleParagraphs(article: Article) {
-  return article.body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-}
-
 export function articleDate(value: string) {
   if (!value) return "";
   return new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Johannesburg" }).format(
@@ -115,12 +100,6 @@ export function inlineParts(text: string): InlinePart[] {
   if (last < text.length) parts.push({ text: text.slice(last) });
   return parts.length ? parts : [{ text }];
 }
-
-/** Article text without link markup (for summaries and meta descriptions). */
-export function plainText(text: string) {
-  return inlineParts(text).map((part) => part.text).join("");
-}
-
 /** Short date in the Figma style: 16 SEPTEMBER 2026. */
 export function articleDateCaps(value: string) {
   return articleDate(value).toUpperCase();

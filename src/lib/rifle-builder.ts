@@ -26,19 +26,9 @@ export const BUILDER_STEPS = [
   { id: "submit", title: "Quote" },
 ] as const;
 
-const GB = "/images/brand-photography/grayboe";
-const IBI_HOUSE = "/images/brand-photography/international-barrels";
 const HARDY_HOUSE = "/images/brand-photography/hardy";
-const ARC = "/images/brand-photography/american-rifle-company";
-const HST = "/images/brand-photography/hst-mechanik";
 const BARREL_HOUSE = "/images/brand-photography/barrels";
 const FALCON = "/images/brand-photography/falcon";
-/** Coup de Grâce action stills. Xylo files are the stock, not this action. */
-const ARC_ACTION = `${ARC}/american-rifle-company-coup-de-grace-custom-nation.jpg`;
-const ARC_ACTION_FIELD = `${ARC}/american-rifle-company-coup-de-grace-a-custom-nation.jpg`;
-/** HMB action stills. Deuce and the barrels/ house files are barrels. */
-const IBI_ACTION = `${IBI_HOUSE}/ibi-hmb-action-custom-nation.jpg`;
-const IBI_ACTION_FIELD = `${IBI_HOUSE}/ultimatum-hmb-ss.jpg`;
 const HARDY_BARREL = `${BARREL_HOUSE}/hardy-carbon-fiber-house.jpg`;
 const TRIGGER_PHOTO = "/images/brand-photography/associated/triggertech-diamond-custom-nation.jpg";
 const GLASS_LEAD = `${FALCON}/falcon-s40i-plus-custom-nation.jpg`;
@@ -558,11 +548,6 @@ export const emptyBuild = (): RifleBuild => ({
   accessories: [],
   accessoryOther: "",
 });
-
-export function hardyLockedBuild(): RifleBuild {
-  return { ...emptyBuild(), stockFamily: "hardy" };
-}
-
 function named(list: readonly { id: string; name: string }[], id: string) {
   return list.find((item) => item.id === id)?.name || "";
 }
@@ -904,9 +889,4 @@ function glassFrame(b: RifleBuild): VisualFrame[] {
   if (!names.length) return [];
   const first = ACCESSORIES.find((item) => b.accessories.includes(item.id));
   return [{ id: "glass", label: "Glass & accessories", src: first?.image || "", caption: names.join(" · "), chosen: true }];
-}
-
-export function buildHero(b: RifleBuild, step: number) {
-  const slot: VisualSlot = step === 1 ? "action" : step === 2 ? "barrel" : step === 3 ? "trigger" : "stock";
-  return buildVisualStack(b).find((frame) => frame.id === slot)?.src || "";
 }

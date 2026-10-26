@@ -105,20 +105,6 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
     })),
   };
 }
-
-/** Product markup without an Offer. Prices stay off the public graph until a real ZAR price is approved. */
-export function productJsonLd(input: { name: string; description: string; image?: string; brand?: string; path: string }) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: input.name,
-    description: input.description,
-    url: absoluteUrl(input.path),
-    ...(input.image ? { image: [absoluteUrl(input.image)] } : {}),
-    brand: { "@type": "Brand", name: input.brand || "Custom Nation" },
-  };
-}
-
 function encodeSrcSet(value: string) {
   return value
     .split(", ")

@@ -97,39 +97,6 @@ export function SalesHotspotSlots() {
     </section>
   );
 }
-
-/** Specials page. Every published 1600×500 banner, in sort order; no empty slots. */
-export function SpecialsHotspotBanners() {
-  const { hotspotBanners } = usePublishedContent();
-  const banners = asPublishedHotspotBanners(hotspotBanners ?? []);
-  if (!banners.length) return null;
-  return (
-    <section className="hotspot-band specials-hotspot-band" aria-label="Featured specials">
-      <div className="hotspot-frame">
-        {banners.map((banner) => (
-          <HotspotBannerView key={banner.slug} banner={banner} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/** Prominent homepage band. Renders nothing until a published 1600×500 banner exists. */
-export function HomeHotspotBanners() {
-  const { hotspotBanners } = usePublishedContent();
-  const banners = asPublishedHotspotBanners(hotspotBanners ?? []);
-  if (!banners.length) return null;
-  return (
-    <section className="hotspot-band" aria-label="Featured">
-      <div className="hotspot-frame">
-        {banners.map((banner) => (
-          <HotspotBannerView key={banner.slug} banner={banner} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function HotspotBannerFields({
   banner,
   onChange,

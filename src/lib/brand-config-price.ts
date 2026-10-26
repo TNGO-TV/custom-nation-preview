@@ -26,11 +26,3 @@ export function matchingListPrice(
   if (matched.length === 1) return { kind: "priced" as const, totalZar: matched[0].listPriceZar };
   return { kind: "quote" as const };
 }
-
-export function hardyNameFits(name: string, modelName: string) {
-  const text = name.toLowerCase();
-  const model = modelName.toLowerCase();
-  if (model === "project x" && /hunter|carbon/.test(text)) return false;
-  if (model === "project x hunter" && /carbon/.test(text)) return false;
-  return true;
-}

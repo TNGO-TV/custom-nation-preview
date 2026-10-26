@@ -19,7 +19,6 @@ import {
   useHashScroll,
   type SpecTab,
 } from "@/components/house-blocks";
-import { Link } from "@/components/site-chrome";
 import type { Brand } from "@/lib/catalogue";
 import {
   MDT_SLUG,

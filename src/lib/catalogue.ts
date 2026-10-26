@@ -71,7 +71,6 @@ export const exclusiveBrands = brands
 export const associatedBrands = brands
   .filter((brand) => brand.relationship === "associated")
   .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
-export const allBrands = [...exclusiveBrands, ...associatedBrands];
 export function brandPath(slug: string) {
   if (slug === "associated") return "/brands";
   return `/brands/${slug}`;

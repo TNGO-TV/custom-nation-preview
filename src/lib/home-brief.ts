@@ -1,14 +1,3 @@
-/** Homepage brief copy — Zenas ~9:17 AM PT 2026-10-05. Hero copy stays elsewhere. */
-
-import type { HotspotBanner } from "@/lib/hotspot-banner";
-import { HOTSPOT_BANNER_HEIGHT, HOTSPOT_BANNER_WIDTH } from "@/lib/hotspot-banner";
-
-export const HOME_VISION = {
-  eyebrow: "OUR VISION",
-  mantra: "Break the market. Positively.",
-  body: "Custom Nation is here to provide our customers with the opportunity to have their dream rifle built using the best components from the leading and most innovative manufacturers across the globe. All the products offered here are from manufacturers whose reputation and quality of work is impeccable and are trusted by leading shooting professionals and hunters worldwide.",
-} as const;
-
 export const HOME_WHY_US = {
   eyebrow: "WHY US?",
   lead: "ZERO MIDDLE ANYONE!",
@@ -72,23 +61,3 @@ export const HOME_JOURNEY = {
   title: "Tracked from the source to your rifle.",
   body: "Every order has a trackable journey from the USA, Europe or New Zealand to South Africa, with live updates in your client portal and a stage to upload all your licence paperwork.",
 } as const;
-
-export const HOME_JOURNEY_STAGES = [
-  { id: "export-permit", label: "Export Permit Approved", place: "Phoenix, Arizona", flash: false },
-  { id: "order-lax", label: "Order at LAX", place: "Los Angeles", flash: true },
-  { id: "awaiting-flights", label: "Awaiting Flights", place: "", flash: false },
-  { id: "or-tambo", label: "OR Tambo International", place: "Johannesburg", flash: false },
-  { id: "waiting-arrival", label: "Waiting for Order Arrival", place: "", flash: false },
-] as const;
-
-/** Always-on homepage ARC hotspot artwork (1600×500 canvas). Pins empty until Ops CMS. */
-export const ARC_HOME_BANNER: HotspotBanner = {
-  slug: "american-rifle-company-hotspot",
-  name: "American Rifle Company",
-  artwork: "/images/arc/american-rifle-company-hotspot-banner.jpg",
-  width: HOTSPOT_BANNER_WIDTH,
-  height: HOTSPOT_BANNER_HEIGHT,
-  active: true,
-  sortOrder: 10,
-  pins: [],
-};

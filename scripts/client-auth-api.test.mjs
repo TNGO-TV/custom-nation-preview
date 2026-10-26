@@ -336,7 +336,7 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(jane.user.phone_verified, true, "email-only while WhatsApp is off");
     assert.equal(jane.user.whatsappRequired, false);
 
-    Object.assign(workerEnv, { WHATSAPP_TOKEN: "wa-token", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_OTP_TEMPLATE: "cn_code" });
+    Object.assign(workerEnv, { WHATSAPP_TOKEN: "wa-token", WHATSAPP_PHONE_NUMBER_ID: "123", WHATSAPP_OTP_TEMPLATE: "sign_up_otp" });
     const me = await (await handleClientAuthApi(db, req("/api/auth/me", { cookie: jane.cookie }))).json();
     assert.equal(me.user.verified, true);
     assert.equal(me.user.whatsappRequired, true);
@@ -358,7 +358,7 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     const sentBody = await sent.json();
     assert.equal(waOutbox.length, 1);
     assert.equal(waOutbox[0].to, "27831112222");
-    assert.equal(waOutbox[0].template.name, "cn_code");
+    assert.equal(waOutbox[0].template.name, "sign_up_otp");
     const code = waOutbox[0].template.components[0].parameters[0].text;
     assert.match(code, /^\d{6}$/);
     assert.equal(JSON.stringify(sentBody).includes(code), false);

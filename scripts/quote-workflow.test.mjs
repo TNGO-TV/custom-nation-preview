@@ -229,7 +229,7 @@ describe("quote workflow", { concurrency: false }, () => {
     configureWorker({
       WHATSAPP_TOKEN: "wa-token",
       WHATSAPP_PHONE_NUMBER_ID: "123",
-      WHATSAPP_OTP_TEMPLATE: "cn_code",
+      WHATSAPP_OTP_TEMPLATE: "sign_up_otp",
     });
     waOutbox = [];
     const blocked = await handleQuoteApi(

@@ -4,7 +4,7 @@ import { PublicHome } from "@/components/public-home";
 import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE } from "@/lib/coming-soon-gate";
 import { loadNewsArticles } from "@/lib/news-loader";
 import { HOME_SEO } from "@/lib/public-seo";
-import { pageHead } from "@/lib/seo";
+import { organizationJsonLd, pageHead } from "@/lib/seo";
 import { useComingSoon } from "@/lib/use-coming-soon";
 
 export const Route = createFileRoute("/")({
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/")({
           image: HOME_SEO.image,
           imageAlt: HOME_SEO.imageAlt,
           lcp: HOME_SEO.lcp,
+          jsonLd: [organizationJsonLd()],
         }),
   component: Home,
 });

@@ -1,12 +1,14 @@
 # Checkpoint — SEO pass: titles, canonicals, OG, JSON-LD, sitemap, robots — 26 October 2026
 
 - **public-seo.ts** is the single source for public titles (≤60), descriptions (≤155), per-route OG/Twitter images (page hero; share-default only when none), and robots helpers. Homepage meta only via `HOME_SEO` / `src/lib/public-seo.ts`.
-- **JSON-LD**: Organization (+ contactPoint tel +27 68 637 3249, email sales@customnation.co.za, sameAs = Instagram/Facebook/YouTube from site-chrome); brand houses BreadcrumbList Home → Our Brands → Brand (Product schema removed); news articles keep NewsArticle. No prices in structured data.
-- **sitemap.xml / robots.txt**: Worker + Vite `cms-api-plugin` `serveSeoDocument` mirror. Open robots Allow public routes; Disallow operations/account/auth/api + hidden paths; Sitemap lines for sitemap + news-sitemap. Public sitemap lists static routes, exclusive brands, specials, and published news slugs (D1 on Worker; local seed when available). Revision `2026-10-26`.
-- **Alts / headings (non-home)**: brand directory + IBI CTA tiles get real alts; Hardy feature titles and house RichCopy uppercase lines h4→h3 with matching CSS so look is unchanged. Brand crumb label "Our Brands" matches nav (visible text).
-- **Lighthouse mobile SEO** before→after: / 100→100; /usa 69→100; /brands/mdt 69→100 (heading-order fixed); /customise 69→100. Crawlability was blocked by wall `public/robots.txt` Disallow:/ before this pass.
-- **Figma**: aim zero visual change; see PR "Figma updates needed".
+- **JSON-LD**: Organization (+ contactPoint tel +27 68 637 3249, email sales@customnation.co.za, sameAs = Instagram/Facebook/YouTube from site-chrome) emitted **only on the homepage** (`index.tsx` via `pageHead` `jsonLd`); removed from `__root.tsx`. Brand houses BreadcrumbList Home → Our Brands → Brand (Product schema removed); news articles keep NewsArticle. No prices in structured data.
+- **sitemap.xml / robots.txt**: Worker + Vite `cms-api-plugin` `serveSeoDocument` mirror. Open robots Allow public routes; Disallow operations/account/auth/api + hidden paths; Sitemap lines for sitemap + news-sitemap. Public sitemap lists static routes, exclusive brands, specials, and published news slugs (D1 on Worker). Revision `2026-10-26`.
+- **/brands OG**: uses page hero `/images/brand-photography/grayboe/halo-hero.jpg` (not used as another route's OG).
+- **Alts / headings / LCP (non-home)**: brand directory + IBI CTA tiles get real alts; Hardy feature titles and house RichCopy uppercase lines h4→h3. CSS scoped so look matches live: `.hb-page .hb-copy h3` (15px/800/lh 1.65/letter-spacing 0.01em beats `.hb-page h3`); Hardy features `line-height: 1.55`. Carousel / Grayboe UMC / IBI HMB & Deuce slides lazy — **one** `fetchPriority="high"` (hero) per house page. Hardy lifestyle banner + gallery tiles lazy with real alts.
+- **Lighthouse mobile SEO** before→after: / 100→100; /usa 69→100; /brands/mdt 69→100 (heading-order fixed); /customise 69→100.
+- **Figma / visual**: only intentional visible delta vs live is brand crumb **"Our Brands"** (was "Brands"). Heading/alt CSS parity checked against live branch at 1440 + 390 for `/brands/mdt` and `/brands/hardy`.
 - Locked files untouched: public-home-view, home-story-bands, home CSS, usa-search, whatsapp, quote-api. COMING_SOON_ONLY untouched (still false).
+- **Review follow-up (same PR #153)**: CSS specificity for RichCopy/Hardy features; carousel eager removed; Organization homepage-only; /brands halo-hero OG.
 
 # Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
 

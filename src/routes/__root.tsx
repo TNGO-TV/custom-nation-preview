@@ -2,7 +2,6 @@ import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } fro
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
-import { jsonLdScript, organizationJsonLd } from "@/lib/seo";
 import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
 
@@ -62,7 +61,6 @@ export const Route = createRootRoute({
       },
       { rel: "stylesheet", href: appCss.includes("?") ? `${appCss}&direct` : `${appCss}?direct` },
     ],
-    scripts: [jsonLdScript(organizationJsonLd())],
   }),
   component: RootDocument,
 });

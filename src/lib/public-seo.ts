@@ -71,7 +71,9 @@ export const PUBLIC_PAGE_SEO: Record<string, PageSeo> = {
   "/brands": {
     title: "Brands | Custom Nation",
     description: "Exclusive manufacturers represented in South Africa.",
-    // Index hero reuses a Grayboe field photo on the page; OG uses share default so it is not another brand's OG.
+    image: "/images/brand-photography/grayboe/halo-hero.jpg",
+    imageAlt: "Grayboe Halo in country",
+    lcp: "/images/brand-photography/grayboe/halo-hero.jpg",
   },
   "/news": {
     title: "News | Custom Nation",

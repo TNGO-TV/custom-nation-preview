@@ -65,11 +65,11 @@ function ModelBand({ model, tone, mediaLeft = false }: { model: HardyModel; tone
       <div className="hh-model-media">
         {banner?.src ? (
           <div className="hh-lifestyle">
-            <img className="hh-lifestyle-banner" src={encodeURI(banner.src)} alt={model.headline} width={624} height={400} />
+            <img className="hh-lifestyle-banner" src={encodeURI(banner.src)} alt={model.headline} width={624} height={400} loading="lazy" decoding="async" />
             {tiles.length ? (
               <div className="hh-lifestyle-tiles">
                 {tiles.map((frame) => (
-                  <img key={frame.src} src={encodeURI(frame.src!)} alt="" width={304} height={228} />
+                  <img key={frame.src} src={encodeURI(frame.src!)} alt={model.headline} width={304} height={228} loading="lazy" decoding="async" />
                 ))}
               </div>
             ) : null}

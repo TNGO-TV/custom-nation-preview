@@ -194,7 +194,7 @@ export function PhotoCarousel({ slides, label, variant = "overlay", swatches = f
   return (
     <div className={`hb-carousel${variant === "strip" ? " is-strip" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       <div className="hb-carousel-frame">
-        <HouseWell img={slide} className="hb-carousel-photo" eager={i === 0} />
+        <HouseWell img={slide} className="hb-carousel-photo" />
         {variant === "overlay" && n > 1 ? <>{previous}{next}</> : null}
       </div>
       {variant === "strip" ? (

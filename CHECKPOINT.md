@@ -4,7 +4,7 @@
 - **Hero copy offset**: `.hf-hero-copy` `top: 76px` → `152px` so the eyebrow sits fully below the overlay header/logo at 1280 / 1440 / 1920 and the copy ends inside the 860px hero.
 - **≤960px hero**: `min-height: 720px` → `800px`; `.hf-hero-copy` `top: 96px` → `136px`. Checked 960 / 768 / 390 — nothing under the header, nothing clipped; 390 `scrollWidth === 390`.
 - **Hero USA search** is a real `<form role="search" action="/usa" method="get">` with `name="q"`, submit button, no input `onKeyDown`; still lands on `/usa?q=<term>#search` (usa-search `?q=` fill + search-on-mount unchanged).
-- **Removed** committed `pr-assets/home-v2-*.png` from the branch; screenshots attached on the PR body instead (1440 / 1280 / 960 / 390).
+- Screenshots are attached on the PR body (1440 / 1280 / 960 / 390); none are committed.
 - **Kept** `client-journey-tracker.tsx` viewBox / x-position change (owner-accepted NEW ZEALAND clipping fix).
 - Typecheck clean aside from pre-existing `caches.default` in `server/middleware/custom-nation-access.ts`.
 - Allowed files only; did not touch `COMING_SOON_ONLY`, `public-seo.ts`, or `server/`.

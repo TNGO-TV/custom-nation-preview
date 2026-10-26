@@ -1,3 +1,13 @@
+# Checkpoint — Homepage v2 from Figma 614:154 — 26 October 2026
+
+- **Homepage rebuilt** to Figma "Homepage • Desktop — v2 (22 Oct 2026)", node 614:154, on branch `home-v2` (PR against `grok/launch-20261007`).
+- **Arrival**: Ken Burns hero drift (~20s, reduced-motion off); USA search under the lede → `/usa?q=<term>#search`; 13px catalogue note; dual CTAs Explore our brands / Build your rifle; orientation strip keeps brand line left and "Rooted in South Africa. Connected to the world." on the right (Figma layer 614:189 unhidden to match).
+- **Deleted** HomeWhyUsBand, `.hf-sa-usa`, `.home-means`, separate `.home-journey` from the homepage. **Merged SA–USA band** (#1b1e1a, 96px padding): copy + live-feeds paragraph 2, why-us 2×2 tiles with count-up, client journey tracker full width; NEW ZEALAND label viewBox padding fix.
+- **Configurator** body copy exact; tiles vertically centred / band hugs content. **Our brands** hover lift. **In the news** outlined All news → `/news`.
+- **usa-search.tsx**: on mount, `?q=` fills the input and runs that search once.
+- Screenshots: `pr-assets/home-v2-1440.png`, `pr-assets/home-v2-390.png` (390 `scrollWidth === 390`). Typecheck clean aside from pre-existing `caches.default` in `server/middleware/custom-nation-access.ts`.
+- Allowed files only; did not touch `COMING_SOON_ONLY`, `public-seo.ts`, or `server/`.
+
 # Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
 
 - **/usa rebuilt** (Figma "SA–USA • Desktop — v2 LIVE SEARCH (20 Oct 2026)", node 608:154, approved by Jonathan): search band straight under the hero; quick-search chips; written How-it-works steps; Welcome to the future + four fact tiles; "1 Million+ products. A single destination." as a display heading over Old school.

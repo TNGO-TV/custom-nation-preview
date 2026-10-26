@@ -4,11 +4,8 @@
 
 .home-mantra,
 .hf-brands,
-.hf-why,
-.hf-sa-usa,
-.home-means,
-.home-journey,
-.home-news {
+.home-news,
+.home-sa-usa-merged-inner {
   box-sizing: border-box;
   width: 100%;
   padding-inline: max(64px, calc((100% - 1312px) / 2));
@@ -61,6 +58,7 @@
   display: grid;
   gap: 12px;
   color: inherit;
+  transition: transform 200ms ease, box-shadow 200ms ease;
 }
 .home-brand-card-photo {
   aspect-ratio: 421 / 280;
@@ -76,6 +74,11 @@
   font-size: 15px;
   line-height: 1.5;
   text-align: left;
+}
+.home-brand-card:hover,
+.home-brand-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(36, 39, 34, 0.12);
 }
 .home-brand-card:hover h3,
 .home-brand-card:focus-visible h3 {
@@ -105,85 +108,7 @@
   background: repeating-linear-gradient(135deg, #d8d3c9 0 12px, #d1ccc2 12px 24px);
 }
 
-/* Why us — dark band */
-.hf-why {
-  margin-top: 96px;
-  padding-top: 88px;
-  padding-bottom: 88px;
-  background: #242722;
-}
-.public-home .hf-why .public-section-title {
-  color: #fcfaf4;
-}
-.home-why-list,
-.home-means-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 24px;
-}
-.home-why-list {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.home-why-list li,
-.home-means-list li {
-  display: grid;
-  gap: 16px;
-  align-content: start;
-  min-width: 0;
-  font-size: 26px;
-  font-weight: 600;
-  font-stretch: condensed;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-.home-why-list li {
-  color: #fcfaf4;
-}
-.home-icon {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: rgba(173, 50, 44, 0.1);
-  color: #ad322c;
-}
-.home-icon.is-solid {
-  background: #ad322c;
-  color: #fcfaf4;
-}
-
-/* SA – USA */
-.home-two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 64px;
-}
-
-/* What this means */
-.home-means-list {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.home-means-list li {
-  padding: 32px 28px;
-  background: #fcfaf4;
-  color: #242722;
-  font-size: 30px;
-}
-
-/* Client journey */
-.home-journey-copy {
-  max-width: 68ch;
-  margin-bottom: 32px !important;
-}
-
-/* The tracker panel needs air before the configurator band (22 Oct 2026). */
-.home-journey {
-  padding-bottom: 88px;
-}
+/* Why us / SA–USA / What this means / separate journey sections removed for homepage v2 (merged band). Tracker styles kept below. */
 .journey-tracker {
   display: grid;
   gap: 18px;
@@ -416,30 +341,18 @@
 }
 
 @media (max-width: 1100px) {
-  .home-why-list { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
-  .home-means-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-news-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 800px) {
   .home-mantra,
   .hf-brands,
-  .hf-why,
-  .hf-sa-usa,
-  .home-means,
-  .home-journey,
-  .home-news {
+  .home-news,
+  .home-sa-usa-merged-inner {
     padding-inline: 20px;
   }
-  .hf-why { padding-top: 56px; padding-bottom: 56px; margin-top: 64px; }
   .public-home .public-section-title { font-size: 40px; }
   .hf-brands-grid { grid-template-columns: 1fr; gap: 32px; }
-  .home-why-list { grid-template-columns: 1fr; gap: 20px; }
-  .home-why-list li,
-  .home-means-list li { grid-template-columns: 56px minmax(0, 1fr); align-items: center; font-size: 24px; }
-  .home-means-list { grid-template-columns: 1fr; }
-  .home-means-list li { padding: 20px; }
-  .home-two-col { grid-template-columns: 1fr; gap: 20px; }
   .journey-tracker-feed { grid-template-columns: 1fr; }
   .journey-tracker-miles { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
   .public-home .home-news-lead h3 { font-size: 34px; }
@@ -453,34 +366,377 @@
   .home-well img { transition: none; }
 }
 
-/* ── Figma homepage (345:486), 12 Oct 2026: Arrival, brand strip, contact invitation ── */
-.hf .hf-hero { position: relative; height: 786px; overflow: hidden; background: #242722; color: #fcfaf4; }
-.hf .hf-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
-.hf .hf-hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #1a1d18cc 0%, #1a1d1866 45%, transparent 75%), linear-gradient(180deg, #1a1d18aa 0%, transparent 22%), linear-gradient(0deg, #1a1d18b3 0%, transparent 40%); }
-.hf .hf-hero-copy { position: absolute; z-index: 1; left: 64px; right: 64px; bottom: 56px; display: flex; flex-direction: column; align-items: flex-start; }
-.hf .hf-hero-eyebrow { margin: 0 0 20px; font: 600 14px/1.3 "CN Figma Sans", Inter, sans-serif; letter-spacing: .02em; }
-.hf .hf-hero h1 { margin: 0; display: flex; flex-direction: column; color: #fcfaf4; font: 600 clamp(56px, 7.2vw, 104px)/0.98 "CN Figma Display", "Barlow Condensed", sans-serif; letter-spacing: 0; text-transform: uppercase; }
-.hf .hf-hero-lede { margin: 28px 0 32px; font: 400 16px/1.5 "CN Figma Sans", Inter, sans-serif; }
-.hf .hf-hero-cta { display: inline-flex; align-items: center; gap: 14px; padding: 15px 22px; background: #74785b; color: #fcfaf4; font: 600 13px/1 "CN Figma Sans", Inter, sans-serif; text-decoration: none; transition: background .2s; }
-.hf .hf-hero-cta:hover, .hf .hf-hero-cta:focus-visible { background: #5f6349; }
-.hf .hf-hero-down { align-self: stretch; margin-top: 48px; padding-top: 14px; border-top: 1px solid #fcfaf440; color: #fcfaf4; display: flex; }
-.hf .hf-strip { margin: 0; padding: 14px 64px; background: #e8e4da; color: #242722; font: 600 11px/1.4 "CN Figma Sans", Inter, sans-serif; letter-spacing: .04em; }
-.hf .hf-contact { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px; align-items: start; padding: 96px 64px; background: #737a5c; color: #fcfaf4; }
-.hf .hf-contact-eyebrow, .hf .hf-contact-lines dt { margin: 0 0 16px; font: 600 11px/1.3 "CN Figma Sans", Inter, sans-serif; letter-spacing: .04em; }
-.hf .hf-contact h2 { margin: 0; display: flex; flex-direction: column; color: #fcfaf4; font: 600 clamp(44px, 5vw, 72px)/1 "CN Figma Display", "Barlow Condensed", sans-serif; text-transform: uppercase; }
-.hf .hf-contact-copy > p:last-child { margin: 24px 0 0; font: 400 16px/1.5 "CN Figma Sans", Inter, sans-serif; }
+/* ── Figma homepage v2 (614:154), 22 Oct 2026: Arrival, strip, merged SA–USA, contact ── */
+.hf .hf-hero {
+  position: relative;
+  height: 860px;
+  overflow: hidden;
+  background: #242722;
+  color: #fcfaf4;
+}
+.hf .hf-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 50%;
+  transform-origin: 45% 50%;
+  animation: hf-hero-kenburns 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes hf-hero-kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+}
+.hf .hf-hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #1a1d18cc 0%, #1a1d1866 45%, transparent 75%),
+    linear-gradient(180deg, #1a1d18aa 0%, transparent 22%),
+    linear-gradient(0deg, #1a1d18b3 0%, transparent 40%);
+}
+.hf .hf-hero-copy {
+  position: absolute;
+  z-index: 1;
+  left: 64px;
+  top: 76px;
+  right: 64px;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.hf .hf-hero-eyebrow {
+  margin: 0 0 20px;
+  font: 600 14px/1.3 "CN Figma Sans", Inter, sans-serif;
+  letter-spacing: .02em;
+}
+.hf .hf-hero h1 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fcfaf4;
+  font: 600 clamp(56px, 7.2vw, 104px)/0.98 "CN Figma Display", "Barlow Condensed", sans-serif;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.hf .hf-hero-lede {
+  margin: 28px 0 26px;
+  font: 400 16px/1.5 "CN Figma Sans", Inter, sans-serif;
+}
+.hf .hf-hero-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 700px;
+  height: 64px;
+  padding: 8px 8px 8px 22px;
+  background: #fff;
+  color: #242722;
+  gap: 12px;
+}
+.hf .hf-hero-search-icon {
+  flex: none;
+  color: #686b60;
+  font-size: 18px;
+  line-height: 1;
+}
+.hf .hf-hero-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #242722;
+  font: 400 15px/1.4 "CN Figma Sans", Inter, sans-serif;
+}
+.hf .hf-hero-search-input::placeholder { color: #686b60; }
+.hf .hf-hero-search-button {
+  flex: none;
+  height: 47px;
+  padding: 0 24px;
+  border: 0;
+  background: #ad322c;
+  color: #fcfaf4;
+  font: 600 13px/1 "CN Figma Sans", Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hf .hf-hero-search-button:hover,
+.hf .hf-hero-search-button:focus-visible { background: #8d2824; }
+.hf .hf-hero-search-note {
+  margin: 16px 0 0;
+  font: 400 13px/1.3 "CN Figma Sans", Inter, sans-serif;
+  color: rgba(252, 250, 244, 0.85);
+}
+.hf .hf-hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.hf .hf-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px;
+  font: 600 13px/1 "CN Figma Sans", Inter, sans-serif;
+  text-decoration: none;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.hf .hf-hero-cta.is-red {
+  background: #ad322c;
+  color: #fcfaf4;
+  border: 1px solid #ad322c;
+}
+.hf .hf-hero-cta.is-red:hover,
+.hf .hf-hero-cta.is-red:focus-visible { background: #8d2824; border-color: #8d2824; }
+.hf .hf-hero-cta.is-outline {
+  background: transparent;
+  color: #fcfaf4;
+  border: 1px solid #fcfaf4;
+}
+.hf .hf-hero-cta.is-outline:hover,
+.hf .hf-hero-cta.is-outline:focus-visible { background: rgba(252, 250, 244, 0.08); }
+.hf .hf-hero-down {
+  align-self: stretch;
+  margin-top: 40px;
+  padding-top: 14px;
+  border-top: 1px solid #fcfaf440;
+  color: #fcfaf4;
+  display: flex;
+}
+.hf .hf-strip {
+  margin: 0;
+  padding: 14px 64px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  background: #e8e4da;
+  color: #242722;
+  font: 600 11px/1.4 "CN Figma Sans", Inter, sans-serif;
+  letter-spacing: .04em;
+}
+.hf .hf-strip-right {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+/* Merged SA–USA band (614:625) */
+.home-sa-usa-merged {
+  background: #1b1e1a;
+  color: #fcfaf4;
+  padding: 96px 0;
+}
+.home-sa-usa-merged-inner {
+  display: grid;
+  gap: 40px;
+}
+.home-sa-usa-merged-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 560px);
+  gap: 64px;
+  align-items: start;
+}
+.home-sa-usa-merged-copy {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+.home-sa-usa-merged-copy h2 {
+  margin: 0;
+  max-width: 14ch;
+  color: #fcfaf4;
+  font: 600 clamp(40px, 4.4vw, 56px)/1.02 "CN Figma Display", "Barlow Condensed", sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.home-sa-usa-merged-copy p {
+  margin: 0;
+  max-width: 62ch;
+  color: #d9dbcf;
+  font: 400 16px/1.6 "CN Figma Sans", Inter, sans-serif;
+  text-align: left;
+}
+.home-sa-usa-merged-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+.home-sa-usa-merged-ctas .hb-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 22px;
+  border: 1px solid transparent;
+  font: 600 13px/1 "CN Figma Sans", Inter, sans-serif;
+  text-decoration: none;
+}
+.home-sa-usa-merged-ctas .hb-button.is-red {
+  background: #ad322c;
+  border-color: #ad322c;
+  color: #fcfaf4;
+}
+.home-sa-usa-merged-ctas .hb-button.is-red:hover,
+.home-sa-usa-merged-ctas .hb-button.is-red:focus-visible {
+  background: #8d2824;
+  border-color: #8d2824;
+}
+.home-sa-usa-merged-ctas .hb-button.is-outline {
+  background: transparent;
+  border-color: #fcfaf4;
+  color: #fcfaf4;
+}
+.home-sa-usa-merged-ctas .hb-button.is-outline:hover,
+.home-sa-usa-merged-ctas .hb-button.is-outline:focus-visible {
+  background: rgba(252, 250, 244, 0.08);
+}
+.home-sa-usa-merged-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.home-sa-usa-merged-tiles li {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 240px;
+  padding: 28px 24px;
+  border: 1px solid rgba(252, 250, 244, 0.12);
+  border-top: 3px solid #ad322c;
+  background: rgba(252, 250, 244, 0.04);
+}
+.home-sa-usa-merged-journey {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.home-sa-usa-merged-journey-eyebrow {
+  margin: 0;
+  color: rgba(252, 250, 244, 0.7);
+  font: 600 12px/1.3 "CN Figma Sans", Inter, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.home-sa-usa-merged-journey-body {
+  margin: 0 0 8px;
+  max-width: 86ch;
+  color: #d9dbcf;
+  font: 400 16px/1.55 "CN Figma Sans", Inter, sans-serif;
+}
+.home-sa-usa-merged .journey-tracker {
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Rifle configurator — hug content; tiles vertically centred with headline */
+.public-home .home-config {
+  padding: 96px 0;
+}
+.public-home .home-config-inner {
+  align-items: center;
+}
+
+/* In the news — All news under the stack */
+.home-news-aside {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.home-news-all {
+  justify-self: start;
+  color: #242722 !important;
+  border-color: #242722 !important;
+}
+.home-news-all:hover,
+.home-news-all:focus-visible {
+  color: #ad322c !important;
+  border-color: #ad322c !important;
+}
+
+.hf .hf-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: start;
+  padding: 96px 64px;
+  background: #737a5c;
+  color: #fcfaf4;
+}
+.hf .hf-contact-eyebrow,
+.hf .hf-contact-lines dt {
+  margin: 0 0 16px;
+  font: 600 11px/1.3 "CN Figma Sans", Inter, sans-serif;
+  letter-spacing: .04em;
+}
+.hf .hf-contact h2 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fcfaf4;
+  font: 600 clamp(44px, 5vw, 72px)/1 "CN Figma Display", "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+}
+.hf .hf-contact-copy > p:last-child {
+  margin: 24px 0 0;
+  font: 400 16px/1.5 "CN Figma Sans", Inter, sans-serif;
+}
 .hf .hf-contact-lines { margin: 8px 0 0; display: grid; gap: 28px; }
 .hf .hf-contact-lines dt { margin-bottom: 8px; }
 .hf .hf-contact-lines dd { margin: 0; }
-.hf .hf-contact-lines a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #fcfaf466; color: #fcfaf4; font: 400 22px/1.3 "CN Figma Sans", Inter, sans-serif; text-decoration: none; }
+.hf .hf-contact-lines a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #fcfaf466;
+  color: #fcfaf4;
+  font: 400 22px/1.3 "CN Figma Sans", Inter, sans-serif;
+  text-decoration: none;
+}
 .hf .hf-contact-lines div:last-child a { border-bottom: 0; }
 .hf .hf-contact-lines a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 900px) {
-  .hf .hf-hero { height: auto; min-height: 640px; }
-  .hf .hf-hero-copy { left: 16px; right: 16px; bottom: 32px; }
+.hf .hf-hero p,
+.hf .hf-contact p,
+.hf .hf-contact dt { color: #fcfaf4; }
+
+@media (max-width: 1100px) {
+  .home-sa-usa-merged-head { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 960px) {
+  .hf .hf-hero { height: auto; min-height: 720px; }
+  .hf .hf-hero-copy { left: 16px; right: 16px; top: 96px; max-width: none; padding-bottom: 48px; }
+  .hf .hf-hero-search { max-width: none; width: 100%; }
   .hf .hf-strip { padding: 12px 16px; }
   .hf .hf-contact { grid-template-columns: 1fr; gap: 40px; padding: 64px 16px; }
   .hf .hf-contact-lines a { font-size: 18px; overflow-wrap: anywhere; }
+  .home-sa-usa-merged { padding: 64px 0; }
+  .home-sa-usa-merged-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hf-brands-grid { grid-template-columns: 1fr; }
 }
-
-.hf .hf-hero p, .hf .hf-contact p, .hf .hf-contact dt { color: #fcfaf4; }
+@media (max-width: 600px) {
+  .home-sa-usa-merged-tiles { grid-template-columns: 1fr; }
+  .home-sa-usa-merged-tiles li { min-height: 0; }
+  .hf .hf-hero-ctas { flex-direction: column; align-items: stretch; }
+  .hf .hf-hero-cta { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf .hf-hero-image { animation: none; }
+  .home-brand-card { transition: none; }
+  .home-brand-card:hover,
+  .home-brand-card:focus-visible { transform: none; box-shadow: none; }
+}

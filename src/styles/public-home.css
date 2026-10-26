@@ -885,3 +885,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Homepage v2 — tracker scrolls inside its panel; page never does */
+.public-home .home-sa-usa-merged .journey-tracker {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.public-home .home-sa-usa-merged .journey-tracker-map {
+  min-width: 720px;
+}
+@media (min-width: 960px) {
+  .public-home .home-sa-usa-merged .journey-tracker-map {
+    min-width: 0;
+  }
+}

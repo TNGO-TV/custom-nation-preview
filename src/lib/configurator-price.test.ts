@@ -645,8 +645,25 @@ describe("CpqShell live builder", () => {
       message: "",
       website: "",
       startedAt: 1,
+      acceptTerms: true,
     });
     assert.equal(body.acceptTerms, true);
+    assert.equal(
+      rifleQuoteRequestBody({
+        build,
+        lines,
+        specFamily: specFamilyFromBuild(build),
+        fullName: "Ada Client",
+        email: "ada@example.com",
+        phone: "0820000000",
+        city: "Cape Town",
+        message: "",
+        website: "",
+        startedAt: 1,
+        acceptTerms: false,
+      }).acceptTerms,
+      false,
+    );
     assert.equal(body.build, build);
     assert.match(body.lines[0]?.name ?? "", /Flagstaff/);
     assert.match(body.lines[0]?.name ?? "", /Black/);

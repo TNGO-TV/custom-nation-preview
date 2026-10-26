@@ -755,3 +755,10 @@ html.customise-still body * {
 .cpq-extras-note { margin-top: 16px; display: grid; gap: 6px; }
 .cpq-extras-note textarea { width: 100%; min-height: 84px; padding: 10px 12px; border: 1px solid #d5d0c3; font: inherit; }
 .cpq-extras-skip { margin-top: 12px; min-height: 44px; }
+.cpq-account,
+.configurator-account {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+}

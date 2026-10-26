@@ -56,9 +56,6 @@ export function CpqShell() {
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -69,9 +66,6 @@ export function CpqShell() {
 
   useEffect(() => {
     if (!client || client.id === "guest") return;
-    setFullName((current) => current || client.name || "");
-    setEmail((current) => current || client.email || "");
-    setPhone((current) => current || client.phone || "");
     setCity((current) => current || client.city || "");
   }, [client]);
 
@@ -105,13 +99,14 @@ export function CpqShell() {
             build,
             lines,
             specFamily: specFamilyFromBuild(build),
-            fullName,
-            email,
-            phone,
+            fullName: client?.name || "",
+            email: client?.email || "",
+            phone: client?.phone || "",
             city,
             message,
             website,
             startedAt,
+            acceptTerms,
           }),
         ),
       });
@@ -152,18 +147,9 @@ export function CpqShell() {
             <>
               {signedIn ? (
                 <div className="cpq-quote-fields">
-                  <label className="field">
-                    Full name
-                    <input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" />
-                  </label>
-                  <label className="field">
-                    Email
-                    <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
-                  </label>
-                  <label className="field">
-                    Mobile
-                    <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" />
-                  </label>
+                  <p className="cpq-account" role="status">
+                    Using your account: {[client?.name, client?.email, client?.phone].filter(Boolean).join(" · ") || client?.email}
+                  </p>
                   <label className="field">
                     City
                     <input value={city} onChange={(event) => setCity(event.target.value)} autoComplete="address-level2" />

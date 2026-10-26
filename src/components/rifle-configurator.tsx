@@ -34,22 +34,16 @@ export function RifleConfigurator({ terms, client }: Props) {
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [acceptTerms, setAcceptTerms] = useState(false);
-  const [fullName, setFullName] = useState(client.name || "");
-  const [email, setEmail] = useState(client.email || "");
-  const [phone, setPhone] = useState(client.phone || "");
-  const [city, setCity] = useState("");
+  const [city, setCity] = useState((client as { city?: string }).city || "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ id: string } | null>(null);
   const [startedAt] = useState(() => Date.now());
 
   const signedInClient = signedInConfiguratorClient(client);
-  // The session loads after first render: fill the contact fields from the signed-in client once it arrives.
+  // Session can arrive after first paint — fill city from the account once when empty.
   useEffect(() => {
     if (!signedInClient) return;
-    setFullName((current) => current || client.name || "");
-    setEmail((current) => current || client.email || "");
-    setPhone((current) => current || client.phone || "");
     setCity((current) => current || (client as { city?: string }).city || "");
   }, [signedInClient, client]);
 
@@ -142,13 +136,14 @@ export function RifleConfigurator({ terms, client }: Props) {
             build,
             lines,
             specFamily: specFamilyFromBuild(build),
-            fullName,
-            email,
-            phone,
+            fullName: client.name || "",
+            email: client.email || "",
+            phone: client.phone || "",
             city,
             message,
             website,
             startedAt,
+            acceptTerms,
           }),
         ),
       });
@@ -268,19 +263,11 @@ export function RifleConfigurator({ terms, client }: Props) {
                     <p className="configurator-sign-in">
                       Sign in to request the quote. <Link href="/account">Client login</Link>
                     </p>
-                  ) : null}
-                  <label className="field">
-                    Name
-                    <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" />
-                  </label>
-                  <label className="field">
-                    Email
-                    <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-                  </label>
-                  <label className="field">
-                    WhatsApp number
-                    <input value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" />
-                  </label>
+                  ) : (
+                    <p className="configurator-account" role="status">
+                      Using your account: {[client.name, client.email, client.phone].filter(Boolean).join(" · ") || client.email}
+                    </p>
+                  )}
                   <label className="field">
                     City
                     <input value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" />

@@ -613,6 +613,12 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       code: "WHATSAPP_REQUIRED",
     });
   }
+  if (body.acceptTerms !== true) {
+    return json(400, {
+      error: "Accept the terms to request a quote.",
+      code: "TERMS_REQUIRED",
+    });
+  }
 
   // Brand tiles store lines[].code for a later staff Send→Odoo.
   const brandTile = String(body.source || "") === "brand-tile";
@@ -635,6 +641,10 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
   }
 
   const rifleLines = linesKeepingCodes(body.lines);
+  // Portal identity is the CRM contact. Optional city from the builder is kept in the staff message only.
+  const cityNote = String(body.city || "").trim().slice(0, 120);
+  const shopperMessage = String(body.message || "").trim();
+  const message = [cityNote ? `City: ${cityNote}` : "", shopperMessage].filter(Boolean).join("\n").slice(0, 3000);
   const quote: QuoteRow = {
     id: crypto.randomUUID(),
     full_name: portal.name || "Build request",
@@ -644,7 +654,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     total_cents: 0,
     line_items_json: JSON.stringify(shelfLine ? [shelfLine] : (tileLines ?? rifleLines)),
     build_json: buildJson(body.build),
-    message: String(body.message || "").slice(0, 3000),
+    message,
     spec_family: shelfLine
       ? shelfSpecFamily(body.specFamily)
       : tileLines?.[0]

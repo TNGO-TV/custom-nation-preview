@@ -251,14 +251,14 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
 
   test("quotes need a verified session; the portal only shows the signed-in client's data", async () => {
     const db = await workspaceD1();
-    const anonymous = await handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, body: { lines: [{ name: "Barrel" }] } }), null);
+    const anonymous = await handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, body: { lines: [{ name: "Barrel" }] , acceptTerms: true } }), null);
     assert.equal(anonymous.status, 401);
     const jane = await signUp(db);
     const bob = await signUp(db, { ...client, fullName: "Bob Other", email: "bob@example.com", phone: "0821234567" });
 
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { lines: [{ name: "Barrel", qty: 1 }], message: "Build", fullName: "Someone Else" } }),
+      req("/api/quote", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { lines: [{ name: "Barrel", qty: 1 }], message: "Build", fullName: "Someone Else" , acceptTerms: true } }),
       null,
     );
     assert.equal(created.status, 200);
@@ -331,7 +331,7 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
   test("WhatsApp confirmation gates quotes once it is switched on", async () => {
     const db = await workspaceD1();
     const quote = (cookie) =>
-      handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, cookie, body: { lines: [{ name: "Barrel", qty: 1 }], message: "Build" } }), null);
+      handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, cookie, body: { lines: [{ name: "Barrel", qty: 1 }], message: "Build" , acceptTerms: true } }), null);
     const jane = await signUp(db);
     assert.equal(jane.user.phone_verified, true, "email-only while WhatsApp is off");
     assert.equal(jane.user.whatsappRequired, false);
@@ -385,7 +385,7 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
   test("marking a quote 'quoted' stores the amount and emails the client", async () => {
     const db = await workspaceD1();
     const jane = await signUp(db);
-    const created = await handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { lines: [{ name: "Barrel" }] } }), null);
+    const created = await handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, cookie: jane.cookie, body: { lines: [{ name: "Barrel" }] , acceptTerms: true } }), null);
     const { id } = await created.json();
     outbox = [];
     const quoted = await handleQuoteApi(db, req("/api/quote", { method: "POST", origin: ORIGIN, body: { action: "update-status", id, status: "quoted", totalCents: 1234500 } }), staff);

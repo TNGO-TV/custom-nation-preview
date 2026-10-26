@@ -446,6 +446,7 @@
 }
 .hb-quote-wrap .mdt-quote form > button { justify-self: start; }
 .hb-quote-wrap .mdt-quote-help a { color: var(--hb-red); text-decoration: underline; }
+.hb-quote-wrap .mdt-quote-account { margin: 0; font-size: 14px; font-weight: 500; color: var(--hb-ink); }
 
 /* ---------- closing sections ---------- */
 .hb-hotspots { padding: 26px; display: grid; gap: 26px; background: #fff; }

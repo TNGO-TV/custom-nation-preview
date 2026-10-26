@@ -220,7 +220,7 @@
 .hb-copy li::marker { color: var(--hb-red); }
 .is-dark .hb-copy { color: var(--hb-muted-dark); }
 .hb-page.is-dark .hb-copy h3,
-.is-dark .hb-page .hb-copy h3,
+.hb-page .is-dark .hb-copy h3,
 .is-dark .hb-copy h4 { color: var(--hb-cream); }
 
 /* ---------- editorial two-column band ---------- */

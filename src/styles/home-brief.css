@@ -112,7 +112,28 @@
 .home-go-custom.is-in .home-go-custom-tile { animation: home-rise 0.7s ease calc(var(--i) * 0.12s) both; }
 
 /* ===== Feature hotspots (MDT, Grayboe) before the news ===== */
-.home-feature-hotspots { background: #0f110e; display: grid; gap: 0; }
+.home-feature-hotspots {
+  /* GoCustomCardBand tokens live on .hb-page; homepage is .public-home — supply them here. */
+  --hb-ink: #242722;
+  --hb-cream: #fcfaf4;
+  --hb-light: #f2efe7;
+  --hb-index: #e8e4da;
+  --hb-muted: #686b60;
+  --hb-muted-dark: #b8baab;
+  --hb-sage: #74785b;
+  --hb-red: #ad322c;
+  --hb-pad: var(--cn-gutter, 56px);
+  --hb-display: "CN Figma Display", "Arial Narrow", Arial, sans-serif;
+  --hb-sans: "CN Figma Sans", Arial, Helvetica, sans-serif;
+  background: #0f110e;
+  display: grid;
+  gap: 0;
+  /* Breathing room after Go Custom / between bands (Figma 614:482 / 614:487). */
+  padding: 72px 0 56px;
+}
+.home-feature-hotspot + .home-feature-hotspot {
+  padding-top: 56px;
+}
 .home-feature-hotspot-foot {
   display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0 30px;
   font: 600 12px/1 "CN Figma Sans", Arial, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #b8baab;
@@ -133,6 +154,8 @@
   .home-go-custom { padding: 72px 0; }
   .home-go-custom-grid { grid-template-columns: 1fr; }
   .home-go-custom-tile { aspect-ratio: 4 / 3; }
+  .home-feature-hotspots { padding: 48px 0 40px; }
+  .home-feature-hotspot + .home-feature-hotspot { padding-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .home-why-v2 .home-why-v2-head, .home-why-v2 .home-why-v2-cards li, .home-go-custom .home-go-custom-tile { opacity: 1; animation: none; }

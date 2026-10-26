@@ -267,6 +267,12 @@
   color: #e07b74;
 }
 
+/* In the news — match Figma 614:492: heading + cards with air above/below */
+.public-home .home-news {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+
 /* In the news — lead left, three stacked right */
 .home-news-grid {
   display: grid;

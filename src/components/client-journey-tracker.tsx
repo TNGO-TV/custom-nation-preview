@@ -33,18 +33,19 @@ const DARK = "#242722";
 const RING = "rgba(252,250,244,0.6)";
 
 const STOPS = [
-  { x: 40, y: 150, name: "US SUPPLIER", ly: 128 },
-  { x: 95, y: 225, name: "PHOENIX, AZ", ly: 257 },
-  { x: 620, y: 225, name: "OR TAMBO", ly: 260 },
-  { x: 700, y: 275, name: "DEALER", ly: 305 },
-  { x: 790, y: 300, name: "DREAM RIFLE", ly: 280 },
+  /* x nudged in so middle-anchored labels stay inside viewBox (US SUPPLIER was clipping to "S SUPPLIER"). */
+  { x: 78, y: 150, name: "US SUPPLIER", ly: 128 },
+  { x: 130, y: 225, name: "PHOENIX, AZ", ly: 257 },
+  { x: 620, y: 225, name: "OR TAMBO", ly: 248 },
+  { x: 720, y: 275, name: "DEALER", ly: 300 },
+  { x: 840, y: 300, name: "DREAM RIFLE", ly: 278 },
 ];
 // leg i runs from stop i to stop i + 1
 const LEGS = [
-  "M40 150 Q52 205 95 225",
-  "M95 225 Q360 10 620 225",
-  "M620 225 Q660 285 700 275",
-  "M700 275 Q748 248 790 300",
+  "M78 150 Q100 205 130 225",
+  "M130 225 Q380 10 620 225",
+  "M620 225 Q670 285 720 275",
+  "M720 275 Q780 248 840 300",
 ];
 const ROUTE_EU = "M430 72 Q560 70 620 225";
 const ROUTE_NZ = "M955 280 Q810 90 620 225";

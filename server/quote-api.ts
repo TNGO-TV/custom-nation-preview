@@ -5,8 +5,10 @@ import type { StaffActor } from "./workspace-store";
 import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 import { canRequestQuotes, publicClient, sessionClient as signedInClient } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
+import * as cloudflareWorkers from "cloudflare:workers";
 import { notifyStaffMail, sendMail } from "./mailer";
-import { clientQuoteReadyEmail, clientQuoteReceivedEmail, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
+import { clientQuoteReadyEmail, clientQuoteReceivedEmail, quoteReference, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
+import { sendWhatsAppQuoteReady, whatsappQuoteConfigured } from "./whatsapp";
 
 type QuoteRow = {
   id: string;
@@ -35,7 +37,7 @@ type AcceptInvoiceOutcome =
   | { ok: true; unchanged?: boolean; invoiceSkipped?: boolean; invoiceSkipReason?: string; invoice?: Awaited<ReturnType<typeof ensureCnInvoiceAfterAccept>> }
   | { ok: false; status: number; error: string; code: string };
 
-type ClientRow = { id: string; name: string; email: string; phone: string };
+type ClientRow = { id: string; name: string; email: string; phone: string; whatsapp_verified?: boolean };
 type JourneyRow = {
   id: string;
   client_id: string;
@@ -105,6 +107,32 @@ function ensureClient(state: State, quote: QuoteRow) {
   return client;
 }
 
+function clientFirstName(name: string) {
+  return String(name || "").trim().split(/\s+/)[0] || "there";
+}
+
+/** Fire-and-forget on Workers; await in tests so assertions see the Graph call. */
+function afterResponse(task: Promise<unknown>) {
+  const waitUntil = (cloudflareWorkers as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
+  if (typeof waitUntil === "function") {
+    waitUntil(task.catch(() => null));
+    return;
+  }
+  return task.catch(() => null);
+}
+
+async function maybeSendQuoteReadyWhatsApp(quote: QuoteRow, clients: ClientRow[]) {
+  if (!whatsappQuoteConfigured()) return;
+  const email = String(quote.email || "").toLowerCase();
+  const client = clients.find((row) => String(row.email || "").toLowerCase() === email);
+  if (!client?.whatsapp_verified) return;
+  const to = String(client.phone || quote.phone || "").replace(/\D/g, "");
+  if (!to) return;
+  const result = await sendWhatsAppQuoteReady(to, clientFirstName(quote.full_name), quoteReference(quote.id));
+  if (!result.ok) {
+    console.error(`[quote] WhatsApp quote-ready not sent (${result.error}) …${to.slice(-4)}`);
+  }
+}
 
 
 function positiveId(value: unknown): number | null {
@@ -547,6 +575,9 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       } catch {
         /* Best effort. */
       }
+      // WhatsApp after email; never blocks or fails the email / status change.
+      const clients = (await loadWorkspace(db)).clients as ClientRow[];
+      await afterResponse(maybeSendQuoteReadyWhatsApp(updated, clients));
     }
     return json(200, { ok: true, quote: updated });
   }

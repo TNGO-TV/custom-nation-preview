@@ -1,7 +1,7 @@
 # Checkpoint — WhatsApp quote-ready notification (cn_quote_ready) — 26 October 2026
 
 - **PR**: WhatsApp: quote-ready notification (`cn_quote_ready`). Branch `wa-quote-ready` from `grok/launch-20261007`.
-- When staff mark a quote **quoted**, after the existing client email, the Worker may send the approved UTILITY template `cn_quote_ready` (body: Hi {{1}}, your Custom Nation quotation {{2}} is ready in your client space.) — only if the client has a verified WhatsApp mobile and Worker secrets `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` are set. Errors are logged (last 4 digits only) and never fail the email or status change.
+- When staff mark a quote **quoted**, after the existing client email, the Worker may send the approved UTILITY template `cn_quote_ready` (body: Hi {{1}}, your Custom Nation quotation {{2}} is ready in your client space.) — only if the client has a verified WhatsApp mobile and Worker secrets `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` are set. Send uses **client.phone only** (never quote.phone). The WhatsApp helper runs only via `afterResponse` (client lookup inside the helper after the configured check); try/catch logs error code + last 4 digits and never fails the email or status change. Sign-in OTP path (`sendWhatsAppCode`) is unchanged.
 - Operations → Settings shows `Email quote notices: on/off · WhatsApp quote notices: on/off` next to the automations list.
 - **Jonathan to confirm**: in WhatsApp Manager, template **cn_quote_ready** is **APPROVED** on WABA 2032962917355241 (sender phone number id 1343450212187429). Code does not create or edit templates. Optional Worker vars: `WHATSAPP_QUOTE_TEMPLATE` (default `cn_quote_ready`), `WHATSAPP_TEMPLATE_LANG` (default `en`).
 

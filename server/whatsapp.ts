@@ -62,7 +62,7 @@ export async function sendWhatsAppCode(to: string, code: string): Promise<{ ok: 
       type: "template",
       template: {
         name: String(config.WHATSAPP_OTP_TEMPLATE).trim(),
-        language: { code: templateLang(config) },
+        language: { code: String(config.WHATSAPP_TEMPLATE_LANG || "en").trim() },
         components: [
           { type: "body", parameters: [{ type: "text", text: code }] },
           { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },

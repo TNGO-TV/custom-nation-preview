@@ -121,16 +121,24 @@ function afterResponse(task: Promise<unknown>) {
   return task.catch(() => null);
 }
 
-async function maybeSendQuoteReadyWhatsApp(quote: QuoteRow, clients: ClientRow[]) {
-  if (!whatsappQuoteConfigured()) return;
-  const email = String(quote.email || "").toLowerCase();
-  const client = clients.find((row) => String(row.email || "").toLowerCase() === email);
-  if (!client?.whatsapp_verified) return;
-  const to = String(client.phone || quote.phone || "").replace(/\D/g, "");
-  if (!to) return;
-  const result = await sendWhatsAppQuoteReady(to, clientFirstName(quote.full_name), quoteReference(quote.id));
-  if (!result.ok) {
-    console.error(`[quote] WhatsApp quote-ready not sent (${result.error}) …${to.slice(-4)}`);
+async function maybeSendQuoteReadyWhatsApp(db: D1Database, quote: QuoteRow) {
+  let to = "";
+  try {
+    if (!whatsappQuoteConfigured()) return;
+    const email = String(quote.email || "").toLowerCase();
+    const clients = (await loadWorkspace(db)).clients as ClientRow[];
+    const client = clients.find((row) => String(row.email || "").toLowerCase() === email);
+    if (!client?.whatsapp_verified) return;
+    // Verification writes the confirmed number on the client; never fall back to quote.phone.
+    to = String(client.phone || "").replace(/\D/g, "");
+    if (!to) return;
+    const result = await sendWhatsAppQuoteReady(to, clientFirstName(quote.full_name), quoteReference(quote.id));
+    if (!result.ok) {
+      console.error(`[quote] WhatsApp quote-ready not sent (${result.error}) …${to.slice(-4)}`);
+    }
+  } catch (error) {
+    const errCode = error instanceof Error ? error.name || "Error" : "Error";
+    console.error(`[quote] WhatsApp quote-ready failed (${errCode}) …${to.slice(-4) || "----"}`);
   }
 }
 
@@ -575,9 +583,8 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       } catch {
         /* Best effort. */
       }
-      // WhatsApp after email; never blocks or fails the email / status change.
-      const clients = (await loadWorkspace(db)).clients as ClientRow[];
-      await afterResponse(maybeSendQuoteReadyWhatsApp(updated, clients));
+      // WhatsApp only via afterResponse — nothing WA-related on the request path.
+      await afterResponse(maybeSendQuoteReadyWhatsApp(db, updated));
     }
     return json(200, { ok: true, quote: updated });
   }

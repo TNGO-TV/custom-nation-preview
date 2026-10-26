@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { draftTotalZar, formatRand, productLabel, setUsaQuoteDraft, type UsaQuoteDraft, type UsaQuotePart } from "@/lib/usa-quote-draft";
+import { formatRand, productLabel, setUsaQuoteDraft, type UsaQuoteDraft, type UsaQuotePart } from "@/lib/usa-quote-draft";
 
 type Result = UsaQuoteDraft & {
   image: string | null;
@@ -206,7 +206,6 @@ export function UsaSearch() {
           : "";
 
   const setupDraft = setup.kind === "open" ? toDraft(setup.setup.centre, chosenParts()) : null;
-  const setupTotal = setupDraft ? draftTotalZar(setupDraft) : null;
 
   return (
     <div className="usa-search">
@@ -298,7 +297,7 @@ export function UsaSearch() {
           <div className="usa-setup-head">
             <p className="usa-result-meta">Complete your setup</p>
             <h3 className="usa-setup-title">{productLabel(setup.setup.centre.brand, setup.setup.centre.name)}</h3>
-            <p className="usa-setup-lead">Parts RIG has approved as a fit. One per role; tap to swap or remove. Every figure is indicative and landed in South Africa.</p>
+            <p className="usa-setup-lead">Parts RIG has approved as a fit. One per role; tap to swap or remove. Your quote prices the whole setup.</p>
           </div>
           <div className="usa-setup-groups">
             {setup.setup.groups.map((group) => (
@@ -312,7 +311,6 @@ export function UsaSearch() {
                         <button type="button" className={on ? "usa-part is-on" : "usa-part"} aria-pressed={on} onClick={() => toggle(group.role, product.id)}>
                           <span className="usa-part-name">{product.name}</span>
                           <span className="usa-part-brand">{product.brand}</span>
-                          <span className="usa-part-price">{product.priceZar ? formatRand(product.priceZar) : "In your quote"}</span>
                         </button>
                       </li>
                     );
@@ -326,19 +324,13 @@ export function UsaSearch() {
             <ul>
               <li>
                 <span>{setup.setup.centre.name}</span>
-                <strong>{setup.setup.centre.priceZar ? formatRand(setup.setup.centre.priceZar) : "In quote"}</strong>
               </li>
               {chosenParts().map((part) => (
                 <li key={part.id}>
                   <span>{part.name}</span>
-                  <strong>{part.priceZar ? formatRand(part.priceZar) : "In quote"}</strong>
                 </li>
               ))}
             </ul>
-            <p className="usa-setup-total">
-              <span>Indicative total</span>
-              <strong>{setupTotal ? formatRand(setupTotal) : "In your quote"}</strong>
-            </p>
             <button type="button" className="hb-button is-red" onClick={() => handOff(setupDraft)}>
               Get your quote for this setup →
             </button>

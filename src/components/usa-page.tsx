@@ -142,9 +142,8 @@ export function UsaBuyPage() {
           <BarHeading id="usa-old-school-heading">OLD SCHOOL? WE GOT YOU COVERED.</BarHeading>
           <div className="usa-copy">
             <p>
-              If you're not into all the tech, our API feeds are being live tested as you read this. The pricing on this
-              site will reflect US market prices with all duties, taxes, transport and exchange rates included, giving
-              you a Rand price right here. Found it on a US store already? Send us the link below.
+              If you're not into all the tech, our API feeds are being live tested as you read this. Every product shows
+              one Rand price, landed in South Africa. Found it on a US store already? Send us the link below.
             </p>
           </div>
         </section>

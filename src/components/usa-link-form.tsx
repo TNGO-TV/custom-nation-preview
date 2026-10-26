@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useClientSession } from "@/components/client-auth";
 import { Link } from "@/components/site-chrome";
-import { draftLines, draftTotalZar, formatRand, productLabel, setUsaQuoteDraft, useUsaQuoteDraft } from "@/lib/usa-quote-draft";
+import { draftLines, formatRand, productLabel, setUsaQuoteDraft, useUsaQuoteDraft } from "@/lib/usa-quote-draft";
 
 /** SA–USA "send us a link" form. Goes through the general enquiry inbox (/api/enquiries) as an SA–USA request. */
 export function UsaLinkForm() {
@@ -80,21 +80,15 @@ export function UsaLinkForm() {
           <p className="usa-draft-label">{draft.parts?.length ? "Quote for this setup" : "Quote for"}</p>
           <p className="usa-draft-name">
             {productLabel(draft.brand, draft.name)}
-            {draft.priceZar ? <span> · {formatRand(draft.priceZar)} indicative</span> : null}
+            {draft.priceZar && !draft.parts?.length ? <span> · {formatRand(draft.priceZar)} indicative</span> : null}
           </p>
           {draft.parts?.length ? (
             <ul className="usa-draft-parts">
               {draft.parts.map((part) => (
                 <li key={part.id}>
                   <span>{part.role}</span> {part.name}
-                  {part.priceZar ? <em> · {formatRand(part.priceZar)}</em> : null}
                 </li>
               ))}
-              {draftTotalZar(draft) ? (
-                <li className="is-total">
-                  <span>Indicative total</span> {formatRand(draftTotalZar(draft) as number)}
-                </li>
-              ) : null}
             </ul>
           ) : null}
           <button type="button" className="usa-draft-clear" onClick={() => setUsaQuoteDraft(null)}>

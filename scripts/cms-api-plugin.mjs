@@ -113,8 +113,6 @@ const WS_FILE = join(PRIVATE_DIR, "workspace-ledger.json");
 const CATALOGUE_FILE = join(process.cwd(), "src/lib/catalogue-data.json");
 const QBO_TOKEN_FILE = join(PRIVATE_DIR, "qbo-tokens.json");
 const QBO_AUTHORIZE_URL = "https://appcenter.intuit.com/connect/oauth2";
-const QBO_TOKEN_URL = "https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer";
-const QBO_ACCOUNTING_HOST = "https://quickbooks.api.intuit.com";
 const QBO_SCOPES = "com.intuit.quickbooks.accounting openid profile email";
 
 const JOURNEY_STEPS = [
@@ -452,12 +450,6 @@ function tickSub(journey, subId, now) {
   journey.version = (journey.version || 1) + 1;
 }
 
-function requiredDocsReady(ws, clientId) {
-  const papers = ws.paperwork || [];
-  const received = (kind) => papers.some((p) => p.client_id === clientId && p.kind === kind && p.status === "received");
-  return received("id") && received("competency");
-}
-
 function notifyUsaTeam(ws, client, extra, now) {
   let items = [];
   try {
@@ -725,7 +717,6 @@ function handleContent(req, res) {
 }
 
 function handleQuote(req, res) {
-  const url = new URL(req.url || "/", "http://local");
   if (req.method === "GET") {
     const cat = publishedCatalogue();
     const ws = readJson(WS_FILE);

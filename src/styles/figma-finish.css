@@ -7,29 +7,6 @@
 }
 
 /* Homepage part-by-part tiles. Product photos arrive later. */
-.home-config-placeholder {
-  flex-direction: column;
-  gap: 6px;
-  background: #f2efe7;
-  border: 1px solid #d5d0c4;
-  border-top: 3px solid #ad322c;
-}
-
-.home-config-kicker {
-  font: 600 11px/1.2 "CN Figma Sans", Arial, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #686b60;
-  text-align: center;
-}
-
-.home-config-part {
-  font: 600 18px/1 "CN Figma Display", "Arial Narrow", Arial, sans-serif;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #111814;
-  text-align: center;
-}
 
 /* ACC Premier films: equal space above, between, and under the two cards. */
 .hb-gear.is-dark .hb-films.is-spaced {

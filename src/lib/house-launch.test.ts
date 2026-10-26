@@ -14,10 +14,10 @@ const houseSweep = [
   readSrc("../routeTree.gen.ts"),
 ];
 
-describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
-  it("puts COMING_SOON_ONLY on so logged-out visitors get the wall", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Coming Soon off)", () => {
+  it("keeps COMING_SOON_ONLY off so logged-out visitors get the public pages", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
     const index = readSrc("../routes/index.tsx");
     const loader = readSrc("../components/public-home.tsx");
     const home = readSrc("../components/public-home-view.tsx");
@@ -37,9 +37,9 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(home, /className="public-mark"/);
     assert.doesNotMatch(home, /SiteLogo/);
     assert.equal(publicShouldRedirect("/"), false);
-    assert.equal(publicShouldRedirect("/specials"), true);
-    assert.equal(publicShouldRedirect("/usa"), true);
-    assert.equal(publicShouldRedirect("/brands/mdt"), true);
+    assert.equal(publicShouldRedirect("/specials"), false);
+    assert.equal(publicShouldRedirect("/usa"), false);
+    assert.equal(publicShouldRedirect("/brands/mdt"), false);
   });
 
   it("serves published Ops articles for launch day", () => {
@@ -50,33 +50,35 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.doesNotMatch(loader, /files\.articles/);
   });
 
-  it("sends logged-out visitors on public pages to the wall", () => {
-    assert.equal(publicShouldRedirect("/news"), true);
-    assert.equal(publicShouldRedirect("/account"), true);
+  it("serves public pages to logged-out visitors; hidden and unknown paths still 404", () => {
+    assert.equal(publicShouldRedirect("/news"), false);
+    assert.equal(publicShouldRedirect("/account"), false);
     assert.equal(publicShouldRedirect("/account", true), false);
     assert.equal(publicShouldNotFound("/account"), false);
     assert.equal(publicShouldNotFound("/account/documents/test"), false);
     assert.equal(publicShouldNotFound("/no-such-page"), true);
-    assert.equal(publicShouldRedirect("/news/hst-mechanik-arrives"), true);
+    assert.equal(publicShouldRedirect("/news/hst-mechanik-arrives"), false);
     assert.equal(publicShouldRedirect("/"), false);
-    assert.equal(publicShouldRedirect("/specials"), true);
-    assert.equal(publicShouldRedirect("/usa"), true);
+    assert.equal(publicShouldRedirect("/specials"), false);
+    assert.equal(publicShouldRedirect("/usa"), false);
+    assert.equal(publicShouldNotFound("/sale"), true);
+    assert.equal(publicShouldNotFound("/calculator"), true);
     const gate = readSrc("./coming-soon-gate.ts");
     assert.match(gate, /"\/news"/);
     assert.match(gate, /"\/news\/"/);
   });
 
-  it("enables newsletter signup while the wall is up", () => {
+  it("enables newsletter signup on the live site", () => {
     const gate = readSrc("./coming-soon-gate.ts");
     assert.match(gate, /export const NEWSLETTER_SIGNUP_AVAILABLE = true/);
-    assert.match(gate, /export const COMING_SOON_ONLY = true/);
+    assert.match(gate, /export const COMING_SOON_ONLY = false/);
     const worker = readSrc("../../server/newsletter-api.ts");
     assert.match(worker, /findOrCreateCnPartner/);
     assert.match(worker, /odooConfigured/);
     assert.match(worker, /\/api\/newsletter/);
   });
 
-  it("ships the public homepage frame-for-frame from Figma 345:486 (12 Oct 2026)", () => {
+  it("ships the public homepage from Figma v2 614:154 (22 Oct 2026, #152)", () => {
     const home = readSrc("../components/public-home-view.tsx");
     const loader = readSrc("../components/public-home.tsx");
     const images = readSrc("./home-images.ts");
@@ -91,19 +93,18 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(loader, /import\("\.\/public-home-view"\)/);
     assert.match(readSrc("../components/house-blocks.tsx"), /import "\.\.\/styles\/deferred\.css"/);
     assert.match(readSrc("../components/house-blocks.tsx"), /hb-well-name/);
+    const bands = readSrc("../components/home-story-bands.tsx");
+    // v2: Why-us, SA–USA and the client journey merged into one HomeSaUsaBand; no separate .home-means band.
     const order = [
       'className="hf-hero"',
       'className="hf-strip"',
       'className="home-mantra"',
       'id="our-brands"',
-      "<HomeWhyUsBand />",
-      'className="public-section hf-sa-usa"',
-      'className="public-section home-means"',
-      "<ClientJourneyTracker />",
+      "<HomeSaUsaBand />",
+      "<HomeConfiguratorBand />",
       "<HomeGoCustomBand />",
       "<HomeFeatureHotspots />",
-      "<NewsBlock />",
-      'className="hf-contact"',
+      "<NewsBlock articles={articles} />",
       "<HouseNewsletter />",
       "<SiteFooter />",
     ];
@@ -113,6 +114,12 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
       assert.ok(next > at, `${marker} out of order or missing`);
       at = next;
     }
+    for (const gone of ["<HomeWhyUsBand />", "hf-sa-usa", "home-means", "home-journey"])
+      assert.doesNotMatch(home, new RegExp(gone), `${gone} was removed in #152`);
+    // Owner, 26 Oct 2026: the green contact strip doubled the footer — removed.
+    assert.doesNotMatch(home, /hf-contact|YOUR NEXT CONNECTION/);
+    assert.match(bands, /export function HomeSaUsaBand/);
+    assert.match(bands, /<ClientJourneyTracker \/>/);
     assert.match(home, /A JOURNEY TO SOUTH AFRICA\. 8 COUNTRIES\. ONE VISION/);
     assert.match(home, /Rooted in South Africa\. Connected to the world\./);
     assert.match(home, /Explore our brands/);
@@ -120,8 +127,6 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     for (const name of ["Hardy Rifles", "Grayboe Rifle Stocks", "Kroseg Precision", "American Rifle Company", "IBI Precision Systems", "Voere Rifles", "HST Mechanik", "Falcon Optical Systems"]) {
       assert.match(home, new RegExp(`name: "${name}"`));
     }
-    assert.match(home, /15-30% lower pricing/);
-    assert.match(home, /YOUR NEXT CONNECTION/);
     // Live since 19 Oct 2026: the news block renders the published articles and nothing invented.
     assert.doesNotMatch(home, /being written/);
     assert.doesNotMatch(home, /Copy still to come/);
@@ -131,14 +136,16 @@ describe("CN M12 audit: FullHome already here, Coming Soon covers it", () => {
     assert.match(readSrc("../styles/figma-frame.css"), /--cn-pipe-gap: 12px/);
     assert.match(readSrc("../components/coming-soon-home.tsx"), /EyebrowPipe/);
     assert.match(readSrc("../components/house-blocks.tsx"), /EyebrowPipe/);
-    assert.match(home, /sales@customnation\.co\.za/);
+    // Contact lives in the footer (the homepage contact strip was removed 26 Oct 2026).
+    assert.match(readSrc("../components/site-chrome.tsx"), /sales@customnation\.co\.za/);
     assert.doesNotMatch(home, /info@customnation/);
     assert.doesNotMatch(home, /coming soon/i);
     assert.doesNotMatch(home, /usePublishedContent/);
     assert.doesNotMatch(home, /\bduty\b|ad valorem|\bVAT\b|margin multiplier/i);
+    assert.doesNotMatch(bands, /\bduty\b|ad valorem|\bVAT\b|margin multiplier/i);
     assert.doesNotMatch(images, /src: null/);
-    assert.match(images, /hardy-rifle-hybrid-hero-custom-nation\.jpg/);
-    assert.match(images, /MDT-Hero-One\.jpg/);
+    assert.match(images, /hardy\/hybrid-studio\.jpg/);
+    assert.match(images, /LSS-GEN3-Competitor3\.jpeg/);
     assert.match(css, /\.hf-brands-grid/);
     assert.doesNotMatch(css, /\.home-brands-grid|\.home-sa-usa[^-]|\.home-why[^-]/);
   });

@@ -89,16 +89,11 @@ html {
 /* Homepage bands, hero copy, and the contact strip share the header column. */
 .home-mantra,
 .hf-brands,
-.hf-why,
-.hf-sa-usa,
-.home-means,
-.home-journey,
 .home-news {
   padding-inline: var(--cn-gutter);
 }
 
-.hf .hf-hero-copy,
-.public-home .public-hero-copy {
+.hf .hf-hero-copy {
   left: var(--cn-gutter);
   right: var(--cn-gutter);
 }
@@ -307,13 +302,6 @@ html {
   letter-spacing: 0;
 }
 
-.usa-page .usa-setups li.is-duty {
-  background: #f2efe7;
-  color: #1a201d;
-}
-.usa-page .usa-setups li.is-duty dt { color: #686b60; }
-.usa-page .usa-setups li.is-duty dd { color: #1a201d; }
-
 .usa-statement {
   font-family: "CN Figma Sans", Inter, Arial, sans-serif;
   font-size: 16px;
@@ -500,7 +488,6 @@ html {
 
 /* One eyebrow mark. Page heroes, Coming Soon, and every .red-line share it. */
 .cn-pipe,
-.red-line,
 .hb-hero-country > span,
 .usa-eyebrow > span,
 .home-why-v2-eyebrow > span,

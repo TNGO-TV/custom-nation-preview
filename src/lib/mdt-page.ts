@@ -359,10 +359,6 @@ export const mdtTimbr: MdtBlock = {
     { id: "OJZJRR9jM4w", title: "MDT TIMBR CORE" },
   ],
 };
-
-/** Page order from the Figma master. A client-portal band follows every product except the last. */
-export const MDT_ORDER = ["drt", "acc-elite", "acc-premier", "lss-gen3", "hnt26", "timbr-core"] as const;
-
 export const mdtHotspots = ["mdt-acc-elite-hotspot", "mdt-acc-premier-hotspot", "mdt-hnt26-hotspot"];
 
 /** In the field — the three photos Jonathan placed in the Figma gallery (106:222: Gallery 1–3). */

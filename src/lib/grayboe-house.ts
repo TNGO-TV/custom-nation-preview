@@ -1,6 +1,5 @@
 import { GRAYBOE_MODELS } from "./rifle-builder";
 
-const G = "/images/brand-photography/grayboe";
 
 export type GrayboeColour = { src: string; caption: string };
 export type GrayboeModel = {
@@ -26,9 +25,6 @@ function colourSlides(modelId: string, modelName: string): GrayboeColour[] {
       : [],
   );
 }
-
-export const grayboeHero = "/images/brands/heroes/Grayboe.jpeg";
-
 export const grayboeIntro = [
   "All Grayboe products are made and manufactured in America, by working class Americans, for working class Americans. You'll find we are synonymous with bald eagles, Chuck Norris's beard, fresh rocky mountain brewed Coors Original and Ronald freaking Reagan! Why you ask? Because we represent the American dream.",
   "It's more than just a rifle stock, it's The People's Riflestock.",

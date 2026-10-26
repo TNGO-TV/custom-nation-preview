@@ -1,8 +1,7 @@
 /* Homepage brief bands — white grounds, no black UI chrome. */
 
 .home-vision-band,
-.home-why-band,
-.home-sa-usa-band {
+.home-why-band {
   background: #fff;
   padding: 64px 0;
   border-top: 1px solid #e6e8e1;
@@ -29,35 +28,9 @@
   color: #4d5848;
 }
 
-.home-sa-usa-inner {
-  max-width: 52rem;
-}
-
-.home-sa-usa-inner h2 {
-  margin: 14px 0 18px;
-  font-size: clamp(1.85rem, 3.8vw, 3rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.home-sa-usa-inner p {
-  margin: 0 0 14px;
-  max-width: 62ch;
-  font-size: 1.05rem;
-  line-height: 1.7;
-  color: #4d5848;
-}
-
-.home-sa-usa-inner .actions {
-  margin-top: 22px;
-}
-
 @media (max-width: 640px) {
   .home-vision-band,
-  .home-why-band,
-  .home-sa-usa-band {
+  .home-why-band {
     padding: 48px 0;
   }
 }

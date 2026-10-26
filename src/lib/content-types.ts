@@ -99,6 +99,3 @@ export type ContentRecord = {
   updatedBy?: string;
 };
 export type ContentWorkspace = { records: ContentRecord[]; user: { name: string; email: string } };
-
-/** Restored shared catalogue shape used by the archived type declarations. */
-export type Catalogue = { configuratorGroups: ConfiguratorGroup[]; configuratorOptions: ConfiguratorOption[]; terms?: string };

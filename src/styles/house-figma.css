@@ -237,8 +237,7 @@
 .hb-gear.is-split .hb-gear-copy { background: var(--hb-ink); color: var(--hb-cream); }
 .hb-gear.is-split .hb-bar-heading,
 .hb-gear.is-split .hb-tabs.is-dark .hb-tablist [role="tab"][aria-selected="true"] { color: var(--hb-cream); }
-.hb-gear.is-split .hb-tabs .hb-copy,
-.hb-gear.is-split .hb-tabpanel { color: var(--hb-muted-dark); }
+.hb-gear.is-split .hb-tabs .hb-copy { color: var(--hb-muted-dark); }
 .hb-gear.is-flip { grid-template-columns: minmax(0, var(--hb-media)) minmax(0, 1fr); }
 .hb-gear.is-flip .hb-gear-copy { order: 2; }
 .hb-gear-copy { padding: var(--hb-photo-inset) var(--hb-pad); min-width: 0; }

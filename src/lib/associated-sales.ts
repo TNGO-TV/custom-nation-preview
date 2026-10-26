@@ -50,15 +50,3 @@ export const associatedSales: Record<
 export function associatedLine(slug: string, fallback: string) {
   return associatedSales[slug]?.line || fallback;
 }
-
-export function associatedImage(slug: string) {
-  return associatedSales[slug]?.image;
-}
-
-export function associatedSite(slug: string, sources: string[] = []) {
-  return (
-    associatedSales[slug]?.url ||
-    sources.find((src) => !src.includes("customnation.co.za")) ||
-    ""
-  );
-}

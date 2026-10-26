@@ -23,12 +23,6 @@
 .contact-lines dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .contact-lines dd a { color: var(--hb-ink); font-size: 18px; font-weight: 600; text-decoration: none; }
 .contact-lines dd a:hover { color: var(--hb-red); }
-.contact-lines dd a.contact-wa-open {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  color: var(--hb-red);
-}
 .contact-form-card {
   background: #fff;
   padding: 32px;

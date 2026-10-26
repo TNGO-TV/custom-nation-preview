@@ -106,9 +106,6 @@ export const journeyGuide: JourneyStep[] = [
     ],
   },
 ];
-
-export const journeyStages = journeyGuide.map((step) => step.status);
-
 export function checksOf(journey: { checks?: string[] } | null | undefined) {
   return Array.isArray(journey?.checks) ? journey!.checks! : [];
 }

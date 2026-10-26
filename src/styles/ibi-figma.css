@@ -72,9 +72,6 @@
 }
 
 /* IBI quote CTA on the brand page */
-.ib-quote-band { background: var(--hb-light); padding: 72px var(--hb-pad); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
-.ib-quote-band .hb-bar-heading { margin: 0 0 8px; }
-.hb-page .ib-quote-band p { margin: 0; max-width: 640px; font-size: 16px; line-height: 1.6; color: var(--hb-muted); }
 
 /* IBI quote builder (/brands/international-barrels/quote) */
 .iq-page { background: #fff; }
@@ -144,5 +141,4 @@
 .hb-page .iq-fixed { margin: 0; padding: 12px 14px; border: 1px solid var(--hb-index); background: var(--hb-light); font-size: 15px; color: var(--hb-ink); }
 
 /* GET QUOTE in the product copy scrolls to that product's build-out below. */
-.ib-get-quote { display: inline-flex; align-self: flex-start; margin: 8px 0 24px; }
 .ib-buildouts-intro { scroll-margin-top: 90px; }

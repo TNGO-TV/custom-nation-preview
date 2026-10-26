@@ -4,14 +4,14 @@ import fs from "node:fs";
 
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("Coming Soon stays on and CRM stays on company 2", () => {
+test("Coming Soon is off (site live) and CRM stays on company 2", () => {
   const gate = read("src/lib/coming-soon-gate.ts");
   const odoo = read("server/odoo-cn.ts");
   const crm = read("server/crm-api.ts");
   const quote = read("server/quote-api.ts");
   const access = read("scripts/staff-access.mjs");
 
-  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(gate, /export const COMING_SOON_ONLY = false/);
   assert.match(odoo, /export const CN_COMPANY_ID = 2/);
   assert.match(odoo, /allowed_company_ids: \[CN_COMPANY_ID\]/);
   assert.match(odoo, /ensureCnCrmOpportunityFromSaleOrder/);
@@ -55,7 +55,7 @@ test("accept → Books invoice is wired on quote accept paths only", () => {
   const store = read("server/workspace-store.ts");
   const gate = read("src/lib/coming-soon-gate.ts");
 
-  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(gate, /export const COMING_SOON_ONLY = false/);
   assert.match(quote, /ensureCnInvoiceAfterAccept/);
   assert.match(quote, /acceptQuoteWithBooksInvoice/);
   assert.match(quote, /SEND_TO_ODOO_REQUIRED/);
@@ -75,7 +75,7 @@ test("listCnCrmActivities is company-2-first (no mixed crm.lead.read)", () => {
   const odoo = read("server/odoo-cn.ts");
   const gate = read("src/lib/coming-soon-gate.ts");
 
-  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(gate, /export const COMING_SOON_ONLY = false/);
   assert.match(odoo, /export const CN_COMPANY_ID = 2/);
 
   const fn = odoo.slice(
@@ -104,7 +104,7 @@ test("cnOdooCall retries 429/503 and activities soft-degrades ODOO_HTTP_403", ()
   const crm = read("server/crm-api.ts");
   const gate = read("src/lib/coming-soon-gate.ts");
 
-  assert.match(gate, /export const COMING_SOON_ONLY = true/);
+  assert.match(gate, /export const COMING_SOON_ONLY = false/);
   assert.match(odoo, /allowed_company_ids: \[CN_COMPANY_ID\]/);
   // 429 retry path markers in cnOdooCall
   assert.match(odoo, /odooRetryDelayMs/);

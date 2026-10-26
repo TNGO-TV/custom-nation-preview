@@ -59,7 +59,6 @@
 .usa-field { display: grid; gap: 6px; }
 .usa-field span { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--hb-ink); }
 .usa-field input, .usa-field textarea { width: 100%; min-height: 45px; padding: 10px 14px; border: 1px solid #cfcabd; font: inherit; background: #fff; }
-.usa-consent { font-size: 13px; color: var(--hb-muted); line-height: 1.5; }
 .usa-link-actions { display: flex; }
 .usa-link-card .notice { grid-column: 1 / -1; }
 

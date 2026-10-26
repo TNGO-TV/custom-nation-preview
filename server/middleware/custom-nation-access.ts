@@ -241,7 +241,12 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   if (request.method === "GET" && anonymousPublicDocument(request, path)) {
     const cache = edgeCache();
     const hit = cache ? await cache.match(documentCacheKey(request)) : undefined;
-    if (hit) return hit;
+    if (hit) {
+      // Browsers keep it two minutes, whatever TTL the cached copy picked up.
+      const fresh = new Response(hit.body, hit);
+      fresh.headers.set("cache-control", "public, max-age=120");
+      return fresh;
+    }
   }
   const result = await next();
   if (result instanceof Response) {
@@ -301,15 +306,19 @@ function anonymousPublicDocument(request: Request, path: string) {
   return true;
 }
 
+/** Cached HTML is per build: after a deploy the old pages (and their old CSS/JS links) are never served. */
+const BUILD_ID = typeof __CN_BUILD_ID__ === "string" ? __CN_BUILD_ID__ : "dev";
+
 function documentCacheKey(request: Request) {
   const url = new URL(request.url);
   url.hash = "";
+  url.searchParams.set("__cn_build", BUILD_ID);
   return new Request(url.toString(), { method: "GET" });
 }
 
 function edgeCache() {
   try {
-    return "caches" in globalThis ? caches.default : null;
+    return "caches" in globalThis ? (caches as unknown as { default: Cache }).default : null;
   } catch {
     return null;
   }

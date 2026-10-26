@@ -46,14 +46,6 @@ type JourneyRow = {
   checks: string[];
   created_at: string;
 };
-type OutboxRow = {
-  id: string;
-  type: string;
-  quote_id: string;
-  status: string;
-  created_at: string;
-  note: string;
-};
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {

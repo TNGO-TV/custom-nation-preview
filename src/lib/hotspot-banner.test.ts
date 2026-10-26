@@ -36,7 +36,7 @@ const banner = {
 };
 
 test("hotspot banner canvas is only 1600x500", () => {
-  assert.equal(COMING_SOON_ONLY, true);
+  assert.equal(COMING_SOON_ONLY, false);
   assert.equal(HOTSPOT_BANNER_WIDTH, 1600);
   assert.equal(HOTSPOT_BANNER_HEIGHT, 500);
   const saved = parseContent("hotspot-banner", "home-promo", banner);
@@ -51,7 +51,7 @@ test("hotspot banner canvas is only 1600x500", () => {
 });
 
 test("sale page reserves five 1600x500 hotspot slots", () => {
-  assert.equal(COMING_SOON_ONLY, true);
+  assert.equal(COMING_SOON_ONLY, false);
   assert.equal(SALES_HOTSPOT_SLOTS, 5);
   const sale = readFileSync(new URL("../routes/sale.tsx", import.meta.url), "utf8");
   const view = readFileSync(new URL("../components/hotspot-banner.tsx", import.meta.url), "utf8");

@@ -141,7 +141,8 @@ describe("configurator steps match the homepage band", () => {
     });
     assert.equal(proofReady, true);
     const band = readFileSync(new URL("../components/home-story-bands.tsx", import.meta.url), "utf8");
-    assert.doesNotMatch(band, /Watch the build come together/);
+    // Band copy follows the Figma frame (8ec6672, 15 Oct); the glass step itself stays optional (Next is always offered).
+    assert.match(band, /Watch the build come together/);
     assert.match(band, /label: "Glass"/);
   });
 });
@@ -152,8 +153,8 @@ function onDisk(src: string) {
 }
 
 describe("configurator stock and barrel photos", () => {
-  it("keeps Coming Soon on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("keeps Coming Soon off (site live since 19 Oct 2026)", () => {
+    assert.equal(COMING_SOON_ONLY, false);
   });
 
   it("opens models under Kroseg, ARC, and MDT", () => {

@@ -195,8 +195,12 @@ const configuratorOption = z.object({
 const pinHref = z.string().max(2048).refine(
   (value) => {
     if (!value) return true;
-    if (value.startsWith("/") && !value.startsWith("//") && !value.includes("..") && !value.includes("\\") && !value.includes("?") && !value.includes("#"))
-      return true;
+    // Site path, optionally with an in-page anchor (/brands/mdt#acc-elite). No query strings.
+    if (value.startsWith("/")) {
+      const [path, fragment, extra] = value.split("#");
+      if (extra !== undefined || (fragment !== undefined && !/^[a-z0-9][a-z0-9-]{0,79}$/.test(fragment))) return false;
+      return !path.startsWith("//") && !path.includes("..") && !path.includes("\\") && !path.includes("?");
+    }
     return safeMedia(value) && value.startsWith("https://");
   },
   "Use a site path or a complete HTTPS URL.",

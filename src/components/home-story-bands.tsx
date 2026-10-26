@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BadgeCheck, FileCheck2, Plane, ShieldCheck } from "lucide-react";
 import { ClientJourneyTracker } from "@/components/client-journey-tracker";
-import { HotspotBannerView } from "@/components/hotspot-banner";
+import { BuildHotspot } from "@/components/build-hotspot";
 import { Link } from "@/components/site-chrome";
 import {
   HOME_FEATURE_HOTSPOTS,
   HOME_GO_CUSTOM,
   HOME_JOURNEY,
   HOME_SA_USA,
-  HOME_VISION,
   HOME_WHY_US,
   HOME_WHY_US_FIGURES,
 } from "@/lib/home-brief";
@@ -70,22 +69,6 @@ function CountUp({ to, run, suffix = "" }: { to: number; run: boolean; suffix?: 
     </>
   );
 }
-
-export function HomeVisionBand() {
-  return (
-    <section className="home-vision-band" aria-label="Our vision">
-      <div className="wrap home-vision-inner">
-        <div className="eyebrow">
-          <EyebrowPipe />
-          {HOME_VISION.eyebrow}
-        </div>
-        <p className="home-vision-mantra">{HOME_VISION.mantra}</p>
-        <p className="home-vision-body">{HOME_VISION.body}</p>
-      </div>
-    </section>
-  );
-}
-
 /** Kept for other surfaces; homepage v2 uses the merged SA–USA band instead. */
 export function HomeWhyUsBand() {
   const [ref, seen] = useInView<HTMLElement>();
@@ -136,15 +119,7 @@ export function HomeFeatureHotspots() {
   return (
     <section className="home-feature-hotspots" aria-label="Featured">
       {items.map((item) => (
-        <div key={item.slug} className="home-feature-hotspot">
-          <HotspotBannerView banner={item.banner} />
-          <div className="wrap home-feature-hotspot-foot">
-            <span>Featured · {item.brand}</span>
-            <Link href={item.href}>
-              Explore {item.brand} <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
+        <BuildHotspot key={item.slug} banner={item.banner} label="Featured" brand={item.brand} href={item.href} />
       ))}
     </section>
   );

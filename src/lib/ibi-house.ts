@@ -139,11 +139,3 @@ export const ibiField = [
   { src: `${H}/field-snow.jpg`, alt: "IBI rifle in the snow" },
   { src: `${H}/field-indoor.jpg`, alt: "IBI precision rifle on a bipod" },
 ] as const;
-
-/** Quote model choices — names only, no prices. */
-export const ibiQuoteModels = [
-  "IBI HMB Tactical",
-  "IBI Rimfire Deuce 2.0",
-  "IBI Barrels",
-  "IBI Barreled Action",
-] as const;

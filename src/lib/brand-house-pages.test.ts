@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY, comingSoonShouldRedirect } from "./coming-soon-gate.ts";
 import { listingHousePhoto, photoHouseFit } from "./brand-house.ts";
@@ -18,9 +18,9 @@ const brandSources = [
 ];
 
 describe("CN M15: brand pages house redesign", () => {
-  it("leaves Coming Soon untouched", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("leaves the Coming Soon wall off (site live since 19 Oct 2026)", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
   });
 
   it("gives listing an editorial house hero; associated page is not live", () => {
@@ -78,9 +78,9 @@ describe("CN M15: brand pages house redesign", () => {
 });
 
 describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
-  it("leaves Coming Soon on and allows /sale", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("leaves Coming Soon off and never redirects /, /sale or /news", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/sale"), false);
     assert.equal(comingSoonShouldRedirect("/news"), false);
@@ -154,22 +154,14 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
       BRAND_TILE_SKUS.map((tile) => tile.brandSlug).sort(),
       slugs,
     );
-    const line = readSrc("../components/brand-product-line.tsx");
-    assert.doesNotMatch(line, /\[PLACEHOLDER: Product/);
-    assert.doesNotMatch(line, /PRODUCT_SLOTS/);
-    assert.match(line, /source: "brand-tile"/);
-    assert.match(line, /lines: \[\{ name: tile\.name, code, qty: 1 \}\]/);
-    assert.match(line, /phone_verified/);
-    assert.match(line, /Sign in to get a quote/);
-    assert.match(line, /href="\/account"/);
-    assert.match(line, /if \(!signedIn \|\| !code\) return/);
+    // brand-product-line.tsx was never mounted and was deleted in the clean-up (26 Oct 2026);
+    // the brand pages quote from their own house components instead.
+    assert.equal(existsSync(new URL("../components/brand-product-line.tsx", import.meta.url)), false);
     const hardy = readSrc("../components/hardy-house.tsx");
     assert.match(hardy, /id="quote"/);
     assert.match(hardy, /hardyHero\.headline/);
     assert.doesNotMatch(hardy, /BrandProductLine|HardyStockBlock/);
-    assert.match(line, /data-sku-state="NO_ODOO_SKU"/);
-    assert.doesNotMatch(line, /send-to-odoo|createCnSalesQuotation|odoo\.com|workers\.dev/i);
-    assert.match(readSrc("../routes/brands_.$slug.tsx"), /<BrandProductLine brandSlug=\{brand\.slug\} \/>/);
+    assert.doesNotMatch(readSrc("../routes/brands_.$slug.tsx"), /BrandProductLine/);
     for (const file of ["arc-house", "hst-house", "grayboe-house", "ibi-house"]) {
       assert.doesNotMatch(readSrc(`../components/${file}.tsx`), /<BrandProductLine/);
     }

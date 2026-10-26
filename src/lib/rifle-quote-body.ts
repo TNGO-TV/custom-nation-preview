@@ -14,6 +14,8 @@ export function rifleQuoteRequestBody(input: {
   message: string;
   website: string;
   startedAt: number;
+  /** Must be the real checkbox value — server rejects create when this is not true. */
+  acceptTerms: boolean;
 }) {
   return {
     build: input.build,
@@ -26,6 +28,6 @@ export function rifleQuoteRequestBody(input: {
     message: input.message,
     website: input.website,
     startedAt: input.startedAt,
-    acceptTerms: true as const,
+    acceptTerms: input.acceptTerms === true,
   };
 }

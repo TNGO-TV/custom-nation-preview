@@ -157,7 +157,7 @@ describe("quote workflow", { concurrency: false }, () => {
           lines: [{ name: "TEST QUOTE DO NOT PROCESS barrel", qty: 1 }],
           message: MARKER,
           totalCents: 999999,
-          website: "",
+          website: "", acceptTerms: true,
         },
       }),
       null,
@@ -207,7 +207,7 @@ describe("quote workflow", { concurrency: false }, () => {
       req("/api/quote", {
         method: "POST",
         cookie,
-        body: { lines: [{ name: "Auto TEST QUOTE DO NOT PROCESS", qty: 1 }], message: MARKER },
+        body: { lines: [{ name: "Auto TEST QUOTE DO NOT PROCESS", qty: 1 }], message: MARKER , acceptTerms: true },
       }),
       null,
     );
@@ -234,7 +234,7 @@ describe("quote workflow", { concurrency: false }, () => {
     waOutbox = [];
     const blocked = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     assert.equal(blocked.status, 403);
@@ -269,12 +269,51 @@ describe("quote workflow", { concurrency: false }, () => {
     const cookie = await signUp(db);
     const ignored = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER }], message: MARKER, website: "https://spam.example" } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER }], message: MARKER, website: "https://spam.example" , acceptTerms: true} }),
       null,
     );
     assert.equal(ignored.status, 200);
     assert.equal((await ignored.json()).id, "ignored");
     assert.equal(workspaceSnapshot(db).quoteRequests.length, 0);
+  });
+
+
+  test("a signed-in shopper must accept terms before a quote is created", async () => {
+    const db = await workspaceD1();
+    const cookie = await signUp(db);
+    const missing = await handleQuoteApi(
+      db,
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      null,
+    );
+    assert.equal(missing.status, 400);
+    assert.equal((await missing.json()).code, "TERMS_REQUIRED");
+    assert.equal(workspaceSnapshot(db).quoteRequests.length, 0);
+
+    const denied = await handleQuoteApi(
+      db,
+      req("/api/quote", {
+        method: "POST",
+        cookie,
+        body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER, acceptTerms: false },
+      }),
+      null,
+    );
+    assert.equal(denied.status, 400);
+    assert.equal((await denied.json()).code, "TERMS_REQUIRED");
+    assert.equal(workspaceSnapshot(db).quoteRequests.length, 0);
+
+    const created = await handleQuoteApi(
+      db,
+      req("/api/quote", {
+        method: "POST",
+        cookie,
+        body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER, acceptTerms: true },
+      }),
+      null,
+    );
+    assert.equal(created.status, 200, await created.clone().text());
+    assert.equal(workspaceSnapshot(db).quoteRequests.length, 1);
   });
 
   test("marking quoted emails the client and sends cn_quote_ready when WhatsApp is verified", async () => {
@@ -300,7 +339,7 @@ describe("quote workflow", { concurrency: false }, () => {
       req("/api/quote", {
         method: "POST",
         cookie,
-        body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER },
+        body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true },
       }),
       null,
     );
@@ -332,7 +371,7 @@ describe("quote workflow", { concurrency: false }, () => {
     waOutbox = [];
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();
@@ -385,7 +424,7 @@ describe("quote workflow", { concurrency: false }, () => {
     });
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();
@@ -421,7 +460,7 @@ describe("quote workflow", { concurrency: false }, () => {
     const cookie = await signUp(db);
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();
@@ -465,7 +504,7 @@ describe("quote workflow", { concurrency: false }, () => {
     });
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();
@@ -514,7 +553,7 @@ describe("quote workflow", { concurrency: false }, () => {
     });
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();
@@ -553,7 +592,7 @@ describe("quote workflow", { concurrency: false }, () => {
     });
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER } }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: MARKER, qty: 1 }], message: MARKER , acceptTerms: true } }),
       null,
     );
     const { id } = await created.json();

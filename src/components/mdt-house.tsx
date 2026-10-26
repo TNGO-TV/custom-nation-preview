@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useState, type FormEvent, type ReactNode } from "react";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import {
   BarHeading,
@@ -207,20 +207,12 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
   const { user, loading } = useClientSession();
   const signedIn = Boolean(user?.phone_verified);
   const [model, setModel] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [mobile, setMobile] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [doneId, setDoneId] = useState("");
-
-  useEffect(() => {
-    if (!user) return;
-    setName((current) => current || user.name || "");
-    setEmail((current) => current || user.email || "");
-    setMobile((current) => current || user.phone || "");
-  }, [user]);
+  // House quotes have no terms checkbox; sign-in + submit is consent (acceptTerms hardcode kept).
+  const accountLine = [user?.name, user?.email, user?.phone].filter(Boolean).join(" · ");
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -235,11 +227,8 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
           source: "mdt-house",
           brandSlug,
           specFamily: "mdt",
-          fullName: name.trim(),
-          email: email.trim(),
-          phone: mobile.trim(),
           lines: [{ name: model, qty: 1 }],
-          message: [`Model: ${model}`, `Name: ${name.trim()}`, `Email: ${email.trim()}`, `Mobile: ${mobile.trim()}`, `Note: ${note.trim()}`].join("\n"),
+          message: [`Model: ${model}`, note.trim() ? `Note: ${note.trim()}` : ""].filter(Boolean).join("\n"),
           acceptTerms: true,
           website: "",
         }),
@@ -274,18 +263,11 @@ function MdtQuote({ brandSlug }: { brandSlug: string }) {
               ))}
             </select>
           </label>
-          <label>
-            Name
-            <input value={name} required autoComplete="name" onChange={(event) => setName(event.target.value)} />
-          </label>
-          <label>
-            Email
-            <input type="email" value={email} required autoComplete="email" onChange={(event) => setEmail(event.target.value)} />
-          </label>
-          <label>
-            Mobile
-            <input type="tel" value={mobile} required autoComplete="tel" onChange={(event) => setMobile(event.target.value)} />
-          </label>
+          {signedIn ? (
+            <p className="mdt-quote-account" role="status">
+              Using your account: {accountLine || user?.email}
+            </p>
+          ) : null}
           <label>
             Note
             <textarea value={note} rows={4} onChange={(event) => setNote(event.target.value)} />

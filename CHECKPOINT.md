@@ -1,8 +1,24 @@
+# Checkpoint — Quote form honesty (terms + MDT contact) — 26 October 2026
+
+- **acceptTerms is real on the server**: `POST /api/quote` create now returns **400** `TERMS_REQUIRED` unless `acceptTerms: true`. Sign-in and WhatsApp gates still run first.
+- **/customise + CpqShell**: the terms checkbox value is sent (no more hardcoding `true` in `rifleQuoteRequestBody`). Unticked → client gate blocks; forged body without terms → server 400.
+- **House / Go Custom / product-tile / IBI quotes**: still send `acceptTerms: true` with **no terms UI** — product treats signed-in submit as consent. Documented here on purpose.
+- **MDT quote contact**: removed the Name / Email / Mobile fields that were required in the UI but ignored by the API (portal identity wins for CRM). Signed-in shoppers see “Using your account: …”; signed-out see the sign-in gate. Model + note only.
+- **/customise + CpqShell contact**: same honesty — account line is read-only; city + note stay editable. Optional city is folded into the staff quote message (`City: …`); CRM name/email/phone stay portal identity.
+- **Checks**: typecheck clean; `quote-workflow` + `client-auth-api` + configurator/go-custom/ibi unit tests pass (new TERMS_REQUIRED case).
+- Branch `fix/quote-form-honesty` → PR into `grok/launch-20261007`. **Not merged, not deployed.** `COMING_SOON_ONLY` untouched. No public prices.
+
+## Figma updates needed
+
+- MDT house quote (`#quote`): drop Name / Email / Mobile inputs; show “Using your account” when signed in; keep Model + Note.
+- Build Your Rifle /customise review: same account line instead of editable Name / Email / WhatsApp; keep City, Note, terms checkbox.
+
 # Checkpoint — WhatsApp OTP template name = sign_up_otp — 26 October 2026
 
 - Live Meta WABA has AUTHENTICATION template **sign_up_otp** (language `en`), not `cn_login_code`. Worker `WHATSAPP_OTP_TEMPLATE` must be `sign_up_otp`.
 - Quote-ready UTILITY template remains **cn_quote_ready** (`en`).
 - Repo cleanup: `scripts/whatsapp-template.mjs` default + comments/tests no longer say `cn_login_code` / fake `cn_code`.
+
 
 # Checkpoint — Hotspot form contrast + homepage band spacing — 26 October 2026
 

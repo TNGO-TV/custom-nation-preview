@@ -113,7 +113,7 @@ test("search tags stay noindex while Coming Soon is on, and hidden pages stay no
   assert.match(read("src/lib/public-seo.ts"), /Rooted in South Africa\. Connected to the world\./);
   const wall = read("src/components/coming-soon-home.tsx");
   assert.match(wall, /export const COMING_SOON_TITLE = "Coming soon \| Custom Nation"/);
-  assert.match(wall, /export const COMING_SOON_DESCRIPTION =\n  "We are moving customnation\.co\.za onto a new home\. The full brand site will be back shortly\. In the meantime you can still reach the team by email or phone\."/);
+  assert.match(wall, /export const COMING_SOON_DESCRIPTION =\n {2}"We are moving customnation\.co\.za onto a new home\. The full brand site will be back shortly\. In the meantime you can still reach the team by email or phone\."/);
   assert.match(wall, /\{COMING_SOON_DESCRIPTION\}/);
   for (const file of ["suppressors.tsx", "optics.tsx", "get-triggered.tsx", "sale.tsx", "calculator.tsx"]) {
     assert.match(read(`src/routes/${file}`), /index: false/, file);

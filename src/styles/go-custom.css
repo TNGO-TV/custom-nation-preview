@@ -1,34 +1,34 @@
 /* Go Custom + Specials showcase pages (Figma 441:476 / 441:1088 / 441:1734 / 443:476, 12 Oct 2026). */
 .gc-page { background: #fff; }
-.gc-tabs ul a.is-current { color: var(--hb-red); }
-.gc-intro { background: var(--hb-light); padding: 80px var(--hb-pad) 48px; }
+.gc-tabs ul a.is-current { color: var(--hb-red, #ad322c); }
+.gc-intro { background: var(--hb-light); padding: 80px var(--hb-pad, 56px) 48px; }
 .gc-intro > p { max-width: 760px; margin: 18px 0 0; color: var(--hb-muted); font-size: 17px; line-height: 1.6; }
 .gc-index { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.gc-index a { display: inline-flex; gap: 8px; align-items: center; padding: 9px 14px; border: 1px solid var(--hb-ink); color: var(--hb-ink); font: 600 12px/1.2 var(--hb-sans); text-transform: uppercase; text-decoration: none; transition: background .15s, color .15s; }
-.gc-index a b { color: var(--hb-red); letter-spacing: .06em; }
-.gc-index a:hover, .gc-index a:focus-visible { background: var(--hb-ink); color: #fcfaf4; }
-.gc-how { list-style: none; margin: 0; padding: 44px var(--hb-pad); background: var(--hb-ink); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.gc-index a { display: inline-flex; gap: 8px; align-items: center; padding: 9px 14px; border: 1px solid var(--hb-ink, #242722); color: var(--hb-ink, #242722); font: 600 12px/1.2 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); text-transform: uppercase; text-decoration: none; transition: background .15s, color .15s; }
+.gc-index a b { color: var(--hb-red, #ad322c); letter-spacing: .06em; }
+.gc-index a:hover, .gc-index a:focus-visible { background: var(--hb-ink, #242722); color: #fcfaf4; }
+.gc-how { list-style: none; margin: 0; padding: 44px var(--hb-pad, 56px); background: var(--hb-ink, #242722); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
 .gc-how li { display: grid; gap: 8px; }
-.gc-how b { font: 600 40px/1 var(--hb-display); color: var(--hb-red); }
-.gc-how strong { font: 600 24px/1.1 var(--hb-display); color: #fcfaf4; text-transform: uppercase; letter-spacing: .02em; }
-.gc-how span { color: var(--hb-muted-dark); font-size: 15px; line-height: 1.5; }
+.gc-how b { font: 600 40px/1 var(--hb-display, "CN Figma Display", "Arial Narrow", Arial, sans-serif); color: var(--hb-red, #ad322c); }
+.gc-how strong { font: 600 24px/1.1 var(--hb-display, "CN Figma Display", "Arial Narrow", Arial, sans-serif); color: #fcfaf4; text-transform: uppercase; letter-spacing: .02em; }
+.gc-how span { color: var(--hb-muted-dark, #b8baab); font-size: 15px; line-height: 1.5; }
 
 /* Bands: product always on white, copy + options always on the dark ink; sides alternate.
    A thin CN red rule runs down the seam. Outer edges share the page gutter (--hb-pad).
    The product column is top-aligned and scrolls with the page (no sticky photo). */
 .gc-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #fff; scroll-margin-top: 90px; border-top: 1px solid #ece8de; }
-.gc-media { background: #fff; padding: 72px 56px 72px var(--hb-pad); display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; min-width: 0; align-self: start; }
-.gc-copy { position: relative; background: var(--hb-ink); color: #fcfaf4; padding: 72px var(--hb-pad) 72px 56px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-.gc-copy::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--hb-red); opacity: 0.9; }
-.gc-band.is-flip .gc-media { order: 2; padding: 72px var(--hb-pad) 72px 56px; }
-.gc-band.is-flip .gc-copy { padding: 72px 56px 72px var(--hb-pad); }
+.gc-media { background: #fff; padding: 72px 56px 72px var(--hb-pad, 56px); display: flex; flex-direction: column; justify-content: flex-start; gap: 24px; min-width: 0; align-self: start; }
+.gc-copy { position: relative; background: var(--hb-ink, #242722); color: #fcfaf4; padding: 72px var(--hb-pad, 56px) 72px 56px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.gc-copy::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--hb-red, #ad322c); opacity: 0.9; }
+.gc-band.is-flip .gc-media { order: 2; padding: 72px var(--hb-pad, 56px) 72px 56px; }
+.gc-band.is-flip .gc-copy { padding: 72px 56px 72px var(--hb-pad, 56px); }
 .gc-band.is-flip .gc-copy::before { left: auto; right: 0; }
 
-.gc-special-tag { white-space: nowrap; display: inline-block; background: var(--hb-red); color: #fff; font: 600 10px/1 var(--hb-sans); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; }
+.gc-special-tag { white-space: nowrap; display: inline-block; background: var(--hb-red, #ad322c); color: #fff; font: 600 10px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .1em; text-transform: uppercase; padding: 5px 8px; }
 /* Photos sit straight on the white: no boxes, no borders. */
 .gc-photo { position: relative; display: flex; align-items: center; justify-content: center; background: transparent; overflow: hidden; width: 100%; }
 .gc-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
-.gc-photo.is-empty { background: #f4f2ec; color: var(--hb-muted); font: 600 11px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; }
+.gc-photo.is-empty { background: #f4f2ec; color: var(--hb-muted); font: 600 11px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
 .gc-hero-photo { aspect-ratio: 4 / 3; width: 100%; }
 .gc-parts { list-style: none; margin: 0; padding: 20px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; border-top: 1px solid #ece8de; }
 .gc-parts li { position: relative; display: grid; gap: 6px; align-content: start; }
@@ -38,44 +38,44 @@
 .gc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; aspect-ratio: 4 / 3; }
 .gc-parts .gc-pair .gc-photo { aspect-ratio: auto; height: 100%; }
 .gc-parts li > small { margin-top: 6px; }
-.gc-parts small { color: var(--hb-red); font: 600 10px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; }
-.gc-parts strong { font: 600 13px/1.3 var(--hb-sans); color: var(--hb-ink); }
+.gc-parts small { color: var(--hb-red, #ad322c); font: 600 10px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
+.gc-parts strong { font: 600 13px/1.3 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); color: var(--hb-ink, #242722); }
 
-.gc-brand { margin: 0; display: flex; align-items: center; gap: 12px; color: var(--hb-red); font: 600 12px/1.2 var(--hb-sans); letter-spacing: .1em; text-transform: uppercase; }
-.gc-brand b { font: 600 22px/1 var(--hb-display); color: #fcfaf4; letter-spacing: 0; padding-right: 12px; border-right: 1px solid rgba(252, 250, 244, 0.25); }
-.gc-copy h2 { margin: 0; font: 600 clamp(36px, 3.6vw, 52px)/0.98 var(--hb-display); color: #fcfaf4; text-transform: uppercase; }
-.gc-blurb { margin: 0; color: var(--hb-muted-dark); font-size: 17px; line-height: 1.6; }
-.gc-included p { margin: 0 0 4px; font: 600 11px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; color: #fcfaf4; }
+.gc-brand { margin: 0; display: flex; align-items: center; gap: 12px; color: var(--hb-red, #ad322c); font: 600 12px/1.2 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .1em; text-transform: uppercase; }
+.gc-brand b { font: 600 22px/1 var(--hb-display, "CN Figma Display", "Arial Narrow", Arial, sans-serif); color: #fcfaf4; letter-spacing: 0; padding-right: 12px; border-right: 1px solid rgba(252, 250, 244, 0.25); }
+.gc-copy h2 { margin: 0; font: 600 clamp(36px, 3.6vw, 52px)/0.98 var(--hb-display, "CN Figma Display", "Arial Narrow", Arial, sans-serif); color: #fcfaf4; text-transform: uppercase; }
+.gc-blurb { margin: 0; color: var(--hb-muted-dark, #b8baab); font-size: 17px; line-height: 1.6; }
+.gc-included p { margin: 0 0 4px; font: 600 11px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #fcfaf4; }
 .gc-included ul { list-style: none; margin: 0; padding: 0; }
 .gc-included li { padding: 10px 0 10px 26px; border-bottom: 1px solid rgba(252, 250, 244, 0.12); position: relative; font-size: 15px; color: #fcfaf4; }
-.gc-included li::before { content: "✓"; position: absolute; left: 2px; color: var(--hb-red); font-weight: 600; }
-.gc-price { margin: 4px 0 0; font: 600 48px/1 var(--hb-display); color: #fcfaf4; display: flex; align-items: baseline; gap: 10px; min-height: 48px; }
-.gc-price small { font: 600 12px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--hb-muted-dark); }
-.gc-price .is-request { font-size: 34px; color: var(--hb-muted-dark); }
+.gc-included li::before { content: "✓"; position: absolute; left: 2px; color: var(--hb-red, #ad322c); font-weight: 600; }
+.gc-price { margin: 4px 0 0; font: 600 48px/1 var(--hb-display, "CN Figma Display", "Arial Narrow", Arial, sans-serif); color: #fcfaf4; display: flex; align-items: baseline; gap: 10px; min-height: 48px; }
+.gc-price small { font: 600 12px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--hb-muted-dark, #b8baab); }
+.gc-price .is-request { font-size: 34px; color: var(--hb-muted-dark, #b8baab); }
 
 /* Options sit on the dark directly (no box inside a box); a hairline opens the section. */
 .gc-panel { border-top: 1px solid rgba(252, 250, 244, 0.14); padding-top: 20px; display: grid; gap: 16px; }
-.gc-panel-title { margin: 0; font: 600 11px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; color: #fcfaf4; }
+.gc-panel-title { margin: 0; font: 600 11px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; color: #fcfaf4; }
 .gc-group { border: 0; margin: 0; padding: 0; min-width: 0; }
-.gc-group legend { padding: 0; margin-bottom: 10px; color: var(--hb-red); font: 600 10px/1 var(--hb-sans); letter-spacing: .08em; text-transform: uppercase; }
+.gc-group legend { padding: 0; margin-bottom: 10px; color: var(--hb-red, #ad322c); font: 600 10px/1 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .08em; text-transform: uppercase; }
 .gc-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
 .gc-field { display: grid; gap: 5px; min-width: 0; align-content: start; }
-.gc-field > span { color: var(--hb-muted-dark); font: 600 9px/1.2 var(--hb-sans); letter-spacing: .06em; text-transform: uppercase; }
-.gc-field select, .gc-field input, .gc-field textarea { width: 100%; min-width: 0; height: 40px; border: 1px solid rgba(252, 250, 244, 0.22); background: #2e312b; color: #fcfaf4; font: 13px/1.3 var(--hb-sans); padding: 0 10px; border-radius: 0; }
+.gc-field > span { color: var(--hb-muted-dark, #b8baab); font: 600 9px/1.2 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.gc-field select, .gc-field input, .gc-field textarea { width: 100%; min-width: 0; height: 40px; border: 1px solid rgba(252, 250, 244, 0.22); background: #2e312b; color: #fcfaf4; font: 13px/1.3 var(--hb-sans, "CN Figma Sans", Arial, Helvetica, sans-serif); padding: 0 10px; border-radius: 0; }
 .gc-field textarea { height: auto; padding: 9px 10px; resize: vertical; }
-.gc-field select:focus-visible, .gc-field input:focus-visible, .gc-field textarea:focus-visible { outline: 2px solid var(--hb-red); outline-offset: 1px; }
+.gc-field select:focus-visible, .gc-field input:focus-visible, .gc-field textarea:focus-visible { outline: 2px solid var(--hb-red, #ad322c); outline-offset: 1px; }
 .gc-note { grid-column: 1 / -1; }
-.gc-field select option { background: #fff; color: var(--hb-ink); }
+.gc-field select option { background: #fff; color: var(--hb-ink, #242722); }
 .gc-field input::placeholder, .gc-field textarea::placeholder { color: rgba(252, 250, 244, 0.45); }
 .gc-error { margin: 0; color: #ff8a80; font-size: 13px; }
-.gc-gate { margin: 0; font-size: 13px; color: var(--hb-muted-dark); }
+.gc-gate { margin: 0; font-size: 13px; color: var(--hb-muted-dark, #b8baab); }
 .gc-gate a { color: #fcfaf4; }
 .gc-ctas { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
 .gc-ctas .hb-button { display: inline-flex; align-items: center; gap: 10px; }
 .gc-ctas .is-outline { background: transparent; border: 1px solid rgba(252, 250, 244, 0.6); color: #fcfaf4; }
-.gc-ctas .is-outline:hover, .gc-ctas .is-outline:focus-visible { background: #fcfaf4; color: var(--hb-ink); }
-.gc-done { background: #2e312b; border-left: 3px solid var(--hb-red); padding: 18px 20px; display: grid; gap: 10px; justify-items: start; }
-.gc-done p { margin: 0; color: var(--hb-muted-dark); }
+.gc-ctas .is-outline:hover, .gc-ctas .is-outline:focus-visible { background: #fcfaf4; color: var(--hb-ink, #242722); }
+.gc-done { background: #2e312b; border-left: 3px solid var(--hb-red, #ad322c); padding: 18px 20px; display: grid; gap: 10px; justify-items: start; }
+.gc-done p { margin: 0; color: var(--hb-muted-dark, #b8baab); }
 
 /* Specials: full rifle builds run edge to edge on dark, like the homepage feature hotspots. */
 .sp-builds { padding-bottom: 40px; }
@@ -83,19 +83,19 @@
 .sp-hotspots .home-feature-hotspot { min-width: 0; }
 
 @media (max-width: 1100px) {
-  .gc-media, .gc-band.is-flip .gc-media { padding: 56px 40px 56px var(--hb-pad); }
-  .gc-copy, .gc-band.is-flip .gc-copy { padding: 56px var(--hb-pad) 56px 40px; }
+  .gc-media, .gc-band.is-flip .gc-media { padding: 56px 40px 56px var(--hb-pad, 56px); }
+  .gc-copy, .gc-band.is-flip .gc-copy { padding: 56px var(--hb-pad, 56px) 56px 40px; }
   .gc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .gc-band { grid-template-columns: 1fr; }
   .gc-band.is-flip .gc-media { order: 0; }
   .gc-media { position: static; align-self: stretch; }
-  .gc-media, .gc-band.is-flip .gc-media { padding: 40px var(--hb-pad) 32px; }
-  .gc-copy, .gc-band.is-flip .gc-copy { padding: 40px var(--hb-pad) 56px; }
-  .gc-copy::before, .gc-band.is-flip .gc-copy::before { left: var(--hb-pad); right: auto; top: 0; bottom: auto; width: 56px; height: 2px; }
-  .gc-how { grid-template-columns: 1fr; gap: 24px; padding: 36px var(--hb-pad); }
-  .gc-intro { padding: 56px var(--hb-pad) 36px; }
+  .gc-media, .gc-band.is-flip .gc-media { padding: 40px var(--hb-pad, 56px) 32px; }
+  .gc-copy, .gc-band.is-flip .gc-copy { padding: 40px var(--hb-pad, 56px) 56px; }
+  .gc-copy::before, .gc-band.is-flip .gc-copy::before { left: var(--hb-pad, 56px); right: auto; top: 0; bottom: auto; width: 56px; height: 2px; }
+  .gc-how { grid-template-columns: 1fr; gap: 24px; padding: 36px var(--hb-pad, 56px); }
+  .gc-intro { padding: 56px var(--hb-pad, 56px) 36px; }
 }
 @media (max-width: 520px) {
   .gc-parts { grid-template-columns: 1fr 1fr 1fr; }
@@ -107,9 +107,9 @@
 
 /* Full rifle builds (Specials): the build photo is the banner above, so the quote form runs full width on the dark,
    with a thin CN red rule across the top. */
-.gc-band.is-build { grid-template-columns: minmax(0, 1fr); border-top: 0; }
-.gc-band.is-build .gc-copy { padding: 48px var(--hb-pad) 64px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 18px 56px; align-items: start; }
-.gc-band.is-build .gc-copy::before { left: var(--hb-pad); right: var(--hb-pad); top: 0; bottom: auto; width: auto; height: 2px; }
+.gc-band.is-build { grid-template-columns: minmax(0, 1fr); border-top: 0; background: var(--hb-ink, #242722); }
+.gc-band.is-build .gc-copy { padding: 48px var(--hb-pad, 56px) 64px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 18px 56px; align-items: start; }
+.gc-band.is-build .gc-copy::before { left: var(--hb-pad, 56px); right: var(--hb-pad, 56px); top: 0; bottom: auto; width: auto; height: 2px; }
 .gc-band.is-build .gc-copy > :not(.gc-panel):not(.gc-done) { grid-column: 1; }
 .gc-band.is-build .gc-panel, .gc-band.is-build .gc-done { grid-column: 2; grid-row: 1 / span 6; border-top: 0; padding-top: 0; }
 .gc-band.is-build .gc-copy h2 { font-size: clamp(32px, 3vw, 44px); }

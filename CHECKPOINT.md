@@ -1,3 +1,17 @@
+# Checkpoint — Hotspot form contrast + homepage band spacing — 26 October 2026
+
+- **Critical fix**: Featured MDT / Grayboe `GoCustomCardBand` forms were cream text on white. Root cause: `--hb-*` tokens are defined on `.hb-page`, but the homepage is `.public-home`, so `var(--hb-ink)` on `.gc-copy` resolved to nothing and the dark panel vanished. Dropdowns stayed readable because their colours are hardcoded.
+- **Fix**: supply the house tokens on `.home-feature-hotspots`, add CSS fallbacks in `go-custom.css` (`var(--hb-ink, #242722)` etc.), and paint `.gc-band.is-build` dark. Specials / brand pages (already `.hb-page`) unchanged in look.
+- **Spacing**: featured hotspot band now has top/bottom padding (72/56 desktop, tighter on small screens) and a gap between MDT and Grayboe; In the News gets explicit 96px top + bottom (Figma 614:492).
+- **Journey map**: nudged US SUPPLIER / PHOENIX / OR TAMBO / DEALER / DREAM RIFLE stop positions so middle-anchored labels stay inside the viewBox (US SUPPLIER was clipping to "S SUPPLIER"). Kept the owner-accepted NEW ZEALAND viewBox widening from #152.
+- **Checks**: typecheck clean; local preview screenshots of MDT + Grayboe forms show dark panel + readable cream text; news padding computed 96px/96px.
+- Branch `fix-hotspot-form-contrast` → PR into `grok/launch-20261007`. Not merged, not deployed. `COMING_SOON_ONLY` untouched.
+
+## Figma updates needed
+
+- Homepage v2 (614:154): keep full build quote forms under Featured MDT / Grayboe on the dark ink panel (not white).
+- Journey map: align stop label positions with the live SVG so US SUPPLIER and the SA cluster do not clip.
+
 # Checkpoint — Code clean-up — 26 October 2026
 
 - **~12,400 lines removed, no visual change.** Branch `cleanup-20261026`.

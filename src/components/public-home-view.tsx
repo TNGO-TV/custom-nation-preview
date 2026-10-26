@@ -91,7 +91,16 @@ function HeroUsaSearch() {
     window.location.href = `/usa${qs}#search`;
   }
   return (
-    <div className="hf-hero-search" role="search">
+    <form
+      className="hf-hero-search"
+      role="search"
+      action="/usa"
+      method="get"
+      onSubmit={(e) => {
+        e.preventDefault();
+        go();
+      }}
+    >
       <label htmlFor="hf-hero-search-input" className="sr-only">
         Search anything from the USA
       </label>
@@ -105,21 +114,15 @@ function HeroUsaSearch() {
         name="q"
         value={q}
         onChange={(event) => setQ(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.preventDefault();
-            go();
-          }
-        }}
         placeholder="Search anything from the USA — brand, model or part"
         autoComplete="off"
         enterKeyHint="search"
         maxLength={80}
       />
-      <button type="button" className="hf-hero-search-button" onClick={go}>
+      <button type="submit" className="hf-hero-search-button">
         Search
       </button>
-    </div>
+    </form>
   );
 }
 

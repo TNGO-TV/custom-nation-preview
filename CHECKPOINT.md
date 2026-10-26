@@ -1,12 +1,19 @@
-# Checkpoint — Homepage v2 from Figma 614:154 — 26 October 2026
+# Checkpoint — Homepage v2 review fixes (PR #152) — 26 October 2026
 
-- **Homepage rebuilt** to Figma "Homepage • Desktop — v2 (22 Oct 2026)", node 614:154, on branch `home-v2` (PR against `grok/launch-20261007`).
-- **Arrival**: Ken Burns hero drift (~20s, reduced-motion off); USA search under the lede → `/usa?q=<term>#search`; 13px catalogue note; dual CTAs Explore our brands / Build your rifle; orientation strip keeps brand line left and "Rooted in South Africa. Connected to the world." on the right (Figma layer 614:189 unhidden to match).
-- **Deleted** HomeWhyUsBand, `.hf-sa-usa`, `.home-means`, separate `.home-journey` from the homepage. **Merged SA–USA band** (#1b1e1a, 96px padding): copy + live-feeds paragraph 2, why-us 2×2 tiles with count-up, client journey tracker full width; NEW ZEALAND label viewBox padding fix.
-- **Configurator** body copy exact; tiles vertically centred / band hugs content. **Our brands** hover lift. **In the news** outlined All news → `/news`.
-- **usa-search.tsx**: on mount, `?q=` fills the input and runs that search once.
-- Screenshots: `pr-assets/home-v2-1440.png`, `pr-assets/home-v2-390.png` (390 `scrollWidth === 390`). Typecheck clean aside from pre-existing `caches.default` in `server/middleware/custom-nation-access.ts`.
+- **Independent review fixes** on `home-v2` (PR #152 → `grok/launch-20261007`). Did not merge; did not edit Figma.
+- **Hero copy offset**: `.hf-hero-copy` `top: 76px` → `152px` so the eyebrow sits fully below the overlay header/logo at 1280 / 1440 / 1920 and the copy ends inside the 860px hero.
+- **≤960px hero**: `min-height: 720px` → `800px`; `.hf-hero-copy` `top: 96px` → `136px`. Checked 960 / 768 / 390 — nothing under the header, nothing clipped; 390 `scrollWidth === 390`.
+- **Hero USA search** is a real `<form role="search" action="/usa" method="get">` with `name="q"`, submit button, no input `onKeyDown`; still lands on `/usa?q=<term>#search` (usa-search `?q=` fill + search-on-mount unchanged).
+- **Removed** committed `pr-assets/home-v2-*.png` from the branch; screenshots attached on the PR body instead (1440 / 1280 / 960 / 390).
+- **Kept** `client-journey-tracker.tsx` viewBox / x-position change (owner-accepted NEW ZEALAND clipping fix).
+- Typecheck clean aside from pre-existing `caches.default` in `server/middleware/custom-nation-access.ts`.
 - Allowed files only; did not touch `COMING_SOON_ONLY`, `public-seo.ts`, or `server/`.
+
+## Figma updates needed
+
+- Sync Figma Homepage • Desktop — v2 (614:154) hero copy `top` to **152px** (was ~76) so the eyebrow clears the 122px overlay header at desktop widths; ≤960 hero min-height **800** and copy top **136**.
+- Keep / document the live journey-tracker **NEW ZEALAND** label padding (viewBox `0 0 1040 340` and x-position) — accepted as the clipping fix; Figma map frame should match so design ↔ code stay aligned.
+- Orientation strip layer 614:189 already un-hidden in a prior pass; leave as-is unless design wants a different brand-line / rooted line layout.
 
 # Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
 

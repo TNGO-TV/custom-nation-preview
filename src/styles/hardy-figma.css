@@ -47,7 +47,8 @@
 .hh-specs dt { font-family: var(--hb-display); font-weight: 600; font-size: 18px; text-transform: uppercase; color: #111814; }
 .hh-specs dd { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--hb-muted); }
 .hh-features { display: grid; gap: 18px; align-content: start; }
-.hb-page .hh-features h4 { margin: 0 0 4px; font-family: var(--hb-display); font-weight: 600; font-size: 18px; color: #111814; }
+.hb-page .hh-features h3,
+.hb-page .hh-features h4 { margin: 0 0 4px; font-family: var(--hb-display); font-weight: 600; font-size: 18px; line-height: 1.55; color: #111814; }
 .hb-page .hh-features p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--hb-muted); }
 .hh-banner { margin: 0; background: #111814; }
 .hh-banner img { width: 100%; height: auto; display: block; }

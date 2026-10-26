@@ -1,7 +1,11 @@
 User-agent: *
-# Coming Soon is on. Only the homepage is public. Shop pages stay out of the index.
-Allow: /$
-Disallow: /
+Allow: /
+Allow: /customise
+Allow: /usa
+Allow: /privacy
+Allow: /brands
+Allow: /news
+Allow: /specials
 Disallow: /operations
 Disallow: /operations/
 Disallow: /account
@@ -18,3 +22,4 @@ Disallow: /experience
 Disallow: /collection
 
 Sitemap: https://customnation.co.za/sitemap.xml
+Sitemap: https://customnation.co.za/news-sitemap.xml

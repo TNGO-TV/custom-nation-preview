@@ -3,18 +3,20 @@ import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BrandDirectory } from "@/components/brand-directory";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HOUSE_HERO } from "@/lib/brand-house";
+import { seoForPath } from "@/lib/public-seo";
 import { pageHead } from "@/lib/seo";
 import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
 export const Route = createFileRoute("/brands")({
-  head: () =>
-    pageHead(
-      "Brands | Custom Nation",
-      "Exclusive manufacturers represented in South Africa.",
-      "/brands",
-      { index: BRANDS_LIVE },
-    ),
+  head: () => {
+    const seo = seoForPath("/brands")!;
+    return pageHead(seo.title, seo.description, "/brands", {
+      index: BRANDS_LIVE,
+      ...(seo.image ? { image: seo.image, imageAlt: seo.imageAlt } : {}),
+      ...(seo.lcp ? { lcp: seo.lcp } : {}),
+    });
+  },
   component: BrandsPage,
 });
 

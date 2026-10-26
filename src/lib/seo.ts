@@ -46,7 +46,16 @@ export function organizationJsonLd() {
     url: SITE,
     logo: { "@type": "ImageObject", url: logo },
     email: "sales@customnation.co.za",
-    telephone: "+27686373249",
+    telephone: "+27 68 637 3249",
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+27 68 637 3249",
+      email: "sales@customnation.co.za",
+      contactType: "sales",
+      areaServed: "ZA",
+      availableLanguage: ["en"],
+    },
+    // Social URLs match the footer links in site-chrome.tsx — do not invent others.
     sameAs: [
       "https://www.instagram.com/customnationsa",
       "https://www.facebook.com/thecustomnation",
@@ -64,7 +73,7 @@ export function organizationJsonLd() {
         url: SITE,
         image: logo,
         email: "sales@customnation.co.za",
-        telephone: "+27686373249",
+        telephone: "+27 68 637 3249",
         parentOrganization: { "@id": `${SITE}/#organization` },
         address: {
           "@type": "PostalAddress",

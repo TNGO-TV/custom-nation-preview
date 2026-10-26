@@ -55,6 +55,58 @@ async function handleDevUsaSearch(req) {
 }
 import { deliverUsaPoEmail, usaPoAddresses } from "../server/hostinger-mail.mjs";
 
+/** Dev mirror of Worker robots/sitemaps (server/middleware/custom-nation-access.ts). */
+async function serveSeoDocument(server, path, res) {
+  try {
+    const [{ robotsTxt, comingSoonSitemapXml, emptyNewsSitemapXml }, { publicSitemapXml, SITEMAP_REVISION }, comingSoon] = await Promise.all([
+      server.ssrLoadModule("/src/lib/public-seo.ts"),
+      server.ssrLoadModule("/src/lib/sitemap.ts"),
+      server.ssrLoadModule("/src/lib/coming-soon-gate.ts"),
+    ]);
+    const wall = Boolean(comingSoon.COMING_SOON_ONLY);
+    if (path === "/robots.txt") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.end(robotsTxt(wall));
+      return true;
+    }
+    let body;
+    if (wall) {
+      body = path === "/sitemap.xml" ? comingSoonSitemapXml(SITEMAP_REVISION) : emptyNewsSitemapXml();
+    } else if (path === "/sitemap.xml") {
+      let articles = [];
+      try {
+        const news = await server.ssrLoadModule("/src/lib/news-loader.ts");
+        articles = (await news.loadNewsArticles()) || [];
+      } catch {
+        articles = [];
+      }
+      body = publicSitemapXml(articles);
+    } else {
+      // news-sitemap: empty in local dev when Notion/D1 is unavailable
+      try {
+        const newsMod = await server.ssrLoadModule("/server/notion-import.ts");
+        const news = await server.ssrLoadModule("/src/lib/news-loader.ts");
+        const articles = (await news.loadNewsArticles()) || [];
+        body = newsMod.newsSitemap(articles);
+      } catch {
+        body = emptyNewsSitemapXml();
+      }
+    }
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "application/xml; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(body);
+    return true;
+  } catch (error) {
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.end(error instanceof Error ? error.message : "SEO document unavailable.");
+    return true;
+  }
+}
+
 const PRIVATE_DIR = process.env.CUSTOM_NATION_DATA_DIR || join(process.cwd(), ".local-data");
 const CMS_FILE = join(PRIVATE_DIR, "cms-ledger.json");
 const WS_FILE = join(PRIVATE_DIR, "workspace-ledger.json");
@@ -1638,6 +1690,10 @@ export function cmsApiPlugin() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const path = (req.url || "").split("?")[0];
+        if (path === "/robots.txt" || path === "/sitemap.xml" || path === "/news-sitemap.xml") {
+          void serveSeoDocument(server, path, res);
+          return;
+        }
         try {
           if (path === "/api/public/content" && (req.method || "GET") === "GET") {
             const ledger = readJson(CMS_FILE);

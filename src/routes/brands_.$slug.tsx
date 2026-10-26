@@ -13,7 +13,7 @@ import { VoereHouse } from "@/components/voere-house";
 import { seoForBrand } from "@/lib/brand-seo";
 import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
 import { BRANDS_LIVE, COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
-import { pageHead, productJsonLd } from "@/lib/seo";
+import { pageHead } from "@/lib/seo";
 
 /** Short aliases → canonical exclusive brand slugs (no invented pages). */
 const BRAND_SLUG_ALIASES: Record<string, string> = {
@@ -62,16 +62,14 @@ export const Route = createFileRoute("/brands_/$slug")({
     return pageHead(title, description, path, {
       index: !COMING_SOON_ONLY && BRANDS_LIVE,
       image,
-      imageAlt: brand ? `${brand.name} at Custom Nation` : title,
+      imageAlt: seo?.imageAlt || (brand ? `${brand.name} at Custom Nation` : title),
       lcp: seo?.lcp,
       crumbs: [
         { name: "Home", path: "/" },
-        { name: "Brands", path: "/brands" },
+        { name: "Our Brands", path: "/brands" },
         { name: brand?.name ?? "Brand", path },
       ],
-      jsonLd: brand
-        ? [productJsonLd({ name: brand.name, description, image, brand: brand.name, path })]
-        : [],
+      // BreadcrumbList only — no Product schema, no prices in structured data.
     });
   },
   component: BrandPage,
@@ -87,7 +85,7 @@ function BrandPage() {
       <nav className="hb-crumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span aria-hidden="true">/</span>
-        <a href="/brands">Brands</a>
+        <a href="/brands">Our Brands</a>
         <span aria-hidden="true">/</span>
         <span>{brand.name}</span>
       </nav>

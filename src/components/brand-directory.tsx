@@ -109,7 +109,7 @@ function BrandCardInner({
       {visual ? (
         <img
           src={visual}
-          alt=""
+          alt={b.name}
           loading="lazy"
           width={640}
           height={400}

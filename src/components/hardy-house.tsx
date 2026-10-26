@@ -92,7 +92,7 @@ function ModelBand({ model, tone, mediaLeft = false }: { model: HardyModel; tone
           <p className="hh-label">FEATURES</p>
           {model.features.map((feature) => (
             <article key={feature.title}>
-              <h4>{feature.title}</h4>
+              <h3>{feature.title}</h3>
               <p>{feature.body}</p>
             </article>
           ))}

@@ -84,7 +84,7 @@ export function RichCopy({ text, className }: { text: string; className?: string
             </div>
           );
         }
-        if (lines.length === 1 && lines[0].length < 64 && /[A-Z]/.test(lines[0]) && lines[0] === lines[0].toUpperCase()) return <h4 key={i}>{lines[0]}</h4>;
+        if (lines.length === 1 && lines[0].length < 64 && /[A-Z]/.test(lines[0]) && lines[0] === lines[0].toUpperCase()) return <h3 key={i}>{lines[0]}</h3>;
         return <p key={i}>{lines.map((l, k) => <span key={k}>{k > 0 ? <br /> : null}{l}</span>)}</p>;
       })}
     </div>

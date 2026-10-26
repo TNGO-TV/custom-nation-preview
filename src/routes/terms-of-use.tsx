@@ -1,14 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { InnerPage } from "@/components/inner-page";
 import { LegalDocument } from "@/components/legal-document";
+import { seoForPath } from "@/lib/public-seo";
 import { pageHead } from "@/lib/seo";
 import termsOfUse from "@/content/legal/terms-of-use.md?raw";
 
-const DESCRIPTION =
-  "Terms of Use for the Custom Nation website, operated by The Tactical Nation, Inc.";
 
 export const Route = createFileRoute("/terms-of-use")({
-  head: () => pageHead("Terms of Use | Custom Nation", DESCRIPTION, "/terms-of-use"),
+  head: () => {
+    const seo = seoForPath("/terms-of-use")!;
+    return pageHead(seo.title, seo.description, "/terms-of-use", {
+      ...(seo.image ? { image: seo.image, imageAlt: seo.imageAlt } : {}),
+      ...(seo.lcp ? { lcp: seo.lcp } : {}),
+    });
+  },
   component: TermsOfUsePage,
 });
 

@@ -189,7 +189,7 @@ export function IbiHouse({ brand }: { brand: Brand }) {
         {ibiCtaTiles.map((tile) => (
           <Link key={tile.href} className="ib-cta-tile" href={tile.href}>
             <span className="ib-cta-photo">
-              <img src={tile.image} alt="" loading="lazy" decoding="async" width={1000} height={1000} />
+              <img src={tile.image} alt={tile.title} loading="lazy" decoding="async" width={1000} height={1000} />
             </span>
             <span className="ib-cta-title">{tile.title}</span>
             <span className="hb-button is-red">See Options</span>

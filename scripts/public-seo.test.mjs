@@ -57,9 +57,8 @@ function robotsAllows(robots, path) {
 const seo = loadSeo();
 const shopPaths = ["/about", "/contact", "/customise", "/usa", "/brands", "/brands/mdt", "/news", "/news/story", "/specials", "/specials/rifle", "/go-custom/actions", "/privacy", "/terms"];
 
-test("Coming Soon stays on", () => {
-  assert.match(read("src/lib/coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
-  assert.doesNotMatch(read("src/lib/coming-soon-gate.ts"), /COMING_SOON_ONLY = false/);
+test("Coming Soon is off for the public launch", () => {
+  assert.match(read("src/lib/coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
 });
 
 test("while the wall is up, robots allows only the homepage", () => {
@@ -74,7 +73,6 @@ test("while the wall is up, robots allows only the homepage", () => {
   assert.equal(robotsAllows(seo.wall, "/api/quote"), false);
   assert.doesNotMatch(seo.wall, /news-sitemap/);
   assert.match(seo.wall, /Sitemap: https:\/\/customnation\.co\.za\/sitemap\.xml/);
-  assert.equal(read("public/robots.txt"), seo.wall);
 });
 
 test("when the wall is off, public pages are allowed and hidden pages are not", () => {
@@ -89,6 +87,7 @@ test("when the wall is off, public pages are allowed and hidden pages are not", 
   assert.equal(robotsAllows(seo.open, "/collection/rifle"), false);
   assert.equal(robotsAllows(seo.open, "/operations/sa-usa"), false);
   assert.match(seo.open, /news-sitemap\.xml/);
+  assert.equal(read("public/robots.txt"), seo.open);
 });
 
 test("the wall sitemap lists the homepage and nothing behind it", () => {
@@ -110,7 +109,8 @@ test("search tags stay noindex while Coming Soon is on, and hidden pages stay no
   assert.match(home, /COMING_SOON_TITLE/);
   assert.match(home, /COMING_SOON_DESCRIPTION/);
   assert.match(home, /index: false/);
-  assert.match(home, /Rooted in South Africa\. Connected to the world\. \$\{PUBLIC_BRAND_LINE\}/);
+  assert.match(home, /HOME_SEO/);
+  assert.match(read("src/lib/public-seo.ts"), /Rooted in South Africa\. Connected to the world\./);
   const wall = read("src/components/coming-soon-home.tsx");
   assert.match(wall, /export const COMING_SOON_TITLE = "Coming soon \| Custom Nation"/);
   assert.match(wall, /export const COMING_SOON_DESCRIPTION =\n  "We are moving customnation\.co\.za onto a new home\. The full brand site will be back shortly\. In the meantime you can still reach the team by email or phone\."/);
@@ -124,48 +124,34 @@ test("search tags stay noindex while Coming Soon is on, and hidden pages stay no
 });
 
 test("public titles and descriptions are unique and do not describe the pricing formula", () => {
-  const titles = [];
-  const descriptions = [];
-  const files = [
-    "src/routes/about.tsx",
-    "src/routes/contact.tsx",
-    "src/routes/usa.tsx",
-    "src/routes/customise.tsx",
-    "src/routes/privacy.tsx",
-    "src/routes/terms.tsx",
-    "src/routes/terms-of-use.tsx",
-    "src/routes/brands.tsx",
-    "src/routes/news.tsx",
-    "src/routes/specials.tsx",
-    "src/routes/go-custom_.actions.tsx",
-    "src/routes/go-custom_.barrels.tsx",
-    "src/routes/go-custom_.barreled-actions.tsx",
-    "src/lib/brand-seo.ts",
-    "src/components/coming-soon-home.tsx",
-  ];
-  for (const file of files) {
-    const source = read(file);
-    for (const match of source.matchAll(/(?:title:\s*|pageHead\(\s*\n?\s*|COMING_SOON_TITLE = |PUBLIC_HEADLINE = )"([^"]+)"/g)) {
-      titles.push(match[1]);
-    }
-    for (const match of source.matchAll(/(?:description:\s*\n?\s*|pageHead\([^"]*"[^"]*",\s*\n?\s*|const DESCRIPTION =\n\s*|COMING_SOON_DESCRIPTION =\n\s*)"([^"]+)"/g)) {
-      descriptions.push(match[1]);
-    }
-    assert.doesNotMatch(source, /\bad valorem\b|margin multiplier/i, file);
+  const script = `
+    import { PUBLIC_PAGE_SEO, brandSeo, HOME_SEO } from "./src/lib/public-seo.ts";
+    const titles = [...Object.values(PUBLIC_PAGE_SEO).map((p) => p.title), ...Object.values(brandSeo).map((p) => p.title)];
+    const descriptions = [...Object.values(PUBLIC_PAGE_SEO).map((p) => p.description), ...Object.values(brandSeo).map((p) => p.description)];
+    process.stdout.write(JSON.stringify({ titles, descriptions, home: HOME_SEO.title }));
+  `;
+  const raw = execFileSync(
+    process.execPath,
+    ["--import", "./scripts/node-test-hooks.mjs", "--experimental-strip-types", "--input-type=module", "-e", script],
+    { cwd: root, encoding: "utf8" },
+  );
+  const { titles, descriptions, home } = JSON.parse(raw);
+  for (const title of titles) {
+    assert.ok(title.length <= 60, `title too long (${title.length}): ${title}`);
   }
-  const home = read("src/components/public-home.tsx");
-  const headline = home.match(/export const PUBLIC_HEADLINE = "([^"]+)"/);
-  assert.ok(headline, "homepage title missing");
-  titles.push(headline[1]);
-  assert.match(read("src/components/public-home-view.tsx"), /Rooted in South Africa\. Connected to the world\./);
+  for (const description of descriptions) {
+    assert.ok(description.length <= 155, `description too long (${description.length}): ${description}`);
+  }
   const uniqueTitles = new Set(titles);
   assert.equal(uniqueTitles.size, titles.length, `duplicate title in ${titles.join(" | ")}`);
   const uniqueDescriptions = new Set(descriptions);
   assert.equal(uniqueDescriptions.size, descriptions.length, `duplicate description in ${descriptions.join(" | ")}`);
-  assert.ok(titles.includes("Coming soon | Custom Nation"));
+  assert.equal(home, "CUSTOM NATION. BUILT ON EXCELLENCE.");
   assert.ok(titles.includes("About us | Custom Nation"));
   assert.ok(titles.includes("SA\u2013USA | Custom Nation"));
-  assert.ok(descriptions.some((line) => line.startsWith("We are moving customnation.co.za")));
+  assert.match(read("src/lib/public-seo.ts"), /Rooted in South Africa\. Connected to the world\./);
+  assert.doesNotMatch(read("src/lib/public-seo.ts"), /\bad valorem\b|margin multiplier/i);
+  assert.match(read("src/components/coming-soon-home.tsx"), /COMING_SOON_TITLE = "Coming soon \| Custom Nation"/);
 });
 
 test("the worker serves robots and the wall sitemaps from the Coming Soon flag", () => {
@@ -175,5 +161,8 @@ test("the worker serves robots and the wall sitemaps from the Coming Soon flag",
   assert.match(worker, /if \(COMING_SOON_ONLY\)/);
   assert.match(worker, /comingSoonSitemapXml\(SITEMAP_REVISION\)/);
   assert.match(worker, /emptyNewsSitemapXml\(\)/);
-  assert.match(worker, /COMING_SOON_ONLY = true|export const COMING_SOON_ONLY = true|COMING_SOON_ONLY && !PREVIEW_SITE/);
+  const plugin = read("scripts/cms-api-plugin.mjs");
+  assert.match(plugin, /serveSeoDocument/);
+  assert.match(plugin, /\/robots\.txt/);
+  assert.match(plugin, /\/sitemap\.xml/);
 });

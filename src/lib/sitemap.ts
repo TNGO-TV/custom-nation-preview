@@ -4,7 +4,7 @@ import { comingSoonSitemapXml } from "./public-seo";
 
 const SITE = "https://customnation.co.za";
 /** Revision date for static routes. Article lastmod uses publishedAt. */
-export const SITEMAP_REVISION = "2026-10-16";
+export const SITEMAP_REVISION = "2026-10-26";
 
 const STATIC_PATHS = [
   "/",

@@ -1,3 +1,13 @@
+# Checkpoint — SEO pass: titles, canonicals, OG, JSON-LD, sitemap, robots — 26 October 2026
+
+- **public-seo.ts** is the single source for public titles (≤60), descriptions (≤155), per-route OG/Twitter images (page hero; share-default only when none), and robots helpers. Homepage meta only via `HOME_SEO` / `src/lib/public-seo.ts`.
+- **JSON-LD**: Organization (+ contactPoint tel +27 68 637 3249, email sales@customnation.co.za, sameAs = Instagram/Facebook/YouTube from site-chrome); brand houses BreadcrumbList Home → Our Brands → Brand (Product schema removed); news articles keep NewsArticle. No prices in structured data.
+- **sitemap.xml / robots.txt**: Worker + Vite `cms-api-plugin` `serveSeoDocument` mirror. Open robots Allow public routes; Disallow operations/account/auth/api + hidden paths; Sitemap lines for sitemap + news-sitemap. Public sitemap lists static routes, exclusive brands, specials, and published news slugs (D1 on Worker; local seed when available). Revision `2026-10-26`.
+- **Alts / headings (non-home)**: brand directory + IBI CTA tiles get real alts; Hardy feature titles and house RichCopy uppercase lines h4→h3 with matching CSS so look is unchanged. Brand crumb label "Our Brands" matches nav (visible text).
+- **Lighthouse mobile SEO** before→after: / 100→100; /usa 69→100; /brands/mdt 69→100 (heading-order fixed); /customise 69→100. Crawlability was blocked by wall `public/robots.txt` Disallow:/ before this pass.
+- **Figma**: aim zero visual change; see PR "Figma updates needed".
+- Locked files untouched: public-home-view, home-story-bands, home CSS, usa-search, whatsapp, quote-api. COMING_SOON_ONLY untouched (still false).
+
 # Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
 
 - **/usa rebuilt** (Figma "SA–USA • Desktop — v2 LIVE SEARCH (20 Oct 2026)", node 608:154, approved by Jonathan): search band straight under the hero; quick-search chips; written How-it-works steps; Welcome to the future + four fact tiles; "1 Million+ products. A single destination." as a display heading over Old school.

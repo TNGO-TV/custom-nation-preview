@@ -827,10 +827,15 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
           <li><strong>Newsletter sign-up</strong> → Odoo contact on the “Custom Nation Newsletter” list (Email Marketing).</li>
           <li><strong>New client verified</strong> → Odoo contact + email to the sales inbox.</li>
           <li><strong>Quote request</strong> → email to the sales inbox + confirmation email to the client.</li>
-          <li><strong>Quote marked “quoted”</strong> → client emailed that it’s ready to accept.</li>
+          <li><strong>Quote marked “quoted”</strong> → client emailed (and WhatsApp’d when configured) that it’s ready to accept.</li>
           <li><strong>Client accepts</strong> → Odoo invoice (rules below) + journey opened + sales inbox emailed.</li>
           <li><strong>Client message</strong> → sales inbox emailed. <strong>Staff reply</strong> → client emailed.</li>
         </ul>
+        <p className="field-help" style={{ marginTop: 14 }}>
+          Email quote notices: {data?.mailConfigured ? "on" : "off"}
+          {" · "}
+          WhatsApp quote notices: {data?.whatsappQuoteConfigured ? "on" : "off"}
+        </p>
         <label className="checkbox-label full" style={{ marginTop: 16 }}>
           <input
             type="checkbox"

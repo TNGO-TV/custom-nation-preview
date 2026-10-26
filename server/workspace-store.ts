@@ -6,9 +6,10 @@ import {
 } from "../src/lib/workspace";
 import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
 import { env } from "cloudflare:workers";
+import { whatsappQuoteConfigured } from "./whatsapp";
 import { CN_USA_PO_TO, deliverUsaPoEmail } from "./hostinger-mail.mjs";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
-import { sendMail } from "./mailer";
+import { mailConfigured, sendMail } from "./mailer";
 
 export type StaffActor = { name: string; email: string };
 
@@ -185,6 +186,8 @@ export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
     user,
     terms: state.terms || "",
     automation: state.automation,
+    mailConfigured: mailConfigured(),
+    whatsappQuoteConfigured: whatsappQuoteConfigured(),
     quickbooks: {
       ...(state.quickbooks || {}),
       connected: false,

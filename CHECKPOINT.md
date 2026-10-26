@@ -15,6 +15,15 @@
 - Keep / document the live journey-tracker **NEW ZEALAND** label padding (viewBox `0 0 1040 340` and x-position) — accepted as the clipping fix; Figma map frame should match so design ↔ code stay aligned.
 - Orientation strip layer 614:189 already un-hidden in a prior pass; leave as-is unless design wants a different brand-line / rooted line layout.
 
+# Checkpoint — WhatsApp quote-ready notification (cn_quote_ready) — 26 October 2026
+
+- **PR**: WhatsApp: quote-ready notification (`cn_quote_ready`). Branch `wa-quote-ready` from `grok/launch-20261007`.
+- Feature is **inert until** Worker secret `WHATSAPP_QUOTE_TEMPLATE` is set (plus `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID`). No default template name in code — owner sets `WHATSAPP_QUOTE_TEMPLATE=cn_quote_ready` only after Meta approves it. Optional `WHATSAPP_TEMPLATE_LANG` (default `en`).
+- When staff mark a quote **quoted**, after the existing client email, the Worker may send that UTILITY template (body: Hi {{1}}, your Custom Nation quotation {{2}} is ready in your client space.) only if the client has a verified WhatsApp mobile. Send uses **client.phone only** (never quote.phone). Helper runs only via `afterResponse`; try/catch logs error code + last 4 digits and never fails the email or status change. Sign-in OTP path (`sendWhatsAppCode`) is unchanged.
+- **Once per quote**: migration `migrations/cms/0009_wa_quote_ready_sent.sql` adds `cn_wa_quote_ready_sent.wa_quote_ready_sent_at`; stamped after a successful Graph send; quoted → reviewing → quoted does not resend.
+- Operations → Settings shows `Email quote notices: on/off · WhatsApp quote notices: on/off` next to the automations list.
+- **Jonathan to confirm**: in WhatsApp Manager, template **cn_quote_ready** is **APPROVED** on WABA 2032962917355241 (sender phone number id 1343450212187429). Code does not create or edit templates. After approval, set `WHATSAPP_QUOTE_TEMPLATE=cn_quote_ready` on the Worker.
+
 # Checkpoint — SA–USA v2 live search and catalogue plumbing — 25 October 2026 (PR #149)
 
 - **/usa rebuilt** (Figma "SA–USA • Desktop — v2 LIVE SEARCH (20 Oct 2026)", node 608:154, approved by Jonathan): search band straight under the hero; quick-search chips; written How-it-works steps; Welcome to the future + four fact tiles; "1 Million+ products. A single destination." as a display heading over Old school.

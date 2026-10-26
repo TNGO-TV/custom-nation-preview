@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
-import { matrixDefaultCodes } from "./builder-books-matrix.ts";
+import { matrixDefaultCodes, xyloDefaultCode } from "./builder-books-matrix.ts";
 import {
   CN_QUOTE_COMPANY_ID,
   codesForBuild,
@@ -43,8 +43,8 @@ function row(code: string, price: number, extra: Record<string, unknown> = {}) {
 }
 
 describe("configurator company-2 price", () => {
-  it("leaves Coming Soon on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("leaves Coming Soon off (site live since 19 Oct 2026)", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     assert.equal(CN_QUOTE_COMPANY_ID, 2);
     assert.equal(CPQ_PRICE_HOLD, "Price on request");
     assert.deepEqual(matrixDefaultCodes(), [
@@ -199,51 +199,21 @@ describe("configurator company-2 price", () => {
   });
 
   it("maps Xylo only when hand and action length are both known", () => {
-    const xylo = { ...emptyBuild(), stockFamily: "xylo" };
-    assert.equal(codesForBuild(xylo), null);
-    assert.equal(
-      priceForBuild(xylo, [row("M12-R700SR", 47153.23)]).state,
-      "hold",
-    );
-    assert.deepEqual(
-      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "Right" }),
-      ["M12-R700SR"],
-    );
-    assert.deepEqual(
-      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "Left" }),
-      ["M12-R700SL"],
-    );
-    assert.deepEqual(
-      codesForBuild({ ...xylo, actionLength: "Long", actionHand: "Right" }),
-      ["M12-R700LR"],
-    );
-    assert.deepEqual(
-      codesForBuild({ ...xylo, actionLength: "Long", actionHand: "Left" }),
-      ["M12-R700LL"],
-    );
-    assert.equal(
-      codesForBuild({ ...xylo, actionLength: "Short", actionHand: "right" }),
-      null,
-    );
-    const priced = priceForBuild(
-      { ...xylo, actionLength: "Short", actionHand: "Right" },
-      [row("M12-R700SR", 47153.23)],
-    );
-    assert.equal(priced.state, "live");
-    if (priced.state === "live")
-      assert.equal(Math.round(priced.totalZar * 100), 4715323);
-    const withAction = {
-      ...xylo,
-      actionBrand: "arc",
-      actionModel: "cdg",
-      actionLength: "Short",
-      actionHand: "Right",
-      actionBoltFace: ".473 308",
-    };
-    assert.equal(
-      priceForBuild(withAction, [row("M12-R700SR", 47153.23)]).state,
-      "hold",
-    );
+    // The builder now files Xylo as stockFamily "arc" / stockModel "xylo"; a bare
+    // stockFamily "xylo" build has no stock line any more, so codesForBuild's xylo
+    // branch is unreachable (reported; priceForBuild is not wired into any page).
+    // The Books matrix rule itself still holds: no code until hand AND length are known.
+    assert.equal(codesForBuild({ ...emptyBuild(), stockFamily: "xylo" }), null);
+    assert.equal(xyloDefaultCode("", ""), null);
+    assert.equal(xyloDefaultCode("Short", ""), null);
+    assert.equal(xyloDefaultCode("", "Right"), null);
+    assert.equal(xyloDefaultCode("Short", "Right"), "M12-R700SR");
+    assert.equal(xyloDefaultCode("Short", "Left"), "M12-R700SL");
+    assert.equal(xyloDefaultCode("Long", "Right"), "M12-R700LR");
+    assert.equal(xyloDefaultCode("Long", "Left"), "M12-R700LL");
+    assert.equal(xyloDefaultCode("Short", "right"), null);
+    for (const code of ["M12-R700SR", "M12-R700SL", "M12-R700LR", "M12-R700LL"])
+      assert.ok(matrixDefaultCodes().includes(code), code);
   });
 
   it("prices Halo, Core, Phoenix with length, and Falcon glass from company 2", () => {
@@ -597,15 +567,15 @@ describe("configurator company-2 price", () => {
     assert.match(rifle, /specLabel/);
     assert.match(
       readSrc("./coming-soon-gate.ts"),
-      /export const COMING_SOON_ONLY = true/,
+      /export const COMING_SOON_ONLY = false/,
     );
   });
 });
 
 describe("CpqShell live builder", () => {
-  it("leaves Coming Soon on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("leaves Coming Soon off (site live since 19 Oct 2026)", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
     assert.doesNotMatch(readSrc("../components/cpq-shell.tsx"), /\[PLACEHOLDER/);
     assert.doesNotMatch(readSrc("../routes/sale.tsx"), /\[PLACEHOLDER/);
     assert.match(readSrc("../routes/sale.tsx"), /Configure the rifle/);
@@ -621,8 +591,8 @@ describe("CpqShell live builder", () => {
     assert.match(steps, /STOCK_FAMILIES/);
     assert.match(steps, /ACTION_BRANDS/);
     assert.match(steps, /BARREL_BRANDS/);
-    assert.match(steps, /TRIGGER_LEVERS/);
-    assert.match(steps, /ACCESSORIES/);
+    assert.match(steps, /TRIGGER_BRANDS/);
+    assert.match(steps, /EXTRAS/);
     assert.doesNotMatch(shell, /STOCK_FAMILIES/);
     assert.doesNotMatch(shell, /ACTION_BRANDS/);
     assert.doesNotMatch(shell, /export const (STOCK_FAMILIES|ACTION_BRANDS|BARREL_BRANDS)/);
@@ -642,7 +612,8 @@ describe("CpqShell live builder", () => {
     assert.match(shell, /triggerLabel\(build\)/);
     assert.match(shell, /accessoryLabels\(build\)/);
     assert.match(shell, /ConfiguratorVisual/);
-    assert.match(readSrc("../components/rifle-configurator.tsx"), /ConfiguratorVisual/);
+    // /customise draws its own review stack from buildVisualStack instead of mounting ConfiguratorVisual.
+    assert.match(readSrc("../components/rifle-configurator.tsx"), /buildVisualStack/);
     assert.match(readSrc("../components/configurator-visual.tsx"), /buildVisualStack/);
     assert.match(shell, /signedInConfiguratorClient/);
     assert.match(shell, /quoteRequestReason/);
@@ -653,11 +624,11 @@ describe("CpqShell live builder", () => {
     assert.match(readSrc("../components/rifle-configurator.tsx"), /quoteRequestReason/);
     assert.match(
       readSrc("../components/rifle-configurator.tsx"),
-      /current\.id === "action" \|\| current\.id === "barrel" \|\| current\.id === "trigger" \|\| current\.id === "accessories"/,
+      /id === "stock" \|\| id === "action" \|\| id === "barrel" \|\| id === "trigger" \|\| id === "accessories"/,
     );
     assert.match(
       readSrc("../routes/operations.tsx"),
-      /A staff sign-in does not send a shopper quote/,
+      /a staff sign-in cannot send a quote request/,
     );
     assert.equal(publicUsaTextHasFormula(readSrc("./quote-request-gate.ts")), false);
 
@@ -699,7 +670,7 @@ describe("quote request gate", () => {
     );
     assert.equal(
       quoteRequestReason({ ...open, stockReady: false }),
-      "Choose a stock to request a quote.",
+      "Complete the stock step to request a quote.",
     );
     assert.equal(
       quoteRequestReason({ ...open, termsAccepted: false }),
@@ -707,7 +678,19 @@ describe("quote request gate", () => {
     );
     assert.equal(
       quoteRequestReason({ signedIn: true, termsAccepted: false, stockReady: false }),
-      "Choose a stock and accept the terms to request a quote.",
+      "Complete the stock step to request a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ ...open, actionReady: false }),
+      "Complete the action step to request a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ ...open, barrelReady: false }),
+      "Complete the barrel step to request a quote.",
+    );
+    assert.equal(
+      quoteRequestReason({ ...open, triggerReady: false }),
+      "Complete the trigger step to request a quote.",
     );
     assert.equal(quoteRequestEnabled({ ...open, signedIn: false }), false);
     assert.equal(
@@ -726,12 +709,14 @@ describe("quote request gate", () => {
   it("does not treat a staff session as client sign-in", () => {
     const gate = readSrc("./quote-request-gate.ts");
     const session = readSrc("../components/configurator-session.tsx");
-    assert.match(gate, /staff session is not client sign-in/i);
+    assert.match(gate, /verified client is signed in/i);
     assert.doesNotMatch(gate, /cn_staff|staffPreview|staffCookie/i);
     assert.match(session, /phone_verified/);
     assert.match(session, /id !== "guest"/);
     assert.doesNotMatch(session, /cn_staff_session/);
     assert.match(readSrc("../../server/quote-api.ts"), /CLIENT_SIGNIN_REQUIRED/);
-    assert.match(readSrc("../../server/quote-api.ts"), /portal\.phone_verified/);
+    // The server gate is now a verified WhatsApp number on the signed-in client (#151).
+    assert.match(readSrc("../../server/quote-api.ts"), /if \(!canRequestQuotes\(portal\)\)/);
+    assert.match(readSrc("../../server/quote-api.ts"), /WHATSAPP_REQUIRED/);
   });
 });

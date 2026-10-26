@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { COMING_SOON_ONLY } from "./coming-soon-gate.ts";
 import { MDT_MODELS } from "./rifle-builder.ts";
@@ -10,14 +10,18 @@ function readSrc(rel: string) {
 }
 
 describe("brand page configurators", () => {
-  it("keeps Coming Soon on and leaves the customise badges off", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("keeps Coming Soon off (site live) and leaves the customise badges off", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     const steps = readSrc("../components/rifle-builder-steps.tsx");
     assert.doesNotMatch(steps, /photo-tile-no|colour-tile-no/);
   });
 
-  it("mounts a config block on Grayboe, Kroseg, and Hardy", () => {
-    assert.match(readSrc("../components/grayboe-house.tsx"), /<GrayboeStockBlock \/>/);
+  it("quotes from the house on Grayboe, Kroseg, MDT and Hardy", () => {
+    // GrayboeStockBlock was never mounted and was deleted in the clean-up (26 Oct 2026); Grayboe quotes through HouseQuote.
+    const grayboe = readSrc("../components/grayboe-house.tsx");
+    assert.doesNotMatch(grayboe, /GrayboeStockBlock/);
+    assert.match(grayboe, /<HouseQuote/);
+    assert.match(grayboe, /source="grayboe-house"/);
     const kroseg = readSrc("../components/kroseg-house.tsx");
     assert.match(kroseg, /id="quote"/);
     assert.match(kroseg, /COLOURS AVAILABLE/);
@@ -34,19 +38,19 @@ describe("brand page configurators", () => {
     assert.match(readSrc("../components/hardy-house.tsx"), /id="quote"/);
     assert.match(readSrc("./hardy-house.ts"), /Project X Carbon Hunter/);
     assert.doesNotMatch(readSrc("../components/hardy-house.tsx"), /HardyStockBlock/);
-    assert.match(readSrc("../styles.css"), /grayboe-stock-block\.css/);
+    assert.doesNotMatch(readSrc("../styles.css"), /grayboe-stock-block\.css/);
+    assert.doesNotMatch(readSrc("../styles/deferred.css"), /grayboe-stock-block\.css/);
   });
 
-  it("drops tile codes and keeps Grayboe inlets", () => {
-    const grayboe = readSrc("../components/grayboe-stock-block.tsx");
-    assert.match(grayboe, /GRAYBOE_MODELS/);
-    assert.match(grayboe, /Rem 700 \/ 700 Clone Short Action/);
-    assert.match(grayboe, /Savage 110 Long Action/);
-    assert.doesNotMatch(grayboe, /GB-\d|photo-tile-no|colour-tile-no/);
-    const css = readSrc("../styles/grayboe-stock-block.css");
-    assert.match(css, /object-fit:\s*contain/);
-    assert.match(css, /border:\s*1px solid #e4e0d6/);
-    assert.doesNotMatch(css, /box-shadow:\s*inset/);
+  it("drops tile codes on the Grayboe house; the dead stock blocks are gone", () => {
+    assert.doesNotMatch(readSrc("../components/grayboe-house.tsx"), /GB-\d|photo-tile-no|colour-tile-no/);
+    for (const file of [
+      "../components/grayboe-stock-block.tsx",
+      "../components/hardy-stock-block.tsx",
+      "../components/kroseg-stock-block.tsx",
+      "../styles/grayboe-stock-block.css",
+    ])
+      assert.equal(existsSync(new URL(file, import.meta.url)), false, file);
   });
 
   it("keeps HNT26 colours on the live builder list", () => {

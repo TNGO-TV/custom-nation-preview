@@ -67,17 +67,18 @@ const ARCHIVED_COPY_FILES = [
 const TREE_COPY_FILES = [...UI_COPY_FILES, ...ARCHIVED_COPY_FILES];
 
 describe("Coming Soon gate (M10 lock)", () => {
-  it("stays on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("stays off now the site is live (19 Oct 2026)", () => {
+    assert.equal(COMING_SOON_ONLY, false);
   });
 
-  it("keeps the public house on Coming Soon and allows the /usa preview path", () => {
+  it("serves the public house and /usa without the wall", () => {
     assert.equal(comingSoonShouldRedirect("/"), false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
     assert.equal(comingSoonShouldRedirect("/news"), false);
     assert.equal(comingSoonShouldRedirect("/contact"), false);
     assert.equal(comingSoonShouldRedirect("/about"), false);
-    assert.equal(comingSoonShouldRedirect("/enquiries"), true);
+    // With the wall off nothing redirects, even a path outside the allowlist (unknown paths 404 instead).
+    assert.equal(comingSoonShouldRedirect("/enquiries"), false);
   });
 });
 
@@ -131,9 +132,9 @@ describe("SA → USA buy shell", () => {
 });
 
 describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
-  it("keeps Coming Soon on", () => {
-    assert.equal(COMING_SOON_ONLY, true);
-    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = true/);
+  it("keeps Coming Soon off", () => {
+    assert.equal(COMING_SOON_ONLY, false);
+    assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
   });
 
   it("removes Pretoria-as-brand phrases from public and staff UI copy", () => {
@@ -200,8 +201,8 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
 const ASK_SLOGAN = /\b(?:ask|talk to)\s+(?:pretoria|custom nation)\b/i;
 
 describe("CN M17: /usa adult Custom Nation voice", () => {
-  it("keeps Coming Soon on and /usa on the preview path", () => {
-    assert.equal(COMING_SOON_ONLY, true);
+  it("keeps Coming Soon off and /usa public", () => {
+    assert.equal(COMING_SOON_ONLY, false);
     assert.equal(comingSoonShouldRedirect("/usa"), false);
   });
 
@@ -245,12 +246,17 @@ describe("CN M17: /usa adult Custom Nation voice", () => {
     assert.doesNotMatch(cmsText, /\bYou (?:pay|buy|choose)\b/);
     assert.doesNotMatch(shell, /\bYou (?:pay|buy)\b/);
     assert.doesNotMatch(page, /See the line/);
-    // Rebuilt from Figma (13 Oct 2026): quote only, no prices on the public page.
-    assert.match(page, /Send us a link/);
-    assert.match(page, /1 MILLION\+ PRODUCTS: COMING SOON/);
+    // Rebuilt from Figma (13 Oct 2026), copy rewritten in #143/#149: quote only, no prices on the public page.
+    assert.match(page, /DON'T WAIT\. SEND A LINK\./);
+    assert.match(page, /Send us the link below/);
+    assert.match(page, /1 Million\+ products\. <strong>A single destination\.<\/strong>/);
     assert.doesNotMatch(page, /View prices|prices in rand|R \d/);
-    assert.match(route, /SA–USA \| Custom Nation/);
-    assert.match(route, /sourced and quoted for you/);
+    // SEO pass (#153): the /usa title and description live in public-seo.ts.
+    assert.match(route, /seoForPath\("\/usa"\)/);
+    const seo = readSrc("./public-seo.ts");
+    assert.match(seo, /"\/usa": \{\s*title: "SA–USA \| Custom Nation"/);
+    assert.match(seo, /Anything from the US, sourced and quoted for you\./);
+    assert.match(page, /sourced and quoted for you/);
     assert.doesNotMatch(route, /Buy from the USA/);
     assert.equal(publicUsaTextHasFormula(route), false);
     assert.match(shell, /\bPrice\b/);

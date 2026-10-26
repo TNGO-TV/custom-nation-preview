@@ -38,8 +38,7 @@ html {
   }
 }
 
-.cn-pipe,
-.red-line {
+.cn-pipe {
   display: block;
   width: var(--cn-pipe-width);
   height: var(--cn-pipe-height);

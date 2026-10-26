@@ -3816,19 +3816,6 @@ body:has(.house-mdt) {
   min-height: 0 !important;
   max-height: none !important;
 }
-
-/* Exclusive brand product line — four place markers, cream / ink / red. */
-.brand-product-line {
-  margin-top: 48px;
-  padding: 28px 0 8px;
-  border-top: 2px solid var(--red);
-  color: var(--ink);
-}
-.brand-product-line h2 {
-  margin-top: 12px;
-  color: var(--ink);
-  font-size: clamp(28px, 3vw, 40px);
-}
 .brand-product-slots {
   list-style: none;
   margin: 22px 0 0;
@@ -4007,10 +3994,6 @@ body:has(.house-mdt) {
 }
 .house-mdt .mdt-chassis-tabs-left .mdt-product-films {
   margin-top: 64px;
-}
-.house-mdt .brand-product-line {
-  margin-top: 120px;
-  padding-top: 96px;
 }
 .house-mdt .brand-product-quote {
   margin-top: 0;

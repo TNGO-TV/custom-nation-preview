@@ -1,3 +1,6 @@
+/** Build id injected by vite.config.ts `define`. */
+declare const __CN_BUILD_ID__: string;
+
 declare namespace Cloudflare {
   interface Env {
     AUTH_SECRET?: string;

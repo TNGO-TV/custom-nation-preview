@@ -18,7 +18,6 @@ import {
   type ClientRecord,
 } from "./client-session";
 import { commitWorkspace, loadWorkspace } from "./workspace-row";
-import { findOrCreateCnPartner, odooConfigured, setCnPartnerPhone } from "./odoo-cn";
 import { sendWhatsAppCode, whatsappConfigured } from "./whatsapp";
 import { turnstilePasses, turnstileSiteKey } from "./turnstile";
 
@@ -245,34 +244,11 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
   });
   await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
   const token = await createSession(db, client.id);
-  // Automation: every verified client exists as a contact in Odoo (company 2). Best effort.
-  let odooSaved = Boolean(client.odoo_partner_id);
-  let odooPartnerId: number | null = client.odoo_partner_id || null;
-  if (odooConfigured() && !client.odoo_partner_id) {
-    try {
-      const partner = await findOrCreateCnPartner({ email, name: client.name, phone: client.phone ? `+${client.phone}` : undefined, city: client.city, signup: true });
-      odooPartnerId = partner.id;
-      // Only mark the client as synced when the city and sign-up tag landed too; otherwise the next sign-in retries.
-      if (partner.complete) {
-        odooSaved = true;
-        await commitWorkspace(db, (state) => {
-          const record = (state.clients as ClientRecord[]).find((item) => item.id === client.id);
-          if (record) record.odoo_partner_id = partner.id;
-        });
-      }
-    } catch {
-      console.error("[auth] Odoo contact sync skipped");
-    }
-  }
   if (created) {
     await notifyStaff(
       `New client registered: ${client.name}`,
       [
-        odooSaved
-          ? `${client.name} registered and verified their email. Saved to Odoo contacts (tag "Website sign-up").`
-          : odooPartnerId
-            ? `${client.name} registered and verified their email. The Odoo contact exists (id ${odooPartnerId}) but the city or "Website sign-up" tag could not be added: update that contact, do not create a new one.`
-            : `${client.name} registered and verified their email. NOT yet saved to Odoo (sync failed or Odoo is off): add the contact by hand, or it retries at their next sign-in.`,
+        `${client.name} registered and verified their email. They are saved as a client in Operations.`,
         "",
         `Name: ${client.name}`,
         `WhatsApp: ${client.phone ? `+${client.phone}` : "not given"}`,
@@ -365,24 +341,6 @@ async function verifyWhatsApp(db: D1Database, request: Request, body: Record<str
     return { ...record };
   });
   await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
-  // Keep the Odoo contact's number in step with the confirmed one. Best effort.
-  if (odooConfigured()) {
-    try {
-      if (updated.odoo_partner_id) await setCnPartnerPhone(updated.odoo_partner_id, `+${phone}`);
-      else {
-        const partner = await findOrCreateCnPartner({ email: updated.email, name: updated.name, phone: `+${phone}`, city: updated.city, signup: true });
-        if (partner.created === false) await setCnPartnerPhone(partner.id, `+${phone}`);
-        if (partner.complete) {
-          await commitWorkspace(db, (state) => {
-            const record = (state.clients as ClientRecord[]).find((item) => item.id === updated.id);
-            if (record) record.odoo_partner_id = partner.id;
-          });
-        }
-      }
-    } catch {
-      console.error("[auth] Odoo phone sync skipped");
-    }
-  }
   await notifyStaff(`WhatsApp confirmed: ${updated.name}`, [
     `${updated.name} (${updated.email}) confirmed WhatsApp number +${phone} and can now request quotes.`,
   ]);

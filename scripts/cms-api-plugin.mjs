@@ -1,10 +1,9 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
-import { crmApiResult } from "./crm-api.mjs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices.mjs";
-import { readDevUsaPrices } from "./usa-prices-dev.mjs";
+import { devPricesResult, readDevUsaPrices } from "./usa-prices-dev.mjs";
 import { applyLandedPricing, mergeUsaSearch, normaliseRigGraph, normaliseRigResults, rigDefaultPicks, searchCnCatalogue } from "../src/lib/usa-search.mjs";
 import { publicLandedZar } from "../src/lib/landed-cost.mjs";
 import landedRates from "../server/landed-cost-rates.json" with { type: "json" };
@@ -1740,9 +1739,14 @@ export function cmsApiPlugin() {
             handleWorkspace(req, res);
             return;
           }
-          if (path === "/api/crm" || path.startsWith("/api/crm/")) {
-            const crm = crmApiResult(path, req.method || "GET", req.customNationStaff);
-            if (crm) send(res, crm.status, crm.body);
+          if (path === "/api/prices") {
+            const method = req.method || "GET";
+            (method === "POST" ? readBody(req) : Promise.resolve({}))
+              .then((body) => {
+                const result = devPricesResult(method, body, req.customNationStaff);
+                send(res, result.status, result.body);
+              })
+              .catch((error) => send(res, 400, { error: error.message }));
             return;
           }
           if (path.startsWith("/api/auth/")) {

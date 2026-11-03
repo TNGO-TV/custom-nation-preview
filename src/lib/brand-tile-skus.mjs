@@ -65,7 +65,7 @@ export const BRAND_TILE_SKUS = [
     name: "",
     defaultCode: null,
     productId: null,
-    status: "NO_ODOO_SKU",
+    status: "NO_SKU",
   },
 ];
 
@@ -90,7 +90,7 @@ export function quoteLineCode(row) {
 
 /**
  * Keep only company-2 seed lines. Client-supplied names are replaced with the
- * Odoo product name so an invented label cannot ride on a real default_code.
+ * product name so an invented label cannot ride on a real default_code.
  * @param {any} raw
  */
 export function canonicalBrandTileLines(raw) {

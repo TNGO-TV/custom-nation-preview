@@ -1,27 +1,19 @@
 /**
- * Public prices. Curated /usa seeds, plus company-2 saleable products whose
- * eCommerce category (or internal category, when eCommerce is empty) is a shelf.
- * list_price in ZAR only. Fail closed. Never cost, never a formula, never an Odoo host.
+ * Public prices. Curated /usa seeds plus shelf products, read from the D1 `prices` table that
+ * staff keep in Operations → Prices. Sales price in ZAR only. Never cost, never a formula.
+ * An empty or unreadable table returns an empty list ("price on request"), not an error.
  */
+import { listPrices, priceRowsForShapers } from "./catalogue-prices";
 import {
-  CN_COMPANY_ID,
-  listCnShelfProducts,
-  listCnUsaTilePrices,
-  odooConfigured,
-  scrubPublicPayload,
-} from "./odoo-cn";
-import {
-  booksPriceAllowlist,
   extendBooksPriceAllowlist,
   publicUsaPriceBody,
-  publicUsaPriceFailure,
   shapeUsaLivePrices,
-  shelfProductsFromOdoo,
+  shelfProductsFromRows,
   withShelfLabels,
 } from "../src/lib/usa-live-prices.mjs";
 
 const json = (status: number, body: unknown) =>
-  Response.json(scrubPublicPayload(body), {
+  Response.json(body, {
     status,
     headers: {
       "cache-control": "private, no-store",
@@ -29,33 +21,18 @@ const json = (status: number, body: unknown) =>
     },
   });
 
-export async function handleUsaPricesApi(request: Request): Promise<Response> {
-  if (request.method !== "GET")
-    return json(405, { error: "Method not allowed." });
-  if (!odooConfigured()) return json(503, publicUsaPriceFailure());
-  try {
-    let tiles = booksPriceAllowlist();
-    let shelfTiles: ReturnType<typeof shelfProductsFromOdoo> = [];
+export async function handleUsaPricesApi(request: Request, db?: D1Database): Promise<Response> {
+  if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+  let rows: ReturnType<typeof priceRowsForShapers> = [];
+  if (db) {
     try {
-      const shelf = await listCnShelfProducts();
-      shelfTiles = shelfProductsFromOdoo(shelf.products, shelf.categories);
-      tiles = extendBooksPriceAllowlist(shelfTiles);
+      rows = priceRowsForShapers(await listPrices(db));
     } catch {
-      console.error("[usa-prices] shelf catalogue skipped");
+      console.error("[usa-prices] D1 prices unavailable");
     }
-    const codes = tiles
-      .map((tile: { defaultCode?: string | null }) =>
-        String(tile.defaultCode || "").trim(),
-      )
-      .filter(Boolean);
-    const rows = await listCnUsaTilePrices(codes);
-    const body = publicUsaPriceBody(shapeUsaLivePrices(rows, tiles), tiles);
-    if (body.currency !== "ZAR" || body.companyId !== CN_COMPANY_ID) {
-      return json(503, publicUsaPriceFailure());
-    }
-    return json(200, { ...body, items: withShelfLabels(body.items, shelfTiles) });
-  } catch {
-    console.error("[usa-prices] unavailable");
-    return json(503, publicUsaPriceFailure());
   }
+  const shelfTiles = shelfProductsFromRows(rows);
+  const tiles = extendBooksPriceAllowlist(shelfTiles);
+  const body = publicUsaPriceBody(shapeUsaLivePrices(rows, tiles), tiles);
+  return json(200, { ...body, items: withShelfLabels(body.items, shelfTiles) });
 }

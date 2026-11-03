@@ -1,10 +1,10 @@
-import { CN_COMPANY_ID, cnOdooCall, odooConfigured } from "./odoo-cn";
 import { GO_CUSTOM_CARDS } from "../src/lib/go-custom-cards";
 import { cardFromPrice, priceSearchTerms, type PricedProduct, type PriceRule } from "../src/lib/go-custom-price";
+import { listPrices } from "./catalogue-prices";
 
 /**
- * GET /api/go-custom/prices — "From" price per Go Custom card, in whole rand, from sellable
- * Custom Nation (company 2) products in Odoo. Null = "Price on request". One total per card only.
+ * GET /api/go-custom/prices — "From" price per Go Custom card, in whole rand, from the active
+ * D1 sales prices (Operations → Prices). Null = "Price on request". One total per card only.
  */
 const json = (status: number, body: unknown, maxAge = 0) =>
   Response.json(body, {
@@ -15,35 +15,23 @@ const json = (status: number, body: unknown, maxAge = 0) =>
     },
   });
 
-export async function handleGoCustomPricesApi(request: Request): Promise<Response> {
+export async function handleGoCustomPricesApi(request: Request, db?: D1Database): Promise<Response> {
   if (request.method !== "GET") return json(405, { error: "Method not allowed." });
-  const ids = GO_CUSTOM_CARDS.map((card) => card.id);
-  if (!odooConfigured()) return json(200, { prices: Object.fromEntries(ids.map((id) => [id, null])) });
-  const byTerm = new Map<string, PricedProduct[]>();
-  const terms = priceSearchTerms();
+  const empty = () => json(200, { prices: Object.fromEntries(GO_CUSTOM_CARDS.map((card) => [card.id, null])) });
+  if (!db) return empty();
+  let products: PricedProduct[];
   try {
-    await Promise.all(
-      terms.map(async (term) => {
-        const rows = await cnOdooCall<Array<{ name: string; list_price: number; company_id: [number, string] | number | false }>>(
-          "product.product",
-          "search_read",
-          {
-            domain: [
-              ["company_id", "=", CN_COMPANY_ID],
-              ["sale_ok", "=", true],
-              ["name", "ilike", term],
-            ],
-            fields: ["name", "list_price", "company_id"],
-            limit: 400,
-          },
-        );
-        const company = (value: unknown) => (Array.isArray(value) ? value[0] : value);
-        byTerm.set(term, (rows || []).filter((row) => company(row.company_id) === CN_COMPANY_ID).map((row) => ({ name: row.name, list_price: Number(row.list_price) || 0 })));
-      }),
-    );
+    products = (await listPrices(db))
+      .filter((row) => row.amount_cents > 0)
+      .map((row) => ({ name: row.title, list_price: row.amount_cents / 100 }));
   } catch {
     console.error("[go-custom] prices unavailable");
-    return json(200, { prices: Object.fromEntries(ids.map((id) => [id, null])) });
+    return empty();
+  }
+  const byTerm = new Map<string, PricedProduct[]>();
+  for (const term of priceSearchTerms()) {
+    const needle = term.toLowerCase();
+    byTerm.set(term, products.filter((product) => product.name.toLowerCase().includes(needle)));
   }
   const productsFor = (rule: PriceRule) => byTerm.get(rule.terms[0]) || [];
   const prices = Object.fromEntries(GO_CUSTOM_CARDS.map((card) => [card.id, cardFromPrice(card.id, productsFor)]));

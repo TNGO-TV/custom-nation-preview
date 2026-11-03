@@ -11,13 +11,6 @@ import { matrixPriceSeeds } from "./builder-books-matrix.mjs";
 
 export const USA_LIVE_CURRENCY = "ZAR";
 export const CN_PRICE_COMPANY_ID = 2;
-/** Books read fields for the customer sales price. */
-export const USA_TILE_PRICE_FIELDS = [
-  "name",
-  "default_code",
-  "list_price",
-  "company_id",
-];
 
 const MFT = /mission\s*first|missionfirst|\bmft\b/i;
 
@@ -110,7 +103,7 @@ export function sellableUsaTiles() {
 }
 
 /**
- * Keep Books rows that match the allowlist, company 2, and a positive list_price.
+ * Keep price rows that match the allowlist, company 2, and a positive list_price.
  * Drops every other code, other companies, missing prices, and MFT names.
  * Pass tiles to include shelf products. The default stays the static seed.
  * @param {unknown} rows
@@ -131,8 +124,8 @@ export function shapeUsaLivePrices(rows, tiles = booksPriceAllowlist()) {
     const tile = byCode.get(code);
     if (!tile) continue;
     if (companyIdOf(record.company_id) !== CN_PRICE_COMPANY_ID) continue;
-    const odooName = textOf(record.name);
-    const name = odooName || tile.name;
+    const rowName = textOf(record.name);
+    const name = rowName || tile.name;
     if (
       blocked(name) ||
       blocked(code) ||
@@ -227,7 +220,7 @@ export function publicUsaPriceFailure() {
 
 /**
  * One product shell per seeded tile. Live list_price fills the price slot.
- * Missing Books data leaves the slot empty — never a stand-in figure.
+ * A missing D1 price leaves the slot empty — never a stand-in figure.
  * @param {unknown} liveItems
  * @returns {Array<UsaSellableTile & { listPriceZar: number | null }>}
  */
@@ -273,21 +266,7 @@ const SHELF_CATEGORY_LABEL = {
 };
 
 /**
- * Company-2 product read for shelves. Sales price and category only.
- * Never cost. public_categ_ids is the eCommerce category.
- */
-export const SHELF_PRODUCT_FIELDS = [
-  "name",
-  "default_code",
-  "list_price",
-  "company_id",
-  "sale_ok",
-  "categ_id",
-  "public_categ_ids",
-];
-
-/**
- * Map an Odoo category label onto a shelf.
+ * Map a category / shelf label onto a shelf.
  * Barreled/barrelled wins over the words action and barrel.
  * @param {unknown} value
  * @returns {"actions"|"barrels"|"barreled-actions"|"optics"|"suppressors"|"triggers"|null}
@@ -331,16 +310,15 @@ function publicCategoryNames(categories) {
 }
 
 /**
- * Saleable company-2 products for the shelves.
- * Staff add a card in Odoo on company Custom Nation: Can be Sold, a positive
- * list_price, an internal reference, and an eCommerce category (or, when that
- * is empty, a product category) named Actions, Barrels, Barreled Actions,
- * Optics, Suppressors, or Triggers. Changing list_price changes the card.
+ * Saleable products for the shelves, from the D1 prices rows (see server/catalogue-prices.ts).
+ * Staff add a card in Operations → Prices: a product code, name, positive sales
+ * price and a shelf (Actions, Barrels, Barreled actions, Optics, Suppressors or
+ * Triggers). Changing the price changes the card.
  * catalogue-data.json is not required. The card is a quote, not a checkout.
  * @param {unknown} rows
  * @param {unknown} [categories]
  */
-export function shelfProductsFromOdoo(rows, categories) {
+export function shelfProductsFromRows(rows, categories) {
   if (!Array.isArray(rows)) return [];
   const names = publicCategoryNames(categories);
   /** @type {Array<UsaSellableTile & { listPriceZar: number, shelf: string, category: string }>} */

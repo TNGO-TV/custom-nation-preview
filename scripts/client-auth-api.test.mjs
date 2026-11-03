@@ -11,6 +11,11 @@ import { mutateWorkspace, readStaffWorkspace } from "../server/workspace-store.t
 import { commitWorkspace } from "../server/workspace-row.ts";
 import { handleNewsletterApi } from "../server/newsletter-api.ts";
 import { handleLandedCostApi } from "../server/landed-cost-api.ts";
+import { handlePricesApi } from "../server/prices-api.ts";
+import { handleUsaPricesApi } from "../server/usa-prices-api.ts";
+import { handleGoCustomPricesApi } from "../server/go-custom-api.ts";
+import { resetPriceTablesForTests } from "../server/catalogue-prices.ts";
+import { postQuotesSlack, slackEscape, slackQuotesConfigured } from "../server/slack.ts";
 
 const ORIGIN = "https://customnation.co.za";
 const SECRET = "client-auth-test-secret-".repeat(3);
@@ -104,8 +109,7 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     }
     assert.equal(await accessResponse(req("/api/client/portal"), { env }), null);
     // Health endpoints are staff-only now: they disclose integration details.
-    assert.equal((await accessResponse(req("/api/crm/health"), { env })).status, 401);
-    assert.equal((await accessResponse(req("/api/matrix/health"), { env })).status, 401);
+    assert.equal((await accessResponse(req("/api/prices"), { env })).status, 401);
     assert.equal((await accessResponse(req("/api/content", { method: "POST", origin: ORIGIN }), { env })).status, 401);
     const middleware = await readFile(new URL("../server/middleware/custom-nation-access.ts", import.meta.url), "utf8");
     assert.match(middleware, /handleClientPortalApi\(env\.DB, request, path\)/);
@@ -430,18 +434,59 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(after.journeys[0].checks.includes("usa-order"), true);
   });
 
-  test("newsletter is rate limited and needs Odoo", async () => {
+  test("newsletter saves to D1, emails staff once, and is rate limited", async () => {
     const db = await workspaceD1();
-    const response = await handleNewsletterApi(
-      req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com", name: "Reader" }, ip: "203.0.113.9" }),
+    const first = await handleNewsletterApi(
+      req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "Reader@Example.com", name: "Reader" }, ip: "203.0.113.9" }),
       db,
     );
-    assert.equal(response.status, 503);
-    for (let i = 0; i < 7; i += 1) {
+    assert.equal(first.status, 200);
+    assert.deepEqual(await first.json(), { ok: true, existing: false });
+    const again = await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com" }, ip: "203.0.113.9" }), db);
+    assert.equal(again.status, 200);
+    assert.equal((await again.json()).existing, true);
+    const rows = await db.prepare("SELECT email, name FROM cn_newsletter_signups").all();
+    assert.deepEqual(rows.results, [{ email: "reader@example.com", name: "Reader" }]);
+    for (let i = 0; i < 6; i += 1) {
       await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com" }, ip: "203.0.113.9" }), db);
     }
     const limited = await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com" }, ip: "203.0.113.9" }), db);
     assert.equal(limited.status, 429);
+    const bad = await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "not-an-email" }, ip: "203.0.113.10" }), db);
+    assert.equal(bad.status, 400);
+  });
+
+  test("prices live in D1: staff save them, /usa and Go Custom read them, nobody gets a 503", async () => {
+    const db = await workspaceD1();
+    resetPriceTablesForTests();
+    const empty = await handleUsaPricesApi(req("/api/usa/prices"), db);
+    assert.equal(empty.status, 200);
+    assert.equal(await handlePricesApi(db, req("/api/prices"), null).then((r) => r.status), 401);
+    const saved = await handlePricesApi(
+      db,
+      req("/api/prices", { method: "POST", origin: ORIGIN, body: { action: "save", code: "TT-DIAMOND", name: "Triggertech Diamond Single Stage Trigger - Pro Flat", amountZar: 7245.44, shelf: "triggers" } }),
+      staff,
+    );
+    assert.equal(saved.status, 200);
+    const list = await (await handlePricesApi(db, req("/api/prices"), staff)).json();
+    assert.equal(list.prices.length, 1);
+    assert.equal(list.prices[0].amount_cents, 724544);
+    const bad = await handlePricesApi(db, req("/api/prices", { method: "POST", origin: ORIGIN, body: { action: "save", code: "", name: "x", amountZar: -1 } }), staff);
+    assert.equal(bad.status, 400);
+    const go = await handleGoCustomPricesApi(req("/api/go-custom/prices"), db);
+    assert.equal(go.status, 200);
+    const off = await handlePricesApi(db, req("/api/prices", { method: "POST", origin: ORIGIN, body: { action: "deactivate", code: "TT-DIAMOND" } }), staff);
+    assert.equal(off.status, 200);
+    const after = await (await handlePricesApi(db, req("/api/prices"), staff)).json();
+    assert.equal(after.prices[0].active, 0);
+  });
+
+  test("Slack quote alerts are a quiet no-op without the webhook secret", async () => {
+    assert.equal(slackQuotesConfigured(), false);
+    const result = await postQuotesSlack("New quote request", ["Client: Test"]);
+    assert.equal(result.ok, false);
+    assert.equal(result.skipped, true);
+    assert.equal(slackEscape("<a&b>"), "&lt;a&amp;b&gt;");
   });
 
   test("public calculator gets one rounded total; the rate card is staff-only", async () => {

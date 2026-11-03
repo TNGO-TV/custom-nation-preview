@@ -7,8 +7,8 @@ declare namespace Cloudflare {
     CUSTOM_NATION_ADMIN_EMAILS?: string;
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
-    /** Private Custom Nation company-2 JSON/2 key. Never log or return this value. */
-    CN_ODOO_API_KEY?: string;
+    /** Slack incoming webhook URL for #cn-quotes. Never log, return or commit this value. */
+    CN_SLACK_QUOTES_WEBHOOK?: string;
     /** Hostinger Agentic Mail bearer token. Never log or commit. */
     HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
     /** Mailbox resource id from GET /api/v1/me (not the address). */

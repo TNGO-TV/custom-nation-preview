@@ -13,7 +13,7 @@ import {
   FolderUp,
   Globe,
   SlidersHorizontal,
-  Briefcase,
+  Tag,
 } from "lucide-react";
 import { Link } from "@/components/site-chrome";
 
@@ -22,7 +22,7 @@ export const staffTabs = [
   { id: "content", label: "Website content", Icon: Newspaper },
   { id: "quotes", label: "Quote requests", Icon: Crosshair },
   { id: "configurator", label: "Configurator", Icon: SlidersHorizontal },
-  { id: "crm", label: "CRM", Icon: Briefcase },
+  { id: "prices", label: "Prices", Icon: Tag },
   { id: "sa-usa", label: "SA-USA", Icon: Globe },
   { id: "deliveries", label: "Delivery updates", Icon: Truck },
   { id: "documents", label: "Documents", Icon: FileText },

@@ -5,7 +5,7 @@
  * mutator, and saves only if nobody else saved in between (compare-and-swap). On a clash it
  * re-reads and re-applies the mutator, so concurrent requests no longer lose each other's writes.
  *
- * Mutators must be deterministic and must not call Odoo or send mail: do slow side effects
+ * Mutators must be deterministic and must not call other services or send mail: do slow side effects
  * first, then commit a mutator that records their result.
  *
  * Client sessions and sign-in codes live in their own tables (migrations/cms/0005) and are

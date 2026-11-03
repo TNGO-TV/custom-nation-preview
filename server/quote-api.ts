@@ -2,12 +2,12 @@ import catalogue from "../src/lib/catalogue-data.json" with { type: "json" };
 import { brandSlugForTileCode, canonicalBrandTileLines, quoteLineCode } from "../src/lib/brand-tile-skus";
 import { canonicalShelfQuoteLine, shelfSpecFamily } from "../src/lib/usa-live-prices";
 import type { StaffActor } from "./workspace-store";
-import { CnOdooError, createCnSalesQuotation, ensureCnInvoiceAfterAccept, scrubPublicPayload } from "./odoo-cn";
 import { canRequestQuotes, publicClient, sessionClient as signedInClient } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import * as cloudflareWorkers from "cloudflare:workers";
 import { notifyStaffMail, sendMail } from "./mailer";
-import { clientQuoteReadyEmail, clientQuoteReceivedEmail, quoteReference, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
+import { clientQuoteReadyEmail, clientQuoteReceivedEmail, quoteReference, quoteSlackLines, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
+import { postQuotesSlack } from "./slack";
 import { sendWhatsAppQuoteReady, whatsappQuoteConfigured } from "./whatsapp";
 
 type QuoteRow = {
@@ -22,20 +22,21 @@ type QuoteRow = {
   spec_family: string;
   created_at: string;
   updated_at: string;
-  books_sale_order_id?: number;
-  /** Same Custom Nation sale.order as books_sale_order_id. Ops reads this field. */
-  odoo_sale_order_id?: number;
-  books_partner_id?: number;
-  books_opportunity_id?: number;
+  /** Legacy (pre-Nov 2026) invoice id from the old books system. Read only; never written now. */
   books_invoice_id?: number;
   books_invoice_state?: string;
-  /** Rifle builder selection. Shopper create stores it and does not call Odoo. */
+  /** On-site invoice document raised when the client accepted. */
+  invoice_document_id?: string;
+  /** Rifle builder selection, stored with the request. */
   build_json?: string;
 };
 
-type AcceptInvoiceOutcome =
-  | { ok: true; unchanged?: boolean; invoiceSkipped?: boolean; invoiceSkipReason?: string; invoice?: Awaited<ReturnType<typeof ensureCnInvoiceAfterAccept>> }
-  | { ok: false; status: number; error: string; code: string };
+type AcceptOutcome = {
+  unchanged?: boolean;
+  invoiceSkipped?: boolean;
+  invoiceSkipReason?: string;
+  invoice?: Record<string, unknown> | null;
+};
 
 type ClientRow = { id: string; name: string; email: string; phone: string; whatsapp_verified?: boolean };
 type JourneyRow = {
@@ -52,8 +53,6 @@ const json = (status: number, body: unknown) =>
     status,
     headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
   });
-
-const scrubbed = (status: number, body: unknown) => json(status, scrubPublicPayload(body));
 
 function quoteLines(quote: QuoteRow): Array<{ name?: string; code?: string; qty?: number }> {
   try {
@@ -152,23 +151,14 @@ function positiveId(value: unknown): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-/** Either stored id is the link. Never treat a missing Ops field as "not sent". */
-function linkedSaleOrderId(quote: QuoteRow): number | null {
-  return positiveId(quote.odoo_sale_order_id) ?? positiveId(quote.books_sale_order_id);
-}
-
-function rememberSaleOrder(quote: QuoteRow, saleOrderId: number) {
-  quote.odoo_sale_order_id = saleOrderId;
-  quote.books_sale_order_id = saleOrderId;
-}
-
 function quoteAutomation(state: State) {
   const raw = (state as { automation?: Record<string, unknown> }).automation || {};
   return {
     invoiceOnAccepted: raw.invoiceOnAccepted !== false,
     invoiceSkipZero: raw.invoiceSkipZero !== false,
     autoPublishQuoteDocument: raw.autoPublishQuoteDocument !== false,
-    autoQueueOdoo: raw.autoQueueOdoo === true || raw.autoQueueQuickBooks === true,
+    invoiceTaxPercent: Math.max(0, Number(raw.invoiceTaxPercent || 0)),
+    invoiceDueDays: Math.max(0, Math.round(Number(raw.invoiceDueDays || 0))),
   };
 }
 
@@ -227,107 +217,62 @@ function openJourneyOnAccept(
   }
 }
 
+function quoteInvoice(state: State, quote: QuoteRow) {
+  const documents = state.documents as Array<Record<string, unknown>>;
+  return (
+    documents.find((doc) => doc.kind === "invoice" && (doc.id === quote.invoice_document_id || doc.quote_id === quote.id)) || null
+  );
+}
+
+/** On-site invoice in the client's portal. Amount is the accepted quote total; tax from the automation setting. */
+function issueInvoiceDocument(state: State, quote: QuoteRow, now: string, auto: ReturnType<typeof quoteAutomation>) {
+  const client = ensureClient(state, quote);
+  if (!client) return null;
+  const documents = state.documents as Array<Record<string, unknown>>;
+  const reference = quote.id.slice(0, 8).toUpperCase();
+  const summary = quoteLines(quote)
+    .map((line) => line.name || line.code || "")
+    .filter(Boolean)
+    .slice(0, 6)
+    .join(", ");
+  const due = auto.invoiceDueDays ? new Date(Date.parse(now) + auto.invoiceDueDays * 86400000).toISOString().slice(0, 10) : "";
+  const invoice: Record<string, unknown> = {
+    id: crypto.randomUUID(),
+    client_id: client.id,
+    quote_id: quote.id,
+    kind: "invoice",
+    number: `INV-${reference}`,
+    description: summary || "Custom build",
+    amount_cents: quote.total_cents,
+    tax_cents: Math.round((quote.total_cents * auto.invoiceTaxPercent) / 100),
+    status: "issued",
+    due_date: due,
+    created_at: now,
+    issued_at: now,
+  };
+  documents.unshift(invoice);
+  quote.invoice_document_id = String(invoice.id);
+  return invoice;
+}
+
 /**
- * Explicit accept signal only. Invoices Books (company 2) when SO+partner exist
- * and automation allows; never invents a sale order; never emails / markSent.
+ * Explicit accept signal only. Marks the quote accepted, opens the order journey and, when the
+ * automation allows, raises one on-site invoice document. Never sends mail from inside the mutator.
+ * A quote that is already accepted and invoiced is left as it is.
  */
-async function acceptQuoteWithBooksInvoice(
-  state: State,
-  quote: QuoteRow,
-  now: string,
-): Promise<AcceptInvoiceOutcome> {
+function acceptQuote(state: State, quote: QuoteRow, now: string): AcceptOutcome {
+  const existing = quoteInvoice(state, quote);
+  if (quote.status === "accepted" && (existing || positiveId(quote.books_invoice_id))) {
+    return { unchanged: true, invoice: existing };
+  }
   const auto = quoteAutomation(state);
-  const needsInvoice = auto.invoiceOnAccepted && !(auto.invoiceSkipZero && !(quote.total_cents > 0));
-
-  // Invoice mail is not sent from this path. process-outbox delivers email.usa-po only
-  // and blocks every other email.* ("Email delivery is not connected yet.").
-  // Do not enqueue a client invoice email here.
-
-  const existingInvoiceId = positiveId(quote.books_invoice_id);
-  if (existingInvoiceId) {
-    // No-op. Do not call Books, do not create another order or invoice, do not overwrite the id,
-    // and do not change quote status. Caller must not save.
-    return {
-      ok: true,
-      unchanged: true,
-      invoice: {
-        saleOrderId: linkedSaleOrderId(quote) ?? 0,
-        invoiceId: existingInvoiceId,
-        invoiceIds: [existingInvoiceId],
-        saleState: "",
-        invoiceStates: [String(quote.books_invoice_state || "")],
-        created: false,
-        companyId: 2,
-      },
-    };
-  }
-
-  if (needsInvoice) {
-    const saleOrderId = linkedSaleOrderId(quote) ?? 0;
-    const partnerId = Number(quote.books_partner_id);
-    if (
-      !Number.isInteger(saleOrderId) ||
-      saleOrderId <= 0 ||
-      !Number.isInteger(partnerId) ||
-      partnerId <= 0
-    ) {
-      return {
-        ok: false,
-        status: 400,
-        error: "Send to Odoo first",
-        code: "SEND_TO_ODOO_REQUIRED",
-      };
-    }
-
-    // Explicit accept signal in-process (accepted:true equivalent) before Books invoice.
-    // Persist only after invoice succeeds (caller saveState on ok).
-    const previousStatus = quote.status;
-    quote.status = "accepted";
-    quote.updated_at = now;
-    try {
-      const invoice = await ensureCnInvoiceAfterAccept({ saleOrderId, partnerId });
-      const states = invoice.invoiceStates || [];
-      const stillDraft = !invoice.invoiceId || !states.length || states.some((state) => !state || state === "draft");
-      if (stillDraft) {
-        // Post failed or Books left the move draft. Do not keep accepted.
-        quote.status = previousStatus;
-        quote.updated_at = now;
-        return {
-          ok: false,
-          status: 502,
-          error: "Invoice stayed draft. The quote was not accepted.",
-          code: "INVOICE_STILL_DRAFT",
-        };
-      }
-      if (!positiveId(quote.books_invoice_id)) {
-        quote.books_invoice_id = invoice.invoiceId ?? undefined;
-        quote.books_invoice_state = states[0] || "";
-      }
-      openJourneyOnAccept(state, quote, now);
-      return { ok: true, invoice };
-    } catch (error) {
-      quote.status = previousStatus;
-      if (error instanceof CnOdooError) {
-        return { ok: false, status: error.status, error: error.message, code: error.code };
-      }
-      console.error("[quote] accept invoice failed");
-      return {
-        ok: false,
-        status: 503,
-        error: "Could not create the invoice after accept.",
-        code: "INVOICE_AFTER_ACCEPT_FAILED",
-      };
-    }
-  }
-
   quote.status = "accepted";
   quote.updated_at = now;
   openJourneyOnAccept(state, quote, now);
-  return {
-    ok: true,
-    invoiceSkipped: true,
-    invoiceSkipReason: !auto.invoiceOnAccepted ? "automation-off" : "zero",
-  };
+  if (!auto.invoiceOnAccepted) return { invoiceSkipped: true, invoiceSkipReason: "automation-off" };
+  if (auto.invoiceSkipZero && !(quote.total_cents > 0)) return { invoiceSkipped: true, invoiceSkipReason: "zero" };
+  if (existing || positiveId(quote.books_invoice_id)) return { invoice: existing };
+  return { invoice: issueInvoiceDocument(state, quote, now, auto) };
 }
 
 
@@ -353,27 +298,6 @@ function buildJson(value: unknown): string | undefined {
   return JSON.stringify(value);
 }
 
-/** Copy the quote fields a side effect changed onto the latest stored quote, then re-run the journey step. */
-function applyQuoteResult(fresh: State, snapshot: QuoteRow, now: string, accepted: boolean) {
-  const quote = fresh.quoteRequests.find((row) => row.id === snapshot.id);
-  if (!quote) return null;
-  for (const key of [
-    "status",
-    "total_cents",
-    "updated_at",
-    "books_sale_order_id",
-    "odoo_sale_order_id",
-    "books_partner_id",
-    "books_opportunity_id",
-    "books_invoice_id",
-    "books_invoice_state",
-  ] as const) {
-    if (snapshot[key] !== undefined) (quote as Record<string, unknown>)[key] = snapshot[key];
-  }
-  if (accepted) openJourneyOnAccept(fresh, quote, now);
-  return quote;
-}
-
 const MAX_QUOTE_BODY = 65536;
 
 async function readQuoteBody(request: Request): Promise<Record<string, unknown>> {
@@ -391,28 +315,41 @@ async function readQuoteBody(request: Request): Promise<Record<string, unknown>>
 class QuoteInputError extends Error {}
 
 async function acceptAndCommit(db: D1Database, quoteId: string, now: string, totalCents?: number) {
-  const state = asState(await loadWorkspace(db));
-  const quote = state.quoteRequests.find((row) => row.id === quoteId);
-  if (!quote) return { response: json(404, { error: "Quote not found." }) };
-  if (typeof totalCents === "number" && !positiveId(quote.books_invoice_id)) quote.total_cents = Math.max(0, Math.round(totalCents));
-  const outcome = await acceptQuoteWithBooksInvoice(state, quote, now);
-  if (!outcome.ok) return { response: scrubbed(outcome.status, { error: outcome.error, code: outcome.code }) };
-  let stored = quote;
-  if (!outcome.unchanged) {
-    stored = (await commitWorkspace(db, (fresh) => applyQuoteResult(asState(fresh), quote, now, quote.status === "accepted"))) || quote;
-  }
+  const result = await commitWorkspace(db, (fresh, control) => {
+    const state = asState(fresh);
+    const quote = state.quoteRequests.find((row) => row.id === quoteId);
+    if (!quote) {
+      control.skipSave();
+      return null;
+    }
+    const invoiced = Boolean(quoteInvoice(state, quote) || positiveId(quote.books_invoice_id));
+    if (typeof totalCents === "number" && !invoiced) quote.total_cents = Math.max(0, Math.round(totalCents));
+    const outcome = acceptQuote(state, quote, now);
+    if (outcome.unchanged) control.skipSave();
+    return { outcome, quote: { ...quote } };
+  });
+  if (!result) return { response: json(404, { error: "Quote not found." }), quote: null, changed: false };
+  const { outcome, quote } = result;
   return {
-    response: scrubbed(200, {
+    response: json(200, {
       ok: true,
       alreadyInvoiced: outcome.unchanged === true,
-      quote: stored,
-      accepted: outcome.unchanged ? stored.status === "accepted" : true,
+      quote,
+      accepted: quote.status === "accepted",
       invoiceSkipped: outcome.invoiceSkipped ?? false,
       invoiceSkipReason: outcome.invoiceSkipReason,
-      invoiceId: outcome.invoice?.invoiceId ?? stored.books_invoice_id ?? null,
+      invoiceId: (outcome.invoice?.id as string | undefined) ?? quote.invoice_document_id ?? null,
+      invoiceNumber: (outcome.invoice?.number as string | undefined) ?? null,
     }),
-    quote: stored,
+    quote,
+    changed: !outcome.unchanged,
   };
+}
+
+/** Staff email + Slack #cn-quotes when a client accepts in their portal. Best effort. */
+async function announceAccepted(quote: QuoteRow) {
+  await notifyStaffMail(staffQuoteAcceptedEmail(quote));
+  await afterResponse(postQuotesSlack(`Quote ${quoteReference(quote.id)} accepted by ${quote.full_name || "the client"}`, quoteSlackLines(quote)));
 }
 
 export async function handleQuoteApi(db: D1Database, request: Request, staff: StaffActor | null) {
@@ -466,8 +403,8 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       return json(400, { error: "There is no quote waiting for your acceptance." });
     }
     const result = await acceptAndCommit(db, quote.id, now);
-    if (result.quote && result.quote.status === "accepted") {
-      await notifyStaffMail(staffQuoteAcceptedEmail({ ...quote, ...result.quote }));
+    if (result.quote && result.changed && result.quote.status === "accepted") {
+      await announceAccepted({ ...quote, ...result.quote });
     }
     return result.response;
   }
@@ -488,74 +425,10 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
       return json(410, { error: "QuickBooks Online has been removed from Custom Nation." });
     }
     if (action === "send-to-odoo") {
-      // Staff Send→Odoo only. Does not invoice and does not skip Ops review.
-      if (body.markSent === true) {
-        return json(400, {
-          error: "Quotes stay on-site until the client is registered and signed in.",
-          code: "MARK_SENT_LOCKED",
-        });
-      }
-      const amount = typeof body.totalCents === "number" && body.totalCents >= 0 ? Math.round(body.totalCents) : undefined;
-      const existingId = linkedSaleOrderId(quote);
-      if (existingId) {
-        await commitWorkspace(db, (fresh) => {
-          const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
-          if (!row) return;
-          rememberSaleOrder(row, existingId);
-          if (amount !== undefined) row.total_cents = amount;
-          row.updated_at = now;
-        });
-        return scrubbed(200, {
-          ok: true,
-          alreadySent: true,
-          saleOrderId: existingId,
-          partnerId: positiveId(quote.books_partner_id),
-          odoo: { saleOrderId: existingId },
-          companyId: 2,
-        });
-      }
-      try {
-        const result = await createCnSalesQuotation({
-          name: quote.full_name,
-          email: quote.email,
-          phone: quote.phone,
-          lines: quoteLines(quote),
-          message: quote.message,
-          clientOrderRef: quote.id,
-          buildJson: quote.build_json,
-        });
-        await commitWorkspace(db, (fresh) => {
-          const row = asState(fresh).quoteRequests.find((item) => item.id === quoteId);
-          if (!row) return;
-          rememberSaleOrder(row, result.saleOrderId);
-          row.books_partner_id = result.partnerId;
-          if (result.opportunityId) row.books_opportunity_id = result.opportunityId;
-          if (amount !== undefined) row.total_cents = amount;
-          row.updated_at = now;
-        });
-        return scrubbed(200, {
-          ok: true,
-          alreadySent: false,
-          saleOrderId: result.saleOrderId,
-          partnerId: result.partnerId,
-          opportunityId: result.opportunityId ?? null,
-          opportunityCreated: result.opportunityCreated ?? false,
-          activityId: result.activityId ?? null,
-          opportunityLinked: result.opportunityLinked ?? false,
-          companyId: result.companyId,
-          state: result.state,
-          odoo: { saleOrderId: result.saleOrderId },
-        });
-      } catch (error) {
-        if (error instanceof CnOdooError) {
-          return scrubbed(error.status, { error: error.message, code: error.code });
-        }
-        console.error("[quote] send-to-odoo failed");
-        return json(503, { error: "Could not create the Sales quotation. Please try again." });
-      }
+      return json(410, { error: "Odoo has been removed from Custom Nation. Price and accept quotes in Operations." });
     }
     if (action === "accept" || (action === "update-status" && String(body.status || "") === "accepted")) {
-      // Staff Ops Accept. If an invoice id is already stored, this is a no-op (no Odoo call, no save).
+      // Staff Ops Accept. If the quote is already accepted and invoiced, this is a no-op (no save).
       const result = await acceptAndCommit(
         db,
         quoteId,
@@ -614,7 +487,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     });
   }
 
-  // Brand tiles store lines[].code for a later staff Send→Odoo.
+  // Brand tiles store lines[].code so staff can see exactly which product was asked for.
   const brandTile = String(body.source || "") === "brand-tile";
   const tileLines = brandTile ? canonicalBrandTileLines(body.lines) : null;
   if (brandTile && !tileLines?.length) {
@@ -653,39 +526,13 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     created_at: now,
     updated_at: now,
   };
-  const autoOdoo = await commitWorkspace(db, (fresh) => {
+  await commitWorkspace(db, (fresh) => {
     const state = asState(fresh);
     state.quoteRequests.unshift(quote);
     ensureClient(state, quote);
-    return quoteAutomation(state).autoQueueOdoo;
   });
-  let odooNote = "";
-  if (autoOdoo) {
-    // Automation: create the Odoo quotation (and CRM opportunity) straight away. Staff still review and price it.
-    try {
-      const result = await createCnSalesQuotation({
-        name: quote.full_name,
-        email: quote.email,
-        phone: quote.phone,
-        lines: quoteLines(quote),
-        message: quote.message,
-        clientOrderRef: quote.id,
-        buildJson: quote.build_json,
-      });
-      await commitWorkspace(db, (fresh) => {
-        const row = asState(fresh).quoteRequests.find((item) => item.id === quote.id);
-        if (!row) return;
-        rememberSaleOrder(row, result.saleOrderId);
-        row.books_partner_id = result.partnerId;
-        if (result.opportunityId) row.books_opportunity_id = result.opportunityId;
-        row.updated_at = new Date().toISOString();
-      });
-      odooNote = `Odoo quotation #${result.saleOrderId} created automatically.`;
-    } catch {
-      odooNote = "Automatic Send to Odoo failed; use Send to Odoo in Operations.";
-    }
-  }
-  await notifyStaffMail(staffQuoteEmail(quote, [odooNote]));
+  await notifyStaffMail(staffQuoteEmail(quote));
+  await afterResponse(postQuotesSlack(`New quote request ${quoteReference(quote.id)} from ${quote.full_name || "a client"}`, quoteSlackLines(quote)));
   try {
     const mail = clientQuoteReceivedEmail(quote);
     await sendMail({ to: portal.email, subject: mail.subject, text: mail.text, html: mail.html });

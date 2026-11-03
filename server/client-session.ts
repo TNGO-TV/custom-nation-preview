@@ -21,7 +21,6 @@ export type ClientRecord = {
   /** Set when the client entered a code sent to `phone` on WhatsApp. */
   whatsapp_verified?: boolean;
   whatsapp_verified_at?: string;
-  odoo_partner_id?: number;
   created_at?: string;
   verified_at?: string;
 };

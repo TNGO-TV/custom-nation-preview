@@ -1,19 +1,12 @@
 /**
- * Public newsletter signup — company 2 (Custom Nation) only.
- * Soft-fails cleanly when Odoo is unset. Never exposes odoo.com hosts.
+ * Public newsletter signup for Custom Nation. Saves the address in D1 (cn_newsletter_signups)
+ * and tells staff about new sign-ups by email. No outside CRM.
  */
-import {
-  CnOdooError,
-  cnOdooCall,
-  findOrCreateCnPartner,
-  firstRecordId,
-  odooConfigured,
-  scrubPublicPayload,
-} from "./odoo-cn";
+import { notifyStaff } from "./mailer";
 import { clientIp, hit, RateLimitError } from "./rate-limit";
 
 const json = (status: number, body: unknown) =>
-  Response.json(scrubPublicPayload(body), {
+  Response.json(body, {
     status,
     headers: {
       "cache-control": "private, no-store",
@@ -31,54 +24,37 @@ function readName(body: Record<string, unknown>) {
   return String(body.name || "").trim().slice(0, 80);
 }
 
-const NEWSLETTER_LIST = "Custom Nation Newsletter";
-
-/** The Email Marketing list sign-ups join. Created on first use. Best effort. */
-async function newsletterListId(): Promise<number | null> {
-  try {
-    const found = await cnOdooCall<Array<{ id: number }>>("mailing.list", "search_read", {
-      domain: [["name", "=", NEWSLETTER_LIST]],
-      fields: ["id"],
-      limit: 1,
-    });
-    if (found?.[0]?.id) return found[0].id;
-    const created = await cnOdooCall<number | number[]>("mailing.list", "create", {
-      vals_list: [{ name: NEWSLETTER_LIST, is_public: true }],
-    });
-    return firstRecordId(created);
-  } catch {
-    return null;
-  }
+/** Same table as migrations/cms/0010_newsletter_signups.sql, created on first use if the migration has not run. */
+export async function ensureNewsletterTable(db: D1Database) {
+  await db
+    .prepare(
+      "CREATE TABLE IF NOT EXISTS cn_newsletter_signups (email TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', source TEXT NOT NULL DEFAULT 'site', created_at TEXT NOT NULL, updated_at TEXT NOT NULL, unsubscribed_at TEXT)",
+    )
+    .run();
 }
 
-/** Best-effort mailing.contact on the newsletter list. Partner create is the hard requirement. */
-async function tryMailingContact(email: string, name: string, _partnerId: number) {
-  const listId = await newsletterListId();
-  try {
-    const existing = await cnOdooCall<Array<{ id: number }>>("mailing.contact", "search_read", {
-      domain: [["email", "=ilike", email]],
-      fields: ["id"],
-      limit: 1,
-    });
-    if (existing?.[0]?.id) {
-      if (listId) {
-        await cnOdooCall("mailing.contact", "write", { ids: [existing[0].id], vals: { list_ids: [[4, listId]] } });
-      }
-      return existing[0].id;
-    }
-    const created = await cnOdooCall<number | number[]>("mailing.contact", "create", {
-      vals_list: [
-        {
-          name: name || email,
-          email,
-          ...(listId ? { list_ids: [[4, listId]] } : {}),
-        },
-      ],
-    });
-    return firstRecordId(created);
-  } catch {
-    return null;
+/** Save or refresh one sign-up. Returns true when the address is new (or was unsubscribed). */
+export async function saveNewsletterSignup(db: D1Database, email: string, name: string, source = "site"): Promise<boolean> {
+  await ensureNewsletterTable(db);
+  const now = new Date().toISOString();
+  const prior = await db
+    .prepare("SELECT email, unsubscribed_at FROM cn_newsletter_signups WHERE email = ?")
+    .bind(email)
+    .first<{ email: string; unsubscribed_at: string | null }>();
+  if (prior) {
+    await db
+      .prepare(
+        "UPDATE cn_newsletter_signups SET name = CASE WHEN ? <> '' THEN ? ELSE name END, unsubscribed_at = NULL, updated_at = ? WHERE email = ?",
+      )
+      .bind(name, name, now, email)
+      .run();
+    return Boolean(prior.unsubscribed_at);
   }
+  await db
+    .prepare("INSERT INTO cn_newsletter_signups (email, name, source, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(email, name, source.slice(0, 40), now, now)
+    .run();
+  return true;
 }
 
 export async function handleNewsletterApi(request: Request, db?: D1Database): Promise<Response | null> {
@@ -100,43 +76,35 @@ export async function handleNewsletterApi(request: Request, db?: D1Database): Pr
 
   const email = readEmail(body);
   const name = readName(body);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json(400, { error: "Enter a valid email address." });
   }
 
-  if (db) {
-    try {
-      await hit(db, `newsletter-ip:${clientIp(request)}`, 8, 3600);
-    } catch (error) {
-      if (error instanceof RateLimitError) return json(429, { error: "Too many sign-ups from this connection. Please try again later." });
-      throw error;
-    }
+  if (!db) {
+    return json(503, { error: "Newsletter signup is temporarily unavailable. Please try again later." });
   }
-
-  if (!odooConfigured()) {
-    return json(503, {
-      error: "Newsletter signup is temporarily unavailable. Please try again later.",
-    });
-  }
-
   try {
-    const partner = await findOrCreateCnPartner({ email, name: name || email });
-    await tryMailingContact(email, name, partner.id);
-    return json(200, { ok: true, existing: !partner.created });
+    await hit(db, `newsletter-ip:${clientIp(request)}`, 8, 3600);
   } catch (error) {
-    if (error instanceof CnOdooError) {
-      if (error.code === "ODOO_NOT_CONFIGURED") {
-        return json(503, {
-          error: "Newsletter signup is temporarily unavailable. Please try again later.",
-        });
-      }
-      if (error.status === 400) return json(400, { error: error.message });
-      return json(503, {
-        error: "Newsletter signup is temporarily unavailable. Please try again later.",
-      });
-    }
-    return json(503, {
-      error: "Newsletter signup is temporarily unavailable. Please try again later.",
-    });
+    if (error instanceof RateLimitError) return json(429, { error: "Too many sign-ups from this connection. Please try again later." });
+    throw error;
   }
+
+  let isNew = false;
+  try {
+    isNew = await saveNewsletterSignup(db, email, name);
+  } catch {
+    console.error("[newsletter] save failed");
+    return json(503, { error: "Newsletter signup is temporarily unavailable. Please try again later." });
+  }
+  if (isNew) {
+    // Best effort: a failed alert never fails the sign-up.
+    await notifyStaff(`Newsletter sign-up: ${email}`, [
+      `${name || email} joined the Custom Nation newsletter from the website.`,
+      "",
+      `Email: ${email}`,
+      name ? `Name: ${name}` : "",
+    ]).catch(() => null);
+  }
+  return json(200, { ok: true, existing: !isNew });
 }

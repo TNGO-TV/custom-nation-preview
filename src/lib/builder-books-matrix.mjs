@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Builder field → company-2 Books default_code.
- * Flagstaff and Xylo: 2026-09-26 Odoo read.
+ * Flagstaff and Xylo: 2026-09-26 product list read.
  * Halo, Core, Phoenix length+colour, Falcon S40/T50/Endura: 2026-09-27 company-2 read.
  * Do not add a code that was not on those lists.
  * Hardy stocks, hardy-can, ARC CDG, IBI HMB, HST, Eagle, Falcon X40iA,

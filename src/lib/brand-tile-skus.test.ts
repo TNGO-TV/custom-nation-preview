@@ -29,7 +29,7 @@ describe("company-2 brand tile seed", () => {
     }
     assert.equal(brandTileForSlug("voere")?.defaultCode, null);
     assert.equal(brandTileForSlug("voere")?.name, "");
-    assert.equal(brandTileForSlug("voere")?.status, "NO_ODOO_SKU");
+    assert.equal(brandTileForSlug("voere")?.status, "NO_SKU");
     assert.equal(brandSlugForTileCode("VOERE-INVENTED"), null);
   });
 

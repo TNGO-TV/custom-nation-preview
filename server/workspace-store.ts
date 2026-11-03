@@ -4,12 +4,12 @@ import {
   stepComplete,
   stepIndexOf,
 } from "../src/lib/workspace";
-import { CnOdooError, createCnSalesQuotation } from "./odoo-cn";
 import { env } from "cloudflare:workers";
 import { whatsappQuoteConfigured } from "./whatsapp";
 import { CN_USA_PO_TO, deliverUsaPoEmail } from "./hostinger-mail.mjs";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { mailConfigured, sendMail } from "./mailer";
+import { slackQuotesConfigured } from "./slack";
 
 export type StaffActor = { name: string; email: string };
 
@@ -64,14 +64,10 @@ const defaultAutomation = () => ({
   autoOpenJourneyOnPayment: true,
   autoPaperworkOnPayment: true,
   autoPublishQuoteDocument: true,
-  autoQueueQuickBooks: false,
-  autoQueueOdoo: false,
   invoiceOnAccepted: true,
   invoiceSkipZero: true,
   invoiceTaxPercent: 0,
   invoiceDueDays: 0,
-  invoiceQueueQuickBooks: false,
-  invoiceQueueOdoo: false,
   invoiceQueueEmail: true,
   notifyUsaOnPaid: true,
   usaEmails: "",
@@ -187,6 +183,7 @@ export async function readStaffWorkspace(db: D1Database, user: StaffActor) {
     terms: state.terms || "",
     automation: state.automation,
     mailConfigured: mailConfigured(),
+    slackQuotesConfigured: slackQuotesConfigured(),
     whatsappQuoteConfigured: whatsappQuoteConfigured(),
     quickbooks: {
       ...(state.quickbooks || {}),
@@ -401,22 +398,17 @@ function applyStaffAction(
     state.terms = String(body.terms ?? "");
   } else if (action === "save-automation") {
     ensureSettings(state);
-    // Storage keys keep autoQueueQuickBooks / invoiceQueueQuickBooks for
-    // compatibility; UI and workers treat them as Odoo Send / Odoo invoice flags.
-    const autoQueueOdoo = !!(body.autoQueueOdoo ?? body.autoQueueQuickBooks);
-    const invoiceQueueOdoo = !!(body.invoiceQueueOdoo ?? body.invoiceQueueQuickBooks);
-    Object.assign(state.automation as Record<string, unknown>, {
+    const automation = state.automation as Record<string, unknown>;
+    // Retired accounting-sync flags are dropped; nothing reads them any more.
+    for (const key of ["autoQueueQuickBooks", "autoQueueOdoo", "invoiceQueueQuickBooks", "invoiceQueueOdoo"]) delete automation[key];
+    Object.assign(automation, {
       autoOpenJourneyOnPayment: body.autoOpenJourneyOnPayment !== false,
       autoPaperworkOnPayment: body.autoPaperworkOnPayment !== false,
       autoPublishQuoteDocument: body.autoPublishQuoteDocument !== false,
-      autoQueueQuickBooks: autoQueueOdoo,
-      autoQueueOdoo,
       invoiceOnAccepted: body.invoiceOnAccepted !== false,
       invoiceSkipZero: body.invoiceSkipZero !== false,
       invoiceTaxPercent: Math.max(0, Number(body.invoiceTaxPercent || 0)),
       invoiceDueDays: Math.max(0, Number(body.invoiceDueDays || 0)),
-      invoiceQueueQuickBooks: invoiceQueueOdoo,
-      invoiceQueueOdoo,
       invoiceQueueEmail: body.invoiceQueueEmail !== false,
       notifyUsaOnPaid: body.notifyUsaOnPaid !== false,
       usaEmails: text(body.usaEmails).slice(0, 500),
@@ -488,7 +480,7 @@ function applyStaffAction(
 
 type JobResult = { id: string; status: "done" | "blocked"; note?: string; error?: string; quote?: Record<string, unknown> };
 
-/** Run queued jobs. Slow work (Odoo, mail) happens first; results are committed afterwards. */
+/** Run queued jobs. Slow work (mail) happens first; results are committed afterwards. */
 async function processOutbox(db: D1Database) {
   const snapshot = await loadState(db);
   const queued = (snapshot.outbox as OutboxJob[]).filter((job) => job.status === "queued");
@@ -496,48 +488,10 @@ async function processOutbox(db: D1Database) {
   for (const job of queued) {
     const id = String(job.id || "");
     const kind = String(job.type || "");
-    if (kind === "odoo.sale.quotation" || kind.startsWith("odoo.")) {
-      const quoteId = String(job.quote_id || "");
-      const quote = (snapshot.quoteRequests as Array<Record<string, unknown>>).find((row) => String(row.id) === quoteId);
-      const linkedOrder = Number(quote?.odoo_sale_order_id || quote?.books_sale_order_id || 0);
-      if (!quote) {
-        results.push({ id, status: "blocked", error: "Quote not found for Odoo Send." });
-      } else if (Number.isInteger(linkedOrder) && linkedOrder > 0) {
-        results.push({ id, status: "done", note: `Already sent — sale.order ${linkedOrder}`, quote: { id: quoteId, odoo_sale_order_id: linkedOrder, books_sale_order_id: linkedOrder } });
-      } else {
-        try {
-          let lines: Array<{ name?: string; code?: string; qty?: number }> = [];
-          try {
-            const parsed = JSON.parse(String(quote.line_items_json || "[]"));
-            if (Array.isArray(parsed)) lines = parsed;
-          } catch {
-            lines = [];
-          }
-          const odoo = await createCnSalesQuotation({
-            name: String(quote.full_name || ""),
-            email: String(quote.email || ""),
-            phone: String(quote.phone || ""),
-            lines,
-            message: String(quote.message || ""),
-            clientOrderRef: String(quote.id || ""),
-            markSent: false,
-          });
-          results.push({
-            id,
-            status: "done",
-            note: `sale.order ${odoo.saleOrderId} state=${odoo.state} company=${odoo.companyId}`,
-            quote: { id: quoteId, odoo_sale_order_id: odoo.saleOrderId, books_sale_order_id: odoo.saleOrderId, books_partner_id: odoo.partnerId },
-          });
-        } catch (error) {
-          results.push({
-            id,
-            status: "blocked",
-            error: error instanceof CnOdooError || error instanceof Error ? error.message : "Odoo Send failed.",
-          });
-        }
-      }
+    if (kind.startsWith("odoo.")) {
+      results.push({ id, status: "blocked", error: "Odoo has been removed from Custom Nation." });
     } else if (kind.startsWith("quickbooks.") || kind === "quickbooks-estimate") {
-      results.push({ id, status: "blocked", error: "QuickBooks Online has been removed. Use Send to Odoo." });
+      results.push({ id, status: "blocked", error: "QuickBooks Online has been removed." });
     } else if (kind === "email.usa-po") {
       const payload =
         job.payload && typeof job.payload === "object" ? (job.payload as Record<string, unknown>) : (job as Record<string, unknown>);

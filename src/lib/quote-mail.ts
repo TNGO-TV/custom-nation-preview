@@ -302,3 +302,20 @@ export function clientQuoteReadyEmail(quote: QuoteMailInput & { total_cents?: nu
   });
   return { subject: `Your Custom Nation quotation ${reference} is ready`, text, html, sections };
 }
+
+/** Plain lines for the Slack #cn-quotes alert: client, then one line per item (no prices formula, no secrets). */
+export function quoteSlackLines(quote: QuoteMailInput & { total_cents?: number }, maxItems = 12): string[] {
+  const phone = displayPhone(quote.phone);
+  const lines = [`Client: ${quote.full_name.trim() || "Client"} · ${quote.email}${phone ? ` · ${phone}` : ""}`];
+  const total = zar(quote.total_cents);
+  if (total) lines.push(`Amount: ${total}`);
+  const sections = quoteSections(quote);
+  for (const section of sections.slice(0, maxItems)) {
+    const detail = section.rows.map(([label, value]) => `${label}: ${value}`).join(" · ");
+    lines.push(`• ${section.title}${detail ? ` — ${detail}` : ""}`);
+  }
+  if (sections.length > maxItems) lines.push(`…and ${sections.length - maxItems} more`);
+  const note = quote.message.trim();
+  if (note) lines.push(`Client note: ${note.slice(0, 500)}`);
+  return lines;
+}

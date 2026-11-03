@@ -42,7 +42,7 @@ export type GoCustomCard = {
   thumbs?: Array<string | null | [string, string]>;
   /** Option selectors shown under the price; `part` ties a group to parts[part]. */
   groups: OptionGroup[];
-  /** Rifle-builder ids per part, so the quote gets the labelled build + one Odoo line per part. */
+  /** Rifle-builder ids per part, so the quote gets the labelled build + one line per part. */
   builder?: Partial<Record<"stock" | "action" | "barrel" | "trigger", Partial<RifleBuild>>>;
 };
 
@@ -440,7 +440,7 @@ const STEP: Record<OptionGroup["title"], string> = { Stock: "stock", Action: "ac
 
 /**
  * The /api/quote body for a card. Lines carry every choice as "Label: value" (staff email, portal);
- * `build` is sent only when every part maps to the rifle builder, so Send to Odoo can pick each product.
+ * `build` is sent only when every part maps to the rifle builder, so staff can see each product.
  */
 export function cardQuoteRequest(card: GoCustomCard, sel: Selections, note = "") {
   const value = (key: string) => String(sel[key] || "").trim();

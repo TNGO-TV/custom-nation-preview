@@ -3,8 +3,8 @@ import { staffEnvironment } from '../staff-env';
 import { COMING_SOON_ONLY } from '../../src/lib/coming-soon-gate';
 import { discardRequestBody } from '../../scripts/cms-store.ts';
 import { enquiriesResponse } from '../../scripts/general-enquiries.mjs';
-import { createCnCrmLead } from '../odoo-cn';
 import { notifyStaff } from '../mailer';
+import { postQuotesSlack } from '../slack';
 
 export default async function generalEnquiries(
   event: { req: Request & { runtime?: { cloudflare?: { env?: Record<string, unknown> } } } },
@@ -30,7 +30,7 @@ export default async function generalEnquiries(
   return next();
 }
 
-/** Automation for a new enquiry: an Odoo CRM lead (company 2) and a staff email. Best effort. */
+/** Automation for a new enquiry: a staff email and a Slack #cn-quotes alert. Best effort. */
 async function afterNewEnquiry(request: Request) {
   let body: Record<string, unknown> = {};
   try {
@@ -40,25 +40,17 @@ async function afterNewEnquiry(request: Request) {
   }
   const text = (key: string, max: number) => String(body[key] ?? '').trim().slice(0, max);
   const enquiry = { name: text('name', 120), email: text('email', 254).toLowerCase(), phone: text('phone', 32), subject: text('subject', 160), message: text('message', 3000) };
-  let leadNote = '';
-  try {
-    const lead = await createCnCrmLead({
-      title: `Website enquiry: ${enquiry.subject || enquiry.name}`,
-      contactName: enquiry.name,
-      email: enquiry.email,
-      phone: enquiry.phone,
-      description: enquiry.message,
-    });
-    leadNote = `Odoo CRM lead ${lead.id} created.`;
-  } catch {
-    leadNote = 'Odoo CRM lead could not be created; the enquiry is in the Operations inbox.';
-  }
   await notifyStaff(`New enquiry: ${enquiry.subject || enquiry.name}`, [
     `From: ${enquiry.name} <${enquiry.email}>${enquiry.phone ? `, ${enquiry.phone}` : ''}`,
     `Subject: ${enquiry.subject}`,
     '',
     enquiry.message,
     '',
-    leadNote,
+    'The enquiry is in the Operations inbox.',
+  ]);
+  await postQuotesSlack(`New enquiry: ${enquiry.subject || enquiry.name}`, [
+    `From: ${enquiry.name} · ${enquiry.email}${enquiry.phone ? ` · ${enquiry.phone}` : ''}`,
+    enquiry.message.slice(0, 800),
   ]);
 }
+

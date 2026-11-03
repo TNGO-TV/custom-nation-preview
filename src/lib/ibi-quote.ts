@@ -149,7 +149,7 @@ export function missingFields(s: IbiQuoteState): string[] {
   return missing;
 }
 
-/** The request as staff will read it in Operations and Odoo. */
+/** The request as staff will read it in Operations. */
 export function ibiQuoteRequest(s: IbiQuoteState) {
   const product = IBI_PRODUCTS.find((p) => p.id === s.product);
   const action = actionOf(s);

@@ -124,7 +124,7 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/operations' || path.startsWith('/operations/')) return user ? null : redirect('/auth/staff');
   // Only the explicit published projection is anonymous. No generic /api/public bypass.
   if (path === '/api/public/content' && request.method === 'GET') return null;
-  // Curated /usa sales prices. Seed codes only; the handler fail-closes without Books.
+  // Curated /usa sales prices from D1 (Operations → Prices). Sales price only; empty list when none are set.
   if (path === '/api/usa/prices' && request.method === 'GET') return null;
   // SA–USA live search: RIG public search plus our own catalogue; one rand figure at most, rate limited in the handler.
   if (path === '/api/usa/search' && request.method === 'GET') return null;

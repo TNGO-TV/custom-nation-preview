@@ -1,3 +1,15 @@
+# Checkpoint — Odoo removed from Custom Nation; Slack #cn-quotes; prices in D1 — 3 November 2026
+
+- **Odoo is gone from the code.** Deleted `server/odoo-cn.ts`, `src/lib/odoo-build-match.ts`, the CRM and matrix APIs (`/api/crm/*`, `/api/matrix/*`), the CRM tab, `scripts/cn-odoo-matrix-sync.py` and the `docs/CN-ODOO-*` notes. The `CN_ODOO_API_KEY` Worker secret was deleted on 3 Nov 2026. Older notes below that mention Odoo are history only.
+- **Mail**: every site email goes straight through the Hostinger mailbox. No second path.
+- **Enquiries**: saved in Operations → Enquiries, staff email, and a Slack #cn-quotes post.
+- **Newsletter**: saved in D1 (`cn_newsletter_signups`) plus a staff email for new sign-ups. No 503.
+- **Sign-up**: saved as a client in Operations plus the sign-up staff email.
+- **Quotes**: staff email + Slack #cn-quotes + client confirmation. Staff mark the quote "quoted"; when the client accepts, an on-site invoice (`INV-<ref>`) is added to their Documents (tax % and due days in Settings), the journey opens, sales@ is emailed and Slack is told. `send-to-odoo` answers 410. Old `odoo.*` outbox jobs are marked blocked.
+- **Prices**: Operations → Prices writes the D1 `prices` table (code, name, ZAR sales price, optional shop shelf, versioned in `price_history`). `/api/usa/prices` and `/api/go-custom/prices` read it and never 503; no row means "Price on request". `/api/prices` is staff-only. Migration `0011` adds the `shelf` column; the Worker also adds it itself if it is missing.
+- **Slack**: `server/slack.ts` posts to the `CN_SLACK_QUOTES_WEBHOOK` secret (a Slack incoming webhook for #cn-quotes). Without the secret it does nothing. Once it is set, retire the "CN new quote Slack alert" routine so quotes are not posted twice.
+- `COMING_SOON_ONLY` untouched (false, site live).
+
 # Checkpoint — WhatsApp OTP template name = sign_up_otp — 26 October 2026
 
 - Live Meta WABA has AUTHENTICATION template **sign_up_otp** (language `en`), not `cn_login_code`. Worker `WHATSAPP_OTP_TEMPLATE` must be `sign_up_otp`.
@@ -260,16 +272,16 @@ Live on customnation.co.za. PR #43 is the security, portal and data work; PR #44
 - Quotes:
   - The status dropdown is controlled.
   - Marking a quote "quoted" stores the amount, emails the client, and adds a quotation document to their portal (toggle).
-  - The amount is kept on Send to Odoo.
+  - When the client accepts, an on-site invoice is added to their Documents.
 - Settings: only automations that really run.
 - USA purchase-order step: ticked only after the email has been sent.
-- CRM: partner search and filters in Odoo, plus an **Odoo apps** panel.
+- Prices: the sales price list behind /usa, the shop shelves and Go Custom (D1).
 
 ## Automations
-- Enquiry: Odoo CRM lead and staff email.
-- Newsletter: Odoo contact on the "Custom Nation Newsletter" list.
-- Verified client: Odoo contact and staff email.
-- Quote request: staff email and client confirmation (optional: Odoo quotation and opportunity created straight away).
+- Enquiry: staff email and Slack #cn-quotes.
+- Newsletter: saved in D1 and staff email.
+- Verified client: client record and staff email.
+- Quote request: staff email, Slack #cn-quotes and client confirmation.
 - Quoted: client email.
 - Client message: staff email. Staff reply: client email.
 - Staff alerts go to `CN_STAFF_NOTIFY_TO` (default sales@customnation.co.za).
@@ -277,12 +289,12 @@ Live on customnation.co.za. PR #43 is the security, portal and data work; PR #44
 ## Safety
 - The shared `cn_workspace_state` row is compare-and-swap on a new `revision` column, so concurrent writes are no longer lost.
 - The staff workspace never contains client sessions or codes.
-- `/api/crm/health` and `/api/matrix/health` are staff-only.
+- `/api/prices` is staff-only.
 - AGENTS.md rule 4: the rate card is in `server/landed-cost-rates.json`. `/usa` gets one rounded total from `/api/usa/estimate`, and `/api/usa/rates` is staff-only.
 
 ## Still open
 - System mail is sent **from jonathan@tervory.tech** (display name "Custom Nation"). This is the only mailbox on the Hostinger token. Add a customnation.co.za mailbox to the token and set `HOSTINGER_MAILBOX_RESOURCE_ID`.
-- Secure document uploads (Cloudflare R2, or Odoo Documents) are part of the next client-experience phase.
+- Secure document uploads (Cloudflare R2) are part of the next client-experience phase.
 - The dormant app-builder auth scaffold (`src/lib/auth/*`, PGlite and similar) and the drifted Vite dev backend (`scripts/cms-api-plugin.mjs`) still need removing.
 - `/news` Coming Soon policy: three tests disagree. Jonathan to decide.
 

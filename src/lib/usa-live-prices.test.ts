@@ -19,11 +19,9 @@ import {
   extendBooksPriceAllowlist,
   shapeUsaLivePrices,
   shelfKindForCategory,
-  shelfProductsFromOdoo,
+  shelfProductsFromRows,
   shelfSpecFamily,
-  SHELF_PRODUCT_FIELDS,
   usaProductShells,
-  USA_TILE_PRICE_FIELDS,
   withShelfLabels,
 } from "./usa-live-prices.ts";
 import { matrixDefaultCodes } from "./builder-books-matrix.ts";
@@ -46,17 +44,9 @@ describe("curated /usa live prices", () => {
   it("keeps Coming Soon off (site live) and reads sales price fields only", () => {
     assert.equal(COMING_SOON_ONLY, false);
     assert.equal(CN_PRICE_COMPANY_ID, 2);
-    assert.deepEqual(USA_TILE_PRICE_FIELDS, [
-      "name",
-      "default_code",
-      "list_price",
-      "company_id",
-    ]);
-    assert.equal(USA_TILE_PRICE_FIELDS.includes("standard_price"), false);
-    assert.equal(
-      USA_TILE_PRICE_FIELDS.some((field) => /cost/i.test(field)),
-      false,
-    );
+    const store = readSrc("../../server/catalogue-prices.ts");
+    assert.match(store, /amount_cents/);
+    assert.doesNotMatch(store, /standard_price|cost_cents|cost_price/i);
   });
 
   it("prices only seeded company-2 tiles and leaves VOERE and MFT off", () => {
@@ -302,11 +292,11 @@ describe("curated /usa live prices", () => {
     );
     assert.match(
       readSrc("../../server/usa-prices-api.ts"),
-      /booksPriceAllowlist/,
+      /extendBooksPriceAllowlist/,
     );
     assert.match(
       readSrc("../../scripts/usa-prices-dev.mjs"),
-      /booksPriceAllowlist/,
+      /extendBooksPriceAllowlist/,
     );
     assert.doesNotMatch(
       readSrc("../../server/usa-prices-api.ts"),
@@ -391,15 +381,9 @@ describe("curated /usa live prices", () => {
     const shaper = readSrc("./usa-live-prices.mjs");
     assert.equal(publicUsaTextHasFormula(shaper), false);
     assert.doesNotMatch(shaper, /odoo\.com|standard_price|workers\.dev/i);
-    const odoo = readSrc("../../server/odoo-cn.ts");
-    const fn = odoo.slice(
-      odoo.indexOf("export async function listCnUsaTilePrices"),
-      odoo.indexOf("type PartnerRow"),
-    );
-    assert.match(fn, /CN_COMPANY_ID/);
-    assert.match(fn, /USA_TILE_PRICE_FIELDS/);
-    assert.match(fn, /product\.product/);
-    assert.doesNotMatch(fn, /standard_price/);
+    const api = readSrc("../../server/usa-prices-api.ts");
+    assert.match(api, /listPrices/);
+    assert.doesNotMatch(api, /standard_price|odoo/i);
     assert.match(
       readSrc("../../server/middleware/custom-nation-access.ts"),
       /handleUsaPricesApi/,
@@ -418,18 +402,9 @@ describe("curated /usa live prices", () => {
 describe("shelf products from company 2", () => {
   it("keeps Coming Soon off (site live) and does not read cost", () => {
     assert.equal(COMING_SOON_ONLY, false);
-    assert.equal(SHELF_PRODUCT_FIELDS.includes("standard_price"), false);
-    assert.equal(
-      SHELF_PRODUCT_FIELDS.some((field) => /cost/i.test(field)),
-      false,
-    );
-    assert.ok(SHELF_PRODUCT_FIELDS.includes("list_price"));
-    assert.ok(SHELF_PRODUCT_FIELDS.includes("public_categ_ids"));
-    assert.ok(SHELF_PRODUCT_FIELDS.includes("sale_ok"));
     const api = readSrc("../../server/usa-prices-api.ts");
-    assert.match(api, /listCnShelfProducts/);
+    assert.match(api, /priceRowsForShapers/);
     assert.match(api, /extendBooksPriceAllowlist/);
-    assert.match(api, /booksPriceAllowlist/);
     assert.doesNotMatch(api, /standard_price|checkout|add to cart/i);
     const card = readSrc("../components/product-card.tsx");
     const shelf = readSrc("../components/category-shelf-page.tsx");
@@ -504,7 +479,7 @@ describe("shelf products from company 2", () => {
       { id: 9, name: "Optics" },
       { id: 8, name: "Services" },
     ];
-    const shelf = shelfProductsFromOdoo(rows, categories);
+    const shelf = shelfProductsFromRows(rows, categories);
     assert.deepEqual(
       shelf.map((item) => [item.defaultCode, item.shelf, item.listPriceZar, item.category]),
       [
@@ -568,7 +543,7 @@ describe("shelf products from company 2", () => {
     assert.equal(shelfSpecFamily("checkout"), "");
   });
 
-  it("merges a priced Odoo card onto the shelf without a checkout", () => {
+  it("merges a priced card onto the shelf without a checkout", () => {
     const shelf = readSrc("./category-shelf.ts");
     const page = readSrc("../components/category-shelf-page.tsx");
     assert.match(shelf, /export function mergeShelfCards/);

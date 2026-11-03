@@ -13,19 +13,16 @@ import {
   shapePublicUsaPriceItems as shapePublic,
   shapeUsaLivePrices as shapeRows,
   shelfKindForCategory as shelfKind,
-  shelfProductsFromOdoo as shelfProducts,
+  shelfProductsFromRows as shelfProducts,
   shelfSpecFamily as shelfFamily,
   usaProductShells as shells,
   withShelfLabels as shelfLabels,
   SHELF_KINDS as KINDS,
-  SHELF_PRODUCT_FIELDS as SHELF_FIELDS,
   USA_LIVE_CURRENCY as CURRENCY,
-  USA_TILE_PRICE_FIELDS as FIELDS,
 } from "./usa-live-prices.mjs";
 
 export const USA_LIVE_CURRENCY = CURRENCY;
 export const CN_PRICE_COMPANY_ID = COMPANY;
-export const USA_TILE_PRICE_FIELDS = FIELDS as readonly string[];
 
 export type UsaSellableTile = {
   brandSlug: string;
@@ -83,7 +80,6 @@ export function publicUsaPriceFailure() {
 }
 
 export const SHELF_KINDS = KINDS as readonly string[];
-export const SHELF_PRODUCT_FIELDS = SHELF_FIELDS as readonly string[];
 
 export type ShelfKind = "actions" | "barrels" | "barreled-actions" | "optics" | "suppressors" | "triggers";
 
@@ -101,7 +97,7 @@ export function shelfSpecFamily(value: unknown): string {
   return shelfFamily(value) as string;
 }
 
-export function shelfProductsFromOdoo(rows: unknown, categories?: unknown): ShelfProduct[] {
+export function shelfProductsFromRows(rows: unknown, categories?: unknown): ShelfProduct[] {
   return shelfProducts(rows, categories) as ShelfProduct[];
 }
 

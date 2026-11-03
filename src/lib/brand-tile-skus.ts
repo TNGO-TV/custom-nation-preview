@@ -13,12 +13,12 @@ import {
 export type BrandTileSku = {
   brandSlug: string;
   label: string;
-  /** Odoo product.product name (company 2). Sent as the quote line name. */
+  /** Product name (company 2). Sent as the quote line name. */
   name: string;
   defaultCode: string | null;
   productId: number | null;
   image?: string;
-  status?: "NO_ODOO_SKU";
+  status?: "NO_SKU";
 };
 
 export type CanonicalBrandTileLine = { name: string; code: string; qty: number };

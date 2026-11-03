@@ -16,11 +16,10 @@ import { mutateWorkspace, readStaffWorkspace } from "../workspace-store";
 import { WorkspaceConflictError } from "../workspace-row";
 import { handleQuoteApi } from "../quote-api";
 import { handleClientAuthApi } from "../client-auth-api";
-import { handleCrmApi } from "../crm-api";
-import { handleMatrixApi } from "../matrix-api";
 import { handleUsaPricesApi } from "../usa-prices-api";
 import { handleUsaSearchApi, handleUsaSetupApi } from "../usa-search-api";
 import { handleGoCustomPricesApi } from "../go-custom-api";
+import { handlePricesApi } from "../prices-api";
 import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
@@ -197,7 +196,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       return handleQuoteApi(env.DB, request, staffUser(request, authEnv));
     }
     if (path === "/api/usa/prices") {
-      return handleUsaPricesApi(request);
+      return handleUsaPricesApi(request, env.DB);
     }
     if (path === "/api/usa/search") {
       return handleUsaSearchApi(request, env.DB, env);
@@ -206,7 +205,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       return handleUsaSetupApi(request, env.DB, env);
     }
     if (path === "/api/go-custom/prices") {
-      return handleGoCustomPricesApi(request);
+      return handleGoCustomPricesApi(request, env.DB);
+    }
+    if (path === "/api/prices") {
+      return handlePricesApi(env.DB, request, staffUser(request, authEnv));
     }
     {
       const landed = await handleLandedCostApi(path, request, staffUser(request, authEnv), env.DB);
@@ -215,14 +217,6 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     {
       const newsletter = await handleNewsletterApi(request, env.DB);
       if (newsletter) return newsletter;
-    }
-    {
-      const crm = await handleCrmApi(path, request, staffUser(request, authEnv));
-      if (crm) return crm;
-    }
-    {
-      const matrix = await handleMatrixApi(path, request, staffUser(request, authEnv));
-      if (matrix) return matrix;
     }
   } catch (error) {
     if (error instanceof CmsError)

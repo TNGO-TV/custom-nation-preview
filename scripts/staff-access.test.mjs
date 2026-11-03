@@ -32,20 +32,15 @@ test('staff session check is true only for a signed staff cookie', async () => {
 });
 
 test('anonymous query parameters cannot grant staff or expose documents',async()=>{
-  for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect','/api/crm/partners','/api/crm/opportunities','/api/crm/activities','/api/crm/invoice-after-accept']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
+  for(const path of ['/api/content','/api/workspace?view=staff','/api/workspace?staff=true','/api/workspace?document=test','/api/workspace?email=editor@example.com','/api/quickbooks/connect','/api/prices']) assert.equal((await accessResponse(req(path),{env})).status,401,path);
   const response=await accessResponse(req('/operations'),{env});assert.equal(response.status,303);assert.equal(response.headers.get('location'),'/auth/staff');
 });
-test('crm health and crm records stay staff-only', async () => {
-  assert.equal((await accessResponse(req('/api/crm/health'), { env })).status, 401);
-  assert.equal(await accessResponse(signed('/api/crm/health'), { env }), null);
-  for (const path of ['/api/crm/partners', '/api/crm/opportunities', '/api/crm/activities']) {
-    assert.equal((await accessResponse(req(path), { env })).status, 401, path);
-    assert.equal(await accessResponse(signed(path), { env }), null, path);
-  }
-  const invoice = { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } };
-  assert.equal((await accessResponse(req('/api/crm/invoice-after-accept', invoice), { env })).status, 401);
-  assert.equal(await accessResponse(signed('/api/crm/invoice-after-accept', invoice), { env }), null);
-  assert.equal((await accessResponse(signed('/api/crm/invoice-after-accept', { method: 'POST', headers: { origin: 'https://attacker.example' } }), { env })).status, 403);
+test('the price list stays staff-only and POSTs need our origin', async () => {
+  assert.equal((await accessResponse(req('/api/prices'), { env })).status, 401);
+  assert.equal(await accessResponse(signed('/api/prices'), { env }), null);
+  const post = { method: 'POST', headers: { origin: env.CUSTOM_NATION_PUBLIC_ORIGIN } };
+  assert.equal(await accessResponse(signed('/api/prices', post), { env }), null);
+  assert.equal((await accessResponse(signed('/api/prices', { method: 'POST', headers: { origin: 'https://attacker.example' } }), { env })).status, 403);
 });
 
 test('anonymous rifle quote catalogue and submit pass the staff gate', async () => {

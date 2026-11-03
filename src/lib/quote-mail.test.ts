@@ -53,7 +53,7 @@ describe("staff quote email", () => {
   });
 
   it("gives staff a reply-to-client button, WhatsApp and Operations, and keeps the note's line breaks", () => {
-    const mail = staffQuoteEmail(quote, ["Odoo note"]);
+    const mail = staffQuoteEmail(quote, ["Staff note"]);
     assert.equal(mail.subject, "New quote request 75701FF4 from Test Client");
     assert.match(mail.html, /href="mailto:client@example\.com\?subject=Your%20Custom%20Nation%20quote%2075701FF4"/);
     assert.match(mail.html, /https:\/\/wa\.me\/27820000000/);
@@ -62,7 +62,7 @@ describe("staff quote email", () => {
     assert.match(mail.html, /Coup de Grâce/);
     assert.match(mail.text, /Bolt face:\s+\.473 308/);
     assert.match(mail.text, /Phone:\s+\+27820000000/);
-    assert.match(mail.text, /Odoo note/);
+    assert.match(mail.text, /Staff note/);
     assert.doesNotMatch(mail.html, /<script/i);
   });
 

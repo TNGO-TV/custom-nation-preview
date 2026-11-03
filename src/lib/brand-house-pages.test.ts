@@ -77,7 +77,7 @@ describe("CN M15: brand pages house redesign", () => {
   });
 });
 
-describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
+describe("Ops configurator, prices, sale shell, and brand product slots", () => {
   it("leaves Coming Soon off and never redirects /, /sale or /news", () => {
     assert.equal(COMING_SOON_ONLY, false);
     assert.match(readSrc("./coming-soon-gate.ts"), /export const COMING_SOON_ONLY = false/);
@@ -86,13 +86,14 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.equal(comingSoonShouldRedirect("/news"), false);
   });
 
-  it("adds Configurator and CRM as Ops tabs without configurator placeholder chrome", () => {
+  it("adds Configurator and Prices as Ops tabs without configurator placeholder chrome", () => {
     const shell = readSrc("../components/portal-shell.tsx");
     const ops = readSrc("../routes/operations.tsx");
     assert.match(shell, /label: "Configurator"/);
-    assert.match(shell, /label: "CRM"/);
+    assert.match(shell, /label: "Prices"/);
     assert.match(ops, /tab === "configurator" && <ConfiguratorTab \/>/);
-    assert.match(ops, /tab === "crm"/);
+    assert.match(ops, /tab === "prices"/);
+    assert.doesNotMatch(`${shell}\n${ops}`, /odoo|crm/i);
     assert.match(ops, /cpq-frame/);
     assert.match(ops, /CONFIGURE THE RIFLE/);
     const cpq = readSrc("../components/cpq-shell.tsx");
@@ -105,25 +106,9 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
     assert.match(sale, /Configure the rifle/);
     assert.doesNotMatch(sale, /Photography and descriptions follow/);
     assert.doesNotMatch(sale, /\[PLACEHOLDER/);
-    const crm = readSrc("../components/crm-shell.tsx");
-    assert.doesNotMatch(crm, /\[PLACEHOLDER/);
-    assert.match(crm, /Client records from Odoo are not available right now/);
-    assert.match(crm, /Opportunities from Odoo are not available right now/);
-    assert.match(crm, /Activities from Odoo are not available right now/);
-    const lists = readSrc("./crm-lists.ts");
-    assert.match(crm, /listCnCrmPartners/);
-    assert.match(crm, /listCnCrmOpportunities/);
-    assert.match(crm, /listCnCrmActivities/);
-    assert.match(crm, /\/api\/crm\/health/);
-    assert.match(lists, /export function listCnCrmPartners/);
-    assert.match(lists, /export function listCnCrmOpportunities/);
-    assert.match(lists, /export function listCnCrmActivities/);
-    assert.match(lists, /\/api\/crm\/partners\?/);
-    assert.match(lists, /\/api\/crm\/opportunities\?/);
-    assert.match(lists, /\/api\/crm\/activities\?/);
-    assert.match(readSrc("../../scripts/crm-api.mjs"), /\/api\/crm\/invoice-after-accept/);
-    assert.match(crm, /Custom Nation/);
-    assert.doesNotMatch(`${cpq}\n${crm}\n${readSrc("../routes/sale.tsx")}\n${readSrc("../../scripts/crm-api.mjs")}`, /odoo\.com|workers\.dev/);
+    const prices = readSrc("../components/prices-tab.tsx");
+    assert.match(prices, /\/api\/prices/);
+    assert.doesNotMatch(`${cpq}\n${prices}\n${sale}`, /odoo|workers\.dev|standard_price/i);
     assert.doesNotMatch(`${cpq}\n${sale}`, /mission\s*first|missionfirst|\bmft\b/i);
   });
 
@@ -178,7 +163,7 @@ describe("Ops configurator, CRM, sale shell, and brand product slots", () => {
       "CN-IB-ULTIMATUMDEADLINEGEN2SHORTACTIONRIGHT223",
     );
     assert.equal(brandTileForSlug("voere")?.defaultCode, null);
-    assert.equal(brandTileForSlug("voere")?.status, "NO_ODOO_SKU");
+    assert.equal(brandTileForSlug("voere")?.status, "NO_SKU");
     for (const slug of slugs) {
       if (slug === "voere") continue;
       assert.ok(brandTileForSlug(slug)?.defaultCode, slug);

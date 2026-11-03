@@ -9,7 +9,7 @@ Do not put the API token in git, logs, or this file.
 - USA purchase-order mail To: `accounts@customnation.co.za` only.
 - Other `email.*` jobs (client quotes, invoices, order-confirmed) stay blocked: "Email delivery is not connected yet."
 - WhatsApp / SMS unchanged. Coming Soon unchanged. No card charges.
-- Odoo From stays `sales@customnation.co.za`. This Worker sender is not that mailbox.
+- Since 3 Nov 2026 Odoo is removed: every site email goes through this Hostinger mailbox only. Replies go to `sales@customnation.co.za`.
 
 `ops/journey-usa-steps-20261003` records a purchase order and does **not** enqueue `email.usa-po` (it says record only). After that branch merges, enqueue `email.usa-po` with `{ to: "accounts@customnation.co.za", purchaseOrder, journey, client, email, phone, city, build }` and do not tell the client the mail was sent until `process-outbox` marks the job `done`. Local preview `send-purchase-order` already enqueues that job.
 

@@ -1,7 +1,7 @@
 /**
  * SA–USA product search. One public endpoint that asks two places at once:
  *  - RIG (Tervory AI) — the partner search engine; its public key is a shop key, not a secret.
- *  - Custom Nation's own sellable catalogue (the /api/usa/prices read: Odoo list prices in ZAR).
+ *  - Custom Nation's own sellable catalogue (the /api/usa/prices read: D1 prices in ZAR).
  * Results carry one rand figure at most and never a cost, a duty or a formula.
  */
 import { handleUsaPricesApi } from "./usa-prices-api";
@@ -103,10 +103,10 @@ async function searchRig(q: string, env: RigEnv): Promise<{ results: UsaSearchRe
 
 let catalogueCache: { at: number; items: unknown[] } | null = null;
 
-async function cnCatalogue(request: Request): Promise<unknown[]> {
+async function cnCatalogue(request: Request, db: D1Database): Promise<unknown[]> {
   if (catalogueCache && Date.now() - catalogueCache.at < CATALOGUE_TTL_MS) return catalogueCache.items;
   try {
-    const response = await handleUsaPricesApi(new Request(new URL("/api/usa/prices", request.url), { method: "GET" }));
+    const response = await handleUsaPricesApi(new Request(new URL("/api/usa/prices", request.url), { method: "GET" }), db);
     const body = (await response.json()) as { ok?: boolean; items?: unknown[] };
     const items = body && body.ok && Array.isArray(body.items) ? body.items : [];
     catalogueCache = { at: Date.now(), items };
@@ -144,7 +144,7 @@ export async function handleUsaSearchApi(request: Request, db: D1Database, env: 
   const q = text(new URL(request.url).searchParams.get("q")).slice(0, 80);
   if (q.length < 2) return json(400, { ok: false, error: "Type at least two characters." });
 
-  const [rig, catalogue, toZar] = await Promise.all([searchRig(q, env), cnCatalogue(request), landedConverter(db)]);
+  const [rig, catalogue, toZar] = await Promise.all([searchRig(q, env), cnCatalogue(request, db), landedConverter(db)]);
   applyLandedPricing(rig.results, toZar);
   const cn = searchCnCatalogue(q, catalogue) as UsaSearchResult[];
   const results = mergeUsaSearch(cn, rig.results) as UsaSearchResult[];

@@ -73,8 +73,8 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     assert.match(gate, /export const NEWSLETTER_SIGNUP_AVAILABLE = true/);
     assert.match(gate, /export const COMING_SOON_ONLY = false/);
     const worker = readSrc("../../server/newsletter-api.ts");
-    assert.match(worker, /findOrCreateCnPartner/);
-    assert.match(worker, /odooConfigured/);
+    assert.match(worker, /cn_newsletter_signups/);
+    assert.doesNotMatch(worker, /odoo/i);
     assert.match(worker, /\/api\/newsletter/);
   });
 

@@ -42,7 +42,7 @@ export function usaPoMessage(payload) {
     source.phone ? `Phone: ${source.phone}` : "",
     source.city ? `City: ${source.city}` : "",
     source.build ? `Build: ${source.build}` : "",
-    "Odoo correspondence stays on sales@customnation.co.za. This mailbox is the Worker sender until a customnation.co.za mailbox is on the Hostinger token.",
+    "Replies about this order go to sales@customnation.co.za. This mailbox is the Worker sender until a customnation.co.za mailbox is on the Hostinger token.",
   ].filter(Boolean);
   return { subject, text: lines.join("\n") };
 }

@@ -5,7 +5,7 @@ import { PortalShell } from "@/components/portal-shell";
 import { QuoteItems } from "@/components/quote-items";
 import { ContentManager } from "@/components/content-manager";
 import { CpqShell } from "@/components/cpq-shell";
-import { CrmShell } from "@/components/crm-shell";
+import { PricesTab } from "@/components/prices-tab";
 import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf, timeLabel } from "@/lib/workspace";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
@@ -14,7 +14,7 @@ const OPS_TABS = new Set([
   "content",
   "quotes",
   "configurator",
-  "crm",
+  "prices",
   "deliveries",
   "documents",
   "clients",
@@ -77,7 +77,7 @@ function OperationsPage() {
     content: "YOUR WEBSITE CONTENT.",
     quotes: "RIFLE QUOTE REQUESTS.",
     configurator: "CONFIGURE THE RIFLE.",
-    crm: "CUSTOM NATION CRM.",
+    prices: "WHAT CLIENTS PAY.",
     deliveries: "KEEP THE JOURNEY CLEAR.",
     documents: "A RECORD OF EVERY DETAIL.",
     clients: "PERSONAL CONNECTIONS.",
@@ -129,12 +129,12 @@ function OperationsPage() {
         </div>
       </div>
       {notice ? <div className="notice success">{notice}</div> : null}
-      {error && tab !== "content" && tab !== "configurator" && tab !== "crm" ? <div className="notice error" role="alert">{error}</div> : null}
+      {error && tab !== "content" && tab !== "configurator" ? <div className="notice error" role="alert">{error}</div> : null}
       {tab === "overview" && <OverviewTab data={data} onTab={setTab} workspaceError={error} />}
       {tab === "content" && <ContentManager />}
       {tab === "quotes" && <QuotesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "configurator" && <ConfiguratorTab />}
-      {tab === "crm" && <CrmShell />}
+      {tab === "prices" && <PricesTab setNotice={setNotice} setError={setError} />}
       {tab === "deliveries" && <DeliveriesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "documents" && <DocumentsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "clients" && <ClientsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
@@ -209,7 +209,7 @@ function QuotesTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
   return (
     <>
       <div className="notice" style={{ marginBottom: 25 }}>
-        A request is not an order. Enter the amount in rand, then use <strong>Send to Odoo</strong> to create the sales quotation. Leave the amount at 0 if the price is still to follow.
+        A request is not an order. Enter the amount in rand, then use <strong>Mark quoted</strong> so the client can accept it in their client space. Leave the amount at 0 if the price is still to follow.
       </div>
       {quotes.length ? (
         <div className="staff-list">
@@ -282,7 +282,6 @@ function QuoteRow({
         <small style={{ display: "block", marginTop: 4 }}>Quote {String(quote.id).slice(0, 8).toUpperCase()}</small>
       </span>
       <span className="badge">{quote.status}</span>
-      {quote.odoo_sale_order_id || quote.books_sale_order_id ? <span className="badge warm">Sent to Odoo</span> : null}
       <strong>{quote.total_cents > 0 ? money(quote.total_cents) : "Price to follow"}</strong>
       <div style={{ flex: "1 1 100%" }}>
         {items.length || quote.build_json ? <QuoteItems quote={quote} /> : <small>Configuration saved</small>}
@@ -319,53 +318,6 @@ function QuoteRow({
             <option value="closed">closed</option>
           </select>
         </label>
-        {quote.status === "new" || quote.status === "reviewing" || quote.status === "quoted" ? (
-          quote.odoo_sale_order_id || quote.books_sale_order_id ? (
-            <button className="button outline small" type="button" disabled title={`Odoo quotation #${quote.odoo_sale_order_id || quote.books_sale_order_id}`}>
-              Sent to Odoo · #{quote.odoo_sale_order_id || quote.books_sale_order_id}
-            </button>
-          ) : (
-            <button
-              className="button red small"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                void (async () => {
-                  setBusy(true);
-                  try {
-                    const response = await fetch("/api/quote", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({
-                        action: "send-to-odoo",
-                        id: quote.id,
-                        totalCents: Math.round(Number(amount || 0) * 100),
-                        markSent: false,
-                      }),
-                    });
-                    const body = await response.json();
-                    if (!response.ok) throw new Error(body.error || "Send to Odoo failed.");
-                    await reload();
-                    const id = body.odoo?.saleOrderId;
-                    setNotice(
-                      id
-                        ? `Sent to Odoo — quotation #${id}`
-                        : body.alreadySent
-                          ? "Already sent to Odoo."
-                          : "Sent to Odoo.",
-                    );
-                  } catch (err) {
-                    setError((err as Error).message);
-                  } finally {
-                    setBusy(false);
-                  }
-                })();
-              }}
-            >
-              Send to Odoo
-            </button>
-          )
-        ) : null}
         {quote.status === "new" || quote.status === "reviewing" ? (
           <button className="button outline small" type="button" disabled={busy} onClick={() => void setStatus("quoted", Math.round(Number(amount || 0) * 100))}>
             Mark quoted
@@ -756,7 +708,6 @@ function ClientsTab({ data, reload, setNotice, setError, busy, setBusy }: any) {
 function outboxJobLabel(job: any) {
   const type = String(job?.type || "");
   if (type === "email.usa-po") return `USA purchase order ${job.payload?.purchaseOrder || ""}`.trim();
-  if (type.startsWith("odoo.")) return "Odoo quotation";
   if (type.startsWith("quickbooks")) return "Accounting job";
   if (type.startsWith("email.")) return "Email";
   if (type.startsWith("whatsapp.") || type.startsWith("sms.")) return "Message";
@@ -769,13 +720,10 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
     autoOpenJourneyOnPayment: data?.automation?.autoOpenJourneyOnPayment ?? true,
     autoPaperworkOnPayment: data?.automation?.autoPaperworkOnPayment ?? true,
     autoPublishQuoteDocument: data?.automation?.autoPublishQuoteDocument ?? true,
-    // Legacy queue flag kept in workspace storage; UI is Odoo Send.
-    autoQueueOdoo: data?.automation?.autoQueueOdoo ?? data?.automation?.autoQueueQuickBooks ?? false,
     invoiceOnAccepted: data?.automation?.invoiceOnAccepted ?? true,
     invoiceSkipZero: data?.automation?.invoiceSkipZero ?? true,
     invoiceTaxPercent: data?.automation?.invoiceTaxPercent ?? 0,
     invoiceDueDays: data?.automation?.invoiceDueDays ?? 0,
-    invoiceQueueOdoo: data?.automation?.invoiceQueueOdoo ?? data?.automation?.invoiceQueueQuickBooks ?? false,
     invoiceQueueEmail: data?.automation?.invoiceQueueEmail ?? true,
     notifyUsaOnPaid: data?.automation?.notifyUsaOnPaid ?? true,
     usaEmails: data?.automation?.usaEmails ?? "",
@@ -790,12 +738,10 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
         autoOpenJourneyOnPayment: a.autoOpenJourneyOnPayment ?? true,
         autoPaperworkOnPayment: a.autoPaperworkOnPayment ?? true,
         autoPublishQuoteDocument: a.autoPublishQuoteDocument ?? true,
-        autoQueueOdoo: a.autoQueueOdoo ?? a.autoQueueQuickBooks ?? false,
         invoiceOnAccepted: a.invoiceOnAccepted ?? true,
         invoiceSkipZero: a.invoiceSkipZero ?? true,
         invoiceTaxPercent: a.invoiceTaxPercent ?? 0,
         invoiceDueDays: a.invoiceDueDays ?? 0,
-        invoiceQueueOdoo: a.invoiceQueueOdoo ?? a.invoiceQueueQuickBooks ?? false,
         invoiceQueueEmail: a.invoiceQueueEmail ?? true,
         notifyUsaOnPaid: a.notifyUsaOnPaid ?? true,
         usaEmails: a.usaEmails ?? "",
@@ -823,28 +769,21 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
         <div className="eyebrow">AUTOMATIONS</div>
         <h3 style={{ marginTop: 12 }}>What runs on its own</h3>
         <ul className="field-help" style={{ lineHeight: 1.7, paddingLeft: 18, marginTop: 12 }}>
-          <li><strong>Website enquiry</strong> → Odoo CRM lead + email to the sales inbox.</li>
-          <li><strong>Newsletter sign-up</strong> → Odoo contact on the “Custom Nation Newsletter” list (Email Marketing).</li>
-          <li><strong>New client verified</strong> → Odoo contact + email to the sales inbox.</li>
-          <li><strong>Quote request</strong> → email to the sales inbox + confirmation email to the client.</li>
+          <li><strong>Website enquiry</strong> → email to the sales inbox + Slack #cn-quotes.</li>
+          <li><strong>Newsletter sign-up</strong> → saved to the newsletter list here + email to the sales inbox.</li>
+          <li><strong>New client verified</strong> → saved under Clients + email to the sign-ups inbox.</li>
+          <li><strong>Quote request</strong> → email to the sales inbox + Slack #cn-quotes + confirmation email to the client.</li>
           <li><strong>Quote marked “quoted”</strong> → client emailed (and WhatsApp’d when configured) that it’s ready to accept.</li>
-          <li><strong>Client accepts</strong> → Odoo invoice (rules below) + journey opened + sales inbox emailed.</li>
+          <li><strong>Client accepts</strong> → invoice in their client space (rules below) + journey opened + sales inbox emailed + Slack #cn-quotes.</li>
           <li><strong>Client message</strong> → sales inbox emailed. <strong>Staff reply</strong> → client emailed.</li>
         </ul>
         <p className="field-help" style={{ marginTop: 14 }}>
           Email quote notices: {data?.mailConfigured ? "on" : "off"}
           {" · "}
           WhatsApp quote notices: {data?.whatsappQuoteConfigured ? "on" : "off"}
+          {" · "}
+          Slack #cn-quotes alerts: {data?.slackQuotesConfigured ? "on" : "off"}
         </p>
-        <label className="checkbox-label full" style={{ marginTop: 16 }}>
-          <input
-            type="checkbox"
-            checked={!!auto.autoQueueOdoo}
-            disabled={busy}
-            onChange={(e) => void saveAuto({ ...auto, autoQueueOdoo: e.target.checked }, "Automation saved.")}
-          />
-          Create the Odoo quotation and CRM opportunity as soon as a quote request arrives
-        </label>
         <label className="checkbox-label full">
           <input
             type="checkbox"
@@ -857,17 +796,42 @@ function SettingsTab({ data, reload, setNotice, setError, busy, setBusy }: any) 
       </section>
       <section className="settings-panel">
         <div className="eyebrow">INVOICES</div>
-        <h3 style={{ marginTop: 12 }}>When an Odoo invoice is created</h3>
-        <p>Invoices are never created from a raw quote — only when the quote is accepted, after Send to Odoo.</p>
+        <h3 style={{ marginTop: 12 }}>When an invoice is created</h3>
+        <p>Invoices are never created from a raw quote — only when the quote is accepted. The invoice appears in the client’s Documents.</p>
         <label className="checkbox-label full">
           <input type="checkbox" checked={auto.invoiceOnAccepted} disabled={busy} onChange={(e) => void saveAuto({ ...auto, invoiceOnAccepted: e.target.checked }, "Invoice rules saved.")} />
-          Create the invoice in Odoo when the quote is accepted
+          Create the invoice when the quote is accepted
         </label>
         <label className="checkbox-label full">
           <input type="checkbox" checked={auto.invoiceSkipZero} disabled={busy} onChange={(e) => void saveAuto({ ...auto, invoiceSkipZero: e.target.checked }, "Invoice rules saved.")} />
           Don’t invoice R0.00 totals (price still pending)
         </label>
-        <p className="field-help full">Tax, due dates and the invoice email come from Odoo (product taxes, payment terms and the invoice template).</p>
+        <label className="field">
+          Tax added to the invoice · %
+          <input
+            inputMode="decimal"
+            defaultValue={String(auto.invoiceTaxPercent ?? 0)}
+            key={`tax-${auto.invoiceTaxPercent}`}
+            disabled={busy}
+            onBlur={(e) => {
+              const value = Math.max(0, Number(e.target.value) || 0);
+              if (value !== Number(auto.invoiceTaxPercent || 0)) void saveAuto({ ...auto, invoiceTaxPercent: value }, "Invoice rules saved.");
+            }}
+          />
+        </label>
+        <label className="field">
+          Payment due after · days (0 = no due date)
+          <input
+            inputMode="numeric"
+            defaultValue={String(auto.invoiceDueDays ?? 0)}
+            key={`due-${auto.invoiceDueDays}`}
+            disabled={busy}
+            onBlur={(e) => {
+              const value = Math.max(0, Math.round(Number(e.target.value) || 0));
+              if (value !== Number(auto.invoiceDueDays || 0)) void saveAuto({ ...auto, invoiceDueDays: value }, "Invoice rules saved.");
+            }}
+          />
+        </label>
       </section>
       <section className="settings-panel" style={{ marginTop: 25 }}>
         <div className="eyebrow">QUEUE</div>

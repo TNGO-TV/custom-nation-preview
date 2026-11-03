@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { GO_CUSTOM_CARDS, cardQuoteRequest, cardsFor, fieldOptions, formatRand, missingChoices } from "./go-custom-cards.ts";
 import { cardFromPrice, priceRulesFor, type PriceRule } from "./go-custom-price.ts";
 import { quoteSections } from "./quote-mail.ts";
-import { buildPartQueries } from "./odoo-build-match.ts";
 
 const catalogue = [
   { name: "Ultimatum HMB — Long Action - .308 - Tactical - Matte", list_price: 19925 },
@@ -40,7 +39,7 @@ describe("Go Custom cards", () => {
     assert.equal(formatRand(39398), "R 39 398");
   });
 
-  it("asks for every option and sends a labelled build that Odoo can match part by part", () => {
+  it("asks for every option and sends a labelled build staff can read part by part", () => {
     const c = card("hmb-ibi-diamond");
     assert.ok(missingChoices(c, {}).includes("Bolt face"));
     const sel = { actionLength: "Short", actionHand: "Right", actionBoltFace: ".480 308", finish: "Black Nitride", barrelCalibre: "6.5 Creedmoor", barrelContour: 'MTU .93@26"', barrelLength: '26"', twist: "1/8", barrelThread: "5/8-24 thread", barrelFluting: "Spiral", triggerStage: "Single stage", triggerShoe: "Flat" };
@@ -54,7 +53,7 @@ describe("Go Custom cards", () => {
     assert.match(body.message, /Action finish: Black Nitride[\s\S]*Note: Left-handed/);
     const sections = quoteSections({ line_items_json: JSON.stringify(body.lines), build_json: JSON.stringify(body.build) });
     assert.deepEqual(sections.map((s) => s.title), ["Action", "Barrel", "Trigger"]);
-    assert.equal(buildPartQueries(body.build).length, 3);
+    assert.ok(body.build?.actionBrand && body.build?.barrelBrand && body.build?.triggerBrand);
   });
 
   it("specials map the chosen trigger; parts with no builder match (Proof Research) send labelled lines only", () => {

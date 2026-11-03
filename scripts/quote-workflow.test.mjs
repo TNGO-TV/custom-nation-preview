@@ -23,7 +23,8 @@ const shopper = {
 
 let outbox = [];
 let waOutbox = [];
-let odooCalls = [];
+let slackPosts = [];
+const SLACK_HOOK = "https://hooks.slack.com/services/TTEST/BTEST/test-only";
 const realFetch = globalThis.fetch;
 
 globalThis.fetch = async (url, init = {}) => {
@@ -36,15 +37,9 @@ globalThis.fetch = async (url, init = {}) => {
     waOutbox.push(JSON.parse(String(init.body || "{}")));
     return Response.json({ messages: [{ id: "wamid.test" }] });
   }
-  if (target.startsWith("https://tngo-tv.odoo.com/json/2/")) {
-    const path = target.slice("https://tngo-tv.odoo.com/json/2/".length);
-    const [model, method] = path.split("/");
-    const body = JSON.parse(String(init.body || "{}"));
-    odooCalls.push({ model, method, body });
-    if (body.context?.allowed_company_ids?.length !== 1 || body.context.allowed_company_ids[0] !== 2) {
-      return Response.json({ error: "company" }, { status: 400 });
-    }
-    return Response.json(odooResult(model, method, body));
+  if (target === SLACK_HOOK) {
+    slackPosts.push(JSON.parse(String(init.body || "{}")));
+    return new Response("ok", { status: 200 });
   }
   throw new Error(`Unexpected network call in test: ${target}`);
 };
@@ -52,52 +47,6 @@ globalThis.fetch = async (url, init = {}) => {
 after(() => {
   globalThis.fetch = realFetch;
 });
-
-function odooResult(model, method, body) {
-  if (model === "res.company" && method === "read") return [{ id: 2, name: "Custom Nation" }];
-  if (model === "res.partner.category" && method === "search_read") return [{ id: 9 }];
-  if (model === "res.partner" && method === "search_read") return [];
-  if (model === "res.partner" && method === "create") {
-    assert.equal(body.vals_list[0].company_id, 2);
-    return [42];
-  }
-  if (model === "product.product" && method === "search_read") return [];
-  if (model === "product.template" && method === "search_read") return [];
-  if (model === "sale.order" && method === "create") {
-    assert.equal(body.vals_list[0].company_id, 2);
-    assert.match(String(body.vals_list[0].note || ""), /TEST QUOTE DO NOT PROCESS/);
-    return [9001];
-  }
-  if (model === "sale.order" && method === "read") return [{ id: 9001, company_id: [2, "Custom Nation"], state: "draft" }];
-  if (model === "sale.order" && method === "fields_get") return { opportunity_id: { type: "many2one" }, company_id: { type: "many2one" } };
-  if (model === "sale.order" && method === "write") return true;
-  if (model === "sale.order.line" && method === "search_read") return [];
-  if (model === "crm.lead" && method === "fields_get") return { type: { type: "selection" }, company_id: { type: "many2one" } };
-  if (model === "crm.lead" && method === "search_read") return [];
-  if (model === "crm.lead" && method === "create") {
-    assert.equal(body.vals_list[0].company_id, 2);
-    assert.equal(body.vals_list[0].type, "opportunity");
-    return [77];
-  }
-  if (model === "crm.lead" && method === "read") return [{ id: 77, company_id: [2, "Custom Nation"] }];
-  if (model === "mail.activity.type" && method === "search_read") return [{ id: 1, name: "To-Do", category: "default" }];
-  if (model === "mail.activity" && method === "fields_get") return { company_id: { type: "many2one" } };
-  if (model === "mail.activity" && method === "create") {
-    assert.equal(body.vals_list[0].company_id, 2);
-    return [5];
-  }
-  if (model === "mail.mail" && method === "create") {
-    outbox.push({
-      to: String(body.vals_list[0].email_to || ""),
-      subject: String(body.vals_list[0].subject || ""),
-      html: String(body.vals_list[0].body_html || ""),
-    });
-    return [11];
-  }
-  if (model === "mail.mail" && method === "send") return true;
-  if (model === "mail.mail" && method === "read") return [{ state: "sent" }];
-  throw new Error(`Unmocked Odoo ${model}/${method}`);
-}
 
 function configureWorker(extra = {}) {
   for (const key of Object.keys(workerEnv)) delete workerEnv[key];
@@ -139,11 +88,11 @@ describe("quote workflow", { concurrency: false }, () => {
   beforeEach(() => {
     outbox = [];
     waOutbox = [];
-    odooCalls = [];
+    slackPosts = [];
     configureWorker();
   });
 
-  test("a shopper total is ignored, mail goes out, and staff Send to Odoo opens company 2 then the quote is closed", async () => {
+  test("a shopper total is ignored, mail goes out, Slack stays quiet without its secret, and Odoo is gone", async () => {
     const db = await workspaceD1();
     const cookie = await signUp(db);
     outbox = [];
@@ -168,59 +117,67 @@ describe("quote workflow", { concurrency: false }, () => {
     assert.equal(stored.total_cents, 0);
     assert.equal(stored.status, "new");
     assert.match(stored.message, /TEST QUOTE DO NOT PROCESS/);
-    assert.equal(odooCalls.some((call) => call.model === "sale.order"), false);
     assert.ok(outbox.some((mail) => mail.subject.includes("New quote request") && mail.html.includes(MARKER)));
     assert.ok(outbox.some((mail) => String(mail.to).includes(shopper.email) && /received your quote request/i.test(mail.subject)));
     assert.equal(waOutbox.length, 0);
+    assert.equal(slackPosts.length, 0);
 
-    configureWorker({ CN_ODOO_API_KEY: "test-odoo-key" });
-    const sent = await handleQuoteApi(
-      db,
-      req("/api/quote", { method: "POST", body: { action: "send-to-odoo", id } }),
-      staff,
-    );
-    assert.equal(sent.status, 200, await sent.clone().text());
-    const payload = await sent.json();
-    assert.equal(payload.companyId, 2);
-    assert.equal(payload.saleOrderId, 9001);
-    assert.equal(payload.opportunityId, 77);
-    assert.equal(JSON.stringify(payload).includes("odoo.com"), false);
-    const sale = odooCalls.find((call) => call.model === "sale.order" && call.method === "create");
-    const lead = odooCalls.find((call) => call.model === "crm.lead" && call.method === "create");
-    assert.ok(sale);
-    assert.ok(lead);
-    assert.equal(workspaceSnapshot(db).quoteRequests.find((row) => row.id === id).odoo_sale_order_id, 9001);
+    const gone = await handleQuoteApi(db, req("/api/quote", { method: "POST", body: { action: "send-to-odoo", id } }), staff);
+    assert.equal(gone.status, 410);
 
     const closed = await handleQuoteApi(db, req("/api/quote", { method: "POST", body: { action: "deny", id } }), staff);
     assert.equal(closed.status, 200, await closed.clone().text());
     assert.equal(workspaceSnapshot(db).quoteRequests.find((row) => row.id === id).status, "closed");
   });
 
-  test("automatic Send to Odoo follows the same company 2 quotation when the switch is on", async () => {
+  test("with the Slack secret set, a new quote and a client accept each post once to #cn-quotes", async () => {
     const db = await workspaceD1();
-    await mutateWorkspace(db, staff, { action: "save-automation", autoQueueOdoo: true, autoPublishQuoteDocument: false });
-    configureWorker({ CN_ODOO_API_KEY: "test-odoo-key" });
+    configureWorker({
+      AUTH_SECRET: SECRET,
+      HOSTINGER_AGENTIC_EMAIL_API_KEY: "test-token",
+      HOSTINGER_MAILBOX_RESOURCE_ID: "mailbox-1",
+      CN_STAFF_NOTIFY_TO: "sales@example.test",
+      CN_SLACK_QUOTES_WEBHOOK: SLACK_HOOK,
+    });
+    await mutateWorkspace(db, staff, { action: "save-automation", autoPublishQuoteDocument: false, invoiceTaxPercent: 15, invoiceDueDays: 7 });
     const cookie = await signUp(db);
-    odooCalls = [];
+    slackPosts = [];
     const created = await handleQuoteApi(
       db,
-      req("/api/quote", {
-        method: "POST",
-        cookie,
-        body: { lines: [{ name: "Auto TEST QUOTE DO NOT PROCESS", qty: 1 }], message: MARKER },
-      }),
+      req("/api/quote", { method: "POST", cookie, body: { lines: [{ name: "Slack TEST QUOTE DO NOT PROCESS", qty: 1 }], message: MARKER } }),
       null,
     );
     assert.equal(created.status, 200, await created.clone().text());
     const { id } = await created.json();
-    assert.ok(odooCalls.some((call) => call.model === "sale.order" && call.method === "create"));
-    assert.ok(odooCalls.some((call) => call.model === "crm.lead" && call.method === "create"));
-    const row = workspaceSnapshot(db).quoteRequests.find((item) => item.id === id);
-    assert.equal(row.odoo_sale_order_id, 9001);
-    assert.equal(row.books_opportunity_id, 77);
-    const closed = await handleQuoteApi(db, req("/api/quote", { method: "POST", body: { action: "deny", id } }), staff);
-    assert.equal(closed.status, 200);
-    assert.equal(workspaceSnapshot(db).quoteRequests.find((item) => item.id === id).status, "closed");
+    assert.equal(slackPosts.length, 1);
+    assert.match(slackPosts[0].text, /New quote request/);
+    assert.match(slackPosts[0].text, /Slack TEST QUOTE DO NOT PROCESS/);
+    assert.doesNotMatch(JSON.stringify(slackPosts[0]), /hooks\.slack\.com/);
+
+    const quoted = await handleQuoteApi(db, req("/api/quote", { method: "POST", body: { action: "update-status", id, status: "quoted", totalCents: 100000 } }), staff);
+    assert.equal(quoted.status, 200);
+    slackPosts = [];
+    outbox = [];
+    const accepted = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id } }), null);
+    assert.equal(accepted.status, 200, await accepted.clone().text());
+    const payload = await accepted.json();
+    assert.equal(payload.accepted, true);
+    assert.equal(payload.invoiceNumber, `INV-${id.slice(0, 8).toUpperCase()}`);
+    assert.equal(slackPosts.length, 1);
+    assert.match(slackPosts[0].text, /accepted/);
+    const snap = workspaceSnapshot(db);
+    const invoice = snap.documents.find((doc) => doc.kind === "invoice" && doc.quote_id === id);
+    assert.equal(invoice.amount_cents, 100000);
+    assert.equal(invoice.tax_cents, 15000);
+    assert.ok(invoice.due_date);
+
+    // Accepting again changes nothing and posts nothing.
+    slackPosts = [];
+    const again = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id } }), null);
+    assert.equal(again.status, 200);
+    assert.equal((await again.json()).alreadyInvoiced, true);
+    assert.equal(slackPosts.length, 0);
+    assert.equal(workspaceSnapshot(db).documents.filter((doc) => doc.kind === "invoice").length, 1);
   });
 
   test("WhatsApp is the sign-in gate, not a quote notification", async () => {

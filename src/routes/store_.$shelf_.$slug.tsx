@@ -21,7 +21,8 @@ export const Route = createFileRoute("/store_/$shelf_/$slug")({
     let product = products.find((item) => item.slug === params.slug) ?? null;
     if (!product && deps.preview) product = await loadStoreDraft(params.slug);
     if (!product) throw notFound();
-    const shelf = storeShelf(product.shelf)!;
+    const shelf = storeShelf(product.shelf);
+    if (!shelf) throw notFound();
     if (product.shelf !== params.shelf) {
       throw redirect({
         to: "/store/$shelf/$slug",

@@ -20,7 +20,7 @@ export type PageSeo = { title: string; description: string };
 export const STORE_SEO: PageSeo = {
   title: "Store | Custom Nation",
   description:
-    "Rifles, actions, barrels, stocks, triggers, optics, mounts, suppressors and accessories from the brands Custom Nation carries in South Africa.",
+    "Chassis, stocks, actions, barrels, full rifles, optics, suppressors and accessories from the brands Custom Nation carries in South Africa.",
 };
 
 export function storeShelfSeo(shelf: { label: string }): PageSeo {

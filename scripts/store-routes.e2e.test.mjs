@@ -22,10 +22,18 @@ test("public: store pages and store APIs are 404", { skip }, async () => {
   assert.equal(await status("/api/store/admin"), 401);
 });
 
-test("staff: store pages 200, unknown shelf or product 404", { skip }, async () => {
+test("staff: store pages 200; unknown, retired or empty shelf and unknown product 404", { skip }, async () => {
   const cookie = staffCookie();
-  for (const path of ["/store", "/store/optics", "/store/accessories", "/api/store/products"]) assert.equal(await status(path, cookie), 200, path);
-  for (const path of ["/store/not-a-shelf", "/store/optics/not-a-product", "/store/optics/Bad_Slug"]) assert.equal(await status(path, cookie), 404, path);
+  for (const path of ["/store", "/api/store/products"]) assert.equal(await status(path, cookie), 200, path);
+  const { products } = await (await fetch(`${ORIGIN}/api/store/products`, { headers: { cookie } })).json();
+  const stocked = new Set(products.map((product) => product.shelf));
+  // Owner rule: a shelf is only there once something is on it.
+  for (const slug of ["chassis-stocks", "actions", "barrels", "barreled-actions", "rifles", "optics", "suppressors", "accessories"]) {
+    assert.equal(await status(`/store/${slug}`, cookie), stocked.has(slug) ? 200 : 404, slug);
+  }
+  for (const path of ["/store/not-a-shelf", "/store/triggers", "/store/mounts-rings", "/store/optics/not-a-product", "/store/optics/Bad_Slug"]) {
+    assert.equal(await status(path, cookie), 404, path);
+  }
   const html = await (await fetch(`${ORIGIN}/store`, { headers: { cookie } })).text();
   assert.match(html, /<meta name="robots" content="noindex, nofollow"\/?>/);
   assert.doesNotMatch(html, /"@type":"(?:Product|Offer)"/);

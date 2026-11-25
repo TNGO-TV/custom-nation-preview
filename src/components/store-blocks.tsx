@@ -8,7 +8,6 @@ import { isStaffPreviewOnlyPath } from "@/lib/coming-soon-gate";
 import {
   brandShelfLine,
   shelfLabel,
-  STORE_SHELVES,
   STORE_SORTS,
   storePriceView,
   storeProductPath,
@@ -375,6 +374,7 @@ export function StoreFilterBar({
   placeholder = "Search the store — brand, product or part",
   shelfLocked,
   onShelfChange,
+  shelves,
 }: {
   state: StoreFilterState;
   onChange: (next: StoreFilterState) => void;
@@ -385,6 +385,8 @@ export function StoreFilterBar({
   /** Shelf view: the shelf filter shows the current shelf; choosing another navigates. */
   shelfLocked?: string;
   onShelfChange?: (shelf: string) => void;
+  /** Only the shelves that have live products (stockedShelves): an empty shelf is never offered. */
+  shelves: readonly { slug: string; label: string }[];
 }) {
   const input = useRef<HTMLInputElement>(null);
   const searchId = useId();
@@ -463,7 +465,7 @@ export function StoreFilterBar({
           value={shelfValue}
           active={Boolean(shelfValue)}
           onChange={(shelf) => (shelfLocked !== undefined ? onShelfChange?.(shelf) : onChange({ ...state, shelf }))}
-          options={[{ value: "", label: "All shelves" }, ...STORE_SHELVES.map((shelf) => ({ value: shelf.slug, label: shelf.label }))]}
+          options={[{ value: "", label: "All shelves" }, ...shelves.map((shelf) => ({ value: shelf.slug, label: shelf.label }))]}
         />
         <span className="st-filters-gap" />
         <p className="st-result-count" aria-live="polite">
@@ -496,7 +498,7 @@ export function StoreFilterBar({
 }
 
 /** "Browse the shelves" (Figma 643:2892). */
-export function ShelfLinks({ shelves = STORE_SHELVES.map((shelf) => shelf.slug) }: { shelves?: readonly string[] }) {
+export function ShelfLinks({ shelves }: { shelves: readonly string[] }) {
   return (
     <ul className="st-shelf-links">
       {shelves.map((slug) => (

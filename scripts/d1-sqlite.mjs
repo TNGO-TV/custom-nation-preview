@@ -71,5 +71,10 @@ export async function storeD1(filename = ":memory:") {
   for (const file of ["../migrations/cms/0006_media.sql", "../migrations/cms/0012_store_products.sql"]) {
     d1.raw.exec(await readFile(new URL(file, import.meta.url), "utf8"));
   }
+  // A dev database made before the featured column existed (migration 0012 is not on live D1 yet).
+  const cols = d1.raw.prepare("PRAGMA table_info(store_products)").all();
+  if (!cols.some((col) => col.name === "featured")) {
+    d1.raw.exec("ALTER TABLE store_products ADD COLUMN featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1))");
+  }
   return d1;
 }

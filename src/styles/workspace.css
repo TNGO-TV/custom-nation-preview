@@ -37,3 +37,4 @@
 .store-ops-spec input,.store-ops-image input{min-height:44px;border:1px solid #d4dccb;border-radius:2px;padding:10px 12px;background:#fff;width:100%;min-width:0}
 .store-ops-noimage{display:flex;gap:8px;align-items:center;min-height:80px;justify-content:center;border:1px dashed #d3dace;background:#f8f9f5;color:#7e8a73}
 @media(max-width:520px){.store-ops-spec{grid-template-columns:1fr 1fr}.store-ops-spec button{width:100%}.store-ops-image{grid-template-columns:72px 1fr}}
+.store-ops-check{display:flex;flex-direction:row;align-items:center;gap:10px}

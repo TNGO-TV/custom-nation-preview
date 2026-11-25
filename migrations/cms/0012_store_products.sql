@@ -2,6 +2,7 @@
 -- The store starts empty. A product is a draft (active = 0) until staff publish it.
 -- price_cents is the ONE sales price in ZAR cents; NULL means "Get Quote".
 -- specs_json: ordered [{"label": "...", "value": "..."}]
+-- featured = 1: shown in the Featured section at the top of its shelf (and of /store), in shelf order.
 -- images_json: ordered [{"src": "/images/uploads/<id>.jpg", "alt": "..."}] (same-site media only)
 -- Milestones 2–3 (cart, orders) reference store_products.id; they add their own tables.
 CREATE TABLE IF NOT EXISTS store_products (
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS store_products (
   specs_json TEXT NOT NULL DEFAULT '[]',
   images_json TEXT NOT NULL DEFAULT '[]',
   active INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0, 1)),
+  featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
   sort INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,

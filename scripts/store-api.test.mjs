@@ -168,6 +168,25 @@ describe("staff CRUD", () => {
     assert.equal((await admin({ action: "delete", id: created.id })).status, 200);
     assert.equal((await call("/api/store/admin", get("/api/store/admin"), { staff: STAFF })).body.products.length, 0);
   });
+  it("features a product (top of its shelf) and takes it out again", async () => {
+    const created = (await admin({ action: "create", product: valid({ active: true }) })).body.product;
+    assert.equal(created.featured, false, "new products are not featured");
+    assert.equal((await admin({ action: "update", id: created.id, product: { featured: true } })).body.product.featured, true);
+    const live = (await call("/api/store/products", get("/api/store/products"), { staff: STAFF })).body.products;
+    assert.equal(live[0].featured, true);
+    assert.equal(live[0].title, created.title, "a featured toggle leaves the rest alone");
+    assert.equal((await admin({ action: "update", id: created.id, product: { featured: false } })).body.product.featured, false);
+    const second = (await admin({ action: "create", product: valid({ slug: "second-scope", featured: true }) })).body.product;
+    assert.equal(second.featured, true, "can be featured when created");
+  });
+  it("a product left on a retired shelf never reaches shoppers", async () => {
+    const created = (await admin({ action: "create", product: valid({ active: true }) })).body.product;
+    db.raw.prepare("UPDATE store_products SET shelf = 'triggers' WHERE id = ?").run(created.id);
+    const open = { staff: null, hidden: false };
+    assert.equal((await call("/api/store/products", get("/api/store/products"), open)).body.products.length, 0);
+    assert.equal((await call(`/api/store/products/${created.slug}`, get(`/api/store/products/${created.slug}`), open)).status, 404);
+    assert.equal((await call("/api/store/admin", get("/api/store/admin"), { staff: STAFF })).body.products.length, 1, "staff still see it to move it");
+  });
   it("reorders a shelf and the public order follows", async () => {
     const ids = [];
     for (const slug of ["one-item", "two-item", "three-item"]) {

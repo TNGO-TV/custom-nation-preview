@@ -9,7 +9,6 @@ import {
   ProductPhoto,
   ProductSlider,
   Quantity,
-  ShelfLinks,
   StoreCrumbs,
   StoreFilterBar,
   StoreHeading,
@@ -20,6 +19,7 @@ import {
 } from "@/components/store-blocks";
 import {
   brandShelfLine,
+  featuredProducts,
   filterStoreProducts,
   groupByBrand,
   groupByShelf,
@@ -27,7 +27,7 @@ import {
   relatedStoreProducts,
   shelfIntro,
   shelfLabel,
-  STORE_SHELVES,
+  stockedShelves,
   storeBrands,
   storePriceView,
   storeShelfPath,
@@ -114,27 +114,18 @@ function EmptyStore() {
           <WhatsAppButton />
         </div>
       </div>
-      <aside className="st-browse" aria-labelledby="st-empty-shelves">
-        <StoreHeading as="h2" id="st-empty-shelves">
-          Coming to the store
-        </StoreHeading>
-        <ul className="st-shelf-list is-static">
-          {STORE_SHELVES.map((shelf) => (
-            <li key={shelf.slug}>{shelf.label}</li>
-          ))}
-        </ul>
-      </aside>
     </section>
   );
 }
 
-/** Mobile "All shelves" list (Figma 635:1043). */
-function AllShelves() {
+/** Mobile "All shelves" list (Figma 635:1043). Only shelves with live products. */
+function AllShelves({ shelves }: { shelves: readonly StoreShelf[] }) {
+  if (!shelves.length) return null;
   return (
     <section className="st-allshelves" aria-labelledby="st-allshelves-heading">
       <StoreHeading id="st-allshelves-heading">All shelves</StoreHeading>
       <ul className="st-shelf-list">
-        {STORE_SHELVES.map((shelf) => (
+        {shelves.map((shelf) => (
           <li key={shelf.slug}>
             <Link href={storeShelfPath(shelf.slug)}>
               {shelf.label}
@@ -147,8 +138,13 @@ function AllShelves() {
   );
 }
 
-function stockedShelves(products: readonly StoreProduct[]) {
-  return groupByShelf(products).map((group) => group.shelf.slug);
+/**
+ * Featured (owner request, 25 Nov 2026): the products staff tick as Featured, in their shelf order,
+ * at the top of the page. Hidden while a search or filter is on, so results come first.
+ */
+function FeaturedSection({ id, products, eager }: { id: string; products: readonly StoreProduct[]; eager?: boolean }) {
+  if (!products.length) return null;
+  return <ProductSlider id={id} title="Featured" products={products} eagerFirst={eager} />;
 }
 
 /** /store (Figma 634:156 desktop, 635:1043 mobile). */
@@ -157,7 +153,9 @@ export function StoreLanding({ products, settings }: { products: StoreProduct[];
   const brands = useMemo(() => storeBrands(products), [products]);
   const results = useMemo(() => filterStoreProducts(products, filter), [products, filter]);
   const groups = useMemo(() => groupByShelf(results), [results]);
-  const shelves = useMemo(() => stockedShelves(products), [products]);
+  const stocked = useMemo(() => stockedShelves(products), [products]);
+  const shelves = useMemo(() => stocked.map((shelf) => shelf.slug), [stocked]);
+  const featured = useMemo(() => (activeFilterCount(filter) ? [] : featuredProducts(products)), [filter, products]);
   return (
     <>
       <SiteHeader />
@@ -165,7 +163,7 @@ export function StoreLanding({ products, settings }: { products: StoreProduct[];
         <StoreHero settings={settings} />
         <OrientationStrip shelves={shelves} />
         <div className="st-sticky">
-          <StoreFilterBar state={filter} onChange={setFilter} brands={brands} resultCount={results.length} />
+          <StoreFilterBar state={filter} onChange={setFilter} brands={brands} resultCount={results.length} shelves={stocked} />
         </div>
         <div id="st-results" className="st-results" tabIndex={-1}>
           {!products.length ? (
@@ -173,59 +171,26 @@ export function StoreLanding({ products, settings }: { products: StoreProduct[];
           ) : !results.length ? (
             <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={shelves} />
           ) : (
-            groups.map((group, index) => (
-              <ProductSlider
-                key={group.shelf.slug}
-                id={`shelf-${group.shelf.slug}`}
-                title={group.shelf.label}
-                products={group.products}
-                eagerFirst={index === 0}
-                viewAll={{ href: storeShelfPath(group.shelf.slug), label: `View all ${group.shelf.label.toLowerCase()}` }}
-              />
-            ))
+            <>
+              <FeaturedSection id="featured" products={featured} eager />
+              {groups.map((group, index) => (
+                <ProductSlider
+                  key={group.shelf.slug}
+                  id={`shelf-${group.shelf.slug}`}
+                  title={group.shelf.label}
+                  products={group.products}
+                  eagerFirst={index === 0 && !featured.length}
+                  viewAll={{ href: storeShelfPath(group.shelf.slug), label: `View all ${group.shelf.label.toLowerCase()}` }}
+                />
+              ))}
+            </>
           )}
         </div>
-        <AllShelves />
+        <AllShelves shelves={stocked} />
         <HouseNewsletter />
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-/** An empty shelf: says so plainly, and points somewhere useful. */
-function EmptyShelf({ shelf, stocked }: { shelf: StoreShelf; stocked: readonly string[] }) {
-  const others = stocked.filter((slug) => slug !== shelf.slug);
-  return (
-    <section className="st-empty" aria-labelledby="st-emptyshelf-heading">
-      <div className="st-empty-copy">
-        <StoreHeading id="st-emptyshelf-heading">Nothing on this shelf yet</StoreHeading>
-        <p>
-          We are still adding {shelf.label.toLowerCase()} to the store. Search the live US catalogue on SA–USA, or ask us on WhatsApp and we will find it for
-          you.
-        </p>
-        <div className="st-actions">
-          <Link href="/usa" className="st-btn st-btn-red">
-            Search SA–USA <span aria-hidden="true">→</span>
-          </Link>
-          <WhatsAppButton />
-        </div>
-      </div>
-      <aside className="st-browse" aria-labelledby="st-emptyshelf-browse">
-        <StoreHeading as="h2" id="st-emptyshelf-browse">
-          {others.length ? "Browse the shelves" : "Back to the store"}
-        </StoreHeading>
-        {others.length ? (
-          <ShelfLinks shelves={others} />
-        ) : (
-          <ul className="st-shelf-links">
-            <li>
-              <Link href="/store">Store</Link>
-            </li>
-          </ul>
-        )}
-      </aside>
-    </section>
   );
 }
 
@@ -240,6 +205,8 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
   const filtered = activeFilterCount(filter, "") > 0;
   const fresh = useMemo(() => (filtered ? [] : newInLast30Days(results)), [filtered, results]);
   const stocked = useMemo(() => stockedShelves(products), [products]);
+  const shelves = useMemo(() => stocked.map((item) => item.slug), [stocked]);
+  const featured = useMemo(() => (filtered ? [] : featuredProducts(onShelf)), [filtered, onShelf]);
   const noun = shelf.label.toLowerCase();
   return (
     <>
@@ -262,15 +229,15 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
             placeholder={`Search ${noun} — brand, model or part`}
             shelfLocked={shelf.slug}
             onShelfChange={(slug) => void navigate({ to: slug ? `/store/${slug}` : "/store" })}
+            shelves={stocked}
           />
         </div>
         <div id="st-results" className="st-results" tabIndex={-1}>
-          {!onShelf.length ? (
-            <EmptyShelf shelf={shelf} stocked={stocked} />
-          ) : !results.length ? (
-            <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={stocked} />
+          {!results.length ? (
+            <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={shelves} />
           ) : (
             <>
+              <FeaturedSection id={`featured-${shelf.slug}`} products={featured} eager />
               {byBrand.map((group, index) => (
                 <ProductSlider
                   key={group.brand}
@@ -278,7 +245,7 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
                   title={group.brand}
                   note={`${group.products.length} item${group.products.length === 1 ? "" : "s"} · grouped by brand`}
                   products={group.products}
-                  eagerFirst={index === 0}
+                  eagerFirst={index === 0 && !featured.length}
                 />
               ))}
               {fresh.length ? <ProductSlider id="new-in" title={`New in ${noun}`} note="Added in the last 30 days" products={fresh} /> : null}

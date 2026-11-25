@@ -76,6 +76,7 @@ type ProductRow = {
   specs_json: string;
   images_json: string;
   active: number;
+  featured?: number;
   sort: number;
   created_at: string;
   updated_at: string;
@@ -114,6 +115,7 @@ export function productFromRow(row: ProductRow, withAudit = false): StoreProduct
       isSafeStoreImage(item.src) ? { src: item.src, alt: typeof item.alt === "string" ? item.alt : "" } : null,
     ),
     active: Number(row.active) === 1,
+    featured: Number(row.featured) === 1,
     sort: Number(row.sort) || 0,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -131,7 +133,11 @@ export async function listStoreProducts(db: D1Database, { includeDrafts = false 
       ? "SELECT * FROM store_products ORDER BY shelf, sort, created_at DESC"
       : "SELECT * FROM store_products WHERE active = 1 ORDER BY shelf, sort, created_at DESC";
     const rows = await db.prepare(sql).all<ProductRow>();
-    return (rows.results || []).map((row) => productFromRow(row, includeDrafts)).sort(byFeatured);
+    // A row left on a shelf that no longer exists stays in D1 (staff see it) but never reaches the public pages.
+    return (rows.results || [])
+      .filter((row) => includeDrafts || isStoreShelf(row.shelf))
+      .map((row) => productFromRow(row, includeDrafts))
+      .sort(byFeatured);
   } catch (error) {
     if (missingTable(error)) return [];
     throw error;
@@ -233,7 +239,10 @@ function image(item: unknown, index = 0): StoreImage {
   return { src: row.src, alt: text(row.alt, "images", `Photo ${index + 1} alt text`, STORE_LIMITS.alt) };
 }
 
-type ProductInput = Omit<StoreProduct, "id" | "createdAt" | "updatedAt" | "updatedBy" | "active" | "sort"> & { active?: boolean };
+type ProductInput = Omit<StoreProduct, "id" | "createdAt" | "updatedAt" | "updatedBy" | "active" | "featured" | "sort"> & {
+  active?: boolean;
+  featured?: boolean;
+};
 
 /** Validate a full product (create) or merge a partial one onto `base` (update). */
 export function parseProductInput(body: Record<string, unknown>, base?: StoreProduct): ProductInput {
@@ -265,6 +274,7 @@ export function parseProductInput(body: Record<string, unknown>, base?: StorePro
     specs: has("specs") || !base ? specs(body.specs) : base.specs,
     images: has("images") || !base ? images(body.images) : base.images,
     ...(has("active") ? { active: body.active === true } : {}),
+    ...(has("featured") ? { featured: body.featured === true } : {}),
   };
 }
 
@@ -301,8 +311,8 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
   const id = crypto.randomUUID();
   await db
     .prepare(
-      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, sort, created_at, updated_at, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, featured, sort, created_at, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       id,
@@ -317,6 +327,7 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
       JSON.stringify(input.images),
       // New products are drafts unless staff publish straight away.
       input.active ? 1 : 0,
+      input.featured ? 1 : 0,
       (Number(last?.top) || 0) + 10,
       now,
       now,
@@ -341,10 +352,11 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
     throw new StoreInputError("Another product already uses that web address.", "slug");
   }
   const active = input.active === undefined ? base.active : input.active;
+  const featured = input.featured === undefined ? base.featured : input.featured;
   await db
     .prepare(
       `UPDATE store_products SET slug = ?, title = ?, brand = ?, shelf = ?, price_cents = ?, summary = ?, description = ?,
-       specs_json = ?, images_json = ?, active = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
+       specs_json = ?, images_json = ?, active = ?, featured = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
     )
     .bind(
       input.slug,
@@ -357,6 +369,7 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
       JSON.stringify(input.specs),
       JSON.stringify(input.images),
       active ? 1 : 0,
+      featured ? 1 : 0,
       new Date().toISOString(),
       actor,
       base.id,
@@ -467,7 +480,7 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         if (missingTable(error)) return null;
         throw error;
       });
-      if (!row || (!Number(row.active) && !preview)) return json(404, { error: "Not found." });
+      if (!row || (!preview && (!Number(row.active) || !isStoreShelf(row.shelf)))) return json(404, { error: "Not found." });
       return json(200, { ok: true, currency: "ZAR", product: productFromRow(row) });
     }
 

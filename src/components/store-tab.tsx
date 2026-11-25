@@ -30,6 +30,7 @@ type Draft = {
   description: string;
   specs: StoreSpec[];
   images: StoreImage[];
+  featured: boolean;
 };
 
 const EMPTY_DRAFT: Draft = {
@@ -44,6 +45,7 @@ const EMPTY_DRAFT: Draft = {
   description: "",
   specs: [],
   images: [],
+  featured: false,
 };
 
 async function storeRequest(body?: Record<string, unknown>) {
@@ -71,6 +73,7 @@ function draftOf(product: StoreProduct): Draft {
     description: product.description,
     specs: product.specs.map((spec) => ({ ...spec })),
     images: product.images.map((image) => ({ ...image })),
+    featured: product.featured,
   };
 }
 
@@ -166,6 +169,7 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
       description: draft.description,
       specs: draft.specs.filter((spec) => spec.label.trim() || spec.value.trim()),
       images: draft.images,
+      featured: draft.featured,
       ...(publish === undefined ? {} : { active: publish }),
     };
     const result = draft.id
@@ -263,6 +267,7 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                       {product.brand} · {shelfLabel(product.shelf)} · {price.kind === "price" ? price.text : "Get Quote"}
                     </small>
                   </span>
+                  {product.featured ? <span className="badge">Featured</span> : null}
                   <span className={`badge ${product.active ? "" : "neutral"}`}>{product.active ? "Live" : "Draft"}</span>
                   {canReorder ? (
                     <span className="store-ops-order">
@@ -298,6 +303,20 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                     onClick={() => void run({ action: product.active ? "unpublish" : "publish", id: product.id }, product.active ? "Moved back to draft." : "Published.")}
                   >
                     {product.active ? "Unpublish" : "Publish"}
+                  </button>
+                  <button
+                    className="button outline small"
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={product.featured}
+                    onClick={() =>
+                      void run(
+                        { action: "update", id: product.id, product: { featured: !product.featured } },
+                        product.featured ? "Taken out of Featured." : "Added to Featured at the top of its shelf.",
+                      )
+                    }
+                  >
+                    {product.featured ? "Unfeature" : "Feature"}
                   </button>
                 </li>
               );
@@ -417,6 +436,10 @@ function ProductEditor({
         <label className="field full">
           Summary (one or two lines)
           <input value={draft.summary} maxLength={STORE_LIMITS.summary} onChange={(event) => set({ summary: event.target.value })} />
+        </label>
+        <label className="field full store-ops-check">
+          <input type="checkbox" checked={draft.featured} onChange={(event) => set({ featured: event.target.checked })} />
+          Featured — show in the Featured section at the top of its shelf and of the store
         </label>
         <label className="field full">
           Description (About this item)

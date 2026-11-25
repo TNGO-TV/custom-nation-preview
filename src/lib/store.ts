@@ -9,14 +9,12 @@
 
 /** The shelves, in Jonathan's order. The ONE list every part of the store reads. */
 export const STORE_SHELVES = [
-  { slug: "rifles", label: "Rifles" },
+  { slug: "chassis-stocks", label: "Chassis and stocks" },
   { slug: "actions", label: "Actions" },
   { slug: "barrels", label: "Barrels" },
   { slug: "barreled-actions", label: "Barreled actions" },
-  { slug: "stocks-chassis", label: "Stocks & chassis" },
-  { slug: "triggers", label: "Triggers" },
+  { slug: "rifles", label: "Full rifles" },
   { slug: "optics", label: "Optics" },
-  { slug: "mounts-rings", label: "Mounts & rings" },
   { slug: "suppressors", label: "Suppressors" },
   { slug: "accessories", label: "Accessories" },
 ] as const;
@@ -60,6 +58,8 @@ export type StoreProduct = {
   specs: StoreSpec[];
   images: StoreImage[];
   active: boolean;
+  /** Shown in the Featured section at the top of its shelf and of /store. */
+  featured: boolean;
   sort: number;
   createdAt: string;
   updatedAt: string;
@@ -75,7 +75,7 @@ export type StoreSettings = {
 };
 
 export const STORE_DEFAULT_INTRO =
-  "Optics, triggers, actions, barrels and parts from the brands we carry. Add to cart, submit your order and pay by EFT from your invoice.";
+  "Chassis, actions, barrels, rifles, optics and parts from the brands we carry. Add to cart, submit your order and pay by EFT from your invoice.";
 
 export const STORE_DEFAULT_SETTINGS: StoreSettings = { heroImage: "", heroAlt: "", intro: STORE_DEFAULT_INTRO };
 
@@ -233,6 +233,20 @@ export function groupByShelf(products: readonly StoreProduct[]) {
   return STORE_SHELVES.map((shelf) => ({ shelf, products: products.filter((product) => product.shelf === shelf.slug) })).filter(
     (group) => group.products.length > 0,
   );
+}
+
+/**
+ * The shelves the public sees: only those with at least one live product, in Jonathan's order.
+ * An empty shelf is not shown anywhere (strip, filter, lists) and its address is a 404.
+ */
+export function stockedShelves(products: readonly Pick<StoreProduct, "shelf">[]): StoreShelf[] {
+  const used = new Set(products.map((product) => product.shelf));
+  return STORE_SHELVES.filter((shelf) => used.has(shelf.slug));
+}
+
+/** Featured products, in the order staff set (Operations → Store). Feeds the Featured section at the top. */
+export function featuredProducts(products: readonly StoreProduct[]): StoreProduct[] {
+  return products.filter((product) => product.featured);
 }
 
 /** The shelf view: one slider per brand (Figma 636:1362). Keeps the incoming order inside each brand. */

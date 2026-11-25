@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import {
   bannedStoreCopy,
+  featuredProducts,
   filterStoreProducts,
   formatStorePrice,
   groupByBrand,
@@ -15,6 +16,7 @@ import {
   searchStoreProducts,
   slugify,
   sortStoreProducts,
+  stockedShelves,
   STORE_SHELVES,
   storePriceView,
   storeProductPath,
@@ -39,6 +41,7 @@ function product(overrides: Partial<StoreProduct> = {}): StoreProduct {
     specs: [],
     images: [],
     active: true,
+    featured: false,
     sort: 10,
     createdAt: "2026-11-20T10:00:00.000Z",
     updatedAt: "2026-11-20T10:00:00.000Z",
@@ -47,13 +50,25 @@ function product(overrides: Partial<StoreProduct> = {}): StoreProduct {
 }
 
 describe("store shelves: one constant, in Jonathan's order", () => {
-  it("lists exactly the ten approved shelves, in order", () => {
+  it("lists exactly Jonathan's eight shelves, in his order (25 Nov 2026)", () => {
     assert.deepEqual(
       STORE_SHELVES.map((shelf) => shelf.label),
-      ["Rifles", "Actions", "Barrels", "Barreled actions", "Stocks & chassis", "Triggers", "Optics", "Mounts & rings", "Suppressors", "Accessories"],
+      ["Chassis and stocks", "Actions", "Barrels", "Barreled actions", "Full rifles", "Optics", "Suppressors", "Accessories"],
     );
     assert.equal(new Set(STORE_SHELVES.map((shelf) => shelf.slug)).size, STORE_SHELVES.length);
     for (const shelf of STORE_SHELVES) assert.ok(isStoreSlug(shelf.slug), shelf.slug);
+  });
+  it("shoppers only ever see shelves that have something on them", () => {
+    assert.deepEqual(stockedShelves([]), []);
+    assert.deepEqual(
+      stockedShelves([product({ shelf: "accessories" }), product({ shelf: "chassis-stocks" }), product({ shelf: "accessories" })]).map((s) => s.slug),
+      ["chassis-stocks", "accessories"],
+    );
+    // The public filter, strip and lists read the stocked shelves, never the full constant.
+    for (const file of ["src/components/store-blocks.tsx", "src/components/store-pages.tsx"]) {
+      assert.doesNotMatch(read(file), /STORE_SHELVES/, file);
+    }
+    assert.doesNotMatch(read("src/components/store-pages.tsx"), /Coming to the store|Nothing on this shelf yet/);
   });
   it("is the only shelf list in the store code", () => {
     for (const file of ["src/components/store-blocks.tsx", "src/components/store-pages.tsx", "src/components/store-tab.tsx", "server/store-api.ts"]) {
@@ -63,8 +78,9 @@ describe("store shelves: one constant, in Jonathan's order", () => {
   });
   it("routes only known shelves; anything else is a 404", () => {
     assert.equal(storeShelf("optics")?.label, "Optics");
-    assert.equal(storeShelf("stocks-chassis")?.label, "Stocks & chassis");
-    for (const bad of ["", "nope", "Optics", "optics/", "../optics", "cart"]) {
+    assert.equal(storeShelf("chassis-stocks")?.label, "Chassis and stocks");
+    assert.equal(storeShelf("rifles")?.label, "Full rifles");
+    for (const bad of ["", "nope", "triggers", "mounts-rings", "stocks-chassis", "Optics", "optics/", "../optics", "cart"]) {
       assert.equal(storeShelf(bad), null, bad);
       assert.equal(isStoreShelf(bad), false, bad);
     }
@@ -72,6 +88,8 @@ describe("store shelves: one constant, in Jonathan's order", () => {
   it("routes call notFound for unknown shelves and products", () => {
     const shelfRoute = read("src/routes/store_.$shelf.tsx");
     assert.match(shelfRoute, /if \(!shelf\) throw notFound\(\)/);
+    // A shelf with nothing live on it does not exist for shoppers.
+    assert.match(shelfRoute, /if \(!products\.some\(\(product\) => product\.shelf === shelf\.slug\)\) throw notFound\(\)/);
     const productRoute = read("src/routes/store_.$shelf_.$slug.tsx");
     assert.match(productRoute, /if \(!storeShelf\(params\.shelf\) \|\| !isStoreSlug\(params\.slug\)\) throw notFound\(\)/);
     assert.match(productRoute, /if \(!product\) throw notFound\(\)/);
@@ -185,7 +203,7 @@ describe("store copy rules", () => {
     ]) {
       assert.ok(bannedStoreCopy(text).length, text);
     }
-    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics", "Collection of hunting rifles", "Ships from the USA to OR Tambo", "3 left-handed actions", "Left-hand bolt, 2 left-hand stocks"]) {
+    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "Chassis and stocks", "Full rifles", "A collection of optics", "Collection of hunting rifles", "Ships from the USA to OR Tambo", "3 left-handed actions", "Left-hand bolt, 2 left-hand stocks"]) {
       assert.deepEqual(bannedStoreCopy(text), [], text);
     }
   });
@@ -248,14 +266,14 @@ describe("store SEO while hidden", () => {
 describe("search, filters, sort and grouping", () => {
   const items = [
     product({ id: "a", slug: "alpha-scope", title: "Alpha Scope", brand: "Falcon", shelf: "optics", priceCents: 500_000, sort: 20, createdAt: "2026-11-01T00:00:00Z", specs: [{ label: "Magnification", value: "5-25x" }] }),
-    product({ id: "b", slug: "bravo-trigger", title: "Bravo Trigger", brand: "TriggerTech", shelf: "triggers", priceCents: null, sort: 10, createdAt: "2026-11-24T00:00:00Z" }),
+    product({ id: "b", slug: "bravo-trigger", title: "Bravo Trigger", brand: "TriggerTech", shelf: "accessories", priceCents: null, sort: 10, createdAt: "2026-11-24T00:00:00Z" }),
     product({ id: "c", slug: "charlie-scope", title: "Charlie Scope", brand: "Falcon", shelf: "optics", priceCents: 100_000, sort: 10, createdAt: "2026-10-01T00:00:00Z" }),
     product({ id: "d", slug: "delta-rifle", title: "Délta Rifle", brand: "Hardy", shelf: "rifles", priceCents: 9_000_000, sort: 10, createdAt: "2026-11-10T00:00:00Z" }),
   ];
   it("searches title, brand, shelf and specs (every word, accents folded)", () => {
     assert.deepEqual(searchStoreProducts(items, "falcon").map((p) => p.id).sort(), ["a", "c"]);
     assert.deepEqual(searchStoreProducts(items, "5-25x").map((p) => p.id), ["a"]);
-    assert.deepEqual(searchStoreProducts(items, "triggers").map((p) => p.id), ["b"]);
+    assert.deepEqual(searchStoreProducts(items, "accessories").map((p) => p.id), ["b"]);
     assert.deepEqual(searchStoreProducts(items, "delta").map((p) => p.id), ["d"]);
     assert.deepEqual(searchStoreProducts(items, "falcon trigger"), []);
     assert.equal(searchStoreProducts(items, "  ").length, 4);
@@ -269,9 +287,14 @@ describe("search, filters, sort and grouping", () => {
     assert.deepEqual(sortStoreProducts(items, "name").map((p) => p.id), ["a", "b", "c", "d"]);
   });
   it("groups by shelf in the constant's order, and by brand on a shelf", () => {
-    assert.deepEqual(groupByShelf(items).map((g) => g.shelf.slug), ["rifles", "triggers", "optics"]);
+    assert.deepEqual(groupByShelf(items).map((g) => g.shelf.slug), ["rifles", "optics", "accessories"]);
     assert.deepEqual(groupByBrand(sortStoreProducts(items.filter((p) => p.shelf === "optics"))).map((g) => [g.brand, g.products.length]), [["Falcon", 2]]);
     assert.deepEqual(newInLast30Days(items, Date.parse("2026-11-25T00:00:00Z")).map((p) => p.id).sort(), ["a", "b", "d"]);
+  });
+  it("Featured: only ticked products, keeping the staff order", () => {
+    const list = sortStoreProducts([...items.slice(0, 3), product({ id: "e", slug: "echo", shelf: "optics", featured: true, sort: 5 }), { ...items[2], featured: true }]);
+    assert.deepEqual(featuredProducts(list).map((p) => p.id), ["e", "c"]);
+    assert.deepEqual(featuredProducts(items), []);
   });
   it("related items: same shelf, then same brand, never the item itself", () => {
     assert.deepEqual(relatedStoreProducts(items[0], items).map((p) => p.id), ["c"]);
@@ -284,7 +307,7 @@ describe("store files exist where the build expects them", () => {
     const migrations = readdirSync(new URL("migrations/cms/", root)).filter((file) => file.endsWith(".sql")).sort();
     assert.equal(migrations.at(-1), "0012_store_products.sql");
     const sql = read("migrations/cms/0012_store_products.sql");
-    for (const column of ["slug TEXT NOT NULL UNIQUE", "price_cents INTEGER", "specs_json", "images_json", "active INTEGER NOT NULL DEFAULT 0", "updated_by"]) {
+    for (const column of ["slug TEXT NOT NULL UNIQUE", "price_cents INTEGER", "specs_json", "images_json", "active INTEGER NOT NULL DEFAULT 0", "featured INTEGER NOT NULL DEFAULT 0", "updated_by"]) {
       assert.ok(sql.includes(column), column);
     }
     assert.match(sql, /CREATE INDEX IF NOT EXISTS store_products_shelf/);

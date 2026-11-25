@@ -1,3 +1,15 @@
+# Checkpoint — Site mail through Cloudflare Email Sending — 25 November 2026
+
+- **customnation.co.za onboarded to Cloudflare Email Sending** (25 Nov 2026). Cloudflare added only `cf-bounce` MX/SPF/DKIM records; the root MX (`mx1.tld-mx.com`, domains.co.za inbox), root SPF and DMARC (`p=none`) are unchanged. Account is on Workers Paid (3,000 emails/month included).
+- **`server/mailer.ts`** sends every site email (sign-in codes, quote mail, staff alerts, USA purchase orders) through the `EMAIL` binding as **Custom Nation <sales@customnation.co.za>**, reply-to sales@ (replies land in the domains.co.za inbox). If Cloudflare refuses, it falls back to the Hostinger mailbox (jonathan@tervory.tech) while Email Sending is in beta.
+- `wrangler.jsonc`: `send_email` binding `EMAIL`, allowed sender sales@customnation.co.za only.
+- USA purchase orders still go only to accounts@customnation.co.za.
+- Test: `scripts/mailer-cloudflare.test.mjs`.
+
+## Figma updates needed
+
+- None (no visible change).
+
 # Checkpoint — Odoo removed from Custom Nation; Slack #cn-quotes; prices in D1 — 3 November 2026
 
 - **Odoo is gone from the code.** Deleted `server/odoo-cn.ts`, `src/lib/odoo-build-match.ts`, the CRM and matrix APIs (`/api/crm/*`, `/api/matrix/*`), the CRM tab, `scripts/cn-odoo-matrix-sync.py` and the `docs/CN-ODOO-*` notes. The `CN_ODOO_API_KEY` Worker secret was deleted on 3 Nov 2026. Older notes below that mention Odoo are history only.

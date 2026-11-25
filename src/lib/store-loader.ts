@@ -1,0 +1,67 @@
+import { createIsomorphicFn } from "@tanstack/react-start";
+import { STORE_DEFAULT_SETTINGS, type StoreProduct, type StoreSettings } from "./store";
+
+export type StoreCatalogue = { products: StoreProduct[]; settings: StoreSettings };
+
+const EMPTY: StoreCatalogue = { products: [], settings: { ...STORE_DEFAULT_SETTINGS } };
+
+async function viaApi(path: string, init?: RequestInit): Promise<Record<string, unknown> | null> {
+  try {
+    const response = await fetch(path, { ...init, headers: { accept: "application/json", ...(init?.headers || {}) } });
+    if (!response.ok) return null;
+    return (await response.json()) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+function asCatalogue(body: Record<string, unknown> | null): StoreCatalogue {
+  if (!body) return EMPTY;
+  return {
+    products: Array.isArray(body.products) ? (body.products as StoreProduct[]) : [],
+    settings: { ...STORE_DEFAULT_SETTINGS, ...((body.settings as StoreSettings) || {}) },
+  };
+}
+
+/** Vite dev SSR has no D1 binding: ask the dev API mirror on the same server, as the signed-in staff member. */
+async function devServerFetch(path: string) {
+  const { getRequest } = await import("@tanstack/react-start/server");
+  const request = getRequest();
+  return viaApi(new URL(path, request.url).toString(), { headers: { cookie: request.headers.get("cookie") || "" } });
+}
+
+/**
+ * Live products and the store settings for the /store pages. Server-rendered from D1 on the Worker;
+ * in the browser, GET /api/store/products. The root route has already 404'd the public while hidden.
+ */
+export const loadStoreCatalogue = createIsomorphicFn()
+  .server(async (): Promise<StoreCatalogue> => {
+    try {
+      const { storeCatalogue } = await import("../../server/store-data");
+      return await storeCatalogue();
+    } catch (error) {
+      if (import.meta.env.DEV) return asCatalogue(await devServerFetch("/api/store/products"));
+      console.error("[store] catalogue unavailable", error instanceof Error ? error.message : "unknown");
+      return EMPTY;
+    }
+  })
+  .client(async (): Promise<StoreCatalogue> => asCatalogue(await viaApi("/api/store/products")));
+
+/** Staff preview of a draft (Operations → Store → Preview). Null for everyone else. */
+export const loadStoreDraft = createIsomorphicFn()
+  .server(async (slug: string): Promise<StoreProduct | null> => {
+    const { loadStaffPreview } = await import("./staff-preview");
+    if (!(await loadStaffPreview())) return null;
+    try {
+      const { storeDraftBySlug } = await import("../../server/store-data");
+      return await storeDraftBySlug(slug);
+    } catch {
+      if (!import.meta.env.DEV) return null;
+      const body = await devServerFetch(`/api/store/products/${encodeURIComponent(slug)}?preview=1`);
+      return (body?.product as StoreProduct) ?? null;
+    }
+  })
+  .client(async (slug: string): Promise<StoreProduct | null> => {
+    const body = await viaApi(`/api/store/products/${encodeURIComponent(slug)}?preview=1`);
+    return (body?.product as StoreProduct) ?? null;
+  });

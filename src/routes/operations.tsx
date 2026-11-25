@@ -6,6 +6,7 @@ import { QuoteItems } from "@/components/quote-items";
 import { ContentManager } from "@/components/content-manager";
 import { CpqShell } from "@/components/cpq-shell";
 import { PricesTab } from "@/components/prices-tab";
+import { StoreTab } from "@/components/store-tab";
 import { checksOf, dateLabel, journeyGuide, money, mutate, stepIndexOf, timeLabel } from "@/lib/workspace";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
@@ -15,6 +16,7 @@ const OPS_TABS = new Set([
   "quotes",
   "configurator",
   "prices",
+  "store",
   "deliveries",
   "documents",
   "clients",
@@ -78,6 +80,7 @@ function OperationsPage() {
     quotes: "RIFLE QUOTE REQUESTS.",
     configurator: "CONFIGURE THE RIFLE.",
     prices: "WHAT CLIENTS PAY.",
+    store: "THE STORE SHELVES.",
     deliveries: "KEEP THE JOURNEY CLEAR.",
     documents: "A RECORD OF EVERY DETAIL.",
     clients: "PERSONAL CONNECTIONS.",
@@ -135,6 +138,7 @@ function OperationsPage() {
       {tab === "quotes" && <QuotesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "configurator" && <ConfiguratorTab />}
       {tab === "prices" && <PricesTab setNotice={setNotice} setError={setError} />}
+      {tab === "store" && <StoreTab setNotice={setNotice} setError={setError} />}
       {tab === "deliveries" && <DeliveriesTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "documents" && <DocumentsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}
       {tab === "clients" && <ClientsTab data={data} reload={load} setNotice={setNotice} setError={setError} busy={busy} setBusy={setBusy} />}

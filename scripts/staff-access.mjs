@@ -133,6 +133,8 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/api/go-custom/prices' && request.method === 'GET') return null;
   // One indicative landed-cost total for the public calculator. The rate card itself stays staff-only (/api/usa/rates).
   if (path === '/api/usa/estimate' && request.method === 'GET') return null;
+  // Store reads (active products only). The handler answers 404 without staff while /store is staff preview only.
+  if ((path === '/api/store/products' || /^\/api\/store\/products\/[^/]+$/.test(path)) && ['GET', 'HEAD'].includes(request.method)) return null;
   // Published news articles only (Operations → News). Drafts never leave D1.
   if (path === '/api/news' && ['GET', 'HEAD'].includes(request.method)) return null;
   // Public rifle builder needs catalogue + new quote submit on the Worker.

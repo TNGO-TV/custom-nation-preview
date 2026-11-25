@@ -29,8 +29,8 @@ function wrap(db, sql, args = []) {
   };
 }
 
-export function sqliteD1() {
-  const db = new DatabaseSync(":memory:");
+export function sqliteD1(filename = ":memory:") {
+  const db = new DatabaseSync(filename);
   return {
     raw: db,
     prepare: (sql) => wrap(db, sql),
@@ -63,4 +63,13 @@ export async function workspaceD1() {
 export function workspaceSnapshot(d1) {
   const row = d1.raw.prepare("SELECT payload, revision FROM cn_workspace_state WHERE id = 1").get();
   return row ? { ...JSON.parse(row.payload), __revision: row.revision } : null;
+}
+
+/** A D1 double with the media and store migrations applied (store tests, Vite dev mirror). */
+export async function storeD1(filename = ":memory:") {
+  const d1 = sqliteD1(filename);
+  for (const file of ["../migrations/cms/0006_media.sql", "../migrations/cms/0012_store_products.sql"]) {
+    d1.raw.exec(await readFile(new URL(file, import.meta.url), "utf8"));
+  }
+  return d1;
 }

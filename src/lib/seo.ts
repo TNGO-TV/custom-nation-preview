@@ -21,6 +21,8 @@ export type PageHeadOptions = {
   jsonLd?: unknown[];
   /** LCP photo. Emits a preload with the responsive srcset when one exists. */
   lcp?: string;
+  /** Exact robots content, e.g. "noindex, nofollow" for pages that are hidden while they are built. */
+  robots?: string;
 };
 
 export function absoluteUrl(pathOrUrl: string) {
@@ -143,7 +145,7 @@ export function pageHead(title: string, description: string, path: string, optio
     meta: [
       { title },
       { name: "description", content: description },
-      { name: "robots", content: index ? "index,follow" : "noindex,nofollow" },
+      { name: "robots", content: options?.robots ?? (index ? "index,follow" : "noindex,nofollow") },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: options?.type || "website" },

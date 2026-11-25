@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   FolderUp,
   Globe,
+  ShoppingBag,
   SlidersHorizontal,
   Tag,
 } from "lucide-react";
@@ -23,6 +24,7 @@ export const staffTabs = [
   { id: "quotes", label: "Quote requests", Icon: Crosshair },
   { id: "configurator", label: "Configurator", Icon: SlidersHorizontal },
   { id: "prices", label: "Prices", Icon: Tag },
+  { id: "store", label: "Store", Icon: ShoppingBag },
   { id: "sa-usa", label: "SA-USA", Icon: Globe },
   { id: "deliveries", label: "Delivery updates", Icon: Truck },
   { id: "documents", label: "Documents", Icon: FileText },

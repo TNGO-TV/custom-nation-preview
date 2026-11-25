@@ -12,8 +12,16 @@ export const loadStaffPreview = createIsomorphicFn()
     try {
       const { getRequest } = await import("@tanstack/react-start/server");
       const { staffUser } = await import("../../scripts/staff-access.mjs");
-      const { staffEnvironment } = await import("../../server/staff-env");
-      return Boolean(staffUser(getRequest(), staffEnvironment()));
+      let env: Record<string, string | undefined>;
+      try {
+        const { staffEnvironment } = await import("../../server/staff-env");
+        env = staffEnvironment();
+      } catch (error) {
+        // Vite dev SSR has no cloudflare:workers module; the dev server reads the same keys from process.env.
+        if (!import.meta.env.DEV) throw error;
+        env = process.env;
+      }
+      return Boolean(staffUser(getRequest(), env));
     } catch {
       return false;
     }

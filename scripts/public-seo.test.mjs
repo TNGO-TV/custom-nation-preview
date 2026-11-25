@@ -84,6 +84,9 @@ test("when the wall is off, public pages are allowed and hidden pages are not", 
   assert.equal(robotsAllows(seo.open, "/sale"), false);
   assert.equal(robotsAllows(seo.open, "/calculator"), false);
   assert.equal(robotsAllows(seo.open, "/suppressors"), false);
+  // Store: staff preview only while it is built (25 Nov 2026).
+  assert.equal(robotsAllows(seo.open, "/store"), false);
+  assert.equal(robotsAllows(seo.open, "/store/optics/any-product"), false);
   assert.equal(robotsAllows(seo.open, "/collection/rifle"), false);
   assert.equal(robotsAllows(seo.open, "/operations/sa-usa"), false);
   assert.match(seo.open, /news-sitemap\.xml/);

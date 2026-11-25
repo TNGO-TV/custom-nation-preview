@@ -167,6 +167,14 @@ describe("store copy rules", () => {
       "Pay on collection",
       "Stock: 3",
       "vat inclusive",
+      "Shipping / pick up",
+      "Pick up or delivery",
+      "Delivery or pick up",
+      "stock 3 left",
+      "Stock 3",
+      "Only 3 left",
+      "Courier options",
+      "Pay on delivery",
       "choose your delivery",
       "Collect or deliver",
       "Delivery / collection at checkout",
@@ -177,7 +185,7 @@ describe("store copy rules", () => {
     ]) {
       assert.ok(bannedStoreCopy(text).length, text);
     }
-    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics", "Collection of hunting rifles", "Ships from the USA to OR Tambo"]) {
+    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics", "Collection of hunting rifles", "Ships from the USA to OR Tambo", "3 left-handed actions", "Left-hand bolt, 2 left-hand stocks"]) {
       assert.deepEqual(bannedStoreCopy(text), [], text);
     }
   });

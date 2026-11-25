@@ -282,10 +282,11 @@ export const STORE_BANNED_COPY = [
   /\bdelivery option/i,
   // No delivery choice (owner rule): "Choose delivery or collection", "collect or deliver", "delivery / collection"…
   /\bchoose (?:a |your )?(?:delivery|collection|shipping)\b/i,
-  /\b(?:deliver(?:y|ies|ed)?|ship(?:ping)?|collect(?:ion)?|pick-?up|courier)\s*(?:or|\/|&|and|,)\s*(?:deliver(?:y|ies|ed)?|ship(?:ping)?|collect(?:ion)?|pick-?up|courier)\b/i,
-  /\b(?:delivery|shipping|collection|pick-?up) (?:options?|choices?|methods?)\b/i,
-  /\bpay on collection\b/i,
-  /\bstock\s*:\s*\d/i,
+  /\b(?:deliver(?:y|ies|ed)?|ship(?:ping)?|collect(?:ion)?|pick[- ]?up|courier)\s*(?:or|\/|&|and|,)\s*(?:deliver(?:y|ies|ed)?|ship(?:ping)?|collect(?:ion)?|pick[- ]?up|courier)\b/i,
+  /\b(?:delivery|shipping|collection|pick[- ]?up|courier) (?:options?|choices?|methods?)\b/i,
+  /\bpay on (?:collection|delivery)\b/i,
+  /\bstock\s*:?\s*\d/i,
+  /\b(?:only\s+)?\d+\s+(?:left|remaining)(?![-\w])/i,
 ] as const;
 
 export function bannedStoreCopy(text: string): string[] {

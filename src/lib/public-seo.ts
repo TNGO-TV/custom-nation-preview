@@ -204,35 +204,10 @@ export const brandSeo: Record<string, PageSeo> = {
 };
 
 /**
- * Store (milestone 1, 25 Nov 2026). Hidden while /store is in STAFF_PREVIEW_ONLY, so every store
- * page says noindex, nofollow. No Product or Offer schema, ever: firearms are a restricted Google
- * category and the owner forbids prices in structured data. BreadcrumbList only.
+ * Store SEO strings live in src/lib/store-seo.ts (titles, descriptions, noindex), not here:
+ * this module ships with every public page, and the store stays out of public page source
+ * while it is hidden (STAFF_PREVIEW_ONLY).
  */
-export const STORE_ROBOTS_HIDDEN = "noindex, nofollow";
-
-export const STORE_SEO: PageSeo = {
-  title: "Store | Custom Nation",
-  description:
-    "Rifles, actions, barrels, stocks, triggers, optics, mounts, suppressors and accessories from the brands Custom Nation carries in South Africa.",
-};
-
-export function storeShelfSeo(shelf: { label: string }): PageSeo {
-  return {
-    title: `${shelf.label} | Custom Nation Store`.slice(0, 60),
-    description: `${shelf.label} from the brands Custom Nation carries in South Africa. One rand price per item, or ask for a quote.`.slice(0, 155),
-  };
-}
-
-export function storeProductSeo(product: { title: string; brand: string; summary?: string }, shelf: { label: string }): PageSeo {
-  const title = `${product.title} | Custom Nation`;
-  const fallback = `${product.brand} ${product.title} on the ${shelf.label.toLowerCase()} shelf at Custom Nation, South Africa.`;
-  const description = (product.summary || fallback).replace(/\s+/g, " ").trim();
-  return {
-    title: title.length <= 60 ? title : `${product.title.slice(0, 57).trimEnd()}…`,
-    description: description.length <= 155 ? description : `${description.slice(0, 154).trimEnd()}…`,
-  };
-}
-
 export function seoForBrand(slug: string): PageSeo | undefined {
   return brandSeo[slug];
 }

@@ -1,9 +1,17 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
-import { STORE_DEFAULT_SETTINGS, type StoreProduct, type StoreSettings } from "./store";
+import type { StoreProduct, StoreSettings } from "./store";
 
 export type StoreCatalogue = { products: StoreProduct[]; settings: StoreSettings };
 
-const EMPTY: StoreCatalogue = { products: [], settings: { ...STORE_DEFAULT_SETTINGS } };
+/** Loaded on demand: this module is only reached through the /store loaders' dynamic imports. */
+async function defaults(): Promise<StoreSettings> {
+  const { STORE_DEFAULT_SETTINGS } = await import("./store");
+  return { ...STORE_DEFAULT_SETTINGS };
+}
+
+async function empty(): Promise<StoreCatalogue> {
+  return { products: [], settings: await defaults() };
+}
 
 async function viaApi(path: string, init?: RequestInit): Promise<Record<string, unknown> | null> {
   try {
@@ -15,11 +23,11 @@ async function viaApi(path: string, init?: RequestInit): Promise<Record<string, 
   }
 }
 
-function asCatalogue(body: Record<string, unknown> | null): StoreCatalogue {
-  if (!body) return EMPTY;
+async function asCatalogue(body: Record<string, unknown> | null): Promise<StoreCatalogue> {
+  if (!body) return empty();
   return {
     products: Array.isArray(body.products) ? (body.products as StoreProduct[]) : [],
-    settings: { ...STORE_DEFAULT_SETTINGS, ...((body.settings as StoreSettings) || {}) },
+    settings: { ...(await defaults()), ...((body.settings as StoreSettings) || {}) },
   };
 }
 
@@ -42,7 +50,7 @@ export const loadStoreCatalogue = createIsomorphicFn()
     } catch (error) {
       if (import.meta.env.DEV) return asCatalogue(await devServerFetch("/api/store/products"));
       console.error("[store] catalogue unavailable", error instanceof Error ? error.message : "unknown");
-      return EMPTY;
+      return empty();
     }
   })
   .client(async (): Promise<StoreCatalogue> => asCatalogue(await viaApi("/api/store/products")));

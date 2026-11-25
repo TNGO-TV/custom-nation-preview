@@ -271,6 +271,12 @@ export function ProductSlider({
   };
   function onKeyDown(event: KeyboardEvent<HTMLUListElement>) {
     if (event.target !== event.currentTarget) return;
+    const el = track.current;
+    if (el && (event.key === "Home" || event.key === "End")) {
+      event.preventDefault();
+      el.scrollTo({ left: event.key === "Home" ? 0 : el.scrollWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      return;
+    }
     if (event.key === "ArrowRight") {
       event.preventDefault();
       move(1);
@@ -302,7 +308,7 @@ export function ProductSlider({
           <SliderControls label={title.toLowerCase()} page={page} pages={pages} atStart={atStart} atEnd={atEnd} controls={trackId} onMove={move} className="st-controls-desk" />
         </div>
       </div>
-      <ul className="st-track" id={trackId} ref={track} tabIndex={0} aria-label={`${title}: ${count}. Use the arrow keys to scroll.`} onKeyDown={onKeyDown}>
+      <ul className="st-track" id={trackId} ref={track} tabIndex={0} aria-label={`${title}: ${count}. Use the arrow keys, Home and End to scroll.`} onKeyDown={onKeyDown}>
         {products.map((product, index) => (
           <li key={product.id} className="st-track-item">
             <ProductCard product={product} eager={eagerFirst && index < 4} />

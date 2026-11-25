@@ -14,6 +14,8 @@
   --st-strip: #e8e3d9;
   --st-cream: #fcfaf4;
   --st-red: #ad322c;
+  /* Same hover red as .button.red / .hb-button.is-red */
+  --st-red-hover: #8d2824;
   --st-placeholder: #dcdcd7;
   --st-pad: 64px;
   --st-card: 296px;
@@ -71,7 +73,7 @@
   color: var(--st-cream);
 }
 .st-btn-red:hover {
-  background: #962a25;
+  background: var(--st-red-hover);
 }
 .st-btn-outline {
   background: #fff;
@@ -368,7 +370,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0 10px 0 12px;
   border: 0;
   background: var(--st-light);
@@ -377,7 +379,7 @@
   cursor: pointer;
 }
 .st-clear-all {
-  min-height: 32px;
+  min-height: 44px;
   border: 0;
   background: none;
   padding: 0 4px;
@@ -569,13 +571,19 @@
   font: 600 24px/1.2 var(--hb-display);
   text-transform: uppercase;
   letter-spacing: 0;
+  min-width: 0;
+}
+/* 44px tall target; the negative margin keeps the Figma line height (29px). */
+.st-card-link {
+  display: block;
+  min-height: 44px;
+  line-height: 44px;
+  margin: -7.5px 0;
+  color: var(--st-ink);
+  text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.st-card-link {
-  color: var(--st-ink);
-  text-decoration: none;
 }
 .st-card-link::after {
   content: "";
@@ -638,7 +646,15 @@
   content: "/";
   padding: 0 0.9em;
 }
+.st-crumbs li {
+  display: inline-flex;
+  align-items: center;
+}
 .st-crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -14.5px 0;
   color: inherit;
   text-decoration: none;
 }
@@ -1078,8 +1094,10 @@
   color: var(--st-muted);
 }
 
+/* Related items band on cream (Figma 637:2044). */
 .st-related {
   padding: 64px var(--st-pad) 72px;
+  background: var(--st-light);
 }
 
 /* ---------- tablet ---------- */

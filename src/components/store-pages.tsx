@@ -315,6 +315,11 @@ function Gallery({ product }: { product: StoreProduct }) {
   };
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (count < 2) return;
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      go(event.key === "Home" ? 0 : count - 1);
+      return;
+    }
     if (event.key === "ArrowRight") {
       event.preventDefault();
       go(index + 1);

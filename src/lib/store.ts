@@ -280,6 +280,10 @@ export const STORE_BANNED_COPY = [
   /\blicen[cs]e required\b/i,
   /\bincl(?:uding|\.)? (?:vat|tax)\b/i,
   /\bdelivery option/i,
+  // No delivery choice (owner rule): "Choose delivery or collection", "collect or deliver", "delivery / collection"…
+  /\bchoose (?:a |your )?(?:delivery|collection|shipping)\b/i,
+  /\b(?:delivery|shipping|collection|collect)\s*(?:or|\/|&|and)\s*(?:delivery|deliver|shipping|collection|collect)\b/i,
+  /\b(?:delivery|shipping) method\b/i,
 ] as const;
 
 export function bannedStoreCopy(text: string): string[] {

@@ -1,51 +1,38 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { StoreProductView } from "@/components/store-pages";
-import { STORE_ROBOTS_HIDDEN, storeProductSeo } from "@/lib/public-seo";
-import { pageHead } from "@/lib/seo";
-import { isStoreSlug, storeShelf } from "@/lib/store";
-import { loadStoreCatalogue, loadStoreDraft } from "@/lib/store-loader";
 
 /**
  * /store/<shelf>/<slug>. Unknown shelf or product: 404. A product moved to another shelf: 301 to
  * its address. Staff can open a draft with ?preview=1 (Operations → Store → Preview).
  * No Product or Offer structured data (owner rule): BreadcrumbList only.
+ *
+ * The search is passed through unchanged, so the router never rewrites the address: a public
+ * request with ?preview=… gets the same plain 404 as any other store address (no redirect hop).
+ * Store modules load dynamically (see store.tsx).
  */
 export const Route = createFileRoute("/store_/$shelf_/$slug")({
-  validateSearch: (search: Record<string, unknown>) => (search.preview === "1" || search.preview === 1 ? { preview: "1" as const } : {}),
-  loaderDeps: ({ search }) => ({ preview: "preview" in search && search.preview === "1" }),
+  validateSearch: (search: Record<string, unknown>): { preview?: unknown } => search,
+  loaderDeps: ({ search }) => ({ preview: search.preview === 1 || search.preview === "1" }),
   loader: async ({ params, deps }) => {
+    const { isStoreSlug, storeShelf } = await import("@/lib/store");
     if (!storeShelf(params.shelf) || !isStoreSlug(params.slug)) throw notFound();
+    const [{ loadStoreCatalogue, loadStoreDraft }, { storeProductHead }] = await Promise.all([import("@/lib/store-loader"), import("@/lib/store-seo")]);
     const { products } = await loadStoreCatalogue();
     let product = products.find((item) => item.slug === params.slug) ?? null;
     if (!product && deps.preview) product = await loadStoreDraft(params.slug);
     if (!product) throw notFound();
+    const shelf = storeShelf(product.shelf)!;
     if (product.shelf !== params.shelf) {
       throw redirect({
         to: "/store/$shelf/$slug",
         params: { shelf: product.shelf, slug: product.slug },
-        search: deps.preview ? { preview: "1" } : {},
+        search: deps.preview ? { preview: 1 } : {},
         statusCode: 301,
       });
     }
-    return { product, products, shelf: storeShelf(product.shelf)! };
+    return { product, products, shelf, head: storeProductHead(product, shelf) };
   },
-  head: ({ loaderData }) => {
-    if (!loaderData) return { meta: [{ name: "robots", content: STORE_ROBOTS_HIDDEN }] };
-    const { product, shelf } = loaderData;
-    const seo = storeProductSeo(product, shelf);
-    const path = `/store/${shelf.slug}/${product.slug}`;
-    const image = product.images[0];
-    return pageHead(seo.title, seo.description, path, {
-      robots: STORE_ROBOTS_HIDDEN,
-      ...(image ? { image: image.src, imageAlt: image.alt || product.title, lcp: image.src } : {}),
-      crumbs: [
-        { name: "Home", path: "/" },
-        { name: "Store", path: "/store" },
-        { name: shelf.label, path: `/store/${shelf.slug}` },
-        { name: product.title, path },
-      ],
-    });
-  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ name: "robots", content: "noindex, nofollow" }] },
   component: ProductPage,
 });
 

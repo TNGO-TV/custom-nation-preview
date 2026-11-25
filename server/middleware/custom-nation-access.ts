@@ -298,6 +298,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       } else if (path.startsWith("/images/")) {
         result.headers.set("cache-control", "public, max-age=86400");
       } else if (
+        // The store is staff-only while it is built: never cached by a browser, proxy or this edge.
+        isStaffPreviewOnlyPath(path) ||
         path.startsWith("/operations") ||
         path.startsWith("/account") ||
         path.startsWith("/auth/") ||
@@ -331,6 +333,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
 /** Logged-out shoppers all receive the same public HTML. Signed-in pages stay private. */
 function anonymousPublicDocument(request: Request, path: string) {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (isStaffPreviewOnlyPath(path)) return false;
   if (
     path.startsWith("/api/") ||
     path.startsWith("/auth/") ||

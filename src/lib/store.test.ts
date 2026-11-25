@@ -21,7 +21,7 @@ import {
   storeShelf,
   type StoreProduct,
 } from "./store.ts";
-import { STORE_ROBOTS_HIDDEN, STORE_SEO, storeProductSeo, storeShelfSeo } from "./public-seo.ts";
+import { STORE_ROBOTS_HIDDEN, STORE_SEO, storeProductSeo, storeShelfSeo } from "./store-seo.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root), "utf8");
@@ -153,6 +153,23 @@ describe("store copy rules", () => {
     const filterBar = blocks.slice(blocks.indexOf("export function StoreFilterBar"), blocks.indexOf("export function ShelfLinks"));
     assert.deepEqual([...filterBar.matchAll(/name="(\w+)"/g)].map((match) => match[1]).sort(), ["brand", "q", "shelf", "sort"]);
   });
+  it("refuses any delivery or collection choice wording (owner rule: no delivery choice)", () => {
+    for (const text of [
+      "Choose delivery or collection",
+      "choose your delivery",
+      "Collect or deliver",
+      "Delivery / collection at checkout",
+      "Collection or delivery",
+      "Shipping or collection",
+      "Pick a delivery method",
+      "Delivery options",
+    ]) {
+      assert.ok(bannedStoreCopy(text).length, text);
+    }
+    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics"]) {
+      assert.deepEqual(bannedStoreCopy(text), [], text);
+    }
+  });
   it("the banned-copy check catches what it should, and not shelf names", () => {
     assert.ok(bannedStoreCopy("Price on request").length);
     assert.ok(bannedStoreCopy("Excl. VAT").length);
@@ -167,7 +184,7 @@ describe("store copy rules", () => {
     assert.match(css, /\.st-heading \{[^}]*color: var\(--st-ink\);/);
     // The only colour that is not a neutral is the Custom Nation red.
     const colours = new Set([...css.matchAll(/#[0-9a-f]{6}\b/gi)].map((match) => match[0].toLowerCase()));
-    const allowed = new Set(["#111814", "#242621", "#686b60", "#b8baab", "#e8e3d9", "#c9c5ba", "#f2efe7", "#fcfaf4", "#ad322c", "#dcdcd7", "#3b3e37", "#242722", "#8a8f86", "#d8d3c8", "#962a25"]);
+    const allowed = new Set(["#111814", "#242621", "#686b60", "#b8baab", "#e8e3d9", "#c9c5ba", "#f2efe7", "#fcfaf4", "#ad322c", "#dcdcd7", "#3b3e37", "#242722", "#8a8f86", "#d8d3c8", "#8d2824"]);
     for (const colour of colours) assert.ok(allowed.has(colour), `unexpected colour ${colour}`);
   });
 });
@@ -175,11 +192,22 @@ describe("store copy rules", () => {
 describe("store SEO while hidden", () => {
   it("every store page says noindex, nofollow and has no Product/Offer schema", () => {
     assert.equal(STORE_ROBOTS_HIDDEN, "noindex, nofollow");
-    for (const file of ["src/routes/store.tsx", "src/routes/store_.$shelf.tsx", "src/routes/store_.$shelf_.$slug.tsx"]) {
+    const seo = read("src/lib/store-seo.ts");
+    assert.equal((seo.match(/robots: STORE_ROBOTS_HIDDEN/g) || []).length, 3, "landing, shelf and product heads");
+    assert.equal((seo.match(/crumbs: \[/g) || []).length, 3);
+    for (const file of ["src/lib/store-seo.ts", "src/routes/store.tsx", "src/routes/store_.$shelf.tsx", "src/routes/store_.$shelf_.$slug.tsx"]) {
       const source = read(file);
-      assert.match(source, /robots: STORE_ROBOTS_HIDDEN/, file);
-      assert.match(source, /crumbs:/, file);
       assert.doesNotMatch(source, /"@type":\s*"(?:Product|Offer|AggregateOffer)"|schema\.org\/(?:Product|Offer)/, file);
+    }
+    for (const [file, head] of [
+      ["src/routes/store.tsx", "storeLandingHead"],
+      ["src/routes/store_.$shelf.tsx", "storeShelfHead"],
+      ["src/routes/store_.$shelf_.$slug.tsx", "storeProductHead"],
+    ]) {
+      const source = read(file);
+      assert.match(source, new RegExp(head), file);
+      // Even a store 404 stays noindex.
+      assert.match(source, /loaderData\?\.head \?\? \{ meta: \[\{ name: "robots", content: "noindex, nofollow" \}\] \}/, file);
     }
   });
   it("titles and descriptions stay inside the limits", () => {
@@ -243,5 +271,66 @@ describe("store files exist where the build expects them", () => {
     assert.match(sql, /CREATE INDEX IF NOT EXISTS store_products_shelf/);
     assert.match(sql, /CREATE INDEX IF NOT EXISTS store_products_active/);
     assert.match(sql, /CREATE TABLE IF NOT EXISTS store_settings/);
+  });
+});
+
+/**
+ * The store must not be in any public page's source while it is hidden. Route loaders and heads
+ * are in the main bundle with __root, so no module reachable from __root or a public route by a
+ * static import may import a store module. (Store routes load them with dynamic imports.)
+ */
+describe("store modules stay out of the public bundle", () => {
+  const STORE_MODULES = /(?:^|\/)(?:lib\/store(?:-loader|-seo)?|components\/store-(?:blocks|pages|tab)|styles\/store\.css)(?:\.tsx?|\.css)?$/;
+  function resolve(from: string, spec: string): string | null {
+    let base: string;
+    if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
+    else if (spec.startsWith(".")) base = new URL(spec, new URL(from, root)).pathname.slice(new URL(root).pathname.length);
+    else return null;
+    for (const candidate of [base, `${base}.ts`, `${base}.tsx`, `${base}/index.ts`]) {
+      try {
+        readFileSync(new URL(candidate, root));
+        return candidate;
+      } catch {
+        /* try the next one */
+      }
+    }
+    return null;
+  }
+  function staticImports(file: string): string[] {
+    const source = read(file);
+    const specs = [...source.matchAll(/^\s*import\s+(?!type\b)(?:[^"';]*?from\s+)?["']([^"']+)["']/gm)].map((match) => match[1]);
+    return specs.map((spec) => resolve(file, spec)).filter((value): value is string => Boolean(value));
+  }
+  function reach(start: string[]) {
+    const seen = new Set<string>();
+    const stack = [...start];
+    while (stack.length) {
+      const file = stack.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      if (!/\.(?:tsx?|mjs|js)$/.test(file)) continue;
+      stack.push(...staticImports(file));
+    }
+    return seen;
+  }
+  it("nothing reachable from __root or a public route imports a store module", () => {
+    const routes = readdirSync(new URL("src/routes/", root))
+      .filter((file) => file.endsWith(".tsx") && !file.startsWith("store") && !file.startsWith("operations"))
+      .map((file) => `src/routes/${file}`);
+    // routeTree.gen.ts (via router.tsx) only reaches the store routes, which import store modules dynamically (checked below).
+    const reached = reach(["src/routes/__root.tsx", ...routes]);
+    const leaks = [...reached].filter((file) => STORE_MODULES.test(file));
+    assert.deepEqual(leaks, []);
+  });
+  it("the store routes import store modules only dynamically (components are split by the router)", () => {
+    for (const file of ["src/routes/store.tsx", "src/routes/store_.$shelf.tsx", "src/routes/store_.$shelf_.$slug.tsx"]) {
+      const imports = staticImports(file);
+      assert.deepEqual(
+        imports.filter((path) => STORE_MODULES.test(path) && !path.endsWith("store-pages.tsx")),
+        [],
+        `${file} must use await import("@/lib/…") in its loader`,
+      );
+    }
+    assert.doesNotMatch(read("src/lib/public-seo.ts"), /STORE_SEO|storeShelfSeo|storeProductSeo|EFT from your invoice/);
   });
 });

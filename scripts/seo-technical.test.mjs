@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+const { permanentRedirect } = await import("../server/middleware/custom-nation-access.ts");
+const req = (path, method = "GET") => new Request(`https://customnation.co.za${path}`, { method });
+
+describe("technical SEO (25 Nov 2026)", () => {
+  it("old indexed URLs go permanently to their new pages, any case, with or without a slash", () => {
+    for (const [from, to] of [
+      ["/Optics/", "/brands/falcon-optics"],
+      ["/CONNECT/", "/contact"],
+      ["/Barreled-Actions/", "/go-custom/barreled-actions"],
+      ["/Precision-Actions", "/go-custom/actions"],
+      ["/IBI-Barrelled-Actions/", "/brands/international-barrels"],
+      ["/Quote-IBI-Barrelled-Action/", "/brands/international-barrels"],
+      ["/Quote-American-Rifle-Co/", "/brands/american-rifle-company"],
+    ]) {
+      const res = permanentRedirect(req(from));
+      assert.equal(res?.status, 301, from);
+      assert.equal(res?.headers.get("location"), to, from);
+    }
+  });
+  it("trailing slashes are a permanent redirect; query kept; root, API and POST untouched", () => {
+    const res = permanentRedirect(req("/brands/mdt/?x=1"));
+    assert.equal(res?.status, 301);
+    assert.equal(res?.headers.get("location"), "/brands/mdt?x=1");
+    assert.equal(permanentRedirect(req("/")), null);
+    assert.equal(permanentRedirect(req("/brands/mdt")), null);
+    assert.equal(permanentRedirect(req("/api/auth/me/")), null);
+    assert.equal(permanentRedirect(req("/about/", "POST")), null);
+  });
+  it("the edge cache stores GET pages only, never an empty body", () => {
+    const src = readFileSync(new URL("../server/middleware/custom-nation-access.ts", import.meta.url), "utf8");
+    assert.match(src, /request\.method === "GET" && cache &&/);
+    assert.match(src, /body\.byteLength > 0 \? cache\.put/);
+  });
+  it("an unknown special is a real 404", () => {
+    const src = readFileSync(new URL("../src/routes/specials_.$slug.tsx", import.meta.url), "utf8");
+    assert.match(src, /if \(!special && context\.publishedContent\) throw notFound\(\);/);
+  });
+});

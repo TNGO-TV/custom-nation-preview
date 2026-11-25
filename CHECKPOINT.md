@@ -1,3 +1,15 @@
+# Checkpoint — Technical SEO: blank-page cache bug, permanent redirects, real 404 — 25 November 2026
+
+- **Blank-page bug fixed.** The Worker cached HEAD responses (no body), so one HEAD request (uptime checks, link previews, crawlers) made a public page blank for everyone, Google included, for ~2 minutes. Now only GET pages are cached, and never an empty body (`server/middleware/custom-nation-access.ts`).
+- **Old Google URLs** (/CONNECT/, /Optics/, /Barreled-Actions/, /Precision-Actions/, /IBI-Barrelled-Actions/, /Quote-IBI-Barrelled-Action/, /Quote-American-Rifle-Co/) now 301 to their new pages (any case) instead of 307 → 404.
+- **Trailing slashes** 301 instead of the router's temporary 307.
+- **/specials/<unknown>** is a real 404 instead of a 200 "not on the list" page.
+- Not changed (owner decisions): business address (code says Pretoria, brief says Cape Town), titles/H1s and brand copy rewrites (visible → Figma first).
+
+## Figma updates needed
+
+- None (no visible change).
+
 # Checkpoint — Odoo removed from Custom Nation; Slack #cn-quotes; prices in D1 — 3 November 2026
 
 - **Odoo is gone from the code.** Deleted `server/odoo-cn.ts`, `src/lib/odoo-build-match.ts`, the CRM and matrix APIs (`/api/crm/*`, `/api/matrix/*`), the CRM tab, `scripts/cn-odoo-matrix-sync.py` and the `docs/CN-ODOO-*` notes. The `CN_ODOO_API_KEY` Worker secret was deleted on 3 Nov 2026. Older notes below that mention Odoo are history only.

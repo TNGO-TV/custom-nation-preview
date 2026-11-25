@@ -1,0 +1,28 @@
+/* Sign-in dialog over the current page (client-auth.tsx SignInDialog). */
+html.cn-dialog-open { overflow: hidden; }
+.cn-signin-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(26, 32, 29, 0.62);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 6vh 16px; overflow-y: auto;
+}
+.cn-signin-dialog {
+  position: relative; width: 100%; max-width: 620px;
+  background: #f9f8f5; color: #242722;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+.cn-signin-dialog .wrap.configurator { padding: 40px 28px 32px; margin: 0; max-width: none; }
+.cn-signin-dialog .configurator-complete { max-width: none !important; }
+.cn-signin-close {
+  position: absolute; top: 10px; right: 12px; z-index: 1;
+  width: 40px; height: 40px; border: 0; background: transparent;
+  font-size: 30px; line-height: 1; color: #242722; cursor: pointer;
+}
+.cn-signin-loading { padding: 48px 28px; margin: 0; }
+.cn-signin-switch { margin: 4px 0 0; font-size: 15px; }
+@media (max-width: 600px) {
+  .cn-signin-backdrop { padding: 0; align-items: stretch; }
+  .cn-signin-dialog { max-width: none; min-height: 100%; box-shadow: none; }
+  .cn-signin-dialog .wrap.configurator { padding: 56px 16px 28px; }
+}

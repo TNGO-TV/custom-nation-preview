@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ClientAuthGate } from "@/components/client-auth";
 import { ClientPortal } from "@/components/client-portal";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -14,8 +15,14 @@ export const Route = createFileRoute("/account")({
 
 function AccountPage() {
   return (
-    <ClientAuthGate>
-      <ClientPortal />
-    </ClientAuthGate>
+    <>
+      <SiteHeader />
+      <main id="main" className="account-page">
+        <ClientAuthGate>
+          <ClientPortal />
+        </ClientAuthGate>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

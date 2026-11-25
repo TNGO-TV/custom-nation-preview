@@ -1,3 +1,17 @@
+# Checkpoint — Sign-in fixes — 25 November 2026
+
+- **Sign in over the page.** Every quote form's "Sign in" link now opens a sign-in dialog over the page (`SignInDialog` in `src/components/client-auth.tsx`, mounted once in `__root.tsx`). The client keeps their place and every choice; the dialog closes itself once they can request quotes (email + WhatsApp). New tab / no JS falls back to `/account?next=…`.
+- **/account** has the site header and footer, opens on **Sign in** (Register is one tap), and returns the client to `?next=` (same-site paths only, `src/lib/safe-next.ts`) once confirmed.
+- **Returning client on the register form** is switched to Sign in with their email kept (no dead-end "already has an account").
+- **Code screen** tells clients to check spam/Promotions for the email from Custom Nation.
+- **Fairer limits**: code requests 30/hour per connection (was 12; a shop or mobile network shares one address), code checks 60/hour; per-email (5/hour) and per-number limits unchanged.
+- Owner to-dos (not code): send codes from an @customnation.co.za mailbox (currently jonathan@tervory.tech); add Turnstile keys to switch on the bot check.
+
+## Figma updates needed
+
+- New frame: **Sign-in dialog** over a page (desktop + mobile full-screen): register, sign in, code (with spam help), WhatsApp steps.
+- **/account** frame: site header + footer; opens on Sign in with "New to Custom Nation? Register here".
+
 # Checkpoint — Odoo removed from Custom Nation; Slack #cn-quotes; prices in D1 — 3 November 2026
 
 - **Odoo is gone from the code.** Deleted `server/odoo-cn.ts`, `src/lib/odoo-build-match.ts`, the CRM and matrix APIs (`/api/crm/*`, `/api/matrix/*`), the CRM tab, `scripts/cn-odoo-matrix-sync.py` and the `docs/CN-ODOO-*` notes. The `CN_ODOO_API_KEY` Worker secret was deleted on 3 Nov 2026. Older notes below that mention Odoo are history only.

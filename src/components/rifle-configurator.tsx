@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Package } from "lucide-react";
 import { Link } from "@/components/site-chrome";
-import type { ClientSession } from "@/components/client-auth";
+import { SignInLink, type ClientSession } from "@/components/client-auth";
 import { signedInConfiguratorClient } from "@/components/configurator-session";
 import { CpqPriceCard } from "@/components/cpq-shell";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
@@ -266,7 +266,7 @@ export function RifleConfigurator({ terms, client }: Props) {
                 >
                   {!signedInClient ? (
                     <p className="configurator-sign-in">
-                      Sign in to request the quote. <Link href="/account">Client login</Link>
+                      Sign in to request the quote. <SignInLink>Client login</SignInLink>
                     </p>
                   ) : null}
                   <label className="field">

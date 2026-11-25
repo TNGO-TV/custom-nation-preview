@@ -108,7 +108,8 @@ async function issueCode(db: D1Database, request: Request, email: string, client
   if (!mailConfigured()) {
     throw new AuthError("We can’t send sign-in codes right now. Please contact the team on +27 68 637 3249.", 503);
   }
-  await hit(db, `code-ip:${clientIp(request)}`, 12, 3600, "Too many code requests from this connection. Please try again in an hour.");
+  // Per connection: generous, because a shop, office or mobile network can share one address.
+  await hit(db, `code-ip:${clientIp(request)}`, 30, 3600, "Too many code requests from this connection. Please try again in an hour, or call the team on +27 68 637 3249.");
   await hit(db, `code-email:${email}`, 5, 3600, "Too many codes requested for this email. Please try again in an hour.");
   const recent = await db
     .prepare("SELECT created_at FROM cn_client_codes WHERE email = ?")
@@ -191,7 +192,7 @@ async function requestSignInCode(db: D1Database, request: Request, body: Record<
   const state = await loadWorkspace(db);
   const client = (state.clients as ClientRecord[]).find((row) => String(row.email || "").toLowerCase() === email);
   if (!client) {
-    await hit(db, `code-ip:${clientIp(request)}`, 12, 3600, "Too many code requests from this connection. Please try again in an hour.");
+    await hit(db, `code-ip:${clientIp(request)}`, 30, 3600, "Too many code requests from this connection. Please try again in an hour, or call the team on +27 68 637 3249.");
     throw new AuthError("We couldn’t find an account with that email. Register below.", 404);
   }
   return issueCode(db, request, email, client.id, null);
@@ -200,7 +201,7 @@ async function requestSignInCode(db: D1Database, request: Request, body: Record<
 async function verify(db: D1Database, request: Request, body: Record<string, unknown>) {
   const email = cleanEmail(body.email);
   const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
-  await hit(db, `verify-ip:${clientIp(request)}`, 30, 3600);
+  await hit(db, `verify-ip:${clientIp(request)}`, 60, 3600);
   const row = await db
     .prepare("SELECT client_id, code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
     .bind(email)
@@ -281,7 +282,7 @@ async function sendWhatsAppVerification(db: D1Database, request: Request, body: 
   const state = await loadWorkspace(db);
   const taken = (state.clients as ClientRecord[]).find((item) => item.id !== client.id && item.phone === phone && item.whatsapp_verified);
   if (taken) throw new AuthError("That WhatsApp number is already confirmed on another account. Contact the team to merge them.", 409);
-  await hit(db, `wa-ip:${clientIp(request)}`, 12, 3600, "Too many requests from this connection. Please try again in an hour.");
+  await hit(db, `wa-ip:${clientIp(request)}`, 30, 3600, "Too many requests from this connection. Please try again in an hour.");
   await hit(db, `wa-client:${client.id}`, 5, 3600, "Too many codes requested. Please try again in an hour.");
   await hit(db, `wa-phone:${phone}`, 5, 3600, "Too many codes sent to this number. Please try again in an hour.");
   const recent = await db.prepare("SELECT created_at FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).first<{ created_at: string }>();
@@ -311,7 +312,7 @@ async function sendWhatsAppVerification(db: D1Database, request: Request, body: 
 async function verifyWhatsApp(db: D1Database, request: Request, body: Record<string, unknown>) {
   const client = await signedInOrThrow(db, request);
   const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
-  await hit(db, `verify-ip:${clientIp(request)}`, 30, 3600);
+  await hit(db, `verify-ip:${clientIp(request)}`, 60, 3600);
   const row = await db
     .prepare("SELECT code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
     .bind(waKey(client.id))

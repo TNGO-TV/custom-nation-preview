@@ -1,6 +1,6 @@
 import "../styles/deferred.css";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@/components/site-chrome";
+import { SignInLink } from "@/components/client-auth";
 import { signedInConfiguratorClient, useConfiguratorSession } from "@/components/configurator-session";
 import { ConfiguratorVisual } from "@/components/configurator-visual";
 import { BuilderStepFields, type BuilderStepId } from "@/components/rifle-builder-steps";
@@ -187,7 +187,7 @@ export function CpqShell() {
                 </div>
               ) : (
                 <p className="field-help cpq-signin" role="status">
-                  {quoteReason} <Link href="/account">Client login</Link>
+                  {quoteReason} <SignInLink>Client login</SignInLink>
                 </p>
               )}
               {signedIn && quoteReason ? (

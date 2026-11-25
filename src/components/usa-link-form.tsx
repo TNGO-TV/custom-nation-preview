@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useClientSession } from "@/components/client-auth";
-import { Link } from "@/components/site-chrome";
+import { SignInLink, useClientSession } from "@/components/client-auth";
 import { draftLines, formatRand, productLabel, setUsaQuoteDraft, useUsaQuoteDraft } from "@/lib/usa-quote-draft";
 
 /** SA–USA "send us a link" form. Goes through the general enquiry inbox (/api/enquiries) as an SA–USA request. */
@@ -120,9 +119,7 @@ export function UsaLinkForm() {
             {status === "sending" ? "Sending…" : "Request a quote →"}
           </button>
         ) : (
-          <Link className="hb-button is-red" href="/account">
-            Sign in to submit.
-          </Link>
+          <SignInLink className="hb-button is-red">Sign in to submit.</SignInLink>
         )}
       </div>
     </form>

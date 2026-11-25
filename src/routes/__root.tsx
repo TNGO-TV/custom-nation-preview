@@ -1,4 +1,5 @@
 import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } from "@tanstack/react-router";
+import { SignInDialog } from "@/components/client-auth";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadStaffPreview } from "@/lib/staff-preview";
@@ -73,6 +74,8 @@ function RootDocument() {
       <body>
         <PreviewHostBridge />
         <Outlet />
+        {/* Quote forms open sign-in here, over the page, so nothing the client chose is lost. */}
+        <SignInDialog />
         <Scripts />
         {/* Store chat is hidden until the built-in two-way chat ships (Jonathan, 18 Oct 2026).
             The widget lives at public/assets/custom-nation-widget.js; re-add the script tag to show it:

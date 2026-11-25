@@ -1,6 +1,59 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "@/components/site-chrome";
+import "../styles/sign-in-dialog.css";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
+import { safeNext } from "@/lib/safe-next";
+
+/** Fired after a sign-in or WhatsApp confirmation, so every form on the page re-checks the session. */
+const AUTH_CHANGED = "cn-auth-changed";
+/** Opens the sign-in dialog over the current page (nothing the client chose is lost). */
+const OPEN_SIGN_IN = "cn-open-sign-in";
+const KNOWN_CLIENT = "cn_known_client";
+
+function rememberClient() {
+  try {
+    window.localStorage.setItem(KNOWN_CLIENT, "1");
+  } catch {
+    /* private mode: fine */
+  }
+}
+
+function knownClient(): boolean {
+  try {
+    return window.localStorage.getItem(KNOWN_CLIENT) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function announceSignIn() {
+  rememberClient();
+  window.dispatchEvent(new Event(AUTH_CHANGED));
+}
+
+export function openSignIn() {
+  window.dispatchEvent(new Event(OPEN_SIGN_IN));
+}
+
+
+function here(): string {
+  return `${window.location.pathname}${window.location.search}${window.location.hash}`;
+}
+
+/** "Sign in" link on quote forms: opens the dialog in place; a new tab / no-JS falls back to /account?next=. */
+export function SignInLink({ className, children }: { className?: string; children: ReactNode }) {
+  const [href, setHref] = useState("/account");
+  useEffect(() => setHref(`/account?next=${encodeURIComponent(here())}`), []);
+  function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    openSignIn();
+  }
+  return (
+    <a className={className} href={href} onClick={open}>
+      {children}
+    </a>
+  );
+}
 
 export type ClientSession = {
   id: string;
@@ -38,6 +91,9 @@ export function useClientSession() {
   }
   useEffect(() => {
     void refresh();
+    const again = () => void refresh();
+    window.addEventListener(AUTH_CHANGED, again);
+    return () => window.removeEventListener(AUTH_CHANGED, again);
   }, []);
   return { user, loading, error, refresh, setUser };
 }
@@ -46,7 +102,7 @@ export function useClientSession() {
 export function QuoteGateLink({ user, children = "to submit." }: { user: ClientSession | null; children?: string }) {
   return (
     <>
-      <Link href="/account">{user?.verified ? "Confirm your WhatsApp number" : "Sign in"}</Link> {children}
+      <SignInLink>{user?.verified ? "Confirm your WhatsApp number" : "Sign in"}</SignInLink> {children}
     </>
   );
 }
@@ -61,6 +117,12 @@ export function ClientAuthGate({ children, onReady }: { children: ReactNode; onR
   useEffect(() => {
     if (user?.verified) onReady?.(user);
   }, [user, onReady]);
+  // Came from a quote form (/account?next=…): go straight back once signed in and confirmed.
+  useEffect(() => {
+    if (!user?.verified || (user.whatsappRequired && !user.whatsappVerified)) return;
+    const next = safeNext(new URLSearchParams(window.location.search).get("next"));
+    if (next) window.location.replace(next);
+  }, [user]);
   if (loading) return <div className="wrap loading-panel">Checking your details…</div>;
   if (user?.verified && user.whatsappRequired && !user.whatsappVerified) {
     return <WhatsAppVerify user={user} onDone={() => void refresh()} />;
@@ -76,8 +138,62 @@ export function ClientAuthGate({ children, onReady }: { children: ReactNode; onR
           </button>
         </div>
       ) : null}
-      <SignupVerify onDone={() => void refresh()} />
+      <SignupVerify initialMode="login" onDone={() => { announceSignIn(); void refresh(); }} />
     </>
+  );
+}
+
+/**
+ * Sign-in dialog over the current page (mounted once in the root layout). Quote forms open it with
+ * openSignIn(), so the client keeps their place and every choice they made. Closes itself once the
+ * client can request quotes (email confirmed, plus WhatsApp when that is switched on).
+ */
+export function SignInDialog() {
+  const [open, setOpen] = useState(false);
+  const [firstMode, setFirstMode] = useState<Mode>("signup");
+  const { user, loading, refresh } = useClientSession();
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const show = () => {
+      setFirstMode(knownClient() ? "login" : "signup");
+      setOpen(true);
+      void refresh();
+    };
+    window.addEventListener(OPEN_SIGN_IN, show);
+    return () => window.removeEventListener(OPEN_SIGN_IN, show);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", close);
+    document.documentElement.classList.add("cn-dialog-open");
+    panel.current?.focus();
+    return () => {
+      window.removeEventListener("keydown", close);
+      document.documentElement.classList.remove("cn-dialog-open");
+    };
+  }, [open]);
+  const ready = Boolean(user?.phone_verified);
+  useEffect(() => {
+    if (open && ready) setOpen(false);
+  }, [open, ready]);
+  if (!open) return null;
+  const needsWhatsApp = Boolean(user?.verified && user.whatsappRequired && !user.whatsappVerified);
+  return (
+    <div className="cn-signin-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}>
+      <div className="cn-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in to Custom Nation" tabIndex={-1} ref={panel}>
+        <button className="cn-signin-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
+          ×
+        </button>
+        {loading && !user ? (
+          <p className="cn-signin-loading">Checking your details…</p>
+        ) : needsWhatsApp && user ? (
+          <WhatsAppVerify user={user} onDone={() => announceSignIn()} />
+        ) : (
+          <SignupVerify initialMode={firstMode} onDone={() => announceSignIn()} />
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -191,8 +307,8 @@ async function post(url: string, body: Record<string, unknown>) {
   return json;
 }
 
-function SignupVerify({ onDone }: { onDone: () => void }) {
-  const [mode, setMode] = useState<Mode>("signup");
+function SignupVerify({ onDone, initialMode = "signup" }: { onDone: () => void; initialMode?: Mode }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -235,7 +351,16 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
 
   const sendRegisterCode = async () => {
     if (!human.ready) throw new Error("Please complete the security check first.");
-    const json = await post("/api/auth/register", { fullName, email, phone, city, consent, turnstile: human.token }).finally(() => human.reset());
+    const json = await post("/api/auth/register", { fullName, email, phone, city, consent, turnstile: human.token })
+      .catch((err: Error) => {
+        // Returning client on the register form: take them to sign-in with their email filled in.
+        if (/already has an account/i.test(err.message)) {
+          setMode("login");
+          throw new Error("You already have an account with this email. Tap “Email me a code” to sign in.");
+        }
+        throw err;
+      })
+      .finally(() => human.reset());
     setSentTo(json.sentTo || email);
     setCode("");
     setFlow("signup");
@@ -252,7 +377,7 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
         <h2>{mode === "login" ? "SIGN IN." : mode === "code" ? "CHECK YOUR EMAIL." : "REGISTER TO BUILD."}</h2>
         <p>
           {mode === "code"
-            ? `We emailed a 6-digit code to ${sentTo}. It expires in 15 minutes. Check your spam folder if it isn’t there.`
+            ? `We emailed a 6-digit code to ${sentTo}. It expires in 15 minutes.`
             : mode === "login"
               ? "Enter the email address on your account and we’ll email you a sign-in code."
               : "Register with your details. We’ll email you a code to confirm your address before you can build or request a quote."}
@@ -298,9 +423,12 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
             <button className="button red" disabled={busy || !human.ready} type="submit">
               {busy ? "Sending code…" : "Email me a code"}
             </button>
-            <button className="text-link" type="button" onClick={() => { setError(""); setMode("login"); }}>
-              Already registered? Sign in
-            </button>
+            <p className="cn-signin-switch">
+              Already registered?{" "}
+              <button className="text-link" type="button" onClick={() => { setError(""); setMode("login"); }}>
+                Sign in instead
+              </button>
+            </p>
           </form>
         )}
 
@@ -313,9 +441,12 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
             <button className="button red" disabled={busy || !human.ready} type="submit">
               {busy ? "Sending…" : "Email me a code"}
             </button>
-            <button className="text-link" type="button" onClick={() => { setError(""); setMode("signup"); }}>
-              New client? Register
-            </button>
+            <p className="cn-signin-switch">
+              New to Custom Nation?{" "}
+              <button className="text-link" type="button" onClick={() => { setError(""); setMode("signup"); }}>
+                Register here
+              </button>
+            </p>
           </form>
         )}
 
@@ -341,6 +472,10 @@ function SignupVerify({ onDone }: { onDone: () => void }) {
             <button className="button red" disabled={busy || code.length !== 6} type="submit">
               {busy ? "Checking…" : "Confirm and continue"}
             </button>
+            <p className="field-help">
+              Not there after a minute? Check your spam and Promotions folders for an email from Custom Nation, then send a
+              new code below.
+            </p>
             <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
               <button
                 className="text-link"

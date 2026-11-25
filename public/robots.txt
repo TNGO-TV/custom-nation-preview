@@ -12,7 +12,6 @@ Disallow: /account
 Disallow: /account/
 Disallow: /auth/
 Disallow: /api/
-Disallow: /store
 Disallow: /suppressors
 Disallow: /optics
 Disallow: /get-triggered

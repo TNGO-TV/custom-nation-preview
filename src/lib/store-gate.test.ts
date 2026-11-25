@@ -21,8 +21,8 @@ describe("store stays hidden while it is built (25 Nov 2026)", () => {
     assert.equal(isStaffPreviewOnlyPath("/stores"), false);
     assert.equal(isStaffPreviewOnlyPath("/storefront"), false);
   });
-  it("is disallowed in robots.txt and kept out of the index", () => {
-    assert.ok(HIDDEN_PATHS.includes("/store" as never));
+  it("is not named in robots.txt while hidden (that would advertise it)", () => {
+    assert.ok(!HIDDEN_PATHS.includes("/store" as never));
   });
 });
 
@@ -43,9 +43,10 @@ describe("the store API is gated the same way (25 Nov 2026)", () => {
     });
     assert.equal(staff?.status, 200);
   });
-  it("store pages also get an x-robots-tag noindex header from the Worker", async () => {
+  it("staff store pages get an x-robots-tag noindex header from the Worker (the public just gets a plain 404)", async () => {
     const { readFileSync } = await import("node:fs");
     const middleware = readFileSync(new URL("../../server/middleware/custom-nation-access.ts", import.meta.url), "utf8");
-    assert.match(middleware, /isStaffPreviewOnlyPath\(path\)[^\n]*\n\s*result\.headers\.set\("x-robots-tag", "noindex, nofollow"\)/);
+    assert.match(middleware, /const storeStaff = isStaffPreviewOnlyPath\(path\) && Boolean\(staffUser\(request, authEnv\)\);/);
+    assert.match(middleware, /storeStaff[^\n]*\n\s*result\.headers\.set\("x-robots-tag", "noindex, nofollow"\)/);
   });
 });

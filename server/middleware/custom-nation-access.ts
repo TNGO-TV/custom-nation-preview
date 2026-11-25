@@ -289,7 +289,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   }
   const result = await next();
   if (result instanceof Response) {
-    if (PREVIEW_SITE || isStaffPreviewOnlyPath(path) || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
+    const storeStaff = isStaffPreviewOnlyPath(path) && Boolean(staffUser(request, authEnv));
+    if (PREVIEW_SITE || storeStaff || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
       result.headers.set("x-robots-tag", "noindex, nofollow");
     }
     if (request.method === "GET" || request.method === "HEAD") {
@@ -299,7 +300,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         result.headers.set("cache-control", "public, max-age=86400");
       } else if (
         // The store is staff-only while it is built: never cached by a browser, proxy or this edge.
-        isStaffPreviewOnlyPath(path) ||
+        storeStaff ||
         path.startsWith("/operations") ||
         path.startsWith("/account") ||
         path.startsWith("/auth/") ||

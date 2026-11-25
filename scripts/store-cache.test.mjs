@@ -45,12 +45,11 @@ describe("store responses are private while hidden", () => {
     }
     assert.deepEqual(stored, []);
   });
-  it("anonymous store requests (the router's 404) are private too, and never cached", async () => {
-    for (const status of [404, 200]) {
-      const response = await page("/store/optics", "", status);
-      assert.equal(response.headers.get("cache-control"), "private, no-store");
-    }
-    assert.deepEqual(stored, []);
+  it("an anonymous store 404 looks exactly like any other 404, and is never cached", async () => {
+    const store = await page("/store/optics", "", 404);
+    const other = await page("/no-such-page", "", 404);
+    for (const header of ["cache-control", "x-robots-tag"]) assert.equal(store.headers.get(header), other.headers.get(header), header);
+    assert.equal(stored.some((path) => path.startsWith("/store")), false);
   });
   it("store API responses are private, no-store (public 404 and staff 200)", async () => {
     for (const cookie of ["", staffCookie]) {

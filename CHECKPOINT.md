@@ -14,6 +14,8 @@
 - **Checks:** typecheck 0, lint 0 errors, `npm test` 102 + 130 (5 skipped) + 136 pass, build passes, `wrangler deploy --dry-run` passes. Pre-existing `public-seo.test.mjs` failure fixed (static `public/robots.txt` was missing `Disallow: /store`).
 - Pre-existing, not changed: site header overflows by ~22px at 1024px wide on every page; dev `/api/auth/me` and `/api/workspace` 500 without a local workspace ledger.
 
+- **Second review fixes (25 Nov):** banned-copy guard now catches any delivery/collection/shipping/courier choice, "Shipping options", "Pay on collection", "Stock: 3" and lower-case VAT. robots.txt no longer names /store while it is hidden (it 404s for the public and staff pages are noindex). A public /store 404 now carries exactly the same headers as any other 404; the store's `private, no-store` and `x-robots-tag` apply to staff responses only.
+
 ## Figma updates needed
 
 - **Operations → Store tab** has no frame yet (product list, editor, hero settings).

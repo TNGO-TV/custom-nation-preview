@@ -156,6 +156,17 @@ describe("store copy rules", () => {
   it("refuses any delivery or collection choice wording (owner rule: no delivery choice)", () => {
     for (const text of [
       "Choose delivery or collection",
+      "Collection or Delivery?",
+      "deliver / collect",
+      "Deliver or collect",
+      "Pick-up or delivery",
+      "Courier or collect",
+      "Shipping options",
+      "Delivery choices",
+      "Collection, delivery",
+      "Pay on collection",
+      "Stock: 3",
+      "vat inclusive",
       "choose your delivery",
       "Collect or deliver",
       "Delivery / collection at checkout",
@@ -166,7 +177,7 @@ describe("store copy rules", () => {
     ]) {
       assert.ok(bannedStoreCopy(text).length, text);
     }
-    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics"]) {
+    for (const text of ["Delivered to Custom Nation in Pretoria", "Stocks & chassis", "A collection of optics", "Collection of hunting rifles", "Ships from the USA to OR Tambo"]) {
       assert.deepEqual(bannedStoreCopy(text), [], text);
     }
   });

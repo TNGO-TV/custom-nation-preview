@@ -5,8 +5,6 @@ export const DEFAULT_SHARE_IMAGE = "/images/heroes/share-default.jpg";
 
 /** These stay out of the index after the Coming Soon wall comes down. */
 export const HIDDEN_PATHS = [
-  // Store: staff preview only until launch (25 Nov 2026).
-  "/store",
   "/suppressors",
   "/optics",
   "/get-triggered",

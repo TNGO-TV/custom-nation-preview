@@ -244,9 +244,12 @@ export function stockedShelves(products: readonly Pick<StoreProduct, "shelf">[])
   return STORE_SHELVES.filter((shelf) => used.has(shelf.slug));
 }
 
-/** Featured products, in the order staff set (Operations → Store). Feeds the Featured section at the top. */
+/**
+ * Featured products for the Featured section at the top: shelf by shelf in Jonathan's order,
+ * and in the staff order inside each shelf (sort restarts on every shelf, so never sort across shelves).
+ */
 export function featuredProducts(products: readonly StoreProduct[]): StoreProduct[] {
-  return products.filter((product) => product.featured);
+  return groupByShelf(products).flatMap((group) => group.products.filter((product) => product.featured));
 }
 
 /** The shelf view: one slider per brand (Figma 636:1362). Keeps the incoming order inside each brand. */

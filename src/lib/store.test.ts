@@ -295,6 +295,14 @@ describe("search, filters, sort and grouping", () => {
     const list = sortStoreProducts([...items.slice(0, 3), product({ id: "e", slug: "echo", shelf: "optics", featured: true, sort: 5 }), { ...items[2], featured: true }]);
     assert.deepEqual(featuredProducts(list).map((p) => p.id), ["e", "c"]);
     assert.deepEqual(featuredProducts(items), []);
+    // On /store: shelf by shelf in Jonathan's order, never interleaved by the per-shelf sort numbers.
+    const mixed = [
+      product({ id: "o1", slug: "o1", shelf: "optics", featured: true, sort: 10 }),
+      product({ id: "a1", slug: "a1", shelf: "actions", featured: true, sort: 10 }),
+      product({ id: "o2", slug: "o2", shelf: "optics", featured: true, sort: 20 }),
+      product({ id: "a2", slug: "a2", shelf: "actions", featured: true, sort: 20 }),
+    ];
+    assert.deepEqual(featuredProducts(sortStoreProducts(mixed)).map((p) => p.id), ["a1", "a2", "o1", "o2"]);
   });
   it("related items: same shelf, then same brand, never the item itself", () => {
     assert.deepEqual(relatedStoreProducts(items[0], items).map((p) => p.id), ["c"]);

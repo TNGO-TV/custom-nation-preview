@@ -16,6 +16,7 @@ import {
   type StoreProduct,
   type StoreSettings,
   type StoreSpec,
+  isStoreShelf,
 } from "@/lib/store";
 
 type Draft = {
@@ -308,7 +309,6 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                     className="button outline small"
                     type="button"
                     disabled={busy}
-                    aria-pressed={product.featured}
                     onClick={() =>
                       void run(
                         { action: "update", id: product.id, product: { featured: !product.featured } },
@@ -410,6 +410,12 @@ function ProductEditor({
         <label className="field">
           Shelf
           <select value={draft.shelf} onChange={(event) => set({ shelf: event.target.value })}>
+            {/* A product left on a retired shelf (e.g. Triggers) must be moved before it can be saved. */}
+            {!isStoreShelf(draft.shelf) ? (
+              <option value={draft.shelf} disabled>
+                Retired shelf — choose one
+              </option>
+            ) : null}
             {STORE_SHELVES.map((shelf) => (
               <option key={shelf.slug} value={shelf.slug}>
                 {shelf.label}

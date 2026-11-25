@@ -10,7 +10,7 @@ describe("sign-in return path (25 Nov 2026)", () => {
     assert.equal(safeNext("/account/documents/abc"), "/account/documents/abc");
   });
   it("refuses other hosts, schemes, tricks and /account itself", () => {
-    for (const bad of ["", "https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "evil.com", "/\tevil", "/account", "/account?next=/x", null, undefined])
+    for (const bad of ["", "https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "evil.com", "/\tevil", "/account", "/account?next=/x", "/.//evil.com", "/./..//evil.com", "/a/../..//evil.com", null, undefined])
       assert.equal(safeNext(bad as string), "", String(bad));
   });
   it("quote forms open sign-in over the page instead of leaving it", () => {

@@ -30,6 +30,12 @@ describe("technical SEO (25 Nov 2026)", () => {
     assert.equal(permanentRedirect(req("/api/auth/me/")), null);
     assert.equal(permanentRedirect(req("/about/", "POST")), null);
   });
+  it("never redirects off-site (protocol-relative //host)", () => {
+    for (const path of ["//evil.com/", "///evil.com/", "//evil.com//", "/\\/evil.com/"]) {
+      const res = permanentRedirect(req(path));
+      if (res) assert.ok(!res.headers.get("location").startsWith("//"), `${path} -> ${res.headers.get("location")}`);
+    }
+  });
   it("the edge cache stores GET pages only, never an empty body", () => {
     const src = readFileSync(new URL("../server/middleware/custom-nation-access.ts", import.meta.url), "utf8");
     assert.match(src, /request\.method === "GET" && cache &&/);

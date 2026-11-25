@@ -84,7 +84,8 @@ export function permanentRedirect(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
   const raw = url.pathname;
-  const trimmed = raw.replace(/\/+$/, "") || "/";
+  // Collapse leading slashes too: "//evil.com/" must never become a protocol-relative Location.
+  const trimmed = "/" + raw.replace(/^\/+/, "").replace(/\/+$/, "");
   const legacy = LEGACY_REDIRECTS[trimmed.toLowerCase()];
   if (legacy) return new Response(null, { status: 301, headers: { location: legacy + url.search } });
   if (raw !== "/" && raw.endsWith("/") && !raw.startsWith("/api/") && !raw.startsWith("/auth/") && !raw.startsWith("/_")) {

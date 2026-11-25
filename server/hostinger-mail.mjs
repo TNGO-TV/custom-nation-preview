@@ -34,7 +34,6 @@ export function usaPoMessage(payload) {
   const lines = [
     "Custom Nation staff purchase order (USA path).",
     `To: ${CN_USA_PO_TO}`,
-    `From mailbox: ${CN_MAIL_FROM}`,
     purchaseOrder ? `Purchase order: ${purchaseOrder}` : "",
     source.journey ? `Journey: ${source.journey}` : "",
     source.client ? `Client: ${source.client}` : "",

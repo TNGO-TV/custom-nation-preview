@@ -16,7 +16,7 @@ test("purchase order subject includes the PO number", () => {
   const message = usaPoMessage({ purchaseOrder: "PO-ABC", client: "Ada", build: "MDT" });
   assert.match(message.subject, /PO-ABC/);
   assert.match(message.text, /accounts@customnation\.co\.za/);
-  assert.match(message.text, /jonathan@tervory\.tech/);
+  assert.doesNotMatch(message.text, /jonathan@tervory\.tech/); // sent as sales@ through Cloudflare since 25 Nov 2026
   assert.match(message.text, /Ada/);
 });
 

@@ -8,10 +8,6 @@
 import { env } from "cloudflare:workers";
 import { sendHostingerMailbox } from "./hostinger-mail.mjs";
 
-/**
- * Site mail goes out through the Hostinger Agentic Mail mailbox on the Worker token.
- * (Odoo was removed in Nov 2026; there is no second mail path any more.)
- */
 export const SITE_MAIL_FROM = "Custom Nation <sales@customnation.co.za>";
 export const SITE_MAIL_FROM_ADDRESS = "sales@customnation.co.za";
 export const SITE_MAIL_FROM_NAME = "Custom Nation";

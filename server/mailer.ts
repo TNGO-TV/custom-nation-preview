@@ -1,6 +1,9 @@
 /**
  * Outgoing mail for the Worker (sign-in codes, staff alerts, client confirmations).
- * Uses the Hostinger Mail API token already on the Worker. Never logs the token or a code.
+ * Cloudflare Email Sending first (the EMAIL binding; customnation.co.za onboarded 25 Nov 2026):
+ * mail comes from sales@customnation.co.za and replies land in the sales@ inbox at domains.co.za.
+ * The Hostinger mailbox (jonathan@tervory.tech) stays as a fallback while Email Sending is in beta.
+ * Never logs a token or a code.
  */
 import { env } from "cloudflare:workers";
 import { sendHostingerMailbox } from "./hostinger-mail.mjs";
@@ -10,8 +13,23 @@ import { sendHostingerMailbox } from "./hostinger-mail.mjs";
  * (Odoo was removed in Nov 2026; there is no second mail path any more.)
  */
 export const SITE_MAIL_FROM = "Custom Nation <sales@customnation.co.za>";
+export const SITE_MAIL_FROM_ADDRESS = "sales@customnation.co.za";
+export const SITE_MAIL_FROM_NAME = "Custom Nation";
+
+/** Cloudflare Email Sending binding (wrangler.jsonc send_email EMAIL). */
+type SendEmailBinding = {
+  send(message: {
+    to: string | string[];
+    from: string | { email: string; name: string };
+    subject: string;
+    text?: string;
+    html?: string;
+    replyTo?: string | { email: string; name: string };
+  }): Promise<{ messageId: string }>;
+};
 
 type MailEnv = {
+  EMAIL?: SendEmailBinding;
   HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
   HOSTINGER_MAILBOX_RESOURCE_ID?: string;
   CN_STAFF_NOTIFY_TO?: string;
@@ -27,6 +45,14 @@ function mailEnv(): MailEnv {
 
 export function mailConfigured(): boolean {
   const config = mailEnv();
+  return cloudflareMail(config) !== null || hostingerConfigured(config);
+}
+
+function cloudflareMail(config: MailEnv): SendEmailBinding | null {
+  return config.EMAIL && typeof config.EMAIL.send === "function" ? config.EMAIL : null;
+}
+
+function hostingerConfigured(config: MailEnv): boolean {
   return Boolean(config.HOSTINGER_AGENTIC_EMAIL_API_KEY?.trim() && config.HOSTINGER_MAILBOX_RESOURCE_ID?.trim());
 }
 
@@ -44,6 +70,24 @@ export async function sendMail(input: { to: string | string[]; subject: string; 
   const recipients = (Array.isArray(input.to) ? input.to : [input.to]).map((value) => String(value || "").trim()).filter(Boolean);
   if (!recipients.length) return { ok: false, error: "No recipient." };
   const config = mailEnv();
+  const cloudflare = cloudflareMail(config);
+  if (cloudflare) {
+    try {
+      await cloudflare.send({
+        to: recipients,
+        from: { email: SITE_MAIL_FROM_ADDRESS, name: SITE_MAIL_FROM_NAME },
+        replyTo: SITE_MAIL_FROM_ADDRESS,
+        subject: input.subject,
+        text: input.text,
+        ...(input.html ? { html: input.html } : {}),
+      });
+      return { ok: true };
+    } catch (error) {
+      // Code only (e.g. E_RATE_LIMIT_EXCEEDED); never the recipient or the body.
+      console.error(`[mail] Cloudflare Email Sending failed (${(error as { code?: string })?.code || "error"})`);
+      if (!hostingerConfigured(config)) return { ok: false, error: "Mail could not be sent." };
+    }
+  }
   const result = await sendHostingerMailbox({
     apiKey: config.HOSTINGER_AGENTIC_EMAIL_API_KEY,
     mailboxResourceId: config.HOSTINGER_MAILBOX_RESOURCE_ID,

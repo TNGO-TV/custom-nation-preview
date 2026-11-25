@@ -4,9 +4,8 @@ import {
   stepComplete,
   stepIndexOf,
 } from "../src/lib/workspace";
-import { env } from "cloudflare:workers";
 import { whatsappQuoteConfigured } from "./whatsapp";
-import { CN_USA_PO_TO, deliverUsaPoEmail } from "./hostinger-mail.mjs";
+import { CN_USA_PO_TO, usaPoMessage } from "./hostinger-mail.mjs";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { mailConfigured, sendMail } from "./mailer";
 import { slackQuotesConfigured } from "./slack";
@@ -50,15 +49,6 @@ type OutboxJob = {
   [key: string]: unknown;
 };
 
-
-type MailEnv = {
-  HOSTINGER_AGENTIC_EMAIL_API_KEY?: string;
-  HOSTINGER_MAILBOX_RESOURCE_ID?: string;
-};
-
-function envMail(): MailEnv {
-  return env as Cloudflare.Env & MailEnv;
-}
 
 const defaultAutomation = () => ({
   autoOpenJourneyOnPayment: true,
@@ -495,13 +485,10 @@ async function processOutbox(db: D1Database) {
     } else if (kind === "email.usa-po") {
       const payload =
         job.payload && typeof job.payload === "object" ? (job.payload as Record<string, unknown>) : (job as Record<string, unknown>);
-      const mail = envMail();
-      const sent = await deliverUsaPoEmail({
-        apiKey: mail.HOSTINGER_AGENTIC_EMAIL_API_KEY,
-        mailboxResourceId: mail.HOSTINGER_MAILBOX_RESOURCE_ID,
-        payload,
-      });
-      results.push(sent.ok ? { id, status: "done", note: sent.note } : { id, status: "blocked", error: sent.error });
+      // USA purchase orders go only to accounts@: the recipient is fixed here, whatever the job says.
+      const message = usaPoMessage(payload);
+      const sent = await sendMail({ to: [CN_USA_PO_TO], subject: message.subject, text: message.text });
+      results.push(sent.ok ? { id, status: "done", note: `Sent to ${CN_USA_PO_TO}.` } : { id, status: "blocked", error: sent.error });
     } else if (kind.startsWith("email.")) {
       results.push({ id, status: "blocked", error: "This email type is not connected yet." });
     } else if (kind.startsWith("whatsapp.") || kind.startsWith("sms.")) {

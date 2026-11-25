@@ -1,3 +1,11 @@
+# Checkpoint — Site mail through Cloudflare Email Sending — 25 November 2026
+
+- **customnation.co.za onboarded to Cloudflare Email Sending** (25 Nov 2026). Cloudflare added only `cf-bounce` MX/SPF/DKIM records; the root MX (`mx1.tld-mx.com`, domains.co.za inbox), root SPF and DMARC (`p=none`) are unchanged. Account is on Workers Paid (3,000 emails/month included).
+- **`server/mailer.ts`** sends every site email (sign-in codes, quote mail, staff alerts, USA purchase orders) through the `EMAIL` binding as **Custom Nation <sales@customnation.co.za>**, reply-to sales@ (replies land in the domains.co.za inbox). If Cloudflare refuses, it falls back to the Hostinger mailbox (jonathan@tervory.tech) while Email Sending is in beta.
+- `wrangler.jsonc`: `send_email` binding `EMAIL`, allowed sender sales@customnation.co.za only.
+- USA purchase orders still go only to accounts@customnation.co.za.
+- Test: `scripts/mailer-cloudflare.test.mjs`.
+
 # Checkpoint — Technical SEO: blank-page cache bug, permanent redirects, real 404 — 25 November 2026
 
 - **Blank-page bug fixed.** The Worker cached HEAD responses (no body), so one HEAD request (uptime checks, link previews, crawlers) made a public page blank for everyone, Google included, for ~2 minutes. Now only GET pages are cached, and never an empty body (`server/middleware/custom-nation-access.ts`).
@@ -9,6 +17,8 @@
 ## Figma updates needed
 
 - None (no visible change).
+
+
 
 # Checkpoint — Sign-in fixes — 25 November 2026
 

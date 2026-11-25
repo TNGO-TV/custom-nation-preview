@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SalesOfferDetail } from "@/components/sales-template";
 import { pageHead } from "@/lib/seo";
@@ -7,7 +7,10 @@ import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 export const Route = createFileRoute("/specials_/$slug")({
   loader: ({ params, context }) => {
     const list = context.publishedContent?.specials ?? [];
-    return { special: list.find((entry) => entry.slug === params.slug && entry.active !== false) };
+    const special = list.find((entry) => entry.slug === params.slug && entry.active !== false);
+    // A real 404 (not a 200 "not on the list" page) so Google drops unknown or retired specials.
+    if (!special && context.publishedContent) throw notFound();
+    return { special };
   },
   head: ({ loaderData }) =>
     pageHead(

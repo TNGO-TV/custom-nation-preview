@@ -1,3 +1,15 @@
+# Checkpoint — Technical SEO: blank-page cache bug, permanent redirects, real 404 — 25 November 2026
+
+- **Blank-page bug fixed.** The Worker cached HEAD responses (no body), so one HEAD request (uptime checks, link previews, crawlers) made a public page blank for everyone, Google included, for ~2 minutes. Now only GET pages are cached, and never an empty body (`server/middleware/custom-nation-access.ts`).
+- **Old Google URLs** (/CONNECT/, /Optics/, /Barreled-Actions/, /Precision-Actions/, /IBI-Barrelled-Actions/, /Quote-IBI-Barrelled-Action/, /Quote-American-Rifle-Co/) now 301 to their new pages (any case) instead of 307 → 404.
+- **Trailing slashes** 301 instead of the router's temporary 307.
+- **/specials/<unknown>** is a real 404 instead of a 200 "not on the list" page.
+- Not changed (owner decisions): business address (code says Pretoria, brief says Cape Town), titles/H1s and brand copy rewrites (visible → Figma first).
+
+## Figma updates needed
+
+- None (no visible change).
+
 # Checkpoint — Sign-in fixes — 25 November 2026
 
 - **Sign in over the page.** Every quote form's "Sign in" link now opens a sign-in dialog over the page (`SignInDialog` in `src/components/client-auth.tsx`, mounted once in `__root.tsx`). The client keeps their place and every choice; the dialog closes itself once they can request quotes (email + WhatsApp). New tab / no JS falls back to `/account?next=…`.

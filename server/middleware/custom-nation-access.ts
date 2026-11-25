@@ -63,8 +63,40 @@ function queueNotionSync() {
   );
 }
 
+/**
+ * Old site URLs Google still has indexed (seen 25 Nov 2026), matched case-insensitively,
+ * sent permanently to the page that replaced them so their rankings carry over.
+ */
+const LEGACY_REDIRECTS: Record<string, string> = {
+  "/connect": "/contact",
+  "/optics": "/brands/falcon-optics",
+  "/barreled-actions": "/go-custom/barreled-actions",
+  "/barrelled-actions": "/go-custom/barreled-actions",
+  "/precision-actions": "/go-custom/actions",
+  "/ibi-barrelled-actions": "/brands/international-barrels",
+  "/ibi-barreled-actions": "/brands/international-barrels",
+  "/quote-ibi-barrelled-action": "/brands/international-barrels",
+  "/quote-american-rifle-co": "/brands/american-rifle-company",
+};
+
+/** Permanent redirects for old URLs and trailing slashes (was a temporary 307 from the router). */
+export function permanentRedirect(request: Request): Response | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  const raw = url.pathname;
+  const trimmed = raw.replace(/\/+$/, "") || "/";
+  const legacy = LEGACY_REDIRECTS[trimmed.toLowerCase()];
+  if (legacy) return new Response(null, { status: 301, headers: { location: legacy + url.search } });
+  if (raw !== "/" && raw.endsWith("/") && !raw.startsWith("/api/") && !raw.startsWith("/auth/") && !raw.startsWith("/_")) {
+    return new Response(null, { status: 301, headers: { location: trimmed + url.search } });
+  }
+  return null;
+}
+
 async function handleRequest(event: { req: Request }, next: () => unknown) {
   const request = event.req;
+  const moved = permanentRedirect(request);
+  if (moved) return moved;
   const authEnv = staffEnvironment();
   const response = await accessResponse(request, { env: authEnv });
   if (response) return response;
@@ -265,8 +297,14 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         result.headers.set("cache-control", "public, max-age=120");
         const cache = edgeCache();
         const type = result.headers.get("content-type") || "";
-        if (cache && type.includes("text/html") && !result.headers.has("set-cookie")) {
-          const stored = cache.put(documentCacheKey(request), result.clone());
+        // GET only: a HEAD response has no body, and caching it served blank pages to everyone (25 Nov 2026).
+        if (request.method === "GET" && cache && type.includes("text/html") && !result.headers.has("set-cookie")) {
+          const copy = result.clone();
+          const key = documentCacheKey(request);
+          const stored = copy.arrayBuffer().then((body) =>
+            // Never store an empty page.
+            body.byteLength > 0 ? cache.put(key, new Response(body, { status: copy.status, headers: copy.headers })) : undefined,
+          );
           const waitUntil = (cloudflareWorkers as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil;
           if (typeof waitUntil === "function") waitUntil(stored);
           else await stored;

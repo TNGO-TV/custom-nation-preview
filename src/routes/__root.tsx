@@ -11,7 +11,7 @@ export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
     const staffPreview = await loadStaffPreview();
     const showSite = PREVIEW_SITE || DEV_SHOW_SITE || Boolean(staffPreview);
-    if (publicShouldNotFound(location.pathname)) throw notFound();
+    if (publicShouldNotFound(location.pathname, Boolean(staffPreview))) throw notFound();
     if (publicShouldRedirect(location.pathname, showSite)) {
       throw redirect({
         to: "/",

@@ -70,6 +70,17 @@ function normalizePath(pathname: string) {
   return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 }
 
+/**
+ * Being built (Jonathan, 25 Nov 2026): signed-in staff see these; everyone else gets a 404.
+ * Remove a path from here to launch it.
+ */
+export const STAFF_PREVIEW_ONLY = ["/store"] as const;
+
+export function isStaffPreviewOnlyPath(pathname: string) {
+  const path = normalizePath(pathname);
+  return STAFF_PREVIEW_ONLY.some((hidden) => path === hidden || path.startsWith(`${hidden}/`));
+}
+
 export function isHiddenPublicPath(pathname: string) {
   const path = normalizePath(pathname);
   return HIDDEN_PUBLIC.some((hidden) => path === hidden || path.startsWith(`${hidden}/`));
@@ -158,7 +169,8 @@ export function isRoutedPublicPath(pathname: string) {
  * Hidden pages and paths with no route 404.
  * Known public pages still redirect to the wall while Coming Soon is on.
  */
-export function publicShouldNotFound(pathname: string) {
+export function publicShouldNotFound(pathname: string, staffPreview = false) {
+  if (isStaffPreviewOnlyPath(pathname)) return !staffPreview;
   if (isHiddenPublicPath(pathname)) return true;
   if (isPassthroughPath(pathname)) return false;
   return !isRoutedPublicPath(pathname);

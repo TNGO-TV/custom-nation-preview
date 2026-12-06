@@ -15,6 +15,21 @@ describe("technical SEO (25 Nov 2026)", () => {
       ["/IBI-Barrelled-Actions/", "/brands/international-barrels"],
       ["/Quote-IBI-Barrelled-Action/", "/brands/international-barrels"],
       ["/Quote-American-Rifle-Co/", "/brands/american-rifle-company"],
+      // Search Console 404 list, 6 Dec 2026: one hop each, never via the old-case 404.
+      ["/About-us/", "/about"],
+      ["/About-us", "/about"],
+      ["/Hardy-Rifle", "/brands/hardy"],
+      ["/Quote-Hardy-Rifle/", "/brands/hardy"],
+      ["/Grayboe", "/brands/grayboe"],
+      ["/IBI", "/brands/international-barrels"],
+      ["/IBI/", "/brands/international-barrels"],
+      ["/ibi-precision-barrels/", "/brands/international-barrels"],
+      ["/Quote-IBI-Rimfire-Barrel/", "/brands/international-barrels"],
+      ["/gallery/IBI-Barrel-Specifications-Custom-Nation.pdf", "/brands/international-barrels"],
+      ["/Borden-Accuracy/", "/go-custom/actions"],
+      ["/Custom-Nation-Precision-Rifle-Works/", "/customise"],
+      ["/Rifle-Components", "/customise"],
+      ["/collection", "/"],
     ]) {
       const res = permanentRedirect(req(from));
       assert.equal(res?.status, 301, from);
@@ -29,6 +44,33 @@ describe("technical SEO (25 Nov 2026)", () => {
     assert.equal(permanentRedirect(req("/brands/mdt")), null);
     assert.equal(permanentRedirect(req("/api/auth/me/")), null);
     assert.equal(permanentRedirect(req("/about/", "POST")), null);
+  });
+  it("router ids Google picked up from the page manifest go to the real page", () => {
+    for (const [from, to] of [
+      ["/brands_/$slug", "/brands"],
+      ["/news_/$slug", "/news"],
+      ["/news_/%24slug", "/news"],
+      ["/go-custom_/actions", "/go-custom/actions"],
+      ["/specials_/$slug", "/specials"],
+      ["/brands_/international-barrels_/quote", "/brands/international-barrels/quote"],
+    ]) {
+      const res = permanentRedirect(req(from));
+      assert.equal(res?.status, 301, from);
+      assert.equal(res?.headers.get("location"), to, from);
+    }
+    // The hidden store, API and real pages are left alone.
+    for (const path of ["/store_/$shelf", "/store_/$shelf_/$slug", "/api/x_/y", "/brands/mdt", "/go-custom/actions"]) {
+      assert.equal(permanentRedirect(req(path)), null, path);
+    }
+  });
+  it("www moves to the apex in one hop, path and query kept", () => {
+    const www = (path) => permanentRedirect(new Request(`https://www.customnation.co.za${path}`));
+    assert.equal(www("/brands/mdt?x=1")?.headers.get("location"), "https://customnation.co.za/brands/mdt?x=1");
+    assert.equal(www("/")?.headers.get("location"), "https://customnation.co.za/");
+    assert.equal(www("/About-us/")?.headers.get("location"), "https://customnation.co.za/about");
+    assert.equal(www("/brands/mdt/")?.headers.get("location"), "https://customnation.co.za/brands/mdt");
+    assert.equal(www("/$")?.status, 301);
+    assert.equal(www("//evil.com/")?.headers.get("location"), "https://customnation.co.za/evil.com");
   });
   it("never redirects off-site (protocol-relative //host)", () => {
     for (const path of ["//evil.com/", "///evil.com/", "//evil.com//", "/\\/evil.com/"]) {

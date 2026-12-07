@@ -114,14 +114,62 @@ export function ClientPortal() {
   }
 
   const portal = data;
+  const STEP_LABELS: Record<string, string> = {
+    ordered: "Ordered",
+    shipped: "In Transit",
+    landed_ortambo: "In Transit",
+    dealer_saps_registry: "Dealer & SAPS Registry",
+    saps_271_issued: "Paperwork Ready",
+    licensing: "Paperwork Ready",
+    ready_for_collection: "Ready for Collection",
+    collected: "Delivered",
+  };
+  const legacyJourneyIds = new Set(portal.journeys.map((j) => String(j.id)));
+  const relJourneysMapped: Row[] = (portal.orderJourneys ?? [])
+    .filter((j) => !legacyJourneyIds.has(String(j.id)))
+    .map((j) => ({
+      ...j,
+      status: STEP_LABELS[String(j.current_step || "")] || String(j.current_step || "Quote Accepted"),
+      title: String(j.title || "Order journey"),
+    }));
+  const allJourneys: Row[] = [...relJourneysMapped, ...portal.journeys];
+
+  const relOrderMap = new Map<string, Row>();
+  for (const o of portal.orders ?? []) relOrderMap.set(String(o.id), o);
+  const mergedQuotes: Row[] = portal.quoteRequests.map((q) => {
+    const rel = relOrderMap.get(String(q.id));
+    if (!rel) return q;
+    relOrderMap.delete(String(q.id));
+    return {
+      ...q,
+      status: String(rel.status || q.status),
+      total_cents: Number(rel.total_cents ?? q.total_cents ?? 0),
+      reference: rel.reference || q.reference,
+      source: rel.source || q.source,
+    };
+  });
+  for (const rel of relOrderMap.values()) {
+    mergedQuotes.unshift({
+      id: String(rel.id),
+      reference: String(rel.reference || String(rel.id).slice(0, 8).toUpperCase()),
+      source: String(rel.source || "quote"),
+      title: String(rel.title || "Order"),
+      spec_family: String(rel.title || "Order"),
+      status: String(rel.status || "new"),
+      total_cents: Number(rel.total_cents || 0),
+      created_at: String(rel.created_at || ""),
+      line_items_json: "[]",
+    });
+  }
+
   const outstanding = portal.documents
     .filter((d) => d.kind === "invoice" && d.status === "issued")
     .reduce((n, d) => n + Number(d.amount_cents || 0) + Number(d.tax_cents || 0), 0);
-  const latest = portal.journeys[0];
-  const activeJourney = portal.journeys.find((j) => j.id === journeyTab) || latest;
+  const latest = allJourneys[0];
+  const activeJourney = allJourneys.find((j) => j.id === journeyTab) || latest;
   const received = (kind: string) => portal.paperwork.some((p) => p.kind === kind && p.status === "received");
   const docsReady = received("id") && received("competency");
-  const waitingQuote = portal.quoteRequests.find((q) => q.status === "quoted");
+  const waitingQuote = mergedQuotes.find((q) => q.status === "quoted");
   const titles: Record<string, string> = {
     overview: `WELCOME, ${(portal.user.name.split(" ")[0] || "").toUpperCase()}.`,
     deliveries: "YOUR JOURNEY.",
@@ -251,15 +299,15 @@ export function ClientPortal() {
                 QUOTES
                 <Crosshair size={17} />
               </span>
-              <strong>{String(portal.quoteRequests.length).padStart(2, "0")}</strong>
-              <small>{waitingQuote ? "One is ready for you" : "Requests and quotations"}</small>
+              <strong>{String(mergedQuotes.length).padStart(2, "0")}</strong>
+              <small>{waitingQuote ? "One is ready for you" : "Requests, quotes & orders"}</small>
             </button>
             <button type="button" onClick={() => setTab("deliveries")}>
               <span>
                 ACTIVE JOURNEYS
                 <Truck size={17} />
               </span>
-              <strong>{String(portal.journeys.filter((j) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
+              <strong>{String(allJourneys.filter((j) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
               <small>View your progress</small>
             </button>
             <button type="button" onClick={() => setTab("documents")}>
@@ -274,12 +322,12 @@ export function ClientPortal() {
           <div className="overview-grid">
             <section>
               <div className="subheading">
-                <h3>{portal.journeys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
+                <h3>{allJourneys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
                 <button className="text-link" type="button" onClick={() => setTab("deliveries")}>
                   View all
                 </button>
               </div>
-              <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+              <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
               {activeJourney ? (
                 <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
               ) : (
@@ -320,7 +368,7 @@ export function ClientPortal() {
 
       {tab === "deliveries" && (
         <div className="deliveries-list">
-          <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+          <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
           {activeJourney ? (
             <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
           ) : (
@@ -332,19 +380,21 @@ export function ClientPortal() {
       {tab === "documents" && (
         <>
           <div className="subheading">
-            <h3>Your quote requests</h3>
+            <h3>Your quotes &amp; orders</h3>
           </div>
-          {portal.quoteRequests.length ? (
+          {mergedQuotes.length ? (
             <div className="documents-list" style={{ marginBottom: 40 }}>
-              {portal.quoteRequests.map((q) => (
+              {mergedQuotes.map((q) => (
                 <article className="staff-document" key={q.id}>
                   <div className="staff-document-top">
                     <span className="row-icon">
                       <Crosshair size={23} />
                     </span>
                     <div>
-                      <span className="eyebrow">QUOTE {String(q.id).slice(0, 8).toUpperCase()}</span>
-                      <h3>{quoteTitle(q) || "Custom build"}</h3>
+                      <span className="eyebrow">
+                        {q.source === "store" ? "STORE ORDER" : "QUOTE"} {String(q.reference || String(q.id).slice(0, 8)).toUpperCase()}
+                      </span>
+                      <h3>{q.title || quoteTitle(q) || "Custom build"}</h3>
                     </div>
                     <span className="badge">{QUOTE_STATUS[q.status] || q.status}</span>
                   </div>

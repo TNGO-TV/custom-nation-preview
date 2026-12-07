@@ -6,15 +6,14 @@ const StoreCheckoutPageView = lazy(() =>
 );
 
 export const Route = createFileRoute("/store_/checkout")({
-  head: () => ({
-    meta: [
-      { title: "Confirm Order | Custom Nation Store" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  loader: async () => {
+    const { storeCheckoutHead } = await import("@/lib/store-seo");
+    return { head: storeCheckoutHead() };
+  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ name: "robots", content: "noindex, nofollow" }] },
   component: function StoreCheckoutRoute() {
     return (
-      <Suspense fallback={<div className="loading-panel">Loading checkout…</div>}>
+      <Suspense fallback={<div className="loading-panel">Loading…</div>}>
         <StoreCheckoutPageView />
       </Suspense>
     );

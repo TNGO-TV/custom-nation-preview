@@ -338,8 +338,8 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                   setDraft(null);
                   return;
                 }
-                if (!window.confirm(`Delete “${draft.title}” from the store? This can't be undone.`)) return;
-                const result = await run({ action: "delete", id: draft.id }, "Product deleted.");
+                if (!window.confirm(`Archive “${draft.title}” from the store? It will be hidden from shelves and kept in your archive.`)) return;
+                const result = await run({ action: "archive", id: draft.id }, "Product archived.");
                 if (result) setDraft(null);
               }}
               onClose={() => setDraft(null)}
@@ -558,7 +558,7 @@ function ProductEditor({
             </a>
           ) : null}
           <button className="text-link" type="button" disabled={busy} onClick={onDelete}>
-            {draft.id ? "Delete product" : "Discard"}
+            {draft.id ? "Archive product" : "Discard"}
           </button>
         </div>
       </form>

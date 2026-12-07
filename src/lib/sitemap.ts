@@ -31,13 +31,21 @@ function urlEntry(path: string, lastmod: string) {
 }
 
 /** Public sitemap. Hidden pages, Operations, account and the quote step stay out. While Coming Soon is on, only the homepage is listed. */
-export function publicSitemapXml(articles: { slug: string; publishedAt?: string; updatedAt?: string }[] = []) {
+export function publicSitemapXml(
+  articles: { slug: string; publishedAt?: string; updatedAt?: string }[] = [],
+  extraSpecials: { slug: string; updatedAt?: string }[] = [],
+) {
   if (COMING_SOON_ONLY) return comingSoonSitemapXml(SITEMAP_REVISION);
   const paths = new Map<string, string>();
   for (const path of STATIC_PATHS) paths.set(path, SITEMAP_REVISION);
   for (const brand of exclusiveBrands) paths.set(`/brands/${brand.slug}`, SITEMAP_REVISION);
   for (const special of specials) {
     if (special.slug) paths.set(`/specials/${special.slug}`, SITEMAP_REVISION);
+  }
+  for (const special of extraSpecials) {
+    if (!special.slug) continue;
+    const lastmod = (special.updatedAt || SITEMAP_REVISION).slice(0, 10);
+    paths.set(`/specials/${special.slug}`, lastmod);
   }
   let newsLast = SITEMAP_REVISION;
   for (const article of articles) {

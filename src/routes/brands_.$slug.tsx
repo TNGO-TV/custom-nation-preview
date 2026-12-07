@@ -84,8 +84,12 @@ function BrandPage() {
   const brand: Brand = brandOverride
     ? {
         ...baseBrand,
+        ...(typeof brandOverride.name === "string" && brandOverride.name ? { name: brandOverride.name } : {}),
+        ...(typeof brandOverride.headline === "string" && brandOverride.headline ? { headline: brandOverride.headline } : {}),
         ...(typeof brandOverride.heroImage === "string" && brandOverride.heroImage ? { heroImage: brandOverride.heroImage } : {}),
+        ...(typeof brandOverride.heroAlt === "string" && brandOverride.heroAlt ? { heroAlt: brandOverride.heroAlt } : {}),
         ...(typeof brandOverride.description === "string" && brandOverride.description ? { description: brandOverride.description } : {}),
+        ...(Array.isArray(brandOverride.story) && brandOverride.story.length ? { story: brandOverride.story.map(String) } : {}),
       }
     : baseBrand;
   const brandVideos = (tngoVideos ?? []).filter((v) => Array.isArray(v.placements) && v.placements.includes(`brand:${brand.slug}`));

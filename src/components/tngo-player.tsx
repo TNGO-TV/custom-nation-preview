@@ -66,7 +66,7 @@ export function TngoPlayer({
     setQuoteErr("");
     setQuoteMsg("");
     try {
-      const res = await fetch("/api/quote-requests", {
+      const res = await fetch("/api/quote", {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json", accept: "application/json" },
@@ -78,7 +78,7 @@ export function TngoPlayer({
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 401) {
+      if (res.status === 401 && (!auth.user || data.code === "CLIENT_SIGNIN_REQUIRED")) {
         setQuoteItem(null);
         auth.openAuth({ returnTo: typeof window !== "undefined" ? window.location.pathname : "/" });
         return;

@@ -135,6 +135,15 @@ export async function accessResponse(request, { env = process.env, fetchImpl = f
   if (path === '/api/usa/estimate' && request.method === 'GET') return null;
   // Store reads (active products only). The handler answers 404 without staff while /store is staff preview only.
   if ((path === '/api/store/products' || /^\/api\/store\/products\/[^/]+$/.test(path)) && ['GET', 'HEAD'].includes(request.method)) return null;
+  // Store cart & checkout: handleStoreApi answers 404 while hidden and requires client sign-in on checkout.
+  if (path === '/api/store/cart' || path === '/api/store/checkout') {
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return null;
+    if (['POST', 'DELETE'].includes(request.method)) {
+      const origin = request.headers.get('origin');
+      if (origin && cfg && origin !== cfg.origin) return json(403, { error: 'Request origin rejected.' });
+      return null;
+    }
+  }
   // Published news articles only (Operations → News). Drafts never leave D1.
   if (path === '/api/news' && ['GET', 'HEAD'].includes(request.method)) return null;
   // Public rifle builder needs catalogue + new quote submit on the Worker.

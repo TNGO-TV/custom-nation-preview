@@ -4,6 +4,7 @@ import { editorialSeeds } from "./editorial";
 import { loadPublishedCmsBundle } from "./cms-v2";
 import { staticPublishedContent } from "../src/lib/static-published-content";
 import { asPublishedHotspotBanners, withSeedPins } from "../src/lib/hotspot-banner";
+import { normalizeCmsHotspotBanner, normalizeCmsSpecial } from "../src/lib/cms-normalizers";
 import type { Article } from "../src/lib/news";
 import type { SpecialPublic } from "../src/lib/catalogue";
 import type { CmsRecord, PublishedContent } from "../src/lib/published-content";
@@ -56,19 +57,21 @@ export async function publicPublishedContent(options: { previewDrafts?: boolean 
       };
     });
 
-    // Merge specials (CMS v2 published specials overlay / add to static specials)
+    // Merge specials (CMS v2 published specials overlay / add to static specials, converting priceZar -> priceCents)
     const specialMap = new Map<string, SpecialPublic>();
     for (const s of files.specials) if (s.slug) specialMap.set(s.slug, s);
     for (const s of bundle.specials) {
       const slug = String(s.slug || "");
       if (!slug) continue;
       const existing = specialMap.get(slug);
-      specialMap.set(slug, { ...(existing || {}), ...(s as unknown as SpecialPublic), slug });
+      specialMap.set(slug, normalizeCmsSpecial(s, existing));
     }
     const specials = [...specialMap.values()];
 
-    // Merge hotspot banners (CMS v2 + legacy)
-    const hotspotRaw = bundle.hotspotBanners.length ? bundle.hotspotBanners : legacyHotspots;
+    // Merge hotspot banners (CMS v2 normalized + legacy)
+    const hotspotRaw = bundle.hotspotBanners.length
+      ? bundle.hotspotBanners.map((b, i) => normalizeCmsHotspotBanner(b, i)).filter(Boolean)
+      : legacyHotspots;
     const hotspotBanners = withSeedPins(asPublishedHotspotBanners(hotspotRaw));
 
     return {

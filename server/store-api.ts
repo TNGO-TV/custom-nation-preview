@@ -88,6 +88,7 @@ type ProductRow = {
   created_at: string;
   updated_at: string;
   updated_by: string;
+  archived_at?: string | null;
 };
 
 type SettingsRow = { hero_image: string; hero_alt: string; intro: string; updated_at: string; updated_by: string };
@@ -134,7 +135,7 @@ function missingTable(error: unknown) {
   return error instanceof Error && /no such table/i.test(error.message);
 }
 
-export async function listStoreProducts(db: D1Database, { includeDrafts = false } = {}): Promise<StoreProduct[]> {
+export async function listStoreProducts(db: D1Database, { includeDrafts = false, includeArchived = false } = {}): Promise<StoreProduct[]> {
   try {
     const sql = includeDrafts
       ? "SELECT * FROM store_products ORDER BY shelf, sort, created_at DESC"
@@ -142,7 +143,7 @@ export async function listStoreProducts(db: D1Database, { includeDrafts = false 
     const rows = await db.prepare(sql).all<ProductRow>();
     // A row left on a shelf that no longer exists stays in D1 (staff see it) but never reaches the public pages.
     return (rows.results || [])
-      .filter((row) => includeDrafts || isStoreShelf(row.shelf))
+      .filter((row) => (includeArchived || !row.archived_at) && (includeDrafts || isStoreShelf(row.shelf)))
       .map((row) => productFromRow(row, includeDrafts))
       .sort(byFeatured);
   } catch (error) {
@@ -168,11 +169,13 @@ export async function readStoreSettings(db: D1Database): Promise<StoreSettings> 
 }
 
 async function productBySlug(db: D1Database, slug: string): Promise<ProductRow | null> {
-  return db.prepare("SELECT * FROM store_products WHERE slug = ?").bind(slug).first<ProductRow>();
+  const row = await db.prepare("SELECT * FROM store_products WHERE slug = ?").bind(slug).first<ProductRow>();
+  return row && !row.archived_at ? row : null;
 }
 
-async function productById(db: D1Database, id: string): Promise<ProductRow | null> {
-  return db.prepare("SELECT * FROM store_products WHERE id = ?").bind(id).first<ProductRow>();
+async function productById(db: D1Database, id: string, includeArchived = false): Promise<ProductRow | null> {
+  const row = await db.prepare("SELECT * FROM store_products WHERE id = ?").bind(id).first<ProductRow>();
+  return row && (includeArchived || !row.archived_at) ? row : null;
 }
 
 // ---------- validation ----------
@@ -398,10 +401,38 @@ async function setActive(db: D1Database, body: Record<string, unknown>, active: 
   return productFromRow((await productById(db, row.id))!, true);
 }
 
-async function deleteProduct(db: D1Database, body: Record<string, unknown>) {
+async function archiveProduct(db: D1Database, body: Record<string, unknown>, actor: string) {
   const row = await existing(db, body.id);
-  await db.prepare("DELETE FROM store_products WHERE id = ?").bind(row.id).run();
+  const now = new Date().toISOString();
+  try {
+    await db
+      .prepare("UPDATE store_products SET active = 0, archived_at = ?, updated_at = ?, updated_by = ? WHERE id = ?")
+      .bind(now, now, actor, row.id)
+      .run();
+  } catch (error) {
+    if (error instanceof Error && /no such column:\s*archived_at/i.test(error.message)) {
+      await db.prepare("ALTER TABLE store_products ADD COLUMN archived_at TEXT").run().catch(() => null);
+      await db
+        .prepare("UPDATE store_products SET active = 0, archived_at = ?, updated_at = ?, updated_by = ? WHERE id = ?")
+        .bind(now, now, actor, row.id)
+        .run();
+    } else {
+      throw error;
+    }
+  }
   return row.id;
+}
+
+async function restoreProduct(db: D1Database, body: Record<string, unknown>, actor: string) {
+  if (typeof body.id !== "string" || !body.id || body.id.length > 64) throw new StoreInputError("Choose a product.");
+  const row = await productById(db, body.id, true);
+  if (!row) throw new StoreNotFound("Product not found.");
+  const now = new Date().toISOString();
+  await db
+    .prepare("UPDATE store_products SET archived_at = NULL, updated_at = ?, updated_by = ? WHERE id = ?")
+    .bind(now, actor, row.id)
+    .run();
+  return productFromRow((await productById(db, row.id))!, true);
 }
 
 async function reorder(db: D1Database, body: Record<string, unknown>, actor: string) {
@@ -512,8 +543,11 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
             return json(200, { ok: true, product: await setActive(db, body, true, actor) });
           case "unpublish":
             return json(200, { ok: true, product: await setActive(db, body, false, actor) });
+          case "archive":
           case "delete":
-            return json(200, { ok: true, id: await deleteProduct(db, body) });
+            return json(200, { ok: true, id: await archiveProduct(db, body, actor), archived: true });
+          case "restore":
+            return json(200, { ok: true, product: await restoreProduct(db, body, actor) });
           case "reorder":
             return json(200, { ok: true, count: await reorder(db, body, actor) });
           case "attach-image":
@@ -537,6 +571,7 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
       if (hidden && !staff) return json(404, { error: "Not found." });
       await ensureRelationalSchema(db);
       const cartKey = cartKeyFor(request, ctx);
+      await mergeGuestCartIfPresent(db, request, ctx, cartKey);
 
       if (path === "/api/store/cart") {
         if (request.method === "GET") {
@@ -658,13 +693,34 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
 
 type RawCartItem = { productId: string; quantity: number };
 
+function guestKeyFromHeader(request: Request): string | null {
+  const headerKey = request.headers.get("x-cn-cart-key")?.trim();
+  return headerKey && /^[A-Za-z0-9_-]{8,80}$/.test(headerKey) ? `guest:${headerKey}` : null;
+}
+
 function cartKeyFor(request: Request, ctx: StoreApiContext): string {
   if (ctx.sessionKey) return ctx.sessionKey;
   if (ctx.client?.id) return `client:${ctx.client.id}`;
-  const headerKey = request.headers.get("x-cn-cart-key")?.trim();
-  if (headerKey && /^[A-Za-z0-9_-]{8,80}$/.test(headerKey)) return `guest:${headerKey}`;
+  const guest = guestKeyFromHeader(request);
+  if (guest) return guest;
   if (ctx.staff?.email) return `staff:${ctx.staff.email.toLowerCase()}`;
   return `anon:${ctx.clientKey || "default"}`;
+}
+
+/** Merge any pre-login guest cart items into the signed-in client's cart and clear the guest row. */
+async function mergeGuestCartIfPresent(db: D1Database, request: Request, ctx: StoreApiContext, targetKey: string) {
+  if (!ctx.client?.id) return;
+  const guestKey = guestKeyFromHeader(request);
+  if (!guestKey || guestKey === targetKey) return;
+  const guestItems = await readRawCartItems(db, guestKey);
+  if (!guestItems.length) return;
+  const clientItems = await readRawCartItems(db, targetKey);
+  const byId = new Map<string, number>();
+  for (const item of clientItems) byId.set(item.productId, item.quantity);
+  for (const item of guestItems) byId.set(item.productId, Math.min(99, (byId.get(item.productId) || 0) + item.quantity));
+  const merged: RawCartItem[] = [...byId.entries()].map(([productId, quantity]) => ({ productId, quantity }));
+  await saveCartItems(db, targetKey, ctx.client.id, merged);
+  await saveCartItems(db, guestKey, null, []);
 }
 
 async function readRawCartItems(db: D1Database, sessionKey: string): Promise<RawCartItem[]> {

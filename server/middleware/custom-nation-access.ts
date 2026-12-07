@@ -192,7 +192,19 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     try {
       const articles = await publishedArticles();
-      const body = path === "/sitemap.xml" ? publicSitemapXml(articles) : newsSitemap(articles);
+      let cmsSpecials: { slug: string; updatedAt?: string }[] = [];
+      if (path === "/sitemap.xml") {
+        try {
+          const { loadPublishedCmsBundle } = await import("../cms-v2");
+          const bundle = await loadPublishedCmsBundle(env.DB);
+          cmsSpecials = bundle.specials
+            .filter((s) => typeof s.slug === "string" && s.slug && s.active !== false)
+            .map((s) => ({ slug: String(s.slug), updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : undefined }));
+        } catch {
+          cmsSpecials = [];
+        }
+      }
+      const body = path === "/sitemap.xml" ? publicSitemapXml(articles, cmsSpecials) : newsSitemap(articles);
       return new Response(body, {
         headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=900" },
       });

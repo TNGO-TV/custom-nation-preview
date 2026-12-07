@@ -172,7 +172,9 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
   const heroLines =
     Array.isArray(cmsHomepage?.lines) && cmsHomepage.lines.length > 0
       ? cmsHomepage.lines.map((line) => String(line))
-      : HERO.lines;
+      : typeof cmsHomepage?.heroTitle === "string" && cmsHomepage.heroTitle.trim()
+        ? cmsHomepage.heroTitle.trim().split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+        : HERO.lines;
   const heroLede =
     typeof cmsHomepage?.lede === "string" && cmsHomepage.lede.trim() ? cmsHomepage.lede.trim() : HERO.lede;
   const heroPhoto =

@@ -158,7 +158,9 @@ describe("quote workflow", { concurrency: false }, () => {
     assert.equal(quoted.status, 200);
     slackPosts = [];
     outbox = [];
-    const accepted = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id } }), null);
+    const missingTerms = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id } }), null);
+    assert.equal(missingTerms.status, 400);
+    const accepted = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id, termsAccepted: true } }), null);
     assert.equal(accepted.status, 200, await accepted.clone().text());
     const payload = await accepted.json();
     assert.equal(payload.accepted, true);
@@ -173,7 +175,7 @@ describe("quote workflow", { concurrency: false }, () => {
 
     // Accepting again changes nothing and posts nothing.
     slackPosts = [];
-    const again = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id } }), null);
+    const again = await handleQuoteApi(db, req("/api/quote", { method: "POST", cookie, body: { action: "accept-quote", quoteId: id, termsAccepted: true } }), null);
     assert.equal(again.status, 200);
     assert.equal((await again.json()).alreadyInvoiced, true);
     assert.equal(slackPosts.length, 0);

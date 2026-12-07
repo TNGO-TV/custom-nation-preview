@@ -20,13 +20,21 @@
   - Mounted on Homepage, Brand pages (`brand:<slug>`), and News articles (`news:<slug>`); never exposes public `/store` links while Store is hidden (`storeVisible={false}`).
 - **SA–USA (`/usa`) 500k-SKU RIG Upgrade:**
   - `/v1/rig/search?limit=40`, Arizona & Las Vegas FFLs, export licences approved in USA/Canada/Europe, SAPS Registry & SAPS 271 copy, client-side brand/category/availability filters, no distributor counts, no public formula strip.
+- **Whole-Branch Code Review Fixes (4 Critical + 3 Important resolved, regression-tested in `scripts/review-fixes.test.mjs`):**
+  - Enforced server-side `termsAccepted === true` on `accept-quote` in `server/quote-api.ts`, synced relational `cn_orders` / `cn_documents` / `cn_order_journeys` with legacy workspace across `quote-api.ts` and `operations-api.ts`, and rendered relational `orders` & `orderJourneys` in `src/components/client-portal.tsx`.
+  - Fixed TNGO Player quote requests to post to `/api/quote` (instead of non-existent `/api/quote-requests`).
+  - Allowed `/api/store/cart` & `/api/store/checkout` through `scripts/staff-access.mjs` (origin-checked on writes) so `handleStoreApi` returns `404` while hidden, and merged pre-login guest carts (`x-cn-cart-key`) into authenticated client carts on sign-in.
+  - Replaced hard `DELETE FROM store_products` with soft-archive (`active = 0`, `archived_at` set, plus `restore`) and relabelled UI to Archive product.
+  - Isolated `/store/cart` & `/store/checkout` heads via dynamic `store-seo.ts` imports (verified zero `"Custom Nation Store"` strings in public `index-*.js`) and added `useStoreCartEnabled()` so Add-to-Cart stays active once `/store` launches.
+  - Added `src/lib/cms-normalizers.ts` to normalize CMS Studio Hotspot Editor & Special (`priceZar` → `priceCents`) payloads, support Homepage `heroTitle` + `introduction`, overlay full `cmsBrands` / `cmsGoCustom` / `cmsPages.about` / `cmsPages.contact`, and protect Jonathan's verbatim 5-point Order & Import Acknowledgment on `/terms`.
+  - Added `src/lib/specials-loader.ts` so CMS-only `/specials/:slug` routes resolve on SSR and included published CMS v2 specials in `/sitemap.xml`.
 - **Verification:**
   - `npm run typecheck`: exit 0
-  - `npm run lint`: exit 0 (0 errors, 21 pre-existing warnings)
-  - `npm test`: exit 0 — 123/123 + 142/147 (5 pre-existing skipped) + 145/145 = **410 passed, 0 failed**
+  - `npm run lint`: exit 0 (0 errors, 22 pre-existing warnings)
+  - `npm test`: exit 0 — 131/131 + 142/147 (5 pre-existing skipped) + 145/145 = **418 passed, 0 failed**
   - `npm run build`: exit 0
   - `npm run deploy:check` (dry-run): exit 0
-  - Audits clean: no `/store` in `robots.txt`/sitemap, `COMING_SOON_ONLY` untouched (`false`), licensing vault restricted to `secure@customnation.co.za`, no banned copy, no secrets.
+  - Audits clean: zero `"Custom Nation Store"` in main public bundle, no `/store` in `robots.txt`/sitemap, `COMING_SOON_ONLY` untouched (`false`), licensing vault restricted to `secure@customnation.co.za`, no banned copy, no secrets.
 
 ---
 

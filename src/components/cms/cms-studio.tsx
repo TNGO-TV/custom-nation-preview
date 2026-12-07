@@ -630,6 +630,10 @@ export function CmsStudio() {
                       <span>Mantra</span>
                       <textarea rows={2} value={String(draftObj.mantra || "")} onChange={(e) => setDraftObj({ ...draftObj, mantra: e.target.value })} />
                     </label>
+                    <label className="ops-field ops-full">
+                      <span>Introduction paragraph</span>
+                      <textarea rows={2} value={String(draftObj.introduction || "")} onChange={(e) => setDraftObj({ ...draftObj, introduction: e.target.value })} />
+                    </label>
                     <label className="ops-field">
                       <span>SEO Title (≤ 60 chars)</span>
                       <input maxLength={60} value={String(draftObj.seoTitle || "")} onChange={(e) => setDraftObj({ ...draftObj, seoTitle: e.target.value })} />
@@ -721,7 +725,15 @@ export function CmsStudio() {
                         <input
                           inputMode="decimal"
                           value={draftObj.priceZar != null ? String(draftObj.priceZar) : ""}
-                          onChange={(e) => setDraftObj({ ...draftObj, priceZar: e.target.value.trim() ? Number(e.target.value) : null })}
+                          onChange={(e) => {
+                            const zar = e.target.value.trim() ? Number(e.target.value) : null;
+                            setDraftObj({
+                              ...draftObj,
+                              priceZar: zar,
+                              priceCents: zar != null && Number.isFinite(zar) ? Math.round(zar * 100) : null,
+                              active: true,
+                            });
+                          }}
                         />
                       </label>
                     ) : null}

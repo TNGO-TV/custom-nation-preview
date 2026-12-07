@@ -4,6 +4,8 @@ import { LegalDocument } from "@/components/legal-document";
 import { seoForPath } from "@/lib/public-seo";
 import { pageHead } from "@/lib/seo";
 import { usePublishedContent } from "@/lib/use-published-content";
+import { ensureTermsHasOrderAcknowledgment } from "@/lib/cms-normalizers";
+import { ORDER_TERMS_HEADING } from "@/lib/order-terms";
 import terms from "@/content/legal/terms-and-conditions.md?raw";
 
 export const Route = createFileRoute("/terms")({
@@ -19,7 +21,9 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   const { cmsPages } = usePublishedContent();
-  const cmsMarkdown = typeof cmsPages?.terms?.markdown === "string" && cmsPages.terms.markdown.trim() ? cmsPages.terms.markdown : terms;
+  const rawMarkdown = typeof cmsPages?.terms?.markdown === "string" && cmsPages.terms.markdown.trim() ? cmsPages.terms.markdown : terms;
+  // Never allow a CMS override to strip Jonathan's verbatim 5-point Order & Import Acknowledgment.
+  const cmsMarkdown = rawMarkdown.includes(ORDER_TERMS_HEADING) ? rawMarkdown : ensureTermsHasOrderAcknowledgment(rawMarkdown);
   const cmsSubtitle =
     typeof cmsPages?.terms?.subtitle === "string" && cmsPages.terms.subtitle.trim()
       ? cmsPages.terms.subtitle

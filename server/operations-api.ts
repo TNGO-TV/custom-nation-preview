@@ -278,6 +278,26 @@ export async function handleOperationsApi(
           .bind(docId, orderId, existing.client_id ?? null, qtNum, `Quotation ${qtNum}`, String(existing.title || ""), totalCents, staff.email, now, now)
           .run();
 
+        // Mirror priced status back to legacy workspace quoteRequests if a matching quote exists.
+        try {
+          const { commitWorkspace } = await import("./workspace-row.ts");
+          await commitWorkspace(db, (fresh, control) => {
+            const quotes = Array.isArray((fresh as Record<string, unknown>).quoteRequests)
+              ? ((fresh as Record<string, unknown>).quoteRequests as Array<Record<string, unknown>>)
+              : [];
+            const match = quotes.find((q) => String(q.id || "") === orderId || String(q.id || "") === String(existing.legacy_quote_id || ""));
+            if (!match) {
+              control.skipSave();
+              return;
+            }
+            match.status = "quoted";
+            match.total_cents = totalCents;
+            match.updated_at = now;
+          });
+        } catch {
+          // Best-effort legacy sync; relational cn_orders is authoritative.
+        }
+
         // Notify client via Cloudflare Email Sending (sales@customnation.co.za) + WhatsApp cn_quote_ready + Slack
         if (existing.client_email && mailConfigured()) {
           await sendMail({

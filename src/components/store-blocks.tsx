@@ -29,6 +29,12 @@ export function useStorePreview(): boolean {
   return Boolean(context?.staffPreview) && isStaffPreviewOnlyPath("/store");
 }
 
+/** True whenever cart actions are active: in staff preview today AND for all shoppers once /store launches. */
+export function useStoreCartEnabled(): boolean {
+  const context = useRouteContext({ from: "__root__" }) as { staffPreview?: boolean };
+  return !isStaffPreviewOnlyPath("/store") || Boolean(context?.staffPreview);
+}
+
 /** "| HEADING": only the pipe is red (Jonathan's rule). */
 export function StoreHeading({
   children,
@@ -143,7 +149,7 @@ export function CartSoonButton({
 
 /** Figma 633:409. Every card is the same size; the photo panel has a fixed ratio (no layout shift). */
 export function ProductCard({ product, eager = false }: { product: StoreProduct; eager?: boolean }) {
-  const preview = useStorePreview();
+  const cartEnabled = useStoreCartEnabled();
   const price = storePriceView(product);
   const href = storeProductPath(product);
   return (
@@ -162,7 +168,7 @@ export function ProductCard({ product, eager = false }: { product: StoreProduct;
             <Link href={`${href}#quote`} className="st-btn st-btn-red">
               Get Quote<span className="sr-only">: {product.title}</span>
             </Link>
-          ) : preview ? (
+          ) : cartEnabled ? (
             <CartSoonButton productId={product.id} />
           ) : (
             <Link href={href} className="st-btn st-btn-red">

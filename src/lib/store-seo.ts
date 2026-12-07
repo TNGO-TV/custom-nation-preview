@@ -77,3 +77,23 @@ export function storeProductHead(product: StoreProduct, shelf: StoreShelf) {
 
 /** Head for a store 404 (unknown shelf or product): still noindex. */
 export const STORE_HIDDEN_HEAD = { meta: [{ name: "robots", content: STORE_ROBOTS_HIDDEN }] };
+
+/** Route head for /store/cart (loaded dynamically so no store strings enter the main public bundle). */
+export function storeCartHead() {
+  return {
+    meta: [
+      { title: "Cart | Custom Nation Store" },
+      { name: "robots", content: STORE_ROBOTS_HIDDEN },
+    ],
+  };
+}
+
+/** Route head for /store/checkout (loaded dynamically so no store strings enter the main public bundle). */
+export function storeCheckoutHead() {
+  return {
+    meta: [
+      { title: "Confirm Order | Custom Nation Store" },
+      { name: "robots", content: STORE_ROBOTS_HIDDEN },
+    ],
+  };
+}

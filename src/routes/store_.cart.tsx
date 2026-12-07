@@ -6,15 +6,14 @@ const StoreCartPageView = lazy(() =>
 );
 
 export const Route = createFileRoute("/store_/cart")({
-  head: () => ({
-    meta: [
-      { title: "Cart | Custom Nation Store" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
-  }),
+  loader: async () => {
+    const { storeCartHead } = await import("@/lib/store-seo");
+    return { head: storeCartHead() };
+  },
+  head: ({ loaderData }) => loaderData?.head ?? { meta: [{ name: "robots", content: "noindex, nofollow" }] },
   component: function StoreCartRoute() {
     return (
-      <Suspense fallback={<div className="loading-panel">Loading cart…</div>}>
+      <Suspense fallback={<div className="loading-panel">Loading…</div>}>
         <StoreCartPageView />
       </Suspense>
     );

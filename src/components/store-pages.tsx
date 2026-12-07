@@ -14,6 +14,7 @@ import {
   StoreFilterBar,
   StoreHeading,
   StoreQuote,
+  useStoreCartEnabled,
   useStorePreview,
   WhatsAppButton,
   type StoreFilterState,
@@ -373,7 +374,7 @@ function Paragraphs({ text }: { text: string }) {
 
 /** /store/<shelf>/<slug> (Figma 637:1940 standard, 643:3082 Get Quote; mobile 638:2038 / 643:3293). */
 export function StoreProductView({ product, products }: { product: StoreProduct; products: StoreProduct[] }) {
-  const preview = useStorePreview();
+  const cartEnabled = useStoreCartEnabled();
   const price = storePriceView(product);
   const [qty, setQty] = useState(1);
   const [quoteOpen, setQuoteOpen] = useState(false);
@@ -410,7 +411,7 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
                 <p className="st-buy-price">{price.text}</p>
                 {product.summary ? <p className="st-buy-summary">{product.summary}</p> : null}
                 <hr className="st-rule" />
-                {preview ? (
+                {cartEnabled ? (
                   <div className="st-buy-row">
                     <Quantity value={qty} onChange={setQty} />
                     <CartSoonButton className="st-buy-add" productId={product.id} quantity={qty} />

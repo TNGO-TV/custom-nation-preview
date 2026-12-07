@@ -330,7 +330,7 @@ describe("store files exist where the build expects them", () => {
  * static import may import a store module. (Store routes load them with dynamic imports.)
  */
 describe("store modules stay out of the public bundle", () => {
-  const STORE_MODULES = /(?:^|\/)(?:lib\/store(?:-loader|-seo)?|components\/store-(?:blocks|pages|tab)|styles\/store\.css)(?:\.tsx?|\.css)?$/;
+  const STORE_MODULES = /(?:^|\/)(?:lib\/store(?:-loader|-seo)?|components\/store-(?:blocks|cart|pages|tab)|styles\/store\.css)(?:\.tsx?|\.css)?$/;
   function resolve(from: string, spec: string): string | null {
     let base: string;
     if (spec.startsWith("@/")) base = `src/${spec.slice(2)}`;
@@ -373,7 +373,13 @@ describe("store modules stay out of the public bundle", () => {
     assert.deepEqual(leaks, []);
   });
   it("the store routes import store modules only dynamically (components are split by the router)", () => {
-    for (const file of ["src/routes/store.tsx", "src/routes/store_.$shelf.tsx", "src/routes/store_.$shelf_.$slug.tsx"]) {
+    for (const file of [
+      "src/routes/store.tsx",
+      "src/routes/store_.$shelf.tsx",
+      "src/routes/store_.$shelf_.$slug.tsx",
+      "src/routes/store_.cart.tsx",
+      "src/routes/store_.checkout.tsx",
+    ]) {
       const imports = staticImports(file);
       assert.deepEqual(
         imports.filter((path) => STORE_MODULES.test(path) && !path.endsWith("store-pages.tsx")),

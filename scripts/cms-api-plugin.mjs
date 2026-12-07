@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { brandSlugForTileCode, canonicalBrandTileLines } from "../src/lib/brand-tile-skus.mjs";
@@ -1673,6 +1673,71 @@ function handleNewsletter(req, res) {
     .catch((error) => send(res, 400, { error: error.message }));
 }
 
+/**
+ * Dev mirror of the store and media APIs (server/store-api.ts, server/media-api.ts) on a local
+ * SQLite D1 double in .local-data (never the live D1). Same handler code as the Worker.
+ */
+let devStoreDb = null;
+async function devStoreD1() {
+  if (!devStoreDb) {
+    const { storeD1 } = await import("./d1-sqlite.mjs");
+    mkdirSync(PRIVATE_DIR, { recursive: true });
+    devStoreDb = await storeD1(join(PRIVATE_DIR, "store-dev.sqlite"));
+  }
+  return devStoreDb;
+}
+
+const devHits = new Map();
+async function devLimit(key, limit, windowSeconds) {
+  const bucket = `${key}:${Math.floor(Date.now() / (windowSeconds * 1000))}`;
+  const count = (devHits.get(bucket) || 0) + 1;
+  devHits.set(bucket, count);
+  if (count > limit) throw Object.assign(new Error("Too many requests."), { status: 429 });
+}
+
+function rawBody(req, max = 2_000_000) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > max) {
+        reject(new Error("Request is too large."));
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+async function handleDevStoreOrMedia(server, req, res, path) {
+  const method = req.method || "GET";
+  const body = method === "GET" || method === "HEAD" ? undefined : await rawBody(req);
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (Array.isArray(value)) value.forEach((item) => headers.append(key, item));
+    else if (value !== undefined) headers.set(key, value);
+  }
+  const request = new Request(new URL(req.url || "/", "http://127.0.0.1"), { method, headers, body });
+  const db = await devStoreD1();
+  const staff = req.customNationStaff || null;
+  let response = null;
+  if (path === "/api/media" || path.startsWith("/images/uploads/")) {
+    const { handleMediaApi } = await server.ssrLoadModule("/server/media-api.ts");
+    response = await handleMediaApi(path, request, staff, db);
+  } else {
+    const { handleStoreApi } = await server.ssrLoadModule("/server/store-api.ts");
+    response = await handleStoreApi(path, request, { db, staff, limit: devLimit, clientKey: "dev" });
+  }
+  if (!response) return false;
+  res.statusCode = response.status;
+  response.headers.forEach((value, key) => res.setHeader(key, value));
+  res.end(Buffer.from(await response.arrayBuffer()));
+  return true;
+}
+
 export function cmsApiPlugin() {
   return {
     name: "custom-nation-cms-api",
@@ -1682,6 +1747,14 @@ export function cmsApiPlugin() {
         const path = (req.url || "").split("?")[0];
         if (path === "/robots.txt" || path === "/sitemap.xml" || path === "/news-sitemap.xml") {
           void serveSeoDocument(server, path, res);
+          return;
+        }
+        if (path === "/api/store" || path.startsWith("/api/store/") || path === "/api/media" || path.startsWith("/images/uploads/")) {
+          handleDevStoreOrMedia(server, req, res, path)
+            .then((handled) => {
+              if (!handled) next();
+            })
+            .catch((error) => send(res, 500, { error: error instanceof Error ? error.message : "Unavailable." }));
           return;
         }
         try {

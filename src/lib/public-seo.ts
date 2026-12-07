@@ -201,6 +201,11 @@ export const brandSeo: Record<string, PageSeo> = {
   },
 };
 
+/**
+ * Store SEO strings live in src/lib/store-seo.ts (titles, descriptions, noindex), not here:
+ * this module ships with every public page, and the store stays out of public page source
+ * while it is hidden (STAFF_PREVIEW_ONLY).
+ */
 export function seoForBrand(slug: string): PageSeo | undefined {
   return brandSeo[slug];
 }

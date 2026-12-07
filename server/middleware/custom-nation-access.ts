@@ -1,4 +1,4 @@
-import { COMING_SOON_ONLY, PREVIEW_SITE } from "../../src/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, isStaffPreviewOnlyPath, PREVIEW_SITE } from "../../src/lib/coming-soon-gate";
 import * as cloudflareWorkers from "cloudflare:workers";
 import { env } from "cloudflare:workers";
 import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
@@ -24,6 +24,8 @@ import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
+import { handleStoreApi } from "../store-api";
+import { clientIp, hit } from "../rate-limit";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
 import { publicSitemapXml, SITEMAP_REVISION } from "../../src/lib/sitemap";
@@ -202,6 +204,16 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);
     if (media) return media;
   }
+  // Store (milestone 1): public reads 404 without staff while /store is staff preview only.
+  if (path === "/api/store" || path.startsWith("/api/store/")) {
+    const store = await handleStoreApi(path, request, {
+      db: env.DB,
+      staff: staffUser(request, authEnv),
+      limit: (key, limit, windowSeconds) => hit(env.DB, key, limit, windowSeconds),
+      clientKey: clientIp(request),
+    });
+    if (store) return store;
+  }
   // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
   if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {
     return Response.redirect("https://customnation.co.za/operations", 302);
@@ -328,7 +340,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   }
   const result = await next();
   if (result instanceof Response) {
-    if (PREVIEW_SITE || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
+    const storeStaff = isStaffPreviewOnlyPath(path) && Boolean(staffUser(request, authEnv));
+    if (PREVIEW_SITE || storeStaff || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
       result.headers.set("x-robots-tag", "noindex, nofollow");
     }
     if (request.method === "GET" || request.method === "HEAD") {
@@ -337,6 +350,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       } else if (path.startsWith("/images/")) {
         result.headers.set("cache-control", "public, max-age=86400");
       } else if (
+        // The store is staff-only while it is built: never cached by a browser, proxy or this edge.
+        storeStaff ||
         path.startsWith("/operations") ||
         path.startsWith("/account") ||
         path.startsWith("/auth/") ||
@@ -370,6 +385,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
 /** Logged-out shoppers all receive the same public HTML. Signed-in pages stay private. */
 function anonymousPublicDocument(request: Request, path: string) {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (isStaffPreviewOnlyPath(path)) return false;
   if (
     path.startsWith("/api/") ||
     path.startsWith("/auth/") ||

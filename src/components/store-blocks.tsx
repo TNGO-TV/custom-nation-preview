@@ -96,23 +96,47 @@ export function ProductPhoto({
   );
 }
 
-/** Add to cart arrives in milestone 2. Staff preview shows it disabled so the layout is real. */
-export function CartSoonButton({ className = "", label = "Add to cart" }: { className?: string; label?: string }) {
-  const tip = useId();
+/** Live Add to cart button (adds priced component to D1 cart and opens the Cart Drawer). */
+export function CartSoonButton({
+  className = "",
+  label = "Add to cart",
+  productId,
+  quantity = 1,
+}: {
+  className?: string;
+  label?: string;
+  productId?: string;
+  quantity?: number;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  async function onAdd() {
+    if (!productId || busy) return;
+    setBusy(true);
+    try {
+      const { mutateStoreCart, openCartDrawer } = await import("@/components/store-cart");
+      await mutateStoreCart({ action: "add", productId, quantity });
+      setAdded(true);
+      openCartDrawer();
+      setTimeout(() => setAdded(false), 1800);
+    } catch {
+      // Quiet fallback if product has no price
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <span className={`st-soon ${className}`}>
       <button
         type="button"
         className="st-btn st-btn-red"
-        aria-disabled="true"
-        aria-describedby={tip}
-        onClick={(event) => event.preventDefault()}
+        disabled={busy || !productId}
+        onClick={() => void onAdd()}
       >
-        {label}
+        {busy ? "Adding…" : added ? "Added ✓" : label}
       </button>
-      <span className="st-tip" id={tip} role="tooltip">
-        Cart coming soon
-      </span>
     </span>
   );
 }
@@ -139,7 +163,7 @@ export function ProductCard({ product, eager = false }: { product: StoreProduct;
               Get Quote<span className="sr-only">: {product.title}</span>
             </Link>
           ) : preview ? (
-            <CartSoonButton />
+            <CartSoonButton productId={product.id} />
           ) : (
             <Link href={href} className="st-btn st-btn-red">
               View item<span className="sr-only">: {product.title}</span>

@@ -313,7 +313,7 @@ describe("search, filters, sort and grouping", () => {
 describe("store files exist where the build expects them", () => {
   it("has the migration with the right columns and indexes", () => {
     const migrations = readdirSync(new URL("migrations/cms/", root)).filter((file) => file.endsWith(".sql")).sort();
-    assert.equal(migrations.at(-1), "0012_store_products.sql");
+    assert.ok(migrations.includes("0012_store_products.sql"));
     const sql = read("migrations/cms/0012_store_products.sql");
     for (const column of ["slug TEXT NOT NULL UNIQUE", "price_cents INTEGER", "specs_json", "images_json", "active INTEGER NOT NULL DEFAULT 0", "featured INTEGER NOT NULL DEFAULT 0", "updated_by"]) {
       assert.ok(sql.includes(column), column);

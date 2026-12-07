@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { useNavigate } from "@tanstack/react-router";
 import { HouseNewsletter, ResponsiveImg } from "@/components/house-blocks";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { StoreCartDrawer } from "@/components/store-cart";
 import {
   CartSoonButton,
   NoResults,
@@ -76,7 +77,7 @@ function StoreHero({ settings }: { settings: StoreSettings }) {
   );
 }
 
-/** Orientation strip (Figma 634:198): the shelves that have products, and how buying works. */
+/** Orientation strip: the shelves that have products, how buying works, and the live Cart Drawer. */
 function OrientationStrip({ shelves }: { shelves: readonly string[] }) {
   return (
     <div className="st-strip">
@@ -92,7 +93,10 @@ function OrientationStrip({ shelves }: { shelves: readonly string[] }) {
           ))}
         </ol>
       </nav>
-      <p>Add to cart · Submit · Pay by EFT from your invoice</p>
+      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+        <p>Add to cart · Submit · Pay by EFT from your invoice</p>
+        <StoreCartDrawer />
+      </div>
     </div>
   );
 }
@@ -409,7 +413,7 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
                 {preview ? (
                   <div className="st-buy-row">
                     <Quantity value={qty} onChange={setQty} />
-                    <CartSoonButton className="st-buy-add" />
+                    <CartSoonButton className="st-buy-add" productId={product.id} quantity={qty} />
                   </div>
                 ) : null}
                 <WhatsAppButton product={product} className="st-btn-block" />

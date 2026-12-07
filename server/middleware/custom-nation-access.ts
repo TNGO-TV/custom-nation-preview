@@ -215,13 +215,71 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     );
     if (ops) return ops;
   }
-  // Store (milestone 1): public reads 404 without staff while /store is staff preview only.
+  // Store: public reads 404 without staff while /store is staff preview only.
   if (path === "/api/store" || path.startsWith("/api/store/")) {
+    const { sessionClient } = await import("../client-session");
+    const { loadWorkspace } = await import("../workspace-row");
+    const { sendMail, mailConfigured, notifyStaff } = await import("../mailer");
+    const { postQuotesSlack, slackQuotesConfigured } = await import("../slack");
+    const { money } = await import("../../src/lib/workspace");
+    let client = null;
+    try {
+      const ws = await loadWorkspace(env.DB);
+      client = await sessionClient(env.DB, request, ws);
+    } catch {
+      client = null;
+    }
     const store = await handleStoreApi(path, request, {
       db: env.DB,
       staff: staffUser(request, authEnv),
+      client,
       limit: (key, limit, windowSeconds) => hit(env.DB, key, limit, windowSeconds),
       clientKey: clientIp(request),
+      onOrderCreated: async ({ order, invoice, eft }) => {
+        const ref = String(order.reference || "");
+        const invNum = String(invoice?.number || `INV-${ref}`);
+        const total = money(Number(order.total_cents || 0));
+        const eftLines =
+          eft && eft.accountNumber
+            ? [
+                "",
+                "EFT Banking Details:",
+                `Bank: ${String(eft.bankName || "")}`,
+                `Account Name: ${String(eft.accountName || "")}`,
+                `Account Number: ${String(eft.accountNumber || "")}`,
+                `Branch Code: ${String(eft.branchCode || "")}`,
+                `Reference: ${invNum}`,
+              ]
+            : ["", `Reference: ${invNum}`];
+        if (order.client_email && mailConfigured()) {
+          await sendMail({
+            to: String(order.client_email),
+            subject: `Custom Nation Order Confirmed — EFT Invoice ${invNum}`,
+            text: [
+              `Hi ${String(order.client_name || "there")},`,
+              "",
+              `Thank you for your Custom Nation order (${ref}): ${String(order.title)}.`,
+              `Invoice total: ${total}`,
+              ...eftLines,
+              "",
+              "View your invoice and track your order anytime at https://customnation.co.za/account",
+              "Custom Nation · sales@customnation.co.za",
+            ].join("\n"),
+          }).catch(() => null);
+        }
+        await notifyStaff(`New Store Order ${ref} (${total})`, [
+          `Client: ${String(order.client_name)} <${String(order.client_email)}>`,
+          `Order: ${String(order.title)}`,
+          `Invoice: ${invNum} · Total: ${total}`,
+          "Open Operations → Orders to mark paid and start the journey.",
+        ]).catch(() => null);
+        if (slackQuotesConfigured()) {
+          await postQuotesSlack(`New Store Order ${ref} (${total})`, [
+            `${String(order.client_name)} (${String(order.client_email)}) · ${String(order.title)}`,
+            `Invoice ${invNum} raised.`,
+          ]).catch(() => null);
+        }
+      },
     });
     if (store) return store;
   }

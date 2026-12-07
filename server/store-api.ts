@@ -13,6 +13,9 @@
  * and the tests can run it against a SQLite double.
  */
 import { isStaffPreviewOnlyPath } from "../src/lib/coming-soon-gate";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
+import { ensureRelationalSchema } from "./db-bootstrap";
+import { createOrderRecord, readOperationsSettings } from "./operations-store";
 import {
   bannedStoreCopy,
   byFeatured,
@@ -29,17 +32,21 @@ import {
 } from "../src/lib/store";
 
 export type StoreStaff = { email: string; name?: string } | null;
+export type StoreClient = { id: string; name: string; email: string; phone?: string } | null;
 /** Fixed-window limiter (server/rate-limit.ts `hit` on the Worker). Throws a 429-status error when over. */
 export type StoreLimiter = (key: string, limit: number, windowSeconds: number) => Promise<void>;
 
 export type StoreApiContext = {
   db: D1Database;
   staff: StoreStaff;
+  client?: StoreClient;
+  sessionKey?: string;
   limit?: StoreLimiter;
   /** Connection key for the public read limit (an IP; hashed by the limiter). */
   clientKey?: string;
   /** Defaults to the live gate: true while /store is staff preview only. */
   hidden?: boolean;
+  onOrderCreated?: (payload: { order: Record<string, unknown>; invoice: Record<string, unknown> | null; eft: Record<string, unknown> | null }) => Promise<void>;
 };
 
 const MAX_BODY = 64 * 1024;
@@ -526,6 +533,119 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         throw error;
       }
     }
+    if (path === "/api/store/cart" || path === "/api/store/checkout") {
+      if (hidden && !staff) return json(404, { error: "Not found." });
+      await ensureRelationalSchema(db);
+      const cartKey = cartKeyFor(request, ctx);
+
+      if (path === "/api/store/cart") {
+        if (request.method === "GET") {
+          const cart = await loadHydratedCart(db, cartKey);
+          return json(200, { ok: true, currency: "ZAR", ...cart });
+        }
+        if (request.method === "DELETE") {
+          await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
+          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0 });
+        }
+        if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+        const body = await readBody(request);
+        const action = String(body.action || "set");
+        const existing = await readRawCartItems(db, cartKey);
+        if (action === "clear") {
+          await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
+          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0 });
+        }
+        const productId = String(body.productId || "").trim();
+        if (!productId) throw new StoreInputError("Choose a product first.", "productId");
+        const qty = Math.max(0, Math.min(99, Math.round(Number(body.quantity ?? 1))));
+        const next = existing.filter((row) => row.productId !== productId);
+        if (action !== "remove" && qty > 0) {
+          const prodRow = await productById(db, productId);
+          if (!prodRow || (!staff && !Number(prodRow.active))) {
+            throw new StoreNotFound("That product is not available.");
+          }
+          if (prodRow.price_cents === null || prodRow.price_cents === undefined) {
+            throw new StoreInputError("Use Get Quote for items without a listed price.", "productId");
+          }
+          const added = action === "add" ? (existing.find((r) => r.productId === productId)?.quantity || 0) + qty : qty;
+          next.push({ productId, quantity: Math.min(99, added) });
+        }
+        await saveCartItems(db, cartKey, ctx.client?.id ?? null, next);
+        const cart = await loadHydratedCart(db, cartKey);
+        return json(200, { ok: true, currency: "ZAR", ...cart });
+      }
+
+      // POST /api/store/checkout
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      const buyer = ctx.client || (staff ? { id: "", name: staff.name || staff.email, email: staff.email, phone: "" } : null);
+      if (!buyer || !buyer.email) {
+        return json(401, { error: "Please sign in to your client space to confirm your order.", code: "CLIENT_SIGNIN_REQUIRED" });
+      }
+      const body = await readBody(request);
+      if (body.termsAccepted !== true) {
+        throw new StoreInputError("Please acknowledge the Order & Import Terms before confirming your order.", "termsAccepted");
+      }
+      const termsVersion = String(body.termsVersion || ORDER_TERMS_VERSION).trim() || ORDER_TERMS_VERSION;
+      const idempotencyKey = String(body.idempotencyKey || "").trim().slice(0, 120) || undefined;
+
+      // Fast idempotency check BEFORE reading cart (cart is already empty on duplicate click!)
+      if (idempotencyKey) {
+        const dup = await db.prepare("SELECT * FROM cn_orders WHERE idempotency_key = ?").bind(idempotencyKey).first<Record<string, unknown>>();
+        if (dup) {
+          const inv = await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' ORDER BY created_at DESC LIMIT 1").bind(String(dup.id)).first<Record<string, unknown>>();
+          const settings = await readOperationsSettings(db);
+          return json(200, { ok: true, deduplicated: true, order: dup, invoice: inv, eft: settings.eft.accountNumber ? settings.eft : null });
+        }
+      }
+
+      const cart = await loadHydratedCart(db, cartKey);
+      if (!cart.items.length) throw new StoreInputError("Your cart is empty.");
+      if (cart.totalCents <= 0) throw new StoreInputError("Your cart has no priced items.");
+
+      const title =
+        cart.items.length === 1
+          ? cart.items[0].product.title
+          : `${cart.items[0].product.title} + ${cart.items.length - 1} more component${cart.items.length - 1 === 1 ? "" : "s"}`;
+
+      const created = await createOrderRecord(db, {
+        source: "store",
+        idempotencyKey,
+        clientName: String(body.clientName || buyer.name || buyer.email).slice(0, 120),
+        clientEmail: buyer.email,
+        clientPhone: String(body.clientPhone || buyer.phone || "").slice(0, 40),
+        title,
+        notes: String(body.notes || "").slice(0, 2000),
+        totalCents: cart.totalCents,
+        originRegion: "usa",
+        termsAccepted: true,
+        termsVersion,
+        payload: { cartItems: cart.items.map((i) => ({ id: i.product.id, slug: i.product.slug, title: i.product.title, qty: i.quantity, unitPriceCents: i.product.priceCents })) },
+        items: cart.items.map((i) => ({
+          productId: i.product.id,
+          kind: "component" as const,
+          title: i.product.title,
+          sku: i.product.slug,
+          spec: { brand: i.product.brand, shelf: i.product.shelf },
+          quantity: i.quantity,
+          unitPriceCents: i.product.priceCents,
+        })),
+      });
+
+      await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
+      const settings = await readOperationsSettings(db);
+      const eft = settings.eft.accountNumber ? settings.eft : null;
+      if (ctx.onOrderCreated && created.order) {
+        await ctx.onOrderCreated({ order: created.order, invoice: created.invoice, eft }).catch(() => null);
+      }
+      return json(created.deduplicated ? 200 : 201, {
+        ok: true,
+        deduplicated: created.deduplicated,
+        order: created.order,
+        invoice: created.invoice,
+        eft,
+      });
+    }
+
     return json(404, { error: "Not found." });
   } catch (error) {
     if (error instanceof StoreInputError) return json(400, { error: error.message, ...(error.field ? { field: error.field } : {}) });
@@ -534,4 +654,61 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
     console.error("[store] request failed", error instanceof Error ? error.message : "unknown");
     return json(503, { error: "The store is temporarily unavailable. Please try again." });
   }
+}
+
+type RawCartItem = { productId: string; quantity: number };
+
+function cartKeyFor(request: Request, ctx: StoreApiContext): string {
+  if (ctx.sessionKey) return ctx.sessionKey;
+  if (ctx.client?.id) return `client:${ctx.client.id}`;
+  const headerKey = request.headers.get("x-cn-cart-key")?.trim();
+  if (headerKey && /^[A-Za-z0-9_-]{8,80}$/.test(headerKey)) return `guest:${headerKey}`;
+  if (ctx.staff?.email) return `staff:${ctx.staff.email.toLowerCase()}`;
+  return `anon:${ctx.clientKey || "default"}`;
+}
+
+async function readRawCartItems(db: D1Database, sessionKey: string): Promise<RawCartItem[]> {
+  const row = await db.prepare("SELECT items_json FROM store_carts WHERE session_key = ?").bind(sessionKey).first<{ items_json: string }>();
+  if (!row?.items_json) return [];
+  try {
+    const parsed = JSON.parse(row.items_json);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((r) => r && typeof r.productId === "string" && Number(r.quantity) > 0)
+      .map((r) => ({ productId: String(r.productId), quantity: Math.min(99, Math.round(Number(r.quantity))) }));
+  } catch {
+    return [];
+  }
+}
+
+async function saveCartItems(db: D1Database, sessionKey: string, clientId: string | null, items: RawCartItem[]) {
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO store_carts (id, client_id, session_key, items_json, updated_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(session_key) DO UPDATE SET
+         client_id = COALESCE(excluded.client_id, store_carts.client_id),
+         items_json = excluded.items_json,
+         updated_at = excluded.updated_at`,
+    )
+    .bind(crypto.randomUUID(), clientId, sessionKey, JSON.stringify(items), now, now)
+    .run();
+}
+
+async function loadHydratedCart(db: D1Database, sessionKey: string) {
+  const raw = await readRawCartItems(db, sessionKey);
+  const items: Array<{ product: StoreProduct; quantity: number; lineTotalCents: number }> = [];
+  let totalCents = 0;
+  let itemCount = 0;
+  for (const entry of raw) {
+    const row = await productById(db, entry.productId);
+    if (!row || row.price_cents === null || row.price_cents === undefined) continue;
+    const product = productFromRow(row);
+    const lineTotalCents = (product.priceCents ?? 0) * entry.quantity;
+    items.push({ product, quantity: entry.quantity, lineTotalCents });
+    totalCents += lineTotalCents;
+    itemCount += entry.quantity;
+  }
+  return { items, totalCents, itemCount };
 }

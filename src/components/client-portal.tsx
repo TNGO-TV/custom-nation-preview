@@ -7,6 +7,8 @@ import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
+import { ORDER_TERMS_HEADING, ORDER_TERMS_ITEMS, ORDER_TERMS_VERSION } from "@/lib/order-terms";
+
 type Row = Record<string, any>;
 type PortalData = {
   user: { id: string; name: string; email: string; phone: string; city: string };
@@ -17,6 +19,9 @@ type PortalData = {
   quoteRequests: Row[];
   messages: Row[];
   paperwork: Row[];
+  orders?: Row[];
+  orderJourneys?: Row[];
+  licensing?: Row[];
 };
 
 const QUOTE_STATUS: Record<string, string> = {
@@ -145,12 +150,43 @@ export function ClientPortal() {
     }
   }
 
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [uploadCat, setUploadCat] = useState("id_document");
+
   async function accept(quoteId: string) {
+    if (!termsAccepted) {
+      setError("Please read and tick the 5-point Order & Import Acknowledgment before accepting your quote.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      await mutate({ action: "accept-quote", quoteId });
-      setNotice("Quote accepted. Your invoice follows by email and appears under Documents.");
+      await mutate({ action: "accept-quote", quoteId, termsAccepted: true, termsVersion: ORDER_TERMS_VERSION });
+      setNotice("Quote accepted. Your EFT invoice follows by email and appears under Documents.");
+      setTermsAccepted(false);
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadLicensing(file: File) {
+    if (file.size > 1_400_000) {
+      setError("Please keep each licensing file under 1.4 MB (PDF, JPEG, PNG, or WebP).");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.set("category", uploadCat);
+      form.set("file", file);
+      const res = await fetch("/api/client/licensing/upload", { method: "POST", body: form, credentials: "same-origin" });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || "Could not upload document.");
+      setNotice("Document uploaded securely. Only secure@customnation.co.za can open it, and it is deleted once your licence is issued.");
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -324,9 +360,32 @@ export function ClientPortal() {
                     <strong>{Number(q.total_cents) > 0 ? money(Number(q.total_cents)) : "Price to follow"}</strong>
                   </div>
                   {q.status === "quoted" ? (
-                    <button className="button red small" type="button" disabled={busy} onClick={() => void accept(q.id)}>
-                      {busy ? "Accepting…" : "Accept quote"}
-                    </button>
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ background: "#f8f6f2", borderLeft: "3px solid #ad322c", padding: 14, borderRadius: 4, marginBottom: 12, fontSize: 13 }}>
+                        <strong style={{ display: "block", marginBottom: 8 }}>{ORDER_TERMS_HEADING}</strong>
+                        <ol style={{ margin: "0 0 10px", paddingLeft: 18 }}>
+                          {ORDER_TERMS_ITEMS.map((item) => (
+                            <li key={item.number} style={{ marginBottom: 4 }}>
+                              {item.text}
+                              {item.subitems?.length ? (
+                                <ul style={{ listStyle: "none", paddingLeft: 12, marginTop: 4 }}>
+                                  {item.subitems.map((sub) => (
+                                    <li key={sub.label}><strong>{sub.label}.</strong> {sub.text}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ol>
+                        <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontWeight: 600, cursor: "pointer" }}>
+                          <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
+                          <span>I acknowledge and accept all five points above before confirming my order.</span>
+                        </label>
+                      </div>
+                      <button className="button red small" type="button" disabled={busy || !termsAccepted} onClick={() => void accept(q.id)}>
+                        {busy ? "Accepting…" : "Accept quote"}
+                      </button>
+                    </div>
                   ) : null}
                 </article>
               ))}
@@ -380,17 +439,34 @@ export function ClientPortal() {
 
       {tab === "paperwork" && (
         <section>
-          <div className="notice" style={{ marginBottom: 24 }}>
-            For your privacy, ID documents are not uploaded through the website. Email clear copies to{" "}
-            <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a> or send them on WhatsApp to{" "}
-            <a href="https://wa.me/27839224211" target="_blank" rel="noreferrer">
-              +27 83 922 4211
-            </a>
-            . The team marks each one as received here.
+          <div className="notice" style={{ marginBottom: 20 }}>
+            Licensing documents are encrypted at rest. Only <strong>secure@customnation.co.za</strong> can open the files, other staff and your account see a received tick only, and files are permanently deleted from the server once your licence is issued.
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 24, padding: 16, border: "1px solid var(--line, #ddd)", borderRadius: 6 }}>
+            <select value={uploadCat} onChange={(e) => setUploadCat(e.target.value)} aria-label="Document type">
+              <option value="id_document">South African ID / Passport</option>
+              <option value="competency">Competency Certificate</option>
+              <option value="proof_of_address">Proof of Address</option>
+              <option value="safe_photos">Safe Photos</option>
+              <option value="saps_271">SAPS 271</option>
+            </select>
+            <input
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void uploadLicensing(f);
+                e.currentTarget.value = "";
+              }}
+            />
+            <small style={{ color: "#666" }}>PDF, JPG, PNG, or WebP · max 1.4 MB</small>
           </div>
           <div className="staff-list">
             {REQUIRED_PAPERWORK.map((item) => {
-              const done = received(item.kind);
+              const catMap: Record<string, string> = { id: "id_document", competency: "competency", proof: "proof_of_address", safe: "safe_photos", saps271: "saps_271" };
+              const licTick = (portal.licensing || []).find((l) => l.category === (catMap[item.kind] || item.kind));
+              const done = received(item.kind) || Boolean(licTick && licTick.status !== "missing");
               return (
                 <div className="staff-row" key={item.kind}>
                   <span className="row-icon">
@@ -398,9 +474,17 @@ export function ClientPortal() {
                   </span>
                   <span className="row-primary">
                     <strong>{item.title}</strong>
-                    <small>{done ? "Received by the team" : item.required ? "Required before import" : "Send once you have submitted"}</small>
+                    <small>
+                      {licTick?.status === "purged_on_issue"
+                        ? "Licence issued — file deleted from server ✓"
+                        : done
+                          ? "Received ✓ (encrypted — accessible only by secure@customnation.co.za)"
+                          : item.required
+                            ? "Required before import"
+                            : "Upload once ready"}
+                    </small>
                   </span>
-                  <span className={`badge ${done ? "" : "warm"}`}>{done ? "received" : "outstanding"}</span>
+                  <span className={`badge ${done ? "" : "warm"}`}>{licTick?.status || (done ? "received" : "outstanding")}</span>
                 </div>
               );
             })}

@@ -42,7 +42,7 @@ test("published markdown keeps site paths and carries the owner's facts, no plac
   const terms = read("../src/content/legal/terms-and-conditions.md");
   const use = read("../src/content/legal/terms-of-use.md");
   const privacy = read("../src/content/legal/privacy-notice.md");
-  assert.match(terms, /\]\(\/terms-of-use\)/);
+  assert.match(terms, /BEFORE CONFIRMING AND PAYING FOR YOUR ORDER, YOU ACKNOWLEDGE:/);
   assert.match(terms, /\]\(\/privacy\)/);
   assert.match(use, /\]\(\/terms\)/);
   assert.match(use, /\]\(\/privacy\)/);

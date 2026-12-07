@@ -6,7 +6,7 @@ import { staticPublishedContent } from "../src/lib/static-published-content";
 import { asPublishedHotspotBanners, withSeedPins } from "../src/lib/hotspot-banner";
 import type { Article } from "../src/lib/news";
 import type { SpecialPublic } from "../src/lib/catalogue";
-import type { PublishedContent } from "../src/lib/published-content";
+import type { CmsRecord, PublishedContent } from "../src/lib/published-content";
 
 /**
  * Real D1-backed public content loader (CMS v2).
@@ -79,11 +79,12 @@ export async function publicPublishedContent(options: { previewDrafts?: boolean 
       articles,
       specials,
       hotspotBanners,
-      cmsHomepage: bundle.homepage,
-      cmsBrands: bundle.brands,
-      cmsGoCustom: bundle.goCustom,
-      cmsUsa: bundle.usa,
-      cmsPages: bundle.pages,
+      // Bundle fields are JSON.parse'd from D1, so they are JSON values.
+      cmsHomepage: bundle.homepage as CmsRecord | null,
+      cmsBrands: bundle.brands as Record<string, CmsRecord>,
+      cmsGoCustom: bundle.goCustom as Record<string, CmsRecord>,
+      cmsUsa: bundle.usa as CmsRecord | null,
+      cmsPages: bundle.pages as Record<string, CmsRecord>,
       tngoVideos: bundle.tngoVideos,
       isDraftPreview: Boolean(options.previewDrafts),
     };

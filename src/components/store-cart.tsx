@@ -165,7 +165,7 @@ export function StoreCartDrawer() {
               {cart.items.map(({ product, quantity, lineTotalCents }) => (
                 <li key={product.id} className="st-cart-row">
                   <div className="st-cart-row-info">
-                    <Link href={storeProductPath(product.shelf, product.slug)} onClick={() => setOpen(false)}>
+                    <Link href={storeProductPath(product)} onClick={() => setOpen(false)}>
                       <strong>{product.title}</strong>
                     </Link>
                     <span className="st-cart-meta">{product.brand}</span>
@@ -282,7 +282,7 @@ export function StoreCartPageView() {
                   <article key={product.id} className="st-cart-page-row">
                     <div>
                       <p className="st-cart-meta">{product.brand}</p>
-                      <h2><Link href={storeProductPath(product.shelf, product.slug)}>{product.title}</Link></h2>
+                      <h2><Link href={storeProductPath(product)}>{product.title}</Link></h2>
                       <p className="st-cart-price">{formatStorePrice(lineTotalCents)}</p>
                     </div>
                     <div className="st-cart-row-qty">

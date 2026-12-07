@@ -1,3 +1,35 @@
+# Checkpoint — CMS v2, Operations 6-Screen Rebuild, Store Cart/Checkout, TNGO Player & SA–USA 500k-SKU RIG — 6 December 2026
+
+- **Branch:** `codex/cms-operations-store-rebuild` (branched from `origin/grok/launch-20261007`, merged `origin/store-m1`, ported `origin/seo-gsc-fixes`). Ready for review / PR into `grok/launch-20261007`; **not merged, not deployed**.
+- **SEO & Legal Terms:**
+  - GSC redirects + `www`/HTTP → `https://customnation.co.za` canonicalisation, `/terms-of-use` → `/terms` 301, 53-char homepage title.
+  - Verbatim 5-point Order & Import Acknowledgment (`src/lib/order-terms.ts`, `src/content/legal/terms-and-conditions.md`), mandatory checkbox on quote acceptance and Store checkout.
+- **Database & Workspace Migration (D1):**
+  - Migrations `0013`–`0015` (normalised Operations tables, encrypted licensing vault, CMS v2 content/media/videos/syndication, Store cart & orders).
+  - `server/workspace-migration.ts` + CLI (`scripts/migrate-workspace.mjs`): idempotent migration from `cn_workspace_state` with backup preservation (`cn_workspace_state` and `cn_workspace_backup_20261014` untouched).
+- **Operations (`/operations`) 6-screen rebuild:**
+  - Opens on Inbox (`src/components/operations/*`): Inbox, Clients, Orders & Quotes, Store & Prices, Content (CMS Studio), Settings.
+  - Encrypted licensing document vault (`server/licensing-vault.ts`): AES-256-GCM at rest; download and post-issue purge strictly restricted to `secure@customnation.co.za`.
+  - Client portal upgraded with 5-point terms acknowledgment on quote acceptance, licensing uploads, and EFT bank details shown only to signed-in clients.
+- **Store (hidden from public, staff preview only):**
+  - Individual components across 8 shelves (`store-m1`), plus Cart drawer/page (`/store/cart`), Checkout (`/store/checkout`) with 5-point terms checkbox, and tax-inclusive EFT invoice (`INV-ST-...`, `tax_cents = 0`).
+  - Public `/store` remains plain 404; absent from `robots.txt`, sitemaps, and public HTML/JS bundles.
+- **CMS v2 & Studio (`server/cms-v2.ts`, `src/components/cms/*`):**
+  - Full D1 CMS with Draft/Publish/Archive, `?preview=1` draft preview banner, media library, syndication feeds, and overlays wired into Homepage, Brand houses, News articles, SA–USA, Terms, Privacy, and Hotspot banners.
+- **TNGO TV Shoppable Video Player (`src/components/tngo-player.tsx`):**
+  - Mounted on Homepage, Brand pages (`brand:<slug>`), and News articles (`news:<slug>`); never exposes public `/store` links while Store is hidden (`storeVisible={false}`).
+- **SA–USA (`/usa`) 500k-SKU RIG Upgrade:**
+  - `/v1/rig/search?limit=40`, Arizona & Las Vegas FFLs, export licences approved in USA/Canada/Europe, SAPS Registry & SAPS 271 copy, client-side brand/category/availability filters, no distributor counts, no public formula strip.
+- **Verification:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0 (0 errors, 21 pre-existing warnings)
+  - `npm test`: exit 0 — 123/123 + 142/147 (5 pre-existing skipped) + 145/145 = **410 passed, 0 failed**
+  - `npm run build`: exit 0
+  - `npm run deploy:check` (dry-run): exit 0
+  - Audits clean: no `/store` in `robots.txt`/sitemap, `COMING_SOON_ONLY` untouched (`false`), licensing vault restricted to `secure@customnation.co.za`, no banned copy, no secrets.
+
+---
+
 # Checkpoint — Store milestone 1 (hidden, staff preview) — 25 November 2026
 
 - **Store built, still invisible.** `/store`, `/store/<shelf>`, `/store/<shelf>/<slug>` are a 404 for the public and open for signed-in staff (`STAFF_PREVIEW_ONLY`, unchanged). The store read API (`/api/store/products…`) answers 404 without staff too. No store link anywhere in the public header, footer or sitemap; robots `Disallow: /store`; every store page `noindex, nofollow` (meta + `x-robots-tag`). BreadcrumbList only; no Product/Offer schema.

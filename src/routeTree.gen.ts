@@ -38,6 +38,8 @@ import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
 import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
 import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
 import { Route as StoreShelfRouteImport } from './routes/store_.$shelf'
+import { Route as StoreCartRouteImport } from './routes/store_.cart'
+import { Route as StoreCheckoutRouteImport } from './routes/store_.checkout'
 import { Route as AccountDocumentsIdRouteImport } from './routes/account_.documents.$id'
 import { Route as BrandsInternationalBarrelsQuoteRouteImport } from './routes/brands_.international-barrels_.quote'
 import { Route as StoreShelfSlugRouteImport } from './routes/store_.$shelf_.$slug'
@@ -187,6 +189,16 @@ const StoreShelfRoute = StoreShelfRouteImport.update({
   path: '/store/$shelf',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoreCartRoute = StoreCartRouteImport.update({
+  id: '/store_/cart',
+  path: '/store/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoreCheckoutRoute = StoreCheckoutRouteImport.update({
+  id: '/store_/checkout',
+  path: '/store/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountDocumentsIdRoute = AccountDocumentsIdRouteImport.update({
   id: '/account_/documents/$id',
   path: '/account/documents/$id',
@@ -234,6 +246,8 @@ export interface FileRoutesByFullPath {
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/store/$shelf': typeof StoreShelfRoute
+  '/store/cart': typeof StoreCartRoute
+  '/store/checkout': typeof StoreCheckoutRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store/$shelf/$slug': typeof StoreShelfSlugRoute
@@ -268,6 +282,8 @@ export interface FileRoutesByTo {
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
   '/store/$shelf': typeof StoreShelfRoute
+  '/store/cart': typeof StoreCartRoute
+  '/store/checkout': typeof StoreCheckoutRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store/$shelf/$slug': typeof StoreShelfSlugRoute
@@ -303,6 +319,8 @@ export interface FileRoutesById {
   '/operations_/sa-usa': typeof OperationsSaUsaRoute
   '/specials_/$slug': typeof SpecialsSlugRoute
   '/store_/$shelf': typeof StoreShelfRoute
+  '/store_/cart': typeof StoreCartRoute
+  '/store_/checkout': typeof StoreCheckoutRoute
   '/account_/documents/$id': typeof AccountDocumentsIdRoute
   '/brands_/international-barrels_/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store_/$shelf_/$slug': typeof StoreShelfSlugRoute
@@ -339,6 +357,8 @@ export interface FileRouteTypes {
     | '/operations/sa-usa'
     | '/specials/$slug'
     | '/store/$shelf'
+    | '/store/cart'
+    | '/store/checkout'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
     | '/store/$shelf/$slug'
@@ -373,6 +393,8 @@ export interface FileRouteTypes {
     | '/operations/sa-usa'
     | '/specials/$slug'
     | '/store/$shelf'
+    | '/store/cart'
+    | '/store/checkout'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
     | '/store/$shelf/$slug'
@@ -407,6 +429,8 @@ export interface FileRouteTypes {
     | '/operations_/sa-usa'
     | '/specials_/$slug'
     | '/store_/$shelf'
+    | '/store_/cart'
+    | '/store_/checkout'
     | '/account_/documents/$id'
     | '/brands_/international-barrels_/quote'
     | '/store_/$shelf_/$slug'
@@ -442,6 +466,8 @@ export interface RootRouteChildren {
   OperationsSaUsaRoute: typeof OperationsSaUsaRoute
   SpecialsSlugRoute: typeof SpecialsSlugRoute
   StoreShelfRoute: typeof StoreShelfRoute
+  StoreCartRoute: typeof StoreCartRoute
+  StoreCheckoutRoute: typeof StoreCheckoutRoute
   AccountDocumentsIdRoute: typeof AccountDocumentsIdRoute
   BrandsInternationalBarrelsQuoteRoute: typeof BrandsInternationalBarrelsQuoteRoute
   StoreShelfSlugRoute: typeof StoreShelfSlugRoute
@@ -652,6 +678,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreShelfRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/store_/cart': {
+      id: '/store_/cart'
+      path: '/store/cart'
+      fullPath: '/store/cart'
+      preLoaderRoute: typeof StoreCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store_/checkout': {
+      id: '/store_/checkout'
+      path: '/store/checkout'
+      fullPath: '/store/checkout'
+      preLoaderRoute: typeof StoreCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account_/documents/$id': {
       id: '/account_/documents/$id'
       path: '/account/documents/$id'
@@ -706,6 +746,8 @@ const rootRouteChildren: RootRouteChildren = {
   OperationsSaUsaRoute: OperationsSaUsaRoute,
   SpecialsSlugRoute: SpecialsSlugRoute,
   StoreShelfRoute: StoreShelfRoute,
+  StoreCartRoute: StoreCartRoute,
+  StoreCheckoutRoute: StoreCheckoutRoute,
   AccountDocumentsIdRoute: AccountDocumentsIdRoute,
   BrandsInternationalBarrelsQuoteRoute: BrandsInternationalBarrelsQuoteRoute,
   StoreShelfSlugRoute: StoreShelfSlugRoute,

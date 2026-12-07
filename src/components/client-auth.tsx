@@ -98,6 +98,15 @@ export function useClientSession() {
   return { user, loading, error, refresh, setUser };
 }
 
+/** Session plus a way to open the site-wide sign-in dialog (mounted once in __root). */
+export function useClientAuth() {
+  const { user, loading, refresh } = useClientSession();
+  function openAuth(_options?: { returnTo?: string }) {
+    openSignIn();
+  }
+  return { user, loading, refresh, openAuth };
+}
+
 /** Link shown on quote forms when the visitor can't request quotes yet. */
 export function QuoteGateLink({ user, children = "to submit." }: { user: ClientSession | null; children?: string }) {
   return (

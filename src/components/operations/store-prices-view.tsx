@@ -16,6 +16,8 @@ export function StorePricesView({ initialSub = "store" }: { initialSub?: SubTab 
   const [cfgBusy, setCfgBusy] = useState(false);
   const [cfgErr, setCfgErr] = useState("");
   const [cfgOk, setCfgOk] = useState("");
+  const [tabNotice, setTabNotice] = useState("");
+  const [tabError, setTabError] = useState("");
 
   useEffect(() => {
     setSub(initialSub);
@@ -86,7 +88,11 @@ export function StorePricesView({ initialSub = "store" }: { initialSub?: SubTab 
             role="tab"
             aria-selected={sub === id}
             className="ops-subtab"
-            onClick={() => setSub(id)}
+            onClick={() => {
+              setSub(id);
+              setTabNotice("");
+              setTabError("");
+            }}
           >
             <Icon size={15} aria-hidden="true" />
             <span>{label}</span>
@@ -94,23 +100,29 @@ export function StorePricesView({ initialSub = "store" }: { initialSub?: SubTab 
         ))}
       </div>
 
+      {tabError ? <div className="ops-banner is-error" role="alert">{tabError}</div> : null}
+      {tabNotice ? <div className="ops-banner is-ok" role="status">{tabNotice}</div> : null}
+
       {sub === "store" ? (
         <div role="tabpanel">
           <Suspense fallback={<p className="ops-muted">Loading Store product manager…</p>}>
-            <StoreTab />
+            <StoreTab setNotice={setTabNotice} setError={setTabError} />
           </Suspense>
         </div>
       ) : null}
 
       {sub === "prices" ? (
         <div role="tabpanel" className="ops-panel">
-          <PricesTab />
+          <PricesTab setNotice={setTabNotice} setError={setTabError} />
         </div>
       ) : null}
 
       {sub === "configurator" ? (
         <div role="tabpanel" className="ops-split">
           <div className="ops-list-pane">
+            <p className="ops-muted">
+              Staff can preview <a href="/customise" target="_blank" rel="noreferrer">/customise</a> to check options, but a staff sign-in cannot send a quote request.
+            </p>
             {cfgErr ? <div className="ops-banner is-error">{cfgErr}</div> : null}
             <ul className="ops-card-list">
               {configRecords.map((rec) => {

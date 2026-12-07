@@ -68,6 +68,8 @@ export function ClientPortal() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [journeyTab, setJourneyTab] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [uploadCat, setUploadCat] = useState("id_document");
 
   async function load() {
     setLoading(true);
@@ -150,8 +152,6 @@ export function ClientPortal() {
     }
   }
 
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [uploadCat, setUploadCat] = useState("id_document");
 
   async function accept(quoteId: string) {
     if (!termsAccepted) {

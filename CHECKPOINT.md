@@ -546,3 +546,9 @@ Same class of problem as the configurator:
 ## STOP
 
 Draft PR only. Do not merge, deploy, or flip the gate.
+
+## Phase 1 Checkpoint — SEO, Relational D1, Complete Store & 6-Screen Operations (6 Dec 2026)
+- Merged `seo-gsc-fixes` + `http`/`www` → `https://customnation.co.za` single-hop 301 + `/terms-of-use` → `/terms` canonical 301 + verbatim 5-point Order & Import Acknowledgment.
+- Merged `store-m1` + completed individual-component Cart Drawer, `/store/cart`, `/store/checkout` with mandatory 5-point terms acceptance, tax-inclusive EFT invoice (`INV-ST-...`, `tax_cents = 0`), idempotency, and on-screen EFT banking details for signed-in owners. Public `/store*` stays plain 404 and excluded from public bundle/robots/sitemaps.
+- Added additive D1 migrations `0013`–`0015`, lazy runtime bootstrap (`server/db-bootstrap.ts`), idempotent `cn_workspace_state` migration (`server/workspace-migration.ts` + CLI `scripts/migrate-workspace-to-d1.mjs`), rollback-safe mirror writes, and AES-256-GCM licensing vault strictly restricted to `secure@customnation.co.za`.
+- Rebuilt `/operations` into 6 plain-English screens landing on `Inbox` (surfacing all `cn_general_enquiries`), `Orders`, `Clients`, `Website`, `Store & Prices`, and `Settings` (with live connection health checks & audit log).

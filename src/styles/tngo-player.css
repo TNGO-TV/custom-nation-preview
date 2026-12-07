@@ -1,0 +1,340 @@
+/* TNGO TV Shoppable Video Player — Custom Nation cream / ink / Custom Nation red (#ad322c) */
+.tngo-band {
+  background: #111814;
+  color: #fcfaf4;
+  padding: clamp(48px, 6vw, 80px) 0;
+}
+
+.tngo-wrap {
+  width: min(1240px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.tngo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.tngo-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b8baab;
+}
+
+.tngo-pipe {
+  color: #ad322c;
+  margin-right: 6px;
+  font-weight: 800;
+}
+
+.tngo-title {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 38px);
+  color: #fcfaf4;
+  line-height: 1.15;
+}
+
+.tngo-sub {
+  margin: 8px 0 0;
+  color: #b8baab;
+  max-width: 62ch;
+  font-size: 15px;
+}
+
+.tngo-sister-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fcfaf4;
+  text-decoration: none;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(252, 250, 244, 0.35);
+  padding-bottom: 2px;
+}
+
+.tngo-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.tngo-stage.has-rail {
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
+  align-items: start;
+}
+
+.tngo-video-frame {
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(252, 250, 244, 0.12);
+}
+
+.tngo-video-frame video,
+.tngo-video-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.tngo-rail {
+  background: #1a1f1b;
+  border: 1px solid rgba(252, 250, 244, 0.12);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.tngo-rail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(252, 250, 244, 0.1);
+  margin-bottom: 12px;
+}
+
+.tngo-rail-track {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 460px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.tngo-card {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  background: #242621;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.tngo-card.is-now {
+  border-color: #ad322c;
+}
+
+.tngo-card-img {
+  width: 76px;
+  height: 76px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #111814;
+}
+
+.tngo-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tngo-card-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.tngo-card-brand {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b8baab;
+}
+
+.tngo-timecode {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(252, 250, 244, 0.1);
+  color: #fcfaf4;
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tngo-card-title {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #fcfaf4;
+}
+
+.tngo-now-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ad322c;
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.tngo-card-price {
+  margin: 4px 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fcfaf4;
+}
+
+.tngo-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tngo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.tngo-btn-red {
+  background: #ad322c;
+  color: #fff;
+}
+
+.tngo-btn-red:hover {
+  background: #8d2824;
+}
+
+.tngo-btn-ghost {
+  background: transparent;
+  color: #fcfaf4;
+  border-color: rgba(252, 250, 244, 0.25);
+}
+
+dialog.tngo-quote-dialog {
+  border: 0;
+  border-radius: 6px;
+  padding: 0;
+  width: min(480px, calc(100vw - 24px));
+  background: #fcfaf4;
+  color: #111814;
+}
+
+dialog.tngo-quote-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.tngo-quote-dialog::backdrop {
+  background: rgba(17, 24, 20, 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.tngo-quote-panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tngo-quote-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tngo-quote-head h1 {
+  margin: 0;
+  font-size: 18px;
+  text-transform: uppercase;
+  color: #111814;
+}
+
+.tngo-close {
+  background: transparent;
+  border: 1px solid #c9c5ba;
+  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.tngo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tngo-field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid #c9c5ba;
+  border-radius: 4px;
+}
+
+.tngo-quote-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.tngo-quote-actions .tngo-btn-ghost {
+  color: #111814;
+  border-color: #c9c5ba;
+}
+
+.tngo-err {
+  color: #8d2824;
+  margin: 0;
+  font-size: 13px;
+}
+
+.tngo-ok {
+  color: #111814;
+  background: #f2efe7;
+  padding: 10px;
+  border-radius: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  .tngo-stage.has-rail {
+    grid-template-columns: 1fr;
+  }
+  .tngo-rail-track {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    max-height: none;
+    padding-bottom: 6px;
+  }
+  .tngo-card {
+    flex: 0 0 280px;
+    scroll-snap-align: start;
+  }
+}

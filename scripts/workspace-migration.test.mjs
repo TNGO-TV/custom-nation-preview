@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { sqliteD1, workspaceD1 } from "./d1-sqlite.mjs";
 import { ensureRelationalSchema } from "../server/db-bootstrap.ts";
 import { mapLegacyJourneyStep, migrateWorkspaceToRelational } from "../server/workspace-migration.ts";
+import { syncLegacyClients, upsertClient } from "../server/operations-store.ts";
 
 describe("relational D1 bootstrap and idempotent workspace migration", () => {
   it("creates all relational, store, cart, and CMS v2 tables safely on a bare D1 database", async () => {
@@ -145,5 +146,26 @@ describe("relational D1 bootstrap and idempotent workspace migration", () => {
     assert.equal(rawAfter.revision, 4);
     const backupAfter = db.raw.prepare("SELECT payload FROM cn_workspace_backup_20261014 WHERE id = 1").get();
     assert.equal(backupAfter.payload, '{"backup":true}');
+  });
+
+  it("Cron backstop adds clients who signed up after the migration, keeping their id; never duplicates", async () => {
+    const db = await workspaceD1();
+    await ensureRelationalSchema(db);
+    const payload = {
+      clients: [
+        { id: "c-old", name: "Old Client", email: "old@example.test", phone: "27820000001" },
+        { id: "c-new", name: "New Client", email: "New@Example.test ", phone: "27820000002" },
+      ],
+    };
+    db.raw
+      .prepare("INSERT OR REPLACE INTO cn_workspace_state (id, payload, updated_at, revision) VALUES (1, ?, ?, 1)")
+      .run(JSON.stringify(payload), new Date().toISOString());
+    await upsertClient(db, { id: "c-old", name: "Old Client", email: "old@example.test" });
+    assert.equal(await syncLegacyClients(db), 1);
+    const rows = db.raw.prepare("SELECT id, email FROM cn_clients ORDER BY email").all();
+    assert.deepEqual(rows.map((r) => [r.id, r.email]), [["c-new", "new@example.test"], ["c-old", "old@example.test"]]);
+    assert.equal(await syncLegacyClients(db), 0, "second run adds nothing");
+    const legacy = JSON.parse(db.raw.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").get().payload);
+    assert.equal(legacy.clients.length, 2, "legacy row not duplicated");
   });
 });

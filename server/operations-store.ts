@@ -145,7 +145,7 @@ export async function saveOperationsSettings(
 
 export async function upsertClient(
   db: D1Database,
-  input: { name?: string; email: string; phone?: string; notes?: string },
+  input: { id?: string; name?: string; email: string; phone?: string; notes?: string },
 ): Promise<{ id: string; name: string; email: string; phone: string }> {
   const email = String(input.email || "").trim().toLowerCase();
   const now = new Date().toISOString();
@@ -164,7 +164,10 @@ export async function upsertClient(
       .run();
     return { id: existing.id, name: nextName, email, phone: nextPhone };
   }
-  const id = crypto.randomUUID();
+  // Keep the client's own id (from sign-up) when it is free, so Operations and the client space agree.
+  const wanted = input.id?.trim();
+  const idTaken = wanted ? await db.prepare("SELECT 1 AS x FROM cn_clients WHERE id = ?").bind(wanted).first() : null;
+  const id = wanted && !idTaken ? wanted : crypto.randomUUID();
   const name = input.name?.trim() || email;
   const phone = input.phone?.trim() || "";
   await db
@@ -173,7 +176,7 @@ export async function upsertClient(
     .run();
   await mirrorToLegacyWorkspace(db, (state) => {
     const clients = state.clients as Array<Record<string, unknown>>;
-    if (!clients.some((c) => String(c.email || "").toLowerCase() === email)) {
+    if (!clients.some((c) => String(c.email || "").trim().toLowerCase() === email)) {
       clients.push({ id, name, email, phone });
     }
   });
@@ -519,4 +522,43 @@ export async function readOutboxJobs(db: D1Database, limit = 50) {
 
 export function journeyStepLabel(step: JourneyStep): string {
   return JOURNEY_STEPS.find((s) => s.id === step)?.label || step;
+}
+
+
+/**
+ * Self-healing backstop (Cron Trigger): any client in the legacy `cn_workspace_state` row that is missing
+ * from `cn_clients` (matched by email) is added with its own id. Client sign-up writes the legacy row first,
+ * so without this a client who registered after the one-off migration never showed in Operations.
+ * Never changes or removes existing rows. Returns how many were added.
+ */
+export async function syncLegacyClients(db: D1Database): Promise<number> {
+  let payload: string | null = null;
+  try {
+    const row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
+    payload = row?.payload ?? null;
+  } catch {
+    return 0;
+  }
+  if (!payload) return 0;
+  let clients: Array<Record<string, unknown>> = [];
+  try {
+    const parsed = JSON.parse(payload) as { clients?: unknown };
+    clients = Array.isArray(parsed.clients) ? (parsed.clients as Array<Record<string, unknown>>) : [];
+  } catch {
+    return 0;
+  }
+  const known = new Set(
+    ((await db.prepare("SELECT email FROM cn_clients").all<{ email: string }>()).results ?? []).map((r) =>
+      String(r.email || "").trim().toLowerCase(),
+    ),
+  );
+  let added = 0;
+  for (const c of clients) {
+    const email = String(c.email || "").trim().toLowerCase();
+    if (!email || known.has(email)) continue;
+    await upsertClient(db, { id: String(c.id || ""), name: String(c.name || ""), email, phone: String(c.phone || "") });
+    known.add(email);
+    added += 1;
+  }
+  return added;
 }

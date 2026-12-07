@@ -18,6 +18,7 @@ import {
   type ClientRecord,
 } from "./client-session";
 import { commitWorkspace, loadWorkspace } from "./workspace-row";
+import { upsertClient } from "./operations-store";
 import { sendWhatsAppCode, whatsappConfigured } from "./whatsapp";
 import { turnstilePasses, turnstileSiteKey } from "./turnstile";
 
@@ -244,6 +245,7 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
     return { client: { ...record }, created: isNew };
   });
   await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
+  await mirrorClientToOperations(db, client);
   const token = await createSession(db, client.id);
   if (created) {
     await notifyStaff(
@@ -267,6 +269,16 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
 
 const waKey = (clientId: string) => `wa:${clientId}`;
 const waHash = (clientId: string, phone: string, code: string) => hmacHex(`client-wa:${clientId}:${phone}:${code}`);
+
+/** Sign-up writes the legacy workspace row; mirror the client into Operations (cn_clients) too. Never blocks sign-in. */
+async function mirrorClientToOperations(db: D1Database, client: { id?: string; name?: string; email?: string; phone?: string }) {
+  if (!client.email) return;
+  try {
+    await upsertClient(db, { id: client.id, name: client.name, email: client.email, phone: client.phone });
+  } catch (error) {
+    console.error(JSON.stringify({ job: "client-mirror", error: String((error as Error)?.message ?? error) }));
+  }
+}
 
 async function signedInOrThrow(db: D1Database, request: Request) {
   const client = await sessionClient(db, request);
@@ -342,6 +354,7 @@ async function verifyWhatsApp(db: D1Database, request: Request, body: Record<str
     return { ...record };
   });
   await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
+  await mirrorClientToOperations(db, updated);
   await notifyStaff(`WhatsApp confirmed: ${updated.name}`, [
     `${updated.name} (${updated.email}) confirmed WhatsApp number +${phone} and can now request quotes.`,
   ]);

@@ -8,12 +8,14 @@
  */
 import { ensureSchemaCurrent } from "./db-bootstrap.ts";
 import { carryOverLegacyEditorial, promoteDueScheduledDocuments } from "./cms-v2.ts";
+import { syncLegacyClients } from "./operations-store.ts";
 
-export type ScheduledReport = { schemaUpgraded: boolean; promoted: number };
+export type ScheduledReport = { schemaUpgraded: boolean; promoted: number; clientsAdded: number };
 
 export async function runScheduledMaintenance(db: D1Database, nowIso = new Date().toISOString()): Promise<ScheduledReport> {
   const schemaUpgraded = await ensureSchemaCurrent(db);
   if (schemaUpgraded) await carryOverLegacyEditorial(db);
   const promoted = await promoteDueScheduledDocuments(db, nowIso);
-  return { schemaUpgraded, promoted };
+  const clientsAdded = await syncLegacyClients(db);
+  return { schemaUpgraded, promoted, clientsAdded };
 }

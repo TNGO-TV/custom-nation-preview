@@ -33,6 +33,7 @@ import type {
   Article,
   SitePage,
 } from "@/lib/content-types";
+import { zaDateISO } from "@/lib/za-time";
 
 type Section = "brand" | "collection" | "special" | "configurator" | "article" | "page" | "banner";
 const sectionOf = (kind: ContentKind): Section =>
@@ -165,7 +166,7 @@ function newRecord(kind: ContentKind): ContentRecord {
       name: "",
       description: "",
       body: "",
-      publishedAt: new Date().toISOString().slice(0, 10),
+      publishedAt: zaDateISO(),
       seoTitle: "",
       seoDescription: "",
       image: "",

@@ -5,6 +5,7 @@ import { PUBLIC_CLIENT_LOGIN } from "@/lib/coming-soon-gate";
 import { useComingSoon } from "@/lib/use-coming-soon";
 import { ArrowUpRight, Facebook, Instagram, Menu, X, Youtube } from "lucide-react";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
+import { zaYear } from "@/lib/za-time";
 
 export const SITE_SOCIALS = [
   { label: "Instagram", href: "https://www.instagram.com/customnationsa", Icon: Instagram },
@@ -378,7 +379,7 @@ export function SiteFooter() {
       </div>
       <div className="wrap footer-bottom">
         <span className="footer-colophon">
-          © {new Date().getFullYear()} Custom Nation (Pty) Ltd
+          © {zaYear()} Custom Nation (Pty) Ltd
           <br />
           Part of The Tactical Nation, Inc.
         </span>
@@ -460,7 +461,7 @@ export function ComingSoonFooter() {
         </div>
       </div>
       <div className="wrap footer-bottom">
-        <span>© {new Date().getFullYear()} Custom Nation (Pty) Ltd</span>
+        <span>© {zaYear()} Custom Nation (Pty) Ltd</span>
         <span>Part of The Tactical Nation, Inc.</span>
         <LegalFooterLinks />
       </div>

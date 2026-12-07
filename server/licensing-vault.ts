@@ -8,7 +8,6 @@
  *   tagged with `key_id` (`v1:vault` | `v1:auth`) so key rotation never breaks older blobs.
  * - Max file size: 1.4 MB raw (stays safely under Cloudflare D1's 2 MB value ceiling).
  */
-import { ensureRelationalSchema } from "./db-bootstrap.ts";
 
 export const LICENSING_VAULT_OWNER = "secure@customnation.co.za";
 export const MAX_LICENSING_FILE_BYTES = 1_400_000;
@@ -117,7 +116,6 @@ export async function uploadLicensingFile(
     bytes: Uint8Array<ArrayBuffer>;
   },
 ): Promise<LicensingTick> {
-  await ensureRelationalSchema(db);
   if (!LICENSING_CATEGORIES.includes(input.category as LicensingCategory)) {
     throw new VaultError(400, "Choose a valid licensing document type.");
   }
@@ -180,7 +178,6 @@ export async function uploadLicensingFile(
 
 /** Tick-only metadata list (safe for clients and non-vault staff — never returns ciphertext). */
 export async function listLicensingTicks(db: D1Database, clientId: string): Promise<LicensingTick[]> {
-  await ensureRelationalSchema(db);
   const rows = await db
     .prepare(
       `SELECT id, client_id, order_id, category, status, original_name, size_bytes,
@@ -218,7 +215,6 @@ export async function downloadLicensingFile(
   if (!isLicensingVaultOwner(actorEmail)) {
     throw new VaultError(403, "Only secure@customnation.co.za can open licensing files.");
   }
-  await ensureRelationalSchema(db);
   const row = await db
     .prepare("SELECT original_name, content_type, key_id, iv_b64, ciphertext_b64, status FROM cn_licensing_files WHERE id = ?")
     .bind(fileId)
@@ -255,7 +251,6 @@ export async function purgeLicensingFilesOnIssue(
   if (!isLicensingVaultOwner(actorEmail)) {
     throw new VaultError(403, "Only secure@customnation.co.za can purge licensing files.");
   }
-  await ensureRelationalSchema(db);
   const now = new Date().toISOString();
   const res = await db
     .prepare(

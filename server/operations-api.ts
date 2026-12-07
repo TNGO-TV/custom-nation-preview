@@ -9,7 +9,6 @@
 import {
   buildWhatsAppLink,
   createOrderRecord,
-  ensureOperationsReady,
   journeyStepLabel,
   logAudit,
   readAuditLog,
@@ -30,7 +29,7 @@ import {
   purgeLicensingFilesOnIssue,
   VaultError,
 } from "./licensing-vault.ts";
-import { JOURNEY_STEPS, migrateWorkspaceToRelational, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
+import { JOURNEY_STEPS, readWorkspaceParity, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
 import { mailConfigured, sendMail } from "./mailer.ts";
 import { sendWhatsAppQuoteReady, whatsappConfigured, whatsappQuoteConfigured } from "./whatsapp.ts";
 import { postQuotesSlack, slackQuotesConfigured } from "./slack.ts";
@@ -86,7 +85,6 @@ export async function handleOperationsApi(
   if (!staff) return json(401, { error: "Please sign in to Operations to continue." });
 
   try {
-    await ensureOperationsReady(db);
     const url = new URL(request.url);
 
     // 1. INBOX
@@ -619,7 +617,7 @@ export async function handleOperationsApi(
 
     if (path === "/api/operations/health-check") {
       if (request.method !== "POST" && request.method !== "GET") return json(405, { error: "Method not allowed." });
-      const parity = await migrateWorkspaceToRelational(db).catch(() => null);
+      const parity = await readWorkspaceParity(db).catch(() => null);
       const rigKey = Boolean(String(envObj.RIG_PUBLIC_KEY || "rk_pub_customnation").trim());
       const fdKey = Boolean(String(envObj.FIREARM_DISTRIBUTORS_API_KEY || envObj.FD_API_KEY || "").trim());
       const checks = [

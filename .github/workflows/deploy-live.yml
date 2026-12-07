@@ -77,6 +77,10 @@ jobs:
         id: before
         continue-on-error: true
         run: node scripts/route-smoke.mjs "$LIVE_URL"
+      - name: Apply D1 schema (once per deploy)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node --experimental-strip-types scripts/apply-d1-schema.mjs
       - name: Deploy to Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

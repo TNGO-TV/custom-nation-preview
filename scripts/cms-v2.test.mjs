@@ -110,10 +110,11 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
     assert.ok(body2.warnings.some((w) => /already used on another page/i.test(w)));
   });
 
-  it("auto-promotes scheduled news articles when scheduled_at <= now and protects manual CMS edits from Notion overwrites", async () => {
+  it("promotes scheduled news articles via cron when due (not on public reads) and protects manual CMS edits from Notion overwrites", async () => {
     const db = sqliteD1();
     await ensureRelationalSchema(db);
-    const pastIso = new Date(Date.now() - 60_000).toISOString();
+    const futureIso = new Date(Date.now() + 60 * 60_000).toISOString();
+    const afterFutureIso = new Date(Date.now() + 2 * 60 * 60_000).toISOString();
 
     await api(db, "/api/cms/v2/save", "POST", {
       kind: "news",
@@ -124,14 +125,34 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
     const sched = await api(db, "/api/cms/v2/schedule", "POST", {
       kind: "news",
       slug: "monday-story-1",
-      scheduledAt: pastIso,
+      scheduledAt: futureIso,
     });
     assert.equal(sched.status, 200);
 
-    const promoted = await promoteDueScheduledDocuments(db);
+    // Public read stays strictly read-only and does NOT promote a future-scheduled item
+    const beforeBundle = await loadPublishedCmsBundle(db);
+    assert.ok(!beforeBundle.news.some((a) => a.slug === "monday-story-1"));
+
+    // Cron trigger promotes once scheduled_at <= now
+    const promoted = await promoteDueScheduledDocuments(db, afterFutureIso);
     assert.equal(promoted, 1);
     const bundle = await loadPublishedCmsBundle(db);
     assert.ok(bundle.news.some((a) => a.slug === "monday-story-1"));
+
+    // Scheduling a timestamp already in the past promotes immediately inside the Operations Schedule action
+    await api(db, "/api/cms/v2/save", "POST", {
+      kind: "news",
+      slug: "already-due-story",
+      title: "Already Due Story",
+      content: { slug: "already-due-story", name: "Already Due Story", summary: "Immediate.", body: ["Published now."] },
+    });
+    const pastSched = await api(db, "/api/cms/v2/schedule", "POST", {
+      kind: "news",
+      slug: "already-due-story",
+      scheduledAt: new Date(Date.now() - 60_000).toISOString(),
+    });
+    assert.equal(pastSched.status, 200);
+    assert.equal((await pastSched.json()).document.status, "published");
 
     // Notion sync must NOT overwrite an article edited manually in CMS (cms_edited = 1)
     const skipped = await syncNotionArticleToCmsV2(db, {
@@ -141,7 +162,7 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
       body: ["Nope"],
     });
     assert.equal(skipped.action, "skipped_cms_edited");
-    assert.equal((await loadPublishedCmsBundle(db)).news[0].name, "Monday Match Report");
+    assert.ok((await loadPublishedCmsBundle(db)).news.some((a) => a.slug === "monday-story-1" && a.name === "Monday Match Report"));
 
     // Brand-new Notion article imports cleanly
     const imported = await syncNotionArticleToCmsV2(db, {
@@ -152,5 +173,40 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
     });
     assert.equal(imported.action, "imported");
     assert.ok((await loadPublishedCmsBundle(db)).news.some((a) => a.slug === "notion-fresh-story"));
+  });
+
+  it("loadPublishedCmsBundle runs ONLY a single read-only SELECT (zero DDL, zero writes)", async () => {
+    const db = sqliteD1();
+    await ensureRelationalSchema(db);
+
+    const executed = [];
+    const spyingDb = {
+      ...db,
+      prepare(sql) {
+        executed.push(String(sql).trim());
+        return db.prepare(sql);
+      },
+    };
+
+    const bundle = await loadPublishedCmsBundle(spyingDb);
+    assert.equal(executed.length, 1, `expected exactly 1 SELECT query, saw: ${executed.join(" | ")}`);
+    assert.match(executed[0], /^SELECT\b/i);
+    assert.ok(!executed.some((q) => /\b(CREATE|ALTER|INSERT|UPDATE|DELETE|PRAGMA)\b/i.test(q)));
+    assert.deepEqual(bundle.news, []);
+
+    // Even on a brand-new unmigrated DB without cms_documents, public load fails safe without running DDL
+    const bareExecuted = [];
+    const bare = sqliteD1();
+    const bareSpy = {
+      ...bare,
+      prepare(sql) {
+        bareExecuted.push(String(sql).trim());
+        return bare.prepare(sql);
+      },
+    };
+    const emptyBundle = await loadPublishedCmsBundle(bareSpy);
+    assert.equal(bareExecuted.length, 1);
+    assert.match(bareExecuted[0], /^SELECT\b/i);
+    assert.deepEqual(emptyBundle.news, []);
   });
 });

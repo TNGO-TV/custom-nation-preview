@@ -14,7 +14,7 @@ import { sessionClient, publicClient, type ClientRecord } from "./client-session
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { hit, RateLimitError } from "./rate-limit";
 import { notifyStaff } from "./mailer";
-import { ensureOperationsReady, readOperationsSettings, upsertClient } from "./operations-store";
+import { readOperationsSettings, upsertClient } from "./operations-store";
 import { listLicensingTicks, uploadLicensingFile, VaultError } from "./licensing-vault";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
 
@@ -100,7 +100,6 @@ class PortalError extends Error {
 
 async function relationalClientExtras(db: D1Database, client: ClientRecord) {
   try {
-    await ensureOperationsReady(db);
     const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
     const orders = (
       await db
@@ -164,9 +163,14 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
         extra.relDocs.find((row) => row.id === documentMatch[1]);
       // Same answer for "missing" and "someone else's", so ids can't be probed.
       if (!document) return json(404, { error: "Document not found." });
-      const relReceipts = (
-        await db.prepare("SELECT id, document_id, amount_cents, created_at FROM cn_receipts WHERE document_id = ?").bind(document.id).all<Row>()
-      ).results ?? [];
+      const relReceipts =
+        (
+          await db
+            .prepare("SELECT id, document_id, amount_cents, created_at FROM cn_receipts WHERE document_id = ?")
+            .bind(document.id)
+            .all<Row>()
+            .catch(() => ({ results: [] as Row[] }))
+        ).results ?? [];
       const legacyReceipts = view.receipts.filter((row) => row.document_id === document.id);
       const receiptIds = new Set(legacyReceipts.map((r) => r.id));
       const receipts = [...legacyReceipts, ...relReceipts.filter((r) => !receiptIds.has(r.id))];

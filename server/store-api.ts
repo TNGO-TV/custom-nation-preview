@@ -14,7 +14,6 @@
  */
 import { isStaffPreviewOnlyPath } from "../src/lib/coming-soon-gate";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
-import { ensureRelationalSchema } from "./db-bootstrap";
 import { createOrderRecord, readOperationsSettings } from "./operations-store";
 import {
   bannedStoreCopy,
@@ -569,7 +568,6 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
     }
     if (path === "/api/store/cart" || path === "/api/store/checkout") {
       if (hidden && !staff) return json(404, { error: "Not found." });
-      await ensureRelationalSchema(db);
       const cartKey = cartKeyFor(request, ctx);
       await mergeGuestCartIfPresent(db, request, ctx, cartKey);
 

@@ -1,3 +1,5 @@
+import { formatZaShortDate } from "../../lib/za-time.ts";
+
 /**
  * Shared navigation constants, plain-English error formatter, and fetch helper for the 6-screen Operations back office.
  */
@@ -66,7 +68,5 @@ export function formatZar(cents: number | null | undefined): string {
 
 export function shortDate(iso: string | null | undefined): string {
   if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
-  return d.toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" });
+  return formatZaShortDate(iso);
 }

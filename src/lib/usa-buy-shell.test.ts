@@ -172,8 +172,9 @@ describe("CN M13: Pretoria is address only — Custom Nation voice", () => {
   });
 
   it("leaves Africa/Johannesburg timezone and allows address-only Pretoria", () => {
-    assert.match(readSrc("./workspace.ts"), /timeZone: "Africa\/Johannesburg"/);
-    assert.match(readSrc("./news.ts"), /timeZone: "Africa\/Johannesburg"/);
+    assert.match(readSrc("./za-time.ts"), /ZA_TIME_ZONE = "Africa\/Johannesburg"/);
+    assert.match(readSrc("./workspace.ts"), /from "\.\/za-time"/);
+    assert.match(readSrc("./news.ts"), /from "\.\/za-time"/);
     for (const rel of TREE_COPY_FILES) {
       const source = readSrc(rel);
       const lines = source.split("\n");

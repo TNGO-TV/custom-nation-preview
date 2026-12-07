@@ -1,10 +1,16 @@
 /**
- * Lazy, idempotent D1 schema bootstrapper.
+ * Idempotent D1 schema bootstrapper (migrations 0012–0015 plus additive columns).
  *
- * Ensures migrations 0012–0015 and additive columns on cn_general_enquiries & cn_media exist
- * even when Cloudflare Workers deploys before manual `wrangler d1 migrations apply`.
- * Memoized per D1Database instance so DDL checks run at most once per cold isolate.
+ * NEVER call this from a request handler. It is ~40 D1 round trips. It runs:
+ *   - once per deploy, from `.github/workflows/deploy-live.yml` → `scripts/apply-d1-schema.mjs`;
+ *   - from the Cron Trigger backstop via `ensureSchemaCurrent`, which costs one SELECT when the
+ *     recorded `cn_schema_version` already matches `SCHEMA_VERSION`;
+ *   - from tests and explicit migration scripts.
+ *
+ * Bump `SCHEMA_VERSION` whenever STATEMENTS or the column lists below change.
  */
+
+export const SCHEMA_VERSION = 1;
 
 const bootstrapped = new WeakSet<D1Database>();
 
@@ -318,5 +324,39 @@ export async function ensureRelationalSchema(db: D1Database): Promise<void> {
     ["drive_file_id", "TEXT"],
     ["archived_at", "TEXT"],
   ]);
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS cn_schema_version (
+      id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+      version INTEGER NOT NULL,
+      applied_at TEXT NOT NULL
+    )`,
+  ).run();
+  await db
+    .prepare(
+      `INSERT INTO cn_schema_version (id, version, applied_at) VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET version = excluded.version, applied_at = excluded.applied_at`,
+    )
+    .bind(SCHEMA_VERSION, new Date().toISOString())
+    .run();
   bootstrapped.add(db);
+}
+
+/** The schema version recorded in D1, or 0 when it has never been applied. One SELECT. */
+export async function readSchemaVersion(db: D1Database): Promise<number> {
+  try {
+    const row = await db.prepare("SELECT version FROM cn_schema_version WHERE id = 1").first<{ version: number }>();
+    return Number(row?.version ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Apply the schema only when the recorded version is behind. One SELECT when current.
+ * For the deploy step and the Cron Trigger only, never for a visitor's request.
+ */
+export async function ensureSchemaCurrent(db: D1Database): Promise<boolean> {
+  if ((await readSchemaVersion(db)) >= SCHEMA_VERSION) return false;
+  await ensureRelationalSchema(db);
+  return true;
 }

@@ -354,6 +354,10 @@ export async function migrateWorkspaceToRelational(db: D1Database): Promise<Migr
   }
 
   // 10. Parity counts
+  return parityReport(db, state, Boolean(row));
+}
+
+async function parityReport(db: D1Database, state: ReturnType<typeof normaliseWorkspace>, workspaceRowPresent: boolean): Promise<MigrationParityReport> {
   const pair = async (before: number, table: string): Promise<CountPair> => {
     const after = await tableCount(db, table);
     return { before, after, match: after >= before };
@@ -383,5 +387,16 @@ export async function migrateWorkspaceToRelational(db: D1Database): Promise<Migr
     counts.licensing.match &&
     counts.outbox.match;
 
-  return { parityOk, workspaceRowPresent: Boolean(row), counts };
+  return { parityOk, workspaceRowPresent, counts };
+}
+
+/** Read-only parity check (SELECTs only) for the Operations health check. Never writes. */
+export async function readWorkspaceParity(db: D1Database): Promise<MigrationParityReport> {
+  let row: { payload: string } | null = null;
+  try {
+    row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
+  } catch {
+    row = null;
+  }
+  return parityReport(db, normaliseWorkspace(row ? JSON.parse(row.payload) : {}), Boolean(row));
 }

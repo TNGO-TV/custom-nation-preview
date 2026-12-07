@@ -2,12 +2,12 @@
  * Relational Operations data layer (Inbox, Orders, Journeys, Clients, Documents, Settings, Audit).
  *
  * - Runs on normalized D1 tables (0013_operations_relational.sql).
- * - Lazily bootstraps schema and syncs legacy `cn_workspace_state` if relational tables are still empty.
+ * - Never runs schema work or the legacy workspace copy on a request: the schema is applied once per deploy
+ *   (`scripts/apply-d1-schema.mjs`) and the copy is the deliberate `scripts/migrate-workspace-to-d1.mjs` step.
  * - Performs best-effort rollback-safe mirror writes back to `cn_workspace_state` so an automatic
  *   Worker rollback never loses newly created clients, quotes, invoices, or journeys.
  */
-import { ensureRelationalSchema } from "./db-bootstrap.ts";
-import { JOURNEY_STEPS, migrateWorkspaceToRelational, stepsForOrigin, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
+import { JOURNEY_STEPS, stepsForOrigin, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
 import { commitWorkspace } from "./workspace-row.ts";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms.ts";
 import { listLicensingTicks } from "./licensing-vault.ts";
@@ -59,27 +59,6 @@ export const DEFAULT_OPERATIONS_SETTINGS: OperationsSettings = {
   configuratorTerms: "",
 };
 
-const syncedDbs = new WeakSet<D1Database>();
-
-/** Ensure schema exists and auto-migrate legacy workspace blob once if relational tables are empty. */
-export async function ensureOperationsReady(db: D1Database): Promise<void> {
-  await ensureRelationalSchema(db);
-  if (syncedDbs.has(db)) return;
-  try {
-    const counts = await db.prepare("SELECT COUNT(*) AS c FROM cn_clients").first<{ c: number }>();
-    const orders = await db.prepare("SELECT COUNT(*) AS c FROM cn_orders").first<{ c: number }>();
-    if ((counts?.c ?? 0) === 0 && (orders?.c ?? 0) === 0) {
-      const legacy = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
-      if (legacy?.payload && legacy.payload.length > 4) {
-        await migrateWorkspaceToRelational(db);
-      }
-    }
-  } catch {
-    // Legacy table may not exist in fresh test DBs; safe to ignore.
-  }
-  syncedDbs.add(db);
-}
-
 /** Best-effort rollback-safe mirror into `cn_workspace_state` (never breaks relational write if absent). */
 async function mirrorToLegacyWorkspace(db: D1Database, mutator: (state: Record<string, unknown>) => void): Promise<void> {
   try {
@@ -123,7 +102,6 @@ export function buildWhatsAppLink(phone: string, text: string): string {
 }
 
 export async function getSetting<T>(db: D1Database, key: string, fallback: T): Promise<T> {
-  await ensureOperationsReady(db);
   const row = await db.prepare("SELECT value_json FROM cn_settings WHERE key = ?").bind(key).first<{ value_json: string }>();
   if (!row) return fallback;
   try {
@@ -134,7 +112,6 @@ export async function getSetting<T>(db: D1Database, key: string, fallback: T): P
 }
 
 export async function readOperationsSettings(db: D1Database): Promise<OperationsSettings> {
-  await ensureOperationsReady(db);
   const eft = await getSetting<EftBankSettings>(db, "eft", DEFAULT_OPERATIONS_SETTINGS.eft);
   const staffRoles = await getSetting<Record<string, "Owner" | "Sales" | "Editor">>(db, "staff_roles", {});
   const automation = await getSetting(db, "automation", DEFAULT_OPERATIONS_SETTINGS.automation);
@@ -147,7 +124,6 @@ export async function saveOperationsSettings(
   actor: StaffActor,
   patch: Partial<OperationsSettings>,
 ): Promise<OperationsSettings> {
-  await ensureOperationsReady(db);
   const now = new Date().toISOString();
   const upsert = async (key: string, value: unknown) => {
     await db
@@ -171,7 +147,6 @@ export async function upsertClient(
   db: D1Database,
   input: { name?: string; email: string; phone?: string; notes?: string },
 ): Promise<{ id: string; name: string; email: string; phone: string }> {
-  await ensureOperationsReady(db);
   const email = String(input.email || "").trim().toLowerCase();
   const now = new Date().toISOString();
   const existing = await db.prepare("SELECT id, name, email, phone FROM cn_clients WHERE email = ?").bind(email).first<{
@@ -230,7 +205,6 @@ export async function createOrderRecord(
     items?: Array<{ productId?: string | null; kind?: "component" | "build" | "custom" | "usa"; title: string; sku?: string; spec?: Record<string, unknown>; quantity?: number; unitPriceCents?: number | null }>;
   },
 ) {
-  await ensureOperationsReady(db);
   if (input.idempotencyKey) {
     const existing = await db.prepare("SELECT * FROM cn_orders WHERE idempotency_key = ?").bind(input.idempotencyKey).first<Record<string, unknown>>();
     if (existing) {
@@ -352,7 +326,6 @@ export async function createOrderRecord(
 }
 
 export async function readUnifiedInbox(db: D1Database, filter: { type?: string; status?: string; query?: string } = {}) {
-  await ensureOperationsReady(db);
   const items: Array<Record<string, unknown>> = [];
 
   // 1. General enquiries (surfaces the 3 previously hidden cn_general_enquiries rows!)
@@ -471,7 +444,6 @@ export async function readUnifiedInbox(db: D1Database, filter: { type?: string; 
 }
 
 export async function readOrdersList(db: D1Database, filter: { status?: string; query?: string } = {}) {
-  await ensureOperationsReady(db);
   const rows = await db
     .prepare(
       `SELECT o.*, j.current_step AS journey_step, j.origin_region, j.dealer_name, j.serials
@@ -498,7 +470,6 @@ export async function readOrdersList(db: D1Database, filter: { status?: string; 
 }
 
 export async function readOrderDetail(db: D1Database, orderId: string) {
-  await ensureOperationsReady(db);
   const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first<Record<string, unknown>>();
   if (!order) return null;
   const items = (await db.prepare("SELECT * FROM cn_order_items WHERE order_id = ? ORDER BY sort ASC").bind(orderId).all()).results ?? [];
@@ -510,7 +481,6 @@ export async function readOrderDetail(db: D1Database, orderId: string) {
 }
 
 export async function readClientsList(db: D1Database, query = "") {
-  await ensureOperationsReady(db);
   const clients = (
     await db
       .prepare(
@@ -530,7 +500,6 @@ export async function readClientsList(db: D1Database, query = "") {
 }
 
 export async function readClientDetail(db: D1Database, clientId: string) {
-  await ensureOperationsReady(db);
   const client = await db.prepare("SELECT * FROM cn_clients WHERE id = ?").bind(clientId).first<Record<string, unknown>>();
   if (!client) return null;
   const orders = (await db.prepare("SELECT * FROM cn_orders WHERE client_id = ? ORDER BY created_at DESC").bind(clientId).all()).results ?? [];
@@ -541,12 +510,10 @@ export async function readClientDetail(db: D1Database, clientId: string) {
 }
 
 export async function readAuditLog(db: D1Database, limit = 100) {
-  await ensureOperationsReady(db);
   return (await db.prepare("SELECT * FROM cn_audit_log ORDER BY created_at DESC LIMIT ?").bind(limit).all()).results ?? [];
 }
 
 export async function readOutboxJobs(db: D1Database, limit = 50) {
-  await ensureOperationsReady(db);
   return (await db.prepare("SELECT * FROM cn_outbox_jobs ORDER BY created_at DESC LIMIT ?").bind(limit).all()).results ?? [];
 }
 

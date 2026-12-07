@@ -8,6 +8,7 @@ import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-imag
 import type { Article } from "@/lib/news";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { TngoPlayer } from "@/components/tngo-player";
+import { formatZaDate } from "@/lib/za-time";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
@@ -123,8 +124,7 @@ function HeroUsaSearch() {
 function NewsBlock({ articles }: { articles: readonly Article[] }) {
   const [lead, ...stacked] = articles.slice(0, 3);
   if (!lead) return null;
-  const dateOf = (iso: string) =>
-    new Date(iso).toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" });
+  const dateOf = (iso: string) => formatZaDate(iso);
   return (
     <section className="public-section home-news" aria-labelledby="home-news-title">
       <SectionTitle id="home-news-title">IN THE NEWS</SectionTitle>

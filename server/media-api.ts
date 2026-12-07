@@ -7,7 +7,6 @@
  * - POST /api/media/import-drive        staff: import an image from a Google Drive share URL or file ID
  * - PATCH /api/media/<id>               staff: update alt_text, category, has_white_bg, or archive/restore
  */
-import { ensureRelationalSchema } from "./db-bootstrap.ts";
 import { extractGoogleDriveFileId } from "../src/lib/cms-v2-types.ts";
 
 const MAX_BYTES = 1_400_000;
@@ -70,12 +69,6 @@ export async function handleMediaApi(
 
   if (path !== "/api/media" && path !== "/api/media/import-drive" && !MEDIA_ID_PATH.test(path)) return null;
   if (!staff) return json(401, { error: "Staff sign-in required." });
-
-  try {
-    await ensureRelationalSchema(db);
-  } catch {
-    // Allow legacy media-only test databases to continue cleanly
-  }
 
   // PATCH /api/media/:id (metadata + archive)
   const idMatch = path.match(MEDIA_ID_PATH);

@@ -9,10 +9,9 @@
  * - Rejects product-tagged photos in hero slots.
  * - Tracks image usage in `cms_media_usage` and returns warnings for cross-page image reuse or
  *   white-background product photos placed on cream/off-white panels.
- * - Auto-promotes scheduled articles when `scheduled_at <= now`.
+ * - Promotes scheduled articles when `scheduled_at <= now` (Cron Trigger + Publish/Schedule actions; never on public reads).
  * - Never permanently deletes records (archive/restore only).
  */
-import { ensureRelationalSchema } from "./db-bootstrap.ts";
 import { checkBannedCopyDeep } from "../src/lib/banned-copy.ts";
 import { CMS_KINDS, type CmsDocumentKind, type CmsDocumentRecord, type TngoVideoDoc } from "../src/lib/cms-v2-types.ts";
 import type { StaffActor } from "./operations-store.ts";
@@ -158,7 +157,6 @@ async function validateAndIndexMedia(
 
 /** Auto-promote any scheduled CMS document whose scheduled_at <= now. */
 export async function promoteDueScheduledDocuments(db: D1Database, nowIso = new Date().toISOString()): Promise<number> {
-  await ensureRelationalSchema(db);
   const due = (
     await db
       .prepare(
@@ -190,10 +188,11 @@ export async function promoteDueScheduledDocuments(db: D1Database, nowIso = new 
   return due.length;
 }
 
-/** Carry over legacy `cn_editorial_records` (articles + hotspot banners) once into `cms_documents`. */
-const legacyCarried = new WeakSet<D1Database>();
-async function carryOverLegacyEditorial(db: D1Database): Promise<void> {
-  if (legacyCarried.has(db)) return;
+/**
+ * Carry over legacy `cn_editorial_records` (articles + hotspot banners) into `cms_documents` (INSERT OR IGNORE).
+ * Deliberate step only: `scripts/apply-d1-schema.mjs` (deploy) and the cron backstop when the schema is upgraded.
+ */
+export async function carryOverLegacyEditorial(db: D1Database): Promise<void> {
   try {
     const legacy = (
       await db
@@ -219,7 +218,6 @@ async function carryOverLegacyEditorial(db: D1Database): Promise<void> {
   } catch {
     // Legacy table absent in clean test DBs
   }
-  legacyCarried.add(db);
 }
 
 /** Rewired Notion importer writer: writes to `cms_documents` & `cms_revisions`, skipping any article manually edited in CMS (`cms_edited = 1`). */
@@ -228,7 +226,6 @@ export async function syncNotionArticleToCmsV2(
   article: Record<string, unknown>,
   actor = "notion-sync@customnation.co.za",
 ): Promise<{ action: "imported" | "updated" | "skipped_cms_edited"; id: string }> {
-  await ensureRelationalSchema(db);
   const slug = String(article.slug || "").trim().toLowerCase();
   if (!SLUG_RE.test(slug)) throw new CmsV2Error(400, "Invalid article slug from Notion.");
   const id = docId("news", slug);
@@ -291,24 +288,32 @@ export type PublishedCmsBundle = {
   tngoVideos: TngoVideoDoc[];
 };
 
-/** Load all published CMS v2 content (or drafts when staff `?preview=1` is active). */
+/**
+ * Load all published CMS v2 content (or drafts when staff `?preview=1` is active).
+ *
+ * Runs on every public page load, so it is ONE read-only SELECT: no schema work, no legacy carry-over and
+ * no scheduled promotion here. Scheduled documents are promoted by the Cron Trigger
+ * (`server/plugins/scheduled.ts`) and by the Publish/Schedule actions below.
+ */
 export async function loadPublishedCmsBundle(
   db: D1Database,
   options: { previewDrafts?: boolean } = {},
 ): Promise<PublishedCmsBundle> {
-  await ensureRelationalSchema(db);
-  await carryOverLegacyEditorial(db);
-  await promoteDueScheduledDocuments(db);
-
-  const rows = (
-    await db
-      .prepare(
-        options.previewDrafts
-          ? "SELECT kind, slug, draft_json, published_json, status FROM cms_documents WHERE archived_at IS NULL"
-          : "SELECT kind, slug, published_json, status FROM cms_documents WHERE status = 'published' AND published_json IS NOT NULL AND archived_at IS NULL",
-      )
-      .all<{ kind: string; slug: string; draft_json?: string; published_json: string | null }>()
-  ).results ?? [];
+  let rows: Array<{ kind: string; slug: string; draft_json?: string; published_json: string | null }> = [];
+  try {
+    rows = (
+      await db
+        .prepare(
+          options.previewDrafts
+            ? "SELECT kind, slug, draft_json, published_json, status FROM cms_documents WHERE archived_at IS NULL"
+            : "SELECT kind, slug, published_json, status FROM cms_documents WHERE status = 'published' AND published_json IS NOT NULL AND archived_at IS NULL",
+        )
+        .all<{ kind: string; slug: string; draft_json?: string; published_json: string | null }>()
+    ).results ?? [];
+  } catch (error) {
+    // Schema not applied yet (fresh environment): serve the built-in content instead of failing the page.
+    if (!/no such table/i.test(String((error as Error)?.message ?? error))) throw error;
+  }
 
   const bundle: PublishedCmsBundle = {
     homepage: null,
@@ -376,10 +381,6 @@ export async function handleCmsV2Api(
   if (!staff) return json(401, { error: "Please sign in to Operations to edit website content." });
 
   try {
-    await ensureRelationalSchema(db);
-    await carryOverLegacyEditorial(db);
-    await promoteDueScheduledDocuments(db);
-
     const url = new URL(request.url);
 
     if (path === "/api/cms/v2/list") {
@@ -508,6 +509,7 @@ export async function handleCmsV2Api(
         )
         .bind(crypto.randomUUID(), id, Number(existing.revision), nextJson, staff.email, staff.name, now)
         .run();
+      await promoteDueScheduledDocuments(db, now);
       const updated = await db.prepare("SELECT * FROM cms_documents WHERE id = ?").bind(id).first<Record<string, unknown>>();
       return json(200, { ok: true, document: rowToDoc(updated!), warnings });
     }
@@ -536,6 +538,8 @@ export async function handleCmsV2Api(
         )
         .bind(crypto.randomUUID(), id, Number(existing.revision), String(existing.draft_json), staff.email, staff.name, `Scheduled for ${scheduledAt}`, now)
         .run();
+      // A time already in the past publishes straight away; anything else waits for the 5-minute cron.
+      await promoteDueScheduledDocuments(db, now);
       const updated = await db.prepare("SELECT * FROM cms_documents WHERE id = ?").bind(id).first<Record<string, unknown>>();
       return json(200, { ok: true, document: rowToDoc(updated!) });
     }

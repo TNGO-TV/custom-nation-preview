@@ -1,19 +1,12 @@
+import { formatZaDateTime, formatZaShortDate } from "./za-time";
+
 export const money = (cents: number) =>
   new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 2 }).format((cents || 0) / 100);
 
 export const dateLabel = (value: string) =>
-  value
-    ? new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Johannesburg" }).format(new Date(value))
-    : "";
+  value ? formatZaShortDate(value) : "";
 
-export const timeLabel = (value: string) =>
-  new Intl.DateTimeFormat("en-ZA", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Africa/Johannesburg",
-  }).format(new Date(value));
+export const timeLabel = (value: string) => formatZaDateTime(value);
 
 export async function mutate(payload: Record<string, unknown>) {
   const response = await fetch("/api/workspace", {

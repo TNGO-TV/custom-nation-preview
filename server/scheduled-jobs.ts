@@ -1,0 +1,19 @@
+/**
+ * Background maintenance run by the Cloudflare Cron Trigger (`triggers.crons` in wrangler.jsonc, every 5 minutes).
+ *
+ * Nothing here runs on a visitor's request:
+ *   1. Schema backstop: one SELECT on `cn_schema_version`; the full schema only runs if the deploy step
+ *      (`scripts/apply-d1-schema.mjs`) did not already record the current version.
+ *   2. Promote scheduled CMS documents whose time has come.
+ */
+import { ensureSchemaCurrent } from "./db-bootstrap.ts";
+import { carryOverLegacyEditorial, promoteDueScheduledDocuments } from "./cms-v2.ts";
+
+export type ScheduledReport = { schemaUpgraded: boolean; promoted: number };
+
+export async function runScheduledMaintenance(db: D1Database, nowIso = new Date().toISOString()): Promise<ScheduledReport> {
+  const schemaUpgraded = await ensureSchemaCurrent(db);
+  if (schemaUpgraded) await carryOverLegacyEditorial(db);
+  const promoted = await promoteDueScheduledDocuments(db, nowIso);
+  return { schemaUpgraded, promoted };
+}

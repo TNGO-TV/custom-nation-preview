@@ -104,7 +104,8 @@ export type NewsCadenceSlot = {
 export function computeMonFriCadenceSlots(baseDate: Date = new Date()): NewsCadenceSlot[] {
   const pad = (n: number) => String(n).padStart(2, "0");
   // Move to next Monday if weekend, otherwise start from current week's Monday
-  const d = new Date(baseDate.getTime());
+  // Shift to SAST wall-clock (UTC+2, no DST) so the weekday/date are South African, not UTC.
+  const d = new Date(baseDate.getTime() + 2 * 60 * 60 * 1000);
   const day = d.getUTCDay(); // 0=Sun,1=Mon...6=Sat
   const offsetToMon = day === 0 ? 1 : day === 6 ? 2 : 1 - day;
   d.setUTCDate(d.getUTCDate() + offsetToMon);

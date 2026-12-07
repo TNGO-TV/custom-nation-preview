@@ -407,8 +407,6 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     // Also look up relational cn_orders (Operations → Orders priced quotes or Store orders).
     let relOrder: Record<string, unknown> | null = null;
     try {
-      const { ensureOperationsReady } = await import("./operations-store");
-      await ensureOperationsReady(db);
       relOrder = await db
         .prepare("SELECT * FROM cn_orders WHERE (id = ? OR reference = ?) AND archived_at IS NULL LIMIT 1")
         .bind(quoteId, quoteId)
@@ -652,8 +650,7 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     ensureClient(state, quote);
   });
   try {
-    const { ensureOperationsReady, upsertClient } = await import("./operations-store");
-    await ensureOperationsReady(db);
+    const { upsertClient } = await import("./operations-store");
     const relClient = await upsertClient(db, { name: quote.full_name, email: quote.email, phone: quote.phone });
     const src = String(body.source || "").includes("usa") ? "usa" : String(body.source || "").includes("hotspot") ? "hotspot" : brandTile ? "brand" : "quote";
     const lines = quoteLines(quote);

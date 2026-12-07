@@ -1,4 +1,5 @@
 import data from "./news-data.json";
+import { formatZaDate } from "./za-time";
 
 export type Article = {
   slug: string;
@@ -17,9 +18,7 @@ export const articles = [...((data as { articles?: Article[] }).articles ?? [])]
 );
 export function articleDate(value: string) {
   if (!value) return "";
-  return new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Johannesburg" }).format(
-    new Date(`${value}T12:00:00+02:00`),
-  );
+  return formatZaDate(value);
 }
 
 export type ArticleBlock =

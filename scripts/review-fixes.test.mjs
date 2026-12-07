@@ -4,7 +4,6 @@ import { DatabaseSync } from "node:sqlite";
 import { describe, it } from "node:test";
 import { accessResponse } from "./staff-access.mjs";
 import { ensureRelationalSchema } from "../server/db-bootstrap.ts";
-import { ensureOperationsReady } from "../server/operations-store.ts";
 import { handleStoreApi } from "../server/store-api.ts";
 import { normalizeCmsHotspotBanner, normalizeCmsSpecial } from "../src/lib/cms-normalizers.ts";
 import { asPublishedHotspotBanners } from "../src/lib/hotspot-banner.ts";
@@ -102,7 +101,7 @@ describe("Final code review fixes (Critical 1–4 + Important 1–3)", () => {
 
   it("C3b: guest cart items merge into authenticated client cart on sign-in before checkout", async () => {
     const db = makeD1();
-    await ensureOperationsReady(db);
+    await ensureRelationalSchema(db);
     const staff = { email: "jonathan@customnation.co.za", name: "Jonathan" };
     // Create a priced product
     const createdRes = await handleStoreApi(

@@ -3,8 +3,8 @@ import { InnerPage } from "@/components/inner-page";
 import { LegalDocument } from "@/components/legal-document";
 import { seoForPath } from "@/lib/public-seo";
 import { pageHead } from "@/lib/seo";
+import { usePublishedContent } from "@/lib/use-published-content";
 import terms from "@/content/legal/terms-and-conditions.md?raw";
-
 
 export const Route = createFileRoute("/terms")({
   head: () => {
@@ -18,13 +18,15 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
+  const { cmsPages } = usePublishedContent();
+  const cmsMarkdown = typeof cmsPages?.terms?.markdown === "string" && cmsPages.terms.markdown.trim() ? cmsPages.terms.markdown : terms;
+  const cmsSubtitle =
+    typeof cmsPages?.terms?.subtitle === "string" && cmsPages.terms.subtitle.trim()
+      ? cmsPages.terms.subtitle
+      : "Purchases, imports and orders. Custom Nation (Pty) Ltd & The Tactical Nation, Inc. Effective 2026-12-06.";
   return (
-    <InnerPage
-      number="Legal"
-      title="Terms and Conditions."
-      description="Purchases and orders. The Tactical Nation, Inc. Effective 2026-09-27."
-    >
-      <LegalDocument markdown={terms} />
+    <InnerPage number="Legal" title="Terms and Conditions." description={cmsSubtitle}>
+      <LegalDocument markdown={cmsMarkdown} />
     </InnerPage>
   );
 }

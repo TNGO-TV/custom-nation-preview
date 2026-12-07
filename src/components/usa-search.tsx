@@ -19,9 +19,8 @@ function specLine(item: Result): string {
 function stockLine(item: Result): { text: string; on: boolean } | null {
   const s = item.stock;
   if (!s || s.inStock == null) return null;
-  if (!s.inStock) return { text: "Out of stock in the US", on: false };
-  const n = s.distributors && s.distributors > 1 ? ` · ${s.distributors} distributors` : "";
-  return { text: `In stock in the US${n}`, on: true };
+  if (!s.inStock) return { text: "Currently out of stock in the US", on: false };
+  return { text: "Available in the US", on: true };
 }
 
 type SearchState =
@@ -52,6 +51,9 @@ export function UsaSearch() {
   const [q, setQ] = useState("");
   const [state, setState] = useState<SearchState>({ kind: "idle" });
   const [setup, setSetup] = useState<SetupState>({ kind: "closed" });
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [availableOnly, setAvailableOnly] = useState(false);
   const timer = useRef<number | null>(null);
   const abort = useRef<AbortController | null>(null);
   const seq = useRef(0);
@@ -69,6 +71,9 @@ export function UsaSearch() {
     const mine = ++seq.current;
     setState({ kind: "searching", q: query });
     setSetup({ kind: "closed" });
+    setSelectedBrand("");
+    setSelectedCategory("");
+    setAvailableOnly(false);
     try {
       const response = await fetch(`/api/usa/search?${new URLSearchParams({ q: query })}`, {
         signal: controller.signal,
@@ -192,17 +197,30 @@ export function UsaSearch() {
     return parts;
   }
 
+  const allResults = state.kind === "done" ? state.results : [];
+  const brands = Array.from(new Set(allResults.map((r) => r.brand).filter(Boolean))).sort();
+  const categories = Array.from(new Set(allResults.map((r) => r.category).filter(Boolean))).sort();
+  const hasFilters = Boolean(selectedBrand || selectedCategory || availableOnly);
+  const filteredResults = allResults.filter((item) => {
+    if (selectedBrand && item.brand !== selectedBrand) return false;
+    if (selectedCategory && item.category !== selectedCategory) return false;
+    if (availableOnly && item.stock?.inStock !== true) return false;
+    return true;
+  });
+
   const status =
     state.kind === "searching"
       ? "Searching…"
       : state.kind === "error"
         ? state.error
         : state.kind === "done"
-          ? state.results.length === 0
+          ? allResults.length === 0
             ? "Nothing matched that yet. Paste a US link below and we will source it."
-            : state.exactMatch === false
-              ? state.message || "No exact match for that model — closest matches:"
-              : `${state.results.length} ${state.results.length === 1 ? "product" : "products"}`
+            : hasFilters
+              ? `${filteredResults.length} of ${allResults.length} products matching filters`
+              : state.exactMatch === false
+                ? state.message || "No exact match for that model — closest matches:"
+                : `${allResults.length} ${allResults.length === 1 ? "product" : "products"}`
           : "";
 
   const setupDraft = setup.kind === "open" ? toDraft(setup.setup.centre, chosenParts()) : null;
@@ -222,7 +240,7 @@ export function UsaSearch() {
           type="search"
           value={q}
           onChange={(event) => onInput(event.target.value)}
-          placeholder="Search any product — brand, model or part"
+          placeholder="Search 500,000+ US products — brand, model or part"
           autoComplete="off"
           enterKeyHint="search"
           maxLength={80}
@@ -240,13 +258,61 @@ export function UsaSearch() {
           </li>
         ))}
       </ul>
+      {state.kind === "done" && allResults.length > 1 ? (
+        <div className="usa-filters" role="region" aria-label="Filter search results">
+          {brands.length > 1 ? (
+            <label className="usa-filter-select">
+              <span className="sr-only">Filter by brand</span>
+              <select value={selectedBrand} onChange={(e) => setSelectedBrand(e.target.value)} aria-label="Brand">
+                <option value="">All brands ({brands.length})</option>
+                {brands.map((b) => (
+                  <option key={b} value={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {categories.length > 1 ? (
+            <label className="usa-filter-select">
+              <span className="sr-only">Filter by category</span>
+              <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} aria-label="Category">
+                <option value="">All categories ({categories.length})</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <button
+            type="button"
+            className={availableOnly ? "usa-filter-chip is-on" : "usa-filter-chip"}
+            aria-pressed={availableOnly}
+            onClick={() => setAvailableOnly((prev) => !prev)}
+          >
+            Available in the US
+          </button>
+          {hasFilters ? (
+            <button
+              type="button"
+              className="usa-filter-clear"
+              onClick={() => {
+                setSelectedBrand("");
+                setSelectedCategory("");
+                setAvailableOnly(false);
+              }}
+            >
+              Clear filters
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <p className="usa-search-status" role="status" aria-live="polite">
         {status}
       </p>
-      {state.kind === "done" && state.results.length > 0 ? (
+      {state.kind === "done" && filteredResults.length > 0 ? (
         <ul className="usa-results">
-          {state.results.map((item) => {
+          {filteredResults.map((item) => {
             const open = setup.kind !== "closed" && setup.id === item.id;
+            const stock = stockLine(item);
             return (
               <li key={item.id} className={open ? "usa-result is-open" : "usa-result"}>
                 {item.image ? (
@@ -268,7 +334,7 @@ export function UsaSearch() {
                       <span>{item.priceBlocked ? "Priced in your quote · import rules apply" : "Priced in your quote"}</span>
                     )}
                   </p>
-                  {stockLine(item) ? <p className={stockLine(item)!.on ? "usa-result-stock is-on" : "usa-result-stock"}>{stockLine(item)!.text}</p> : null}
+                  {stock ? <p className={stock.on ? "usa-result-stock is-on" : "usa-result-stock"}>{stock.text}</p> : null}
                   <div className="usa-result-actions">
                     <button type="button" className="hb-button is-red usa-result-cta" onClick={() => handOff(toDraft(item))}>
                       Get your quote →

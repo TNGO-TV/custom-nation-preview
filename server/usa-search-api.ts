@@ -88,7 +88,7 @@ async function searchRig(q: string, env: RigEnv): Promise<{ results: UsaSearchRe
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(`${base}/v1/rig/search?${new URLSearchParams({ q, limit: "12" })}`, {
+    const response = await fetch(`${base}/v1/rig/search?limit=40&${new URLSearchParams({ q })}`, {
       signal: controller.signal,
       headers: { accept: "application/json", "x-rig-key": key },
     });

@@ -36,7 +36,7 @@ function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
   );
 }
 
-export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
+export function HotspotBannerView({ banner, showQuoteLink = false }: { banner: HotspotBanner; showQuoteLink?: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
   return (
     <div className="hotspot-banner">
@@ -51,20 +51,26 @@ export function HotspotBannerView({ banner }: { banner: HotspotBanner }) {
           height={HOTSPOT_BANNER_HEIGHT}
         />
         {banner.pins.map((pin) => (
-              <div key={pin.id} className={`hotspot-spot${openId === pin.id ? " open" : ""}`} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>
-                <button
-                  type="button"
-                  className="hotspot-pin"
-                  aria-expanded={openId === pin.id}
-                  aria-label={pin.name}
-                  onClick={() => setOpenId((current) => (current === pin.id ? null : pin.id))}
-                >
-                  <span />
-                </button>
-                {openId === pin.id ? <PinLabel pin={pin} onClose={() => setOpenId(null)} /> : null}
-              </div>
-            ))}
+          <div key={pin.id} className={`hotspot-spot${openId === pin.id ? " open" : ""}`} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>
+            <button
+              type="button"
+              className="hotspot-pin"
+              aria-expanded={openId === pin.id}
+              aria-label={pin.name}
+              onClick={() => setOpenId((current) => (current === pin.id ? null : pin.id))}
+            >
+              <span />
+            </button>
+            {openId === pin.id ? <PinLabel pin={pin} onClose={() => setOpenId(null)} /> : null}
+          </div>
+        ))}
       </div>
+      {showQuoteLink ? (
+        <div className="hotspot-banner-bar">
+          <p>{banner.name}</p>
+          <a href={`/go-custom?build=${encodeURIComponent(banner.slug)}`}>Request full-build quote →</a>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -78,7 +84,7 @@ export function SalesHotspotSlots() {
       <div className="hotspot-frame">
         {Array.from({ length: SALES_HOTSPOT_SLOTS }, (_, index) => {
           const banner = banners[index];
-          if (banner) return <HotspotBannerView key={banner.slug} banner={banner} />;
+          if (banner) return <HotspotBannerView key={banner.slug} banner={banner} showQuoteLink />;
           return (
             <div className="hotspot-banner" key={`sale-slot-${index + 1}`}>
               <div className="hotspot-banner-bar">

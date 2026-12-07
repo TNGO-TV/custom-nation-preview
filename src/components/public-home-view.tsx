@@ -6,6 +6,8 @@ import { HomeConfiguratorBand, HomeFeatureHotspots, HomeGoCustomBand, HomeSaUsaB
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { HOME_IMAGES, type HomeBrandSlug, type HomeImage } from "@/lib/home-images";
 import type { Article } from "@/lib/news";
+import { usePublishedContent } from "@/lib/use-published-content";
+import { TngoPlayer } from "@/components/tngo-player";
 
 /**
  * Public homepage (what visitors see while the launch gate is on).
@@ -164,14 +166,48 @@ function NewsBlock({ articles }: { articles: readonly Article[] }) {
 }
 
 export function PublicHomeView({ articles = [] }: { articles?: readonly Article[] }) {
+  const { cmsHomepage, tngoVideos, isDraftPreview } = usePublishedContent();
+  const heroEyebrow =
+    typeof cmsHomepage?.eyebrow === "string" && cmsHomepage.eyebrow.trim() ? cmsHomepage.eyebrow.trim() : HERO.eyebrow;
+  const heroLines =
+    Array.isArray(cmsHomepage?.lines) && cmsHomepage.lines.length > 0
+      ? cmsHomepage.lines.map((line) => String(line))
+      : HERO.lines;
+  const heroLede =
+    typeof cmsHomepage?.lede === "string" && cmsHomepage.lede.trim() ? cmsHomepage.lede.trim() : HERO.lede;
+  const heroPhoto =
+    typeof cmsHomepage?.heroImage === "string" && cmsHomepage.heroImage.trim() ? cmsHomepage.heroImage.trim() : HERO_PHOTO;
+  const mantraText =
+    typeof cmsHomepage?.mantra === "string" && cmsHomepage.mantra.trim() ? cmsHomepage.mantra.trim() : MANTRA;
+  const introText =
+    typeof cmsHomepage?.introduction === "string" && cmsHomepage.introduction.trim()
+      ? cmsHomepage.introduction.trim()
+      : INTRODUCTION;
+  const homeVideos = (tngoVideos ?? []).filter((v) => Array.isArray(v.placements) && v.placements.includes("homepage"));
+
   return (
     <div className="public-home hf">
+      {isDraftPreview ? (
+        <div
+          role="status"
+          style={{
+            background: "#ad322c",
+            color: "#fcfaf4",
+            textAlign: "center",
+            padding: "8px 16px",
+            fontSize: "13px",
+            fontWeight: 600,
+          }}
+        >
+          Staff Draft Preview — showing unpublished CMS changes.
+        </div>
+      ) : null}
       <SiteHeader overlay />
       <main id="main">
         <section className="hf-hero" aria-labelledby="hf-hero-title">
           <img
             className="hf-hero-image"
-            src={HERO_PHOTO}
+            src={heroPhoto}
             alt="Two hunters climbing a mountain ridge with their rifles"
             fetchPriority="high"
             width={2400}
@@ -179,13 +215,13 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
           />
           <div className="hf-hero-shade" aria-hidden="true" />
           <div className="hf-hero-copy">
-            <p className="hf-hero-eyebrow">{HERO.eyebrow}</p>
+            <p className="hf-hero-eyebrow">{heroEyebrow}</p>
             <h1 id="hf-hero-title">
-              {HERO.lines.map((line) => (
+              {heroLines.map((line) => (
                 <span key={line}>{line}</span>
               ))}
             </h1>
-            <p className="hf-hero-lede">{HERO.lede}</p>
+            <p className="hf-hero-lede">{heroLede}</p>
             <HeroUsaSearch />
             <p className="hf-hero-search-note">{HERO.searchNote}</p>
             <div className="hf-hero-ctas">
@@ -208,8 +244,8 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
 
         <section className="home-mantra" aria-labelledby="home-mantra-title">
           <img className="home-mantra-icon" src={CN_ICON} alt="" width={72} height={72} />
-          <h2 id="home-mantra-title">{MANTRA}</h2>
-          <p>{INTRODUCTION}</p>
+          <h2 id="home-mantra-title">{mantraText}</h2>
+          <p>{introText}</p>
         </section>
 
         <section id="our-brands" className="public-section hf-brands" aria-labelledby="home-brands-title">
@@ -231,6 +267,10 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
         <HomeConfiguratorBand />
         <HomeGoCustomBand />
         <HomeFeatureHotspots />
+
+        {homeVideos.map((video) => (
+          <TngoPlayer key={video.slug} video={video} storeVisible={false} />
+        ))}
 
         <NewsBlock articles={articles} />
 

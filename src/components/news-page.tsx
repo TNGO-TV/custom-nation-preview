@@ -95,7 +95,7 @@ export function NewsIndexView({ articles }: { articles: Article[] }) {
   );
 }
 
-export function NewsArticleView({ article, others }: { article: Article; others: Article[] }) {
+export function NewsArticleView({ article, others, videoSlot }: { article: Article; others: Article[]; videoSlot?: ReactNode }) {
   return (
     <>
       <SiteHeader />
@@ -145,6 +145,7 @@ export function NewsArticleView({ article, others }: { article: Article; others:
               return <p key={index}>{renderInline(block.text)}</p>;
             })}
           </div>
+          {videoSlot}
           <Link className="cn-article-back" href="/news">
             <ArrowLeft size={17} aria-hidden="true" />
             All news

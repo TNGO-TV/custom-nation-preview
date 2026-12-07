@@ -14,6 +14,8 @@ import { seoForBrand } from "@/lib/brand-seo";
 import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
 import { BRANDS_LIVE, COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
 import { pageHead } from "@/lib/seo";
+import { usePublishedContent } from "@/lib/use-published-content";
+import { TngoPlayer } from "@/components/tngo-player";
 
 /** Short aliases → canonical exclusive brand slugs (no invented pages). */
 const BRAND_SLUG_ALIASES: Record<string, string> = {
@@ -76,7 +78,17 @@ export const Route = createFileRoute("/brands_/$slug")({
 });
 
 function BrandPage() {
-  const { brand } = Route.useLoaderData();
+  const { brand: baseBrand } = Route.useLoaderData();
+  const { cmsBrands, tngoVideos } = usePublishedContent();
+  const brandOverride = cmsBrands?.[baseBrand.slug];
+  const brand: Brand = brandOverride
+    ? {
+        ...baseBrand,
+        ...(typeof brandOverride.heroImage === "string" && brandOverride.heroImage ? { heroImage: brandOverride.heroImage } : {}),
+        ...(typeof brandOverride.description === "string" && brandOverride.description ? { description: brandOverride.description } : {}),
+      }
+    : baseBrand;
+  const brandVideos = (tngoVideos ?? []).filter((v) => Array.isArray(v.placements) && v.placements.includes(`brand:${brand.slug}`));
   const House = HOUSES[brand.slug];
   if (!House) throw notFound();
   return (
@@ -90,6 +102,9 @@ function BrandPage() {
         <span>{brand.name}</span>
       </nav>
       <House brand={brand} />
+      {brandVideos.map((video) => (
+        <TngoPlayer key={video.slug} video={video} storeVisible={false} />
+      ))}
       <SiteFooter />
     </>
   );

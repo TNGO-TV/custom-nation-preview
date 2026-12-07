@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Inbox, Package, Users, Globe, ShoppingBag, Settings2, ArrowLeft } from "lucide-react";
+import { Inbox, Package, Users, Globe, ShoppingBag, Settings2, ArrowLeft, LogOut } from "lucide-react";
 import { OPERATIONS_NAV, type OperationsTabId } from "./operations-helpers";
 import { InboxView } from "./inbox-view";
 import { OrdersView } from "./orders-view";
@@ -30,7 +30,78 @@ const ICONS = {
   settings: Settings2,
 } as const;
 
+type StaffUser = { name?: string; email?: string };
+type SessionState = { status: "checking" } | { status: "signed-in"; user: StaffUser } | { status: "error"; message: string };
+
+const STAFF_SIGN_IN = "/auth/staff";
+
+/** Leave Operations for staff sign-in with a full page load (the server owns the Google sign-in). */
+function goToStaffSignIn() {
+  window.location.replace(STAFF_SIGN_IN);
+}
+
+/**
+ * Nothing in Operations renders until the staff session is confirmed. Opening /operations by
+ * a client-side link skips the server's 303, so the shell checks for itself and sends anyone
+ * without a staff session to sign in.
+ */
 export function OperationsShell() {
+  const [session, setSession] = useState<SessionState>({ status: "checking" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/staff/session", { cache: "no-store", credentials: "same-origin", signal: controller.signal })
+      .then(async (response) => {
+        if (response.status === 401 || response.status === 403) return goToStaffSignIn();
+        const body = (await response.json().catch(() => ({}))) as { user?: StaffUser; error?: string };
+        if (!response.ok || !body.user) {
+          setSession({ status: "error", message: body.error || "Operations could not confirm your staff sign-in." });
+          return;
+        }
+        setSession({ status: "signed-in", user: body.user });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setSession({ status: "error", message: "Operations could not reach the server." });
+      });
+    return () => controller.abort();
+  }, []);
+
+  // Any later 401 (session expired while working) also goes back to sign-in instead of an error box.
+  useEffect(() => {
+    if (session.status !== "signed-in") return;
+    const original = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await original(...args);
+      const url = typeof args[0] === "string" ? args[0] : args[0] instanceof URL ? args[0].href : args[0].url;
+      if (response.status === 401 && /\/api\//.test(url) && !/\/api\/(client|account)/.test(url)) goToStaffSignIn();
+      return response;
+    };
+    return () => {
+      window.fetch = original;
+    };
+  }, [session.status]);
+
+  if (session.status !== "signed-in") {
+    return (
+      <main className="ops-gate" aria-live="polite">
+        <p className="ops-gate-brand">CUSTOM NATION · OPERATIONS</p>
+        {session.status === "checking" ? (
+          <p>Checking your staff sign-in…</p>
+        ) : (
+          <>
+            <p role="alert">{session.message}</p>
+            <p>
+              <a className="button" href={STAFF_SIGN_IN}>Sign in to Operations</a>
+            </p>
+          </>
+        )}
+      </main>
+    );
+  }
+  return <SignedInOperations user={session.user} />;
+}
+
+function SignedInOperations({ user }: { user: StaffUser }) {
   const [tab, setTab] = useState<OperationsTabId>("inbox");
   const [storeSub, setStoreSub] = useState<"store" | "prices" | "configurator" | "sa-usa">("store");
   const [activeOrderId, setActiveOrderId] = useState("");
@@ -91,6 +162,12 @@ export function OperationsShell() {
           })}
         </nav>
         <div className="ops-sidebar-foot">
+          {user.email ? <p className="ops-signed-in">{user.name || user.email}</p> : null}
+          <form action="/auth/staff/sign-out" method="post">
+            <button type="submit" className="ops-back-link ops-sign-out">
+              <LogOut size={14} aria-hidden="true" /> Sign out
+            </button>
+          </form>
           <a href="/" className="ops-back-link">
             <ArrowLeft size={14} /> Public website
           </a>

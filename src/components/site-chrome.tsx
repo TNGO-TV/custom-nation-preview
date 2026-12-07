@@ -366,7 +366,8 @@ export function SiteFooter() {
           {!comingSoon ? <Link href="/account">Client Login</Link> : null}
           {!comingSoon ? <Link href="/news">News</Link> : null}
           <Link href="/contact#enquiry">Contact the team</Link>
-          {!comingSoon ? <Link href="/operations">Staff login</Link> : null}
+          {/* A full page load, so the server sends signed-out visitors to staff sign-in (a client-side route change would skip it). */}
+          {!comingSoon ? <a href="/auth/staff">Staff login</a> : null}
         </div>
         <div>
           <span className="eyebrow">STAY CONNECTED</span>

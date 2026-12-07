@@ -26,6 +26,8 @@ import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
 import { handleStoreApi } from "../store-api";
 import { handleOperationsApi } from "../operations-api";
+import { handleCmsV2Api } from "../cms-v2";
+import { handleSyndicationApi } from "../syndication-api";
 import { clientIp, hit } from "../rate-limit";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
@@ -201,9 +203,17 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       });
     }
   }
-  if (path === "/api/media" || path.startsWith("/images/uploads/")) {
+  if (path === "/api/media" || path.startsWith("/api/media/") || path.startsWith("/images/uploads/")) {
     const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);
     if (media) return media;
+  }
+  if (path === "/api/syndication/news.json" || path === "/api/syndication/news.xml") {
+    const syn = await handleSyndicationApi(path, request, env.DB);
+    if (syn) return syn;
+  }
+  if (path === "/api/cms/v2" || path.startsWith("/api/cms/v2/")) {
+    const cms = await handleCmsV2Api(path, request, staffUser(request, authEnv), env.DB);
+    if (cms) return cms;
   }
   if (path === "/api/operations" || path.startsWith("/api/operations/")) {
     const ops = await handleOperationsApi(
@@ -300,7 +310,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (path === "/api/public/content") {
       if (request.method !== "GET")
         return json(405, { error: "Method not allowed." });
-      return json(200, await publicPublishedContent());
+      const previewDrafts =
+        new URL(request.url).searchParams.get("preview") === "1" &&
+        Boolean(staffUser(request, authEnv));
+      return json(200, await publicPublishedContent({ previewDrafts }));
     }
     if (path === "/api/content") {
       const user = staffUser(request, authEnv);

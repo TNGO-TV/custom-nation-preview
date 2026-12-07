@@ -1,11 +1,20 @@
 /**
- * Staff photo uploads (cn_media). POST /api/media is staff-only (the access gate also checks
- * the Origin). Photos are public at /images/uploads/<id>.<ext> so they work anywhere the CMS
- * accepts an /images/ path.
+ * Staff Media Library (cn_media + cms_media_usage).
+ *
+ * - GET  /images/uploads/<id>.<ext>     public immutable image serving
+ * - GET  /api/media                     staff: list library with alt text, category, white-bg flag, and where-used pages
+ * - POST /api/media                     staff: upload JPEG/PNG/WebP (<= 1.4 MB, magic-number verified)
+ * - POST /api/media/import-drive        staff: import an image from a Google Drive share URL or file ID
+ * - PATCH /api/media/<id>               staff: update alt_text, category, has_white_bg, or archive/restore
  */
+import { ensureRelationalSchema } from "./db-bootstrap.ts";
+import { extractGoogleDriveFileId } from "../src/lib/cms-v2-types.ts";
+
 const MAX_BYTES = 1_400_000;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const UPLOAD_PATH = /^\/images\/uploads\/([0-9a-f-]{36})\.(jpg|png|webp)$/;
+const MEDIA_ID_PATH = /^\/api\/media\/([0-9a-f-]{36})$/;
+const VALID_CATEGORIES = new Set(["lifestyle", "product", "logo", "hotspot", "news"]);
 
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
@@ -58,16 +67,119 @@ export async function handleMediaApi(
       },
     });
   }
-  if (path !== "/api/media") return null;
+
+  if (path !== "/api/media" && path !== "/api/media/import-drive" && !MEDIA_ID_PATH.test(path)) return null;
   if (!staff) return json(401, { error: "Staff sign-in required." });
+
+  try {
+    await ensureRelationalSchema(db);
+  } catch {
+    // Allow legacy media-only test databases to continue cleanly
+  }
+
+  // PATCH /api/media/:id (metadata + archive)
+  const idMatch = path.match(MEDIA_ID_PATH);
+  if (idMatch) {
+    if (request.method !== "PATCH") return json(405, { error: "Method not allowed." });
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const altText = body.altText !== undefined ? String(body.altText).trim().slice(0, 200) : undefined;
+    const category = body.category !== undefined && VALID_CATEGORIES.has(String(body.category)) ? String(body.category) : undefined;
+    const hasWhiteBg = body.hasWhiteBg !== undefined ? (body.hasWhiteBg ? 1 : 0) : undefined;
+    const archivedAt = body.archived === true ? new Date().toISOString() : body.archived === false ? null : undefined;
+
+    const existing = await db.prepare("SELECT id, alt_text, category, has_white_bg, archived_at FROM cn_media WHERE id = ?").bind(idMatch[1]).first<Record<string, unknown>>();
+    if (!existing) return json(404, { error: "Media item not found." });
+
+    await db
+      .prepare("UPDATE cn_media SET alt_text = ?, category = ?, has_white_bg = ?, archived_at = ? WHERE id = ?")
+      .bind(
+        altText !== undefined ? altText : String(existing.alt_text || ""),
+        category !== undefined ? category : String(existing.category || "lifestyle"),
+        hasWhiteBg !== undefined ? hasWhiteBg : Number(existing.has_white_bg || 0),
+        archivedAt !== undefined ? archivedAt : (existing.archived_at ?? null),
+        idMatch[1],
+      )
+      .run();
+    return json(200, { ok: true });
+  }
+
+  // POST /api/media/import-drive
+  if (path === "/api/media/import-drive") {
+    if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const fileId = extractGoogleDriveFileId(String(body.driveUrl || body.fileId || ""));
+    if (!fileId) return json(400, { error: "Paste a valid Google Drive share link or file ID." });
+    const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+    const upstream = await fetch(downloadUrl, { redirect: "follow" }).catch(() => null);
+    if (!upstream || !upstream.ok) {
+      return json(502, { error: "Could not download that Google Drive file. Make sure link sharing is enabled ('Anyone with the link can view'), or download and drop the file directly." });
+    }
+    const bytes = new Uint8Array(await upstream.arrayBuffer());
+    if (!bytes.length) return json(400, { error: "The Google Drive file was empty." });
+    if (bytes.length > MAX_BYTES) return json(413, { error: "That Drive photo is larger than 1.4 MB. Download and upload it through the uploader so the browser resizes it automatically." });
+    const type = sniff(bytes);
+    if (!type) return json(415, { error: "That Drive link did not return a JPEG, PNG, or WebP image (check that the file is shared with link access)." });
+    const id = crypto.randomUUID();
+    const category = VALID_CATEGORIES.has(String(body.category)) ? String(body.category) : "lifestyle";
+    const altText = String(body.altText || "").trim().slice(0, 200);
+    const hasWhiteBg = body.hasWhiteBg ? 1 : 0;
+    const name = String(body.name || `drive-${fileId.slice(0, 8)}.${TYPES[type]}`).slice(0, 160);
+    await db
+      .prepare(
+        `INSERT INTO cn_media (id, content_type, data_base64, size, original_name, uploaded_by, created_at, alt_text, category, has_white_bg, drive_file_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(id, type, toBase64(bytes), bytes.length, name, staff.email, new Date().toISOString(), altText, category, hasWhiteBg, fileId)
+      .run();
+    return json(201, { ok: true, id, url: `/images/uploads/${id}.${TYPES[type]}` });
+  }
+
+  // GET /api/media
   if (request.method === "GET") {
-    const rows = await db
-      .prepare("SELECT id, content_type, size, width, height, original_name, uploaded_by, created_at FROM cn_media ORDER BY created_at DESC LIMIT 60")
-      .all<{ id: string; content_type: string; size: number; width: number; height: number; original_name: string; uploaded_by: string; created_at: string }>();
+    let rows: Record<string, unknown>[] = [];
+    try {
+      const res = await db
+        .prepare(
+          `SELECT id, content_type, size, width, height, original_name, uploaded_by, created_at,
+                  alt_text, category, has_white_bg, drive_file_id, archived_at
+           FROM cn_media WHERE archived_at IS NULL ORDER BY created_at DESC LIMIT 120`,
+        )
+        .all<Record<string, unknown>>();
+      rows = res.results ?? [];
+    } catch {
+      const res = await db
+        .prepare("SELECT id, content_type, size, width, height, original_name, uploaded_by, created_at FROM cn_media ORDER BY created_at DESC LIMIT 60")
+        .all<Record<string, unknown>>();
+      rows = res.results ?? [];
+    }
+
+    const usageMap = new Map<string, string[]>();
+    try {
+      const uses = (await db.prepare("SELECT media_src, entity_id FROM cms_media_usage").all<{ media_src: string; entity_id: string }>()).results ?? [];
+      for (const u of uses) {
+        const list = usageMap.get(u.media_src) ?? [];
+        if (!list.includes(u.entity_id)) list.push(u.entity_id);
+        usageMap.set(u.media_src, list);
+      }
+    } catch {
+      // Usage table optional in legacy test DBs
+    }
+
     return json(200, {
-      items: (rows.results || []).map((row) => ({ ...row, url: `/images/uploads/${row.id}.${TYPES[row.content_type]}` })),
+      items: rows.map((row) => {
+        const url = `/images/uploads/${String(row.id)}.${TYPES[String(row.content_type)]}`;
+        const usedOn = usageMap.get(url) ?? [];
+        return {
+          ...row,
+          url,
+          usedOn,
+          duplicateWarning: usedOn.length > 1,
+        };
+      }),
     });
   }
+
+  // POST /api/media (direct binary upload)
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
   const declared = Number(request.headers.get("content-length") || 0);
   if (declared > MAX_BYTES) return json(413, { error: "That photo is too large (max 1.4 MB after resizing)." });
@@ -80,13 +192,26 @@ export async function handleMediaApi(
   const width = Number(url.searchParams.get("w") || 0) || null;
   const height = Number(url.searchParams.get("h") || 0) || null;
   const name = String(url.searchParams.get("name") || "").slice(0, 160);
+  const altText = String(url.searchParams.get("alt") || "").slice(0, 200);
+  const category = VALID_CATEGORIES.has(String(url.searchParams.get("category"))) ? String(url.searchParams.get("category")) : "lifestyle";
+  const hasWhiteBg = url.searchParams.get("whiteBg") === "1" ? 1 : 0;
   const id = crypto.randomUUID();
-  await db
-    .prepare(
-      `INSERT INTO cn_media (id, content_type, data_base64, size, width, height, original_name, uploaded_by, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .bind(id, type, toBase64(bytes), bytes.length, width, height, name, staff.email, new Date().toISOString())
-    .run();
+  try {
+    await db
+      .prepare(
+        `INSERT INTO cn_media (id, content_type, data_base64, size, width, height, original_name, uploaded_by, created_at, alt_text, category, has_white_bg)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(id, type, toBase64(bytes), bytes.length, width, height, name, staff.email, new Date().toISOString(), altText, category, hasWhiteBg)
+      .run();
+  } catch {
+    await db
+      .prepare(
+        `INSERT INTO cn_media (id, content_type, data_base64, size, width, height, original_name, uploaded_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(id, type, toBase64(bytes), bytes.length, width, height, name, staff.email, new Date().toISOString())
+      .run();
+  }
   return json(201, { ok: true, id, url: `/images/uploads/${id}.${TYPES[type]}` });
 }

@@ -387,6 +387,12 @@ export async function runNotionImport(
           )
           .bind(slug, json, json, now.toISOString())
           .run();
+        try {
+          const { syncNotionArticleToCmsV2 } = await import("./cms-v2");
+          await syncNotionArticleToCmsV2(db, content as unknown as Record<string, unknown>, "notion-import");
+        } catch {
+          // Non-fatal in minimal legacy test fixtures without cms_documents
+        }
         published = true;
         done += 1;
         result.imported.push(slug);

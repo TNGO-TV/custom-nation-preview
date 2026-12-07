@@ -77,9 +77,50 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/ibi-barreled-actions": "/brands/international-barrels",
   "/quote-ibi-barrelled-action": "/brands/international-barrels",
   "/quote-american-rifle-co": "/brands/american-rifle-company",
+  // Search Console 404 list (6 Dec 2026) + canonical terms consolidation.
+  "/about-us": "/about",
+  "/hardy-rifle": "/brands/hardy",
+  "/quote-hardy-rifle": "/brands/hardy",
+  "/grayboe": "/brands/grayboe",
+  "/ibi": "/brands/international-barrels",
+  "/ibi-precision-barrels": "/brands/international-barrels",
+  "/quote-ibi-rimfire-barrel": "/brands/international-barrels",
+  "/gallery/ibi-barrel-specifications-custom-nation.pdf": "/brands/international-barrels",
+  "/borden-accuracy": "/go-custom/actions",
+  "/custom-nation-precision-rifle-works": "/customise",
+  "/rifle-components": "/customise",
+  "/collection": "/",
+  "/terms-of-use": "/terms",
 };
 
-/** Permanent redirects for old URLs and trailing slashes (was a temporary 307 from the router). */
+const APEX = "https://customnation.co.za";
+
+/**
+ * TanStack route ids ("/brands_/$slug", "/go-custom_/actions") sit in the page's inline router manifest and
+ * Google crawls them as links. Send each to the real page: drop the trailing "_" and stop at the first "$param".
+ * The hidden store keeps its plain 404 (no redirect hints that it exists).
+ */
+function routeIdPath(pathname: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  const segments = decoded.split("/").filter(Boolean);
+  if (!segments.some((seg) => seg.startsWith("$") || (seg.length > 1 && seg.endsWith("_")))) return null;
+  const first = segments[0].replace(/_$/, "");
+  if (first === "store" || first === "api" || first === "auth" || segments[0].startsWith("_")) return null;
+  const kept: string[] = [];
+  for (const seg of segments) {
+    if (seg.startsWith("$")) break;
+    kept.push(seg.replace(/_+$/, ""));
+  }
+  const clean = "/" + kept.filter(Boolean).join("/");
+  return /^\/[A-Za-z0-9/_-]*$/.test(clean) ? clean : null;
+}
+
+/** Permanent redirects for old URLs, www/http host canonicalization, and trailing slashes. */
 export function permanentRedirect(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
@@ -87,7 +128,17 @@ export function permanentRedirect(request: Request): Response | null {
   // Collapse leading slashes too: "//evil.com/" must never become a protocol-relative Location.
   const trimmed = "/" + raw.replace(/^\/+/, "").replace(/\/+$/, "");
   const legacy = LEGACY_REDIRECTS[trimmed.toLowerCase()];
-  if (legacy) return new Response(null, { status: 301, headers: { location: legacy + url.search } });
+  const target = legacy ?? routeIdPath(trimmed);
+  const host = url.hostname.toLowerCase();
+  const forceApex =
+    host === "www.customnation.co.za" ||
+    (host === "customnation.co.za" && url.protocol === "http:");
+  if (target) {
+    return new Response(null, { status: 301, headers: { location: (forceApex ? APEX : "") + target + url.search } });
+  }
+  if (forceApex) {
+    return new Response(null, { status: 301, headers: { location: APEX + trimmed + url.search } });
+  }
   if (raw !== "/" && raw.endsWith("/") && !raw.startsWith("/api/") && !raw.startsWith("/auth/") && !raw.startsWith("/_")) {
     return new Response(null, { status: 301, headers: { location: trimmed + url.search } });
   }

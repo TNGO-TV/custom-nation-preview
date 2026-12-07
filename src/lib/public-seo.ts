@@ -29,7 +29,7 @@ export type PageSeo = {
  * Homepage SEO is defined here only — routes must not invent alternate home meta.
  */
 export const HOME_SEO: PageSeo = {
-  title: "CUSTOM NATION. BUILT ON EXCELLENCE.",
+  title: "Custom Nation | Precision Rifles, Components & SA\u2013USA",
   description:
     "Rooted in South Africa. Connected to the world. Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.",
   image: "/images/heroes/home-hero-mountain.jpg",

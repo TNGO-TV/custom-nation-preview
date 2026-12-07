@@ -14,7 +14,6 @@ const STATIC_PATHS = [
   "/usa",
   "/privacy",
   "/terms",
-  "/terms-of-use",
   "/brands",
   "/news",
   "/specials",

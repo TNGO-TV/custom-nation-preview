@@ -146,12 +146,15 @@ test("public titles and descriptions are unique and do not describe the pricing 
   assert.equal(uniqueTitles.size, titles.length, `duplicate title in ${titles.join(" | ")}`);
   const uniqueDescriptions = new Set(descriptions);
   assert.equal(uniqueDescriptions.size, descriptions.length, `duplicate description in ${descriptions.join(" | ")}`);
-  assert.equal(home, "CUSTOM NATION. BUILT ON EXCELLENCE.");
+  assert.equal(home, "Custom Nation | Precision Rifles, Components & SA\u2013USA");
   assert.ok(titles.includes("About us | Custom Nation"));
   assert.ok(titles.includes("SA\u2013USA | Custom Nation"));
   assert.match(read("src/lib/public-seo.ts"), /Rooted in South Africa\. Connected to the world\./);
   assert.doesNotMatch(read("src/lib/public-seo.ts"), /\bad valorem\b|margin multiplier/i);
   assert.match(read("src/components/coming-soon-home.tsx"), /COMING_SOON_TITLE = "Coming soon \| Custom Nation"/);
+  const sitemap = read("src/lib/sitemap.ts");
+  assert.equal(sitemap.includes('"/terms-of-use"'), false, "/terms-of-use redirects to /terms and stays out of sitemap");
+  assert.equal(sitemap.includes('"/terms"'), true, "/terms stays in sitemap");
 });
 
 test("the worker serves robots and the wall sitemaps from the Coming Soon flag", () => {

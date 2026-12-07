@@ -17,5 +17,5 @@
   }],
   // Cloudflare Email Sending (customnation.co.za onboarded 25 Nov 2026). Site mail sends as sales@.
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["sales@customnation.co.za"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true, "traces": { "enabled": true } }
 }

@@ -4,6 +4,7 @@ import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { BarHeading, HouseHero, HouseNewsletter, useHashScroll } from "@/components/house-blocks";
 import { HouseQuote } from "@/components/house-quote";
 import { Link } from "@/components/site-chrome";
+import { usePublishedContent } from "@/lib/use-published-content";
 import {
   GO_CUSTOM_CARDS,
   GO_CUSTOM_PAGES,
@@ -240,7 +241,14 @@ export function GoCustomCardBand({ card, index }: { card: GoCustomCard; index: n
 
 /** Intro, product index, how it works, and one band per product. Used by Go Custom and Specials. */
 export function GoCustomShowcase({ kind, withHow = true, withIndex = true }: { kind: GoCustomKind; withHow?: boolean; withIndex?: boolean }) {
-  const page = GO_CUSTOM_PAGES[kind];
+  const { cmsGoCustom } = usePublishedContent();
+  const basePage = GO_CUSTOM_PAGES[kind];
+  const cmsOverride = cmsGoCustom?.[kind];
+  const page = {
+    ...basePage,
+    heading: typeof cmsOverride?.title === "string" && cmsOverride.title.trim() ? cmsOverride.title.trim() : basePage.heading,
+    intro: typeof cmsOverride?.intro === "string" && cmsOverride.intro.trim() ? cmsOverride.intro.trim() : basePage.intro,
+  };
   const cards = cardsFor(kind);
   return (
     <>

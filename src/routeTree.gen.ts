@@ -24,6 +24,7 @@ import { Route as OpticsRouteImport } from './routes/optics'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SaleRouteImport } from './routes/sale'
 import { Route as SpecialsRouteImport } from './routes/specials'
+import { Route as StoreRouteImport } from './routes/store'
 import { Route as SuppressorsRouteImport } from './routes/suppressors'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TermsOfUseRouteImport } from './routes/terms-of-use'
@@ -36,8 +37,12 @@ import { Route as GoCustomBarrelsRouteImport } from './routes/go-custom_.barrels
 import { Route as NewsSlugRouteImport } from './routes/news_.$slug'
 import { Route as OperationsSaUsaRouteImport } from './routes/operations_.sa-usa'
 import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
+import { Route as StoreShelfRouteImport } from './routes/store_.$shelf'
+import { Route as StoreCartRouteImport } from './routes/store_.cart'
+import { Route as StoreCheckoutRouteImport } from './routes/store_.checkout'
 import { Route as AccountDocumentsIdRouteImport } from './routes/account_.documents.$id'
 import { Route as BrandsInternationalBarrelsQuoteRouteImport } from './routes/brands_.international-barrels_.quote'
+import { Route as StoreShelfSlugRouteImport } from './routes/store_.$shelf_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -114,6 +119,11 @@ const SpecialsRoute = SpecialsRouteImport.update({
   path: '/specials',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoreRoute = StoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SuppressorsRoute = SuppressorsRouteImport.update({
   id: '/suppressors',
   path: '/suppressors',
@@ -174,6 +184,21 @@ const SpecialsSlugRoute = SpecialsSlugRouteImport.update({
   path: '/specials/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StoreShelfRoute = StoreShelfRouteImport.update({
+  id: '/store_/$shelf',
+  path: '/store/$shelf',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoreCartRoute = StoreCartRouteImport.update({
+  id: '/store_/cart',
+  path: '/store/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StoreCheckoutRoute = StoreCheckoutRouteImport.update({
+  id: '/store_/checkout',
+  path: '/store/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountDocumentsIdRoute = AccountDocumentsIdRouteImport.update({
   id: '/account_/documents/$id',
   path: '/account/documents/$id',
@@ -185,6 +210,11 @@ const BrandsInternationalBarrelsQuoteRoute =
     path: '/brands/international-barrels/quote',
     getParentRoute: () => rootRouteImport,
   } as any)
+const StoreShelfSlugRoute = StoreShelfSlugRouteImport.update({
+  id: '/store_/$shelf_/$slug',
+  path: '/store/$shelf/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -202,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/store': typeof StoreRoute
   '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
@@ -214,8 +245,12 @@ export interface FileRoutesByFullPath {
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
+  '/store/$shelf': typeof StoreShelfRoute
+  '/store/cart': typeof StoreCartRoute
+  '/store/checkout': typeof StoreCheckoutRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
+  '/store/$shelf/$slug': typeof StoreShelfSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -233,6 +268,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/store': typeof StoreRoute
   '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
@@ -245,8 +281,12 @@ export interface FileRoutesByTo {
   '/news/$slug': typeof NewsSlugRoute
   '/operations/sa-usa': typeof OperationsSaUsaRoute
   '/specials/$slug': typeof SpecialsSlugRoute
+  '/store/$shelf': typeof StoreShelfRoute
+  '/store/cart': typeof StoreCartRoute
+  '/store/checkout': typeof StoreCheckoutRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
+  '/store/$shelf/$slug': typeof StoreShelfSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -265,6 +305,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sale': typeof SaleRoute
   '/specials': typeof SpecialsRoute
+  '/store': typeof StoreRoute
   '/suppressors': typeof SuppressorsRoute
   '/terms': typeof TermsRoute
   '/terms-of-use': typeof TermsOfUseRoute
@@ -277,8 +318,12 @@ export interface FileRoutesById {
   '/news_/$slug': typeof NewsSlugRoute
   '/operations_/sa-usa': typeof OperationsSaUsaRoute
   '/specials_/$slug': typeof SpecialsSlugRoute
+  '/store_/$shelf': typeof StoreShelfRoute
+  '/store_/cart': typeof StoreCartRoute
+  '/store_/checkout': typeof StoreCheckoutRoute
   '/account_/documents/$id': typeof AccountDocumentsIdRoute
   '/brands_/international-barrels_/quote': typeof BrandsInternationalBarrelsQuoteRoute
+  '/store_/$shelf_/$slug': typeof StoreShelfSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -298,6 +343,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/store'
     | '/suppressors'
     | '/terms'
     | '/terms-of-use'
@@ -310,8 +356,12 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/operations/sa-usa'
     | '/specials/$slug'
+    | '/store/$shelf'
+    | '/store/cart'
+    | '/store/checkout'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
+    | '/store/$shelf/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -329,6 +379,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/store'
     | '/suppressors'
     | '/terms'
     | '/terms-of-use'
@@ -341,8 +392,12 @@ export interface FileRouteTypes {
     | '/news/$slug'
     | '/operations/sa-usa'
     | '/specials/$slug'
+    | '/store/$shelf'
+    | '/store/cart'
+    | '/store/checkout'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
+    | '/store/$shelf/$slug'
   id:
     | '__root__'
     | '/'
@@ -360,6 +415,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sale'
     | '/specials'
+    | '/store'
     | '/suppressors'
     | '/terms'
     | '/terms-of-use'
@@ -372,8 +428,12 @@ export interface FileRouteTypes {
     | '/news_/$slug'
     | '/operations_/sa-usa'
     | '/specials_/$slug'
+    | '/store_/$shelf'
+    | '/store_/cart'
+    | '/store_/checkout'
     | '/account_/documents/$id'
     | '/brands_/international-barrels_/quote'
+    | '/store_/$shelf_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -392,6 +452,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SaleRoute: typeof SaleRoute
   SpecialsRoute: typeof SpecialsRoute
+  StoreRoute: typeof StoreRoute
   SuppressorsRoute: typeof SuppressorsRoute
   TermsRoute: typeof TermsRoute
   TermsOfUseRoute: typeof TermsOfUseRoute
@@ -404,8 +465,12 @@ export interface RootRouteChildren {
   NewsSlugRoute: typeof NewsSlugRoute
   OperationsSaUsaRoute: typeof OperationsSaUsaRoute
   SpecialsSlugRoute: typeof SpecialsSlugRoute
+  StoreShelfRoute: typeof StoreShelfRoute
+  StoreCartRoute: typeof StoreCartRoute
+  StoreCheckoutRoute: typeof StoreCheckoutRoute
   AccountDocumentsIdRoute: typeof AccountDocumentsIdRoute
   BrandsInternationalBarrelsQuoteRoute: typeof BrandsInternationalBarrelsQuoteRoute
+  StoreShelfSlugRoute: typeof StoreShelfSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -515,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpecialsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/store': {
+      id: '/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof StoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/suppressors': {
       id: '/suppressors'
       path: '/suppressors'
@@ -599,6 +671,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SpecialsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/store_/$shelf': {
+      id: '/store_/$shelf'
+      path: '/store/$shelf'
+      fullPath: '/store/$shelf'
+      preLoaderRoute: typeof StoreShelfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store_/cart': {
+      id: '/store_/cart'
+      path: '/store/cart'
+      fullPath: '/store/cart'
+      preLoaderRoute: typeof StoreCartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store_/checkout': {
+      id: '/store_/checkout'
+      path: '/store/checkout'
+      fullPath: '/store/checkout'
+      preLoaderRoute: typeof StoreCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account_/documents/$id': {
       id: '/account_/documents/$id'
       path: '/account/documents/$id'
@@ -611,6 +704,13 @@ declare module '@tanstack/react-router' {
       path: '/brands/international-barrels/quote'
       fullPath: '/brands/international-barrels/quote'
       preLoaderRoute: typeof BrandsInternationalBarrelsQuoteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/store_/$shelf_/$slug': {
+      id: '/store_/$shelf_/$slug'
+      path: '/store/$shelf/$slug'
+      fullPath: '/store/$shelf/$slug'
+      preLoaderRoute: typeof StoreShelfSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -632,6 +732,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SaleRoute: SaleRoute,
   SpecialsRoute: SpecialsRoute,
+  StoreRoute: StoreRoute,
   SuppressorsRoute: SuppressorsRoute,
   TermsRoute: TermsRoute,
   TermsOfUseRoute: TermsOfUseRoute,
@@ -644,8 +745,12 @@ const rootRouteChildren: RootRouteChildren = {
   NewsSlugRoute: NewsSlugRoute,
   OperationsSaUsaRoute: OperationsSaUsaRoute,
   SpecialsSlugRoute: SpecialsSlugRoute,
+  StoreShelfRoute: StoreShelfRoute,
+  StoreCartRoute: StoreCartRoute,
+  StoreCheckoutRoute: StoreCheckoutRoute,
   AccountDocumentsIdRoute: AccountDocumentsIdRoute,
   BrandsInternationalBarrelsQuoteRoute: BrandsInternationalBarrelsQuoteRoute,
+  StoreShelfSlugRoute: StoreShelfSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

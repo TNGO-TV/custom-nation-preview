@@ -1,7 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { NewsArticleView } from "@/components/news-page";
+import { TngoPlayer } from "@/components/tngo-player";
 import { loadNewsArticles } from "@/lib/news-loader";
 import { absoluteUrl, jsonLdScript, pageHead } from "@/lib/seo";
+import { usePublishedContent } from "@/lib/use-published-content";
 
 export const Route = createFileRoute("/news_/$slug")({
   loader: async ({ params }) => {
@@ -62,5 +64,10 @@ export const Route = createFileRoute("/news_/$slug")({
 
 function NewsArticle() {
   const { article, others } = Route.useLoaderData();
-  return <NewsArticleView article={article} others={others} />;
+  const { tngoVideos } = usePublishedContent();
+  const articleVideos = (tngoVideos ?? []).filter((v) => Array.isArray(v.placements) && v.placements.includes(`news:${article.slug}`));
+  const videoSlot = articleVideos.length
+    ? articleVideos.map((video) => <TngoPlayer key={video.slug} video={video} storeVisible={false} />)
+    : null;
+  return <NewsArticleView article={article} others={others} videoSlot={videoSlot} />;
 }

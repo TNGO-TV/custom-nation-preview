@@ -27,6 +27,20 @@ export default defineConfig(({ command, isPreview }) => ({
   // D1-backed server functions execute in the Cloudflare runtime.
   build: { rolldownOptions: { external: ["cloudflare:workers"] } },
   ssr: { external: ["cloudflare:workers"] },
+  // The store is hidden while it is built (STAFF_PREVIEW_ONLY). The main browser bundle has to
+  // know the lazy store chunks' file names, so give them neutral names: no "store" in public source.
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            chunkFileNames: (chunk: { name: string }) => (/^store/i.test(chunk.name) ? "assets/s-[hash].js" : "assets/[name]-[hash].js"),
+            assetFileNames: (asset: { names?: string[] }) => (asset.names?.some((name) => /^store/i.test(name)) ? "assets/s-[hash][extname]" : "assets/[name]-[hash][extname]"),
+          },
+        },
+      },
+    },
+  },
   optimizeDeps: { exclude: ["cloudflare:workers"] },
   plugins: [
     staffAccessPlugin(),

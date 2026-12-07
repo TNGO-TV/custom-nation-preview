@@ -12,6 +12,7 @@ import {
   MessagesSquare,
   FolderUp,
   Globe,
+  ShoppingBag,
   SlidersHorizontal,
   Tag,
 } from "lucide-react";
@@ -23,6 +24,7 @@ export const staffTabs = [
   { id: "quotes", label: "Quote requests", Icon: Crosshair },
   { id: "configurator", label: "Configurator", Icon: SlidersHorizontal },
   { id: "prices", label: "Prices", Icon: Tag },
+  { id: "store", label: "Store", Icon: ShoppingBag },
   { id: "sa-usa", label: "SA-USA", Icon: Globe },
   { id: "deliveries", label: "Delivery updates", Icon: Truck },
   { id: "documents", label: "Documents", Icon: FileText },
@@ -74,7 +76,6 @@ export function PortalShell({
               {tab === id && <span />}
             </button>
           ))}
-          {staff && <a href="/operations/enquiries"><MessagesSquare size={19} />General enquiries</a>}
         </nav>
         <div className="sidebar-concierge">
           <span className="eyebrow light">YOUR CUSTOM NATION TEAM</span>
@@ -128,7 +129,6 @@ export function PortalShell({
               {label}
             </button>
           ))}
-          {staff && <a href="/operations/enquiries">General enquiries</a>}
         </nav>
         <main id="main" className="portal-main">
           {children}

@@ -68,6 +68,12 @@
 .usa-quick { list-style: none; margin: -4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .usa-quick button { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--hb-cream); background: transparent; border: 1px solid #4a4f48; padding: 8px 14px; cursor: pointer; }
 .usa-quick button:hover, .usa-quick button.is-on { border-color: var(--hb-red); background: var(--hb-red); }
+.usa-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.usa-filter-select select { font: inherit; font-size: 13px; color: var(--hb-cream); background: #262a25; border: 1px solid #4a4f48; padding: 8px 12px; min-height: 38px; cursor: pointer; }
+.usa-filter-chip { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--hb-cream); background: transparent; border: 1px solid #4a4f48; padding: 8px 14px; min-height: 38px; cursor: pointer; }
+.usa-filter-chip.is-on { border-color: var(--hb-red); background: var(--hb-red); }
+.usa-filter-clear { font: inherit; font-size: 12px; color: var(--hb-muted-dark); background: transparent; border: 0; text-decoration: underline; cursor: pointer; padding: 6px 4px; }
+.usa-filter-clear:hover { color: var(--hb-cream); }
 .usa-result.is-open { outline: 2px solid var(--hb-red); outline-offset: 0; }
 .usa-result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; align-self: end; }
 .usa-result-actions .usa-result-cta { margin-top: 0; align-self: auto; }

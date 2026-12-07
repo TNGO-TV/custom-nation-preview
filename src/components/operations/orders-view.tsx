@@ -1,0 +1,416 @@
+import { useCallback, useEffect, useState } from "react";
+import { Archive, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck } from "lucide-react";
+import { formatStaffError, formatZar, JOURNEY_STEP_OPTIONS, opsFetch, shortDate } from "./operations-helpers";
+
+type OrderRow = Record<string, any>;
+
+export function OrdersView({ initialOrderId = "" }: { initialOrderId?: string }) {
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState(initialOrderId);
+  const [detail, setDetail] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [whatsappUrl, setWhatsappUrl] = useState("");
+
+  // Action form states
+  const [quoteRands, setQuoteRands] = useState("");
+  const [quoteNotes, setQuoteNotes] = useState("");
+  const [payRef, setPayRef] = useState("");
+  const [originRegion, setOriginRegion] = useState("usa");
+  const [journeyStep, setJourneyStep] = useState("ordered");
+  const [dealerName, setDealerName] = useState("");
+  const [serials, setSerials] = useState("");
+  const [journeyNote, setJourneyNote] = useState("");
+  const [docTitle, setDocTitle] = useState("");
+  const [docKind, setDocKind] = useState("delivery-note");
+  const [showCreate, setShowCreate] = useState(false);
+  const [newOrder, setNewOrder] = useState({ clientName: "", clientEmail: "", clientPhone: "", title: "", notes: "" });
+
+  const loadList = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const qs = new URLSearchParams({ status: statusFilter, q: query });
+      const data = await opsFetch<{ orders: OrderRow[] }>(`/api/operations/orders?${qs}`);
+      setOrders(data.orders || []);
+      setSelectedId((prev) => {
+        if (prev && data.orders.some((o) => o.id === prev)) return prev;
+        if (initialOrderId && data.orders.some((o) => o.id === initialOrderId)) return initialOrderId;
+        return data.orders[0]?.id || "";
+      });
+    } catch (e) {
+      setError(formatStaffError(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, query, initialOrderId]);
+
+  const loadDetail = useCallback(async (id: string) => {
+    if (!id) {
+      setDetail(null);
+      return;
+    }
+    try {
+      const data = await opsFetch(`/api/operations/orders/${encodeURIComponent(id)}`);
+      setDetail(data);
+      const o = data.order;
+      setQuoteRands(o?.total_cents ? String(Number(o.total_cents) / 100) : "");
+      setQuoteNotes(o?.notes || "");
+      setOriginRegion(data.journey?.origin_region || "usa");
+      setJourneyStep(data.journey?.current_step || "ordered");
+      setDealerName(data.journey?.dealer_name || "");
+      setSerials(data.journey?.serials || "");
+      setJourneyNote(data.journey?.note || "");
+    } catch (e) {
+      setError(formatStaffError(e));
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadList();
+  }, [loadList]);
+
+  useEffect(() => {
+    if (initialOrderId) setSelectedId(initialOrderId);
+  }, [initialOrderId]);
+
+  useEffect(() => {
+    if (selectedId) void loadDetail(selectedId);
+  }, [selectedId, loadDetail]);
+
+  async function runOrderAction(payload: Record<string, unknown>, okMsg: string) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setWhatsappUrl("");
+    try {
+      const res = await opsFetch<any>("/api/operations/orders/action", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      if (res.whatsappUrl) setWhatsappUrl(res.whatsappUrl);
+      setNotice(okMsg);
+      await loadList();
+      if (res.order?.id) {
+        setSelectedId(res.order.id);
+        await loadDetail(res.order.id);
+      } else if (selectedId) {
+        await loadDetail(selectedId);
+      }
+    } catch (e) {
+      setError(formatStaffError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const order = detail?.order;
+  const visibleSteps = originRegion === "local" ? JOURNEY_STEP_OPTIONS.filter((s) => !s.importOnly) : JOURNEY_STEP_OPTIONS;
+
+  return (
+    <section className="ops-screen" aria-labelledby="ops-orders-title">
+      <header className="ops-header">
+        <div>
+          <h1 id="ops-orders-title" className="ops-title">
+            <span className="ops-pipe" aria-hidden="true">|</span> Orders
+          </h1>
+          <p className="ops-sub">One record per client order: quote → accepted → EFT invoice → paid → import &amp; SAPS journey.</p>
+        </div>
+        <div className="ops-header-actions">
+          <button type="button" className="ops-btn ops-btn-red" onClick={() => setShowCreate((v) => !v)}>
+            <Plus size={15} /> New order / quote
+          </button>
+          <button type="button" className="ops-btn ops-btn-outline" onClick={() => void loadList()} disabled={loading}>
+            <RefreshCw size={15} /> Refresh
+          </button>
+        </div>
+      </header>
+
+      {error ? (
+        <div className="ops-banner is-error" role="alert">
+          <span>{error}</span>
+          <button type="button" className="ops-btn ops-btn-sm" onClick={() => void loadList()}>Retry</button>
+        </div>
+      ) : null}
+      {notice ? (
+        <div className="ops-banner is-ok" role="status">
+          <span>{notice}</span>
+          {whatsappUrl ? (
+            <a className="ops-btn ops-btn-sm ops-btn-red" href={whatsappUrl} target="_blank" rel="noreferrer">
+              <MessageCircle size={14} /> Send update via WhatsApp
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+
+      {showCreate ? (
+        <form
+          className="ops-panel ops-form-grid"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void runOrderAction({ action: "create-order", source: "quote", ...newOrder }, "Order created.").then(() => {
+              setShowCreate(false);
+              setNewOrder({ clientName: "", clientEmail: "", clientPhone: "", title: "", notes: "" });
+            });
+          }}
+        >
+          <h2 className="ops-panel-title">Create order or manual quote</h2>
+          <label className="ops-field"><span>Client name</span><input required value={newOrder.clientName} onChange={(e) => setNewOrder({ ...newOrder, clientName: e.target.value })} /></label>
+          <label className="ops-field"><span>Client email</span><input type="email" required value={newOrder.clientEmail} onChange={(e) => setNewOrder({ ...newOrder, clientEmail: e.target.value })} /></label>
+          <label className="ops-field"><span>Phone / WhatsApp</span><input value={newOrder.clientPhone} onChange={(e) => setNewOrder({ ...newOrder, clientPhone: e.target.value })} placeholder="082..." /></label>
+          <label className="ops-field"><span>Order title</span><input required value={newOrder.title} onChange={(e) => setNewOrder({ ...newOrder, title: e.target.value })} placeholder="e.g. MDT ACC Elite + IBI Carbon Barrel" /></label>
+          <label className="ops-field ops-full"><span>Notes</span><textarea rows={2} value={newOrder.notes} onChange={(e) => setNewOrder({ ...newOrder, notes: e.target.value })} /></label>
+          <div className="ops-inline-row ops-full">
+            <button type="submit" className="ops-btn ops-btn-red" disabled={busy}>Create order</button>
+            <button type="button" className="ops-btn ops-btn-outline" onClick={() => setShowCreate(false)}>Cancel</button>
+          </div>
+        </form>
+      ) : null}
+
+      <div className="ops-toolbar">
+        <div className="ops-search">
+          <Search size={15} aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search reference, client, serial, or item…" aria-label="Search orders" />
+        </div>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="ops-select" aria-label="Filter order stage">
+          <option value="all">Active orders</option>
+          <option value="new">New</option>
+          <option value="quoted">Quoted</option>
+          <option value="invoiced">Invoiced (EFT)</option>
+          <option value="paid">Paid</option>
+          <option value="in_progress">In transit / Licensing</option>
+          <option value="completed">Collected</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+
+      <div className="ops-split">
+        <div className="ops-list-pane">
+          {loading ? (
+            <p className="ops-muted">Loading orders…</p>
+          ) : orders.length === 0 ? (
+            <div className="ops-empty">No orders match this filter.</div>
+          ) : (
+            <ul className="ops-card-list">
+              {orders.map((o) => (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    className={`ops-list-card${selectedId === o.id ? " is-selected" : ""}`}
+                    onClick={() => setSelectedId(o.id)}
+                  >
+                    <div className="ops-card-top">
+                      <span className="ops-tag">{o.reference}</span>
+                      <span className="ops-card-date">{shortDate(o.created_at)}</span>
+                    </div>
+                    <strong className="ops-card-title">{o.title}</strong>
+                    <span className="ops-card-from">{o.client_name} · {o.client_email}</span>
+                    <div className="ops-card-foot">
+                      <span className="ops-status-chip">{o.status}</span>
+                      <strong>{formatZar(o.total_cents)}</strong>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="ops-detail-pane">
+          {!order ? (
+            <div className="ops-empty">Choose an order to price, invoice, mark paid, or update its journey.</div>
+          ) : (
+            <div className="ops-stack">
+              <article className="ops-detail-card">
+                <div className="ops-detail-head">
+                  <div>
+                    <span className="ops-tag">{order.reference} · {order.source}</span>
+                    <h2>{order.title}</h2>
+                    <p className="ops-muted">
+                      {order.client_name} · {order.client_email}{order.client_phone ? ` · ${order.client_phone}` : ""}
+                    </p>
+                  </div>
+                  <div className="ops-detail-actions">
+                    <span className="ops-status-chip is-lg">{order.status}</span>
+                    <button
+                      type="button"
+                      className="ops-btn ops-btn-outline"
+                      disabled={busy}
+                      onClick={() => void runOrderAction({ action: "archive", orderId: order.id }, "Order archived.")}
+                    >
+                      <Archive size={14} /> Archive
+                    </button>
+                  </div>
+                </div>
+                {order.terms_accepted_at ? (
+                  <p className="ops-muted">Terms accepted ({order.terms_version}) on {shortDate(order.terms_accepted_at)}</p>
+                ) : null}
+              </article>
+
+              {/* Step 1: Price & Quote / EFT Invoice / Mark Paid */}
+              <div className="ops-panel">
+                <h3 className="ops-panel-title">1. Quote, EFT Invoice &amp; Payment</h3>
+                <div className="ops-form-grid">
+                  <label className="ops-field">
+                    <span>Total price (ZAR)</span>
+                    <input
+                      inputMode="decimal"
+                      value={quoteRands}
+                      onChange={(e) => setQuoteRands(e.target.value)}
+                      placeholder="e.g. 38500"
+                    />
+                  </label>
+                  <label className="ops-field">
+                    <span>EFT payment reference (when marking paid)</span>
+                    <input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="e.g. FNB-88321" />
+                  </label>
+                  <label className="ops-field ops-full">
+                    <span>Internal / quote notes</span>
+                    <textarea rows={2} value={quoteNotes} onChange={(e) => setQuoteNotes(e.target.value)} />
+                  </label>
+                </div>
+                <div className="ops-inline-row" style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-red"
+                    disabled={busy}
+                    onClick={() =>
+                      void runOrderAction(
+                        { action: "send-quote", orderId: order.id, totalCents: Math.round(Number(quoteRands || 0) * 100), notes: quoteNotes },
+                        "Quote priced, emailed from sales@customnation.co.za, and WhatsApp/Slack notified.",
+                      )
+                    }
+                  >
+                    <Send size={14} /> Price &amp; send quote
+                  </button>
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-outline"
+                    disabled={busy}
+                    onClick={() =>
+                      void runOrderAction(
+                        { action: "create-invoice", orderId: order.id, totalCents: Math.round(Number(quoteRands || 0) * 100) },
+                        "EFT invoice created and published to the client's portal.",
+                      )
+                    }
+                  >
+                    <FileText size={14} /> Issue EFT invoice
+                  </button>
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-outline"
+                    disabled={busy}
+                    onClick={() =>
+                      void runOrderAction(
+                        { action: "mark-paid", orderId: order.id, reference: payRef },
+                        "Order marked paid and delivery journey opened.",
+                      )
+                    }
+                  >
+                    <CheckCircle2 size={14} /> Mark paid
+                  </button>
+                </div>
+              </div>
+
+              {/* Step 2: Delivery & SAPS Journey */}
+              <div className="ops-panel">
+                <h3 className="ops-panel-title"><Truck size={15} /> 2. Delivery &amp; Licensing Journey</h3>
+                <div className="ops-form-grid">
+                  <label className="ops-field">
+                    <span>Origin</span>
+                    <select value={originRegion} onChange={(e) => setOriginRegion(e.target.value)}>
+                      <option value="usa">USA (Arizona / Las Vegas FFL)</option>
+                      <option value="europe">Europe</option>
+                      <option value="nz">New Zealand</option>
+                      <option value="local">South Africa (Local)</option>
+                    </select>
+                  </label>
+                  <label className="ops-field">
+                    <span>Current step</span>
+                    <select value={journeyStep} onChange={(e) => setJourneyStep(e.target.value)}>
+                      {visibleSteps.map((s) => (
+                        <option key={s.id} value={s.id}>{s.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="ops-field">
+                    <span>Partner dealer (SAPS Registry)</span>
+                    <input value={dealerName} onChange={(e) => setDealerName(e.target.value)} placeholder="e.g. Swartland Armory" />
+                  </label>
+                  <label className="ops-field">
+                    <span>Serial number(s)</span>
+                    <input value={serials} onChange={(e) => setSerials(e.target.value)} placeholder="Serial number" />
+                  </label>
+                  <label className="ops-field ops-full">
+                    <span>Client update note</span>
+                    <input value={journeyNote} onChange={(e) => setJourneyNote(e.target.value)} placeholder="Optional message included in the update" />
+                  </label>
+                </div>
+                <div className="ops-inline-row" style={{ marginTop: 12 }}>
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-red"
+                    disabled={busy}
+                    onClick={() =>
+                      void runOrderAction(
+                        {
+                          action: "update-journey",
+                          orderId: order.id,
+                          originRegion,
+                          currentStep: journeyStep,
+                          dealerName,
+                          serials,
+                          note: journeyNote,
+                          notifyEmail: true,
+                        },
+                        "Journey updated and client emailed. Use the WhatsApp button above if you also want to message them.",
+                      )
+                    }
+                  >
+                    Save step &amp; notify client
+                  </button>
+                </div>
+              </div>
+
+              {/* Step 3: Documents */}
+              <div className="ops-panel">
+                <h3 className="ops-panel-title"><FileText size={15} /> 3. Attached Documents ({detail?.documents?.length || 0})</h3>
+                <ul className="ops-simple-list">
+                  {(detail?.documents || []).map((doc: any) => (
+                    <li key={doc.id}>
+                      <span><strong>{doc.number}</strong> · {doc.title} ({doc.kind})</span>
+                      <span>{doc.amount_cents ? formatZar(doc.amount_cents + (doc.tax_cents || 0)) : doc.status}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="ops-inline-row" style={{ marginTop: 12 }}>
+                  <select value={docKind} onChange={(e) => setDocKind(e.target.value)} className="ops-select">
+                    <option value="delivery-note">Delivery note</option>
+                    <option value="saps-271">SAPS 271</option>
+                    <option value="invoice">Invoice</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <input value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Document title…" className="ops-input" />
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-outline"
+                    disabled={busy || !docTitle.trim()}
+                    onClick={() =>
+                      void runOrderAction({ action: "attach-document", orderId: order.id, kind: docKind, title: docTitle }, "Document attached to client portal.").then(() => setDocTitle(""))
+                    }
+                  >
+                    Attach to portal
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

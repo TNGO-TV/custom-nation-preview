@@ -1,3 +1,76 @@
+# Checkpoint — CMS v2, Operations 6-Screen Rebuild, Store Cart/Checkout, TNGO Player & SA–USA 500k-SKU RIG — 6 December 2026
+
+- **Branch:** `codex/cms-operations-store-rebuild` (branched from `origin/grok/launch-20261007`, merged `origin/store-m1`, ported `origin/seo-gsc-fixes`). Ready for review / PR into `grok/launch-20261007`; **not merged, not deployed**.
+- **SEO & Legal Terms:**
+  - GSC redirects + `www`/HTTP → `https://customnation.co.za` canonicalisation, `/terms-of-use` → `/terms` 301, 53-char homepage title.
+  - Verbatim 5-point Order & Import Acknowledgment (`src/lib/order-terms.ts`, `src/content/legal/terms-and-conditions.md`), mandatory checkbox on quote acceptance and Store checkout.
+- **Database & Workspace Migration (D1):**
+  - Migrations `0013`–`0015` (normalised Operations tables, encrypted licensing vault, CMS v2 content/media/videos/syndication, Store cart & orders).
+  - `server/workspace-migration.ts` + CLI (`scripts/migrate-workspace.mjs`): idempotent migration from `cn_workspace_state` with backup preservation (`cn_workspace_state` and `cn_workspace_backup_20261014` untouched).
+- **Operations (`/operations`) 6-screen rebuild:**
+  - Opens on Inbox (`src/components/operations/*`): Inbox, Clients, Orders & Quotes, Store & Prices, Content (CMS Studio), Settings.
+  - Encrypted licensing document vault (`server/licensing-vault.ts`): AES-256-GCM at rest; download and post-issue purge strictly restricted to `secure@customnation.co.za`.
+  - Client portal upgraded with 5-point terms acknowledgment on quote acceptance, licensing uploads, and EFT bank details shown only to signed-in clients.
+- **Store (hidden from public, staff preview only):**
+  - Individual components across 8 shelves (`store-m1`), plus Cart drawer/page (`/store/cart`), Checkout (`/store/checkout`) with 5-point terms checkbox, and tax-inclusive EFT invoice (`INV-ST-...`, `tax_cents = 0`).
+  - Public `/store` remains plain 404; absent from `robots.txt`, sitemaps, and public HTML/JS bundles.
+- **CMS v2 & Studio (`server/cms-v2.ts`, `src/components/cms/*`):**
+  - Full D1 CMS with Draft/Publish/Archive, `?preview=1` draft preview banner, media library, syndication feeds, and overlays wired into Homepage, Brand houses, News articles, SA–USA, Terms, Privacy, and Hotspot banners.
+- **TNGO TV Shoppable Video Player (`src/components/tngo-player.tsx`):**
+  - Mounted on Homepage, Brand pages (`brand:<slug>`), and News articles (`news:<slug>`); never exposes public `/store` links while Store is hidden (`storeVisible={false}`).
+- **SA–USA (`/usa`) 500k-SKU RIG Upgrade:**
+  - `/v1/rig/search?limit=40`, Arizona & Las Vegas FFLs, export licences approved in USA/Canada/Europe, SAPS Registry & SAPS 271 copy, client-side brand/category/availability filters, no distributor counts, no public formula strip.
+- **Whole-Branch Code Review Fixes (4 Critical + 3 Important resolved, regression-tested in `scripts/review-fixes.test.mjs`):**
+  - Enforced server-side `termsAccepted === true` on `accept-quote` in `server/quote-api.ts`, synced relational `cn_orders` / `cn_documents` / `cn_order_journeys` with legacy workspace across `quote-api.ts` and `operations-api.ts`, and rendered relational `orders` & `orderJourneys` in `src/components/client-portal.tsx`.
+  - Fixed TNGO Player quote requests to post to `/api/quote` (instead of non-existent `/api/quote-requests`).
+  - Allowed `/api/store/cart` & `/api/store/checkout` through `scripts/staff-access.mjs` (origin-checked on writes) so `handleStoreApi` returns `404` while hidden, and merged pre-login guest carts (`x-cn-cart-key`) into authenticated client carts on sign-in.
+  - Replaced hard `DELETE FROM store_products` with soft-archive (`active = 0`, `archived_at` set, plus `restore`) and relabelled UI to Archive product.
+  - Isolated `/store/cart` & `/store/checkout` heads via dynamic `store-seo.ts` imports (verified zero `"Custom Nation Store"` strings in public `index-*.js`) and added `useStoreCartEnabled()` so Add-to-Cart stays active once `/store` launches.
+  - Added `src/lib/cms-normalizers.ts` to normalize CMS Studio Hotspot Editor & Special (`priceZar` → `priceCents`) payloads, support Homepage `heroTitle` + `introduction`, overlay full `cmsBrands` / `cmsGoCustom` / `cmsPages.about` / `cmsPages.contact`, and protect Jonathan's verbatim 5-point Order & Import Acknowledgment on `/terms`.
+  - Added `src/lib/specials-loader.ts` so CMS-only `/specials/:slug` routes resolve on SSR and included published CMS v2 specials in `/sitemap.xml`.
+- **Verification:**
+  - `npm run typecheck`: exit 0
+  - `npm run lint`: exit 0 (0 errors, 22 pre-existing warnings)
+  - `npm test`: exit 0 — 131/131 + 142/147 (5 pre-existing skipped) + 145/145 = **418 passed, 0 failed**
+  - `npm run build`: exit 0
+  - `npm run deploy:check` (dry-run): exit 0
+  - Audits clean: zero `"Custom Nation Store"` in main public bundle, no `/store` in `robots.txt`/sitemap, `COMING_SOON_ONLY` untouched (`false`), licensing vault restricted to `secure@customnation.co.za`, no banned copy, no secrets.
+
+---
+
+# Checkpoint — Store milestone 1 (hidden, staff preview) — 25 November 2026
+
+- **Store built, still invisible.** `/store`, `/store/<shelf>`, `/store/<shelf>/<slug>` are a 404 for the public and open for signed-in staff (`STAFF_PREVIEW_ONLY`, unchanged). The store read API (`/api/store/products…`) answers 404 without staff too. No store link anywhere in the public header, footer or sitemap; robots `Disallow: /store`; every store page `noindex, nofollow` (meta + `x-robots-tag`). BreadcrumbList only; no Product/Offer schema.
+- **Data:** `migrations/cms/0012_store_products.sql` — `store_products` (one ZAR price in cents, NULL = Get Quote; specs/images as ordered JSON; drafts by default; `updated_by` audit) and a one-row `store_settings` (hero photo, alt, intro). **Not applied to the live D1.** Until it is, reads are empty and staff writes say the migration is missing.
+- **API:** `server/store-api.ts` (wired in `custom-nation-access.ts`, dev mirror in `cms-api-plugin.mjs` on a local SQLite double). Staff: list incl. drafts, create, update, publish/unpublish, delete, reorder, attach photo, hero/intro. Validates slug, shelf, price ≥ 0 or blank, lengths, same-site photos only, and refuses VAT/stock/licence/"price on request" copy. Rate limited.
+- **Shelves:** one constant `STORE_SHELVES` in `src/lib/store.ts`: Rifles, Actions, Barrels, Barreled actions, Stocks & chassis, Triggers, Optics, Mounts & rings, Suppressors, Accessories.
+- **Pages** (Figma "Store — DESIGN v1"): lifestyle hero (staff-set; neutral panel until Jonathan supplies one), sticky instant search + Brand/Shelf/Sort, one slider per shelf (count, arrows, swipe, keys, scroll-snap), shelf view grouped by brand + "New in", product page with gallery, one price or Get Quote (existing `/api/quote`, sign-in via `SignInLink`/`useClientSession`), Ask on WhatsApp, key specs, related items; no-results and empty states. Add to cart renders disabled ("Cart coming soon") in staff preview only — milestone 2 wires it.
+- **Operations → Store** tab: list by shelf, live/draft, search, drag or arrow reorder, editor (specs, photos with alt text, price blank = Get Quote, Preview link incl. drafts), hero + intro.
+- **Review fixes (same day):**
+  - **No store in public page source.** Route loaders/heads ship with the main bundle, so the store routes now load `@/lib/store`, `store-loader` and `store-seo` with `await import()` inside their loaders. Store SEO strings moved from `public-seo.ts` (shipped with every page) to `src/lib/store-seo.ts`. Store chunks get neutral file names (`assets/s-[hash]`, `vite.config.ts`). Proven on the built Worker (wrangler dev, local D1): `/`, `/usa`, `/specials` and a 404 have no store modulepreload, no "store" in the HTML, and none of their preloaded JS has store copy. Only the route paths (`/store…` in the route tree) and the existing gate list remain, as for any hidden route. A source test walks the static imports from `__root` and every public route.
+  - **Store pages and store API: always `private, no-store`** (plus `x-robots-tag`), never in the shared edge cache — `scripts/store-cache.test.mjs` runs the real middleware.
+  - **`?preview=…` no longer redirects.** The product route passes the search through unchanged: public gets a plain 404, the staff Preview link opens the draft with no extra hop.
+  - Delivery/collection choice wording is refused by the banned-copy guard; Home/End keys on sliders and the gallery; 44px targets on breadcrumbs, chips, "Clear all" and card titles; red hover uses the site's `#8d2824`; Related items band on cream.
+- **Checks:** typecheck 0, lint 0 errors, `npm test` 102 + 130 (5 skipped) + 136 pass, build passes, `wrangler deploy --dry-run` passes. Pre-existing `public-seo.test.mjs` failure fixed (static `public/robots.txt` was missing `Disallow: /store`).
+- Pre-existing, not changed: site header overflows by ~22px at 1024px wide on every page; dev `/api/auth/me` and `/api/workspace` 500 without a local workspace ledger.
+
+- **Second review fixes (25 Nov):** banned-copy guard now catches any delivery/collection/shipping/courier choice, "Shipping options", "Pay on collection", "Stock: 3" and lower-case VAT. robots.txt no longer names /store while it is hidden (it 404s for the public and staff pages are noindex). A public /store 404 now carries exactly the same headers as any other 404; the store's `private, no-store` and `x-robots-tag` apply to staff responses only.
+
+## Figma updates needed
+
+- **Operations → Store tab** has no frame yet (product list, editor, hero settings).
+- Header "Store" link and footer EXPLORE "Store" are **not** built (the store stays hidden until launch).
+- "PROPOSED SHELF" tags and the proposal note removed (Jonathan approved the four extra shelves); shelf order follows the approved list (Rifles first), not the frame's Optics-first order.
+- Sort default is **Featured** (staff order from Operations), with Newest, Price low/high, Name A–Z; the frame shows "Sort: Newest".
+- Mobile filter row: Brand / Shelf / Sort chips (no separate "Filters" button, as there are no other filters).
+- Search bar has a clear (×) button once text is typed (as on the no-results frame); a search term shows as a "Search: …" chip under "Showing:".
+- Landing breadcrumb is the orientation strip ("STORE · shelves…"); it lists only shelves with products.
+- Arrows are 44px (frame 42px) for touch targets.
+- Get Quote product page includes the newsletter band (the frame omits it; the standard frame has it).
+- Get Quote opens an inline quote panel (quantity, note, sign-in gate) under the button — no frame yet.
+- Empty states: "The shelves are being filled" (no products) and "Nothing on this shelf yet" — no frames yet.
+- "View item" button on priced cards for the public once the store launches before the cart exists (staff preview shows the disabled Add to cart).
+
 # Checkpoint — Site mail through Cloudflare Email Sending — 25 November 2026
 
 - **customnation.co.za onboarded to Cloudflare Email Sending** (25 Nov 2026). Cloudflare added only `cf-bounce` MX/SPF/DKIM records; the root MX (`mx1.tld-mx.com`, domains.co.za inbox), root SPF and DMARC (`p=none`) are unchanged. Account is on Workers Paid (3,000 emails/month included).
@@ -513,3 +586,9 @@ Same class of problem as the configurator:
 ## STOP
 
 Draft PR only. Do not merge, deploy, or flip the gate.
+
+## Phase 1 Checkpoint — SEO, Relational D1, Complete Store & 6-Screen Operations (6 Dec 2026)
+- Merged `seo-gsc-fixes` + `http`/`www` → `https://customnation.co.za` single-hop 301 + `/terms-of-use` → `/terms` canonical 301 + verbatim 5-point Order & Import Acknowledgment.
+- Merged `store-m1` + completed individual-component Cart Drawer, `/store/cart`, `/store/checkout` with mandatory 5-point terms acceptance, tax-inclusive EFT invoice (`INV-ST-...`, `tax_cents = 0`), idempotency, and on-screen EFT banking details for signed-in owners. Public `/store*` stays plain 404 and excluded from public bundle/robots/sitemaps.
+- Added additive D1 migrations `0013`–`0015`, lazy runtime bootstrap (`server/db-bootstrap.ts`), idempotent `cn_workspace_state` migration (`server/workspace-migration.ts` + CLI `scripts/migrate-workspace-to-d1.mjs`), rollback-safe mirror writes, and AES-256-GCM licensing vault strictly restricted to `secure@customnation.co.za`.
+- Rebuilt `/operations` into 6 plain-English screens landing on `Inbox` (surfacing all `cn_general_enquiries`), `Orders`, `Clients`, `Website`, `Store & Prices`, and `Settings` (with live connection health checks & audit log).

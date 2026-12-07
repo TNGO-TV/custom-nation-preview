@@ -3,11 +3,16 @@ import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { SalesOfferDetail } from "@/components/sales-template";
 import { pageHead } from "@/lib/seo";
 import { COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
+import { loadPublishedSpecials } from "@/lib/specials-loader";
 
 export const Route = createFileRoute("/specials_/$slug")({
-  loader: ({ params, context }) => {
-    const list = context.publishedContent?.specials ?? [];
-    const special = list.find((entry) => entry.slug === params.slug && entry.active !== false);
+  loader: async ({ params, context }) => {
+    const staticList = context.publishedContent?.specials ?? [];
+    let special = staticList.find((entry) => entry.slug === params.slug && entry.active !== false);
+    if (!special) {
+      const liveList = await loadPublishedSpecials();
+      special = liveList.find((entry) => entry.slug === params.slug && entry.active !== false);
+    }
     // A real 404 (not a 200 "not on the list" page) so Google drops unknown or retired specials.
     if (!special && context.publishedContent) throw notFound();
     return { special };

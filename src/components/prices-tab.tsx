@@ -69,7 +69,7 @@ export function PricesTab({ setNotice, setError }: { setNotice: (value: string) 
         <h3 style={{ marginTop: 12 }}>Sales prices</h3>
         <p className="field-help">
           These prices fill the /usa product tiles, the shop shelves and the Go Custom “From” totals. Use the product’s
-          internal code. A product with no price shows “Price on request”. Saving an existing code updates it.
+          internal code. A product with no price shows “Get Quote”. Saving an existing code updates it.
         </p>
         <form
           className="form-grid"

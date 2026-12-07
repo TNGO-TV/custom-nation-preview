@@ -86,16 +86,15 @@ describe("Ops configurator, prices, sale shell, and brand product slots", () => 
     assert.equal(comingSoonShouldRedirect("/news"), false);
   });
 
-  it("adds Configurator and Prices as Ops tabs without configurator placeholder chrome", () => {
-    const shell = readSrc("../components/portal-shell.tsx");
+  it("wires rebuilt 6-screen Operations with Store & Prices tab and clean /sale configurator", () => {
     const ops = readSrc("../routes/operations.tsx");
-    assert.match(shell, /label: "Configurator"/);
-    assert.match(shell, /label: "Prices"/);
-    assert.match(ops, /tab === "configurator" && <ConfiguratorTab \/>/);
-    assert.match(ops, /tab === "prices"/);
-    assert.doesNotMatch(`${shell}\n${ops}`, /odoo|crm/i);
-    assert.match(ops, /cpq-frame/);
-    assert.match(ops, /CONFIGURE THE RIFLE/);
+    const opsShell = readSrc("../components/operations/operations-shell.tsx");
+    const opsHelpers = readSrc("../components/operations/operations-helpers.ts");
+    const storePrices = readSrc("../components/operations/store-prices-view.tsx");
+    assert.match(ops, /OperationsShell/);
+    assert.match(opsHelpers, /Store & Prices/);
+    assert.match(storePrices, /PricesTab/);
+    assert.doesNotMatch(`${ops}\n${opsShell}`, /odoo|crm/i);
     const cpq = readSrc("../components/cpq-shell.tsx");
     assert.doesNotMatch(cpq, /\[PLACEHOLDER/);
     assert.match(cpq, /no price is ever shown to the client/);

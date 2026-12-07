@@ -1,4 +1,4 @@
-import { COMING_SOON_ONLY, PREVIEW_SITE } from "../../src/lib/coming-soon-gate";
+import { COMING_SOON_ONLY, isStaffPreviewOnlyPath, PREVIEW_SITE } from "../../src/lib/coming-soon-gate";
 import * as cloudflareWorkers from "cloudflare:workers";
 import { env } from "cloudflare:workers";
 import { accessResponse, staffUser } from "../../scripts/staff-access.mjs";
@@ -24,6 +24,11 @@ import { handleNewsletterApi } from "../newsletter-api";
 import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
+import { handleStoreApi } from "../store-api";
+import { handleOperationsApi } from "../operations-api";
+import { handleCmsV2Api } from "../cms-v2";
+import { handleSyndicationApi } from "../syndication-api";
+import { clientIp, hit } from "../rate-limit";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
 import { publicSitemapXml, SITEMAP_REVISION } from "../../src/lib/sitemap";
@@ -77,9 +82,50 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/ibi-barreled-actions": "/brands/international-barrels",
   "/quote-ibi-barrelled-action": "/brands/international-barrels",
   "/quote-american-rifle-co": "/brands/american-rifle-company",
+  // Search Console 404 list (6 Dec 2026) + canonical terms consolidation.
+  "/about-us": "/about",
+  "/hardy-rifle": "/brands/hardy",
+  "/quote-hardy-rifle": "/brands/hardy",
+  "/grayboe": "/brands/grayboe",
+  "/ibi": "/brands/international-barrels",
+  "/ibi-precision-barrels": "/brands/international-barrels",
+  "/quote-ibi-rimfire-barrel": "/brands/international-barrels",
+  "/gallery/ibi-barrel-specifications-custom-nation.pdf": "/brands/international-barrels",
+  "/borden-accuracy": "/go-custom/actions",
+  "/custom-nation-precision-rifle-works": "/customise",
+  "/rifle-components": "/customise",
+  "/collection": "/",
+  "/terms-of-use": "/terms",
 };
 
-/** Permanent redirects for old URLs and trailing slashes (was a temporary 307 from the router). */
+const APEX = "https://customnation.co.za";
+
+/**
+ * TanStack route ids ("/brands_/$slug", "/go-custom_/actions") sit in the page's inline router manifest and
+ * Google crawls them as links. Send each to the real page: drop the trailing "_" and stop at the first "$param".
+ * The hidden store keeps its plain 404 (no redirect hints that it exists).
+ */
+function routeIdPath(pathname: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  const segments = decoded.split("/").filter(Boolean);
+  if (!segments.some((seg) => seg.startsWith("$") || (seg.length > 1 && seg.endsWith("_")))) return null;
+  const first = segments[0].replace(/_$/, "");
+  if (first === "store" || first === "api" || first === "auth" || segments[0].startsWith("_")) return null;
+  const kept: string[] = [];
+  for (const seg of segments) {
+    if (seg.startsWith("$")) break;
+    kept.push(seg.replace(/_+$/, ""));
+  }
+  const clean = "/" + kept.filter(Boolean).join("/");
+  return /^\/[A-Za-z0-9/_-]*$/.test(clean) ? clean : null;
+}
+
+/** Permanent redirects for old URLs, www/http host canonicalization, and trailing slashes. */
 export function permanentRedirect(request: Request): Response | null {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
@@ -87,7 +133,17 @@ export function permanentRedirect(request: Request): Response | null {
   // Collapse leading slashes too: "//evil.com/" must never become a protocol-relative Location.
   const trimmed = "/" + raw.replace(/^\/+/, "").replace(/\/+$/, "");
   const legacy = LEGACY_REDIRECTS[trimmed.toLowerCase()];
-  if (legacy) return new Response(null, { status: 301, headers: { location: legacy + url.search } });
+  const target = legacy ?? routeIdPath(trimmed);
+  const host = url.hostname.toLowerCase();
+  const forceApex =
+    host === "www.customnation.co.za" ||
+    (host === "customnation.co.za" && url.protocol === "http:");
+  if (target) {
+    return new Response(null, { status: 301, headers: { location: (forceApex ? APEX : "") + target + url.search } });
+  }
+  if (forceApex) {
+    return new Response(null, { status: 301, headers: { location: APEX + trimmed + url.search } });
+  }
   if (raw !== "/" && raw.endsWith("/") && !raw.startsWith("/api/") && !raw.startsWith("/auth/") && !raw.startsWith("/_")) {
     return new Response(null, { status: 301, headers: { location: trimmed + url.search } });
   }
@@ -136,7 +192,19 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     }
     try {
       const articles = await publishedArticles();
-      const body = path === "/sitemap.xml" ? publicSitemapXml(articles) : newsSitemap(articles);
+      let cmsSpecials: { slug: string; updatedAt?: string }[] = [];
+      if (path === "/sitemap.xml") {
+        try {
+          const { loadPublishedCmsBundle } = await import("../cms-v2");
+          const bundle = await loadPublishedCmsBundle(env.DB);
+          cmsSpecials = bundle.specials
+            .filter((s) => typeof s.slug === "string" && s.slug && s.active !== false)
+            .map((s) => ({ slug: String(s.slug), updatedAt: typeof s.updatedAt === "string" ? s.updatedAt : undefined }));
+        } catch {
+          cmsSpecials = [];
+        }
+      }
+      const body = path === "/sitemap.xml" ? publicSitemapXml(articles, cmsSpecials) : newsSitemap(articles);
       return new Response(body, {
         headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=900" },
       });
@@ -147,9 +215,95 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       });
     }
   }
-  if (path === "/api/media" || path.startsWith("/images/uploads/")) {
+  if (path === "/api/media" || path.startsWith("/api/media/") || path.startsWith("/images/uploads/")) {
     const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);
     if (media) return media;
+  }
+  if (path === "/api/syndication/news.json" || path === "/api/syndication/news.xml") {
+    const syn = await handleSyndicationApi(path, request, env.DB);
+    if (syn) return syn;
+  }
+  if (path === "/api/cms/v2" || path.startsWith("/api/cms/v2/")) {
+    const cms = await handleCmsV2Api(path, request, staffUser(request, authEnv), env.DB);
+    if (cms) return cms;
+  }
+  if (path === "/api/operations" || path.startsWith("/api/operations/")) {
+    const ops = await handleOperationsApi(
+      path,
+      request,
+      staffUser(request, authEnv),
+      env.DB,
+      env as unknown as Record<string, unknown>,
+    );
+    if (ops) return ops;
+  }
+  // Store: public reads 404 without staff while /store is staff preview only.
+  if (path === "/api/store" || path.startsWith("/api/store/")) {
+    const { sessionClient } = await import("../client-session");
+    const { loadWorkspace } = await import("../workspace-row");
+    const { sendMail, mailConfigured, notifyStaff } = await import("../mailer");
+    const { postQuotesSlack, slackQuotesConfigured } = await import("../slack");
+    const { money } = await import("../../src/lib/workspace");
+    let client = null;
+    try {
+      const ws = await loadWorkspace(env.DB);
+      client = await sessionClient(env.DB, request, ws);
+    } catch {
+      client = null;
+    }
+    const store = await handleStoreApi(path, request, {
+      db: env.DB,
+      staff: staffUser(request, authEnv),
+      client,
+      limit: (key, limit, windowSeconds) => hit(env.DB, key, limit, windowSeconds),
+      clientKey: clientIp(request),
+      onOrderCreated: async ({ order, invoice, eft }) => {
+        const ref = String(order.reference || "");
+        const invNum = String(invoice?.number || `INV-${ref}`);
+        const total = money(Number(order.total_cents || 0));
+        const eftLines =
+          eft && eft.accountNumber
+            ? [
+                "",
+                "EFT Banking Details:",
+                `Bank: ${String(eft.bankName || "")}`,
+                `Account Name: ${String(eft.accountName || "")}`,
+                `Account Number: ${String(eft.accountNumber || "")}`,
+                `Branch Code: ${String(eft.branchCode || "")}`,
+                `Reference: ${invNum}`,
+              ]
+            : ["", `Reference: ${invNum}`];
+        if (order.client_email && mailConfigured()) {
+          await sendMail({
+            to: String(order.client_email),
+            subject: `Custom Nation Order Confirmed — EFT Invoice ${invNum}`,
+            text: [
+              `Hi ${String(order.client_name || "there")},`,
+              "",
+              `Thank you for your Custom Nation order (${ref}): ${String(order.title)}.`,
+              `Invoice total: ${total}`,
+              ...eftLines,
+              "",
+              "View your invoice and track your order anytime at https://customnation.co.za/account",
+              "Custom Nation · sales@customnation.co.za",
+            ].join("\n"),
+          }).catch(() => null);
+        }
+        await notifyStaff(`New Store Order ${ref} (${total})`, [
+          `Client: ${String(order.client_name)} <${String(order.client_email)}>`,
+          `Order: ${String(order.title)}`,
+          `Invoice: ${invNum} · Total: ${total}`,
+          "Open Operations → Orders to mark paid and start the journey.",
+        ]).catch(() => null);
+        if (slackQuotesConfigured()) {
+          await postQuotesSlack(`New Store Order ${ref} (${total})`, [
+            `${String(order.client_name)} (${String(order.client_email)}) · ${String(order.title)}`,
+            `Invoice ${invNum} raised.`,
+          ]).catch(() => null);
+        }
+      },
+    });
+    if (store) return store;
   }
   // QuickBooks Online removed — never start OAuth; redirect Ops or return gone.
   if (path === "/auth/quickbooks" || path === "/auth/quickbooks/callback") {
@@ -168,7 +322,10 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
     if (path === "/api/public/content") {
       if (request.method !== "GET")
         return json(405, { error: "Method not allowed." });
-      return json(200, await publicPublishedContent());
+      const previewDrafts =
+        new URL(request.url).searchParams.get("preview") === "1" &&
+        Boolean(staffUser(request, authEnv));
+      return json(200, await publicPublishedContent({ previewDrafts }));
     }
     if (path === "/api/content") {
       const user = staffUser(request, authEnv);
@@ -277,7 +434,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   }
   const result = await next();
   if (result instanceof Response) {
-    if (PREVIEW_SITE || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
+    const storeStaff = isStaffPreviewOnlyPath(path) && Boolean(staffUser(request, authEnv));
+    if (PREVIEW_SITE || storeStaff || (COMING_SOON_ONLY && (result.status === 307 || result.status === 302))) {
       result.headers.set("x-robots-tag", "noindex, nofollow");
     }
     if (request.method === "GET" || request.method === "HEAD") {
@@ -286,6 +444,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       } else if (path.startsWith("/images/")) {
         result.headers.set("cache-control", "public, max-age=86400");
       } else if (
+        // The store is staff-only while it is built: never cached by a browser, proxy or this edge.
+        storeStaff ||
         path.startsWith("/operations") ||
         path.startsWith("/account") ||
         path.startsWith("/auth/") ||
@@ -319,6 +479,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
 /** Logged-out shoppers all receive the same public HTML. Signed-in pages stay private. */
 function anonymousPublicDocument(request: Request, path: string) {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
+  if (isStaffPreviewOnlyPath(path)) return false;
   if (
     path.startsWith("/api/") ||
     path.startsWith("/auth/") ||

@@ -627,7 +627,7 @@ describe("CpqShell live builder", () => {
       /id === "stock" \|\| id === "action" \|\| id === "barrel" \|\| id === "trigger" \|\| id === "accessories"/,
     );
     assert.match(
-      readSrc("../routes/operations.tsx"),
+      readSrc("../components/operations/store-prices-view.tsx"),
       /a staff sign-in cannot send a quote request/,
     );
     assert.equal(publicUsaTextHasFormula(readSrc("./quote-request-gate.ts")), false);

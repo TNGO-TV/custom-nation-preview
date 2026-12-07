@@ -1,19 +1,35 @@
 /**
- * Public news (GET /api/news). Only articles staff have published in Operations → News
- * (cn_editorial_records with published_json). The file seeds in news-data.json are drafts
- * for staff and never appear here.
+ * Public news (GET /api/news). Reads published & due-scheduled CMS v2 articles plus any legacy
+ * published articles in `cn_editorial_records` (deduplicated by slug; CMS v2 takes precedence).
  */
 import { env } from "cloudflare:workers";
 import { readPublished } from "../scripts/cms-store.ts";
+import { loadPublishedCmsBundle } from "./cms-v2";
 import type { Article } from "../src/lib/news";
 
 export async function publishedArticles(db: D1Database = env.DB): Promise<Article[]> {
-  const rows = await readPublished(db, []);
-  return rows
-    .filter((row) => row.kind === "article")
-    .map((row) => row.content as Article)
-    .filter((article) => article && article.slug && article.name)
-    .sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
+  const bySlug = new Map<string, Article>();
+  try {
+    const legacy = await readPublished(db, []);
+    for (const row of legacy) {
+      if (row.kind !== "article") continue;
+      const article = row.content as Article;
+      if (article?.slug && article?.name) bySlug.set(article.slug, article);
+    }
+  } catch {
+    // Legacy table optional
+  }
+  try {
+    const bundle = await loadPublishedCmsBundle(db);
+    for (const raw of bundle.news) {
+      const slug = String(raw.slug || "");
+      const name = String(raw.name || raw.title || "");
+      if (slug && name) bySlug.set(slug, { ...(raw as unknown as Article), slug, name });
+    }
+  } catch {
+    // Fallback to legacy if CMS v2 unavailable
+  }
+  return [...bySlug.values()].sort((a, b) => String(b.publishedAt || "").localeCompare(String(a.publishedAt || "")));
 }
 
 export async function handleNewsApi(path: string, request: Request): Promise<Response | null> {

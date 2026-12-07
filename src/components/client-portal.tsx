@@ -7,6 +7,8 @@ import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
+import { ORDER_TERMS_HEADING, ORDER_TERMS_ITEMS, ORDER_TERMS_VERSION } from "@/lib/order-terms";
+
 type Row = Record<string, any>;
 type PortalData = {
   user: { id: string; name: string; email: string; phone: string; city: string };
@@ -17,6 +19,9 @@ type PortalData = {
   quoteRequests: Row[];
   messages: Row[];
   paperwork: Row[];
+  orders?: Row[];
+  orderJourneys?: Row[];
+  licensing?: Row[];
 };
 
 const QUOTE_STATUS: Record<string, string> = {
@@ -63,6 +68,8 @@ export function ClientPortal() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [journeyTab, setJourneyTab] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [uploadCat, setUploadCat] = useState("id_document");
 
   async function load() {
     setLoading(true);
@@ -107,14 +114,62 @@ export function ClientPortal() {
   }
 
   const portal = data;
+  const STEP_LABELS: Record<string, string> = {
+    ordered: "Ordered",
+    shipped: "In Transit",
+    landed_ortambo: "In Transit",
+    dealer_saps_registry: "Dealer & SAPS Registry",
+    saps_271_issued: "Paperwork Ready",
+    licensing: "Paperwork Ready",
+    ready_for_collection: "Ready for Collection",
+    collected: "Delivered",
+  };
+  const legacyJourneyIds = new Set(portal.journeys.map((j) => String(j.id)));
+  const relJourneysMapped: Row[] = (portal.orderJourneys ?? [])
+    .filter((j) => !legacyJourneyIds.has(String(j.id)))
+    .map((j) => ({
+      ...j,
+      status: STEP_LABELS[String(j.current_step || "")] || String(j.current_step || "Quote Accepted"),
+      title: String(j.title || "Order journey"),
+    }));
+  const allJourneys: Row[] = [...relJourneysMapped, ...portal.journeys];
+
+  const relOrderMap = new Map<string, Row>();
+  for (const o of portal.orders ?? []) relOrderMap.set(String(o.id), o);
+  const mergedQuotes: Row[] = portal.quoteRequests.map((q) => {
+    const rel = relOrderMap.get(String(q.id));
+    if (!rel) return q;
+    relOrderMap.delete(String(q.id));
+    return {
+      ...q,
+      status: String(rel.status || q.status),
+      total_cents: Number(rel.total_cents ?? q.total_cents ?? 0),
+      reference: rel.reference || q.reference,
+      source: rel.source || q.source,
+    };
+  });
+  for (const rel of relOrderMap.values()) {
+    mergedQuotes.unshift({
+      id: String(rel.id),
+      reference: String(rel.reference || String(rel.id).slice(0, 8).toUpperCase()),
+      source: String(rel.source || "quote"),
+      title: String(rel.title || "Order"),
+      spec_family: String(rel.title || "Order"),
+      status: String(rel.status || "new"),
+      total_cents: Number(rel.total_cents || 0),
+      created_at: String(rel.created_at || ""),
+      line_items_json: "[]",
+    });
+  }
+
   const outstanding = portal.documents
     .filter((d) => d.kind === "invoice" && d.status === "issued")
     .reduce((n, d) => n + Number(d.amount_cents || 0) + Number(d.tax_cents || 0), 0);
-  const latest = portal.journeys[0];
-  const activeJourney = portal.journeys.find((j) => j.id === journeyTab) || latest;
+  const latest = allJourneys[0];
+  const activeJourney = allJourneys.find((j) => j.id === journeyTab) || latest;
   const received = (kind: string) => portal.paperwork.some((p) => p.kind === kind && p.status === "received");
   const docsReady = received("id") && received("competency");
-  const waitingQuote = portal.quoteRequests.find((q) => q.status === "quoted");
+  const waitingQuote = mergedQuotes.find((q) => q.status === "quoted");
   const titles: Record<string, string> = {
     overview: `WELCOME, ${(portal.user.name.split(" ")[0] || "").toUpperCase()}.`,
     deliveries: "YOUR JOURNEY.",
@@ -145,12 +200,41 @@ export function ClientPortal() {
     }
   }
 
+
   async function accept(quoteId: string) {
+    if (!termsAccepted) {
+      setError("Please read and tick the 5-point Order & Import Acknowledgment before accepting your quote.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      await mutate({ action: "accept-quote", quoteId });
-      setNotice("Quote accepted. Your invoice follows by email and appears under Documents.");
+      await mutate({ action: "accept-quote", quoteId, termsAccepted: true, termsVersion: ORDER_TERMS_VERSION });
+      setNotice("Quote accepted. Your EFT invoice follows by email and appears under Documents.");
+      setTermsAccepted(false);
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function uploadLicensing(file: File) {
+    if (file.size > 1_400_000) {
+      setError("Please keep each licensing file under 1.4 MB (PDF, JPEG, PNG, or WebP).");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const form = new FormData();
+      form.set("category", uploadCat);
+      form.set("file", file);
+      const res = await fetch("/api/client/licensing/upload", { method: "POST", body: form, credentials: "same-origin" });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || "Could not upload document.");
+      setNotice("Document uploaded securely. Only secure@customnation.co.za can open it, and it is deleted once your licence is issued.");
       await load();
     } catch (e) {
       setError((e as Error).message);
@@ -215,15 +299,15 @@ export function ClientPortal() {
                 QUOTES
                 <Crosshair size={17} />
               </span>
-              <strong>{String(portal.quoteRequests.length).padStart(2, "0")}</strong>
-              <small>{waitingQuote ? "One is ready for you" : "Requests and quotations"}</small>
+              <strong>{String(mergedQuotes.length).padStart(2, "0")}</strong>
+              <small>{waitingQuote ? "One is ready for you" : "Requests, quotes & orders"}</small>
             </button>
             <button type="button" onClick={() => setTab("deliveries")}>
               <span>
                 ACTIVE JOURNEYS
                 <Truck size={17} />
               </span>
-              <strong>{String(portal.journeys.filter((j) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
+              <strong>{String(allJourneys.filter((j) => j.status !== "Delivered").length).padStart(2, "0")}</strong>
               <small>View your progress</small>
             </button>
             <button type="button" onClick={() => setTab("documents")}>
@@ -238,12 +322,12 @@ export function ClientPortal() {
           <div className="overview-grid">
             <section>
               <div className="subheading">
-                <h3>{portal.journeys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
+                <h3>{allJourneys.length > 1 ? "Your orders" : "Your latest journey"}</h3>
                 <button className="text-link" type="button" onClick={() => setTab("deliveries")}>
                   View all
                 </button>
               </div>
-              <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+              <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
               {activeJourney ? (
                 <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
               ) : (
@@ -284,7 +368,7 @@ export function ClientPortal() {
 
       {tab === "deliveries" && (
         <div className="deliveries-list">
-          <JourneyTabs journeys={portal.journeys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
+          <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
           {activeJourney ? (
             <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
           ) : (
@@ -296,19 +380,21 @@ export function ClientPortal() {
       {tab === "documents" && (
         <>
           <div className="subheading">
-            <h3>Your quote requests</h3>
+            <h3>Your quotes &amp; orders</h3>
           </div>
-          {portal.quoteRequests.length ? (
+          {mergedQuotes.length ? (
             <div className="documents-list" style={{ marginBottom: 40 }}>
-              {portal.quoteRequests.map((q) => (
+              {mergedQuotes.map((q) => (
                 <article className="staff-document" key={q.id}>
                   <div className="staff-document-top">
                     <span className="row-icon">
                       <Crosshair size={23} />
                     </span>
                     <div>
-                      <span className="eyebrow">QUOTE {String(q.id).slice(0, 8).toUpperCase()}</span>
-                      <h3>{quoteTitle(q) || "Custom build"}</h3>
+                      <span className="eyebrow">
+                        {q.source === "store" ? "STORE ORDER" : "QUOTE"} {String(q.reference || String(q.id).slice(0, 8)).toUpperCase()}
+                      </span>
+                      <h3>{q.title || quoteTitle(q) || "Custom build"}</h3>
                     </div>
                     <span className="badge">{QUOTE_STATUS[q.status] || q.status}</span>
                   </div>
@@ -324,9 +410,32 @@ export function ClientPortal() {
                     <strong>{Number(q.total_cents) > 0 ? money(Number(q.total_cents)) : "Price to follow"}</strong>
                   </div>
                   {q.status === "quoted" ? (
-                    <button className="button red small" type="button" disabled={busy} onClick={() => void accept(q.id)}>
-                      {busy ? "Accepting…" : "Accept quote"}
-                    </button>
+                    <div style={{ marginTop: 16 }}>
+                      <div style={{ background: "#f8f6f2", borderLeft: "3px solid #ad322c", padding: 14, borderRadius: 4, marginBottom: 12, fontSize: 13 }}>
+                        <strong style={{ display: "block", marginBottom: 8 }}>{ORDER_TERMS_HEADING}</strong>
+                        <ol style={{ margin: "0 0 10px", paddingLeft: 18 }}>
+                          {ORDER_TERMS_ITEMS.map((item) => (
+                            <li key={item.number} style={{ marginBottom: 4 }}>
+                              {item.text}
+                              {item.subitems?.length ? (
+                                <ul style={{ listStyle: "none", paddingLeft: 12, marginTop: 4 }}>
+                                  {item.subitems.map((sub) => (
+                                    <li key={sub.label}><strong>{sub.label}.</strong> {sub.text}</li>
+                                  ))}
+                                </ul>
+                              ) : null}
+                            </li>
+                          ))}
+                        </ol>
+                        <label style={{ display: "flex", alignItems: "flex-start", gap: 8, fontWeight: 600, cursor: "pointer" }}>
+                          <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} />
+                          <span>I acknowledge and accept all five points above before confirming my order.</span>
+                        </label>
+                      </div>
+                      <button className="button red small" type="button" disabled={busy || !termsAccepted} onClick={() => void accept(q.id)}>
+                        {busy ? "Accepting…" : "Accept quote"}
+                      </button>
+                    </div>
                   ) : null}
                 </article>
               ))}
@@ -380,17 +489,34 @@ export function ClientPortal() {
 
       {tab === "paperwork" && (
         <section>
-          <div className="notice" style={{ marginBottom: 24 }}>
-            For your privacy, ID documents are not uploaded through the website. Email clear copies to{" "}
-            <a href="mailto:sales@customnation.co.za">sales@customnation.co.za</a> or send them on WhatsApp to{" "}
-            <a href="https://wa.me/27839224211" target="_blank" rel="noreferrer">
-              +27 83 922 4211
-            </a>
-            . The team marks each one as received here.
+          <div className="notice" style={{ marginBottom: 20 }}>
+            Licensing documents are encrypted at rest. Only <strong>secure@customnation.co.za</strong> can open the files, other staff and your account see a received tick only, and files are permanently deleted from the server once your licence is issued.
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginBottom: 24, padding: 16, border: "1px solid var(--line, #ddd)", borderRadius: 6 }}>
+            <select value={uploadCat} onChange={(e) => setUploadCat(e.target.value)} aria-label="Document type">
+              <option value="id_document">South African ID / Passport</option>
+              <option value="competency">Competency Certificate</option>
+              <option value="proof_of_address">Proof of Address</option>
+              <option value="safe_photos">Safe Photos</option>
+              <option value="saps_271">SAPS 271</option>
+            </select>
+            <input
+              type="file"
+              accept="application/pdf,image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) void uploadLicensing(f);
+                e.currentTarget.value = "";
+              }}
+            />
+            <small style={{ color: "#666" }}>PDF, JPG, PNG, or WebP · max 1.4 MB</small>
           </div>
           <div className="staff-list">
             {REQUIRED_PAPERWORK.map((item) => {
-              const done = received(item.kind);
+              const catMap: Record<string, string> = { id: "id_document", competency: "competency", proof: "proof_of_address", safe: "safe_photos", saps271: "saps_271" };
+              const licTick = (portal.licensing || []).find((l) => l.category === (catMap[item.kind] || item.kind));
+              const done = received(item.kind) || Boolean(licTick && licTick.status !== "missing");
               return (
                 <div className="staff-row" key={item.kind}>
                   <span className="row-icon">
@@ -398,9 +524,17 @@ export function ClientPortal() {
                   </span>
                   <span className="row-primary">
                     <strong>{item.title}</strong>
-                    <small>{done ? "Received by the team" : item.required ? "Required before import" : "Send once you have submitted"}</small>
+                    <small>
+                      {licTick?.status === "purged_on_issue"
+                        ? "Licence issued — file deleted from server ✓"
+                        : done
+                          ? "Received ✓ (encrypted — accessible only by secure@customnation.co.za)"
+                          : item.required
+                            ? "Required before import"
+                            : "Upload once ready"}
+                    </small>
                   </span>
-                  <span className={`badge ${done ? "" : "warm"}`}>{done ? "received" : "outstanding"}</span>
+                  <span className={`badge ${done ? "" : "warm"}`}>{licTick?.status || (done ? "received" : "outstanding")}</span>
                 </div>
               );
             })}

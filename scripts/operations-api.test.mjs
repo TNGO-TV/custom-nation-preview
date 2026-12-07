@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { describe, it } from "node:test";
+import { workspaceD1 } from "./d1-sqlite.mjs";
+import { ensureRelationalSchema } from "../server/db-bootstrap.ts";
+import { handleOperationsApi } from "../server/operations-api.ts";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms.ts";
+
+describe("relational Operations API (Inbox, Orders, Clients, Settings, Health)", () => {
+  const staff = { name: "Jonathan", email: "jonathan@customnation.co.za" };
+  const env = { AUTH_SECRET: "test-auth-secret-32-chars-minimum-value", CUSTOM_NATION_ADMIN_EMAILS: "jonathan@customnation.co.za,secure@customnation.co.za" };
+
+  async function setup() {
+    const db = await workspaceD1();
+    db.raw.exec(await readFile(new URL("../migrations/enquiries/0001_general_enquiries.sql", import.meta.url), "utf8"));
+    await ensureRelationalSchema(db);
+    // Seed 3 website enquiries (mirroring the 3 live enquiries)
+    for (let i = 1; i <= 3; i += 1) {
+      db.raw
+        .prepare(
+          "INSERT INTO cn_general_enquiries (id, fingerprint, name, email, phone, subject, message, status, revision, created_at, updated_at, consent_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'new', 1, ?, ?, ?)",
+        )
+        .run(`enq-${i}`, `fp-${i}`, `Enquirer ${i}`, `enq${i}@example.co.za`, "0820000001", `Enquiry ${i}`, `Details ${i}`, 1700000000 + i, 1700000000 + i, 1700000000 + i);
+    }
+    return db;
+  }
+
+  async function req(db, path, method = "GET", body, actor = staff) {
+    const init = { method, headers: { "content-type": "application/json" } };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    return handleOperationsApi(path, new Request(`https://customnation.co.za${path}`, init), actor, db, env);
+  }
+
+  it("blocks unauthenticated callers with 401 and returns all 3 enquiries in unified Inbox", async () => {
+    const db = await setup();
+    const denied = await req(db, "/api/operations/inbox", "GET", undefined, null);
+    assert.equal(denied.status, 401);
+
+    const res = await req(db, "/api/operations/inbox");
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    const enquiries = data.items.filter((item) => item.kind === "enquiry");
+    assert.equal(enquiries.length, 3);
+    assert.equal(data.counts.needsAction, 3);
+  });
+
+  it("runs the full Order lifecycle: create -> price & send quote -> accept (with terms) -> EFT invoice -> mark paid -> journey with wa.me link", async () => {
+    const db = await setup();
+
+    // Create a quote order
+    const createdRes = await req(db, "/api/operations/orders/action", "POST", {
+      action: "create-order",
+      source: "quote",
+      clientName: "Andre van Wyk",
+      clientEmail: "andre@example.co.za",
+      clientPhone: "0825551234",
+      title: "ARC Coup De Grace + IBI Carbon",
+      originRegion: "usa",
+      items: [{ title: "ARC Coup De Grace Action", kind: "component", quantity: 1 }],
+    });
+    assert.equal(createdRes.status, 200);
+    const { order } = await createdRes.json();
+    assert.ok(order.id);
+
+    // Price & send quote
+    const quoteRes = await req(db, "/api/operations/orders/action", "POST", {
+      action: "send-quote",
+      orderId: order.id,
+      totalCents: 3850000,
+    });
+    assert.equal(quoteRes.status, 200);
+    const quoted = await quoteRes.json();
+    assert.equal(quoted.order.status, "quoted");
+    assert.equal(quoted.order.total_cents, 3850000);
+
+    // Accept without terms must fail
+    const badAccept = await req(db, "/api/operations/orders/action", "POST", {
+      action: "accept-quote",
+      orderId: order.id,
+      termsAccepted: false,
+    });
+    assert.equal(badAccept.status, 400);
+
+    // Accept with verbatim terms version creates EFT invoice
+    const acceptRes = await req(db, "/api/operations/orders/action", "POST", {
+      action: "accept-quote",
+      orderId: order.id,
+      termsAccepted: true,
+      termsVersion: ORDER_TERMS_VERSION,
+    });
+    assert.equal(acceptRes.status, 200);
+    const accepted = await acceptRes.json();
+    assert.equal(accepted.order.status, "invoiced");
+    assert.ok(accepted.invoice.number.startsWith("INV-"));
+
+    // Mark paid opens journey
+    const paidRes = await req(db, "/api/operations/orders/action", "POST", {
+      action: "mark-paid",
+      orderId: order.id,
+      documentId: accepted.invoice.id,
+      amountCents: 3850000,
+      reference: "EFT-9981",
+    });
+    assert.equal(paidRes.status, 200);
+    const paid = await paidRes.json();
+    assert.equal(paid.order.status, "paid");
+    assert.equal(paid.journey.current_step, "ordered");
+
+    // Advance journey step returns prefilled wa.me link (never crashes Meta API)
+    const stepRes = await req(db, "/api/operations/orders/action", "POST", {
+      action: "update-journey",
+      orderId: order.id,
+      originRegion: "usa",
+      currentStep: "landed_ortambo",
+      dealerName: "Swartland Armory",
+      serials: "ARC-7741",
+      notifyEmail: false,
+    });
+    assert.equal(stepRes.status, 200);
+    const stepped = await stepRes.json();
+    assert.equal(stepped.journey.current_step, "landed_ortambo");
+    assert.match(stepped.whatsappUrl, /^https:\/\/wa\.me\/27825551234\?text=/);
+  });
+
+  it("saves EFT banking details + staff roles and returns structured connection health checks without secrets", async () => {
+    const db = await setup();
+    const saveRes = await req(db, "/api/operations/settings", "POST", {
+      eft: { bankName: "FNB", accountName: "Swartland Armory (Pty) Ltd", accountNumber: "62000000001", branchCode: "250655" },
+      staffRoles: { "jonathan@customnation.co.za": "Owner", "secure@customnation.co.za": "Owner" },
+    });
+    assert.equal(saveRes.status, 200);
+
+    const healthRes = await req(db, "/api/operations/health-check", "POST", {});
+    assert.equal(healthRes.status, 200);
+    const health = await healthRes.json();
+    assert.ok(Array.isArray(health.checks));
+    assert.ok(health.checks.some((c) => c.id === "d1" && c.status === "working"));
+    assert.equal(JSON.stringify(health).includes("test-auth-secret"), false);
+  });
+});

@@ -29,7 +29,7 @@ export type PageSeo = {
  * Homepage SEO is defined here only — routes must not invent alternate home meta.
  */
 export const HOME_SEO: PageSeo = {
-  title: "CUSTOM NATION. BUILT ON EXCELLENCE.",
+  title: "Custom Nation | Precision Rifles, Components & SA\u2013USA",
   description:
     "Rooted in South Africa. Connected to the world. Hardy, Grayboe, Kroseg, MDT, ARC, IBI, VOERE, HST, Falcon.",
   image: "/images/heroes/home-hero-mountain.jpg",
@@ -201,6 +201,11 @@ export const brandSeo: Record<string, PageSeo> = {
   },
 };
 
+/**
+ * Store SEO strings live in src/lib/store-seo.ts (titles, descriptions, noindex), not here:
+ * this module ships with every public page, and the store stays out of public page source
+ * while it is hidden (STAFF_PREVIEW_ONLY).
+ */
 export function seoForBrand(slug: string): PageSeo | undefined {
   return brandSeo[slug];
 }

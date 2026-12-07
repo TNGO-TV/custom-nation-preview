@@ -9,6 +9,7 @@ import { notifyStaffMail, sendMail } from "./mailer";
 import { clientQuoteReadyEmail, clientQuoteReceivedEmail, quoteReference, quoteSlackLines, staffQuoteAcceptedEmail, staffQuoteEmail } from "../src/lib/quote-mail";
 import { postQuotesSlack } from "./slack";
 import { sendWhatsAppQuoteReady, whatsappQuoteConfigured } from "./whatsapp";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
 
 type QuoteRow = {
   id: string;
@@ -390,23 +391,142 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
         code: "CLIENT_SIGNIN_REQUIRED",
       });
     }
+    if (body.termsAccepted !== true) {
+      return json(400, {
+        error: "Please read and acknowledge the 5-point Order & Import Terms before accepting your quote.",
+        code: "TERMS_REQUIRED",
+      });
+    }
+    const termsVersion = String(body.termsVersion || ORDER_TERMS_VERSION).trim() || ORDER_TERMS_VERSION;
+    const quoteId = String(body.quoteId || body.id || "").trim();
+    if (!quoteId) return json(404, { error: "Quote not found." });
+
     const state = asState(await loadWorkspace(db));
-    const quote = state.quoteRequests.find((row) => row.id === String(body.quoteId || body.id || ""));
-    if (!quote) return json(404, { error: "Quote not found." });
-    if (quote.email.toLowerCase() !== portal.email.toLowerCase()) {
+    const quote = state.quoteRequests.find((row) => row.id === quoteId);
+
+    // Also look up relational cn_orders (Operations → Orders priced quotes or Store orders).
+    let relOrder: Record<string, unknown> | null = null;
+    try {
+      const { ensureOperationsReady } = await import("./operations-store");
+      await ensureOperationsReady(db);
+      relOrder = await db
+        .prepare("SELECT * FROM cn_orders WHERE (id = ? OR reference = ?) AND archived_at IS NULL LIMIT 1")
+        .bind(quoteId, quoteId)
+        .first<Record<string, unknown>>();
+    } catch {
+      relOrder = null;
+    }
+
+    if (!quote && !relOrder) return json(404, { error: "Quote not found." });
+
+    const ownerEmail = String(quote?.email || relOrder?.client_email || "").toLowerCase();
+    if (ownerEmail !== portal.email.toLowerCase()) {
       return json(401, {
         error: "Sign in with your verified account to accept this quote.",
         code: "CLIENT_SIGNIN_REQUIRED",
       });
     }
-    if (quote.status !== "quoted" && quote.status !== "accepted") {
+
+    const acceptable = [relOrder?.status, quote?.status].some((s) => s === "quoted" || s === "accepted");
+    if (!acceptable) {
       return json(400, { error: "There is no quote waiting for your acceptance." });
     }
-    const result = await acceptAndCommit(db, quote.id, now);
-    if (result.quote && result.changed && result.quote.status === "accepted") {
-      await announceAccepted({ ...quote, ...result.quote });
+
+    // Sync relational cn_orders (create invoice & journey if not yet raised)
+    let relInvoiceId: string | null = null;
+    let relInvoiceNum: string | null = null;
+    let relChanged = false;
+    if (relOrder) {
+      const orderId = String(relOrder.id);
+      const totalCents = Math.max(0, Math.round(Number(relOrder.total_cents ?? quote?.total_cents ?? 0)));
+      if (relOrder.status !== "accepted") {
+        await db
+          .prepare(
+            "UPDATE cn_orders SET status = 'accepted', accepted_at = ?, terms_accepted_at = ?, terms_version = ?, updated_at = ? WHERE id = ?",
+          )
+          .bind(now, now, termsVersion, now, orderId)
+          .run();
+        relChanged = true;
+      } else if (!relOrder.terms_accepted_at) {
+        await db
+          .prepare("UPDATE cn_orders SET terms_accepted_at = ?, terms_version = ?, updated_at = ? WHERE id = ?")
+          .bind(now, termsVersion, now, orderId)
+          .run();
+      }
+
+      const existingInv = await db
+        .prepare("SELECT id, number FROM cn_documents WHERE order_id = ? AND kind = 'invoice' AND archived_at IS NULL LIMIT 1")
+        .bind(orderId)
+        .first<{ id: string; number: string }>();
+      if (existingInv) {
+        relInvoiceId = existingInv.id;
+        relInvoiceNum = existingInv.number;
+      } else if (totalCents > 0) {
+        const invId = crypto.randomUUID();
+        const invNum = `INV-${String(relOrder.reference || quoteReference(orderId))}`;
+        await db
+          .prepare(
+            `INSERT INTO cn_documents (
+               id, order_id, client_id, kind, number, title, description, amount_cents, tax_percent, tax_cents,
+               status, client_visible, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, 'invoice', ?, ?, ?, ?, 0, 0, 'issued', 1, ?, ?, ?)`,
+          )
+          .bind(invId, orderId, relOrder.client_id ?? null, invNum, `Invoice ${invNum}`, String(relOrder.title || ""), totalCents, portal.email, now, now)
+          .run();
+        relInvoiceId = invId;
+        relInvoiceNum = invNum;
+      }
+
+      const existingJourney = await db
+        .prepare("SELECT id FROM cn_order_journeys WHERE order_id = ? AND archived_at IS NULL LIMIT 1")
+        .bind(orderId)
+        .first<{ id: string }>();
+      if (!existingJourney) {
+        await db
+          .prepare(
+            `INSERT INTO cn_order_journeys (
+               id, order_id, client_id, title, origin_region, current_step, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, 'usa', 'ordered', ?, ?)`,
+          )
+          .bind(crypto.randomUUID(), orderId, relOrder.client_id ?? null, String(relOrder.title || "Custom build"), now, now)
+          .run();
+      }
     }
-    return result.response;
+
+    if (quote) {
+      const totalOverride = relOrder && Number(relOrder.total_cents) > 0 ? Number(relOrder.total_cents) : undefined;
+      const result = await acceptAndCommit(db, quote.id, now, totalOverride);
+      if (result.quote && (result.changed || relChanged) && result.quote.status === "accepted") {
+        await announceAccepted({ ...quote, ...result.quote });
+      }
+      return result.response;
+    }
+
+    // Relational-only order accepted
+    if (relOrder && relChanged) {
+      const syntheticQuote: QuoteRow = {
+        id: String(relOrder.id),
+        full_name: String(relOrder.client_name || portal.name || ""),
+        email: ownerEmail,
+        phone: String(relOrder.client_phone || portal.phone || ""),
+        status: "accepted",
+        total_cents: Number(relOrder.total_cents || 0),
+        line_items_json: "[]",
+        message: String(relOrder.notes || ""),
+        spec_family: String(relOrder.title || ""),
+        created_at: String(relOrder.created_at || now),
+        updated_at: now,
+      };
+      await announceAccepted(syntheticQuote);
+    }
+    return json(200, {
+      ok: true,
+      alreadyInvoiced: !relChanged,
+      accepted: true,
+      invoiceSkipped: !relInvoiceId,
+      invoiceId: relInvoiceId,
+      invoiceNumber: relInvoiceNum,
+    });
   }
 
   if (
@@ -531,6 +651,25 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     state.quoteRequests.unshift(quote);
     ensureClient(state, quote);
   });
+  try {
+    const { ensureOperationsReady, upsertClient } = await import("./operations-store");
+    await ensureOperationsReady(db);
+    const relClient = await upsertClient(db, { name: quote.full_name, email: quote.email, phone: quote.phone });
+    const src = String(body.source || "").includes("usa") ? "usa" : String(body.source || "").includes("hotspot") ? "hotspot" : brandTile ? "brand" : "quote";
+    const lines = quoteLines(quote);
+    const title = lines[0]?.name || quote.spec_family || "Custom quote request";
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO cn_orders (
+           id, reference, source, client_id, client_name, client_email, client_phone,
+           title, status, total_cents, currency, notes, payload_json, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, 'ZAR', ?, ?, ?, ?)`,
+      )
+      .bind(quote.id, quoteReference(quote.id), src, relClient.id, quote.full_name, quote.email.toLowerCase(), quote.phone, title.slice(0, 200), quote.message, JSON.stringify(quote), now, now)
+      .run();
+  } catch {
+    /* Non-fatal if relational tables aren't initialized in minimal legacy test fixtures. */
+  }
   await notifyStaffMail(staffQuoteEmail(quote));
   await afterResponse(postQuotesSlack(`New quote request ${quoteReference(quote.id)} from ${quote.full_name || "a client"}`, quoteSlackLines(quote)));
   try {

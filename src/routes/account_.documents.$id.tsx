@@ -64,9 +64,24 @@ function DocumentPage() {
               <span>{doc.kind === "invoice" && paid ? `Paid ${money(paid)}` : "Custom Nation"}</span>
               <strong>{doc.amount_cents + (doc.tax_cents || 0) > 0 ? money(doc.amount_cents + (doc.tax_cents || 0)) : "Price to follow"}</strong>
             </div>
-            <p className="field-help" style={{ marginTop: 18 }}>
-              Bank details are not shown here. Pay by EFT using the details and reference on the invoice the team emails you.
-            </p>
+            {doc.kind === "invoice" && data?.eft?.accountNumber ? (
+              <section className="eft-bank-panel" style={{ marginTop: 24, padding: 20, border: "1px solid var(--line, #ddd)", borderRadius: 6 }}>
+                <h2 style={{ fontSize: 15, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 12px" }}>
+                  <span style={{ color: "#ad322c", marginRight: 6 }}>|</span>EFT Banking Details
+                </h2>
+                <dl style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 16px", margin: 0 }}>
+                  <dt>Bank</dt><dd style={{ margin: 0 }}>{data.eft.bankName}</dd>
+                  <dt>Account Name</dt><dd style={{ margin: 0 }}>{data.eft.accountName}</dd>
+                  <dt>Account Number</dt><dd style={{ margin: 0 }}><strong>{data.eft.accountNumber}</strong></dd>
+                  <dt>Branch Code</dt><dd style={{ margin: 0 }}>{data.eft.branchCode}</dd>
+                  <dt>Reference</dt><dd style={{ margin: 0 }}><strong>{doc.number}</strong></dd>
+                </dl>
+              </section>
+            ) : (
+              <p className="field-help" style={{ marginTop: 18 }}>
+                Pay by EFT using reference <strong>{doc.number}</strong> and the banking details on the invoice emailed to you from sales@customnation.co.za.
+              </p>
+            )}
           </article>
         )}
       </div>

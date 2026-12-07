@@ -1,6 +1,6 @@
 # Custom Nation — Terms and Conditions
 
-> Effective date: **2026-09-27**   
+> Effective date: **2026-12-06**   
 > Operator: **The Tactical Nation, Inc**. Notices: **sales@customnation.co.za** · **068 637 3249**.
 
 
@@ -10,7 +10,27 @@
 
 **These Terms and Conditions** govern purchases, custom configurations, deposits, dealer/client portal commercial use, and related sales services offered under the **Custom Nation** brand by **The Tactical Nation, Inc** (“**Company**,” “**we**,” “**us**,” or “**our**”).
 
-Your use of the public website and portals is also subject to the Custom Nation [Terms of Use](/terms-of-use) and [Privacy Notice](/privacy). If there is a conflict about a purchase or commercial order, **these Terms and Conditions control**.
+Personal information is described in the [Privacy Notice](/privacy). For order confirmation, SAPS import permits, partner dealership delivery, and refunds, **the acknowledgment below controls**.
+
+---
+
+## BEFORE CONFIRMING AND PAYING FOR YOUR ORDER, YOU ACKNOWLEDGE:
+
+1. Custom Nation (Pty) Ltd represents a number of brands and has export licences approved in both USA, Canada and Europe for any product we promote.
+
+2. By Accepting this quote you acknowledge the following:
+   - **a.** That import permits are not controlled by our company.
+   - **b.** That Custom Nation and all subsidiaries & partners are not responsible for any delays in the provision of import permits. This function is the sole responsibility of the South African Police Service (SAPS).
+   - **c.** That the Custom Nation, its affiliates, partners & subsidiaries will not accept liability, be responsible for, or be accountable to any client who suffers a delay in the delivery of their purchased product due to the delay in provision of import permits by the SAPS.
+   - **d.** That once a quote is accepted and paid that no refunds are provided until the product has arrived in South Africa and has been sold to another client.
+
+3. Import and Delivery
+   - **a.** ALL imports are delivered to one of our partner dealerships where they are loaded onto the SAPS Registry.
+   - **b.** Once the above process is completed we will be able to issue SAPS 271 forms to our clients.
+
+4. By accepting the quote and confirming your order, you are confirming that all technical specifications of your product are correct.
+
+5. By accepting the quote and confirming your order, you confirm that you are duly qualified to own the product and have acquired all necessary competencies.
 
 ---
 

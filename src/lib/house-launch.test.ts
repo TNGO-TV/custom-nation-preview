@@ -42,11 +42,11 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     assert.equal(publicShouldRedirect("/brands/mdt"), false);
   });
 
-  it("serves published Ops articles for launch day", () => {
+  it("serves published Operations / CMS v2 articles for launch day", () => {
     const loader = readSrc("../../server/public-content.ts");
-    assert.match(loader, /Published news comes from Operations/);
+    assert.match(loader, /loadPublishedCmsBundle/);
+    assert.match(loader, /bundle\.news/);
     assert.match(loader, /row\.kind === "article"/);
-    assert.match(loader, /seed\.kind !== "article"/);
     assert.doesNotMatch(loader, /files\.articles/);
   });
 
@@ -140,7 +140,8 @@ describe("CN M12 audit: FullHome already here; site live since 19 Oct 2026 (Comi
     assert.match(readSrc("../components/site-chrome.tsx"), /sales@customnation\.co\.za/);
     assert.doesNotMatch(home, /info@customnation/);
     assert.doesNotMatch(home, /coming soon/i);
-    assert.doesNotMatch(home, /usePublishedContent/);
+    assert.match(home, /usePublishedContent/);
+    assert.match(home, /TngoPlayer/);
     assert.doesNotMatch(home, /\bduty\b|ad valorem|\bVAT\b|margin multiplier/i);
     assert.doesNotMatch(bands, /\bduty\b|ad valorem|\bVAT\b|margin multiplier/i);
     assert.doesNotMatch(images, /src: null/);

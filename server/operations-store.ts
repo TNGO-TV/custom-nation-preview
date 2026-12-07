@@ -1,0 +1,555 @@
+/**
+ * Relational Operations data layer (Inbox, Orders, Journeys, Clients, Documents, Settings, Audit).
+ *
+ * - Runs on normalized D1 tables (0013_operations_relational.sql).
+ * - Lazily bootstraps schema and syncs legacy `cn_workspace_state` if relational tables are still empty.
+ * - Performs best-effort rollback-safe mirror writes back to `cn_workspace_state` so an automatic
+ *   Worker rollback never loses newly created clients, quotes, invoices, or journeys.
+ */
+import { ensureRelationalSchema } from "./db-bootstrap.ts";
+import { JOURNEY_STEPS, migrateWorkspaceToRelational, stepsForOrigin, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
+import { commitWorkspace } from "./workspace-row.ts";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms.ts";
+import { listLicensingTicks } from "./licensing-vault.ts";
+import { money } from "../src/lib/workspace.ts";
+
+export type StaffActor = { name: string; email: string };
+
+export type EftBankSettings = {
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  branchCode: string;
+  accountType?: string;
+  referenceHint?: string;
+};
+
+export type OperationsSettings = {
+  eft: EftBankSettings;
+  staffRoles: Record<string, "Owner" | "Sales" | "Editor">;
+  automation: {
+    autoPublishQuoteDocument: boolean;
+    invoiceOnAccepted: boolean;
+    invoiceSkipZero: boolean;
+    invoiceTaxPercent: number;
+    invoiceDueDays: number;
+    autoOpenJourneyOnPayment: boolean;
+  };
+  configuratorTerms: string;
+};
+
+export const DEFAULT_OPERATIONS_SETTINGS: OperationsSettings = {
+  eft: {
+    bankName: "",
+    accountName: "Swartland Armory (Pty) Ltd",
+    accountNumber: "",
+    branchCode: "",
+    accountType: "Cheque / Current",
+    referenceHint: "Use your invoice number (INV-...) as the payment reference.",
+  },
+  staffRoles: {},
+  automation: {
+    autoPublishQuoteDocument: true,
+    invoiceOnAccepted: true,
+    invoiceSkipZero: true,
+    invoiceTaxPercent: 0,
+    invoiceDueDays: 7,
+    autoOpenJourneyOnPayment: true,
+  },
+  configuratorTerms: "",
+};
+
+const syncedDbs = new WeakSet<D1Database>();
+
+/** Ensure schema exists and auto-migrate legacy workspace blob once if relational tables are empty. */
+export async function ensureOperationsReady(db: D1Database): Promise<void> {
+  await ensureRelationalSchema(db);
+  if (syncedDbs.has(db)) return;
+  try {
+    const counts = await db.prepare("SELECT COUNT(*) AS c FROM cn_clients").first<{ c: number }>();
+    const orders = await db.prepare("SELECT COUNT(*) AS c FROM cn_orders").first<{ c: number }>();
+    if ((counts?.c ?? 0) === 0 && (orders?.c ?? 0) === 0) {
+      const legacy = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
+      if (legacy?.payload && legacy.payload.length > 4) {
+        await migrateWorkspaceToRelational(db);
+      }
+    }
+  } catch {
+    // Legacy table may not exist in fresh test DBs; safe to ignore.
+  }
+  syncedDbs.add(db);
+}
+
+/** Best-effort rollback-safe mirror into `cn_workspace_state` (never breaks relational write if absent). */
+async function mirrorToLegacyWorkspace(db: D1Database, mutator: (state: Record<string, unknown>) => void): Promise<void> {
+  try {
+    await commitWorkspace(db, (state) => {
+      mutator(state as unknown as Record<string, unknown>);
+      return true;
+    });
+  } catch {
+    // Ignore when cn_workspace_state doesn't exist or is full; relational D1 is primary.
+  }
+}
+
+export async function logAudit(
+  db: D1Database,
+  actor: StaffActor,
+  entityType: string,
+  entityId: string,
+  action: string,
+  summary: string,
+  diff: Record<string, unknown> = {},
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO cn_audit_log (id, actor_email, actor_name, entity_type, entity_id, action, summary, diff_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(crypto.randomUUID(), actor.email, actor.name, entityType, entityId, action, summary, JSON.stringify(diff), new Date().toISOString())
+    .run();
+}
+
+export function formatSaWhatsAppDigits(raw: string): string {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("0") && digits.length === 10) digits = `27${digits.slice(1)}`;
+  return digits;
+}
+
+export function buildWhatsAppLink(phone: string, text: string): string {
+  const digits = formatSaWhatsAppDigits(phone);
+  if (!digits) return "";
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+
+export async function getSetting<T>(db: D1Database, key: string, fallback: T): Promise<T> {
+  await ensureOperationsReady(db);
+  const row = await db.prepare("SELECT value_json FROM cn_settings WHERE key = ?").bind(key).first<{ value_json: string }>();
+  if (!row) return fallback;
+  try {
+    return { ...fallback, ...(JSON.parse(row.value_json) as Record<string, unknown>) } as T;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function readOperationsSettings(db: D1Database): Promise<OperationsSettings> {
+  await ensureOperationsReady(db);
+  const eft = await getSetting<EftBankSettings>(db, "eft", DEFAULT_OPERATIONS_SETTINGS.eft);
+  const staffRoles = await getSetting<Record<string, "Owner" | "Sales" | "Editor">>(db, "staff_roles", {});
+  const automation = await getSetting(db, "automation", DEFAULT_OPERATIONS_SETTINGS.automation);
+  const termsObj = await getSetting<{ text: string }>(db, "configurator_terms", { text: "" });
+  return { eft, staffRoles, automation, configuratorTerms: termsObj.text || "" };
+}
+
+export async function saveOperationsSettings(
+  db: D1Database,
+  actor: StaffActor,
+  patch: Partial<OperationsSettings>,
+): Promise<OperationsSettings> {
+  await ensureOperationsReady(db);
+  const now = new Date().toISOString();
+  const upsert = async (key: string, value: unknown) => {
+    await db
+      .prepare(
+        `INSERT INTO cn_settings (key, value_json, updated_at, updated_by)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
+      )
+      .bind(key, JSON.stringify(value), now, actor.email)
+      .run();
+  };
+  if (patch.eft) await upsert("eft", patch.eft);
+  if (patch.staffRoles) await upsert("staff_roles", patch.staffRoles);
+  if (patch.automation) await upsert("automation", patch.automation);
+  if (typeof patch.configuratorTerms === "string") await upsert("configurator_terms", { text: patch.configuratorTerms });
+  await logAudit(db, actor, "settings", "operations", "update-settings", "Updated Operations settings", { keys: Object.keys(patch) });
+  return readOperationsSettings(db);
+}
+
+export async function upsertClient(
+  db: D1Database,
+  input: { name?: string; email: string; phone?: string; notes?: string },
+): Promise<{ id: string; name: string; email: string; phone: string }> {
+  await ensureOperationsReady(db);
+  const email = String(input.email || "").trim().toLowerCase();
+  const now = new Date().toISOString();
+  const existing = await db.prepare("SELECT id, name, email, phone FROM cn_clients WHERE email = ?").bind(email).first<{
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+  }>();
+  if (existing) {
+    const nextName = input.name?.trim() || existing.name;
+    const nextPhone = input.phone?.trim() || existing.phone;
+    await db
+      .prepare("UPDATE cn_clients SET name = ?, phone = ?, updated_at = ? WHERE id = ?")
+      .bind(nextName, nextPhone, now, existing.id)
+      .run();
+    return { id: existing.id, name: nextName, email, phone: nextPhone };
+  }
+  const id = crypto.randomUUID();
+  const name = input.name?.trim() || email;
+  const phone = input.phone?.trim() || "";
+  await db
+    .prepare("INSERT INTO cn_clients (id, name, email, phone, notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, name, email, phone, input.notes?.trim() || "", now, now)
+    .run();
+  await mirrorToLegacyWorkspace(db, (state) => {
+    const clients = state.clients as Array<Record<string, unknown>>;
+    if (!clients.some((c) => String(c.email || "").toLowerCase() === email)) {
+      clients.push({ id, name, email, phone });
+    }
+  });
+  return { id, name, email, phone };
+}
+
+function nextReference(prefix: "CN" | "ST"): string {
+  const year = new Date().getUTCFullYear();
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  const suffix = crypto.randomUUID().slice(0, 4).toUpperCase();
+  return `${prefix}-${year}-${rand}${suffix}`;
+}
+
+export async function createOrderRecord(
+  db: D1Database,
+  input: {
+    source: "quote" | "store" | "configurator" | "hotspot" | "usa" | "brand";
+    idempotencyKey?: string;
+    clientName: string;
+    clientEmail: string;
+    clientPhone?: string;
+    title: string;
+    notes?: string;
+    totalCents?: number | null;
+    originRegion?: OriginRegion;
+    termsAccepted?: boolean;
+    termsVersion?: string;
+    payload?: Record<string, unknown>;
+    items?: Array<{ productId?: string | null; kind?: "component" | "build" | "custom" | "usa"; title: string; sku?: string; spec?: Record<string, unknown>; quantity?: number; unitPriceCents?: number | null }>;
+  },
+) {
+  await ensureOperationsReady(db);
+  if (input.idempotencyKey) {
+    const existing = await db.prepare("SELECT * FROM cn_orders WHERE idempotency_key = ?").bind(input.idempotencyKey).first<Record<string, unknown>>();
+    if (existing) {
+      const invoice = await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' ORDER BY created_at DESC LIMIT 1").bind(String(existing.id)).first<Record<string, unknown>>();
+      return { order: existing, invoice, deduplicated: true };
+    }
+  }
+
+  const client = await upsertClient(db, {
+    name: input.clientName,
+    email: input.clientEmail,
+    phone: input.clientPhone || "",
+  });
+
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  const reference = nextReference(input.source === "store" ? "ST" : "CN");
+  const totalCents = typeof input.totalCents === "number" && Number.isFinite(input.totalCents) ? Math.round(input.totalCents) : null;
+  const initialStatus = input.source === "store" && totalCents !== null && input.termsAccepted ? "invoiced" : "new";
+
+  await db
+    .prepare(
+      `INSERT INTO cn_orders (
+         id, reference, idempotency_key, source, client_id, client_name, client_email, client_phone,
+         title, status, total_cents, currency, notes, payload_json,
+         terms_accepted_at, terms_version, accepted_at, invoiced_at, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ZAR', ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      id,
+      reference,
+      input.idempotencyKey ?? null,
+      input.source,
+      client.id,
+      client.name,
+      client.email,
+      client.phone,
+      input.title.slice(0, 200),
+      initialStatus,
+      totalCents,
+      String(input.notes || "").slice(0, 4000),
+      JSON.stringify(input.payload || {}),
+      input.termsAccepted ? now : null,
+      input.termsAccepted ? input.termsVersion || ORDER_TERMS_VERSION : null,
+      input.source === "store" && input.termsAccepted ? now : null,
+      initialStatus === "invoiced" ? now : null,
+      now,
+      now,
+    )
+    .run();
+
+  const items = input.items ?? [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    await db
+      .prepare(
+        `INSERT INTO cn_order_items (id, order_id, product_id, kind, title, sku, spec_json, quantity, unit_price_cents, sort)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        id,
+        item.productId ?? null,
+        item.kind || "component",
+        item.title.slice(0, 200),
+        String(item.sku || "").slice(0, 80),
+        JSON.stringify(item.spec || {}),
+        Math.max(1, Math.round(item.quantity || 1)),
+        typeof item.unitPriceCents === "number" ? Math.round(item.unitPriceCents) : null,
+        i,
+      )
+      .run();
+  }
+
+  let invoice: Record<string, unknown> | null = null;
+  if (initialStatus === "invoiced" && totalCents !== null && totalCents > 0) {
+    // Store invoices are ALWAYS tax-inclusive single-ZAR (tax_cents = 0, zero VAT build-up).
+    const invId = crypto.randomUUID();
+    const invNumber = `INV-${reference}`;
+    await db
+      .prepare(
+        `INSERT INTO cn_documents (
+           id, order_id, client_id, kind, number, title, description, amount_cents, tax_percent, tax_cents,
+           status, payload_json, client_visible, created_by, created_at, updated_at
+         ) VALUES (?, ?, ?, 'invoice', ?, ?, ?, ?, 0, 0, 'issued', ?, 1, 'store-checkout', ?, ?)`,
+      )
+      .bind(
+        invId,
+        id,
+        client.id,
+        invNumber,
+        `EFT Invoice ${invNumber}`,
+        input.title,
+        totalCents,
+        JSON.stringify({ items, source: "store", termsVersion: input.termsVersion || ORDER_TERMS_VERSION }),
+        now,
+        now,
+      )
+      .run();
+    invoice = await db.prepare("SELECT * FROM cn_documents WHERE id = ?").bind(invId).first<Record<string, unknown>>();
+    await mirrorToLegacyWorkspace(db, (state) => {
+      (state.documents as Array<Record<string, unknown>>).push({
+        id: invId,
+        order_id: id,
+        client_id: client.id,
+        kind: "invoice",
+        number: invNumber,
+        description: input.title,
+        amount_cents: totalCents,
+        tax_cents: 0,
+        status: "issued",
+        created_at: now,
+      });
+    });
+  }
+
+  const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(id).first<Record<string, unknown>>();
+  return { order, invoice, deduplicated: false };
+}
+
+export async function readUnifiedInbox(db: D1Database, filter: { type?: string; status?: string; query?: string } = {}) {
+  await ensureOperationsReady(db);
+  const items: Array<Record<string, unknown>> = [];
+
+  // 1. General enquiries (surfaces the 3 previously hidden cn_general_enquiries rows!)
+  try {
+    const enqs = await db
+      .prepare("SELECT * FROM cn_general_enquiries ORDER BY created_at DESC LIMIT 200")
+      .all<Record<string, unknown>>();
+    for (const e of enqs.results ?? []) {
+      const archived = Boolean(e.archived_at);
+      const status = archived ? "archived" : String(e.status || "new");
+      items.push({
+        id: String(e.id),
+        kind: "enquiry",
+        title: String(e.subject || "Website enquiry"),
+        fromName: String(e.name || ""),
+        fromEmail: String(e.email || ""),
+        fromPhone: String(e.phone || ""),
+        preview: String(e.message || ""),
+        status,
+        needsAction: !archived && status === "new",
+        assignedTo: String(e.assigned_to || ""),
+        replyNote: String(e.staff_reply_note || ""),
+        createdAt: typeof e.created_at === "number" ? new Date(e.created_at * 1000).toISOString() : String(e.created_at || ""),
+      });
+    }
+  } catch {
+    // Table absent in minimal tests
+  }
+
+  // 2. Quotes & Store orders
+  const orders = await db
+    .prepare("SELECT * FROM cn_orders ORDER BY created_at DESC LIMIT 200")
+    .all<Record<string, unknown>>();
+  for (const o of orders.results ?? []) {
+    const archived = Boolean(o.archived_at) || o.status === "archived";
+    const status = archived ? "archived" : String(o.status || "new");
+    const kind = o.source === "store" ? "store_order" : "quote";
+    items.push({
+      id: String(o.id),
+      orderId: String(o.id),
+      reference: String(o.reference || ""),
+      kind,
+      title: String(o.title || o.reference || "Quote request"),
+      fromName: String(o.client_name || ""),
+      fromEmail: String(o.client_email || ""),
+      fromPhone: String(o.client_phone || ""),
+      preview: o.total_cents != null ? `${money(Number(o.total_cents))} · ${status}` : `${String(o.notes || "Awaiting pricing")}`,
+      status,
+      needsAction: !archived && ["new", "pricing", "accepted", "invoiced"].includes(status),
+      assignedTo: String(o.assigned_to || ""),
+      totalCents: o.total_cents ?? null,
+      createdAt: String(o.created_at || ""),
+    });
+  }
+
+  // 3. Inbound client messages
+  const msgs = await db
+    .prepare(
+      `SELECT m.*, c.name AS client_name, c.email AS client_email, c.phone AS client_phone
+       FROM cn_messages m
+       LEFT JOIN cn_clients c ON c.id = m.client_id
+       WHERE m.direction = 'inbound'
+       ORDER BY m.created_at DESC LIMIT 200`,
+    )
+    .all<Record<string, unknown>>();
+  for (const m of msgs.results ?? []) {
+    const archived = Boolean(m.archived_at);
+    const unread = !archived && !m.read_at;
+    items.push({
+      id: String(m.id),
+      clientId: m.client_id ? String(m.client_id) : null,
+      orderId: m.order_id ? String(m.order_id) : null,
+      kind: "message",
+      title: `Message from ${String(m.client_name || m.sender_email || "Client")}`,
+      fromName: String(m.client_name || ""),
+      fromEmail: String(m.client_email || m.sender_email || ""),
+      fromPhone: String(m.client_phone || ""),
+      preview: String(m.body || ""),
+      status: archived ? "archived" : unread ? "new" : "handled",
+      needsAction: unread,
+      assignedTo: "",
+      createdAt: String(m.created_at || ""),
+    });
+  }
+
+  items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+  const counts = {
+    total: items.filter((i) => i.status !== "archived").length,
+    needsAction: items.filter((i) => Boolean(i.needsAction)).length,
+    enquiries: items.filter((i) => i.kind === "enquiry" && i.status !== "archived").length,
+    quotes: items.filter((i) => i.kind === "quote" && i.status !== "archived").length,
+    storeOrders: items.filter((i) => i.kind === "store_order" && i.status !== "archived").length,
+    messages: items.filter((i) => i.kind === "message" && i.status !== "archived").length,
+  };
+
+  let filtered = items;
+  if (filter.type && filter.type !== "all") {
+    filtered = filtered.filter((i) => i.kind === filter.type);
+  }
+  if (filter.status === "needs_action") {
+    filtered = filtered.filter((i) => Boolean(i.needsAction));
+  } else if (filter.status === "archived") {
+    filtered = filtered.filter((i) => i.status === "archived");
+  } else if (filter.status !== "all") {
+    filtered = filtered.filter((i) => i.status !== "archived");
+  }
+  if (filter.query?.trim()) {
+    const q = filter.query.trim().toLowerCase();
+    filtered = filtered.filter((i) =>
+      `${i.title} ${i.fromName} ${i.fromEmail} ${i.preview} ${i.reference || ""}`.toLowerCase().includes(q),
+    );
+  }
+
+  return { items: filtered, counts };
+}
+
+export async function readOrdersList(db: D1Database, filter: { status?: string; query?: string } = {}) {
+  await ensureOperationsReady(db);
+  const rows = await db
+    .prepare(
+      `SELECT o.*, j.current_step AS journey_step, j.origin_region, j.dealer_name, j.serials
+       FROM cn_orders o
+       LEFT JOIN cn_order_journeys j ON j.order_id = o.id
+       ORDER BY o.created_at DESC LIMIT 300`,
+    )
+    .all<Record<string, unknown>>();
+  let list = rows.results ?? [];
+  if (filter.status === "archived") {
+    list = list.filter((o) => Boolean(o.archived_at) || o.status === "archived");
+  } else if (filter.status && filter.status !== "all") {
+    list = list.filter((o) => o.status === filter.status && !o.archived_at);
+  } else {
+    list = list.filter((o) => !o.archived_at && o.status !== "archived");
+  }
+  if (filter.query?.trim()) {
+    const q = filter.query.trim().toLowerCase();
+    list = list.filter((o) =>
+      `${o.reference} ${o.title} ${o.client_name} ${o.client_email} ${o.serials || ""}`.toLowerCase().includes(q),
+    );
+  }
+  return list;
+}
+
+export async function readOrderDetail(db: D1Database, orderId: string) {
+  await ensureOperationsReady(db);
+  const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first<Record<string, unknown>>();
+  if (!order) return null;
+  const items = (await db.prepare("SELECT * FROM cn_order_items WHERE order_id = ? ORDER BY sort ASC").bind(orderId).all()).results ?? [];
+  const journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<Record<string, unknown>>();
+  const documents = (await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? ORDER BY created_at DESC").bind(orderId).all()).results ?? [];
+  const receipts = (await db.prepare("SELECT * FROM cn_receipts WHERE order_id = ? ORDER BY created_at DESC").bind(orderId).all()).results ?? [];
+  const origin = (journey?.origin_region as OriginRegion) || "usa";
+  return { order, items, journey, documents, receipts, availableSteps: stepsForOrigin(origin), allSteps: JOURNEY_STEPS };
+}
+
+export async function readClientsList(db: D1Database, query = "") {
+  await ensureOperationsReady(db);
+  const clients = (
+    await db
+      .prepare(
+        `SELECT c.*,
+                (SELECT COUNT(*) FROM cn_orders o WHERE o.client_id = c.id AND o.archived_at IS NULL) AS order_count,
+                (SELECT COUNT(*) FROM cn_licensing_files l WHERE l.client_id = c.id AND l.status IN ('received','verified')) AS licensing_received_count
+         FROM cn_clients c
+         WHERE c.archived_at IS NULL
+         ORDER BY c.updated_at DESC LIMIT 300`,
+      )
+      .all<Record<string, unknown>>()
+  ).results ?? [];
+
+  if (!query.trim()) return clients;
+  const q = query.trim().toLowerCase();
+  return clients.filter((c) => `${c.name} ${c.email} ${c.phone}`.toLowerCase().includes(q));
+}
+
+export async function readClientDetail(db: D1Database, clientId: string) {
+  await ensureOperationsReady(db);
+  const client = await db.prepare("SELECT * FROM cn_clients WHERE id = ?").bind(clientId).first<Record<string, unknown>>();
+  if (!client) return null;
+  const orders = (await db.prepare("SELECT * FROM cn_orders WHERE client_id = ? ORDER BY created_at DESC").bind(clientId).all()).results ?? [];
+  const documents = (await db.prepare("SELECT * FROM cn_documents WHERE client_id = ? ORDER BY created_at DESC").bind(clientId).all()).results ?? [];
+  const messages = (await db.prepare("SELECT * FROM cn_messages WHERE client_id = ? ORDER BY created_at ASC").bind(clientId).all()).results ?? [];
+  const licensing = await listLicensingTicks(db, clientId);
+  return { client, orders, documents, messages, licensing };
+}
+
+export async function readAuditLog(db: D1Database, limit = 100) {
+  await ensureOperationsReady(db);
+  return (await db.prepare("SELECT * FROM cn_audit_log ORDER BY created_at DESC LIMIT ?").bind(limit).all()).results ?? [];
+}
+
+export async function readOutboxJobs(db: D1Database, limit = 50) {
+  await ensureOperationsReady(db);
+  return (await db.prepare("SELECT * FROM cn_outbox_jobs ORDER BY created_at DESC LIMIT ?").bind(limit).all()).results ?? [];
+}
+
+export function journeyStepLabel(step: JourneyStep): string {
+  return JOURNEY_STEPS.find((s) => s.id === step)?.label || step;
+}

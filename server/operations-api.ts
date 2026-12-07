@@ -1,0 +1,670 @@
+/**
+ * Unified `/api/operations/*` REST endpoints for the 6-screen Operations back office.
+ *
+ * Security & UX guarantees:
+ * - Every endpoint requires an authenticated staff actor (`401` otherwise).
+ * - Licensing file downloads & purges are strictly restricted to `secure@customnation.co.za`.
+ * - Every error is mapped to calm, plain-English staff copy; technical details go to structured server logs only.
+ */
+import {
+  buildWhatsAppLink,
+  createOrderRecord,
+  ensureOperationsReady,
+  journeyStepLabel,
+  logAudit,
+  readAuditLog,
+  readClientDetail,
+  readClientsList,
+  readOrderDetail,
+  readOrdersList,
+  readOperationsSettings,
+  readOutboxJobs,
+  readUnifiedInbox,
+  saveOperationsSettings,
+  upsertClient,
+  type StaffActor,
+} from "./operations-store.ts";
+import {
+  downloadLicensingFile,
+  isLicensingVaultOwner,
+  purgeLicensingFilesOnIssue,
+  VaultError,
+} from "./licensing-vault.ts";
+import { JOURNEY_STEPS, migrateWorkspaceToRelational, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
+import { mailConfigured, sendMail } from "./mailer.ts";
+import { sendWhatsAppQuoteReady, whatsappConfigured, whatsappQuoteConfigured } from "./whatsapp.ts";
+import { postQuotesSlack, slackQuotesConfigured } from "./slack.ts";
+import { turnstileSiteKey } from "./turnstile.ts";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms.ts";
+import { money } from "../src/lib/workspace.ts";
+
+class OpsError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "OpsError";
+    this.status = status;
+  }
+}
+
+const json = (status: number, body: unknown) =>
+  Response.json(body, {
+    status,
+    headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
+  });
+
+async function readJson(request: Request): Promise<Record<string, unknown>> {
+  const raw = await request.text();
+  if (raw.length > 100_000) throw new OpsError(413, "That request is too large. Please trim the note and try again.");
+  try {
+    const parsed = JSON.parse(raw || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    throw new OpsError(400, "We could not read that submission. Please refresh and try again.");
+  }
+}
+
+function logServerError(context: string, err: unknown) {
+  console.error(
+    JSON.stringify({
+      level: "error",
+      scope: "operations-api",
+      context,
+      message: err instanceof Error ? err.message : String(err),
+    }),
+  );
+}
+
+export async function handleOperationsApi(
+  path: string,
+  request: Request,
+  staff: StaffActor | null,
+  db: D1Database,
+  envObj: Record<string, unknown> = {},
+): Promise<Response | null> {
+  if (!path.startsWith("/api/operations")) return null;
+  if (!staff) return json(401, { error: "Please sign in to Operations to continue." });
+
+  try {
+    await ensureOperationsReady(db);
+    const url = new URL(request.url);
+
+    // 1. INBOX
+    if (path === "/api/operations/inbox") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const data = await readUnifiedInbox(db, {
+        type: url.searchParams.get("type") || "all",
+        status: url.searchParams.get("status") || "open",
+        query: url.searchParams.get("q") || "",
+      });
+      return json(200, { ...data, actor: staff, isVaultOwner: isLicensingVaultOwner(staff.email) });
+    }
+
+    if (path === "/api/operations/inbox/action") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      const body = await readJson(request);
+      const action = String(body.action || "");
+      const kind = String(body.kind || "");
+      const id = String(body.id || "");
+      if (!id) throw new OpsError(400, "Choose an item first.");
+      const now = new Date().toISOString();
+      const nowSec = Math.floor(Date.now() / 1000);
+
+      if (kind === "enquiry") {
+        if (action === "assign") {
+          await db
+            .prepare("UPDATE cn_general_enquiries SET assigned_to = ?, status = 'in_progress', updated_at = ? WHERE id = ?")
+            .bind(String(body.assignedTo || "").trim().slice(0, 120), nowSec, id)
+            .run();
+        } else if (action === "archive") {
+          await db
+            .prepare("UPDATE cn_general_enquiries SET archived_at = ?, status = 'closed', updated_at = ? WHERE id = ?")
+            .bind(now, nowSec, id)
+            .run();
+        } else if (action === "restore") {
+          await db
+            .prepare("UPDATE cn_general_enquiries SET archived_at = NULL, status = 'in_progress', updated_at = ? WHERE id = ?")
+            .bind(nowSec, id)
+            .run();
+        } else if (action === "reply") {
+          const replyText = String(body.reply || "").trim().slice(0, 4000);
+          if (!replyText) throw new OpsError(400, "Write a reply first.");
+          const enq = await db.prepare("SELECT name, email, subject FROM cn_general_enquiries WHERE id = ?").bind(id).first<{
+            name: string;
+            email: string;
+            subject: string;
+          }>();
+          if (!enq) throw new OpsError(404, "Enquiry not found.");
+          if (enq.email && mailConfigured()) {
+            await sendMail({
+              to: enq.email,
+              subject: `Re: ${enq.subject || "Your Custom Nation enquiry"}`,
+              text: `Hi ${enq.name || "there"},\n\n${replyText}\n\nRegards,\n${staff.name}\nCustom Nation\nsales@customnation.co.za`,
+            }).catch(() => null);
+          }
+          await db
+            .prepare("UPDATE cn_general_enquiries SET status = 'closed', staff_reply_note = ?, updated_at = ? WHERE id = ?")
+            .bind(replyText, nowSec, id)
+            .run();
+        }
+        await logAudit(db, staff, "enquiry", id, action, `Inbox enquiry ${action}`);
+        return json(200, { ok: true });
+      }
+
+      if (kind === "quote" || kind === "store_order") {
+        if (action === "assign") {
+          await db
+            .prepare("UPDATE cn_orders SET assigned_to = ?, updated_at = ? WHERE id = ?")
+            .bind(String(body.assignedTo || "").trim().slice(0, 120), now, id)
+            .run();
+        } else if (action === "archive") {
+          await db
+            .prepare("UPDATE cn_orders SET archived_at = ?, status = 'archived', updated_at = ? WHERE id = ?")
+            .bind(now, now, id)
+            .run();
+        } else if (action === "restore") {
+          await db
+            .prepare("UPDATE cn_orders SET archived_at = NULL, status = 'new', updated_at = ? WHERE id = ?")
+            .bind(now, id)
+            .run();
+        }
+        await logAudit(db, staff, "order", id, action, `Inbox order ${action}`);
+        return json(200, { ok: true });
+      }
+
+      if (kind === "message") {
+        if (action === "mark-read") {
+          await db.prepare("UPDATE cn_messages SET read_at = ? WHERE id = ?").bind(now, id).run();
+        } else if (action === "archive") {
+          await db.prepare("UPDATE cn_messages SET archived_at = ?, read_at = COALESCE(read_at, ?) WHERE id = ?").bind(now, now, id).run();
+        } else if (action === "reply") {
+          const replyText = String(body.reply || "").trim().slice(0, 4000);
+          if (!replyText) throw new OpsError(400, "Write a reply first.");
+          const orig = await db.prepare("SELECT client_id, order_id FROM cn_messages WHERE id = ?").bind(id).first<{ client_id: string | null; order_id: string | null }>();
+          if (!orig?.client_id) throw new OpsError(404, "Message client not found.");
+          await db
+            .prepare(
+              `INSERT INTO cn_messages (id, client_id, order_id, direction, channel, sender_email, body, read_at, created_at)
+               VALUES (?, ?, ?, 'outbound', 'portal', ?, ?, ?, ?)`,
+            )
+            .bind(crypto.randomUUID(), orig.client_id, orig.order_id, staff.email, replyText, now, now)
+            .run();
+          await db.prepare("UPDATE cn_messages SET read_at = ? WHERE id = ?").bind(now, id).run();
+          const client = await db.prepare("SELECT name, email FROM cn_clients WHERE id = ?").bind(orig.client_id).first<{ name: string; email: string }>();
+          if (client?.email && mailConfigured()) {
+            await sendMail({
+              to: client.email,
+              subject: "New message from Custom Nation",
+              text: `Hi ${client.name || "there"},\n\n${replyText}\n\nSign in at https://customnation.co.za/account to view your full conversation.\n\nCustom Nation`,
+            }).catch(() => null);
+          }
+        }
+        await logAudit(db, staff, "message", id, action, `Inbox message ${action}`);
+        return json(200, { ok: true });
+      }
+
+      throw new OpsError(400, "Unknown inbox item type.");
+    }
+
+    // 2. ORDERS
+    if (path === "/api/operations/orders") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const orders = await readOrdersList(db, {
+        status: url.searchParams.get("status") || "all",
+        query: url.searchParams.get("q") || "",
+      });
+      return json(200, { orders, journeySteps: JOURNEY_STEPS });
+    }
+
+    const orderMatch = path.match(/^\/api\/operations\/orders\/([A-Za-z0-9_-]{1,80})$/);
+    if (orderMatch && orderMatch[1] !== "action") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const detail = await readOrderDetail(db, orderMatch[1]);
+      if (!detail) return json(404, { error: "Order not found." });
+      return json(200, detail);
+    }
+
+    if (path === "/api/operations/orders/action") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      const body = await readJson(request);
+      const action = String(body.action || "");
+      const now = new Date().toISOString();
+
+      if (action === "create-order") {
+        const clientEmail = String(body.clientEmail || "").trim().toLowerCase();
+        if (!clientEmail) throw new OpsError(400, "Enter the client's email address.");
+        const res = await createOrderRecord(db, {
+          source: (["quote", "store", "configurator", "hotspot", "usa", "brand"].includes(String(body.source))
+            ? String(body.source)
+            : "quote") as "quote",
+          clientName: String(body.clientName || clientEmail),
+          clientEmail,
+          clientPhone: String(body.clientPhone || ""),
+          title: String(body.title || "Custom build quote"),
+          notes: String(body.notes || ""),
+          totalCents: typeof body.totalCents === "number" ? body.totalCents : null,
+          originRegion: (body.originRegion as OriginRegion) || "usa",
+          items: Array.isArray(body.items) ? (body.items as Array<{ title: string; quantity?: number; unitPriceCents?: number | null }>) : [],
+        });
+        await logAudit(db, staff, "order", String(res.order?.id || ""), "create-order", `Created order ${res.order?.reference}`);
+        return json(200, { ok: true, order: res.order, invoice: res.invoice });
+      }
+
+      const orderId = String(body.orderId || "");
+      if (!orderId) throw new OpsError(400, "Select an order first.");
+      const existing = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first<Record<string, unknown>>();
+      if (!existing) throw new OpsError(404, "Order not found.");
+
+      if (action === "send-quote") {
+        const totalCents = Math.round(Number(body.totalCents ?? existing.total_cents ?? 0));
+        if (!Number.isFinite(totalCents) || totalCents <= 0) {
+          throw new OpsError(400, "Enter a valid rand total before sending the quote.");
+        }
+        const notes = body.notes !== undefined ? String(body.notes).slice(0, 4000) : String(existing.notes || "");
+        await db
+          .prepare("UPDATE cn_orders SET total_cents = ?, notes = ?, status = 'quoted', quoted_at = ?, updated_at = ? WHERE id = ?")
+          .bind(totalCents, notes, now, now, orderId)
+          .run();
+
+        const docId = crypto.randomUUID();
+        const qtNum = `QT-${String(existing.reference)}`;
+        await db
+          .prepare(
+            `INSERT INTO cn_documents (
+               id, order_id, client_id, kind, number, title, description, amount_cents, tax_percent, tax_cents,
+               status, client_visible, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, 'quote', ?, ?, ?, ?, 0, 0, 'issued', 1, ?, ?, ?)`,
+          )
+          .bind(docId, orderId, existing.client_id ?? null, qtNum, `Quotation ${qtNum}`, String(existing.title || ""), totalCents, staff.email, now, now)
+          .run();
+
+        // Notify client via Cloudflare Email Sending (sales@customnation.co.za) + WhatsApp cn_quote_ready + Slack
+        if (existing.client_email && mailConfigured()) {
+          await sendMail({
+            to: String(existing.client_email),
+            subject: `Your Custom Nation quote is ready (${qtNum})`,
+            text: `Hi ${String(existing.client_name || "there")},\n\nYour quotation ${qtNum} for ${String(existing.title)} is ready in your client space: ${money(totalCents)}.\n\nSign in at https://customnation.co.za/account to review the terms and accept.\n\nCustom Nation\nsales@customnation.co.za`,
+          }).catch(() => null);
+        }
+        if (existing.client_phone && whatsappQuoteConfigured()) {
+          const digits = String(existing.client_phone).replace(/\D/g, "").replace(/^0/, "27");
+          await sendWhatsAppQuoteReady(digits, String(existing.client_name || "").split(/\s+/)[0] || "there", String(existing.reference)).catch(() => null);
+        }
+        if (slackQuotesConfigured()) {
+          await postQuotesSlack(`Quote priced & sent: ${String(existing.reference)}`, [
+            `Client: ${String(existing.client_name)} (${String(existing.client_email)})`,
+            `Total: ${money(totalCents)} · By ${staff.name}`,
+          ]).catch(() => null);
+        }
+
+        await logAudit(db, staff, "order", orderId, "send-quote", `Sent quote ${qtNum} (${money(totalCents)})`);
+        const updated = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+        return json(200, { ok: true, order: updated, quoteDocumentId: docId });
+      }
+
+      if (action === "accept-quote" || action === "create-invoice") {
+        if (action === "accept-quote" && body.termsAccepted !== true) {
+          throw new OpsError(400, "The client must acknowledge the Order & Import Terms before confirming.");
+        }
+        const totalCents = Math.round(Number(body.totalCents ?? existing.total_cents ?? 0));
+        if (!Number.isFinite(totalCents) || totalCents <= 0) {
+          throw new OpsError(400, "Set a price on this order before raising an EFT invoice.");
+        }
+        const settings = await readOperationsSettings(db);
+        const taxPct = existing.source === "store" ? 0 : Math.max(0, Number(settings.automation.invoiceTaxPercent || 0));
+        const taxCents = Math.round((totalCents * taxPct) / 100);
+        const dueDays = Math.max(0, Math.round(Number(settings.automation.invoiceDueDays || 0)));
+        const dueDate = dueDays > 0 ? new Date(Date.now() + dueDays * 86_400_000).toISOString().slice(0, 10) : null;
+        const invId = crypto.randomUUID();
+        const invNum = `INV-${String(existing.reference)}`;
+
+        await db
+          .prepare(
+            `INSERT INTO cn_documents (
+               id, order_id, client_id, kind, number, title, description, amount_cents, tax_percent, tax_cents,
+               due_date, status, client_visible, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, 'invoice', ?, ?, ?, ?, ?, ?, ?, 'issued', 1, ?, ?, ?)`,
+          )
+          .bind(
+            invId,
+            orderId,
+            existing.client_id ?? null,
+            invNum,
+            `EFT Invoice ${invNum}`,
+            String(existing.title || ""),
+            totalCents,
+            taxPct,
+            taxCents,
+            dueDate,
+            staff.email,
+            now,
+            now,
+          )
+          .run();
+
+        await db
+          .prepare(
+            `UPDATE cn_orders
+             SET status = 'invoiced',
+                 accepted_at = COALESCE(accepted_at, ?),
+                 terms_accepted_at = COALESCE(terms_accepted_at, ?),
+                 terms_version = COALESCE(terms_version, ?),
+                 invoiced_at = ?,
+                 updated_at = ?
+             WHERE id = ?`,
+          )
+          .bind(now, now, String(body.termsVersion || ORDER_TERMS_VERSION), now, now, orderId)
+          .run();
+
+        if (existing.client_email && mailConfigured()) {
+          const eftLines = settings.eft.accountNumber
+            ? [
+                "",
+                "EFT Banking Details:",
+                `Bank: ${settings.eft.bankName}`,
+                `Account Name: ${settings.eft.accountName}`,
+                `Account Number: ${settings.eft.accountNumber}`,
+                `Branch Code: ${settings.eft.branchCode}`,
+                `Reference: ${invNum}`,
+              ]
+            : ["", `Use reference ${invNum} when making your EFT transfer.`];
+          await sendMail({
+            to: String(existing.client_email),
+            subject: `Custom Nation EFT Invoice ${invNum}`,
+            text: [
+              `Hi ${String(existing.client_name || "there")},`,
+              "",
+              `Your EFT invoice ${invNum} for ${String(existing.title)} is ready: ${money(totalCents + taxCents)}.`,
+              ...eftLines,
+              "",
+              "View your invoice anytime at https://customnation.co.za/account",
+              "Custom Nation · sales@customnation.co.za",
+            ].join("\n"),
+          }).catch(() => null);
+        }
+
+        await logAudit(db, staff, "order", orderId, action, `Issued EFT invoice ${invNum}`);
+        const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+        const invoice = await db.prepare("SELECT * FROM cn_documents WHERE id = ?").bind(invId).first();
+        return json(200, { ok: true, order, invoice });
+      }
+
+      if (action === "mark-paid") {
+        const docId = String(body.documentId || "");
+        const doc = docId
+          ? await db.prepare("SELECT * FROM cn_documents WHERE id = ?").bind(docId).first<Record<string, unknown>>()
+          : await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' ORDER BY created_at DESC LIMIT 1").bind(orderId).first<Record<string, unknown>>();
+        if (!doc) throw new OpsError(400, "Create an EFT invoice before marking this order paid.");
+        const amountCents = Math.round(Number(body.amountCents ?? Number(doc.amount_cents || 0) + Number(doc.tax_cents || 0)));
+        const receiptId = crypto.randomUUID();
+        await db
+          .prepare("INSERT INTO cn_receipts (id, document_id, order_id, amount_cents, reference, recorded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .bind(receiptId, String(doc.id), orderId, amountCents, String(body.reference || doc.number || ""), staff.email, now)
+          .run();
+        await db.prepare("UPDATE cn_documents SET status = 'paid', updated_at = ? WHERE id = ?").bind(now, String(doc.id)).run();
+        await db.prepare("UPDATE cn_orders SET status = 'paid', paid_at = ?, updated_at = ? WHERE id = ?").bind(now, now, orderId).run();
+
+        // Automatically open journey if none exists yet
+        let journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<Record<string, unknown>>();
+        if (!journey) {
+          const jId = crypto.randomUUID();
+          const origin: OriginRegion = (body.originRegion as OriginRegion) || "usa";
+          await db
+            .prepare(
+              `INSERT INTO cn_order_journeys (id, order_id, client_id, title, origin_region, current_step, checks_json, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, 'ordered', '[]', ?, ?)`,
+            )
+            .bind(jId, orderId, existing.client_id ?? null, String(existing.title || ""), origin, now, now)
+            .run();
+          journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE id = ?").bind(jId).first<Record<string, unknown>>();
+        }
+        await logAudit(db, staff, "order", orderId, "mark-paid", `Marked paid (${money(amountCents)})`);
+        const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+        return json(200, { ok: true, order, journey, receiptId });
+      }
+
+      if (action === "update-journey") {
+        const currentStep = String(body.currentStep || "ordered") as JourneyStep;
+        if (!JOURNEY_STEPS.some((s) => s.id === currentStep)) throw new OpsError(400, "Choose a valid journey step.");
+        const originRegion: OriginRegion = (["usa", "europe", "nz", "local"].includes(String(body.originRegion))
+          ? String(body.originRegion)
+          : "usa") as OriginRegion;
+        const dealerName = String(body.dealerName || "").slice(0, 160);
+        const serials = String(body.serials || "").slice(0, 240);
+        const note = String(body.note || "").slice(0, 1000);
+        const existingJourney = await db.prepare("SELECT id FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<{ id: string }>();
+
+        if (existingJourney) {
+          await db
+            .prepare(
+              `UPDATE cn_order_journeys
+               SET origin_region = ?, current_step = ?, dealer_name = ?, serials = ?, note = ?, updated_at = ?
+               WHERE id = ?`,
+            )
+            .bind(originRegion, currentStep, dealerName, serials, note, now, existingJourney.id)
+            .run();
+        } else {
+          await db
+            .prepare(
+              `INSERT INTO cn_order_journeys (id, order_id, client_id, title, origin_region, current_step, checks_json, dealer_name, serials, note, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?)`,
+            )
+            .bind(crypto.randomUUID(), orderId, existing.client_id ?? null, String(existing.title || ""), originRegion, currentStep, dealerName, serials, note, now, now)
+            .run();
+        }
+
+        const nextOrderStatus = currentStep === "collected" ? "completed" : "in_progress";
+        await db.prepare("UPDATE cn_orders SET status = ?, updated_at = ? WHERE id = ?").bind(nextOrderStatus, now, orderId).run();
+
+        const stepText = journeyStepLabel(currentStep);
+        const summaryMsg = `Hi ${String(existing.client_name || "there")}, update on your Custom Nation order ${String(existing.reference)} (${String(existing.title)}): ${stepText}.${dealerName ? ` Partner dealer: ${dealerName}.` : ""}${note ? ` ${note}` : ""} Track anytime at https://customnation.co.za/account`;
+
+        if (body.notifyEmail !== false && existing.client_email && mailConfigured()) {
+          await sendMail({
+            to: String(existing.client_email),
+            subject: `Order update (${String(existing.reference)}): ${stepText}`,
+            text: summaryMsg,
+          }).catch(() => null);
+        }
+
+        const whatsappUrl = buildWhatsAppLink(String(existing.client_phone || ""), summaryMsg);
+        await logAudit(db, staff, "order", orderId, "update-journey", `Journey moved to ${stepText}`);
+        const journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first();
+        return json(200, { ok: true, journey, whatsappUrl });
+      }
+
+      if (action === "attach-document") {
+        const title = String(body.title || "").trim().slice(0, 160);
+        if (!title) throw new OpsError(400, "Enter a document title.");
+        const kind = ["quote", "invoice", "delivery-note", "saps-271", "other"].includes(String(body.kind))
+          ? String(body.kind)
+          : "delivery-note";
+        const docId = crypto.randomUUID();
+        const number = String(body.number || `${kind.toUpperCase()}-${String(existing.reference)}`).slice(0, 60);
+        await db
+          .prepare(
+            `INSERT INTO cn_documents (
+               id, order_id, client_id, kind, number, title, description, file_media_id,
+               amount_cents, tax_percent, tax_cents, status, client_visible, created_by, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 'issued', ?, ?, ?, ?)`,
+          )
+          .bind(
+            docId,
+            orderId,
+            existing.client_id ?? null,
+            kind,
+            number,
+            title,
+            String(body.description || "").slice(0, 1000),
+            body.fileMediaId ? String(body.fileMediaId) : null,
+            body.clientVisible === false ? 0 : 1,
+            staff.email,
+            now,
+            now,
+          )
+          .run();
+        await logAudit(db, staff, "order", orderId, "attach-document", `Attached ${title} (${kind})`);
+        return json(200, { ok: true, documentId: docId });
+      }
+
+      if (action === "archive") {
+        await db.prepare("UPDATE cn_orders SET archived_at = ?, status = 'archived', updated_at = ? WHERE id = ?").bind(now, now, orderId).run();
+        await logAudit(db, staff, "order", orderId, "archive", `Archived order ${existing.reference}`);
+        return json(200, { ok: true });
+      }
+
+      throw new OpsError(400, "Unknown order action.");
+    }
+
+    // 3. CLIENTS & LICENSING VAULT
+    if (path === "/api/operations/clients") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const clients = await readClientsList(db, url.searchParams.get("q") || "");
+      return json(200, { clients, isVaultOwner: isLicensingVaultOwner(staff.email) });
+    }
+
+    const clientMatch = path.match(/^\/api\/operations\/clients\/([A-Za-z0-9_-]{1,80})$/);
+    if (clientMatch && clientMatch[1] !== "action") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const detail = await readClientDetail(db, clientMatch[1]);
+      if (!detail) return json(404, { error: "Client not found." });
+      return json(200, { ...detail, isVaultOwner: isLicensingVaultOwner(staff.email) });
+    }
+
+    if (path === "/api/operations/clients/action") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      const body = await readJson(request);
+      const action = String(body.action || "");
+      const now = new Date().toISOString();
+      if (action === "save-client") {
+        const client = await upsertClient(db, {
+          name: String(body.name || ""),
+          email: String(body.email || ""),
+          phone: String(body.phone || ""),
+          notes: String(body.notes || ""),
+        });
+        await logAudit(db, staff, "client", client.id, "save-client", `Saved client ${client.email}`);
+        return json(200, { ok: true, client });
+      }
+      if (action === "verify-licensing") {
+        const fileId = String(body.fileId || "");
+        await db
+          .prepare("UPDATE cn_licensing_files SET status = 'verified', verified_by = ?, verified_at = ? WHERE id = ?")
+          .bind(staff.email, now, fileId)
+          .run();
+        await logAudit(db, staff, "licensing", fileId, "verify-licensing", "Verified licensing paperwork tick");
+        return json(200, { ok: true });
+      }
+      if (action === "purge-licensing") {
+        const clientId = String(body.clientId || "");
+        const res = await purgeLicensingFilesOnIssue(db, clientId, staff.email);
+        return json(200, { ok: true, ...res });
+      }
+      throw new OpsError(400, "Unknown client action.");
+    }
+
+    const licDownload = path.match(/^\/api\/operations\/licensing\/([A-Za-z0-9_-]{1,80})\/download$/);
+    if (licDownload) {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const file = await downloadLicensingFile(db, envObj as { LICENSING_VAULT_KEY?: string; AUTH_SECRET?: string }, licDownload[1], staff.email);
+      return new Response(file.bytes, {
+        status: 200,
+        headers: {
+          "content-type": file.contentType,
+          "content-disposition": `attachment; filename="${file.originalName.replace(/"/g, "")}"`,
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
+
+    // 4. SETTINGS, HEALTH CHECKS & AUDIT LOG
+    if (path === "/api/operations/settings") {
+      if (request.method === "GET") {
+        const settings = await readOperationsSettings(db);
+        const outbox = await readOutboxJobs(db);
+        const staffEmails = String(envObj.CUSTOM_NATION_ADMIN_EMAILS || "")
+          .split(",")
+          .map((e) => e.trim().toLowerCase())
+          .filter(Boolean);
+        return json(200, { settings, outbox, staffEmails, isVaultOwner: isLicensingVaultOwner(staff.email) });
+      }
+      if (request.method === "POST") {
+        const body = await readJson(request);
+        const settings = await saveOperationsSettings(db, staff, body as Partial<Awaited<ReturnType<typeof readOperationsSettings>>>);
+        return json(200, { ok: true, settings });
+      }
+      return json(405, { error: "Method not allowed." });
+    }
+
+    if (path === "/api/operations/health-check") {
+      if (request.method !== "POST" && request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const parity = await migrateWorkspaceToRelational(db).catch(() => null);
+      const rigKey = Boolean(String(envObj.RIG_PUBLIC_KEY || "rk_pub_customnation").trim());
+      const fdKey = Boolean(String(envObj.FIREARM_DISTRIBUTORS_API_KEY || envObj.FD_API_KEY || "").trim());
+      const checks = [
+        {
+          id: "d1",
+          label: "Database & Migration Parity",
+          status: parity?.parityOk ? "working" : "error",
+          detail: parity
+            ? `Relational tables ready (${parity.counts.clients.after} clients, ${parity.counts.orders.after} orders, ${parity.counts.enquiries} enquiries).`
+            : "Could not verify database parity.",
+        },
+        {
+          id: "email",
+          label: "Email (Cloudflare sales@ / Hostinger fallback)",
+          status: mailConfigured() ? "working" : "not_configured",
+          detail: mailConfigured() ? "Outbound mail configured as sales@customnation.co.za." : "Set EMAIL binding or Hostinger SMTP credentials.",
+        },
+        {
+          id: "whatsapp_otp",
+          label: "WhatsApp Sign-In (sign_up_otp)",
+          status: whatsappConfigured() ? "working" : "not_configured",
+          detail: whatsappConfigured() ? "Meta Cloud API token, phone ID, and OTP template configured." : "Set WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and WHATSAPP_OTP_TEMPLATE.",
+        },
+        {
+          id: "whatsapp_quote",
+          label: "WhatsApp Quote Notices (cn_quote_ready)",
+          status: whatsappQuoteConfigured() ? "working" : "not_configured",
+          detail: whatsappQuoteConfigured() ? "Quote-ready WhatsApp template is active." : "Set WHATSAPP_QUOTE_TEMPLATE to enable automatic quote-ready alerts.",
+        },
+        {
+          id: "slack",
+          label: "Slack #cn-quotes Alerts",
+          status: slackQuotesConfigured() ? "working" : "not_configured",
+          detail: slackQuotesConfigured() ? "Webhook active for #cn-quotes." : "Set CN_SLACK_QUOTES_WEBHOOK to enable Slack alerts.",
+        },
+        {
+          id: "turnstile",
+          label: "Cloudflare Turnstile Bot Check",
+          status: turnstileSiteKey() ? "working" : "not_configured",
+          detail: turnstileSiteKey() ? "Turnstile keys active on sign-in & forms." : "Waiting for Jonathan to set TURNSTILE_SITE_KEY & TURNSTILE_SECRET_KEY.",
+        },
+        {
+          id: "rig_fd",
+          label: "RIG (Tervory AI) & US Distributors Feed",
+          status: fdKey ? "working" : rigKey ? "working" : "not_configured",
+          detail: fdKey
+            ? "RIG and FirearmDistributors API keys connected."
+            : "RIG public search active; FirearmDistributors distributor key awaiting entry by Jonathan.",
+        },
+      ];
+      return json(200, { ok: true, checkedAt: new Date().toISOString(), checks, parity });
+    }
+
+    if (path === "/api/operations/audit") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const entries = await readAuditLog(db, Number(url.searchParams.get("limit") || 100));
+      return json(200, { entries });
+    }
+
+    return json(404, { error: "Operations endpoint not found." });
+  } catch (err) {
+    if (err instanceof OpsError || err instanceof VaultError) {
+      return json(err.status, { error: err.message });
+    }
+    logServerError(path, err);
+    return json(500, { error: "Something went wrong saving or loading your data. Please try again." });
+  }
+}

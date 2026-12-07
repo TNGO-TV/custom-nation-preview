@@ -531,6 +531,25 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     state.quoteRequests.unshift(quote);
     ensureClient(state, quote);
   });
+  try {
+    const { ensureOperationsReady, upsertClient } = await import("./operations-store");
+    await ensureOperationsReady(db);
+    const relClient = await upsertClient(db, { name: quote.full_name, email: quote.email, phone: quote.phone });
+    const src = String(body.source || "").includes("usa") ? "usa" : String(body.source || "").includes("hotspot") ? "hotspot" : brandTile ? "brand" : "quote";
+    const lines = quoteLines(quote);
+    const title = lines[0]?.name || quote.spec_family || "Custom quote request";
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO cn_orders (
+           id, reference, source, client_id, client_name, client_email, client_phone,
+           title, status, total_cents, currency, notes, payload_json, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', NULL, 'ZAR', ?, ?, ?, ?)`,
+      )
+      .bind(quote.id, quoteReference(quote.id), src, relClient.id, quote.full_name, quote.email.toLowerCase(), quote.phone, title.slice(0, 200), quote.message, JSON.stringify(quote), now, now)
+      .run();
+  } catch {
+    /* Non-fatal if relational tables aren't initialized in minimal legacy test fixtures. */
+  }
   await notifyStaffMail(staffQuoteEmail(quote));
   await afterResponse(postQuotesSlack(`New quote request ${quoteReference(quote.id)} from ${quote.full_name || "a client"}`, quoteSlackLines(quote)));
   try {

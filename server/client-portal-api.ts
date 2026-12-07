@@ -2,11 +2,21 @@
  * Client portal API (/api/client/*). Every read and write is scoped on the server to the
  * signed-in, email-verified client from the cn_session cookie. Nothing here takes a client id,
  * email or document owner from the browser.
+ *
+ * Upgraded (6 Dec 2026):
+ * - Merges relational cn_orders, cn_order_journeys, cn_documents, and cn_licensing_files ticks.
+ * - Adds POST /api/client/licensing/upload (AES-256-GCM encrypted at rest; tick-only back to client;
+ *   only secure@customnation.co.za can ever download files via Operations).
+ * - Returns configured EFT banking details on GET /api/client/documents/:id ONLY to the signed-in owner.
  */
+import { env } from "cloudflare:workers";
 import { sessionClient, publicClient, type ClientRecord } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { hit, RateLimitError } from "./rate-limit";
 import { notifyStaff } from "./mailer";
+import { ensureOperationsReady, readOperationsSettings, upsertClient } from "./operations-store";
+import { listLicensingTicks, uploadLicensingFile, VaultError } from "./licensing-vault";
+import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -21,6 +31,7 @@ const DOCUMENT_FIELDS = [
   "id",
   "kind",
   "number",
+  "title",
   "description",
   "amount_cents",
   "tax_cents",
@@ -28,6 +39,7 @@ const DOCUMENT_FIELDS = [
   "due_date",
   "serials",
   "quote_id",
+  "order_id",
   "created_at",
   "issued_at",
 ] as const;
@@ -86,6 +98,36 @@ class PortalError extends Error {
   }
 }
 
+async function relationalClientExtras(db: D1Database, client: ClientRecord) {
+  try {
+    await ensureOperationsReady(db);
+    const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
+    const orders = (
+      await db
+        .prepare("SELECT id, reference, source, title, status, total_cents, terms_accepted_at, terms_version, created_at, updated_at FROM cn_orders WHERE (client_id = ? OR lower(client_email) = ?) AND archived_at IS NULL ORDER BY created_at DESC")
+        .bind(relClient.id, client.email.toLowerCase())
+        .all<Row>()
+    ).results ?? [];
+    const relJourneys = (
+      await db
+        .prepare("SELECT id, order_id, title, origin_region, current_step, dealer_name, serials, note, updated_at, created_at FROM cn_order_journeys WHERE client_id = ? AND archived_at IS NULL ORDER BY updated_at DESC")
+        .bind(relClient.id)
+        .all<Row>()
+    ).results ?? [];
+    const relDocs = (
+      await db
+        .prepare("SELECT * FROM cn_documents WHERE client_id = ? AND client_visible = 1 AND archived_at IS NULL AND kind NOT IN ('purchase-order', 'usa-supplier-invoice') ORDER BY created_at DESC")
+        .bind(relClient.id)
+        .all<Row>()
+    ).results ?? [];
+    const licensing = await listLicensingTicks(db, relClient.id);
+    const settings = await readOperationsSettings(db);
+    return { relClientId: relClient.id, orders, relJourneys, relDocs, licensing, eft: settings.eft };
+  } catch {
+    return { relClientId: client.id, orders: [], relJourneys: [], relDocs: [], licensing: [], eft: null };
+  }
+}
+
 export async function handleClientPortalApi(db: D1Database, request: Request, path: string): Promise<Response | null> {
   if (path !== "/api/client" && !path.startsWith("/api/client/")) return null;
   try {
@@ -95,21 +137,75 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
 
     if (path === "/api/client/portal") {
       if (request.method !== "GET") return json(405, { error: "Method not allowed." });
-      return json(200, clientView(state, client));
+      const base = clientView(state, client);
+      const extra = await relationalClientExtras(db, client);
+      const docIds = new Set(base.documents.map((d) => d.id));
+      const mergedDocs = [
+        ...base.documents,
+        ...extra.relDocs.filter((d) => !docIds.has(d.id)).map((d) => pick(d, DOCUMENT_FIELDS)),
+      ];
+      return json(200, {
+        ...base,
+        documents: mergedDocs,
+        orders: extra.orders,
+        orderJourneys: extra.relJourneys,
+        licensing: extra.licensing,
+        termsVersion: ORDER_TERMS_VERSION,
+      });
     }
 
     const documentMatch = path.match(/^\/api\/client\/documents\/([A-Za-z0-9-]{1,80})$/);
     if (documentMatch) {
       if (request.method !== "GET") return json(405, { error: "Method not allowed." });
       const view = clientView(state, client);
-      const document = view.documents.find((row) => row.id === documentMatch[1]);
+      const extra = await relationalClientExtras(db, client);
+      const document =
+        view.documents.find((row) => row.id === documentMatch[1]) ||
+        extra.relDocs.find((row) => row.id === documentMatch[1]);
       // Same answer for "missing" and "someone else's", so ids can't be probed.
       if (!document) return json(404, { error: "Document not found." });
+      const relReceipts = (
+        await db.prepare("SELECT id, document_id, amount_cents, created_at FROM cn_receipts WHERE document_id = ?").bind(document.id).all<Row>()
+      ).results ?? [];
+      const legacyReceipts = view.receipts.filter((row) => row.document_id === document.id);
+      const receiptIds = new Set(legacyReceipts.map((r) => r.id));
+      const receipts = [...legacyReceipts, ...relReceipts.filter((r) => !receiptIds.has(r.id))];
       return json(200, {
-        document,
+        document: pick(document, DOCUMENT_FIELDS),
         clientName: client.name,
-        receipts: view.receipts.filter((row) => row.document_id === document.id),
+        receipts,
+        // Owner-approved EFT banking details shown ONLY to the signed-in invoice owner when configured in Settings.
+        eft: document.kind === "invoice" && extra.eft?.accountNumber ? extra.eft : null,
       });
+    }
+
+    if (path === "/api/client/licensing/upload") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      await hit(db, `client-licensing:${client.id}`, 15, 3600, "Too many uploads right now. Please wait a little before trying again.");
+      const form = await request.formData();
+      const file = form.get("file");
+      const category = String(form.get("category") || "");
+      const orderId = String(form.get("orderId") || "").trim() || null;
+      if (!(file instanceof File)) return json(400, { error: "Choose a file to upload." });
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
+      const tick = await uploadLicensingFile(
+        db,
+        (env ?? {}) as { LICENSING_VAULT_KEY?: string; AUTH_SECRET?: string },
+        {
+          clientId: relClient.id,
+          orderId,
+          category,
+          originalName: file.name,
+          contentType: file.type,
+          bytes,
+        },
+      );
+      await notifyStaff(`Licensing document received from ${client.name}`, [
+        `${client.name} (${client.email}) uploaded ${category.replace(/_/g, " ")}.`,
+        "Only secure@customnation.co.za can open the file in Operations → Clients.",
+      ]).catch(() => null);
+      return json(201, { ok: true, tick });
     }
 
     if (path === "/api/client/messages") {
@@ -118,18 +214,32 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
       const message = String(body.body || "").trim().slice(0, 3000);
       if (!message) return json(400, { error: "Write a message first." });
       await hit(db, `client-message:${client.id}`, 30, 3600, "You’ve sent a lot of messages. Please wait a little before sending more.");
+      const now = new Date().toISOString();
+      const msgId = crypto.randomUUID();
       const created = await commitWorkspace(db, (fresh) => {
         const row = {
-          id: crypto.randomUUID(),
+          id: msgId,
           client_id: client.id,
           direction: "client",
           author: client.name,
           body: message,
-          created_at: new Date().toISOString(),
+          created_at: now,
         };
         (fresh.messages as Row[]).push(row);
         return row;
       });
+      // Mirror inbound message into relational cn_messages so Operations Inbox sees it immediately.
+      try {
+        const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
+        await db
+          .prepare(
+            "INSERT OR IGNORE INTO cn_messages (id, client_id, direction, channel, sender_email, body, created_at) VALUES (?, ?, 'inbound', 'portal', ?, ?, ?)",
+          )
+          .bind(msgId, relClient.id, client.email, message, now)
+          .run();
+      } catch {
+        // Non-fatal in legacy-only test fixtures
+      }
       await notifyStaff(`Message from ${client.name}`, [
         `${client.name} (${client.email}) wrote in their client space:`,
         "",
@@ -140,7 +250,7 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
 
     return json(404, { error: "Not found." });
   } catch (error) {
-    if (error instanceof PortalError) return json(error.status, { error: error.message });
+    if (error instanceof PortalError || error instanceof VaultError) return json(error.status, { error: error.message });
     if (error instanceof RateLimitError) return json(429, { error: error.message });
     console.error("[portal] client portal unavailable");
     return json(503, { error: "Your client space is temporarily unavailable. Please try again." });

@@ -25,6 +25,7 @@ import { handleClientPortalApi } from "../client-portal-api";
 import { handleLandedCostApi } from "../landed-cost-api";
 import { handleMediaApi } from "../media-api";
 import { handleStoreApi } from "../store-api";
+import { handleOperationsApi } from "../operations-api";
 import { clientIp, hit } from "../rate-limit";
 import { handleNewsApi, publishedArticles } from "../news-api";
 import { handleNewsImportApi, newsSitemap, notionConfigured, runNotionImport, syncDue } from "../notion-import";
@@ -203,6 +204,16 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
   if (path === "/api/media" || path.startsWith("/images/uploads/")) {
     const media = await handleMediaApi(path, request, staffUser(request, authEnv), env.DB);
     if (media) return media;
+  }
+  if (path === "/api/operations" || path.startsWith("/api/operations/")) {
+    const ops = await handleOperationsApi(
+      path,
+      request,
+      staffUser(request, authEnv),
+      env.DB,
+      env as unknown as Record<string, unknown>,
+    );
+    if (ops) return ops;
   }
   // Store (milestone 1): public reads 404 without staff while /store is staff preview only.
   if (path === "/api/store" || path.startsWith("/api/store/")) {

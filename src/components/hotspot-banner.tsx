@@ -23,7 +23,7 @@ function PinLabel({ pin, onClose }: { pin: HotspotPin; onClose: () => void }) {
   const vertical = pin.y > 62 ? "up" : "down";
   return (
     <div className={`hotspot-label align-${align} align-${vertical}`} role="dialog" aria-label={pin.name}>
-      {pin.image ? <img src={pin.image} alt="" /> : null}
+      {pin.image ? <img src={pin.image} alt="" loading="lazy" decoding="async" /> : null}
       <strong>{pin.name}</strong>
       {pin.price ? <span>{pin.price}</span> : null}
       {pin.href ? (
@@ -49,6 +49,8 @@ export function HotspotBannerView({ banner, showQuoteLink = false }: { banner: H
           alt={banner.name}
           width={HOTSPOT_BANNER_WIDTH}
           height={HOTSPOT_BANNER_HEIGHT}
+          loading="lazy"
+          decoding="async"
         />
         {banner.pins.map((pin) => (
           <div key={pin.id} className={`hotspot-spot${openId === pin.id ? " open" : ""}`} style={{ left: `${pin.x}%`, top: `${pin.y}%` }}>

@@ -245,7 +245,7 @@ export function PublicHomeView({ articles = [] }: { articles?: readonly Article[
         </div>
 
         <section className="home-mantra" aria-labelledby="home-mantra-title">
-          <img className="home-mantra-icon" src={CN_ICON} alt="" width={72} height={72} />
+          <img className="home-mantra-icon" src={CN_ICON} alt="" width={72} height={72} loading="lazy" decoding="async" />
           <h2 id="home-mantra-title">{mantraText}</h2>
           <p>{introText}</p>
         </section>

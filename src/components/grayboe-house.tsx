@@ -41,7 +41,7 @@ const COLOURS: Record<string, string> = {
 const UMC_MODEL = "UNIVERSAL MINI CHASSIS (UMC)";
 
 const UMC_SLIDES: HouseImg[] = [
-  { src: `${L}/umc-right.png`, alt: "Universal Mini Chassis, right side", fit: "contain" },
+  { src: `${L}/umc-right.jpg`, alt: "Universal Mini Chassis, right side", fit: "contain" },
   { src: `${L}/umc-left.png`, alt: "Universal Mini Chassis, left side", fit: "contain" },
   { src: `${L}/umc-top.png`, alt: "Universal Mini Chassis, top view", fit: "contain" },
   { src: `${L}/umc-bottom.png`, alt: "Universal Mini Chassis, bottom view", fit: "contain" },

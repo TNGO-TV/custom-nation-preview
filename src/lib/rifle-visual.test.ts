@@ -123,7 +123,7 @@ describe("configurator steps match the homepage band", () => {
       ["stock", "action", "barrel", "trigger", "accessories", "review", "submit"],
     );
     assert.equal(ACTION_BRANDS.find((item) => item.id === "hst")?.name, "HST Mechanik");
-    assert.match(ACTION_BRANDS.find((item) => item.id === "hst")?.image ?? "", /ac-03-hst-tecnik-germany\.png$/);
+    assert.match(ACTION_BRANDS.find((item) => item.id === "hst")?.image ?? "", /ac-03-hst-tecnik-germany\.jpg$/);
     const proof = BARREL_BRANDS.find((item) => item.id === "proof");
     assert.equal(proof?.name, "Proof Research");
     assert.match(proof?.image ?? "", /br-03-proof-research\.jpg$/);
@@ -173,9 +173,9 @@ describe("configurator stock and barrel photos", () => {
 
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "arc" }), true);
     assert.equal(stockLabel({ ...emptyBuild(), stockFamily: "arc" }), "ARC");
-    assert.match(STOCK_FAMILIES.find((item) => item.id === "arc")?.image ?? "", /st-03-american-rifle-company\.png$/);
+    assert.match(STOCK_FAMILIES.find((item) => item.id === "arc")?.image ?? "", /st-03-american-rifle-company\.jpg$/);
     assert.equal(ACTION_MODELS.arc[0]?.name, "Coup de Grâce");
-    assert.match(ACTION_MODELS.arc[0]?.image ?? "", /am-01-american-rifle-company-coup-de-grace\.png$/);
+    assert.match(ACTION_MODELS.arc[0]?.image ?? "", /am-01-american-rifle-company-coup-de-grace\.jpg$/);
 
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "mdt" }), false);
     assert.equal(stockReady({ ...emptyBuild(), stockFamily: "mdt", stockModel: "elite" }), false);
@@ -201,9 +201,9 @@ describe("configurator stock and barrel photos", () => {
     const barrel = BARREL_BRANDS.find((item) => item.id === "ibi");
     const actionBrand = ACTION_BRANDS.find((item) => item.id === "ibi");
     const actionModel = ACTION_MODELS.ibi[0];
-    assert.match(barrel?.image ?? "", /br-01-ibi-precision-systems\.png$/);
-    assert.match(actionBrand?.image ?? "", /ac-02-ibi-bolt-actions\.png$/);
-    assert.match(actionModel?.image ?? "", /am-02-ibi-hmb-tactical\.png$/);
+    assert.match(barrel?.image ?? "", /br-01-ibi-precision-systems\.jpg$/);
+    assert.match(actionBrand?.image ?? "", /ac-02-ibi-bolt-actions\.jpg$/);
+    assert.match(actionModel?.image ?? "", /am-02-ibi-hmb-tactical\.jpg$/);
     assert.deepEqual(
       IBI_FAMILIES.map((family) => family.name),
       ["Stainless Steel", "Carbon Fibre"],
@@ -216,8 +216,8 @@ describe("configurator stock and barrel photos", () => {
       actionBrand: "ibi",
       actionModel: "hmb-tactical",
     });
-    assert.match(stack.find((frame) => frame.id === "barrel")?.src ?? "", /br-01-ibi-precision-systems\.png$/);
-    assert.match(stack.find((frame) => frame.id === "action")?.src ?? "", /am-02-ibi-hmb-tactical\.png$/);
+    assert.match(stack.find((frame) => frame.id === "barrel")?.src ?? "", /br-01-ibi-precision-systems\.jpg$/);
+    assert.match(stack.find((frame) => frame.id === "action")?.src ?? "", /am-02-ibi-hmb-tactical\.jpg$/);
     const empty = buildVisualStack(emptyBuild());
     assert.deepEqual(empty.map((frame) => frame.id), ["stock", "action", "barrel", "trigger"]);
     for (const frame of empty) {

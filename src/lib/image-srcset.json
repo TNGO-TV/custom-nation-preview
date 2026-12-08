@@ -306,14 +306,14 @@
     "webp": "/images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1280.webp 1280w",
     "avif": "/images/_resp/brands__hardy__project-x-hunter__hadry-rilfe-project-hunter-custom-nation-1920.avif 1920w"
   },
-  "/images/configurator/ac-01-american-rifle-company.png": {
+  "/images/configurator/ac-01-american-rifle-company.jpg": {
     "src": "/images/_resp/configurator__ac-01-american-rifle-company-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__ac-01-american-rifle-company-1920.webp 1920w, /images/_resp/configurator__ac-01-american-rifle-company-1280.webp 1280w",
     "avif": "/images/_resp/configurator__ac-01-american-rifle-company-1920.avif 1920w"
   },
-  "/images/configurator/ac-03-hst-tecnik-germany.png": {
+  "/images/configurator/ac-03-hst-tecnik-germany.jpg": {
     "src": "/images/_resp/configurator__ac-03-hst-tecnik-germany-1280.webp",
     "width": 1600,
     "height": 1200,
@@ -327,70 +327,70 @@
     "webp": "/images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1920.webp 1920w, /images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1280.webp 1280w",
     "avif": "/images/_resp/brands__hardy__project-x-hunter__hardy-rifle-project-x-hunter-custom-nation-1920.avif 1920w"
   },
-  "/images/configurator/br-02-lothar-walther.png": {
+  "/images/configurator/br-02-lothar-walther.jpg": {
     "src": "/images/_resp/configurator__br-02-lothar-walther-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__br-02-lothar-walther-1920.webp 1920w, /images/_resp/configurator__br-02-lothar-walther-1280.webp 1280w",
     "avif": "/images/_resp/configurator__br-02-lothar-walther-1920.avif 1920w"
   },
-  "/images/configurator/ac-04-terminus-actions.png": {
+  "/images/configurator/ac-04-terminus-actions.jpg": {
     "src": "/images/_resp/configurator__ac-04-terminus-actions-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__ac-04-terminus-actions-1920.webp 1920w, /images/_resp/configurator__ac-04-terminus-actions-1280.webp 1280w",
     "avif": "/images/_resp/configurator__ac-04-terminus-actions-1920.avif 1920w"
   },
-  "/images/configurator/ac-05-lone-peak-arms.png": {
+  "/images/configurator/ac-05-lone-peak-arms.jpg": {
     "src": "/images/_resp/configurator__ac-05-lone-peak-arms-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.webp 1920w, /images/_resp/configurator__ac-05-lone-peak-arms-1280.webp 1280w",
     "avif": "/images/_resp/configurator__ac-05-lone-peak-arms-1920.avif 1920w"
   },
-  "/images/configurator/gb-01-grayboe-flagstaff.png": {
+  "/images/configurator/gb-01-grayboe-flagstaff.jpg": {
     "src": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.webp 1920w, /images/_resp/configurator__gb-01-grayboe-flagstaff-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-01-grayboe-flagstaff-1920.avif 1920w"
   },
-  "/images/configurator/gb-02-grayboe-halo.png": {
+  "/images/configurator/gb-02-grayboe-halo.jpg": {
     "src": "/images/_resp/configurator__gb-02-grayboe-halo-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__gb-02-grayboe-halo-1920.webp 1920w, /images/_resp/configurator__gb-02-grayboe-halo-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-02-grayboe-halo-1920.avif 1920w"
   },
-  "/images/configurator/gb-03-grayboe-phoenix-2.png": {
+  "/images/configurator/gb-03-grayboe-phoenix-2.jpg": {
     "src": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.webp 1920w, /images/_resp/configurator__gb-03-grayboe-phoenix-2-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-03-grayboe-phoenix-2-1920.avif 1920w"
   },
-  "/images/configurator/gb-04-grayboe-core.png": {
+  "/images/configurator/gb-04-grayboe-core.jpg": {
     "src": "/images/_resp/configurator__gb-04-grayboe-core-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__gb-04-grayboe-core-1920.webp 1920w, /images/_resp/configurator__gb-04-grayboe-core-1280.webp 1280w",
     "avif": "/images/_resp/configurator__gb-04-grayboe-core-1920.avif 1920w"
   },
-  "/images/configurator/tr-01-triggertech-triggers.png": {
+  "/images/configurator/tr-01-triggertech-triggers.jpg": {
     "src": "/images/_resp/configurator__tr-01-triggertech-triggers-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.webp 1920w, /images/_resp/configurator__tr-01-triggertech-triggers-1280.webp 1280w",
     "avif": "/images/_resp/configurator__tr-01-triggertech-triggers-1920.avif 1920w"
   },
-  "/images/configurator/tr-02-timney-triggers.png": {
+  "/images/configurator/tr-02-timney-triggers.jpg": {
     "src": "/images/_resp/configurator__tr-02-timney-triggers-1280.webp",
     "width": 1600,
     "height": 1200,
     "webp": "/images/_resp/configurator__tr-02-timney-triggers-1920.webp 1920w, /images/_resp/configurator__tr-02-timney-triggers-1280.webp 1280w",
     "avif": "/images/_resp/configurator__tr-02-timney-triggers-1920.avif 1920w"
   },
-  "/images/configurator/tr-03-bix-n-andy-triggers.png": {
+  "/images/configurator/tr-03-bix-n-andy-triggers.jpg": {
     "src": "/images/_resp/configurator__tr-03-bix-n-andy-triggers-1280.webp",
     "width": 1600,
     "height": 1200,

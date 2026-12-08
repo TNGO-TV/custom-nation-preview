@@ -13,7 +13,7 @@ export const KROSEG_BRAND: Brand = {
     "Founded by Dan Hardy and Kaytie Goode, Kroseg Precision is a sister company to Hardy Rifle Engineering.",
     "Hunter, Competition and Tactical. Carbon Black, Hybrid, Tundra and Forest.",
   ],
-  logo: "/images/configurator/st-02-kroseg-precision.png",
+  logo: "/images/configurator/st-02-kroseg-precision.jpg",
   logoDark: false,
   logoWidth: 640,
   logoHeight: 400,

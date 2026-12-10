@@ -1,23 +1,17 @@
-# Checkpoint — Operations Connected Rebuild: Customer Journey Tab, Documents Tab & End-to-End Links — 10 December 2026
+# Checkpoint — Operations Website CMS Connected to Live Built-In Content — 10 December 2026
 
-- **Branch:** `feat/operations-connected-journey` (branched from `origin/grok/launch-20261007` at `491913a`). Ready for PR review, merge & GitHub Actions deploy; **not merged, not manually deployed**.
-- **1. Restored Top-Level `Customer Journey` Tab (`src/components/operations/journeys-view.tsx`):**
-  - Top-level sidebar tab with active-journey badge count (legacy `?tab=deliveries` URLs also route here).
-  - Stage filter strip across all 8 steps (`Ordered` → `Shipped` → `OR Tambo` → `SAPS Registry` → `SAPS 271` → `Licensing` → `Ready` → `Collected`) plus Active/All/Archived and live search.
-  - Visual clickable stage pipeline, Origin selector (`USA`, `Europe`, `NZ`, `Local` — hides import-only stages for Local), 8 milestone checklist ticks, partner dealer, serials, estimated date, client update note.
-  - Actions: **New journey**, **Save & email client** (returns prefilled WhatsApp link), **Save silently**, **Queue USA Purchase Order** (writes to `cn_outbox_jobs` + internal `purchase-order` document), **Open Client**, **Open Order**, and **Archive/Restore**.
-- **2. Connected Every Operations Screen End-to-End:**
-  - **Inbox (`inbox-view.tsx`):** One-click **Convert to Quote/Order** on general enquiries (creates client + order and opens it immediately), plus **Open Client** and **Open in Orders**.
-  - **Orders (`orders-view.tsx`):** Renders full **`QuoteItems`** rifle build & line-item breakdown + client message inside the order detail, plus **Open Client** and **Customer Journey** links.
-  - **Clients (`clients-view.tsx`):** Unified client dossier showing **Licensing Vault**, **Orders**, **Customer Journeys** (with **Open Journey** + **+ Start Journey**), and **Messages** (thread + direct portal/email reply).
-  - **Documents (`documents-view.tsx`):** Restored top-level filterable register of all Quotes, EFT Invoices, SAPS 271s, Delivery Notes, and internal USA Purchase Orders across all clients, with clickable **Order** and **Client** links.
-- **3. Removed Raw JSON Configurator Editor & Restored Live Rifle Builder (`store-prices-view.tsx`):**
-  - Replaced `"Selected configurator option JSON"` textarea with structured plain-English form fields (Display name, Group, Brand, Price ZAR, Sort order, Active checkbox, Description).
-  - Restored **Live Rifle Builder** preview tab using `CpqShell`.
-- **4. Connections Health (`server/operations-api.ts`):**
-  - Added **QuickBooks Online** (`cn_qbo_tokens`) and **Notion News Sync** (`NOTION_TOKEN` / `cn_sync_state`) checks to `/api/operations/health-check`.
+- **Branch:** `feat/operations-website-cms-polish` (branched from `origin/grok/launch-20261007` at `932e9cf`, right after PR #162 merged). Ready for PR merge; **not merged, not manually deployed**.
+- **What changed (`src/components/cms/cms-studio.tsx`):**
+  - Pre-populated **Homepage** from `src/lib/homepage-data.json` (real live eyebrow, hero title, lede, mantra, SEO).
+  - Pre-populated all **9 Brand Houses** with real live SEO titles & descriptions from `src/lib/brand-seo.ts`.
+  - Merged all **5 built-in live Hotspot Banners** (with artwork & pins) from `src/lib/hotspot-banner-data.json` into the Hotspots sidebar so they appear immediately and auto-select.
+  - Merged built-in **News articles** from `src/lib/news-data.json` into the News sidebar so every live article is visible and editable.
+  - Pre-populated **Terms & Conditions (`/terms`)** from `src/content/legal/terms-and-conditions.md?raw`.
+  - Auto-filled URL slugs from the Title when creating new drafts, and replaced `"default"` badges with `"live (built-in)"`.
+- **Deploy note on PR #162 (`932e9cf`):**
+  - PR #162 merged cleanly into `grok/launch-20261007`, but GitHub Actions run `48580588025` failed in 2 seconds with 0 steps (same Actions billing/spending limit lock affecting `News sync timer` since 9 Dec). Once Actions billing is unlocked, trigger **Actions → Build and deploy live site → Run workflow → `deploy`**.
 - **Verification:**
-  - `npm test`: 424 passed, 0 failed, 5 pre-existing skipped (`TEST_EXIT=0`), including new end-to-end Operations API test (`Inbox → Convert to Order → Customer Journey → USA PO → Documents → Client Dossier & Messaging`) and updated UI guardrails.
+  - `npm test`: 424 passed, 0 failed, 5 pre-existing skipped.
   - `npm run typecheck`: 0 errors.
   - `npm run lint`: 0 errors.
   - `npm run build` & `npm run deploy:check`: exit 0.

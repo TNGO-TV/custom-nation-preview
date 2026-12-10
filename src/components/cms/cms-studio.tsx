@@ -31,6 +31,11 @@ import {
 import { CmsMediaLibrary } from "./cms-media-library";
 import { CmsHotspotEditor, type HotspotBannerDraft } from "./cms-hotspot-editor";
 import { CmsTngoEditor } from "./cms-tngo-editor";
+import homepageSeed from "@/lib/homepage-data.json";
+import hotspotSeed from "@/lib/hotspot-banner-data.json";
+import newsSeed from "@/lib/news-data.json";
+import { seoForBrand } from "@/lib/brand-seo";
+import termsMarkdown from "@/content/legal/terms-and-conditions.md?raw";
 
 type AreaId = "homepage" | "brand" | "go-custom" | "special" | "hotspot-banner" | "news" | "usa" | "page" | "media" | "tngo-video";
 
@@ -93,33 +98,45 @@ function previewUrlFor(kind: CmsDocumentKind, slug: string): string {
   }
 }
 
+const BUILTIN_HOTSPOTS = (hotspotSeed as { banners?: Array<Record<string, any>> }).banners ?? [];
+const BUILTIN_NEWS = (newsSeed as { articles?: Array<Record<string, any>> }).articles ?? [];
+
+function slugifyTitle(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 function defaultContentFor(kind: CmsDocumentKind, slug: string, title: string): Record<string, unknown> {
   if (kind === "homepage") {
     return {
       slug: "home",
       title: "Homepage",
-      eyebrow: "A JOURNEY TO SOUTH AFRICA. 8 COUNTRIES. ONE VISION",
-      heroTitle: "CUSTOM NATION. BUILT ON EXCELLENCE.",
-      lede: "Rooted in South Africa. Connected to the world.",
+      eyebrow: homepageSeed.heroEyebrow || "South Africa",
+      heroTitle: `${homepageSeed.heroTitleLine1 || "Custom Nation."} ${homepageSeed.heroTitleLine2 || "Built on excellence."}`.trim(),
+      lede: homepageSeed.heroBody || "Rooted in South Africa. Connected to the world.",
       heroImage: "/images/heroes/home-hero-mountain.jpg",
-      mantra: "Our mantra has not changed no matter who tries to deter us: Break the market. Positively.",
+      mantra: homepageSeed.experienceTitle || "Break the market. Positively.",
       seoTitle: "Custom Nation | Precision Rifles, Components & SA–USA",
-      seoDescription: "Rooted in South Africa. Connected to the world. Precision rifles, components, and direct SA–USA sourcing.",
+      seoDescription: homepageSeed.heroBody || "Rooted in South Africa. Connected to the world. Precision rifles, components, and direct SA–USA sourcing.",
     };
   }
   if (kind === "brand") {
+    const seo = seoForBrand(slug);
     return {
       slug,
       name: title,
       headline: title,
-      description: "",
+      description: seo?.description || "",
       heroImage: "",
       heroAlt: `${title} in the field`,
-      story: [""],
+      story: [seo?.description || ""],
       slides: [],
       specs: [],
-      seoTitle: `${title} in South Africa | Custom Nation`,
-      seoDescription: "",
+      seoTitle: seo?.title || `${title} in South Africa | Custom Nation`,
+      seoDescription: seo?.description || "",
     };
   }
   if (kind === "usa") {
@@ -129,11 +146,28 @@ function defaultContentFor(kind: CmsDocumentKind, slug: string, title: string): 
       tagline: "500,000+ US distributor SKUs, sourced and quoted for South Africa",
       heroImage: "/images/usa/usa-hero-pof.jpg",
       rigHeadline: "This is RIG.",
-      rigCopy: "Search 500,000+ US distributor products and see one landed South African rand estimate — shipped direct from our Arizona & Las Vegas FFLs under our approved export licences.",
+      rigCopy: homepageSeed.usaBody || "Search 500,000+ US distributor products and see one landed South African rand estimate — shipped direct from our Arizona & Las Vegas FFLs under our approved export licences.",
       fflSummary: "Group-owned FFLs in Arizona & Las Vegas · Export licences approved in USA, Canada & Europe.",
     };
   }
   if (kind === "news") {
+    const builtIn = BUILTIN_NEWS.find((a) => a.slug === slug);
+    if (builtIn) {
+      const bodyArr = Array.isArray(builtIn.body)
+        ? builtIn.body
+        : String(builtIn.body || "")
+            .split(/\n\n+/)
+            .filter(Boolean);
+      return {
+        slug: builtIn.slug,
+        name: builtIn.name || title,
+        summary: builtIn.description || "",
+        image: builtIn.image || "",
+        body: bodyArr.length ? bodyArr : [""],
+        syndication: ["tngo", "shotbonus", "ammosync"],
+        publishedAt: builtIn.publishedAt || new Date().toISOString(),
+      };
+    }
     return {
       slug,
       name: title,
@@ -145,6 +179,26 @@ function defaultContentFor(kind: CmsDocumentKind, slug: string, title: string): 
     };
   }
   if (kind === "hotspot-banner") {
+    const builtIn = BUILTIN_HOTSPOTS.find((b) => b.slug === slug);
+    if (builtIn) {
+      return {
+        slug: builtIn.slug,
+        name: builtIn.name || title,
+        image: builtIn.artwork || "",
+        imageAlt: `${builtIn.name || title} hotspot banner`,
+        placement: "homepage",
+        pins: Array.isArray(builtIn.pins)
+          ? builtIn.pins.map((p: any) => ({
+              id: p.id || "",
+              x: Number(p.x ?? 50),
+              y: Number(p.y ?? 50),
+              label: p.name || p.label || "",
+              href: p.href || "",
+              price: p.price || "",
+            }))
+          : [],
+      };
+    }
     return { slug, name: title, image: "", imageAlt: "", placement: "homepage", pins: [] };
   }
   if (kind === "tngo-video") {
@@ -155,6 +209,9 @@ function defaultContentFor(kind: CmsDocumentKind, slug: string, title: string): 
   }
   if (kind === "special") {
     return { slug, name: title, headline: title, summary: "", image: "", priceZar: null, specs: [] };
+  }
+  if (kind === "page" && slug === "terms") {
+    return { slug, title: "Terms & Conditions", markdown: termsMarkdown };
   }
   return { slug, title, markdown: "" };
 }
@@ -204,6 +261,12 @@ export function CmsStudio() {
       } else if (targetArea === "page") {
         initialSlug = list[0]?.slug || STATIC_PAGES[0].slug;
         initialTitle = list[0]?.title || STATIC_PAGES[0].title;
+      } else if (targetArea === "hotspot-banner") {
+        initialSlug = list[0]?.slug || BUILTIN_HOTSPOTS[0]?.slug || "";
+        initialTitle = list[0]?.title || BUILTIN_HOTSPOTS[0]?.name || "";
+      } else if (targetArea === "news") {
+        initialSlug = list[0]?.slug || BUILTIN_NEWS[0]?.slug || "";
+        initialTitle = list[0]?.title || BUILTIN_NEWS[0]?.name || "";
       }
 
       if (initialSlug) {
@@ -335,19 +398,38 @@ export function CmsStudio() {
     area === "brand"
       ? ALL_BRANDS.map((b) => {
           const d = docs.find((x) => x.slug === b.slug);
-          return { slug: b.slug, title: d?.title || b.title, status: d?.status || "default" };
+          return { slug: b.slug, title: d?.title || b.title, status: d?.status || "live (built-in)" };
         })
       : area === "go-custom"
         ? GO_CUSTOM_SLUGS.map((g) => {
             const d = docs.find((x) => x.slug === g.slug);
-            return { slug: g.slug, title: d?.title || g.title, status: d?.status || "default" };
+            return { slug: g.slug, title: d?.title || g.title, status: d?.status || "live (built-in)" };
           })
         : area === "page"
           ? STATIC_PAGES.map((p) => {
               const d = docs.find((x) => x.slug === p.slug);
-              return { slug: p.slug, title: d?.title || p.title, status: d?.status || "default" };
+              return { slug: p.slug, title: d?.title || p.title, status: d?.status || "live (built-in)" };
             })
-          : docs.map((d) => ({ slug: d.slug, title: d.title, status: d.status }));
+          : area === "hotspot-banner"
+            ? [
+                ...BUILTIN_HOTSPOTS.map((b) => {
+                  const d = docs.find((x) => x.slug === b.slug);
+                  return { slug: b.slug, title: d?.title || b.name || b.slug, status: d?.status || "live (built-in)" };
+                }),
+                ...docs
+                  .filter((d) => !BUILTIN_HOTSPOTS.some((b) => b.slug === d.slug))
+                  .map((d) => ({ slug: d.slug, title: d.title, status: d.status })),
+              ]
+            : area === "news"
+              ? [
+                  ...docs.map((d) => ({ slug: d.slug, title: d.title, status: d.status })),
+                  ...BUILTIN_NEWS.filter((a) => !docs.some((d) => d.slug === a.slug)).map((a) => ({
+                    slug: a.slug,
+                    title: a.name || a.slug,
+                    status: "live (built-in)",
+                  })),
+                ]
+              : docs.map((d) => ({ slug: d.slug, title: d.title, status: d.status }));
 
   const canCreateMultiple = area === "news" || area === "special" || area === "hotspot-banner" || area === "tngo-video";
 
@@ -401,8 +483,26 @@ export function CmsStudio() {
                 <form onSubmit={createNewItem} className="ops-panel" style={{ padding: 14 }}>
                   <strong style={{ display: "block", marginBottom: 8, fontSize: 13 }}>Create new {area.replace("-", " ")}</strong>
                   <div className="ops-stack" style={{ gap: 8 }}>
-                    <input className="ops-input" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Title" required />
-                    <input className="ops-input" value={newSlug} onChange={(e) => setNewSlug(e.target.value)} placeholder="url-slug (e.g. monday-match-report)" required />
+                    <input
+                      className="ops-input"
+                      value={newTitle}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setNewTitle(val);
+                        if (!newSlug || newSlug === slugifyTitle(newTitle)) {
+                          setNewSlug(slugifyTitle(val));
+                        }
+                      }}
+                      placeholder="Title (e.g. Monday Match Report)"
+                      required
+                    />
+                    <input
+                      className="ops-input"
+                      value={newSlug}
+                      onChange={(e) => setNewSlug(e.target.value)}
+                      placeholder="Web address (auto-filled from title)"
+                      required
+                    />
                     <button type="submit" className="ops-btn ops-btn-red ops-btn-sm"><Plus size={13} /> New draft</button>
                   </div>
                 </form>

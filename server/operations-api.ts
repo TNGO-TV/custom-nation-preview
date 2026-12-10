@@ -14,6 +14,9 @@ import {
   readAuditLog,
   readClientDetail,
   readClientsList,
+  readDocumentsList,
+  readJourneyDetail,
+  readJourneysList,
   readOrderDetail,
   readOrdersList,
   readOperationsSettings,
@@ -144,6 +147,30 @@ export async function handleOperationsApi(
             .prepare("UPDATE cn_general_enquiries SET status = 'closed', staff_reply_note = ?, updated_at = ? WHERE id = ?")
             .bind(replyText, nowSec, id)
             .run();
+        } else if (action === "convert-to-order") {
+          const enq = await db
+            .prepare("SELECT name, email, phone, subject, message FROM cn_general_enquiries WHERE id = ?")
+            .bind(id)
+            .first<{ name: string; email: string; phone: string; subject: string; message: string }>();
+          if (!enq) throw new OpsError(404, "Enquiry not found.");
+          const created = await createOrderRecord(db, {
+            source: "quote",
+            clientName: enq.name || "",
+            clientEmail: enq.email || "",
+            clientPhone: enq.phone || "",
+            title: enq.subject || "Website enquiry quote",
+            notes: enq.message || "",
+            payload: { fromEnquiryId: id, message: enq.message || "", subject: enq.subject || "" },
+          });
+          await db
+            .prepare("UPDATE cn_general_enquiries SET status = 'in_progress', updated_at = ? WHERE id = ?")
+            .bind(nowSec, id)
+            .run();
+          const orderId = String(created.order?.id || "");
+          const reference = String(created.order?.reference || "");
+          const clientId = created.order?.client_id ? String(created.order.client_id) : null;
+          await logAudit(db, staff, "enquiry", id, "convert-to-order", `Converted enquiry to ${reference}`);
+          return json(200, { ok: true, orderId, reference, clientId });
         }
         await logAudit(db, staff, "enquiry", id, action, `Inbox enquiry ${action}`);
         return json(200, { ok: true });
@@ -578,7 +605,204 @@ export async function handleOperationsApi(
         const res = await purgeLicensingFilesOnIssue(db, clientId, staff.email);
         return json(200, { ok: true, ...res });
       }
+      if (action === "send-message") {
+        const clientId = String(body.clientId || "");
+        const text = String(body.body || "").trim().slice(0, 4000);
+        if (!clientId) throw new OpsError(400, "Choose a client first.");
+        if (!text) throw new OpsError(400, "Write a message first.");
+        const client = await db.prepare("SELECT id, name, email FROM cn_clients WHERE id = ?").bind(clientId).first<{ id: string; name: string; email: string }>();
+        if (!client) throw new OpsError(404, "Client not found.");
+        const msgId = crypto.randomUUID();
+        await db
+          .prepare(
+            `INSERT INTO cn_messages (id, client_id, order_id, direction, channel, sender_email, body, read_at, created_at)
+             VALUES (?, ?, ?, 'outbound', 'portal', ?, ?, ?, ?)`,
+          )
+          .bind(msgId, client.id, body.orderId ? String(body.orderId) : null, staff.email, text, now, now)
+          .run();
+        if (client.email && mailConfigured()) {
+          await sendMail({
+            to: client.email,
+            subject: "New message from Custom Nation",
+            text: `Hi ${client.name || "there"},\n\n${text}\n\nSign in at https://customnation.co.za/account to view your full conversation.\n\nCustom Nation`,
+          }).catch(() => null);
+        }
+        await logAudit(db, staff, "client", client.id, "send-message", `Sent message to ${client.email}`);
+        return json(200, { ok: true, id: msgId });
+      }
       throw new OpsError(400, "Unknown client action.");
+    }
+
+    // 3b. CUSTOMER JOURNEYS
+    if (path === "/api/operations/journeys") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const data = await readJourneysList(db, {
+        step: url.searchParams.get("step") || "all",
+        query: url.searchParams.get("q") || "",
+      });
+      return json(200, { ...data, journeySteps: JOURNEY_STEPS });
+    }
+
+    const journeyMatch = path.match(/^\/api\/operations\/journeys\/([A-Za-z0-9_-]{1,80})$/);
+    if (journeyMatch && journeyMatch[1] !== "action") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const detail = await readJourneyDetail(db, journeyMatch[1]);
+      if (!detail) return json(404, { error: "Customer journey not found." });
+      return json(200, detail);
+    }
+
+    if (path === "/api/operations/journeys/action") {
+      if (request.method !== "POST") return json(405, { error: "Method not allowed." });
+      const body = await readJson(request);
+      const action = String(body.action || "");
+      const now = new Date().toISOString();
+
+      if (action === "create") {
+        const clientId = String(body.clientId || "").trim();
+        const title = String(body.title || "").trim().slice(0, 180);
+        if (!clientId) throw new OpsError(400, "Choose a client for this journey.");
+        if (!title) throw new OpsError(400, "Enter a title for this journey.");
+        const client = await db.prepare("SELECT id, name, email, phone FROM cn_clients WHERE id = ?").bind(clientId).first<{ id: string; name: string; email: string; phone: string }>();
+        if (!client) throw new OpsError(404, "Client not found.");
+        const origin = (["usa", "europe", "nz", "local"].includes(String(body.originRegion || "usa"))
+          ? String(body.originRegion || "usa")
+          : "usa") as OriginRegion;
+        const orderId = body.orderId ? String(body.orderId).trim() : null;
+        const id = crypto.randomUUID();
+        await db
+          .prepare(
+            `INSERT INTO cn_order_journeys (
+               id, order_id, client_id, title, origin_region, current_step, checks_json,
+               dealer_name, serials, travel_date, note, created_at, updated_at
+             ) VALUES (?, ?, ?, ?, ?, 'ordered', '[]', ?, ?, ?, ?, ?, ?)`,
+          )
+          .bind(
+            id,
+            orderId,
+            client.id,
+            title,
+            origin,
+            String(body.dealerName || "").trim().slice(0, 120),
+            String(body.serials || "").trim().slice(0, 200),
+            String(body.travelDate || "").trim().slice(0, 40),
+            String(body.note || "").trim().slice(0, 2000),
+            now,
+            now,
+          )
+          .run();
+        await logAudit(db, staff, "journey", id, "create", `Opened customer journey "${title}" for ${client.name || client.email}`);
+        return json(200, { ok: true, id });
+      }
+
+      const journeyId = String(body.journeyId || "");
+      if (!journeyId) throw new OpsError(400, "Choose a journey first.");
+      const existing = await db.prepare("SELECT * FROM cn_order_journeys WHERE id = ?").bind(journeyId).first<Record<string, unknown>>();
+      if (!existing) throw new OpsError(404, "Customer journey not found.");
+
+      if (action === "update") {
+        const origin = (["usa", "europe", "nz", "local"].includes(String(body.originRegion || existing.origin_region || "usa"))
+          ? String(body.originRegion || existing.origin_region || "usa")
+          : "usa") as OriginRegion;
+        const step = (JOURNEY_STEPS.some((s) => s.id === body.currentStep)
+          ? String(body.currentStep)
+          : String(existing.current_step || "ordered")) as JourneyStep;
+        const checks = Array.isArray(body.checks)
+          ? body.checks.map((c) => String(c))
+          : JSON.parse(String(existing.checks_json || "[]"));
+        const dealerName = body.dealerName !== undefined ? String(body.dealerName).trim().slice(0, 120) : String(existing.dealer_name || "");
+        const serials = body.serials !== undefined ? String(body.serials).trim().slice(0, 200) : String(existing.serials || "");
+        const travelDate = body.travelDate !== undefined ? String(body.travelDate).trim().slice(0, 40) : String(existing.travel_date || "");
+        const note = body.note !== undefined ? String(body.note).trim().slice(0, 2000) : String(existing.note || "");
+
+        await db
+          .prepare(
+            `UPDATE cn_order_journeys
+             SET origin_region = ?, current_step = ?, checks_json = ?, dealer_name = ?, serials = ?, travel_date = ?, note = ?, updated_at = ?
+             WHERE id = ?`,
+          )
+          .bind(origin, step, JSON.stringify(checks), dealerName, serials, travelDate, note, now, journeyId)
+          .run();
+
+        if (existing.order_id && step === "collected") {
+          await db.prepare("UPDATE cn_orders SET status = 'completed', updated_at = ? WHERE id = ?").bind(now, existing.order_id).run();
+        }
+
+        const label = journeyStepLabel(step);
+        const client = existing.client_id
+          ? await db.prepare("SELECT name, email, phone FROM cn_clients WHERE id = ?").bind(existing.client_id).first<{ name: string; email: string; phone: string }>()
+          : null;
+        if (body.notifyClient !== false && client?.email && mailConfigured()) {
+          await sendMail({
+            to: client.email,
+            subject: `Custom Nation update — ${String(existing.title || "Your build")} (${label})`,
+            text: `Hi ${client.name || "there"},\n\nYour journey "${String(existing.title || "Custom Nation order")}" is now at: ${label}.\n${dealerName ? `Partner dealer: ${dealerName}\n` : ""}${serials ? `Serial number(s): ${serials}\n` : ""}${travelDate ? `Estimated date: ${travelDate}\n` : ""}${note ? `\nNote: ${note}\n` : ""}\nTrack live at https://customnation.co.za/account\n\nCustom Nation`,
+          }).catch(() => null);
+        }
+        const whatsappLink = client?.phone
+          ? buildWhatsAppLink(
+              client.phone,
+              `Hi ${client.name || ""}, quick update from Custom Nation on "${String(existing.title || "your order")}": now at "${label}".${note ? ` ${note}` : ""} Track anytime at https://customnation.co.za/account`,
+            )
+          : "";
+        await logAudit(db, staff, "journey", journeyId, "update", `Updated journey to ${label}`);
+        return json(200, { ok: true, stepLabel: label, whatsappLink });
+      }
+
+      if (action === "send-purchase-order") {
+        const jobId = crypto.randomUUID();
+        const poNumber = `PO-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        await db
+          .prepare(
+            `INSERT INTO cn_outbox_jobs (id, type, order_id, status, payload_json, note, error, created_at, updated_at)
+             VALUES (?, 'usa-po', ?, 'queued', ?, ?, '', ?, ?)`,
+          )
+          .bind(jobId, existing.order_id || null, JSON.stringify({ journeyId, poNumber, title: existing.title }), `USA Purchase Order ${poNumber} for ${String(existing.title || "")}`, now, now)
+          .run();
+        await db
+          .prepare(
+            `INSERT INTO cn_documents (
+               id, order_id, client_id, kind, number, title, description, serials,
+               amount_cents, tax_percent, tax_cents, status, payload_json, client_visible, created_at, updated_at
+             ) VALUES (?, ?, ?, 'purchase-order', ?, ?, ?, ?, 0, 0, 0, 'issued', ?, 0, ?, ?)`,
+          )
+          .bind(
+            crypto.randomUUID(),
+            existing.order_id || null,
+            existing.client_id || null,
+            poNumber,
+            `USA Purchase Order — ${String(existing.title || "")}`,
+            String(body.note || "Queued for USA supplier"),
+            String(existing.serials || ""),
+            JSON.stringify({ journeyId, jobId }),
+            now,
+            now,
+          )
+          .run();
+        await logAudit(db, staff, "journey", journeyId, "send-purchase-order", `Queued USA Purchase Order ${poNumber}`);
+        return json(200, { ok: true, poNumber, jobId });
+      }
+
+      if (action === "archive" || action === "restore") {
+        await db
+          .prepare("UPDATE cn_order_journeys SET archived_at = ?, updated_at = ? WHERE id = ?")
+          .bind(action === "archive" ? now : null, now, journeyId)
+          .run();
+        await logAudit(db, staff, "journey", journeyId, action, `${action === "archive" ? "Archived" : "Restored"} customer journey`);
+        return json(200, { ok: true });
+      }
+
+      throw new OpsError(400, "Unknown journey action.");
+    }
+
+    // 3c. DOCUMENTS
+    if (path === "/api/operations/documents") {
+      if (request.method !== "GET") return json(405, { error: "Method not allowed." });
+      const documents = await readDocumentsList(db, {
+        kind: url.searchParams.get("kind") || "all",
+        status: url.searchParams.get("status") || "all",
+        query: url.searchParams.get("q") || "",
+      });
+      return json(200, { documents });
     }
 
     const licDownload = path.match(/^\/api\/operations\/licensing\/([A-Za-z0-9_-]{1,80})\/download$/);
@@ -620,6 +844,15 @@ export async function handleOperationsApi(
       const parity = await readWorkspaceParity(db).catch(() => null);
       const rigKey = Boolean(String(envObj.RIG_PUBLIC_KEY || "rk_pub_customnation").trim());
       const fdKey = Boolean(String(envObj.FIREARM_DISTRIBUTORS_API_KEY || envObj.FD_API_KEY || "").trim());
+      const qboRow = await db
+        .prepare("SELECT realm_id, updated_at FROM cn_qbo_tokens LIMIT 1")
+        .first<{ realm_id?: string; updated_at?: string }>()
+        .catch(() => null);
+      const notionSync = await db
+        .prepare("SELECT value FROM cn_sync_state WHERE key = 'notion_news_last_sync' LIMIT 1")
+        .first<{ value?: string }>()
+        .catch(() => null);
+      const notionConfigured = Boolean(String(envObj.NOTION_TOKEN || envObj.NOTION_API_KEY || "").trim());
       const checks = [
         {
           id: "d1",
@@ -652,6 +885,24 @@ export async function handleOperationsApi(
           label: "Slack #cn-quotes Alerts",
           status: slackQuotesConfigured() ? "working" : "not_configured",
           detail: slackQuotesConfigured() ? "Webhook active for #cn-quotes." : "Set CN_SLACK_QUOTES_WEBHOOK to enable Slack alerts.",
+        },
+        {
+          id: "quickbooks",
+          label: "QuickBooks Online",
+          status: qboRow ? "working" : "not_configured",
+          detail: qboRow
+            ? `Connected${qboRow.realm_id ? ` (company ${qboRow.realm_id})` : ""}${qboRow.updated_at ? ` · last updated ${qboRow.updated_at.slice(0, 10)}` : ""}.`
+            : "Not connected yet. Connect QuickBooks Online OAuth in Worker secrets.",
+        },
+        {
+          id: "notion_news",
+          label: "Notion News Sync",
+          status: notionConfigured || notionSync ? "working" : "not_configured",
+          detail: notionSync?.value
+            ? `Last sync recorded (${notionSync.value}). Manual CMS edits are protected.`
+            : notionConfigured
+              ? "Notion API token configured."
+              : "Set NOTION_TOKEN to sync news articles from Notion.",
         },
         {
           id: "turnstile",

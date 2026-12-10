@@ -28,7 +28,8 @@ describe("relational Operations API (Inbox, Orders, Clients, Settings, Health)",
   async function req(db, path, method = "GET", body, actor = staff) {
     const init = { method, headers: { "content-type": "application/json" } };
     if (body !== undefined) init.body = JSON.stringify(body);
-    return handleOperationsApi(path, new Request(`https://customnation.co.za${path}`, init), actor, db, env);
+    const url = new URL(path, "https://customnation.co.za");
+    return handleOperationsApi(url.pathname, new Request(url.toString(), init), actor, db, env);
   }
 
   it("blocks unauthenticated callers with 401 and returns all 3 enquiries in unified Inbox", async () => {
@@ -135,6 +136,91 @@ describe("relational Operations API (Inbox, Orders, Clients, Settings, Health)",
     const health = await healthRes.json();
     assert.ok(Array.isArray(health.checks));
     assert.ok(health.checks.some((c) => c.id === "d1" && c.status === "working"));
+    assert.ok(health.checks.some((c) => c.id === "quickbooks"));
+    assert.ok(health.checks.some((c) => c.id === "notion_news"));
     assert.equal(JSON.stringify(health).includes("test-auth-secret"), false);
+  });
+
+  it("connects Inbox enquiries -> Orders -> Customer Journeys -> Clients -> Documents end-to-end", async () => {
+    const db = await setup();
+    await db
+      .prepare(
+        `INSERT INTO cn_general_enquiries (id, fingerprint, name, email, phone, subject, message, status, revision, created_at, updated_at, consent_at)
+         VALUES ('enq-e2e', 'fp-e2e', 'Johan Smit', 'johan@example.co.za', '0825550001', 'MDT ACC Elite', 'Need a quote for 6.5 CM', 'new', 1, 1730000000, 1730000000, 1730000000)`,
+      )
+      .run();
+
+    // 1. Convert an enquiry in Inbox directly into a Quote/Order
+    const convRes = await req(db, "/api/operations/inbox/action", "POST", {
+      action: "convert-to-order",
+      kind: "enquiry",
+      id: "enq-e2e",
+    });
+    assert.equal(convRes.status, 200);
+    const conv = await convRes.json();
+    assert.ok(conv.orderId);
+    assert.ok(conv.clientId);
+
+    // 2. Open a Customer Journey directly for that client & order
+    const createJ = await req(db, "/api/operations/journeys/action", "POST", {
+      action: "create",
+      clientId: conv.clientId,
+      orderId: conv.orderId,
+      title: "MDT ACC Elite Import",
+      originRegion: "usa",
+      dealerName: "Swartland Armory",
+    });
+    assert.equal(createJ.status, 200);
+    const { id: journeyId } = await createJ.json();
+    assert.ok(journeyId);
+
+    // 3. List journeys & update stage + checklist + queue USA Purchase Order
+    const listJ = await req(db, "/api/operations/journeys?step=active");
+    assert.equal(listJ.status, 200);
+    const jData = await listJ.json();
+    assert.equal(jData.counts.active, 1);
+    assert.equal(jData.journeys[0].id, journeyId);
+
+    const updJ = await req(db, "/api/operations/journeys/action", "POST", {
+      action: "update",
+      journeyId,
+      originRegion: "usa",
+      currentStep: "saps_271_issued",
+      checks: ["usa-order", "dl-saps-217"],
+      serials: "MDT-2026-01",
+      notifyClient: false,
+    });
+    assert.equal(updJ.status, 200);
+
+    const poRes = await req(db, "/api/operations/journeys/action", "POST", {
+      action: "send-purchase-order",
+      journeyId,
+      note: "Urgent airfreight batch",
+    });
+    assert.equal(poRes.status, 200);
+    const po = await poRes.json();
+    assert.match(po.poNumber, /^PO-/);
+
+    // 4. Documents list shows the internal PO; Client detail shows journeys + direct message
+    const docsRes = await req(db, "/api/operations/documents?kind=purchase-order");
+    assert.equal(docsRes.status, 200);
+    const docs = await docsRes.json();
+    assert.equal(docs.documents.length, 1);
+    assert.equal(docs.documents[0].number, po.poNumber);
+
+    const msgRes = await req(db, "/api/operations/clients/action", "POST", {
+      action: "send-message",
+      clientId: conv.clientId,
+      body: "Your SAPS 271 is ready for collection.",
+    });
+    assert.equal(msgRes.status, 200);
+
+    const clientRes = await req(db, `/api/operations/clients/${conv.clientId}`);
+    assert.equal(clientRes.status, 200);
+    const clientDetail = await clientRes.json();
+    assert.equal(clientDetail.journeys.length, 1);
+    assert.equal(clientDetail.journeys[0].current_step, "saps_271_issued");
+    assert.equal(clientDetail.messages.length, 1);
+    assert.equal(clientDetail.messages[0].body, "Your SAPS 271 is ready for collection.");
   });
 });

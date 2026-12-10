@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Inbox, Package, Users, Globe, ShoppingBag, Settings2, ArrowLeft, LogOut } from "lucide-react";
+import { Inbox, Package, Truck, Users, FileText, Globe, ShoppingBag, Settings2, ArrowLeft, LogOut } from "lucide-react";
 import { OPERATIONS_NAV, type OperationsTabId } from "./operations-helpers";
 import { InboxView } from "./inbox-view";
 import { OrdersView } from "./orders-view";
+import { JourneysView } from "./journeys-view";
 import { ClientsView } from "./clients-view";
+import { DocumentsView } from "./documents-view";
 import { StorePricesView } from "./store-prices-view";
 import { SettingsView } from "./settings-view";
 import "@/styles/operations-v2.css";
@@ -24,7 +26,9 @@ const CmsStudio = lazy(() =>
 const ICONS = {
   inbox: Inbox,
   orders: Package,
+  journeys: Truck,
   clients: Users,
+  documents: FileText,
   website: Globe,
   store: ShoppingBag,
   settings: Settings2,
@@ -105,17 +109,25 @@ function SignedInOperations({ user }: { user: StaffUser }) {
   const [tab, setTab] = useState<OperationsTabId>("inbox");
   const [storeSub, setStoreSub] = useState<"store" | "prices" | "configurator" | "sa-usa">("store");
   const [activeOrderId, setActiveOrderId] = useState("");
+  const [activeClientId, setActiveClientId] = useState("");
+  const [activeJourneyId, setActiveJourneyId] = useState("");
   const [inboxCount, setInboxCount] = useState(0);
+  const [activeJourneysCount, setActiveJourneysCount] = useState(0);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    const t = params.get("tab") as OperationsTabId | null;
-    if (t && OPERATIONS_NAV.some((n) => n.id === t)) setTab(t);
+    const rawTab = params.get("tab");
+    const mappedTab = (rawTab === "deliveries" ? "journeys" : rawTab === "quotes" ? "orders" : rawTab) as OperationsTabId | null;
+    if (mappedTab && OPERATIONS_NAV.some((n) => n.id === mappedTab)) setTab(mappedTab);
     const sub = params.get("sub");
     if (sub === "store" || sub === "prices" || sub === "configurator" || sub === "sa-usa") setStoreSub(sub);
     const ord = params.get("order");
     if (ord) setActiveOrderId(ord);
+    const cli = params.get("client");
+    if (cli) setActiveClientId(cli);
+    const jrn = params.get("journey");
+    if (jrn) setActiveJourneyId(jrn);
   }, []);
 
   function selectTab(next: OperationsTabId) {
@@ -130,6 +142,16 @@ function SignedInOperations({ user }: { user: StaffUser }) {
   function openOrder(orderId: string) {
     setActiveOrderId(orderId);
     selectTab("orders");
+  }
+
+  function openClient(clientId: string) {
+    setActiveClientId(clientId);
+    selectTab("clients");
+  }
+
+  function openJourney(journeyId: string) {
+    setActiveJourneyId(journeyId);
+    selectTab("journeys");
   }
 
   return (
@@ -157,6 +179,7 @@ function SignedInOperations({ user }: { user: StaffUser }) {
                 <Icon size={17} aria-hidden="true" />
                 <span>{item.label}</span>
                 {item.id === "inbox" && inboxCount > 0 ? <span className="ops-badge">{inboxCount}</span> : null}
+                {item.id === "journeys" && activeJourneysCount > 0 ? <span className="ops-badge">{activeJourneysCount}</span> : null}
               </button>
             );
           })}
@@ -175,9 +198,26 @@ function SignedInOperations({ user }: { user: StaffUser }) {
       </aside>
 
       <main id="ops-main" className="ops-main">
-        {tab === "inbox" ? <InboxView onCountChange={setInboxCount} onOpenOrder={openOrder} /> : null}
-        {tab === "orders" ? <OrdersView initialOrderId={activeOrderId} /> : null}
-        {tab === "clients" ? <ClientsView onOpenOrder={openOrder} /> : null}
+        {tab === "inbox" ? (
+          <InboxView onCountChange={setInboxCount} onOpenOrder={openOrder} onOpenClient={openClient} />
+        ) : null}
+        {tab === "orders" ? (
+          <OrdersView initialOrderId={activeOrderId} onOpenClient={openClient} onOpenJourney={openJourney} />
+        ) : null}
+        {tab === "journeys" ? (
+          <JourneysView
+            initialJourneyId={activeJourneyId}
+            onCountChange={setActiveJourneysCount}
+            onOpenOrder={openOrder}
+            onOpenClient={openClient}
+          />
+        ) : null}
+        {tab === "clients" ? (
+          <ClientsView initialClientId={activeClientId} onOpenOrder={openOrder} onOpenJourney={openJourney} />
+        ) : null}
+        {tab === "documents" ? (
+          <DocumentsView onOpenOrder={openOrder} onOpenClient={openClient} />
+        ) : null}
         {tab === "website" ? (
           <Suspense fallback={<div className="ops-panel">Loading Website CMS…</div>}>
             <CmsStudio />

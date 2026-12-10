@@ -1,17 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Download, Lock, RefreshCw, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { CheckCircle2, Download, Lock, MessageSquare, Plus, RefreshCw, Search, Send, ShieldCheck, Trash2, Truck } from "lucide-react";
 import { formatStaffError, formatZar, opsFetch, shortDate } from "./operations-helpers";
 
-export function ClientsView({ onOpenOrder }: { onOpenOrder: (orderId: string) => void }) {
+export function ClientsView({
+  initialClientId = "",
+  onOpenOrder,
+  onOpenJourney,
+}: {
+  initialClientId?: string;
+  onOpenOrder: (orderId: string) => void;
+  onOpenJourney?: (journeyId: string) => void;
+}) {
   const [clients, setClients] = useState<any[]>([]);
   const [isVaultOwner, setIsVaultOwner] = useState(false);
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState("");
+  const [selectedId, setSelectedId] = useState(initialClientId);
   const [detail, setDetail] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [messageText, setMessageText] = useState("");
+  const [newJourneyTitle, setNewJourneyTitle] = useState("");
+
+  useEffect(() => {
+    if (initialClientId) setSelectedId(initialClientId);
+  }, [initialClientId]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -20,13 +34,17 @@ export function ClientsView({ onOpenOrder }: { onOpenOrder: (orderId: string) =>
       const data = await opsFetch<{ clients: any[]; isVaultOwner: boolean }>(`/api/operations/clients?q=${encodeURIComponent(query)}`);
       setClients(data.clients || []);
       setIsVaultOwner(Boolean(data.isVaultOwner));
-      setSelectedId((prev) => (prev && data.clients.some((c) => c.id === prev) ? prev : data.clients[0]?.id || ""));
+      setSelectedId((prev) => {
+        if (prev && data.clients.some((c) => c.id === prev)) return prev;
+        if (initialClientId && data.clients.some((c) => c.id === initialClientId)) return initialClientId;
+        return data.clients[0]?.id || "";
+      });
     } catch (e) {
       setError(formatStaffError(e));
     } finally {
       setLoading(false);
     }
-  }, [query]);
+  }, [query, initialClientId]);
 
   const loadDetail = useCallback(async (id: string) => {
     if (!id) {
@@ -214,6 +232,112 @@ export function ClientsView({ onOpenOrder }: { onOpenOrder: (orderId: string) =>
                 ) : (
                   <p className="ops-muted">No orders yet.</p>
                 )}
+              </div>
+
+              <div className="ops-panel">
+                <h3 className="ops-panel-title"><Truck size={15} /> Customer Journeys ({detail.journeys?.length || 0})</h3>
+                {detail.journeys?.length ? (
+                  <ul className="ops-simple-list">
+                    {detail.journeys.map((j: any) => (
+                      <li key={j.id}>
+                        <span>
+                          <strong>{j.title}</strong> · <span className="ops-status-chip">{j.current_step}</span>
+                          {j.dealer_name ? ` · ${j.dealer_name}` : ""}
+                        </span>
+                        {onOpenJourney ? (
+                          <button type="button" className="ops-btn ops-btn-sm ops-btn-outline" onClick={() => onOpenJourney(j.id)}>
+                            Open Journey
+                          </button>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="ops-muted">No customer journeys opened yet.</p>
+                )}
+                <div className="ops-inline-row" style={{ marginTop: 10 }}>
+                  <input
+                    value={newJourneyTitle}
+                    onChange={(e) => setNewJourneyTitle(e.target.value)}
+                    placeholder="Start a new journey (e.g. MDT ACC Elite build)…"
+                    className="ops-input"
+                  />
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-sm ops-btn-red"
+                    disabled={busy || !newJourneyTitle.trim()}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      try {
+                        const res = await opsFetch<{ id?: string }>("/api/operations/journeys/action", {
+                          method: "POST",
+                          body: JSON.stringify({ action: "create", clientId: detail.client.id, title: newJourneyTitle.trim() }),
+                        });
+                        setNewJourneyTitle("");
+                        await loadDetail(detail.client.id);
+                        setNotice("Customer journey opened.");
+                        if (res.id && onOpenJourney) onOpenJourney(res.id);
+                      } catch (e) {
+                        setError(formatStaffError(e));
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <Plus size={13} /> Start Journey
+                  </button>
+                </div>
+              </div>
+
+              <div className="ops-panel">
+                <h3 className="ops-panel-title"><MessageSquare size={15} /> Messages ({detail.messages?.length || 0})</h3>
+                {detail.messages?.length ? (
+                  <ul className="ops-simple-list" style={{ marginBottom: 10 }}>
+                    {detail.messages.map((m: any) => (
+                      <li key={m.id} style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                        <span className="ops-muted" style={{ fontSize: 12 }}>
+                          <strong>{m.direction === "outbound" ? "Custom Nation" : detail.client.name || "Client"}</strong> · {shortDate(m.created_at)}
+                        </span>
+                        <span>{m.body}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="ops-muted" style={{ marginBottom: 10 }}>No messages yet.</p>
+                )}
+                <div className="ops-inline-row">
+                  <input
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    placeholder="Send a message to this client (portal + email)…"
+                    className="ops-input"
+                  />
+                  <button
+                    type="button"
+                    className="ops-btn ops-btn-sm ops-btn-dark"
+                    disabled={busy || !messageText.trim()}
+                    onClick={async () => {
+                      setBusy(true);
+                      setError("");
+                      try {
+                        await opsFetch("/api/operations/clients/action", {
+                          method: "POST",
+                          body: JSON.stringify({ action: "send-message", clientId: detail.client.id, body: messageText.trim() }),
+                        });
+                        setMessageText("");
+                        await loadDetail(detail.client.id);
+                        setNotice("Message sent to client.");
+                      } catch (e) {
+                        setError(formatStaffError(e));
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <Send size={13} /> Send
+                  </button>
+                </div>
               </div>
             </div>
           )}

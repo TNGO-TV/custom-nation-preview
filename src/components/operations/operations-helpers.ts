@@ -1,15 +1,17 @@
 import { formatZaShortDate } from "../../lib/za-time.ts";
 
 /**
- * Shared navigation constants, plain-English error formatter, and fetch helper for the 6-screen Operations back office.
+ * Shared navigation constants, plain-English error formatter, and fetch helper for the Operations back office.
  */
 
-export type OperationsTabId = "inbox" | "orders" | "clients" | "website" | "store" | "settings";
+export type OperationsTabId = "inbox" | "orders" | "journeys" | "clients" | "documents" | "website" | "store" | "settings";
 
 export const OPERATIONS_NAV: readonly { id: OperationsTabId; label: string; description: string }[] = [
   { id: "inbox", label: "Inbox", description: "New enquiries, quotes, store orders, and client messages" },
-  { id: "orders", label: "Orders", description: "Quotes, EFT invoices, payments, delivery journeys, and documents" },
-  { id: "clients", label: "Clients", description: "Client profiles, order history, and licensing paperwork status" },
+  { id: "orders", label: "Orders", description: "Quotes, EFT invoices, payments, and order build details" },
+  { id: "journeys", label: "Customer Journey", description: "Track imports, SAPS Registry, SAPS 271, licensing, and collection" },
+  { id: "clients", label: "Clients", description: "Client profiles, orders, journeys, licensing vault, and messages" },
+  { id: "documents", label: "Documents", description: "All quotes, EFT invoices, delivery notes, SAPS 271, and purchase orders" },
   { id: "website", label: "Website", description: "Edit and publish every page, brand, special, hotspot, news, media, and TNGO videos" },
   { id: "store", label: "Store & Prices", description: "Store components, shelves, Featured, catalogue prices, configurator, and SA–USA rates" },
   { id: "settings", label: "Settings", description: "Connections health, staff roles, EFT banking details, automation, and audit log" },
@@ -24,6 +26,17 @@ export const JOURNEY_STEP_OPTIONS = [
   { id: "licensing", label: "Licensing in Progress", importOnly: false },
   { id: "ready_for_collection", label: "Ready for Collection", importOnly: false },
   { id: "collected", label: "Collected", importOnly: false },
+] as const;
+
+export const JOURNEY_SUB_CHECKS = [
+  { id: "usa-order", label: "Supplier / USA order placed" },
+  { id: "export-permit", label: "Export permit & airfreight booked" },
+  { id: "customs-cleared", label: "Cleared customs at OR Tambo" },
+  { id: "dealer-registry", label: "Loaded onto partner dealer SAPS Registry" },
+  { id: "dl-saps-217", label: "SAPS 271 issued to client" },
+  { id: "dfo-submitted", label: "Client submitted at DFO" },
+  { id: "licence-approved", label: "SAPS licence approved & card printed" },
+  { id: "collection-booked", label: "Handover / collection booked" },
 ] as const;
 
 /**

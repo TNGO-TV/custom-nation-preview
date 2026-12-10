@@ -1,32 +1,23 @@
-# Checkpoint — Post-PR #160 Fixes (SAST Hydration, <1s Uncached Loads, Live D1 Migration & Default Branch) — 7 December 2026
+# Checkpoint — Operations Connected Rebuild: Customer Journey Tab, Documents Tab & End-to-End Links — 10 December 2026
 
-- **Branch:** `fix/post-pr160-tz-perf-migration` (branched from `origin/grok/launch-20261007` at `d768ab6`). Ready for PR merge & GitHub Actions deploy; **not merged, not manually deployed**.
-- **1. South African Time Zone (`Africa/Johannesburg`) & React #418 Fix:**
-  - Added shared SAST formatter module [`src/lib/za-time.ts`](src/lib/za-time.ts) (`ZA_TIME_ZONE = "Africa/Johannesburg"`, `formatZaDate`, `formatZaShortDate`, `formatZaDateTime`, `zaYear`, `zaDateISO`).
-  - Fixed homepage news date in `src/components/public-home-view.tsx` and footer copyright year in `src/components/site-chrome.tsx` (lines 381 & 463), plus `src/lib/news.ts`, `src/lib/workspace.ts`, `src/components/operations/operations-helpers.ts`, `src/components/content-manager.tsx`, and `src/lib/cms-v2-types.ts`.
-  - Added regression suite `src/lib/za-time.test.ts` enforcing identical output across `America/Los_Angeles`, `UTC`, and `Africa/Johannesburg` and failing if any `src/` file formats dates/years without `Africa/Johannesburg`.
-- **2. Read-Only Public Page Loads (<1s Uncached) & Cron Trigger:**
-  - Removed all per-request DDL (`ensureRelationalSchema`), `carryOverLegacyEditorial`, `promoteDueScheduledDocuments`, and `ensureOperationsReady` calls from `server/cms-v2.ts`, `server/store-api.ts`, `server/media-api.ts`, `server/licensing-vault.ts`, `server/operations-store.ts`, `server/quote-api.ts`, `server/client-portal-api.ts`, and `server/operations-api.ts`.
-  - `loadPublishedCmsBundle()` now executes a **single read-only `SELECT`** (verified by spy test in `scripts/cms-v2.test.mjs`).
-  - Added `cn_schema_version` tracking (`SCHEMA_VERSION = 1`) in `server/db-bootstrap.ts` + deploy-time script `scripts/apply-d1-schema.mjs` wired into `.github/workflows/deploy-live.yml` before `wrangler deploy`.
-  - Moved `promoteDueScheduledDocuments()` to a 5-minute Cloudflare Cron Trigger (`triggers.crons: ["*/5 * * * *"]` in `wrangler.jsonc`, wired via `server/plugins/scheduled.ts` → `server/scheduled-jobs.ts`) and to the Operations Publish & Schedule actions in `server/cms-v2.ts`.
-- **3. Live D1 Workspace Migration (Deliberate One-Off Run, Original & Backup Intact):**
-  - Executed once against `custom-nation-d1` (`479d4c1b-432b-4491-ac74-c78428e83401`) and recorded `cn_schema_version = 1`:
-    - `cn_clients`: 0 → 11 (source: 11)
-    - `cn_orders`: 0 → 15 (source: 15)
-    - `cn_documents`: 0 → 14 (source: 14)
-    - `cn_outbox_jobs`: 0 → 3 (source: 3)
-    - `cn_settings`: 0 → 1
-    - `cn_order_journeys`, `cn_receipts`, `cn_messages`, `cn_licensing_files`: 0 → 0 (source: 0)
-    - `cn_workspace_state`: 1 → 1 (untouched: 29,413 bytes, `updated_at: 2026-12-01T11:12:03.095Z`)
-    - `cn_workspace_backup_20261014`: 1 → 1 (untouched: 76,741 bytes)
-- **4. Manual GitHub Actions Deploys Enabled:**
-  - Switched repository default branch from `main` to `grok/launch-20261007` so "Build and deploy live site" (`deploy-live.yml`) and "News sync timer" (`news-sync.yml`) are both active on the default branch and expose the "Run workflow" button.
+- **Branch:** `feat/operations-connected-journey` (branched from `origin/grok/launch-20261007` at `491913a`). Ready for PR review, merge & GitHub Actions deploy; **not merged, not manually deployed**.
+- **1. Restored Top-Level `Customer Journey` Tab (`src/components/operations/journeys-view.tsx`):**
+  - Top-level sidebar tab with active-journey badge count (legacy `?tab=deliveries` URLs also route here).
+  - Stage filter strip across all 8 steps (`Ordered` → `Shipped` → `OR Tambo` → `SAPS Registry` → `SAPS 271` → `Licensing` → `Ready` → `Collected`) plus Active/All/Archived and live search.
+  - Visual clickable stage pipeline, Origin selector (`USA`, `Europe`, `NZ`, `Local` — hides import-only stages for Local), 8 milestone checklist ticks, partner dealer, serials, estimated date, client update note.
+  - Actions: **New journey**, **Save & email client** (returns prefilled WhatsApp link), **Save silently**, **Queue USA Purchase Order** (writes to `cn_outbox_jobs` + internal `purchase-order` document), **Open Client**, **Open Order**, and **Archive/Restore**.
+- **2. Connected Every Operations Screen End-to-End:**
+  - **Inbox (`inbox-view.tsx`):** One-click **Convert to Quote/Order** on general enquiries (creates client + order and opens it immediately), plus **Open Client** and **Open in Orders**.
+  - **Orders (`orders-view.tsx`):** Renders full **`QuoteItems`** rifle build & line-item breakdown + client message inside the order detail, plus **Open Client** and **Customer Journey** links.
+  - **Clients (`clients-view.tsx`):** Unified client dossier showing **Licensing Vault**, **Orders**, **Customer Journeys** (with **Open Journey** + **+ Start Journey**), and **Messages** (thread + direct portal/email reply).
+  - **Documents (`documents-view.tsx`):** Restored top-level filterable register of all Quotes, EFT Invoices, SAPS 271s, Delivery Notes, and internal USA Purchase Orders across all clients, with clickable **Order** and **Client** links.
+- **3. Removed Raw JSON Configurator Editor & Restored Live Rifle Builder (`store-prices-view.tsx`):**
+  - Replaced `"Selected configurator option JSON"` textarea with structured plain-English form fields (Display name, Group, Brand, Price ZAR, Sort order, Active checkbox, Description).
+  - Restored **Live Rifle Builder** preview tab using `CpqShell`.
+- **4. Connections Health (`server/operations-api.ts`):**
+  - Added **QuickBooks Online** (`cn_qbo_tokens`) and **Notion News Sync** (`NOTION_TOKEN` / `cn_sync_state`) checks to `/api/operations/health-check`.
 - **Verification:**
-  - `npm test`: 422 passed, 0 failed, 5 pre-existing skipped.
+  - `npm test`: 424 passed, 0 failed, 5 pre-existing skipped (`TEST_EXIT=0`), including new end-to-end Operations API test (`Inbox → Convert to Order → Customer Journey → USA PO → Documents → Client Dossier & Messaging`) and updated UI guardrails.
   - `npm run typecheck`: 0 errors.
   - `npm run lint`: 0 errors.
-  - `npm run build` & `npm run deploy:check`: clean; `triggers.crons` and `cloudflare:scheduled` verified in `.output/server/`.
-  - Chromium multi-timezone check (`America/Los_Angeles`, `UTC`, `Africa/Johannesburg` × `/`, `/brands/mdt`, `/news`): HTTP 200 and **0 console/page errors** in all 9 runs.
-  - 5× uncached `/?r=<random>` against built local Worker: `0.289s`, `0.044s`, `0.049s`, `0.044s`, `0.039s` (all < 1s).
-  - `/store` returns 404, `/terms-of-use` returns 301 → `/terms`, `/operations` redirects 303 → `/auth/staff`, `/account` returns 200.
+  - `npm run build` & `npm run deploy:check`: exit 0.

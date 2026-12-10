@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
-import { Archive, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck } from "lucide-react";
+import { Archive, ArrowUpRight, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck, User } from "lucide-react";
+import { QuoteItems } from "@/components/quote-items";
 import { formatStaffError, formatZar, JOURNEY_STEP_OPTIONS, opsFetch, shortDate } from "./operations-helpers";
 
 type OrderRow = Record<string, any>;
 
-export function OrdersView({ initialOrderId = "" }: { initialOrderId?: string }) {
+export function OrdersView({
+  initialOrderId = "",
+  onOpenClient,
+  onOpenJourney,
+}: {
+  initialOrderId?: string;
+  onOpenClient?: (clientId: string) => void;
+  onOpenJourney?: (journeyId: string) => void;
+}) {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
@@ -236,6 +245,16 @@ export function OrdersView({ initialOrderId = "" }: { initialOrderId?: string })
                   </div>
                   <div className="ops-detail-actions">
                     <span className="ops-status-chip is-lg">{order.status}</span>
+                    {order.client_id && onOpenClient ? (
+                      <button type="button" className="ops-btn ops-btn-outline" onClick={() => onOpenClient(order.client_id)}>
+                        <User size={14} /> Open Client
+                      </button>
+                    ) : null}
+                    {detail?.journey?.id && onOpenJourney ? (
+                      <button type="button" className="ops-btn ops-btn-outline" onClick={() => onOpenJourney(detail.journey.id)}>
+                        <Truck size={14} /> Customer Journey <ArrowUpRight size={13} />
+                      </button>
+                    ) : null}
                     <button
                       type="button"
                       className="ops-btn ops-btn-outline"
@@ -249,6 +268,46 @@ export function OrdersView({ initialOrderId = "" }: { initialOrderId?: string })
                 {order.terms_accepted_at ? (
                   <p className="ops-muted">Terms accepted ({order.terms_version}) on {shortDate(order.terms_accepted_at)}</p>
                 ) : null}
+                {(() => {
+                  let payload: Record<string, any> = {};
+                  try {
+                    payload = JSON.parse(String(order.payload_json || "{}"));
+                  } catch {
+                    payload = {};
+                  }
+                  const hasQuoteItems = Boolean(payload.line_items_json || payload.items_json || payload.build_json || Array.isArray(payload.items) || Array.isArray(payload.lines));
+                  const orderItems: any[] = detail?.items || [];
+                  const clientMsg = String(payload.message || order.notes || "").trim();
+                  if (!hasQuoteItems && !orderItems.length && !clientMsg) return null;
+                  return (
+                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--ops-border, #e5e0d6)" }}>
+                      {hasQuoteItems ? (
+                        <QuoteItems
+                          quote={{
+                            line_items_json: payload.line_items_json || payload.items_json || (Array.isArray(payload.items || payload.lines) ? JSON.stringify(payload.items || payload.lines) : ""),
+                            build_json: payload.build_json || "",
+                          }}
+                        />
+                      ) : null}
+                      {orderItems.length ? (
+                        <ul className="ops-simple-list" style={{ marginTop: 8 }}>
+                          {orderItems.map((it: any) => (
+                            <li key={it.id}>
+                              <span><strong>{it.quantity || 1}×</strong> {it.title || it.name}{it.sku ? ` (${it.sku})` : ""}</span>
+                              <strong>{formatZar(it.line_total_cents ?? it.unit_price_cents)}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {clientMsg ? (
+                        <div className="ops-note-box" style={{ marginTop: 8 }}>
+                          <strong>Client note / request details:</strong>
+                          <p>{clientMsg}</p>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })()}
               </article>
 
               {/* Step 1: Price & Quote / EFT Invoice / Mark Paid */}

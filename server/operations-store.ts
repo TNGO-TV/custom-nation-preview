@@ -331,6 +331,18 @@ export async function createOrderRecord(
 export async function readUnifiedInbox(db: D1Database, filter: { type?: string; status?: string; query?: string } = {}) {
   const items: Array<Record<string, unknown>> = [];
 
+  // Map email -> clientId so enquiries & orders link straight to the Client profile.
+  const clientIdByEmail = new Map<string, string>();
+  try {
+    const clientRows = await db.prepare("SELECT id, email FROM cn_clients WHERE archived_at IS NULL").all<{ id: string; email: string }>();
+    for (const c of clientRows.results ?? []) {
+      const em = String(c.email || "").trim().toLowerCase();
+      if (em) clientIdByEmail.set(em, String(c.id));
+    }
+  } catch {
+    // Ignore in minimal test DBs
+  }
+
   // 1. General enquiries (surfaces the 3 previously hidden cn_general_enquiries rows!)
   try {
     const enqs = await db
@@ -339,12 +351,14 @@ export async function readUnifiedInbox(db: D1Database, filter: { type?: string; 
     for (const e of enqs.results ?? []) {
       const archived = Boolean(e.archived_at);
       const status = archived ? "archived" : String(e.status || "new");
+      const email = String(e.email || "").trim();
       items.push({
         id: String(e.id),
+        clientId: clientIdByEmail.get(email.toLowerCase()) || null,
         kind: "enquiry",
         title: String(e.subject || "Website enquiry"),
         fromName: String(e.name || ""),
-        fromEmail: String(e.email || ""),
+        fromEmail: email,
         fromPhone: String(e.phone || ""),
         preview: String(e.message || ""),
         status,
@@ -366,14 +380,16 @@ export async function readUnifiedInbox(db: D1Database, filter: { type?: string; 
     const archived = Boolean(o.archived_at) || o.status === "archived";
     const status = archived ? "archived" : String(o.status || "new");
     const kind = o.source === "store" ? "store_order" : "quote";
+    const email = String(o.client_email || "").trim();
     items.push({
       id: String(o.id),
       orderId: String(o.id),
+      clientId: (o.client_id ? String(o.client_id) : null) || clientIdByEmail.get(email.toLowerCase()) || null,
       reference: String(o.reference || ""),
       kind,
       title: String(o.title || o.reference || "Quote request"),
       fromName: String(o.client_name || ""),
-      fromEmail: String(o.client_email || ""),
+      fromEmail: email,
       fromPhone: String(o.client_phone || ""),
       preview: o.total_cents != null ? `${money(Number(o.total_cents))} · ${status}` : `${String(o.notes || "Awaiting pricing")}`,
       status,
@@ -449,9 +465,9 @@ export async function readUnifiedInbox(db: D1Database, filter: { type?: string; 
 export async function readOrdersList(db: D1Database, filter: { status?: string; query?: string } = {}) {
   const rows = await db
     .prepare(
-      `SELECT o.*, j.current_step AS journey_step, j.origin_region, j.dealer_name, j.serials
+      `SELECT o.*, j.id AS journey_id, j.current_step AS journey_step, j.origin_region, j.dealer_name, j.serials
        FROM cn_orders o
-       LEFT JOIN cn_order_journeys j ON j.order_id = o.id
+       LEFT JOIN cn_order_journeys j ON j.order_id = o.id AND j.archived_at IS NULL
        ORDER BY o.created_at DESC LIMIT 300`,
     )
     .all<Record<string, unknown>>();
@@ -476,7 +492,7 @@ export async function readOrderDetail(db: D1Database, orderId: string) {
   const order = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first<Record<string, unknown>>();
   if (!order) return null;
   const items = (await db.prepare("SELECT * FROM cn_order_items WHERE order_id = ? ORDER BY sort ASC").bind(orderId).all()).results ?? [];
-  const journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<Record<string, unknown>>();
+  const journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ? AND archived_at IS NULL").bind(orderId).first<Record<string, unknown>>();
   const documents = (await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? ORDER BY created_at DESC").bind(orderId).all()).results ?? [];
   const receipts = (await db.prepare("SELECT * FROM cn_receipts WHERE order_id = ? ORDER BY created_at DESC").bind(orderId).all()).results ?? [];
   const origin = (journey?.origin_region as OriginRegion) || "usa";
@@ -489,6 +505,7 @@ export async function readClientsList(db: D1Database, query = "") {
       .prepare(
         `SELECT c.*,
                 (SELECT COUNT(*) FROM cn_orders o WHERE o.client_id = c.id AND o.archived_at IS NULL) AS order_count,
+                (SELECT COUNT(*) FROM cn_order_journeys j WHERE j.client_id = c.id AND j.archived_at IS NULL) AS journey_count,
                 (SELECT COUNT(*) FROM cn_licensing_files l WHERE l.client_id = c.id AND l.status IN ('received','verified')) AS licensing_received_count
          FROM cn_clients c
          WHERE c.archived_at IS NULL
@@ -506,10 +523,130 @@ export async function readClientDetail(db: D1Database, clientId: string) {
   const client = await db.prepare("SELECT * FROM cn_clients WHERE id = ?").bind(clientId).first<Record<string, unknown>>();
   if (!client) return null;
   const orders = (await db.prepare("SELECT * FROM cn_orders WHERE client_id = ? ORDER BY created_at DESC").bind(clientId).all()).results ?? [];
+  const journeys = (
+    await db
+      .prepare(
+        `SELECT j.*, o.reference AS order_reference
+         FROM cn_order_journeys j
+         LEFT JOIN cn_orders o ON o.id = j.order_id
+         WHERE j.client_id = ? AND j.archived_at IS NULL
+         ORDER BY j.updated_at DESC`,
+      )
+      .bind(clientId)
+      .all()
+  ).results ?? [];
   const documents = (await db.prepare("SELECT * FROM cn_documents WHERE client_id = ? ORDER BY created_at DESC").bind(clientId).all()).results ?? [];
   const messages = (await db.prepare("SELECT * FROM cn_messages WHERE client_id = ? ORDER BY created_at ASC").bind(clientId).all()).results ?? [];
   const licensing = await listLicensingTicks(db, clientId);
-  return { client, orders, documents, messages, licensing };
+  return { client, orders, journeys, documents, messages, licensing };
+}
+
+export async function readJourneysList(db: D1Database, filter: { step?: string; query?: string } = {}) {
+  const rows = (
+    await db
+      .prepare(
+        `SELECT j.*,
+                c.name AS client_name, c.email AS client_email, c.phone AS client_phone,
+                o.reference AS order_reference, o.status AS order_status, o.total_cents AS order_total_cents
+         FROM cn_order_journeys j
+         LEFT JOIN cn_clients c ON c.id = j.client_id
+         LEFT JOIN cn_orders o ON o.id = j.order_id
+         ORDER BY j.updated_at DESC LIMIT 300`,
+      )
+      .all<Record<string, unknown>>()
+  ).results ?? [];
+
+  const nonArchived = rows.filter((j) => !j.archived_at);
+  const counts: Record<string, number> = {
+    all: nonArchived.length,
+    active: nonArchived.filter((j) => j.current_step !== "collected").length,
+    archived: rows.filter((j) => Boolean(j.archived_at)).length,
+  };
+  for (const step of JOURNEY_STEPS) {
+    counts[step.id] = nonArchived.filter((j) => j.current_step === step.id).length;
+  }
+
+  let list = rows;
+  if (filter.step === "archived") {
+    list = rows.filter((j) => Boolean(j.archived_at));
+  } else if (filter.step === "active") {
+    list = nonArchived.filter((j) => j.current_step !== "collected");
+  } else if (filter.step && filter.step !== "all") {
+    list = nonArchived.filter((j) => j.current_step === filter.step);
+  } else {
+    list = nonArchived;
+  }
+
+  if (filter.query?.trim()) {
+    const q = filter.query.trim().toLowerCase();
+    list = list.filter((j) =>
+      `${j.title} ${j.client_name || ""} ${j.client_email || ""} ${j.order_reference || ""} ${j.dealer_name || ""} ${j.serials || ""}`
+        .toLowerCase()
+        .includes(q),
+    );
+  }
+
+  return { journeys: list, counts };
+}
+
+export async function readJourneyDetail(db: D1Database, journeyId: string) {
+  const journey = await db
+    .prepare(
+      `SELECT j.*,
+              c.name AS client_name, c.email AS client_email, c.phone AS client_phone,
+              o.reference AS order_reference, o.status AS order_status, o.total_cents AS order_total_cents
+       FROM cn_order_journeys j
+       LEFT JOIN cn_clients c ON c.id = j.client_id
+       LEFT JOIN cn_orders o ON o.id = j.order_id
+       WHERE j.id = ?`,
+    )
+    .bind(journeyId)
+    .first<Record<string, unknown>>();
+  if (!journey) return null;
+  const order = journey.order_id
+    ? await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(journey.order_id).first<Record<string, unknown>>()
+    : null;
+  const documents = journey.order_id
+    ? (await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? ORDER BY created_at DESC").bind(journey.order_id).all()).results ?? []
+    : journey.client_id
+      ? (await db.prepare("SELECT * FROM cn_documents WHERE client_id = ? ORDER BY created_at DESC LIMIT 20").bind(journey.client_id).all()).results ?? []
+      : [];
+  const origin = (journey.origin_region as OriginRegion) || "usa";
+  return { journey, order, documents, availableSteps: stepsForOrigin(origin), allSteps: JOURNEY_STEPS };
+}
+
+export async function readDocumentsList(db: D1Database, filter: { kind?: string; status?: string; query?: string } = {}) {
+  const rows = (
+    await db
+      .prepare(
+        `SELECT d.*,
+                c.name AS client_name, c.email AS client_email,
+                o.reference AS order_reference
+         FROM cn_documents d
+         LEFT JOIN cn_clients c ON c.id = d.client_id
+         LEFT JOIN cn_orders o ON o.id = d.order_id
+         WHERE d.archived_at IS NULL
+         ORDER BY d.created_at DESC LIMIT 300`,
+      )
+      .all<Record<string, unknown>>()
+  ).results ?? [];
+
+  let list = rows;
+  if (filter.kind && filter.kind !== "all") {
+    list = list.filter((d) => d.kind === filter.kind);
+  }
+  if (filter.status && filter.status !== "all") {
+    list = list.filter((d) => d.status === filter.status);
+  }
+  if (filter.query?.trim()) {
+    const q = filter.query.trim().toLowerCase();
+    list = list.filter((d) =>
+      `${d.number} ${d.title} ${d.client_name || ""} ${d.client_email || ""} ${d.order_reference || ""} ${d.serials || ""}`
+        .toLowerCase()
+        .includes(q),
+    );
+  }
+  return list;
 }
 
 export async function readAuditLog(db: D1Database, limit = 100) {

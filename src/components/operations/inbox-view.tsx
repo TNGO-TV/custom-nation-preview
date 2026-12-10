@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Archive, ArrowUpRight, Mail, RefreshCw, RotateCcw, Search, Send } from "lucide-react";
+import { Archive, ArrowUpRight, Mail, Plus, RefreshCw, RotateCcw, Search, Send, User } from "lucide-react";
 import { formatStaffError, opsFetch, shortDate } from "./operations-helpers";
 
 type InboxItem = {
@@ -30,9 +30,11 @@ const KIND_LABELS: Record<InboxItem["kind"], string> = {
 export function InboxView({
   onCountChange,
   onOpenOrder,
+  onOpenClient,
 }: {
   onCountChange?: (needsAction: number) => void;
   onOpenOrder: (orderId: string) => void;
+  onOpenClient?: (clientId: string) => void;
 }) {
   const [items, setItems] = useState<InboxItem[]>([]);
   const [counts, setCounts] = useState({ total: 0, needsAction: 0, enquiries: 0, quotes: 0, storeOrders: 0, messages: 0 });
@@ -206,9 +208,39 @@ export function InboxView({
                   </p>
                 </div>
                 <div className="ops-detail-actions">
+                  {selected.kind === "enquiry" ? (
+                    <button
+                      type="button"
+                      className="ops-btn ops-btn-red"
+                      disabled={busy}
+                      onClick={async () => {
+                        setBusy(true);
+                        setError("");
+                        try {
+                          const res = await opsFetch<{ orderId?: string; reference?: string }>("/api/operations/inbox/action", {
+                            method: "POST",
+                            body: JSON.stringify({ action: "convert-to-order", kind: "enquiry", id: selected.id }),
+                          });
+                          await load();
+                          if (res.orderId) onOpenOrder(res.orderId);
+                        } catch (e) {
+                          setError(formatStaffError(e));
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      <Plus size={14} /> Convert to Quote/Order
+                    </button>
+                  ) : null}
                   {selected.orderId ? (
                     <button type="button" className="ops-btn ops-btn-red" onClick={() => onOpenOrder(selected.orderId!)}>
                       Open in Orders <ArrowUpRight size={15} />
+                    </button>
+                  ) : null}
+                  {selected.clientId && onOpenClient ? (
+                    <button type="button" className="ops-btn ops-btn-outline" onClick={() => onOpenClient(selected.clientId!)}>
+                      <User size={14} /> Open Client
                     </button>
                   ) : null}
                   {selected.status === "archived" ? (

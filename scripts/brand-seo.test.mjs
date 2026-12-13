@@ -34,3 +34,16 @@ test("every exclusive brand has a unique title and description", () => {
     descriptions.add(description);
   }
 });
+
+test("all 9 exclusive brands appear in / and /brands descriptions and Brand JSON-LD (no Product/Offer schema)", () => {
+  const seoSrc = readFileSync(new URL("../src/lib/public-seo.ts", import.meta.url), "utf8");
+  const jsonLdSrc = readFileSync(new URL("../src/lib/seo.ts", import.meta.url), "utf8");
+  for (const name of ["MDT", "Hardy", "Grayboe", "Kroseg", "ARC", "IBI", "VOERE", "HST", "Falcon"]) {
+    assert.ok(seoSrc.includes(name), `missing brand ${name} in public-seo.ts`);
+  }
+  assert.match(jsonLdSrc, /brandCollectionJsonLd/);
+  assert.match(jsonLdSrc, /brandPageJsonLd/);
+  assert.match(jsonLdSrc, /"@type": "Brand"/);
+  assert.equal(jsonLdSrc.includes('"@type": "Product"'), false);
+  assert.equal(jsonLdSrc.includes('"@type": "Offer"'), false);
+});

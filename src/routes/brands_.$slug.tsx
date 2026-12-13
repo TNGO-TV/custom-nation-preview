@@ -13,7 +13,7 @@ import { VoereHouse } from "@/components/voere-house";
 import { seoForBrand } from "@/lib/brand-seo";
 import { brands as catalogBrands, type Brand } from "@/lib/catalogue";
 import { BRANDS_LIVE, COMING_SOON_ONLY } from "@/lib/coming-soon-gate";
-import { pageHead } from "@/lib/seo";
+import { brandPageJsonLd, pageHead } from "@/lib/seo";
 import { usePublishedContent } from "@/lib/use-published-content";
 import { TngoPlayer } from "@/components/tngo-player";
 
@@ -52,13 +52,23 @@ export const Route = createFileRoute("/brands_/$slug")({
     if (brand.relationship === "associated") {
       throw notFound();
     }
-    return { brand };
+    const cmsBrand = context.publishedContent?.cmsBrands?.[brand.slug];
+    return {
+      brand,
+      cmsSeoTitle: typeof cmsBrand?.seoTitle === "string" && cmsBrand.seoTitle.trim() ? cmsBrand.seoTitle.trim() : "",
+      cmsSeoDescription:
+        typeof cmsBrand?.seoDescription === "string" && cmsBrand.seoDescription.trim() ? cmsBrand.seoDescription.trim() : "",
+    };
   },
   head: ({ loaderData }) => {
     const brand = loaderData?.brand;
     const seo = brand ? seoForBrand(brand.slug) : undefined;
-    const title = seo?.title || `${brand?.name ?? "Brand"} rifles in South Africa | Custom Nation`;
-    const description = seo?.description || brand?.description || "Custom Nation represents this maker in South Africa. Ask the house for a quote.";
+    const title = loaderData?.cmsSeoTitle || seo?.title || `${brand?.name ?? "Brand"} rifles in South Africa | Custom Nation`;
+    const description =
+      loaderData?.cmsSeoDescription ||
+      seo?.description ||
+      brand?.description ||
+      "Custom Nation represents this manufacturer in South Africa. Ask the house for a quote.";
     const path = `/brands/${brand?.slug ?? ""}`;
     const image = seo?.image || brand?.heroImage;
     return pageHead(title, description, path, {
@@ -71,7 +81,8 @@ export const Route = createFileRoute("/brands_/$slug")({
         { name: "Our Brands", path: "/brands" },
         { name: brand?.name ?? "Brand", path },
       ],
-      // BreadcrumbList only — no Product schema, no prices in structured data.
+      // BreadcrumbList + Brand CollectionPage only — no Product schema, no prices in structured data.
+      jsonLd: brand ? [brandPageJsonLd(brand, { title, description, image })] : [],
     });
   },
   component: BrandPage,

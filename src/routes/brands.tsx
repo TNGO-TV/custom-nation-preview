@@ -4,7 +4,7 @@ import { BrandDirectory } from "@/components/brand-directory";
 import { BrandHouseClose } from "@/components/brand-editorial";
 import { HOUSE_HERO } from "@/lib/brand-house";
 import { seoForPath } from "@/lib/public-seo";
-import { pageHead } from "@/lib/seo";
+import { brandCollectionJsonLd, pageHead } from "@/lib/seo";
 import { BRANDS_LIVE } from "@/lib/coming-soon-gate";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 
@@ -15,6 +15,11 @@ export const Route = createFileRoute("/brands")({
       index: BRANDS_LIVE,
       ...(seo.image ? { image: seo.image, imageAlt: seo.imageAlt } : {}),
       ...(seo.lcp ? { lcp: seo.lcp } : {}),
+      crumbs: [
+        { name: "Home", path: "/" },
+        { name: "Our Brands", path: "/brands" },
+      ],
+      jsonLd: [brandCollectionJsonLd()],
     });
   },
   component: BrandsPage,
@@ -41,7 +46,11 @@ function BrandsPage() {
               South Africa
             </p>
             <h1>The line.</h1>
-            <p>Exclusive manufacturers represented in South Africa.</p>
+            <p>
+              Exclusive manufacturers represented in South Africa: MDT, Hardy Rifle Engineering, Grayboe, Kroseg
+              Precision, American Rifle Company (ARC), International Barrels (IBI), VOERE, HST Mechanik and Falcon
+              Optical Systems.
+            </p>
             <div className="actions">
               <Link className="button red" href="/customise">
                 Build a rifle

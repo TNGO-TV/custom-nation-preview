@@ -38,9 +38,27 @@ export function jsonLdScript(data: unknown) {
   };
 }
 
+export const EXCLUSIVE_BRAND_ENTITIES = [
+  { slug: "mdt", name: "MDT", alternateName: "Modular Driven Technologies" },
+  { slug: "hardy", name: "Hardy Rifle Engineering", alternateName: "Hardy" },
+  { slug: "grayboe", name: "Grayboe", alternateName: "Grayboe Rifle Stocks" },
+  { slug: "kroseg", name: "Kroseg Precision", alternateName: "Kroseg" },
+  { slug: "american-rifle-company", name: "American Rifle Company", alternateName: "ARC" },
+  { slug: "international-barrels", name: "International Barrels", alternateName: "IBI" },
+  { slug: "voere", name: "VOERE", alternateName: "VOERE Precision Technology" },
+  { slug: "hst-mechanik", name: "HST Mechanik", alternateName: "HST" },
+  { slug: "falcon-optics", name: "Falcon Optical Systems", alternateName: "Falcon Optics" },
+] as const;
+
 /** Pretoria locality only. No street address is published until the owner confirms one. */
 export function organizationJsonLd() {
   const logo = absoluteUrl("/images/custom-nation-logo.png");
+  const brands = EXCLUSIVE_BRAND_ENTITIES.map((b) => ({
+    "@type": "Brand",
+    name: b.name,
+    alternateName: b.alternateName,
+    url: absoluteUrl(`/brands/${b.slug}`),
+  }));
   const org = {
     "@type": "Organization",
     "@id": `${SITE}/#organization`,
@@ -49,6 +67,20 @@ export function organizationJsonLd() {
     logo: { "@type": "ImageObject", url: logo },
     email: "sales@customnation.co.za",
     telephone: "+27 68 637 3249",
+    brand: brands,
+    knowsAbout: [
+      "Custom precision rifles in South Africa",
+      "MDT chassis systems",
+      "Hardy Rifle Engineering rifles",
+      "Grayboe rifle stocks",
+      "Kroseg Precision carbon fibre stocks",
+      "American Rifle Company actions and Xylo chassis",
+      "International Barrels (IBI) carbon and stainless barrels",
+      "VOERE hunting and precision rifles",
+      "HST Mechanik precision actions",
+      "Falcon Optical Systems riflescopes",
+      "South Africa to USA firearm and component imports",
+    ],
     contactPoint: {
       "@type": "ContactPoint",
       telephone: "+27 68 637 3249",
@@ -92,6 +124,54 @@ export function organizationJsonLd() {
         publisher: { "@id": `${SITE}/#organization` },
       },
     ],
+  };
+}
+
+/** Structured ItemList for /brands so search engines index all 9 exclusive brands cleanly. */
+export function brandCollectionJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Exclusive Precision Rifle Brands in South Africa | Custom Nation",
+    url: absoluteUrl("/brands"),
+    inLanguage: "en-ZA",
+    isPartOf: { "@id": `${SITE}/#website` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: EXCLUSIVE_BRAND_ENTITIES.map((b, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Brand",
+          name: b.name,
+          alternateName: b.alternateName,
+          url: absoluteUrl(`/brands/${b.slug}`),
+        },
+      })),
+    },
+  };
+}
+
+/** CollectionPage + Brand JSON-LD for individual brand house pages (no Product or Offer prices). */
+export function brandPageJsonLd(brand: { slug: string; name: string }, seo: { title: string; description: string; image?: string }) {
+  const entity = EXCLUSIVE_BRAND_ENTITIES.find((b) => b.slug === brand.slug);
+  const url = absoluteUrl(`/brands/${brand.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: seo.title,
+    description: seo.description,
+    url,
+    inLanguage: "en-ZA",
+    isPartOf: { "@id": `${SITE}/#website` },
+    about: {
+      "@type": "Brand",
+      name: entity?.name || brand.name,
+      ...(entity?.alternateName ? { alternateName: entity.alternateName } : {}),
+      description: seo.description,
+      url,
+      ...(seo.image ? { image: absoluteUrl(seo.image) } : {}),
+    },
   };
 }
 

@@ -145,6 +145,7 @@ const EXACT_ROUTES = new Set([
   "/go-custom/barrels",
   "/go-custom/barreled-actions",
   "/brands/international-barrels/quote",
+  "/watch/archon-firearms",
 ]);
 
 function isPassthroughPath(pathname: string) {

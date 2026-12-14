@@ -28,6 +28,23 @@ const VIEWPORTS = [
 const browser = await chromium.launch();
 const failures = [];
 
+// A new Worker version takes a few seconds to reach every edge location, and the first page
+// right after a deploy has shown the error boundary while the next loads were fine (14 Dec 2026,
+// deploys of 68e0a05 and 596e0c1). Load the home page once and wait before the real checks; every
+// page below is still checked on both screen sizes.
+{
+  const warm = await browser.newPage();
+  try {
+    await warm.goto(BASE + "/", { waitUntil: "networkidle", timeout: 45000 });
+    if (/something went wrong/i.test(await warm.locator("body").innerText()))
+      console.log("::warning title=Warm-up::the first load after the deploy showed the error page");
+  } catch (err) {
+    console.log(`::warning title=Warm-up::${err.message.split("\n")[0]}`);
+  }
+  await warm.close();
+  await new Promise((resolve) => setTimeout(resolve, 15000));
+}
+
 for (const vp of VIEWPORTS) {
   const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
   for (const route of ROUTES) {

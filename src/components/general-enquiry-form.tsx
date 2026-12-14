@@ -1,4 +1,19 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+
+/** A quote handed over from a shoppable film: ?ref=<cart>&items=SKU:qty,SKU:qty (Zin.Zan quote stores). */
+export function quoteFromSearch(search: string): { subject: string; message: string } | null {
+  const params = new URLSearchParams(search);
+  const lines = (params.get("items") || "")
+    .split(",")
+    .map((item) => /^([A-Za-z0-9._-]{1,64}):([1-9][0-9]{0,2})$/.exec(item.trim()))
+    .filter((match): match is RegExpExecArray => match !== null)
+    .slice(0, 20)
+    .map((match) => `- ${match[1]} x ${match[2]}`);
+  if (!lines.length) return null;
+  const ref = /^[A-Za-z0-9-]{1,64}$/.test(params.get("ref") || "") ? params.get("ref") : "";
+  const message = ["Please quote me for:", ...lines, ...(ref ? ["", `Cart reference: ${ref}`] : [])].join("\n");
+  return { subject: "Quote", message };
+}
 
 export function GeneralEnquiryForm({
   embedded = false,
@@ -16,6 +31,10 @@ export function GeneralEnquiryForm({
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
+  const [quote, setQuote] = useState<{ subject: string; message: string } | null>(null);
+  useEffect(() => {
+    if (!compact) setQuote(quoteFromSearch(window.location.search));
+  }, [compact]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -94,7 +113,7 @@ export function GeneralEnquiryForm({
               {subjectOptions?.length ? (
                 <label className="field">
                   ABOUT
-                  <select name="subject" required defaultValue="">
+                  <select key={quote ? "quote" : "blank"} name="subject" required defaultValue={quote && subjectOptions.includes(quote.subject) ? quote.subject : ""}>
                     <option value="" disabled>
                       Choose…
                     </option>
@@ -108,14 +127,14 @@ export function GeneralEnquiryForm({
               ) : (
                 <label className="field">
                   Subject
-                  <input name="subject" required minLength={2} maxLength={160} />
+                  <input key={quote ? "quote" : "blank"} name="subject" required minLength={2} maxLength={160} defaultValue={quote?.subject} />
                 </label>
               )}
             </>
           )}
           <label className="field full">
             {compact ? "Note" : "MESSAGE"}
-            <textarea name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} placeholder={compact ? undefined : "How can we help?"} />
+            <textarea key={quote ? "quote" : "blank"} defaultValue={quote?.message} name="message" required minLength={5} maxLength={3000} rows={compact ? 5 : undefined} placeholder={compact ? undefined : "How can we help?"} />
           </label>
         </div>
         <div className="enquiry-trap" aria-hidden="true">

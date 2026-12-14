@@ -52,6 +52,7 @@ const ALLOWED_PREFIXES = [
   "/brands",
   "/go-custom",
   "/news/",
+  "/watch/",
   "/specials",
   "/images/",
   "/fonts/",

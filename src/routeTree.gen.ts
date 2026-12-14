@@ -40,6 +40,7 @@ import { Route as SpecialsSlugRouteImport } from './routes/specials_.$slug'
 import { Route as StoreShelfRouteImport } from './routes/store_.$shelf'
 import { Route as StoreCartRouteImport } from './routes/store_.cart'
 import { Route as StoreCheckoutRouteImport } from './routes/store_.checkout'
+import { Route as WatchArchonFirearmsRouteImport } from './routes/watch_.archon-firearms'
 import { Route as AccountDocumentsIdRouteImport } from './routes/account_.documents.$id'
 import { Route as BrandsInternationalBarrelsQuoteRouteImport } from './routes/brands_.international-barrels_.quote'
 import { Route as StoreShelfSlugRouteImport } from './routes/store_.$shelf_.$slug'
@@ -199,6 +200,11 @@ const StoreCheckoutRoute = StoreCheckoutRouteImport.update({
   path: '/store/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WatchArchonFirearmsRoute = WatchArchonFirearmsRouteImport.update({
+  id: '/watch_/archon-firearms',
+  path: '/watch/archon-firearms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountDocumentsIdRoute = AccountDocumentsIdRouteImport.update({
   id: '/account_/documents/$id',
   path: '/account/documents/$id',
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/store/$shelf': typeof StoreShelfRoute
   '/store/cart': typeof StoreCartRoute
   '/store/checkout': typeof StoreCheckoutRoute
+  '/watch/archon-firearms': typeof WatchArchonFirearmsRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store/$shelf/$slug': typeof StoreShelfSlugRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByTo {
   '/store/$shelf': typeof StoreShelfRoute
   '/store/cart': typeof StoreCartRoute
   '/store/checkout': typeof StoreCheckoutRoute
+  '/watch/archon-firearms': typeof WatchArchonFirearmsRoute
   '/account/documents/$id': typeof AccountDocumentsIdRoute
   '/brands/international-barrels/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store/$shelf/$slug': typeof StoreShelfSlugRoute
@@ -321,6 +329,7 @@ export interface FileRoutesById {
   '/store_/$shelf': typeof StoreShelfRoute
   '/store_/cart': typeof StoreCartRoute
   '/store_/checkout': typeof StoreCheckoutRoute
+  '/watch_/archon-firearms': typeof WatchArchonFirearmsRoute
   '/account_/documents/$id': typeof AccountDocumentsIdRoute
   '/brands_/international-barrels_/quote': typeof BrandsInternationalBarrelsQuoteRoute
   '/store_/$shelf_/$slug': typeof StoreShelfSlugRoute
@@ -359,6 +368,7 @@ export interface FileRouteTypes {
     | '/store/$shelf'
     | '/store/cart'
     | '/store/checkout'
+    | '/watch/archon-firearms'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
     | '/store/$shelf/$slug'
@@ -395,6 +405,7 @@ export interface FileRouteTypes {
     | '/store/$shelf'
     | '/store/cart'
     | '/store/checkout'
+    | '/watch/archon-firearms'
     | '/account/documents/$id'
     | '/brands/international-barrels/quote'
     | '/store/$shelf/$slug'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/store_/$shelf'
     | '/store_/cart'
     | '/store_/checkout'
+    | '/watch_/archon-firearms'
     | '/account_/documents/$id'
     | '/brands_/international-barrels_/quote'
     | '/store_/$shelf_/$slug'
@@ -468,6 +480,7 @@ export interface RootRouteChildren {
   StoreShelfRoute: typeof StoreShelfRoute
   StoreCartRoute: typeof StoreCartRoute
   StoreCheckoutRoute: typeof StoreCheckoutRoute
+  WatchArchonFirearmsRoute: typeof WatchArchonFirearmsRoute
   AccountDocumentsIdRoute: typeof AccountDocumentsIdRoute
   BrandsInternationalBarrelsQuoteRoute: typeof BrandsInternationalBarrelsQuoteRoute
   StoreShelfSlugRoute: typeof StoreShelfSlugRoute
@@ -692,6 +705,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StoreCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/watch_/archon-firearms': {
+      id: '/watch_/archon-firearms'
+      path: '/watch/archon-firearms'
+      fullPath: '/watch/archon-firearms'
+      preLoaderRoute: typeof WatchArchonFirearmsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account_/documents/$id': {
       id: '/account_/documents/$id'
       path: '/account/documents/$id'
@@ -748,6 +768,7 @@ const rootRouteChildren: RootRouteChildren = {
   StoreShelfRoute: StoreShelfRoute,
   StoreCartRoute: StoreCartRoute,
   StoreCheckoutRoute: StoreCheckoutRoute,
+  WatchArchonFirearmsRoute: WatchArchonFirearmsRoute,
   AccountDocumentsIdRoute: AccountDocumentsIdRoute,
   BrandsInternationalBarrelsQuoteRoute: BrandsInternationalBarrelsQuoteRoute,
   StoreShelfSlugRoute: StoreShelfSlugRoute,

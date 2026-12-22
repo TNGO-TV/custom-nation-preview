@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Archive, ArrowUpRight, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck, User } from "lucide-react";
+import { Archive, ArrowUpRight, Ban, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck, Undo2, User } from "lucide-react";
 import { QuoteItems } from "@/components/quote-items";
 import { formatStaffError, formatZar, JOURNEY_STEP_OPTIONS, opsFetch, shortDate } from "./operations-helpers";
 import { journeyEmailNotice } from "@/lib/order-journey";
 
 type OrderRow = Record<string, any>;
+
+/** Blank means "all of it", which the server works out. A typo must reach the server as an invalid amount, not as blank. */
+const typedAmount = (rands: string) => (rands.trim() ? { amountCents: Math.round(Number(rands.replace(/[\sR]/g, "").replace(",", ".")) * 100) || 0 } : {});
 
 export function OrdersView({
   initialOrderId = "",
@@ -30,6 +33,7 @@ export function OrdersView({
   const [quoteRands, setQuoteRands] = useState("");
   const [quoteNotes, setQuoteNotes] = useState("");
   const [payRef, setPayRef] = useState("");
+  const [payRands, setPayRands] = useState("");
   const [originRegion, setOriginRegion] = useState("usa");
   const [journeyStep, setJourneyStep] = useState("ordered");
   const [dealerName, setDealerName] = useState("");
@@ -70,6 +74,8 @@ export function OrdersView({
       const o = data.order;
       setQuoteRands(o?.total_cents ? String(Number(o.total_cents) / 100) : "");
       setQuoteNotes(o?.notes || "");
+      setPayRands("");
+      setPayRef("");
       setOriginRegion(data.journey?.origin_region || "usa");
       setJourneyStep(data.journey?.current_step || "ordered");
       setDealerName(data.journey?.dealer_name || "");
@@ -122,6 +128,11 @@ export function OrdersView({
   }
 
   const order = detail?.order;
+  const invoice = (detail?.documents || []).find((d: any) => d.kind === "invoice" && Number(d.amount_cents) > 0 && ["issued", "paid"].includes(d.status) && !d.archived_at);
+  const paidCents = (detail?.receipts || []).filter((r: any) => r.document_id === invoice?.id).reduce((n: number, r: any) => n + Number(r.amount_cents || 0), 0);
+  const invoiceCents = invoice ? Number(invoice.amount_cents || 0) + Number(invoice.tax_cents || 0) : 0;
+  const owedCents = invoice?.status === "issued" ? invoiceCents - paidCents : 0;
+  const cancelled = Boolean(order?.cancelled_at);
   const visibleSteps = originRegion === "local" ? JOURNEY_STEP_OPTIONS.filter((s) => !s.importOnly) : JOURNEY_STEP_OPTIONS;
 
   return (
@@ -223,7 +234,7 @@ export function OrdersView({
                     <strong className="ops-card-title">{o.title}</strong>
                     <span className="ops-card-from">{o.client_name} · {o.client_email}</span>
                     <div className="ops-card-foot">
-                      <span className="ops-status-chip">{o.status}</span>
+                      <span className="ops-status-chip">{o.cancelled_at ? "cancelled" : o.status}</span>
                       <strong>{formatZar(o.total_cents)}</strong>
                     </div>
                   </button>
@@ -248,7 +259,7 @@ export function OrdersView({
                     </p>
                   </div>
                   <div className="ops-detail-actions">
-                    <span className="ops-status-chip is-lg">{order.status}</span>
+                    <span className="ops-status-chip is-lg">{cancelled ? "cancelled" : order.status}</span>
                     {order.client_id && onOpenClient ? (
                       <button type="button" className="ops-btn ops-btn-outline" onClick={() => onOpenClient(order.client_id)}>
                         <User size={14} /> Open Client
@@ -257,6 +268,19 @@ export function OrdersView({
                     {detail?.journey?.id && onOpenJourney ? (
                       <button type="button" className="ops-btn ops-btn-outline" onClick={() => onOpenJourney(detail.journey.id)}>
                         <Truck size={14} /> Customer Journey <ArrowUpRight size={13} />
+                      </button>
+                    ) : null}
+                    {!cancelled && order.status !== "completed" ? (
+                      <button
+                        type="button"
+                        className="ops-btn ops-btn-outline"
+                        disabled={busy}
+                        onClick={() => {
+                          const reason = window.prompt(`Cancel ${order.reference}? The invoice is voided and ${order.client_email} gets an email. Add a reason for the client (optional):`, "");
+                          if (reason !== null) void runOrderAction({ action: "cancel-order", orderId: order.id, reason }, "Order cancelled and the client emailed.");
+                        }}
+                      >
+                        <Ban size={14} /> Cancel order
                       </button>
                     ) : null}
                     <button
@@ -269,6 +293,10 @@ export function OrdersView({
                     </button>
                   </div>
                 </div>
+                {cancelled ? <p className="ops-muted">Cancelled on {shortDate(order.cancelled_at)}{order.cancel_reason ? `: ${order.cancel_reason}` : ""}</p> : null}
+                {order.source === "store" && order.status === "new" && !cancelled ? (
+                  <p className="ops-note-box">Check this order first (licence papers, availability). When you’re happy, press <strong>Issue EFT invoice</strong> and the client is emailed.</p>
+                ) : null}
                 {order.terms_accepted_at ? (
                   <p className="ops-muted">Terms accepted ({order.terms_version}) on {shortDate(order.terms_accepted_at)}</p>
                 ) : null}
@@ -317,6 +345,13 @@ export function OrdersView({
               {/* Step 1: Price & Quote / EFT Invoice / Mark Paid */}
               <div className="ops-panel">
                 <h3 className="ops-panel-title">1. Quote, EFT Invoice &amp; Payment</h3>
+                {invoice ? (
+                  <p className="ops-muted">
+                    {invoice.number}: {formatZar(invoiceCents)} · received {formatZar(paidCents)}
+                    {owedCents > 0 ? ` · ${formatZar(owedCents)} still owed` : ""}
+                    {invoice.due_date && owedCents > 0 ? ` · due ${shortDate(invoice.due_date)}` : ""}
+                  </p>
+                ) : null}
                 <div className="ops-form-grid">
                   <label className="ops-field">
                     <span>Total price (ZAR)</span>
@@ -328,7 +363,16 @@ export function OrdersView({
                     />
                   </label>
                   <label className="ops-field">
-                    <span>EFT payment reference (when marking paid)</span>
+                    <span>Amount received or paid back (ZAR)</span>
+                    <input
+                      inputMode="decimal"
+                      value={payRands}
+                      onChange={(e) => setPayRands(e.target.value)}
+                      placeholder={owedCents > 0 ? `Blank = all that is owed (${formatZar(owedCents)})` : "Blank = everything"}
+                    />
+                  </label>
+                  <label className="ops-field">
+                    <span>EFT payment reference</span>
                     <input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="e.g. FNB-88321" />
                   </label>
                   <label className="ops-field ops-full">
@@ -366,16 +410,33 @@ export function OrdersView({
                   <button
                     type="button"
                     className="ops-btn ops-btn-outline"
-                    disabled={busy}
+                    disabled={busy || owedCents <= 0}
                     onClick={() =>
                       void runOrderAction(
-                        { action: "mark-paid", orderId: order.id, reference: payRef },
-                        "Order marked paid and delivery journey opened.",
+                        { action: "mark-paid", orderId: order.id, reference: payRef, originRegion, ...typedAmount(payRands) },
+                        payRands.trim() && Math.round(Number(payRands) * 100) < owedCents
+                          ? "Part payment recorded. The rest is still owed."
+                          : "Order marked paid and delivery journey opened.",
                       )
                     }
                   >
-                    <CheckCircle2 size={14} /> Mark paid
+                    <CheckCircle2 size={14} /> Record payment
                   </button>
+                  {paidCents > 0 ? (
+                    <button
+                      type="button"
+                      className="ops-btn ops-btn-outline"
+                      disabled={busy || cancelled}
+                      onClick={() => {
+                        const amount = payRands.trim() ? formatZar(Math.round(Number(payRands) * 100)) : formatZar(paidCents);
+                        if (window.confirm(`Record a refund of ${amount}? This only records it. Pay the client back by EFT first.`)) {
+                          void runOrderAction({ action: "refund", orderId: order.id, reference: payRef, ...typedAmount(payRands) }, "Refund recorded.");
+                        }
+                      }}
+                    >
+                      <Undo2 size={14} /> Record refund
+                    </button>
+                  ) : null}
                 </div>
               </div>
 

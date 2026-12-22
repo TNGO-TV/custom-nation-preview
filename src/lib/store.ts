@@ -66,7 +66,18 @@ export type StoreProduct = {
   createdAt: string;
   updatedAt: string;
   updatedBy?: string;
+  /** Staff only: units the store may still sell, or null when it isn't counted. Never sent to shoppers. */
+  stockQty?: number | null;
+  /** Staff only: true/false set on the product, null = decided by the shelf. */
+  needsApproval?: boolean | null;
 };
+
+/** Shelves whose orders the team checks (licence papers) before an invoice is raised. */
+const APPROVAL_SHELVES: readonly string[] = ["actions", "barrels", "barreled-actions", "rifles"];
+
+export function storeNeedsApproval(product: { shelf: string; needsApproval?: boolean | null }): boolean {
+  return product.needsApproval ?? APPROVAL_SHELVES.includes(product.shelf);
+}
 
 export type StoreSettings = {
   heroImage: string;
@@ -93,6 +104,7 @@ export const STORE_LIMITS = {
   images: 12,
   alt: 160,
   intro: 400,
+  maxStock: 100_000,
   /** R 100 000 000 */
   maxPriceCents: 10_000_000_000,
 } as const;

@@ -17,7 +17,9 @@ import {
   type StoreSettings,
   type StoreSpec,
   isStoreShelf,
+  storeNeedsApproval,
 } from "@/lib/store";
+import "@/styles/workspace.css";
 
 type Draft = {
   id: string;
@@ -32,6 +34,8 @@ type Draft = {
   specs: StoreSpec[];
   images: StoreImage[];
   featured: boolean;
+  stock: string;
+  approval: "" | "yes" | "no";
 };
 
 const EMPTY_DRAFT: Draft = {
@@ -47,6 +51,8 @@ const EMPTY_DRAFT: Draft = {
   specs: [],
   images: [],
   featured: false,
+  stock: "",
+  approval: "",
 };
 
 async function storeRequest(body?: Record<string, unknown>) {
@@ -75,6 +81,8 @@ function draftOf(product: StoreProduct): Draft {
     specs: product.specs.map((spec) => ({ ...spec })),
     images: product.images.map((image) => ({ ...image })),
     featured: product.featured,
+    stock: product.stockQty === null || product.stockQty === undefined ? "" : String(product.stockQty),
+    approval: typeof product.needsApproval === "boolean" ? (product.needsApproval ? "yes" : "no") : "",
   };
 }
 
@@ -171,6 +179,8 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
       specs: draft.specs.filter((spec) => spec.label.trim() || spec.value.trim()),
       images: draft.images,
       featured: draft.featured,
+      stockQty: draft.stock.trim(),
+      needsApproval: draft.approval === "" ? null : draft.approval === "yes",
       ...(publish === undefined ? {} : { active: publish }),
     };
     const result = draft.id
@@ -266,6 +276,7 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                     <strong>{product.title}</strong>
                     <small>
                       {product.brand} · {shelfLabel(product.shelf)} · {price.kind === "price" ? price.text : "Get Quote"}
+                      {typeof product.stockQty === "number" ? ` · ${product.stockQty} to sell` : ""}
                     </small>
                   </span>
                   {product.featured ? <span className="badge">Featured</span> : null}
@@ -438,6 +449,20 @@ function ProductEditor({
           Price · ZAR
           <input inputMode="decimal" value={draft.price} placeholder="Blank = Get Quote" onChange={(event) => set({ price: event.target.value })} />
           <span className="field-help">Shoppers see: {pricePreview}</span>
+        </label>
+        <label className="field">
+          Units you can sell
+          <input inputMode="numeric" value={draft.stock} placeholder="Blank = not counted" onChange={(event) => set({ stock: event.target.value })} />
+          <span className="field-help">Shoppers never see this. Orders stop when it reaches 0.</span>
+        </label>
+        <label className="field">
+          Check orders before invoicing
+          <select value={draft.approval} onChange={(event) => set({ approval: event.target.value as Draft["approval"] })}>
+            <option value="">Shelf default ({storeNeedsApproval({ shelf: draft.shelf }) ? "check first" : "invoice straight away"})</option>
+            <option value="yes">Check first, then invoice</option>
+            <option value="no">Invoice straight away</option>
+          </select>
+          <span className="field-help">Use “check first” for items that need licence papers.</span>
         </label>
         <label className="field full">
           Summary (one or two lines)

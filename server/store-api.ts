@@ -23,6 +23,7 @@ import {
   isStoreSlug,
   STORE_DEFAULT_SETTINGS,
   STORE_LIMITS,
+  storeNeedsApproval,
   type StoreImage,
   type StoreProduct,
   type StoreSettings,
@@ -88,6 +89,8 @@ type ProductRow = {
   updated_at: string;
   updated_by: string;
   archived_at?: string | null;
+  stock_qty?: number | null;
+  needs_approval?: number | null;
 };
 
 type SettingsRow = { hero_image: string; hero_alt: string; intro: string; updated_at: string; updated_by: string };
@@ -126,7 +129,13 @@ export function productFromRow(row: ProductRow, withAudit = false): StoreProduct
     sort: Number(row.sort) || 0,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    ...(withAudit ? { updatedBy: row.updated_by } : {}),
+    ...(withAudit
+      ? {
+          updatedBy: row.updated_by,
+          stockQty: row.stock_qty ?? null,
+          needsApproval: row.needs_approval === null || row.needs_approval === undefined ? null : Number(row.needs_approval) === 1,
+        }
+      : {}),
   };
 }
 
@@ -218,6 +227,16 @@ export function parsePriceCents(body: Record<string, unknown>): number | null {
   return cents;
 }
 
+/** Units the store may sell; blank = not counted. */
+function stockQty(value: unknown): number | null {
+  if (value === null || value === undefined || (typeof value === "string" && !value.trim())) return null;
+  const units = Number(value);
+  if (!Number.isInteger(units) || units < 0 || units > STORE_LIMITS.maxStock) {
+    throw new StoreInputError("Enter the units you have as a whole number, or leave it blank if you don't count them.", "stockQty");
+  }
+  return units;
+}
+
 function specs(value: unknown): StoreSpec[] {
   if (value === undefined || value === null) return [];
   if (!Array.isArray(value)) throw new StoreInputError("Specs must be a list.", "specs");
@@ -282,6 +301,8 @@ export function parseProductInput(body: Record<string, unknown>, base?: StorePro
     description,
     specs: has("specs") || !base ? specs(body.specs) : base.specs,
     images: has("images") || !base ? images(body.images) : base.images,
+    stockQty: has("stockQty") ? stockQty(body.stockQty) : base?.stockQty ?? null,
+    needsApproval: has("needsApproval") ? (typeof body.needsApproval === "boolean" ? body.needsApproval : null) : base?.needsApproval ?? null,
     ...(has("active") ? { active: body.active === true } : {}),
     ...(has("featured") ? { featured: body.featured === true } : {}),
   };
@@ -310,6 +331,8 @@ async function slugTaken(db: D1Database, slug: string, exceptId?: string) {
   return Boolean(row && row.id !== exceptId);
 }
 
+const approvalFlag = (value: boolean | null | undefined) => (typeof value === "boolean" ? Number(value) : null);
+
 // ---------- staff actions ----------
 
 async function createProduct(db: D1Database, body: Record<string, unknown>, actor: string) {
@@ -320,8 +343,8 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
   const id = crypto.randomUUID();
   await db
     .prepare(
-      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, featured, sort, created_at, updated_at, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, featured, sort, stock_qty, needs_approval, created_at, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       id,
@@ -338,6 +361,8 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
       input.active ? 1 : 0,
       input.featured ? 1 : 0,
       (Number(last?.top) || 0) + 10,
+      input.stockQty ?? null,
+      approvalFlag(input.needsApproval),
       now,
       now,
       actor,
@@ -365,7 +390,7 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
   await db
     .prepare(
       `UPDATE store_products SET slug = ?, title = ?, brand = ?, shelf = ?, price_cents = ?, summary = ?, description = ?,
-       specs_json = ?, images_json = ?, active = ?, featured = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
+       specs_json = ?, images_json = ?, active = ?, featured = ?, stock_qty = ?, needs_approval = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
     )
     .bind(
       input.slug,
@@ -379,6 +404,8 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
       JSON.stringify(input.images),
       active ? 1 : 0,
       featured ? 1 : 0,
+      input.stockQty ?? null,
+      approvalFlag(input.needsApproval),
       new Date().toISOString(),
       actor,
       base.id,
@@ -578,7 +605,7 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         }
         if (request.method === "DELETE") {
           await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
-          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0 });
+          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0, needsApproval: false, unavailable: [] });
         }
         if (request.method !== "POST") return json(405, { error: "Method not allowed." });
         const body = await readBody(request);
@@ -586,7 +613,7 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         const existing = await readRawCartItems(db, cartKey);
         if (action === "clear") {
           await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
-          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0 });
+          return json(200, { ok: true, currency: "ZAR", items: [], totalCents: 0, itemCount: 0, needsApproval: false, unavailable: [] });
         }
         const productId = String(body.productId || "").trim();
         if (!productId) throw new StoreInputError("Choose a product first.", "productId");
@@ -594,14 +621,18 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         const next = existing.filter((row) => row.productId !== productId);
         if (action !== "remove" && qty > 0) {
           const prodRow = await productById(db, productId);
-          if (!prodRow || (!staff && !Number(prodRow.active))) {
+          if (!prodRow || !sellable(prodRow)) {
             throw new StoreNotFound("That product is not available.");
           }
           if (prodRow.price_cents === null || prodRow.price_cents === undefined) {
             throw new StoreInputError("Use Get Quote for items without a listed price.", "productId");
           }
           const added = action === "add" ? (existing.find((r) => r.productId === productId)?.quantity || 0) + qty : qty;
-          next.push({ productId, quantity: Math.min(99, added) });
+          const quantity = Math.min(99, added);
+          const before = existing.find((r) => r.productId === productId)?.quantity || 0;
+          // Lowering a quantity is always allowed; the checkout checks stock again.
+          if (quantity > before && overStock(prodRow, quantity)) throw new StoreInputError(OVER_STOCK(prodRow.title), "quantity");
+          next.push({ productId, quantity });
         }
         await saveCartItems(db, cartKey, ctx.client?.id ?? null, next);
         const cart = await loadHydratedCart(db, cartKey);
@@ -632,7 +663,19 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
       }
 
       const cart = await loadHydratedCart(db, cartKey);
-      if (!cart.items.length) throw new StoreInputError("Your cart is empty.");
+      if (!cart.items.length && !cart.unavailable.length) throw new StoreInputError("Your cart is empty.");
+      const expected = body.expectedTotalCents;
+      if (cart.unavailable.length || (expected !== undefined && Number(expected) !== cart.totalCents)) {
+        // Never charge a price or a list of items the client hasn't seen.
+        await saveCartItems(db, cartKey, ctx.client?.id ?? null, cart.items.map((i) => ({ productId: i.product.id, quantity: i.quantity })));
+        return json(409, {
+          error: cart.unavailable.length
+            ? `${cart.unavailable.join(", ")} can no longer be ordered, so we took it out of your cart. Check the new total, then confirm again.`
+            : "A price changed since you opened this page. Check the new total, then confirm again.",
+          code: "CART_CHANGED",
+          cart,
+        });
+      }
       if (cart.totalCents <= 0) throw new StoreInputError("Your cart has no priced items.");
 
       const title =
@@ -640,7 +683,8 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
           ? cart.items[0].product.title
           : `${cart.items[0].product.title} + ${cart.items.length - 1} more component${cart.items.length - 1 === 1 ? "" : "s"}`;
 
-      const created = await createOrderRecord(db, {
+      const stockTaken = await takeStock(db, cart.items);
+      const placeOrder = () => createOrderRecord(db, {
         source: "store",
         idempotencyKey,
         clientName: String(body.clientName || buyer.name || buyer.email).slice(0, 120),
@@ -649,10 +693,10 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         title,
         notes: String(body.notes || "").slice(0, 2000),
         totalCents: cart.totalCents,
-        originRegion: "usa",
         termsAccepted: true,
         termsVersion,
-        payload: { cartItems: cart.items.map((i) => ({ id: i.product.id, slug: i.product.slug, title: i.product.title, qty: i.quantity, unitPriceCents: i.product.priceCents })) },
+        awaitApproval: cart.needsApproval,
+        payload: { stockTaken, awaitApproval: cart.needsApproval, cartItems: cart.items.map((i) => ({ id: i.product.id, slug: i.product.slug, title: i.product.title, qty: i.quantity, unitPriceCents: i.product.priceCents })) },
         items: cart.items.map((i) => ({
           productId: i.product.id,
           kind: "component" as const,
@@ -663,11 +707,25 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
           unitPriceCents: i.product.priceCents,
         })),
       });
+      // Two clicks at the same moment collide on a UNIQUE key; trying again finds the order the other one made.
+      let created: Awaited<ReturnType<typeof createOrderRecord>> | null = null;
+      for (let attempt = 1; !created; attempt += 1) {
+        try {
+          created = await placeOrder();
+        } catch (error) {
+          const collided = error instanceof Error && /UNIQUE constraint failed: cn_(orders\.idempotency_key|clients\.email)/i.test(error.message);
+          if (!collided || attempt >= 3) {
+            await returnStock(db, stockTaken);
+            throw error;
+          }
+        }
+      }
+      if (created.deduplicated) await returnStock(db, stockTaken);
 
       await saveCartItems(db, cartKey, ctx.client?.id ?? null, []);
       const settings = await readOperationsSettings(db);
       const eft = settings.eft.accountNumber ? settings.eft : null;
-      if (ctx.onOrderCreated && created.order) {
+      if (ctx.onOrderCreated && created.order && !created.deduplicated) {
         await ctx.onOrderCreated({ order: created.order, invoice: created.invoice, eft }).catch(() => null);
       }
       return json(created.deduplicated ? 200 : 201, {
@@ -750,19 +808,64 @@ async function saveCartItems(db: D1Database, sessionKey: string, clientId: strin
     .run();
 }
 
+/** Only what a shopper could open and buy right now can be ordered, whoever is signed in. */
+function sellable(row: ProductRow): boolean {
+  return Number(row.active) === 1 && !row.archived_at && isStoreShelf(row.shelf);
+}
+
+const overStock = (row: ProductRow, quantity: number) => row.stock_qty !== null && row.stock_qty !== undefined && quantity > Number(row.stock_qty);
+
+/** No counts here: the store never shows stock levels (owner rule in src/lib/store.ts). */
+const OVER_STOCK = (title: string) => `We can’t supply that many of ${title} right now. Choose a smaller quantity, or ask us on WhatsApp.`;
+
+type StockLine = { productId: string; quantity: number };
+
+/** Take counted stock in one conditional write per product, so two buyers can't both get the last one. */
+async function takeStock(db: D1Database, items: Array<{ product: StoreProduct; quantity: number }>): Promise<StockLine[]> {
+  const taken: StockLine[] = [];
+  for (const { product, quantity } of items) {
+    const row = await productById(db, product.id);
+    if (!row || row.stock_qty === null || row.stock_qty === undefined) continue;
+    const result = await db
+      .prepare("UPDATE store_products SET stock_qty = stock_qty - ? WHERE id = ? AND stock_qty >= ?")
+      .bind(quantity, product.id, quantity)
+      .run();
+    if (!Number(result.meta?.changes)) {
+      await returnStock(db, taken);
+      throw new StoreInputError(OVER_STOCK(product.title), "quantity");
+    }
+    taken.push({ productId: product.id, quantity });
+  }
+  return taken;
+}
+
+async function returnStock(db: D1Database, taken: StockLine[]) {
+  for (const line of taken) {
+    await db.prepare("UPDATE store_products SET stock_qty = stock_qty + ? WHERE id = ? AND stock_qty IS NOT NULL").bind(line.quantity, line.productId).run();
+  }
+}
+
 async function loadHydratedCart(db: D1Database, sessionKey: string) {
   const raw = await readRawCartItems(db, sessionKey);
   const items: Array<{ product: StoreProduct; quantity: number; lineTotalCents: number }> = [];
   let totalCents = 0;
   let itemCount = 0;
+  let needsApproval = false;
+  const unavailable: string[] = [];
   for (const entry of raw) {
     const row = await productById(db, entry.productId);
-    if (!row || row.price_cents === null || row.price_cents === undefined) continue;
+    if (!row || !sellable(row) || row.price_cents === null || row.price_cents === undefined) {
+      unavailable.push(row?.title || "An item");
+      continue;
+    }
+    if (storeNeedsApproval({ shelf: row.shelf, needsApproval: row.needs_approval === null || row.needs_approval === undefined ? null : Number(row.needs_approval) === 1 })) {
+      needsApproval = true;
+    }
     const product = productFromRow(row);
     const lineTotalCents = (product.priceCents ?? 0) * entry.quantity;
     items.push({ product, quantity: entry.quantity, lineTotalCents });
     totalCents += lineTotalCents;
     itemCount += entry.quantity;
   }
-  return { items, totalCents, itemCount };
+  return { items, totalCents, itemCount, needsApproval, unavailable };
 }

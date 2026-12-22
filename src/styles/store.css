@@ -1617,3 +1617,74 @@ dialog.st-cart-dialog::backdrop {
 .st-eft-box dd {
   margin: 0;
 }
+
+/* Checkout form, confirmation and the Cart button on shelf and product pages (22 Dec 2026) */
+.st-checkout-page h1.st-page-h1,
+.st-checkout-page .st-checkout-summary h2,
+.st-checkout-page .st-eft-box h2 {
+  font-family: var(--hb-display);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.st-checkout-page .st-checkout-summary h2,
+.st-checkout-page .st-eft-box h2 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+.st-page-h1:focus {
+  outline: none;
+}
+.st-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.st-field textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 1px solid var(--st-chip-line, #c9c5ba);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--st-ink, #111814);
+  font: 400 16px/1.5 var(--hb-sans);
+  resize: vertical;
+}
+.st-crumbrow,
+.st-crumbbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.st-soon-err {
+  display: block;
+  margin-top: 8px;
+  color: var(--st-red-hover, #8d2824);
+  font-size: 14px;
+}
+.st-checkout-page .st-eyebrow .st-pipe {
+  color: var(--st-red, #ad322c);
+}
+.st-confirm-head {
+  display: grid;
+  gap: 12px;
+}
+.st-cart-foot .st-cart-note {
+  margin: 8px 0 14px;
+}
+.st-eft-box dl > div {
+  display: contents;
+}
+@media (max-width: 520px) {
+  .st-eft-box dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .st-eft-box dd {
+    margin-bottom: 8px;
+  }
+}

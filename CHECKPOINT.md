@@ -1,8 +1,10 @@
-# Checkpoint — Customer journey: portal, stage emails and staff feedback — 23 December 2026
+# Checkpoint — Store: ordering, invoices and payments — 23 December 2026
 
-- **Branch:** `fix/customer-journey` from `24d75b3`.
-- **Fault:** the client portal translated the 8 Operations stages into labels its old 10-stage tracker did not know, so every client stayed on step 1 ("Booking Confirmed"). The date, note and ticks were never sent to it.
-- **Fix:** `src/lib/order-journey.ts` holds the stages in the client's words for the portal, emails and Operations. `src/components/order-journey-card.tsx` shows them.
-- **Emails:** `src/lib/journey-mail.ts` (branded, HTML + text). Operations now reports whether the email was sent, lists every update, and warns when a chosen stage is not saved.
-- **Also:** staff replies from Operations show in the client's Messages; uploaded ID/competency clears the "we still need" notice; a tracking read failure is shown, not hidden.
-- **Verification:** `scripts/order-journey.test.mjs` covers all 8 stages; full test suite, typecheck, lint and build pass; all 8 stages walked in a browser as staff and as a made-up client.
+- **Branch:** `work/store-fixes`, on top of the customer journey work (#171). Approved by Jonathan, 22 Dec 2026. `/store` stays staff preview only.
+- **Ordering:** only published products can be ordered. A changed price or a missing item asks the client to confirm again. Optional "Units you can sell" (never shown to shoppers) is taken once per sale and given back on cancel.
+- **Licence papers:** orders with actions, barrels, barreled actions or rifles wait for staff before an invoice is raised. Each product can override its shelf (Operations → Store & Prices).
+- **Money:** part payments, refunds and cancelling; no overpayment, second receipt or second live invoice. A changed price voids the old invoice and issues `-2`. Store invoices have a due date.
+- **Bank details:** none are saved yet. Until they are, pages and emails tell the client to wait for them.
+- **Screens:** Cart button on shelf and product pages; checkout uses the site's fonts; staff Orders and Store screens fit a phone.
+- **Schema version 2:** `store_products.stock_qty`, `.needs_approval`, `cn_orders.cancelled_at`, `.cancel_reason` (all additive).
+- **Before opening the store:** bank details, products with prices and photos, and Custom Nation's own list of items that need licence papers.

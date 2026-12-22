@@ -76,5 +76,8 @@ export async function storeD1(filename = ":memory:") {
   if (!cols.some((col) => col.name === "featured")) {
     d1.raw.exec("ALTER TABLE store_products ADD COLUMN featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1))");
   }
+  for (const name of ["stock_qty", "needs_approval"]) {
+    if (!cols.some((col) => col.name === name)) d1.raw.exec(`ALTER TABLE store_products ADD COLUMN ${name} INTEGER`);
+  }
   return d1;
 }

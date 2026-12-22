@@ -611,6 +611,27 @@
   .ops-form-grid {
     grid-template-columns: 1fr;
   }
+  /* Phones: long names and button rows wrap instead of pushing the screen wider than the phone. */
+  .ops-shell > *,
+  .ops-split > *,
+  .ops-form-grid > * {
+    min-width: 0;
+  }
+  .ops-header,
+  .ops-detail-head,
+  .ops-header-actions,
+  .ops-detail-actions,
+  .ops-inline-row,
+  .ops-toolbar {
+    flex-wrap: wrap;
+  }
+  .ops-detail-card h2,
+  .ops-muted,
+  .ops-card-title,
+  .ops-card-from,
+  .ops-simple-list li {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Staff sign-in gate (no Operations UI before the session is confirmed). */
@@ -618,3 +639,7 @@
 .ops-gate-brand { font-size: 12px; letter-spacing: 0.12em; opacity: 0.7; }
 .ops-signed-in { margin: 0 0 6px; font-size: 13px; opacity: 0.75; overflow-wrap: anywhere; }
 .ops-sign-out { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; }
+
+/* Order title: a heading in a panel, not a page title. */
+.ops-detail-head h2 { margin: 8px 0 4px; font-size: 22px; line-height: 1.25; letter-spacing: 0; text-transform: none; }
+.ops-detail-card > .ops-note-box { margin: 12px 0; }

@@ -8,8 +8,12 @@
  */
 import {
   buildWhatsAppLink,
+  cancelOrder,
   createOrderRecord,
+  currentInvoice,
+  invoiceDueDate,
   logAudit,
+  paidOnDocument,
   readAuditLog,
   readClientDetail,
   readClientsList,
@@ -61,6 +65,18 @@ const json = (status: number, body: unknown) =>
 function assertStepFitsOrigin(step: JourneyStep, origin: OriginRegion) {
   if (origin === "local" && JOURNEY_STEPS.some((s) => s.id === step && s.importOnly)) {
     throw new OpsError(400, "Choose a stage that applies to a local South African order.");
+  }
+}
+
+const chosenOrigin = (value: unknown): OriginRegion | null =>
+  ["usa", "europe", "nz", "local"].includes(String(value)) ? (String(value) as OriginRegion) : null;
+
+function orderPayload(order: Record<string, unknown>): Record<string, unknown> {
+  try {
+    const value = JSON.parse(String(order.payload_json || "{}"));
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
   }
 }
 
@@ -288,6 +304,7 @@ export async function handleOperationsApi(
       if (!orderId) throw new OpsError(400, "Select an order first.");
       const existing = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first<Record<string, unknown>>();
       if (!existing) throw new OpsError(404, "Order not found.");
+      if (existing.cancelled_at && action !== "archive") throw new OpsError(409, "This order is cancelled, so it can't be changed.");
 
       if (action === "send-quote") {
         const totalCents = Math.round(Number(body.totalCents ?? existing.total_cents ?? 0));
@@ -367,10 +384,22 @@ export async function handleOperationsApi(
         const settings = await readOperationsSettings(db);
         const taxPct = existing.source === "store" ? 0 : Math.max(0, Number(settings.automation.invoiceTaxPercent || 0));
         const taxCents = Math.round((totalCents * taxPct) / 100);
-        const dueDays = Math.max(0, Math.round(Number(settings.automation.invoiceDueDays || 0)));
-        const dueDate = dueDays > 0 ? new Date(Date.now() + dueDays * 86_400_000).toISOString().slice(0, 10) : null;
+        const dueDate = invoiceDueDate(settings.automation.invoiceDueDays);
+        const live = await currentInvoice(db, orderId);
+        if (live) {
+          if (live.status === "paid") throw new OpsError(409, `Invoice ${live.number} is already paid. Create a new order for anything extra.`);
+          if ((await paidOnDocument(db, String(live.id))) > 0) {
+            throw new OpsError(409, `Part of invoice ${live.number} is already paid, so its total can't change. Record a refund first.`);
+          }
+          if (Number(live.amount_cents) === totalCents && Number(live.tax_cents || 0) === taxCents) {
+            throw new OpsError(409, `Invoice ${live.number} is already issued for this amount.`);
+          }
+          await db.prepare("UPDATE cn_documents SET status = 'void', updated_at = ? WHERE id = ?").bind(now, String(live.id)).run();
+        }
+        const used = await db.prepare("SELECT COUNT(*) AS n FROM cn_documents WHERE order_id = ? AND kind = 'invoice'").bind(orderId).first<{ n: number }>();
+        const version = Number(used?.n || 0) + 1;
         const invId = crypto.randomUUID();
-        const invNum = `INV-${String(existing.reference)}`;
+        const invNum = `INV-${String(existing.reference)}${version > 1 ? `-${version}` : ""}`;
 
         await db
           .prepare(
@@ -400,6 +429,7 @@ export async function handleOperationsApi(
           .prepare(
             `UPDATE cn_orders
              SET status = 'invoiced',
+                 total_cents = ?,
                  accepted_at = COALESCE(accepted_at, ?),
                  terms_accepted_at = COALESCE(terms_accepted_at, ?),
                  terms_version = COALESCE(terms_version, ?),
@@ -407,7 +437,7 @@ export async function handleOperationsApi(
                  updated_at = ?
              WHERE id = ?`,
           )
-          .bind(now, now, String(body.termsVersion || ORDER_TERMS_VERSION), now, now, orderId)
+          .bind(totalCents, now, now, String(body.termsVersion || ORDER_TERMS_VERSION), now, now, orderId)
           .run();
 
         if (existing.client_email && mailConfigured()) {
@@ -421,7 +451,7 @@ export async function handleOperationsApi(
                 `Branch Code: ${settings.eft.branchCode}`,
                 `Reference: ${invNum}`,
               ]
-            : ["", `Use reference ${invNum} when making your EFT transfer.`];
+            : ["", `Reference: ${invNum}`, "We’ll send our banking details separately. Please don’t pay until you have them."];
           await sendMail({
             to: String(existing.client_email),
             subject: `Custom Nation EFT Invoice ${invNum}`,
@@ -429,6 +459,7 @@ export async function handleOperationsApi(
               `Hi ${String(existing.client_name || "there")},`,
               "",
               `Your EFT invoice ${invNum} for ${String(existing.title)} is ready: ${money(totalCents + taxCents)}.`,
+              ...(dueDate ? [`Please pay by: ${dueDate}`] : []),
               ...eftLines,
               "",
               "View your invoice anytime at https://customnation.co.za/account",
@@ -447,14 +478,27 @@ export async function handleOperationsApi(
         const docId = String(body.documentId || "");
         const doc = docId
           ? await db.prepare("SELECT * FROM cn_documents WHERE id = ?").bind(docId).first<Record<string, unknown>>()
-          : await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' ORDER BY created_at DESC LIMIT 1").bind(orderId).first<Record<string, unknown>>();
-        if (!doc) throw new OpsError(400, "Create an EFT invoice before marking this order paid.");
-        const amountCents = Math.round(Number(body.amountCents ?? Number(doc.amount_cents || 0) + Number(doc.tax_cents || 0)));
+          : await db.prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' AND status IN ('issued', 'paid') AND archived_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(orderId).first<Record<string, unknown>>();
+        if (!doc || String(doc.order_id) !== orderId || doc.kind !== "invoice" || doc.status === "void") {
+          throw new OpsError(400, "Create an EFT invoice before marking this order paid.");
+        }
+        if (doc.status === "paid") throw new OpsError(409, `Invoice ${doc.number} is already paid.`);
+        const dueCents = Number(doc.amount_cents || 0) + Number(doc.tax_cents || 0) - (await paidOnDocument(db, String(doc.id)));
+        const amountCents = Math.round(Number(body.amountCents ?? dueCents));
+        if (!Number.isFinite(amountCents) || amountCents <= 0) throw new OpsError(400, "Enter the amount that arrived in the bank.");
+        if (amountCents > dueCents) throw new OpsError(400, `Only ${money(dueCents)} is still owed on invoice ${doc.number}. Check the amount.`);
         const receiptId = crypto.randomUUID();
         await db
           .prepare("INSERT INTO cn_receipts (id, document_id, order_id, amount_cents, reference, recorded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
           .bind(receiptId, String(doc.id), orderId, amountCents, String(body.reference || doc.number || ""), staff.email, now)
           .run();
+        if (amountCents < dueCents) {
+          // Part payment: the invoice stays owed and the journey waits for the rest.
+          await db.prepare("UPDATE cn_orders SET updated_at = ? WHERE id = ?").bind(now, orderId).run();
+          await logAudit(db, staff, "order", orderId, "part-paid", `Received ${money(amountCents)}; ${money(dueCents - amountCents)} still owed`);
+          const partOrder = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+          return json(200, { ok: true, order: partOrder, receiptId, partPaid: true, outstandingCents: dueCents - amountCents });
+        }
         await db.prepare("UPDATE cn_documents SET status = 'paid', updated_at = ? WHERE id = ?").bind(now, String(doc.id)).run();
         await db.prepare("UPDATE cn_orders SET status = 'paid', paid_at = ?, updated_at = ? WHERE id = ?").bind(now, now, orderId).run();
 
@@ -462,7 +506,7 @@ export async function handleOperationsApi(
         let journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<Record<string, unknown>>();
         if (!journey) {
           const jId = crypto.randomUUID();
-          const origin: OriginRegion = (body.originRegion as OriginRegion) || "usa";
+          const origin: OriginRegion = chosenOrigin(body.originRegion) || chosenOrigin(orderPayload(existing).originRegion) || "usa";
           await db
             .prepare(
               `INSERT INTO cn_order_journeys (id, order_id, client_id, title, origin_region, current_step, checks_json, created_at, updated_at)
@@ -576,7 +620,59 @@ export async function handleOperationsApi(
         return json(200, { ok: true, documentId: docId });
       }
 
+      if (action === "refund") {
+        // Records money already sent back by EFT. It never moves money itself.
+        const doc = await currentInvoice(db, orderId);
+        const paidCents = doc ? await paidOnDocument(db, String(doc.id)) : 0;
+        if (!doc || paidCents <= 0) throw new OpsError(400, "Nothing has been paid on this order, so there is nothing to refund.");
+        const amountCents = Math.round(Number(body.amountCents ?? paidCents));
+        if (!Number.isFinite(amountCents) || amountCents <= 0) throw new OpsError(400, "Enter the amount you paid back.");
+        if (amountCents > paidCents) throw new OpsError(400, `Only ${money(paidCents)} was paid on this order. Check the amount.`);
+        await db
+          .prepare("INSERT INTO cn_receipts (id, document_id, order_id, amount_cents, reference, recorded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .bind(crypto.randomUUID(), String(doc.id), orderId, -amountCents, String(body.reference || "Refund").slice(0, 120), staff.email, now)
+          .run();
+        await logAudit(db, staff, "order", orderId, "refund", `Recorded a refund of ${money(amountCents)}`);
+        const refunded = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+        return json(200, { ok: true, order: refunded, paidCents: paidCents - amountCents });
+      }
+
+      if (action === "cancel-order") {
+        if (existing.status === "completed") throw new OpsError(409, "This order was collected, so it can't be cancelled.");
+        const paid = await db
+          .prepare("SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM cn_receipts WHERE order_id = ?")
+          .bind(orderId)
+          .first<{ paid: number }>();
+        if (Number(paid?.paid || 0) > 0) {
+          throw new OpsError(409, `${money(Number(paid?.paid))} has been paid on this order. Pay it back and record the refund, then cancel.`);
+        }
+        const reason = String(body.reason || "").trim().slice(0, 500);
+        if (!(await cancelOrder(db, existing, reason))) throw new OpsError(409, "This order is already cancelled.");
+        if (body.notifyEmail !== false && existing.client_email && mailConfigured()) {
+          await sendMail({
+            to: String(existing.client_email),
+            subject: `Your Custom Nation order ${String(existing.reference)} is cancelled`,
+            text: [
+              `Hi ${String(existing.client_name || "there")},`,
+              "",
+              `Your order ${String(existing.reference)} (${String(existing.title)}) is cancelled. Please don't pay its invoice.`,
+              ...(reason ? ["", reason] : []),
+              "",
+              "Questions? Reply to this email.",
+              "Custom Nation · sales@customnation.co.za",
+            ].join("\n"),
+          }).catch(() => null);
+        }
+        await logAudit(db, staff, "order", orderId, "cancel-order", `Cancelled order ${existing.reference}${reason ? `: ${reason}` : ""}`);
+        const cancelled = await db.prepare("SELECT * FROM cn_orders WHERE id = ?").bind(orderId).first();
+        return json(200, { ok: true, order: cancelled });
+      }
+
       if (action === "archive") {
+        const owed = await currentInvoice(db, orderId);
+        if (owed && owed.status === "issued" && !existing.cancelled_at) {
+          throw new OpsError(409, `Invoice ${owed.number} is still unpaid, and the client can see it. Cancel the order instead.`);
+        }
         await db.prepare("UPDATE cn_orders SET archived_at = ?, status = 'archived', updated_at = ? WHERE id = ?").bind(now, now, orderId).run();
         await logAudit(db, staff, "order", orderId, "archive", `Archived order ${existing.reference}`);
         return json(200, { ok: true });

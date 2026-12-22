@@ -14,7 +14,7 @@ import { sessionClient, publicClient, type ClientRecord } from "./client-session
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { hit, RateLimitError } from "./rate-limit";
 import { notifyStaff } from "./mailer";
-import { readOperationsSettings, upsertClient } from "./operations-store";
+import { readJourneyUpdates, readOperationsSettings, upsertClient } from "./operations-store";
 import { listLicensingTicks, uploadLicensingFile, VaultError } from "./licensing-vault";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
 
@@ -109,7 +109,17 @@ async function relationalClientExtras(db: D1Database, client: ClientRecord) {
     ).results ?? [];
     const relJourneys = (
       await db
-        .prepare("SELECT id, order_id, title, origin_region, current_step, dealer_name, serials, note, updated_at, created_at FROM cn_order_journeys WHERE client_id = ? AND archived_at IS NULL ORDER BY updated_at DESC")
+        .prepare("SELECT id, order_id, title, origin_region, current_step, checks_json, dealer_name, serials, travel_date, note, updated_at, created_at FROM cn_order_journeys WHERE client_id = ? AND archived_at IS NULL ORDER BY updated_at DESC")
+        .bind(relClient.id)
+        .all<Row>()
+    ).results ?? [];
+    // Clients see the stage, the note and when it changed. Who saved it and where it was emailed stay with staff.
+    for (const journey of relJourneys) {
+      journey.updates = (await readJourneyUpdates(db, String(journey.id))).map((row) => pick(row, ["id", "step", "note", "created_at"] as const));
+    }
+    const relMessages = (
+      await db
+        .prepare("SELECT id, direction, body, created_at FROM cn_messages WHERE client_id = ? AND channel != 'note' ORDER BY created_at")
         .bind(relClient.id)
         .all<Row>()
     ).results ?? [];
@@ -121,9 +131,10 @@ async function relationalClientExtras(db: D1Database, client: ClientRecord) {
     ).results ?? [];
     const licensing = await listLicensingTicks(db, relClient.id);
     const settings = await readOperationsSettings(db);
-    return { relClientId: relClient.id, orders, relJourneys, relDocs, licensing, eft: settings.eft };
-  } catch {
-    return { relClientId: client.id, orders: [], relJourneys: [], relDocs: [], licensing: [], eft: null };
+    return { relClientId: relClient.id, orders, relJourneys, relDocs, relMessages, licensing, eft: settings.eft, unavailable: false };
+  } catch (error) {
+    console.error(`[portal] orders and journeys could not be read (${error instanceof Error ? error.message : "error"})`);
+    return { relClientId: client.id, orders: [], relJourneys: [], relDocs: [], relMessages: [], licensing: [], eft: null, unavailable: true };
   }
 }
 
@@ -143,8 +154,24 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
         ...base.documents,
         ...extra.relDocs.filter((d) => !docIds.has(d.id)).map((d) => pick(d, DOCUMENT_FIELDS)),
       ];
+      // Replies sent from the Operations inbox are stored only in cn_messages.
+      const messageIds = new Set(base.messages.map((m) => m.id));
+      const messages = [
+        ...base.messages,
+        ...extra.relMessages
+          .filter((m) => !messageIds.has(m.id))
+          .map((m) => ({
+            id: m.id,
+            direction: m.direction === "outbound" ? "staff" : "client",
+            author: m.direction === "outbound" ? "Custom Nation" : client.name,
+            body: m.body,
+            created_at: m.created_at,
+          })),
+      ].sort((a, b) => String(a.created_at || "").localeCompare(String(b.created_at || "")));
       return json(200, {
         ...base,
+        messages,
+        trackingUnavailable: extra.unavailable,
         documents: mergedDocs,
         orders: extra.orders,
         orderJourneys: extra.relJourneys,

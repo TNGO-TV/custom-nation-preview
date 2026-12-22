@@ -7,6 +7,8 @@ import {
   opsFetch,
   shortDate,
 } from "./operations-helpers";
+import { asJourneyOrigin, clientJourneyStep, journeyEmailNotice, type JourneyUpdate } from "@/lib/order-journey";
+import { formatZaDateTime } from "@/lib/za-time";
 
 type JourneyRow = {
   id: string;
@@ -152,8 +154,11 @@ export function JourneysView({
         body: JSON.stringify(payload),
       });
       if (res.whatsappLink) setWaLink(res.whatsappLink);
-      setNotice(successMsg);
+      const outcome = res.email ? journeyEmailNotice(res.email.status, res.email.to) : { ok: true, text: successMsg };
+      if (outcome.ok) setNotice(outcome.text);
       await loadList();
+      // After loadList, which clears the error banner.
+      if (!outcome.ok) setError(outcome.text);
       if (res.id && payload.action === "create") {
         setSelectedId(res.id);
         await loadDetail(res.id);
@@ -175,6 +180,7 @@ export function JourneysView({
 
   const j = detail?.journey as JourneyRow | undefined;
   const visibleSteps = JOURNEY_STEP_OPTIONS.filter((s) => originRegion !== "local" || !s.importOnly);
+  const updates = (detail?.updates || []) as JourneyUpdate[];
   const currentIdx = Math.max(0, visibleSteps.findIndex((s) => s.id === currentStep));
 
   return (
@@ -284,9 +290,9 @@ export function JourneysView({
       </div>
 
       {error ? <div className="ops-banner is-error" role="alert">{error}</div> : null}
-      {notice ? (
+      {notice || waLink ? (
         <div className="ops-banner is-ok" role="status">
-          <span>{notice}</span>
+          <span>{notice || "Tell the client on WhatsApp instead:"}</span>
           {waLink ? (
             <a className="ops-btn ops-btn-sm ops-btn-dark" href={waLink} target="_blank" rel="noreferrer" style={{ marginLeft: 12 }}>
               Open WhatsApp message <ExternalLink size={13} />
@@ -390,11 +396,16 @@ export function JourneysView({
                         style={done ? { borderColor: "#14532d", color: "#14532d", background: "#f0fdf4" } : undefined}
                       >
                         {done ? <Check size={12} style={{ marginRight: 4, display: "inline" }} /> : null}
-                        {idx + 1}. {STEP_SHORT[s.id] || s.label}
+                        {idx + 1}. {s.id === "shipped" ? clientJourneyStep(s.id, asJourneyOrigin(originRegion)).label : STEP_SHORT[s.id] || s.label}
                       </button>
                     );
                   })}
                 </div>
+                {currentStep !== j.current_step ? (
+                  <p className="ops-banner is-error" role="status" style={{ marginTop: 12 }}>
+                    Not saved yet. The client is told only when you press “Save &amp; email client” below.
+                  </p>
+                ) : null}
               </div>
 
               <div className="ops-panel">
@@ -516,6 +527,34 @@ export function JourneysView({
                     </button>
                   ) : null}
                 </div>
+              </div>
+
+              <div className="ops-panel">
+                <h3 className="ops-panel-title"><Send size={15} /> Updates sent</h3>
+                {updates.length ? (
+                  <ul className="ops-simple-list">
+                    {updates.map((u) => (
+                      <li key={u.id}>
+                        <span>
+                          <strong>{clientJourneyStep(u.step, asJourneyOrigin(j.origin_region)).label}</strong>
+                          {u.note ? ` · ${u.note}` : ""}
+                        </span>
+                        <span>
+                          {formatZaDateTime(u.created_at)}
+                          {u.email === "sent"
+                            ? ` · emailed ${u.emailTo}`
+                            : u.email === "skipped"
+                              ? " · saved without email"
+                              : u.email
+                                ? " · email NOT sent"
+                                : ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="ops-muted">Nothing has been saved on this journey yet.</p>
+                )}
               </div>
             </div>
           )}

@@ -9,13 +9,13 @@
 import {
   buildWhatsAppLink,
   createOrderRecord,
-  journeyStepLabel,
   logAudit,
   readAuditLog,
   readClientDetail,
   readClientsList,
   readDocumentsList,
   readJourneyDetail,
+  readJourneyUpdates,
   readJourneysList,
   readOrderDetail,
   readOrdersList,
@@ -34,6 +34,8 @@ import {
 } from "./licensing-vault.ts";
 import { JOURNEY_STEPS, readWorkspaceParity, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
 import { mailConfigured, sendMail } from "./mailer.ts";
+import { sendJourneyEmail } from "./journey-notify.ts";
+import { clientJourneyStep, type JourneyEmailStatus } from "../src/lib/order-journey.ts";
 import { sendWhatsAppQuoteReady, whatsappConfigured, whatsappQuoteConfigured } from "./whatsapp.ts";
 import { postQuotesSlack, slackQuotesConfigured } from "./slack.ts";
 import { turnstileSiteKey } from "./turnstile.ts";
@@ -54,6 +56,13 @@ const json = (status: number, body: unknown) =>
     status,
     headers: { "cache-control": "private, no-store", "x-content-type-options": "nosniff" },
   });
+
+/** A local order never ships or lands, so those stages would leave the client on a stage they can't see. */
+function assertStepFitsOrigin(step: JourneyStep, origin: OriginRegion) {
+  if (origin === "local" && JOURNEY_STEPS.some((s) => s.id === step && s.importOnly)) {
+    throw new OpsError(400, "Choose a stage that applies to a local South African order.");
+  }
+}
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
   const raw = await request.text();
@@ -477,7 +486,12 @@ export async function handleOperationsApi(
         const dealerName = String(body.dealerName || "").slice(0, 160);
         const serials = String(body.serials || "").slice(0, 240);
         const note = String(body.note || "").slice(0, 1000);
-        const existingJourney = await db.prepare("SELECT id FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first<{ id: string }>();
+        assertStepFitsOrigin(currentStep, originRegion);
+        const existingJourney = await db
+          .prepare("SELECT id, travel_date FROM cn_order_journeys WHERE order_id = ?")
+          .bind(orderId)
+          .first<{ id: string; travel_date: string }>();
+        const journeyId = existingJourney?.id || crypto.randomUUID();
 
         if (existingJourney) {
           await db
@@ -494,28 +508,38 @@ export async function handleOperationsApi(
               `INSERT INTO cn_order_journeys (id, order_id, client_id, title, origin_region, current_step, checks_json, dealer_name, serials, note, created_at, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?)`,
             )
-            .bind(crypto.randomUUID(), orderId, existing.client_id ?? null, String(existing.title || ""), originRegion, currentStep, dealerName, serials, note, now, now)
+            .bind(journeyId, orderId, existing.client_id ?? null, String(existing.title || ""), originRegion, currentStep, dealerName, serials, note, now, now)
             .run();
         }
 
         const nextOrderStatus = currentStep === "collected" ? "completed" : "in_progress";
         await db.prepare("UPDATE cn_orders SET status = ?, updated_at = ? WHERE id = ?").bind(nextOrderStatus, now, orderId).run();
 
-        const stepText = journeyStepLabel(currentStep);
-        const summaryMsg = `Hi ${String(existing.client_name || "there")}, update on your Custom Nation order ${String(existing.reference)} (${String(existing.title)}): ${stepText}.${dealerName ? ` Partner dealer: ${dealerName}.` : ""}${note ? ` ${note}` : ""} Track anytime at https://customnation.co.za/account`;
+        const stepText = clientJourneyStep(currentStep, originRegion).label;
+        const emailTo = String(existing.client_email || "");
+        const email: JourneyEmailStatus =
+          body.notifyEmail === false
+            ? "skipped"
+            : await sendJourneyEmail(emailTo, {
+                clientName: String(existing.client_name || ""),
+                title: String(existing.title || ""),
+                reference: String(existing.reference || ""),
+                step: currentStep,
+                origin: originRegion,
+                dealerName,
+                serials,
+                travelDate: existingJourney?.travel_date || "",
+                note,
+              });
 
-        if (body.notifyEmail !== false && existing.client_email && mailConfigured()) {
-          await sendMail({
-            to: String(existing.client_email),
-            subject: `Order update (${String(existing.reference)}): ${stepText}`,
-            text: summaryMsg,
-          }).catch(() => null);
-        }
-
-        const whatsappUrl = buildWhatsAppLink(String(existing.client_phone || ""), summaryMsg);
+        const whatsappUrl = buildWhatsAppLink(
+          String(existing.client_phone || ""),
+          `Hi ${String(existing.client_name || "there")}, update on your Custom Nation order ${String(existing.reference)} (${String(existing.title)}): ${stepText}.${dealerName ? ` Partner dealer: ${dealerName}.` : ""}${note ? ` ${note}` : ""} Track anytime at https://customnation.co.za/account`,
+        );
         await logAudit(db, staff, "order", orderId, "update-journey", `Journey moved to ${stepText}`);
+        await logAudit(db, staff, "journey", journeyId, "update", `Updated journey to ${stepText}`, { step: currentStep, note, email, emailTo });
         const journey = await db.prepare("SELECT * FROM cn_order_journeys WHERE order_id = ?").bind(orderId).first();
-        return json(200, { ok: true, journey, whatsappUrl });
+        return json(200, { ok: true, journey, whatsappUrl, email: { status: email, to: emailTo } });
       }
 
       if (action === "attach-document") {
@@ -648,7 +672,7 @@ export async function handleOperationsApi(
       if (request.method !== "GET") return json(405, { error: "Method not allowed." });
       const detail = await readJourneyDetail(db, journeyMatch[1]);
       if (!detail) return json(404, { error: "Customer journey not found." });
-      return json(200, detail);
+      return json(200, { ...detail, updates: await readJourneyUpdates(db, journeyMatch[1]) });
     }
 
     if (path === "/api/operations/journeys/action") {
@@ -706,6 +730,7 @@ export async function handleOperationsApi(
         const step = (JOURNEY_STEPS.some((s) => s.id === body.currentStep)
           ? String(body.currentStep)
           : String(existing.current_step || "ordered")) as JourneyStep;
+        assertStepFitsOrigin(step, origin);
         const checks = Array.isArray(body.checks)
           ? body.checks.map((c) => String(c))
           : JSON.parse(String(existing.checks_json || "[]"));
@@ -727,25 +752,32 @@ export async function handleOperationsApi(
           await db.prepare("UPDATE cn_orders SET status = 'completed', updated_at = ? WHERE id = ?").bind(now, existing.order_id).run();
         }
 
-        const label = journeyStepLabel(step);
+        const label = clientJourneyStep(step, origin).label;
         const client = existing.client_id
           ? await db.prepare("SELECT name, email, phone FROM cn_clients WHERE id = ?").bind(existing.client_id).first<{ name: string; email: string; phone: string }>()
           : null;
-        if (body.notifyClient !== false && client?.email && mailConfigured()) {
-          await sendMail({
-            to: client.email,
-            subject: `Custom Nation update — ${String(existing.title || "Your build")} (${label})`,
-            text: `Hi ${client.name || "there"},\n\nYour journey "${String(existing.title || "Custom Nation order")}" is now at: ${label}.\n${dealerName ? `Partner dealer: ${dealerName}\n` : ""}${serials ? `Serial number(s): ${serials}\n` : ""}${travelDate ? `Estimated date: ${travelDate}\n` : ""}${note ? `\nNote: ${note}\n` : ""}\nTrack live at https://customnation.co.za/account\n\nCustom Nation`,
-          }).catch(() => null);
-        }
+        const emailTo = client?.email || "";
+        const email: JourneyEmailStatus =
+          body.notifyClient === false
+            ? "skipped"
+            : await sendJourneyEmail(emailTo, {
+                clientName: client?.name || "",
+                title: String(existing.title || ""),
+                step,
+                origin,
+                dealerName,
+                serials,
+                travelDate,
+                note,
+              });
         const whatsappLink = client?.phone
           ? buildWhatsAppLink(
               client.phone,
               `Hi ${client.name || ""}, quick update from Custom Nation on "${String(existing.title || "your order")}": now at "${label}".${note ? ` ${note}` : ""} Track anytime at https://customnation.co.za/account`,
             )
           : "";
-        await logAudit(db, staff, "journey", journeyId, "update", `Updated journey to ${label}`);
-        return json(200, { ok: true, stepLabel: label, whatsappLink });
+        await logAudit(db, staff, "journey", journeyId, "update", `Updated journey to ${label}`, { step, note, email, emailTo });
+        return json(200, { ok: true, stepLabel: label, whatsappLink, email: { status: email, to: emailTo } });
       }
 
       if (action === "send-purchase-order") {

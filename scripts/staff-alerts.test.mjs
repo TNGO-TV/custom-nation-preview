@@ -4,7 +4,7 @@ import { env as workerEnv } from "./cloudflare-workers-stub.mjs";
 import { workspaceD1 } from "./d1-sqlite.mjs";
 import { ensureRelationalSchema } from "../server/db-bootstrap.ts";
 
-const { notifyStaff, notifyStaffMail, mailRoutes } = await import("../server/mailer.ts");
+const { backupMailHealth, notifyStaff, notifyStaffMail, mailRoutes } = await import("../server/mailer.ts");
 const { handleMailEvent, retryStaffAlerts, staffAlertHealth, MAX_ATTEMPTS } = await import("../server/staff-alerts.ts");
 const realFetch = globalThis.fetch;
 const noWait = async () => {};
@@ -73,6 +73,30 @@ describe("staff alerts", () => {
     assert.equal(rows()[0].status, "resent");
     assert.match(rows()[0].error, /blocklist/);
     assert.match((await staffAlertHealth(db)).detail, /^1 alert refused at first/);
+  });
+
+  it("resends through Cloudflare when the backup is down, and waits longer after a second refusal", async () => {
+    const { db, cloudflare, rows } = await setup({ backupDown: true });
+    await notifyStaff("New enquiry: Sam", ["Hello"]);
+    assert.equal(await handleMailEvent(db, mailRoutes(), refused("m1@customnation.co.za"), noWait), "resent");
+    assert.equal(cloudflare.length, 2);
+    assert.equal(await handleMailEvent(db, mailRoutes(), refused("m2@customnation.co.za"), noWait), "retry");
+    assert.equal(cloudflare.length, 2, "not sent again straight away");
+    assert.equal(rows()[0].status, "retry");
+    const wait = Date.parse(rows()[0].next_attempt_at) - Date.now();
+    assert.ok(wait > 9 * 60_000 && wait <= 10 * 60_000, String(wait));
+    assert.equal(await retryStaffAlerts(db, mailRoutes(), new Date(Date.now() + 11 * 60_000).toISOString()), 1);
+    assert.equal(cloudflare.length, 3);
+  });
+
+  it("reports whether Hostinger accepts the backup key", async () => {
+    await setup();
+    for (const [status, expected] of [[200, "working"], [401, "error"], [503, "error"]]) {
+      globalThis.fetch = async () => new Response("{}", { status });
+      assert.equal((await backupMailHealth()).status, expected);
+    }
+    delete workerEnv.HOSTINGER_AGENTIC_EMAIL_API_KEY;
+    assert.equal((await backupMailHealth()).status, "not_configured");
   });
 
   it("puts the note inside the page of an HTML alert", async () => {

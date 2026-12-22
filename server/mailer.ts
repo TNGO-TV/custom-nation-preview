@@ -6,7 +6,7 @@
  * Never logs a token or a code.
  */
 import { env } from "cloudflare:workers";
-import { sendHostingerMailbox } from "./hostinger-mail.mjs";
+import { checkHostingerKey, sendHostingerMailbox } from "./hostinger-mail.mjs";
 import { deliverStaffAlert, type AlertMail, type MailRoutes } from "./staff-alerts.ts";
 
 export const SITE_MAIL_FROM = "Custom Nation <sales@customnation.co.za>";
@@ -102,6 +102,21 @@ function sendBackup(config: MailEnv, to: string[], mail: AlertMail) {
     text: mail.text,
     html: mail.html,
   });
+}
+
+/** For the Operations health check: is the backup mail route usable right now? */
+export async function backupMailHealth(): Promise<{ status: "working" | "error" | "not_configured"; detail: string }> {
+  const config = mailEnv();
+  if (!hostingerConfigured(config)) return { status: "not_configured", detail: "No backup mailbox is set up." };
+  const key = await checkHostingerKey(config.HOSTINGER_AGENTIC_EMAIL_API_KEY);
+  if (key === "working") return { status: "working", detail: "Hostinger accepts the backup mailbox key." };
+  return {
+    status: "error",
+    detail:
+      key === "refused"
+        ? "Hostinger refuses the saved key. Make a new one in Hostinger and save it as HOSTINGER_AGENTIC_EMAIL_API_KEY on the Worker."
+        : "Hostinger could not be reached. Try the check again.",
+  };
 }
 
 /** The two ways mail can leave the Worker. A route is null when it isn't set up. */

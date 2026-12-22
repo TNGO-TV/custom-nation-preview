@@ -5,8 +5,8 @@
  * and the host can still refuse the mail (19 Dec 2026: a quote request never reached sales@ because one of
  * Cloudflare's shared addresses was on a blocklist). Every staff alert is therefore kept in `cn_staff_alerts`,
  * one row per recipient. When Cloudflare reports a refusal (queue `custom-nation-mail-events`,
- * server/plugins/mail-events.ts) the alert is sent again through the other mail route. If that fails too,
- * the Cron Trigger keeps trying (server/scheduled-jobs.ts).
+ * server/plugins/mail-events.ts) the alert is sent again, by the backup route when that works and otherwise
+ * through Cloudflare, which may use a different address. After that the Cron Trigger keeps trying (server/scheduled-jobs.ts).
  *
  * Never logs a recipient or a body.
  */
@@ -53,6 +53,8 @@ const STUCK_MS = 10 * 60_000;
 /** Settled alerts hold client details, so their contents are not kept for longer than this. */
 const KEEP_MS = 30 * 24 * 60 * 60_000;
 
+/** 5 minutes after the first try, doubling up to 6 hours. */
+const retryDelay = (attempts: number) => Math.min(RETRY_BASE_MS * 2 ** Math.max(attempts - 1, 0), RETRY_CAP_MS);
 const bareId = (value: unknown) => String(value ?? "").trim().replace(/^<|>$/g, "");
 const errorCode = (error: unknown) => String((error as { code?: string })?.code || (error as Error)?.message || "error").slice(0, 200);
 
@@ -108,13 +110,12 @@ async function attempt(db: D1Database, routes: MailRoutes, row: AlertRow, first:
     }
   }
   const failed = attempts >= MAX_ATTEMPTS;
-  const wait = Math.min(RETRY_BASE_MS * 2 ** (attempts - 1), RETRY_CAP_MS);
   await settle(db, row.id, {
     status: failed ? "failed" : "retry",
     messageId: "",
     attempts,
     error,
-    nextAttemptAt: failed ? null : new Date(Date.now() + wait).toISOString(),
+    nextAttemptAt: failed ? null : new Date(Date.now() + retryDelay(attempts)).toISOString(),
   });
   return false;
 }
@@ -166,6 +167,7 @@ export async function handleMailEvent(
   const now = new Date().toISOString();
   const reason = String(event.payload?.delivery?.smtpResponse || event.payload?.bounce?.reason || "Refused by the mail host.").slice(0, 300);
   const failed = row.attempts >= MAX_ATTEMPTS;
+  const nextAttemptAt = failed ? null : new Date(Date.now() + retryDelay(row.attempts)).toISOString();
   // Clearing message_id claims the row, so a repeated event can't send the alert twice. `retry` is stored
   // before sending: if this run is cut off, the Cron Trigger picks the alert up.
   const claimed = await db
@@ -173,9 +175,12 @@ export async function handleMailEvent(
       `UPDATE cn_staff_alerts SET status = ?, message_id = '', refused_at = COALESCE(refused_at, ?), error = ?, next_attempt_at = ?, updated_at = ?
        WHERE id = ? AND message_id = ?`,
     )
-    .bind(failed ? "failed" : "retry", now, reason, failed ? null : new Date(Date.now() + RETRY_BASE_MS).toISOString(), now, row.id, messageId)
+    .bind(failed ? "failed" : "retry", now, reason, nextAttemptAt, now, row.id, messageId)
     .run();
-  if (!claimed.meta.changes || failed) return failed ? "retry" : "ignored";
+  if (!claimed.meta.changes) return "ignored";
+  // Sent again at once after the first refusal. After that the Cron Trigger waits longer each time, because a
+  // mail host's block can take hours to lift.
+  if (failed || row.refused_at) return "retry";
   return (await attempt(db, routes, { ...row, refused_at: row.refused_at ?? now }, "backup")) ? "resent" : "retry";
 }
 
@@ -229,6 +234,6 @@ export async function staffAlertHealth(db: D1Database): Promise<{ status: "worki
   }
   return {
     status: "working",
-    detail: resent ? `${count(resent, "refused at first, then sent again from the backup address")} in the last 30 days.` : "No refused alerts in the last 30 days.",
+    detail: resent ? `${count(resent, "refused at first, then sent again")} in the last 30 days.` : "No refused alerts in the last 30 days.",
   };
 }

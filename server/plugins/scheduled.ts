@@ -12,7 +12,7 @@ export default definePlugin((nitroApp) => {
     if (!db) return;
     try {
       const report = await runScheduledMaintenance(db);
-      if (report.schemaUpgraded || report.promoted || report.clientsAdded) {
+      if (report.schemaUpgraded || report.promoted || report.clientsAdded || report.alertsResent) {
         console.log(JSON.stringify({ job: "scheduled-maintenance", cron: event.controller?.cron, ...report }));
       }
     } catch (error) {

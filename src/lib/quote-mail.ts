@@ -93,10 +93,10 @@ function dateLabel(iso: string) {
   return date.toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-const ACCOUNT_URL = "https://customnation.co.za/account";
-const SALES_EMAIL = "sales@customnation.co.za";
-const SALES_PHONE = "+27 68 637 3249";
-const SALES_WHATSAPP = "https://wa.me/27686373249";
+export const ACCOUNT_URL = "https://customnation.co.za/account";
+export const SALES_EMAIL = "sales@customnation.co.za";
+export const SALES_PHONE = "+27 68 637 3249";
+export const SALES_WHATSAPP = "https://wa.me/27686373249";
 
 const INK = "#242722";
 const MUTED = "#686b60";
@@ -135,15 +135,17 @@ type Layout = {
   intro?: string[];
   client?: Array<[string, string]>;
   buttons: Button[];
-  sections: SpecSection[];
-  sectionsTitle: string;
+  sections?: SpecSection[];
+  sectionsTitle?: string;
   note?: { title: string; body: string };
   facts?: Array<[string, string]>;
+  factsTitle?: string;
   extra?: string[];
   footer: string;
 };
 
-function renderLayout(layout: Layout): { html: string; text: string } {
+export function renderLayout(layout: Layout): { html: string; text: string } {
+  const sections = layout.sections || [];
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2efe7;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2efe7;"><tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;">
@@ -154,12 +156,12 @@ ${layout.sub ? `<p style="margin:4px 0 0;color:${MUTED};font:13px/1.4 ${FONT};">
 </td></tr>
 ${(layout.intro || []).map((p) => `<tr><td style="padding:16px 0 0;color:${INK};font:15px/1.6 ${FONT};">${escapeHtml(p)}</td></tr>`).join("\n")}
 ${layout.client ? `<tr><td style="padding:20px 0 0;">${tableHtml("Client", layout.client, false)}</td></tr>` : ""}
-${layout.facts ? `<tr><td style="padding:20px 0 0;">${tableHtml("Quotation", layout.facts, false)}</td></tr>` : ""}
+${layout.facts ? `<tr><td style="padding:20px 0 0;">${tableHtml(layout.factsTitle || "Quotation", layout.facts, false)}</td></tr>` : ""}
 <tr><td style="padding:${layout.client || layout.facts ? "0" : "20px"} 0 16px;">${layout.buttons.map(buttonHtml).join("")}</td></tr>
-<tr><td>
+${layout.sectionsTitle ? `<tr><td>
 <p style="margin:0 0 10px;color:${INK};font:700 13px/1 ${FONT};letter-spacing:.08em;">${escapeHtml(layout.sectionsTitle)}</p>
-${layout.sections.length ? layout.sections.map((section, index) => tableHtml(`${index + 1}. ${section.title}`, section.rows, true)).join("\n") : `<p style="margin:0 0 18px;color:${MUTED};font:15px/1.5 ${FONT};">No items were attached. See the note below.</p>`}
-</td></tr>
+${sections.length ? sections.map((section, index) => tableHtml(`${index + 1}. ${section.title}`, section.rows, true)).join("\n") : `<p style="margin:0 0 18px;color:${MUTED};font:15px/1.5 ${FONT};">No items were attached. See the note below.</p>`}
+</td></tr>` : ""}
 ${layout.note && layout.note.body ? `<tr><td style="padding:0 0 18px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border:1px solid ${LINE};border-left:4px solid ${RED};"><tr><td style="padding:14px 16px;"><p style="margin:0 0 6px;color:${INK};font:700 12px/1 ${FONT};letter-spacing:.08em;">${escapeHtml(layout.note.title)}</p><p style="margin:0;color:${INK};font:15px/1.55 ${FONT};">${escapeHtml(layout.note.body).replace(/\n/g, "<br>")}</p></td></tr></table></td></tr>` : ""}
 ${(layout.extra || []).filter(Boolean).map((item) => `<tr><td style="padding:0 0 8px;color:${MUTED};font:13px/1.5 ${FONT};">${escapeHtml(item)}</td></tr>`).join("\n")}
 <tr><td style="padding:12px 0 0;border-top:1px solid ${LINE};color:${MUTED};font:12px/1.6 ${FONT};">${escapeHtml(layout.footer)}</td></tr>
@@ -172,10 +174,10 @@ ${(layout.extra || []).filter(Boolean).map((item) => `<tr><td style="padding:0 0
     "",
     ...(layout.intro || []).flatMap((p) => [p, ""]),
     ...(layout.client ? textBlock("Client", layout.client) : []),
-    ...(layout.facts ? textBlock("Quotation", layout.facts) : []),
-    layout.sectionsTitle,
+    ...(layout.facts ? textBlock(layout.factsTitle || "Quotation", layout.facts) : []),
+    layout.sectionsTitle || "",
     "",
-    ...layout.sections.flatMap((section, index) => textBlock(`${index + 1}. ${section.title}`, section.rows)),
+    ...sections.flatMap((section, index) => textBlock(`${index + 1}. ${section.title}`, section.rows)),
     ...(layout.note && layout.note.body ? [layout.note.title, layout.note.body, ""] : []),
     ...(layout.extra || []).filter(Boolean),
     ...layout.buttons.map((b) => `${b.label}: ${b.href.startsWith("mailto:") ? b.href.slice(7).split("?")[0] : b.href}`),
@@ -192,7 +194,7 @@ function forClient(sections: SpecSection[]): SpecSection[] {
   return sections.map((section) => ({ ...section, rows: section.rows.filter(([label]) => label !== "Ref") })).filter((section) => section.rows.length);
 }
 
-function firstName(name: string) {
+export function firstName(name: string) {
   return name.trim().split(/\s+/)[0] || "there";
 }
 

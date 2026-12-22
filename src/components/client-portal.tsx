@@ -3,6 +3,7 @@ import { FileText, FolderUp, MessagesSquare, RefreshCw, Truck, Crosshair } from 
 import { PortalShell } from "@/components/portal-shell";
 import { QuoteItems, quoteTitle } from "@/components/quote-items";
 import { DeliveryCard } from "@/components/delivery-card";
+import { OrderJourneyCard, type OrderJourney } from "@/components/order-journey-card";
 import { signOutClient } from "@/components/client-auth";
 import { dateLabel, money, mutate, timeLabel } from "@/lib/workspace";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
@@ -22,6 +23,7 @@ type PortalData = {
   orders?: Row[];
   orderJourneys?: Row[];
   licensing?: Row[];
+  trackingUnavailable?: boolean;
 };
 
 const QUOTE_STATUS: Record<string, string> = {
@@ -114,23 +116,14 @@ export function ClientPortal() {
   }
 
   const portal = data;
-  const STEP_LABELS: Record<string, string> = {
-    ordered: "Ordered",
-    shipped: "In Transit",
-    landed_ortambo: "In Transit",
-    dealer_saps_registry: "Dealer & SAPS Registry",
-    saps_271_issued: "Paperwork Ready",
-    licensing: "Paperwork Ready",
-    ready_for_collection: "Ready for Collection",
-    collected: "Delivered",
-  };
   const legacyJourneyIds = new Set(portal.journeys.map((j) => String(j.id)));
   const relJourneysMapped: Row[] = (portal.orderJourneys ?? [])
     .filter((j) => !legacyJourneyIds.has(String(j.id)))
     .map((j) => ({
       ...j,
-      status: STEP_LABELS[String(j.current_step || "")] || String(j.current_step || "Quote Accepted"),
-      title: String(j.title || "Order journey"),
+      isOrderJourney: true,
+      status: j.current_step === "collected" ? "Delivered" : "In progress",
+      title: String(j.title || "Your order"),
     }));
   const allJourneys: Row[] = [...relJourneysMapped, ...portal.journeys];
 
@@ -167,7 +160,15 @@ export function ClientPortal() {
     .reduce((n, d) => n + Number(d.amount_cents || 0) + Number(d.tax_cents || 0), 0);
   const latest = allJourneys[0];
   const activeJourney = allJourneys.find((j) => j.id === journeyTab) || latest;
-  const received = (kind: string) => portal.paperwork.some((p) => p.kind === kind && p.status === "received");
+  const licensingTick = (kind: string) =>
+    (portal.licensing || []).find((l) => l.category === (kind === "id" ? "id_document" : kind) && l.status !== "missing");
+  const received = (kind: string) =>
+    portal.paperwork.some((p) => p.kind === kind && p.status === "received") || Boolean(licensingTick(kind));
+  const journeyCard = activeJourney?.isOrderJourney ? (
+    <OrderJourneyCard journey={activeJourney as OrderJourney} />
+  ) : (
+    <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
+  );
   const docsReady = received("id") && received("competency");
   const waitingQuote = mergedQuotes.find((q) => q.status === "quoted");
   const titles: Record<string, string> = {
@@ -277,14 +278,18 @@ export function ClientPortal() {
             Review and accept
           </button>
         </div>
+      ) : portal.trackingUnavailable ? (
+        <div className="notice error" role="alert" style={{ marginBottom: 24 }}>
+          We couldn’t load your order tracking just now. Please try again in a minute.
+        </div>
       ) : !activeJourney ? (
         <div className="notice" role="status" style={{ marginBottom: 24 }}>
           Tracking opens once your quote is accepted and paid. We’ll email you at each step.
         </div>
       ) : null}
-      {!docsReady && activeJourney ? (
+      {!docsReady && activeJourney && activeJourney.status !== "Delivered" ? (
         <div className="notice error" role="alert" style={{ marginBottom: 24 }}>
-          We still need your copy of ID and competency certificate before the import can go ahead.
+          We still need your copy of ID and competency certificate for your import and licence.
           <button className="text-link" type="button" onClick={() => setTab("paperwork")}>
             How to send them
           </button>
@@ -328,11 +333,7 @@ export function ClientPortal() {
                 </button>
               </div>
               <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
-              {activeJourney ? (
-                <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
-              ) : (
-                <DeliveryCard documents={portal.documents as never} />
-              )}
+              {journeyCard}
             </section>
             <aside>
               <div className="quick-links">
@@ -369,11 +370,7 @@ export function ClientPortal() {
       {tab === "deliveries" && (
         <div className="deliveries-list">
           <JourneyTabs journeys={allJourneys} current={activeJourney?.id || ""} onPick={setJourneyTab} />
-          {activeJourney ? (
-            <DeliveryCard journey={activeJourney as never} updates={portal.updates as never} documents={portal.documents as never} />
-          ) : (
-            <DeliveryCard documents={portal.documents as never} />
-          )}
+          {journeyCard}
         </div>
       )}
 

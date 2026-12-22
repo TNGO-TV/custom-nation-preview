@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Archive, ArrowUpRight, CheckCircle2, FileText, MessageCircle, Plus, RefreshCw, Search, Send, Truck, User } from "lucide-react";
 import { QuoteItems } from "@/components/quote-items";
 import { formatStaffError, formatZar, JOURNEY_STEP_OPTIONS, opsFetch, shortDate } from "./operations-helpers";
+import { journeyEmailNotice } from "@/lib/order-journey";
 
 type OrderRow = Record<string, any>;
 
@@ -102,8 +103,11 @@ export function OrdersView({
         body: JSON.stringify(payload),
       });
       if (res.whatsappUrl) setWhatsappUrl(res.whatsappUrl);
-      setNotice(okMsg);
+      const outcome = res.email ? journeyEmailNotice(res.email.status, res.email.to) : { ok: true, text: okMsg };
+      if (outcome.ok) setNotice(outcome.text);
       await loadList();
+      // After loadList, which clears the error banner.
+      if (!outcome.ok) setError(outcome.text);
       if (res.order?.id) {
         setSelectedId(res.order.id);
         await loadDetail(res.order.id);
@@ -145,9 +149,9 @@ export function OrdersView({
           <button type="button" className="ops-btn ops-btn-sm" onClick={() => void loadList()}>Retry</button>
         </div>
       ) : null}
-      {notice ? (
+      {notice || whatsappUrl ? (
         <div className="ops-banner is-ok" role="status">
-          <span>{notice}</span>
+          <span>{notice || "Tell the client on WhatsApp instead:"}</span>
           {whatsappUrl ? (
             <a className="ops-btn ops-btn-sm ops-btn-red" href={whatsappUrl} target="_blank" rel="noreferrer">
               <MessageCircle size={14} /> Send update via WhatsApp

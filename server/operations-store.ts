@@ -7,6 +7,7 @@
  * - Performs best-effort rollback-safe mirror writes back to `cn_workspace_state` so an automatic
  *   Worker rollback never loses newly created clients, quotes, invoices, or journeys.
  */
+import type { JourneyUpdate } from "../src/lib/order-journey.ts";
 import { JOURNEY_STEPS, stepsForOrigin, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
 import { commitWorkspace } from "./workspace-row.ts";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms.ts";
@@ -615,6 +616,40 @@ export async function readJourneyDetail(db: D1Database, journeyId: string) {
   return { journey, order, documents, availableSteps: stepsForOrigin(origin), allSteps: JOURNEY_STEPS };
 }
 
+/** Saved stage changes for one journey, newest first. Older entries carry the stage only in their summary. */
+export async function readJourneyUpdates(db: D1Database, journeyId: string): Promise<JourneyUpdate[]> {
+  const rows = (
+    await db
+      .prepare(
+        `SELECT id, summary, diff_json, created_at FROM cn_audit_log
+         WHERE entity_type = 'journey' AND entity_id = ? AND action = 'update'
+         ORDER BY created_at DESC LIMIT 100`,
+      )
+      .bind(journeyId)
+      .all<{ id: string; summary: string; diff_json: string; created_at: string }>()
+  ).results ?? [];
+  return rows.flatMap((row) => {
+    let diff: Record<string, unknown> = {};
+    try {
+      diff = (JSON.parse(row.diff_json || "{}") as Record<string, unknown>) || {};
+    } catch {
+      diff = {};
+    }
+    const step = String(diff.step || JOURNEY_STEPS.find((s) => row.summary === `Updated journey to ${s.label}`)?.id || "");
+    if (!step) return [];
+    return [
+      {
+        id: row.id,
+        step,
+        note: String(diff.note || ""),
+        created_at: row.created_at,
+        email: String(diff.email || "") as JourneyUpdate["email"],
+        emailTo: String(diff.emailTo || ""),
+      },
+    ];
+  });
+}
+
 export async function readDocumentsList(db: D1Database, filter: { kind?: string; status?: string; query?: string } = {}) {
   const rows = (
     await db
@@ -656,11 +691,6 @@ export async function readAuditLog(db: D1Database, limit = 100) {
 export async function readOutboxJobs(db: D1Database, limit = 50) {
   return (await db.prepare("SELECT * FROM cn_outbox_jobs ORDER BY created_at DESC LIMIT ?").bind(limit).all()).results ?? [];
 }
-
-export function journeyStepLabel(step: JourneyStep): string {
-  return JOURNEY_STEPS.find((s) => s.id === step)?.label || step;
-}
-
 
 /**
  * Self-healing backstop (Cron Trigger): any client in the legacy `cn_workspace_state` row that is missing

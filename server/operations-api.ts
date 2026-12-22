@@ -38,6 +38,7 @@ import {
 } from "./licensing-vault.ts";
 import { JOURNEY_STEPS, readWorkspaceParity, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
 import { mailConfigured, sendMail } from "./mailer.ts";
+import { staffAlertHealth } from "./staff-alerts.ts";
 import { sendJourneyEmail } from "./journey-notify.ts";
 import { clientJourneyStep, type JourneyEmailStatus } from "../src/lib/order-journey.ts";
 import { sendWhatsAppQuoteReady, whatsappConfigured, whatsappQuoteConfigured } from "./whatsapp.ts";
@@ -981,6 +982,7 @@ export async function handleOperationsApi(
         .first<{ value?: string }>()
         .catch(() => null);
       const notionConfigured = Boolean(String(envObj.NOTION_TOKEN || envObj.NOTION_API_KEY || "").trim());
+      const staffAlerts = await staffAlertHealth(db).catch(() => ({ status: "error", detail: "Could not read the staff alert record." }));
       const checks = [
         {
           id: "d1",
@@ -996,6 +998,7 @@ export async function handleOperationsApi(
           status: mailConfigured() ? "working" : "not_configured",
           detail: mailConfigured() ? "Outbound mail configured as sales@customnation.co.za." : "Set EMAIL binding or Hostinger SMTP credentials.",
         },
+        { id: "staff_alerts", label: "Staff Alert Emails", ...staffAlerts },
         {
           id: "whatsapp_otp",
           label: "WhatsApp Sign-In (sign_up_otp)",

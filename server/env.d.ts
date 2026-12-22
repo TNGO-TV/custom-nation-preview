@@ -17,6 +17,8 @@ declare namespace Cloudflare {
     NOTION_TOKEN?: string;
     /** Optional override of the Custom Nation Articles database id. */
     NOTION_CN_ARTICLES_DATABASE?: string;
+    /** Trigger → Store settings → Orders from your own website. Never log or return this value. */
+    TRIGGER_STORE_KEY?: string;
     /** RIG (Tervory AI) search host; defaults to https://rig.tervory.com. */
     RIG_URL?: string;
     /** RIG public shop key for Custom Nation (a shop identifier, not a secret). */

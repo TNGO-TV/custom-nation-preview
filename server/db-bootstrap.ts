@@ -10,7 +10,7 @@
  * Bump `SCHEMA_VERSION` whenever STATEMENTS or the column lists below change.
  */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const bootstrapped = new WeakSet<D1Database>();
 
@@ -307,6 +307,12 @@ const STATEMENTS: readonly string[] = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     consent_at INTEGER NOT NULL
+  )`,
+  // What Trigger last took of each store order (server/trigger-store.ts).
+  `CREATE TABLE IF NOT EXISTS cn_trigger_orders (
+    order_id TEXT PRIMARY KEY NOT NULL REFERENCES cn_orders(id),
+    sent_body TEXT NOT NULL,
+    sent_at TEXT NOT NULL
   )`,
 ];
 

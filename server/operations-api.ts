@@ -37,7 +37,7 @@ import {
   VaultError,
 } from "./licensing-vault.ts";
 import { JOURNEY_STEPS, readWorkspaceParity, type JourneyStep, type OriginRegion } from "./workspace-migration.ts";
-import { mailConfigured, sendMail } from "./mailer.ts";
+import { backupMailHealth, mailConfigured, sendMail } from "./mailer.ts";
 import { staffAlertHealth } from "./staff-alerts.ts";
 import { sendJourneyEmail } from "./journey-notify.ts";
 import { clientJourneyStep, type JourneyEmailStatus } from "../src/lib/order-journey.ts";
@@ -982,7 +982,10 @@ export async function handleOperationsApi(
         .first<{ value?: string }>()
         .catch(() => null);
       const notionConfigured = Boolean(String(envObj.NOTION_TOKEN || envObj.NOTION_API_KEY || "").trim());
-      const staffAlerts = await staffAlertHealth(db).catch(() => ({ status: "error", detail: "Could not read the staff alert record." }));
+      const [staffAlerts, backupMail] = await Promise.all([
+        staffAlertHealth(db).catch(() => ({ status: "error", detail: "Could not read the staff alert record." })),
+        backupMailHealth(),
+      ]);
       const checks = [
         {
           id: "d1",
@@ -994,11 +997,12 @@ export async function handleOperationsApi(
         },
         {
           id: "email",
-          label: "Email (Cloudflare sales@ / Hostinger fallback)",
+          label: "Email (Cloudflare sales@)",
           status: mailConfigured() ? "working" : "not_configured",
           detail: mailConfigured() ? "Outbound mail configured as sales@customnation.co.za." : "Set EMAIL binding or Hostinger SMTP credentials.",
         },
         { id: "staff_alerts", label: "Staff Alert Emails", ...staffAlerts },
+        { id: "backup_mail", label: "Backup Email (Hostinger)", ...backupMail },
         {
           id: "whatsapp_otp",
           label: "WhatsApp Sign-In (sign_up_otp)",

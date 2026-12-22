@@ -126,6 +126,24 @@ export async function sendHostingerMailbox(input) {
   return { ok: false, status: response.status, error: safeError(response.status, raw) };
 }
 
+/**
+ * Does Hostinger accept this key? Asks for the account only; sends nothing.
+ * @param {string | undefined} apiKey
+ * @returns {Promise<"working" | "refused" | "unreachable">}
+ */
+export async function checkHostingerKey(apiKey) {
+  try {
+    const response = await fetch(`${HOSTINGER_MAIL_API}/api/v1/me`, {
+      headers: { Authorization: `Bearer ${String(apiKey || "").trim()}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) return "working";
+    return response.status === 401 || response.status === 403 ? "refused" : "unreachable";
+  } catch {
+    return "unreachable";
+  }
+}
+
 /** USA purchase orders only. Refuses every other recipient before calling Hostinger. */
 /**
  * @param {{ apiKey?: string, mailboxResourceId?: string, payload?: Record<string, unknown> }} input

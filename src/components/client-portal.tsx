@@ -34,7 +34,7 @@ const QUOTE_STATUS: Record<string, string> = {
   closed: "Closed",
   invoiced: "Waiting for payment",
   paid: "Paid",
-  in_progress: "On its way",
+  in_progress: "In progress",
   completed: "Collected",
   cancelled: "Cancelled",
 };

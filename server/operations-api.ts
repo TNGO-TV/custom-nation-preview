@@ -451,7 +451,7 @@ export async function handleOperationsApi(
                 `Branch Code: ${settings.eft.branchCode}`,
                 `Reference: ${invNum}`,
               ]
-            : ["", `Use reference ${invNum} when making your EFT transfer.`];
+            : ["", `Reference: ${invNum}`, "We’ll send our banking details separately. Please don’t pay until you have them."];
           await sendMail({
             to: String(existing.client_email),
             subject: `Custom Nation EFT Invoice ${invNum}`,
@@ -459,6 +459,7 @@ export async function handleOperationsApi(
               `Hi ${String(existing.client_name || "there")},`,
               "",
               `Your EFT invoice ${invNum} for ${String(existing.title)} is ready: ${money(totalCents + taxCents)}.`,
+              ...(dueDate ? [`Please pay by: ${dueDate}`] : []),
               ...eftLines,
               "",
               "View your invoice anytime at https://customnation.co.za/account",

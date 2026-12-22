@@ -4,6 +4,7 @@ import { SiteFooter, SiteHeader, Link } from "@/components/site-chrome";
 import { formatStorePrice, storeProductPath, type StoreProduct } from "@/lib/store";
 import { ORDER_TERMS_HEADING, ORDER_TERMS_ITEMS, ORDER_TERMS_VERSION } from "@/lib/order-terms";
 import { useClientAuth } from "@/components/client-auth";
+import "@/styles/deferred.css";
 import "@/styles/store.css";
 
 export type CartLine = { product: StoreProduct; quantity: number; lineTotalCents: number };

@@ -1666,3 +1666,25 @@ dialog.st-cart-dialog::backdrop {
   color: var(--st-red-hover, #8d2824);
   font-size: 14px;
 }
+.st-checkout-page .st-eyebrow .st-pipe {
+  color: var(--st-red, #ad322c);
+}
+.st-confirm-head {
+  display: grid;
+  gap: 12px;
+}
+.st-cart-foot .st-cart-note {
+  margin: 8px 0 14px;
+}
+.st-eft-box dl > div {
+  display: contents;
+}
+@media (max-width: 520px) {
+  .st-eft-box dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .st-eft-box dd {
+    margin-bottom: 8px;
+  }
+}

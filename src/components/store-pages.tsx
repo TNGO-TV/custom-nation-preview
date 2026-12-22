@@ -102,6 +102,11 @@ function OrientationStrip({ shelves }: { shelves: readonly string[] }) {
   );
 }
 
+/** The Cart button and drawer on shelf and product pages. "Add to cart" opens this drawer. */
+function CartOnPage() {
+  return useStoreCartEnabled() ? <StoreCartDrawer /> : null;
+}
+
 /** The store before staff add the first product. Deliberate, not broken. */
 function EmptyStore() {
   return (
@@ -218,7 +223,10 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
       <SiteHeader />
       <main id="main" className="hb-page st-page">
         <section className="st-shelfband" aria-labelledby="st-shelf-heading">
-          <StoreCrumbs tone="dark" crumbs={[{ name: "Store", href: "/store" }, { name: shelf.label }]} />
+          <div className="st-crumbrow">
+            <StoreCrumbs tone="dark" crumbs={[{ name: "Store", href: "/store" }, { name: shelf.label }]} />
+            <CartOnPage />
+          </div>
           <StoreHeading as="h1" id="st-shelf-heading">
             {shelf.label}
           </StoreHeading>
@@ -395,6 +403,7 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
           <StoreCrumbs
             crumbs={[{ name: "Store", href: "/store" }, { name: shelfLabel(product.shelf), href: storeShelfPath(product.shelf) }, { name: product.title }]}
           />
+          <CartOnPage />
         </div>
         {!product.active ? (
           <p className="st-draft-note" role="note">

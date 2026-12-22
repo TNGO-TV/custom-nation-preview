@@ -56,9 +56,14 @@ function DocumentPage() {
                 <h1 style={{ fontSize: "clamp(32px,6vw,52px)", marginTop: 12 }}>{doc.number}</h1>
                 <p>{data.clientName}</p>
               </div>
-              <span className="badge">{doc.status}</span>
+              <span className="badge">{doc.status === "void" ? "cancelled" : doc.status}</span>
             </div>
             <p style={{ marginTop: 20, lineHeight: 1.7 }}>{doc.description}</p>
+            {doc.kind === "invoice" && doc.status === "issued" && doc.due_date ? <p className="field-help">Please pay by {doc.due_date}.</p> : null}
+            {doc.kind === "invoice" && doc.status === "void" ? <p className="field-help">This invoice is cancelled. Please don’t pay it.</p> : null}
+            {doc.kind === "invoice" && doc.status === "issued" && !data?.eft?.accountNumber ? (
+              <p className="field-help">We’ll send our banking details separately. Please don’t pay until you have them.</p>
+            ) : null}
             {doc.serials ? <p className="field-help">Serials: {doc.serials}</p> : null}
             <div className="staff-document-total" style={{ marginTop: 28 }}>
               <span>{doc.kind === "invoice" && paid ? `Paid ${money(paid)}` : "Custom Nation"}</span>

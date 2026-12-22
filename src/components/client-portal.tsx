@@ -32,7 +32,14 @@ const QUOTE_STATUS: Record<string, string> = {
   quoted: "Ready for you",
   accepted: "Accepted",
   closed: "Closed",
+  invoiced: "Waiting for payment",
+  paid: "Paid",
+  in_progress: "On its way",
+  completed: "Collected",
+  cancelled: "Cancelled",
 };
+
+const DOCUMENT_STATUS: Record<string, string> = { issued: "Issued", paid: "Paid", void: "Cancelled" };
 
 const REQUIRED_PAPERWORK = [
   { kind: "id", title: "Copy of ID", required: true },
@@ -135,7 +142,7 @@ export function ClientPortal() {
     relOrderMap.delete(String(q.id));
     return {
       ...q,
-      status: String(rel.status || q.status),
+      status: rel.cancelled_at ? "cancelled" : String(rel.status || q.status),
       total_cents: Number(rel.total_cents ?? q.total_cents ?? 0),
       reference: rel.reference || q.reference,
       source: rel.source || q.source,
@@ -148,7 +155,7 @@ export function ClientPortal() {
       source: String(rel.source || "quote"),
       title: String(rel.title || "Order"),
       spec_family: String(rel.title || "Order"),
-      status: String(rel.status || "new"),
+      status: rel.cancelled_at ? "cancelled" : String(rel.status || "new"),
       total_cents: Number(rel.total_cents || 0),
       created_at: String(rel.created_at || ""),
       line_items_json: "[]",
@@ -462,7 +469,7 @@ export function ClientPortal() {
                       <h3>{d.number}</h3>
                       <p>{d.description}</p>
                     </div>
-                    <span className="badge">{d.status}</span>
+                    <span className="badge">{DOCUMENT_STATUS[d.status] || d.status}</span>
                   </div>
                   <div className="staff-document-total">
                     <span>{dateLabel(d.issued_at || d.created_at)}</span>

@@ -261,6 +261,8 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         const ref = String(order.reference || "");
         const invNum = String(invoice?.number || `INV-${ref}`);
         const total = money(Number(order.total_cents || 0));
+        // Items the team checks first have no invoice yet: say so, and don't ask for money.
+        const waiting = !invoice;
         const eftLines =
           eft && eft.accountNumber
             ? [
@@ -272,19 +274,20 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
                 `Branch Code: ${String(eft.branchCode || "")}`,
                 `Reference: ${invNum}`,
               ]
-            : ["", `Reference: ${invNum}`];
+            : ["", `Reference: ${invNum}`, "We’ll send our banking details separately. Please don’t pay until you have them."];
         if (order.client_email && mailConfigured()) {
           await sendMail({
             to: String(order.client_email),
-            subject: `Custom Nation Order Confirmed — EFT Invoice ${invNum}`,
+            subject: waiting ? `We have your Custom Nation order ${ref}` : `Custom Nation Order Confirmed — EFT Invoice ${invNum}`,
             text: [
               `Hi ${String(order.client_name || "there")},`,
               "",
               `Thank you for your Custom Nation order (${ref}): ${String(order.title)}.`,
-              `Invoice total: ${total}`,
-              ...eftLines,
+              ...(waiting
+                ? [`Order total: ${total}`, "", "We check this order first, then email your EFT invoice. Please don’t pay anything yet."]
+                : [`Invoice total: ${total}`, ...(invoice?.due_date ? [`Please pay by: ${String(invoice.due_date)}`] : []), ...eftLines]),
               "",
-              "View your invoice and track your order anytime at https://customnation.co.za/account",
+              "View your order and track your order anytime at https://customnation.co.za/account",
               "Custom Nation · sales@customnation.co.za",
             ].join("\n"),
           }).catch(() => null);
@@ -292,13 +295,16 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
         await notifyStaff(`New Store Order ${ref} (${total})`, [
           `Client: ${String(order.client_name)} <${String(order.client_email)}>`,
           `Order: ${String(order.title)}`,
-          `Invoice: ${invNum} · Total: ${total}`,
-          "Open Operations → Orders to mark paid and start the journey.",
+          waiting ? `No invoice yet · Total: ${total}` : `Invoice: ${invNum} · Total: ${total}`,
+          waiting
+            ? "Check the order in Operations → Orders, then press Issue EFT invoice."
+            : "Open Operations → Orders to mark paid and start the journey.",
+          ...(waiting || eft ? [] : ["No bank details are saved, so the client was told to wait for them. Add them in Operations → Settings."]),
         ]).catch(() => null);
         if (slackQuotesConfigured()) {
           await postQuotesSlack(`New Store Order ${ref} (${total})`, [
             `${String(order.client_name)} (${String(order.client_email)}) · ${String(order.title)}`,
-            `Invoice ${invNum} raised.`,
+            waiting ? "Waiting for your check before an invoice is issued." : `Invoice ${invNum} raised.`,
           ]).catch(() => null);
         }
       },

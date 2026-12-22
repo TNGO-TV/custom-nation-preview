@@ -7,7 +7,31 @@ import { useClientAuth } from "@/components/client-auth";
 import "@/styles/store.css";
 
 export type CartLine = { product: StoreProduct; quantity: number; lineTotalCents: number };
-export type CartSnapshot = { items: CartLine[]; totalCents: number; itemCount: number };
+export type CartSnapshot = {
+  items: CartLine[];
+  totalCents: number;
+  itemCount: number;
+  /** The team checks this order before an invoice is raised. */
+  needsApproval?: boolean;
+  /** Names of items that can no longer be ordered. */
+  unavailable?: string[];
+};
+
+const EMPTY_CART: CartSnapshot = { items: [], totalCents: 0, itemCount: 0 };
+
+function snapshotOf(data: Record<string, unknown>): CartSnapshot {
+  return {
+    items: Array.isArray(data.items) ? (data.items as CartLine[]) : [],
+    totalCents: Number(data.totalCents || 0),
+    itemCount: Number(data.itemCount || 0),
+    needsApproval: data.needsApproval === true,
+    unavailable: Array.isArray(data.unavailable) ? data.unavailable.map(String) : [],
+  };
+}
+
+function announceCart(snap: CartSnapshot) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(CART_EVENT, { detail: snap }));
+}
 
 const CART_KEY_STORAGE = "cn_store_cart_key_v1";
 const CART_EVENT = "cn-store-cart-updated";
@@ -33,13 +57,8 @@ function cartHeaders(): Record<string, string> {
 
 export async function fetchStoreCart(): Promise<CartSnapshot> {
   const res = await fetch("/api/store/cart", { headers: cartHeaders(), credentials: "same-origin" });
-  if (!res.ok) return { items: [], totalCents: 0, itemCount: 0 };
-  const data = await res.json();
-  return {
-    items: Array.isArray(data.items) ? data.items : [],
-    totalCents: Number(data.totalCents || 0),
-    itemCount: Number(data.itemCount || 0),
-  };
+  if (!res.ok) return EMPTY_CART;
+  return snapshotOf(await res.json());
 }
 
 export async function mutateStoreCart(body: Record<string, unknown>): Promise<CartSnapshot> {
@@ -51,14 +70,8 @@ export async function mutateStoreCart(body: Record<string, unknown>): Promise<Ca
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "Could not update cart.");
-  const snap: CartSnapshot = {
-    items: Array.isArray(data.items) ? data.items : [],
-    totalCents: Number(data.totalCents || 0),
-    itemCount: Number(data.itemCount || 0),
-  };
-  if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent(CART_EVENT, { detail: snap }));
-  }
+  const snap = snapshotOf(data);
+  announceCart(snap);
   return snap;
 }
 
@@ -69,7 +82,7 @@ export function openCartDrawer() {
 }
 
 export function useStoreCart() {
-  const [cart, setCart] = useState<CartSnapshot>({ items: [], totalCents: 0, itemCount: 0 });
+  const [cart, setCart] = useState<CartSnapshot>(EMPTY_CART);
   const [loading, setLoading] = useState(true);
 
   const reload = useCallback(async () => {
@@ -263,11 +276,14 @@ export function StoreCartPageView() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="st-page st-checkout-page">
+      <main id="main" className="hb-page st-page st-checkout-page">
         <div className="st-wrap">
           <p className="st-eyebrow"><span className="st-pipe">|</span> CUSTOM NATION STORE</p>
           <h1 className="st-page-h1">Your Cart</h1>
           {err ? <div className="st-cart-err" role="alert">{err}</div> : null}
+          {cart.unavailable?.length ? (
+            <div className="st-cart-err" role="alert">{cart.unavailable.join(", ")} can no longer be ordered, so it isn’t in your cart.</div>
+          ) : null}
           {loading ? (
             <p>Loading your cart…</p>
           ) : cart.items.length === 0 ? (
@@ -286,9 +302,9 @@ export function StoreCartPageView() {
                       <p className="st-cart-price">{formatStorePrice(lineTotalCents)}</p>
                     </div>
                     <div className="st-cart-row-qty">
-                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity - 1)}>−</button>
+                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity - 1)} aria-label={`Decrease quantity for ${product.title}`}>−</button>
                       <span>{quantity}</span>
-                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity + 1)}>+</button>
+                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity + 1)} aria-label={`Increase quantity for ${product.title}`}>+</button>
                       <button type="button" className="st-cart-remove" disabled={busyId === product.id} onClick={() => void updateQty(product.id, 0)} aria-label="Remove">
                         <Trash2 size={15} />
                       </button>
@@ -302,7 +318,9 @@ export function StoreCartPageView() {
                   <span>Total</span>
                   <strong>{formatStorePrice(cart.totalCents)}</strong>
                 </div>
-                <p className="st-cart-note">Your EFT invoice is raised immediately upon order confirmation.</p>
+                <p className="st-cart-note">
+                  {cart.needsApproval ? "We check this order first, then email your EFT invoice." : "You get your EFT invoice as soon as you confirm the order."}
+                </p>
                 <Link href="/store/checkout" className="st-btn st-btn-red" style={{ width: "100%", justifyContent: "center" }}>
                   Proceed to confirmation <ArrowRight size={15} />
                 </Link>
@@ -330,6 +348,14 @@ export function StoreCheckoutPageView() {
     eft: Record<string, unknown> | null;
   } | null>(null);
 
+  // The confirmation replaces a long form, so bring its heading into view and to screen readers.
+  const confirmHeading = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    if (!confirmed) return;
+    window.scrollTo({ top: 0 });
+    confirmHeading.current?.focus({ preventScroll: true });
+  }, [confirmed]);
+
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
     if (!termsAccepted) {
@@ -347,6 +373,7 @@ export function StoreCheckoutPageView() {
           termsAccepted: true,
           termsVersion: ORDER_TERMS_VERSION,
           idempotencyKey,
+          expectedTotalCents: cart.totalCents,
           notes,
         }),
       });
@@ -355,6 +382,7 @@ export function StoreCheckoutPageView() {
         auth.openAuth({ returnTo: "/store/checkout" });
         return;
       }
+      if (res.status === 409 && data.cart) announceCart(snapshotOf(data.cart));
       if (!res.ok) throw new Error(data.error || "Could not place your order. Please try again.");
       setConfirmed({ order: data.order, invoice: data.invoice, eft: data.eft });
       await reload();
@@ -368,7 +396,7 @@ export function StoreCheckoutPageView() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="st-page st-checkout-page">
+      <main id="main" className="hb-page st-page st-checkout-page">
         <div className="st-wrap">
           {confirmed ? (
             <section className="st-confirm-card">
@@ -376,18 +404,26 @@ export function StoreCheckoutPageView() {
                 <CheckCircle2 size={28} color="#ad322c" />
                 <div>
                   <p className="st-eyebrow"><span className="st-pipe">|</span> ORDER CONFIRMED</p>
-                  <h1 className="st-page-h1">EFT Invoice {String(confirmed.invoice?.number || confirmed.order.reference)}</h1>
+                  <h1 className="st-page-h1" ref={confirmHeading} tabIndex={-1}>
+                    {confirmed.invoice ? `EFT Invoice ${String(confirmed.invoice.number)}` : `Order ${String(confirmed.order.reference)}`}
+                  </h1>
                 </div>
               </div>
-              <p>
-                Your order <strong>{String(confirmed.order.reference)}</strong> has been logged and your EFT invoice has been emailed from{" "}
-                <strong>sales@customnation.co.za</strong> and added to your client portal.
-              </p>
+              {confirmed.invoice ? (
+                <p>
+                  Your order <strong>{String(confirmed.order.reference)}</strong> has been logged. Your EFT invoice is in your client portal, and we’ve
+                  emailed you a copy from <strong>sales@customnation.co.za</strong>.
+                </p>
+              ) : (
+                <p>
+                  We check this order first, then email your EFT invoice from <strong>sales@customnation.co.za</strong>. Please don’t pay anything yet.
+                </p>
+              )}
               <div className="st-cart-total" style={{ marginBlock: 20 }}>
-                <span>Invoice Total</span>
+                <span>{confirmed.invoice ? "Invoice Total" : "Order Total"}</span>
                 <strong>{formatStorePrice(Number(confirmed.order.total_cents || 0))}</strong>
               </div>
-              {confirmed.eft && confirmed.eft.accountNumber ? (
+              {!confirmed.invoice ? null : confirmed.eft && confirmed.eft.accountNumber ? (
                 <div className="st-eft-box">
                   <h2>EFT Banking Details</h2>
                   <dl>
@@ -400,7 +436,8 @@ export function StoreCheckoutPageView() {
                 </div>
               ) : (
                 <p className="st-cart-note">
-                  Use reference <strong>{String(confirmed.invoice?.number || confirmed.order.reference)}</strong> with the banking details on the invoice emailed to you.
+                  We’ll send our banking details separately. Please don’t pay until you have them, then use{" "}
+                  <strong>{String(confirmed.invoice.number)}</strong> as your reference.
                 </p>
               )}
               <div className="st-cart-actions" style={{ marginTop: 24 }}>
@@ -419,7 +456,10 @@ export function StoreCheckoutPageView() {
             <form onSubmit={submitOrder} className="st-checkout-grid">
               <div>
                 <p className="st-eyebrow"><span className="st-pipe">|</span> ORDER CONFIRMATION</p>
-                <h1 className="st-page-h1">Confirm Order &amp; EFT Invoice</h1>
+                <h1 className="st-page-h1">Confirm your order</h1>
+                {cart.unavailable?.length ? (
+                  <div className="st-cart-err" role="alert">{cart.unavailable.join(", ")} can no longer be ordered, so it isn’t in this order.</div>
+                ) : null}
                 {error ? <div className="st-cart-err" role="alert">{error}</div> : null}
 
                 {!auth.user ? (
@@ -433,7 +473,7 @@ export function StoreCheckoutPageView() {
                   <p className="st-signed-in-note">Ordering as <strong>{auth.user.name}</strong> ({auth.user.email})</p>
                 )}
 
-                <label className="st-field" style={{ display: "block", marginBlock: 20 }}>
+                <label className="st-field">
                   <span>Order notes (optional — calibre, action footprint, preferred partner dealer)</span>
                   <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} />
                 </label>
@@ -455,13 +495,16 @@ export function StoreCheckoutPageView() {
                   <span>Total</span>
                   <strong>{formatStorePrice(cart.totalCents)}</strong>
                 </div>
+                {cart.needsApproval ? (
+                  <p className="st-cart-note">We check this order first, then email your EFT invoice. You pay nothing until then.</p>
+                ) : null}
                 <button
                   type="submit"
                   className="st-btn st-btn-red"
                   style={{ width: "100%", justifyContent: "center", marginTop: 16 }}
                   disabled={busy || !termsAccepted}
                 >
-                  {busy ? "Creating EFT invoice…" : "Confirm order & issue EFT invoice"}
+                  {busy ? "Placing your order…" : cart.needsApproval ? "Place order" : "Confirm order & get EFT invoice"}
                 </button>
               </aside>
             </form>

@@ -42,7 +42,7 @@ export type OperationsSettings = {
 export const DEFAULT_OPERATIONS_SETTINGS: OperationsSettings = {
   eft: {
     bankName: "",
-    accountName: "Swartland Armory (Pty) Ltd",
+    accountName: "Custom Nation (Pty) Ltd",
     accountNumber: "",
     branchCode: "",
     accountType: "Cheque / Current",
@@ -184,6 +184,55 @@ export async function upsertClient(
   return { id, name, email, phone };
 }
 
+/** YYYY-MM-DD, or null when no payment term is set. */
+export function invoiceDueDate(days: unknown, from = Date.now()): string | null {
+  const whole = Math.max(0, Math.round(Number(days) || 0));
+  return whole > 0 ? new Date(from + whole * 86_400_000).toISOString().slice(0, 10) : null;
+}
+
+/** What has come in on an invoice, refunds (negative receipts) taken off. */
+export async function paidOnDocument(db: D1Database, documentId: string): Promise<number> {
+  const row = await db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS paid FROM cn_receipts WHERE document_id = ?").bind(documentId).first<{ paid: number }>();
+  return Number(row?.paid || 0);
+}
+
+/** The order's live invoice: not void, not archived. */
+export async function currentInvoice(db: D1Database, orderId: string): Promise<Record<string, unknown> | null> {
+  return db
+    .prepare("SELECT * FROM cn_documents WHERE order_id = ? AND kind = 'invoice' AND amount_cents > 0 AND status IN ('issued', 'paid') AND archived_at IS NULL ORDER BY created_at DESC LIMIT 1")
+    .bind(orderId)
+    .first<Record<string, unknown>>();
+}
+
+/**
+ * Cancel an order once: voids unpaid invoices and gives counted stock back. Returns false when it was
+ * already cancelled, so a second click can't return the stock twice.
+ */
+export async function cancelOrder(db: D1Database, order: Record<string, unknown>, reason: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  const id = String(order.id);
+  const claimed = await db
+    .prepare("UPDATE cn_orders SET cancelled_at = ?, cancel_reason = ?, status = 'archived', updated_at = ? WHERE id = ? AND cancelled_at IS NULL")
+    .bind(now, reason, now, id)
+    .run();
+  if (!Number(claimed.meta?.changes)) return false;
+  let taken: Array<{ productId: string; quantity: number }> = [];
+  try {
+    const payload = JSON.parse(String(order.payload_json || "{}")) as { stockTaken?: typeof taken };
+    if (Array.isArray(payload.stockTaken)) taken = payload.stockTaken;
+  } catch {
+    taken = [];
+  }
+  await db.batch([
+    db.prepare("UPDATE cn_documents SET status = 'void', updated_at = ? WHERE order_id = ? AND kind IN ('invoice', 'quote') AND status <> 'void'").bind(now, id),
+    db.prepare("UPDATE cn_order_journeys SET archived_at = ?, updated_at = ? WHERE order_id = ? AND archived_at IS NULL").bind(now, now, id),
+    ...taken.map((line) =>
+      db.prepare("UPDATE store_products SET stock_qty = stock_qty + ? WHERE id = ? AND stock_qty IS NOT NULL").bind(line.quantity, line.productId),
+    ),
+  ]);
+  return true;
+}
+
 function nextReference(prefix: "CN" | "ST"): string {
   const year = new Date().getUTCFullYear();
   const rand = Math.floor(1000 + Math.random() * 9000);
@@ -205,6 +254,8 @@ export async function createOrderRecord(
     originRegion?: OriginRegion;
     termsAccepted?: boolean;
     termsVersion?: string;
+    /** Store orders the team must check first: no invoice until staff issue one. */
+    awaitApproval?: boolean;
     payload?: Record<string, unknown>;
     items?: Array<{ productId?: string | null; kind?: "component" | "build" | "custom" | "usa"; title: string; sku?: string; spec?: Record<string, unknown>; quantity?: number; unitPriceCents?: number | null }>;
   },
@@ -227,7 +278,7 @@ export async function createOrderRecord(
   const id = crypto.randomUUID();
   const reference = nextReference(input.source === "store" ? "ST" : "CN");
   const totalCents = typeof input.totalCents === "number" && Number.isFinite(input.totalCents) ? Math.round(input.totalCents) : null;
-  const initialStatus = input.source === "store" && totalCents !== null && input.termsAccepted ? "invoiced" : "new";
+  const initialStatus = input.source === "store" && totalCents !== null && input.termsAccepted && !input.awaitApproval ? "invoiced" : "new";
 
   await db
     .prepare(
@@ -250,10 +301,10 @@ export async function createOrderRecord(
       initialStatus,
       totalCents,
       String(input.notes || "").slice(0, 4000),
-      JSON.stringify(input.payload || {}),
+      JSON.stringify({ ...(input.payload || {}), ...(input.originRegion ? { originRegion: input.originRegion } : {}) }),
       input.termsAccepted ? now : null,
       input.termsAccepted ? input.termsVersion || ORDER_TERMS_VERSION : null,
-      input.source === "store" && input.termsAccepted ? now : null,
+      input.source === "store" && input.termsAccepted && !input.awaitApproval ? now : null,
       initialStatus === "invoiced" ? now : null,
       now,
       now,
@@ -288,12 +339,13 @@ export async function createOrderRecord(
     // Store invoices are ALWAYS tax-inclusive single-ZAR (tax_cents = 0, zero VAT build-up).
     const invId = crypto.randomUUID();
     const invNumber = `INV-${reference}`;
+    const dueDate = invoiceDueDate((await readOperationsSettings(db)).automation.invoiceDueDays);
     await db
       .prepare(
         `INSERT INTO cn_documents (
            id, order_id, client_id, kind, number, title, description, amount_cents, tax_percent, tax_cents,
-           status, payload_json, client_visible, created_by, created_at, updated_at
-         ) VALUES (?, ?, ?, 'invoice', ?, ?, ?, ?, 0, 0, 'issued', ?, 1, 'store-checkout', ?, ?)`,
+           due_date, status, payload_json, client_visible, created_by, created_at, updated_at
+         ) VALUES (?, ?, ?, 'invoice', ?, ?, ?, ?, 0, 0, ?, 'issued', ?, 1, 'store-checkout', ?, ?)`,
       )
       .bind(
         invId,
@@ -303,6 +355,7 @@ export async function createOrderRecord(
         `EFT Invoice ${invNumber}`,
         input.title,
         totalCents,
+        dueDate,
         JSON.stringify({ items, source: "store", termsVersion: input.termsVersion || ORDER_TERMS_VERSION }),
         now,
         now,

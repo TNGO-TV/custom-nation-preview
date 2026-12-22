@@ -26,6 +26,7 @@ const json = (status: number, body: unknown) =>
 
 type Row = Record<string, any>;
 
+const ORDER_FIELDS = ["id", "reference", "source", "title", "status", "total_cents", "terms_accepted_at", "terms_version", "cancelled_at", "created_at", "updated_at"] as const;
 const QUOTE_FIELDS = ["id", "status", "total_cents", "line_items_json", "build_json", "message", "spec_family", "created_at", "updated_at"] as const;
 const DOCUMENT_FIELDS = [
   "id",
@@ -101,12 +102,12 @@ class PortalError extends Error {
 async function relationalClientExtras(db: D1Database, client: ClientRecord) {
   try {
     const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
-    const orders = (
+    const orders = ((
       await db
-        .prepare("SELECT id, reference, source, title, status, total_cents, terms_accepted_at, terms_version, created_at, updated_at FROM cn_orders WHERE (client_id = ? OR lower(client_email) = ?) AND archived_at IS NULL ORDER BY created_at DESC")
+        .prepare("SELECT * FROM cn_orders WHERE (client_id = ? OR lower(client_email) = ?) AND archived_at IS NULL ORDER BY created_at DESC")
         .bind(relClient.id, client.email.toLowerCase())
         .all<Row>()
-    ).results ?? [];
+    ).results ?? []).map((row) => pick(row, ORDER_FIELDS));
     const relJourneys = (
       await db
         .prepare("SELECT id, order_id, title, origin_region, current_step, checks_json, dealer_name, serials, travel_date, note, updated_at, created_at FROM cn_order_journeys WHERE client_id = ? AND archived_at IS NULL ORDER BY updated_at DESC")
@@ -149,10 +150,11 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
       if (request.method !== "GET") return json(405, { error: "Method not allowed." });
       const base = clientView(state, client);
       const extra = await relationalClientExtras(db, client);
-      const docIds = new Set(base.documents.map((d) => d.id));
+      // The old workspace copy of a store invoice is never updated, so the D1 row (paid, void) wins.
+      const relIds = new Set(extra.relDocs.map((d) => d.id));
       const mergedDocs = [
-        ...base.documents,
-        ...extra.relDocs.filter((d) => !docIds.has(d.id)).map((d) => pick(d, DOCUMENT_FIELDS)),
+        ...base.documents.filter((d) => !relIds.has(d.id)),
+        ...extra.relDocs.map((d) => pick(d, DOCUMENT_FIELDS)),
       ];
       // Replies sent from the Operations inbox are stored only in cn_messages.
       const messageIds = new Set(base.messages.map((m) => m.id));
@@ -186,8 +188,8 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
       const view = clientView(state, client);
       const extra = await relationalClientExtras(db, client);
       const document =
-        view.documents.find((row) => row.id === documentMatch[1]) ||
-        extra.relDocs.find((row) => row.id === documentMatch[1]);
+        extra.relDocs.find((row) => row.id === documentMatch[1]) ||
+        view.documents.find((row) => row.id === documentMatch[1]);
       // Same answer for "missing" and "someone else's", so ids can't be probed.
       if (!document) return json(404, { error: "Document not found." });
       const relReceipts =
@@ -206,7 +208,7 @@ export async function handleClientPortalApi(db: D1Database, request: Request, pa
         clientName: client.name,
         receipts,
         // Owner-approved EFT banking details shown ONLY to the signed-in invoice owner when configured in Settings.
-        eft: document.kind === "invoice" && extra.eft?.accountNumber ? extra.eft : null,
+        eft: document.kind === "invoice" && document.status !== "void" && extra.eft?.accountNumber ? extra.eft : null,
       });
     }
 

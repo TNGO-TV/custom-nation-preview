@@ -116,18 +116,20 @@ export function CartSoonButton({
 }) {
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
+  const [failed, setFailed] = useState("");
 
   async function onAdd() {
     if (!productId || busy) return;
     setBusy(true);
+    setFailed("");
     try {
       const { mutateStoreCart, openCartDrawer } = await import("@/components/store-cart");
       await mutateStoreCart({ action: "add", productId, quantity });
       setAdded(true);
       openCartDrawer();
       setTimeout(() => setAdded(false), 1800);
-    } catch {
-      // Quiet fallback if product has no price
+    } catch (error) {
+      setFailed(error instanceof Error ? error.message : "Could not add this to your cart. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -143,6 +145,11 @@ export function CartSoonButton({
       >
         {busy ? "Adding…" : added ? "Added ✓" : label}
       </button>
+      {failed ? (
+        <span className="st-soon-err" role="alert">
+          {failed}
+        </span>
+      ) : null}
     </span>
   );
 }

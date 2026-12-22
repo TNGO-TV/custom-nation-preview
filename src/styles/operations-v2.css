@@ -611,6 +611,27 @@
   .ops-form-grid {
     grid-template-columns: 1fr;
   }
+  /* Phones: long names and button rows wrap instead of pushing the screen wider than the phone. */
+  .ops-shell > *,
+  .ops-split > *,
+  .ops-form-grid > * {
+    min-width: 0;
+  }
+  .ops-header,
+  .ops-detail-head,
+  .ops-header-actions,
+  .ops-detail-actions,
+  .ops-inline-row,
+  .ops-toolbar {
+    flex-wrap: wrap;
+  }
+  .ops-detail-card h2,
+  .ops-muted,
+  .ops-card-title,
+  .ops-card-from,
+  .ops-simple-list li {
+    overflow-wrap: anywhere;
+  }
 }
 
 /* Staff sign-in gate (no Operations UI before the session is confirmed). */

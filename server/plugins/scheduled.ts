@@ -1,7 +1,7 @@
 import { definePlugin } from "nitro";
 import { runScheduledMaintenance } from "../scheduled-jobs.ts";
 
-type ScheduledEvent = { controller?: { cron?: string }; env?: { DB?: D1Database } };
+type ScheduledEvent = { controller?: { cron?: string }; env?: { DB?: D1Database; TRIGGER_STORE_KEY?: string } };
 
 /** Wires the Worker's `scheduled` handler (Cron Trigger) to the maintenance job. */
 export default definePlugin((nitroApp) => {
@@ -11,8 +11,8 @@ export default definePlugin((nitroApp) => {
     const db = event?.env?.DB;
     if (!db) return;
     try {
-      const report = await runScheduledMaintenance(db);
-      if (report.schemaUpgraded || report.promoted || report.clientsAdded || report.alertsResent) {
+      const report = await runScheduledMaintenance(db, undefined, event.env?.TRIGGER_STORE_KEY);
+      if (report.schemaUpgraded || report.promoted || report.clientsAdded || report.ordersSent || report.alertsResent) {
         console.log(JSON.stringify({ job: "scheduled-maintenance", cron: event.controller?.cron, ...report }));
       }
     } catch (error) {

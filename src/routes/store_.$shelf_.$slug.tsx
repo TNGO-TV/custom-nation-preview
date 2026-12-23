@@ -16,9 +16,9 @@ export const Route = createFileRoute("/store_/$shelf_/$slug")({
   loader: async ({ params, deps }) => {
     const { isStoreSlug, storeShelf } = await import("@/lib/store");
     if (!storeShelf(params.shelf) || !isStoreSlug(params.slug)) throw notFound();
-    const [{ loadStoreCatalogue, loadStoreDraft }, { storeProductHead }] = await Promise.all([import("@/lib/store-loader"), import("@/lib/store-seo")]);
-    const { products } = await loadStoreCatalogue();
-    let product = products.find((item) => item.slug === params.slug) ?? null;
+    const [{ loadStoreCatalogue, loadStoreDraft, loadStoreProduct }, { storeProductHead }] = await Promise.all([import("@/lib/store-loader"), import("@/lib/store-seo")]);
+    const [{ products }, live] = await Promise.all([loadStoreCatalogue(), loadStoreProduct(params.slug)]);
+    let product = live;
     if (!product && deps.preview) product = await loadStoreDraft(params.slug);
     if (!product) throw notFound();
     const shelf = storeShelf(product.shelf);

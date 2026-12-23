@@ -8,6 +8,7 @@
  */
 
 import { checkBannedCopy } from "./banned-copy.ts";
+import { lineKey, type StoreOptions, type StorePicks } from "./store-choices.ts";
 
 /** The shelves, in Jonathan's order. The ONE list every part of the store reads. */
 export const STORE_SHELVES = [
@@ -70,6 +71,14 @@ export type StoreProduct = {
   stockQty?: number | null;
   /** Staff only: true/false set on the product, null = decided by the shelf. */
   needsApproval?: boolean | null;
+  /** What the client chooses and what is offered with it. Left out of lists: there `choose` and `from` say enough. */
+  options?: StoreOptions;
+  /** In a list: it has options to choose, so it is added from its own page. */
+  choose?: boolean;
+  /** In a list: `priceCents` is the lowest price of several. */
+  from?: boolean;
+  /** On its own page: the products offered with it. */
+  extraProducts?: StoreProduct[];
 };
 
 /** Shelves whose orders the team checks (licence papers) before an invoice is raised. */
@@ -157,6 +166,11 @@ export function storePriceView(product: Pick<StoreProduct, "priceCents">): Store
 
 export function storeProductPath(product: { shelf: string; slug: string }): string {
   return `/store/${product.shelf}/${product.slug}`;
+}
+
+/** Where a client changes the options of a line in the cart. */
+export function storeChangePath(product: { id: string; shelf: string; slug: string }, picks: StorePicks): string {
+  return `${storeProductPath(product)}?${new URLSearchParams({ change: lineKey(product.id, picks) })}`;
 }
 
 export function storeShelfPath(shelf: string): string {

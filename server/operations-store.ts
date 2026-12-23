@@ -324,7 +324,8 @@ export async function createOrderRecord(
         id,
         item.productId ?? null,
         item.kind || "component",
-        item.title.slice(0, 200),
+        // A product with options carries them in its title, so every list of an order shows them.
+        item.title.slice(0, 500),
         String(item.sku || "").slice(0, 80),
         JSON.stringify(item.spec || {}),
         Math.max(1, Math.round(item.quantity || 1)),

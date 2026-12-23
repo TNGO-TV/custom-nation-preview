@@ -1,21 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { HouseNewsletter, ResponsiveImg } from "@/components/house-blocks";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StoreCartDrawer } from "@/components/store-cart";
+import { StoreBuy } from "@/components/store-buy";
 import { StoreJourney } from "@/components/store-journey";
 import {
-  CartSoonButton,
   NoResults,
   NotOnShelf,
   ProductGrid,
-  ProductPhoto,
-  Quantity,
   StoreBar,
   StoreCrumbs,
   StoreFilterBar,
   StoreHeading,
-  StoreQuote,
   useStoreCartEnabled,
   useStorePreview,
   WhatsAppButton,
@@ -29,7 +26,6 @@ import {
   shelfLabel,
   stockedShelves,
   storeBrands,
-  storePriceView,
   storeShelfPath,
   type StoreProduct,
   type StoreSettings,
@@ -215,26 +211,6 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
   );
 }
 
-/** The product's photos: one large, the others as small ones under it. */
-function Gallery({ product }: { product: StoreProduct }) {
-  const [at, setAt] = useState(0);
-  const count = product.images.length;
-  return (
-    <div className="st-gallery">
-      <ProductPhoto key={at} product={product} index={at} eager sizes="(max-width: 960px) 100vw, 55vw" className="st-stage" />
-      {count > 1 ? (
-        <div className="st-thumbs" role="group" aria-label={`${product.title} photos`}>
-          {product.images.map((image, index) => (
-            <button key={`${image.src}-${index}`} type="button" aria-pressed={index === at} aria-label={`Photo ${index + 1} of ${count}`} onClick={() => setAt(index)}>
-              <ResponsiveImg src={image.src} alt="" decorative sizes="80px" />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
 function Paragraphs({ text }: { text: string }) {
   return (
     <>
@@ -258,16 +234,9 @@ function Paragraphs({ text }: { text: string }) {
 
 /** /store/<shelf>/<slug>, with a price or with Get Quote. */
 export function StoreProductView({ product, products }: { product: StoreProduct; products: StoreProduct[] }) {
-  const cartEnabled = useStoreCartEnabled();
-  const price = storePriceView(product);
-  const [qty, setQty] = useState(1);
-  const [quoteOpen, setQuoteOpen] = useState(false);
   const related = useMemo(() => relatedStoreProducts(product, products, 4), [product, products]);
   // Too few of the same kind: the rest of the row comes from the other shelves.
   const more = useMemo(() => [...related, ...products.filter((item) => item.id !== product.id && !related.includes(item))].slice(0, 4), [product.id, products, related]);
-  useEffect(() => {
-    if (price.kind === "quote" && window.location.hash === "#quote") setQuoteOpen(true);
-  }, [price.kind, product.id]);
   return (
     <>
       <SiteHeader />
@@ -281,41 +250,9 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
             Draft: only signed-in staff can see this. Publish it in Operations → Store.
           </p>
         ) : null}
-        <section className="st-product" aria-labelledby="st-product-heading">
-          <Gallery product={product} />
-          <div className="st-buybox">
-            <p className="st-buy-meta">{product.brand}</p>
-            <h1 id="st-product-heading">{product.title}</h1>
-            {price.kind === "price" ? (
-              <>
-                <p className="st-buy-price">{price.text}</p>
-                {product.summary ? <p className="st-buy-summary">{product.summary}</p> : null}
-                {cartEnabled ? (
-                  <div className="st-buy-row">
-                    <Quantity value={qty} onChange={setQty} />
-                    <CartSoonButton className="st-buy-add" productId={product.id} quantity={qty} />
-                  </div>
-                ) : null}
-                <WhatsAppButton product={product} className="st-btn-block" />
-              </>
-            ) : (
-              <>
-                <p className="st-buy-note">This item has no fixed price. Request a quote and we reply in your client space.</p>
-                {product.summary ? <p className="st-buy-summary">{product.summary}</p> : null}
-                <button
-                  id="quote"
-                  type="button"
-                  className="st-btn st-btn-ink st-btn-block"
-                  aria-expanded={quoteOpen}
-                  aria-controls="quote-panel"
-                  onClick={() => setQuoteOpen((open) => !open)}
-                >
-                  Get Quote
-                </button>
-                <StoreQuote product={product} open={quoteOpen} onClose={() => setQuoteOpen(false)} />
-                <WhatsAppButton product={product} className="st-btn-block" />
-              </>
-            )}
+        <StoreBuy
+          product={product}
+          specs={
             <section className="st-specs" aria-labelledby="st-specs-heading">
               <StoreHeading as="h2" id="st-specs-heading">Key specs</StoreHeading>
               <dl>
@@ -335,8 +272,8 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
                 ))}
               </dl>
             </section>
-          </div>
-        </section>
+          }
+        />
         {product.description ? (
           <section className="st-section st-about" aria-labelledby="st-about-heading">
             <StoreHeading id="st-about-heading">About this item</StoreHeading>

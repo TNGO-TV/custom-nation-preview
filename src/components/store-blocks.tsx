@@ -175,10 +175,17 @@ export function ProductCard({ product, eager = false }: { product: StoreProduct;
           </h3>
         </div>
         <div className="st-card-action">
-          <p className="st-card-price">{price.kind === "price" ? price.text : null}</p>
+          <p className="st-card-price">
+            {price.kind === "price" && product.from ? <small>From </small> : null}
+            {price.kind === "price" ? price.text : null}
+          </p>
           {price.kind === "quote" ? (
             <Link href={`${href}#quote`} className="st-btn st-btn-outline">
               Get Quote<span className="sr-only">: {product.title}</span>
+            </Link>
+          ) : product.choose ? (
+            <Link href={href} className="st-btn st-btn-outline">
+              Choose options<span className="sr-only">: {product.title}</span>
             </Link>
           ) : cartEnabled ? (
             <CartSoonButton productId={product.id} name={product.title} />
@@ -508,7 +515,7 @@ export function StoreCrumbs({ crumbs, tone = "light" }: { crumbs: Array<{ name: 
  * Get Quote for an item with no price: the existing quote request (/api/quote), signed-in clients
  * only, exactly like the brand-house quote forms. Opens in place under the button.
  */
-export function StoreQuote({ product, open, onClose }: { product: StoreProduct; open: boolean; onClose: () => void }) {
+export function StoreQuote({ product, choices = [], open, onClose }: { product: StoreProduct; /** The options the client chose, as [name, answer]. */ choices?: [string, string][]; open: boolean; onClose: () => void }) {
   const { user, loading } = useClientSession();
   const ready = Boolean(user?.phone_verified);
   const [qty, setQty] = useState(1);
@@ -534,10 +541,11 @@ export function StoreQuote({ product, open, onClose }: { product: StoreProduct; 
           source: "store",
           brandSlug: "store",
           specFamily: `store:${product.shelf}`,
-          lines: [{ name: `${product.brand} ${product.title}`, code: `store:${product.slug}`, qty }],
+          lines: [{ name: [`${product.brand} ${product.title}`, ...choices.map(([name, answer]) => `${name}: ${answer}`)].join(" · "), code: `store:${product.slug}`, qty }],
           message: [
             `Store item: ${product.brand} ${product.title}`,
             `Shelf: ${shelfLabel(product.shelf)}`,
+            ...choices.map(([name, answer]) => `${name}: ${answer}`),
             `Quantity: ${qty}`,
             `Link: https://customnation.co.za${storeProductPath(product)}`,
             note.trim() ? `Note: ${note.trim()}` : "",

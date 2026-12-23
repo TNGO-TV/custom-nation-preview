@@ -10,7 +10,7 @@
  * Bump `SCHEMA_VERSION` whenever STATEMENTS or the column lists below change.
  */
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 const bootstrapped = new WeakSet<D1Database>();
 
@@ -338,6 +338,8 @@ export async function ensureRelationalSchema(db: D1Database): Promise<void> {
     ["stock_qty", "INTEGER"],
     // NULL = the shelf decides (src/lib/store.ts storeNeedsApproval).
     ["needs_approval", "INTEGER"],
+    // Choices, versions and extras (src/lib/store-choices.ts StoreOptions). NULL = none.
+    ["options_json", "TEXT"],
   ]);
   await ensureColumns(db, "cn_orders", [
     ["cancelled_at", "TEXT"],

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SiteFooter, SiteHeader, Link } from "@/components/site-chrome";
-import { formatStorePrice, storeProductPath, type StoreProduct } from "@/lib/store";
+import { formatStorePrice, storeChangePath, storeProductPath, type StoreProduct } from "@/lib/store";
 import { ORDER_TERMS_HEADING, ORDER_TERMS_ITEMS, ORDER_TERMS_VERSION } from "@/lib/order-terms";
 import { useClientAuth } from "@/components/client-auth";
+import type { StorePicks } from "@/lib/store-choices";
 import { ProductPhoto, StoreBar, StoreHeading } from "@/components/store-blocks";
 import "@/styles/deferred.css";
 import "@/styles/store.css";
 
-export type CartLine = { product: StoreProduct; quantity: number; lineTotalCents: number };
+export type CartLine = { /** Names the line: the same product with other options is another line. */ line: string; product: StoreProduct; picks: StorePicks; choices: [string, string][]; quantity: number; lineTotalCents: number };
 export type CartSnapshot = {
   items: CartLine[];
   totalCents: number;
@@ -112,11 +113,11 @@ export function useStoreCart() {
 function useCartEdit() {
   const [busyId, setBusyId] = useState("");
   const [err, setErr] = useState("");
-  async function updateQty(productId: string, quantity: number) {
-    setBusyId(productId);
+  async function updateQty(line: CartLine, quantity: number) {
+    setBusyId(line.line);
     setErr("");
     try {
-      await mutateStoreCart({ action: quantity <= 0 ? "remove" : "set", productId, quantity });
+      await mutateStoreCart({ action: quantity <= 0 ? "remove" : "set", productId: line.product.id, picks: line.picks, quantity });
     } catch (e) {
       setErr((e as Error).message);
     } finally {
@@ -126,9 +127,23 @@ function useCartEdit() {
   return { busyId, err, updateQty };
 }
 
+/** What the client chose on a product. */
+function Chosen({ choices }: { choices: [string, string][] }) {
+  return choices.length ? (
+    <dl className="st-chosen">
+      {choices.map(([name, answer]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{answer}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : null;
+}
+
 /** One product in the cart, the same in the drawer and on the cart page. */
-function CartLineRow({ line, busy, onChange, onOpen }: { line: CartLine; busy: boolean; onChange: (productId: string, quantity: number) => Promise<void>; onOpen?: () => void }) {
-  const { product, quantity, lineTotalCents } = line;
+function CartLineRow({ line, busy, onChange, onOpen }: { line: CartLine; busy: boolean; onChange: (line: CartLine, quantity: number) => Promise<void>; onOpen?: () => void }) {
+  const { product, picks, choices, quantity, lineTotalCents } = line;
   return (
     <li className="st-line">
       <ProductPhoto product={product} sizes="120px" className="st-line-photo" />
@@ -137,15 +152,21 @@ function CartLineRow({ line, busy, onChange, onOpen }: { line: CartLine; busy: b
         <Link className="st-line-name" href={storeProductPath(product)} onClick={onOpen}>
           {product.title}
         </Link>
+        <Chosen choices={choices} />
+        {choices.length ? (
+          <a className="st-change" href={storeChangePath(product, picks)}>
+            Change options<span className="sr-only"> of {product.title}</span>
+          </a>
+        ) : null}
         <div className="st-line-qty">
-          <button type="button" disabled={busy || quantity <= 1} onClick={() => void onChange(product.id, quantity - 1)} aria-label={`One less ${product.title}`}>
+          <button type="button" disabled={busy || quantity <= 1} onClick={() => void onChange(line, quantity - 1)} aria-label={`One less ${product.title}`}>
             −
           </button>
           <span aria-live="polite">{quantity}</span>
-          <button type="button" disabled={busy} onClick={() => void onChange(product.id, quantity + 1)} aria-label={`One more ${product.title}`}>
+          <button type="button" disabled={busy} onClick={() => void onChange(line, quantity + 1)} aria-label={`One more ${product.title}`}>
             +
           </button>
-          <button type="button" className="st-line-remove" disabled={busy} onClick={() => void onChange(product.id, 0)} aria-label={`Remove ${product.title}`}>
+          <button type="button" className="st-line-remove" disabled={busy} onClick={() => void onChange(line, 0)} aria-label={`Remove ${product.title}`}>
             Remove
           </button>
         </div>
@@ -209,7 +230,7 @@ export function StoreCartDrawer() {
           ) : (
             <ul className="st-cart-list">
               {cart.items.map((line) => (
-                <CartLineRow key={line.product.id} line={line} busy={busyId === line.product.id} onChange={updateQty} onOpen={() => setOpen(false)} />
+                <CartLineRow key={line.line} line={line} busy={busyId === line.line} onChange={updateQty} onOpen={() => setOpen(false)} />
               ))}
             </ul>
           )}
@@ -299,7 +320,7 @@ export function StoreCartPageView() {
             <div className="st-checkout-grid">
               <ul className="st-checkout-items">
                 {cart.items.map((line) => (
-                  <CartLineRow key={line.product.id} line={line} busy={busyId === line.product.id} onChange={updateQty} />
+                  <CartLineRow key={line.line} line={line} busy={busyId === line.line} onChange={updateQty} />
                 ))}
               </ul>
               <aside className="st-checkout-summary">
@@ -472,9 +493,12 @@ export function StoreCheckoutPageView() {
               <aside className="st-checkout-summary">
                 <h2>Your order</h2>
                 <ul className="st-summary-list">
-                  {cart.items.map(({ product, quantity, lineTotalCents }) => (
-                    <li key={product.id}>
-                      <span>{quantity} × {product.title}</span>
+                  {cart.items.map(({ line, product, choices, quantity, lineTotalCents }) => (
+                    <li key={line}>
+                      <span>
+                        {quantity} × {product.title}
+                        <Chosen choices={choices} />
+                      </span>
                       <strong>{formatStorePrice(lineTotalCents)}</strong>
                     </li>
                   ))}

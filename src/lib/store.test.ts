@@ -135,7 +135,11 @@ describe("price display: one price in rand, or Get Quote", () => {
     const blocks = read("src/components/store-blocks.tsx");
     const pages = read("src/components/store-pages.tsx");
     assert.match(blocks, /price\.kind === "quote" \?/);
-    assert.match(pages, /price\.kind === "price" \?/);
+    // The product page: a quoted product has the quote button in place of its price and the cart button.
+    const buy = read("src/components/store-buy.tsx");
+    assert.match(buy, /const quoted = state\.priceCents === null;/);
+    assert.match(buy, /\{quoted \? \(/);
+    assert.doesNotMatch(buy, /priceCents\s*[*/+-]/, "the rules in store-choices.ts work out the price");
     for (const source of [blocks, pages]) {
       assert.doesNotMatch(source, /priceCents\s*[*/+-]/, "no arithmetic on prices in the UI");
       assert.doesNotMatch(source, /formatStorePrice\(/, "only storePriceView decides what is shown");
@@ -146,6 +150,9 @@ describe("price display: one price in rand, or Get Quote", () => {
 describe("store copy rules", () => {
   const storeFiles = [
     "src/components/store-blocks.tsx",
+    "src/components/store-buy.tsx",
+    "src/components/store-options-editor.tsx",
+    "src/lib/store-choices.ts",
     "src/components/store-journey.tsx",
     "src/components/store-pages.tsx",
     "src/components/store-tab.tsx",

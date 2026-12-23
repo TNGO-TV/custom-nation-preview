@@ -6,12 +6,10 @@ import {
   featuredProducts,
   filterStoreProducts,
   formatStorePrice,
-  groupByBrand,
   groupByShelf,
   isSafeStoreImage,
   isStoreShelf,
   isStoreSlug,
-  newInLast30Days,
   relatedStoreProducts,
   searchStoreProducts,
   slugify,
@@ -148,6 +146,7 @@ describe("price display: one price in rand, or Get Quote", () => {
 describe("store copy rules", () => {
   const storeFiles = [
     "src/components/store-blocks.tsx",
+    "src/components/store-journey.tsx",
     "src/components/store-pages.tsx",
     "src/components/store-tab.tsx",
     "src/routes/store.tsx",
@@ -286,10 +285,8 @@ describe("search, filters, sort and grouping", () => {
     assert.deepEqual(sortStoreProducts(items, "newest").map((p) => p.id), ["b", "d", "a", "c"]);
     assert.deepEqual(sortStoreProducts(items, "name").map((p) => p.id), ["a", "b", "c", "d"]);
   });
-  it("groups by shelf in the constant's order, and by brand on a shelf", () => {
+  it("groups by shelf in the constant's order", () => {
     assert.deepEqual(groupByShelf(items).map((g) => g.shelf.slug), ["rifles", "optics", "accessories"]);
-    assert.deepEqual(groupByBrand(sortStoreProducts(items.filter((p) => p.shelf === "optics"))).map((g) => [g.brand, g.products.length]), [["Falcon", 2]]);
-    assert.deepEqual(newInLast30Days(items, Date.parse("2026-11-25T00:00:00Z")).map((p) => p.id).sort(), ["a", "b", "d"]);
   });
   it("Featured: only ticked products, keeping the staff order", () => {
     const list = sortStoreProducts([...items.slice(0, 3), product({ id: "e", slug: "echo", shelf: "optics", featured: true, sort: 5 }), { ...items[2], featured: true }]);

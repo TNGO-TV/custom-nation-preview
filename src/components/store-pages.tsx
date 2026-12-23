@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { HouseNewsletter, ResponsiveImg } from "@/components/house-blocks";
 import { Link, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StoreCartDrawer } from "@/components/store-cart";
+import { StoreJourney } from "@/components/store-journey";
 import {
   CartSoonButton,
   NoResults,
   NotOnShelf,
+  ProductGrid,
   ProductPhoto,
-  ProductSlider,
   Quantity,
+  StoreBar,
   StoreCrumbs,
   StoreFilterBar,
   StoreHeading,
@@ -20,12 +22,8 @@ import {
   type StoreFilterState,
 } from "@/components/store-blocks";
 import {
-  brandShelfLine,
   featuredProducts,
   filterStoreProducts,
-  groupByBrand,
-  groupByShelf,
-  newInLast30Days,
   relatedStoreProducts,
   shelfIntro,
   shelfLabel,
@@ -44,61 +42,58 @@ function activeFilterCount(state: StoreFilterState, lockedShelf?: string) {
   return [state.query.trim(), state.brand, lockedShelf ?? state.shelf].filter(Boolean).length;
 }
 
-/** Store hero (Figma 634:181): a lifestyle shot set in Operations → Store, never a product photo. */
+/** The top of the store. The photo is a lifestyle shot set in Operations → Store, never a product photo. */
 function StoreHero({ settings }: { settings: StoreSettings }) {
   const preview = useStorePreview();
   return (
-    <section className={`st-hero${settings.heroImage ? " has-photo" : ""}`} aria-labelledby="st-hero-heading">
-      {settings.heroImage ? (
-        <ResponsiveImg className="st-hero-photo" src={settings.heroImage} alt={settings.heroAlt} eager sizes="100vw" />
-      ) : null}
-      <div className="st-hero-scrim" aria-hidden="true" />
-      {!settings.heroImage && preview ? (
-        <p className="st-hero-label">
-          <strong>HERO PHOTO — STAFF NOTE</strong>
-          <span>Add a field or lifestyle shot in Operations → Store. Not a product photo, not used on any other page.</span>
-        </p>
-      ) : null}
+    <section className="st-hero" data-photo={Boolean(settings.heroImage)} aria-labelledby="st-hero-heading">
       <div className="st-hero-copy">
-        <p className="st-hero-eyebrow">THE CUSTOM NATION STORE</p>
-        <h1 id="st-hero-heading">
-          Everything
-          <br /> we carry.
-        </h1>
-        <p className="st-hero-intro">{settings.intro}</p>
-        <a className="st-btn st-btn-red st-hero-cta" href="#st-results">
-          Browse the shelves <span aria-hidden="true">→</span>
-        </a>
+        <h1 id="st-hero-heading">Everything we carry.</h1>
+        <div>
+          <p>{settings.intro}</p>
+          <div className="st-actions">
+            <a className="st-btn st-btn-red" href="#st-results">
+              Browse the shelves
+            </a>
+            <a className="st-btn st-btn-outline" href="#how-buying-works">
+              How buying works
+            </a>
+          </div>
+          {!settings.heroImage && preview ? <p className="st-staff-note">Only staff see this: add a field or lifestyle photo for this space in Operations → Store.</p> : null}
+        </div>
       </div>
-      <div className="st-hero-foot">
-        <span>OPEN COUNTRY / SOUTH AFRICA</span>
-        <span>Rooted in South Africa. Connected to the world.</span>
-      </div>
+      {settings.heroImage ? <ResponsiveImg className="st-hero-photo" src={settings.heroImage} alt={settings.heroAlt} eager sizes="(max-width: 960px) 100vw, 45vw" /> : null}
     </section>
   );
 }
 
-/** Orientation strip: the shelves that have products, how buying works, and the live Cart Drawer. */
-function OrientationStrip({ shelves }: { shelves: readonly string[] }) {
+/** The shelves as tiles. Each shows one of its own products; without enough photos the tiles are words only. */
+function ShelfTiles({ shelves, products }: { shelves: readonly StoreShelf[]; products: readonly StoreProduct[] }) {
+  if (shelves.length < 2) return null;
+  const tiles = shelves.map((shelf) => {
+    const items = products.filter((product) => product.shelf === shelf.slug);
+    return { shelf, count: items.length, face: items.find((product) => product.images.length) };
+  });
+  const photos = tiles.every((tile) => tile.face);
   return (
-    <div className="st-strip">
-      <nav aria-label="Store shelves">
-        <ol>
-          <li>
-            <span aria-current="page">Store</span>
+    <section className="st-section" aria-labelledby="st-shelves-heading">
+      <StoreHeading id="st-shelves-heading">Shelves</StoreHeading>
+      <ul className="st-tiles" data-count={tiles.length}>
+        {tiles.map(({ shelf, count, face }) => (
+          <li key={shelf.slug}>
+            <Link href={storeShelfPath(shelf.slug)}>
+              {photos && face ? (
+                <span className="st-tile-photo">
+                  <ResponsiveImg src={face.images[0].src} alt="" decorative sizes="(max-width: 768px) 50vw, 17vw" />
+                </span>
+              ) : null}
+              <strong>{shelf.label}</strong>
+              <span>{count === 1 ? "1 item" : `${count} items`}</span>
+            </Link>
           </li>
-          {shelves.map((slug) => (
-            <li key={slug}>
-              <Link href={storeShelfPath(slug)}>{shelfLabel(slug)}</Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <p>Add to cart · Submit · Pay by EFT from your invoice</p>
-        <StoreCartDrawer />
-      </div>
-    </div>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -119,7 +114,7 @@ function EmptyStore() {
         </p>
         <div className="st-actions">
           <Link href="/usa" className="st-btn st-btn-red">
-            Search SA–USA <span aria-hidden="true">→</span>
+            Search SA–USA
           </Link>
           <WhatsAppButton />
         </div>
@@ -128,143 +123,45 @@ function EmptyStore() {
   );
 }
 
-/** Mobile "All shelves" list (Figma 635:1043). Only shelves with live products. */
-function AllShelves({ shelves }: { shelves: readonly StoreShelf[] }) {
-  if (!shelves.length) return null;
-  return (
-    <section className="st-allshelves" aria-labelledby="st-allshelves-heading">
-      <StoreHeading id="st-allshelves-heading">All shelves</StoreHeading>
-      <ul className="st-shelf-list">
-        {shelves.map((shelf) => (
-          <li key={shelf.slug}>
-            <Link href={storeShelfPath(shelf.slug)}>
-              {shelf.label}
-              <span className="st-chev" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/**
- * Featured (owner request, 25 Nov 2026): the products staff tick as Featured, in their shelf order,
- * at the top of the page. Hidden while a search or filter is on, so results come first.
- */
-function FeaturedSection({ id, products, eager }: { id: string; products: readonly StoreProduct[]; eager?: boolean }) {
-  if (!products.length) return null;
-  return <ProductSlider id={id} title="Featured" products={products} eagerFirst={eager} />;
-}
-
-/** /store (Figma 634:156 desktop, 635:1043 mobile). */
+/** /store: the shelves, the products staff marked as Featured, then everything with search and filters. */
 export function StoreLanding({ products, settings }: { products: StoreProduct[]; settings: StoreSettings }) {
   const [filter, setFilter] = useState<StoreFilterState>(NO_FILTER);
   const brands = useMemo(() => storeBrands(products), [products]);
   const results = useMemo(() => filterStoreProducts(products, filter), [products, filter]);
-  const groups = useMemo(() => groupByShelf(results), [results]);
   const stocked = useMemo(() => stockedShelves(products), [products]);
-  const shelves = useMemo(() => stocked.map((shelf) => shelf.slug), [stocked]);
-  const featured = useMemo(() => (activeFilterCount(filter) ? [] : featuredProducts(products)), [filter, products]);
+  const featured = useMemo(() => featuredProducts(products), [products]);
   return (
     <>
       <SiteHeader />
       <main id="main" className="hb-page st-page">
+        <StoreBar shelves={stocked} cart={<CartOnPage />} />
         <StoreHero settings={settings} />
-        <OrientationStrip shelves={shelves} />
-        <div className="st-sticky">
-          <StoreFilterBar state={filter} onChange={setFilter} brands={brands} resultCount={results.length} shelves={stocked} />
-        </div>
-        <div id="st-results" className="st-results" tabIndex={-1}>
-          {!products.length ? (
+        {products.length ? (
+          <>
+            <ShelfTiles shelves={stocked} products={products} />
+            {/* Featured products are only worth a row of their own when there is more to see below it. */}
+            {featured.length && featured.length < products.length ? (
+              <section className="st-section" aria-labelledby="st-featured-heading">
+                <StoreHeading id="st-featured-heading">Featured</StoreHeading>
+                <ProductGrid products={featured} eager />
+              </section>
+            ) : null}
+            <section id="st-results" className="st-section" tabIndex={-1} aria-labelledby="st-all-heading">
+              <StoreHeading id="st-all-heading">All products</StoreHeading>
+              <StoreFilterBar state={filter} onChange={setFilter} brands={brands} resultCount={results.length} shelves={stocked} />
+              {results.length ? (
+                <ProductGrid key={JSON.stringify(filter)} products={results} />
+              ) : (
+                <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={stocked.map((shelf) => shelf.slug)} />
+              )}
+            </section>
+          </>
+        ) : (
+          <div id="st-results" tabIndex={-1}>
             <EmptyStore />
-          ) : !results.length ? (
-            <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={shelves} />
-          ) : (
-            <>
-              <FeaturedSection id="featured" products={featured} eager />
-              {groups.map((group, index) => (
-                <ProductSlider
-                  key={group.shelf.slug}
-                  id={`shelf-${group.shelf.slug}`}
-                  title={group.shelf.label}
-                  products={group.products}
-                  eagerFirst={index === 0 && !featured.length}
-                  viewAll={{ href: storeShelfPath(group.shelf.slug), label: `View all ${group.shelf.label.toLowerCase()}` }}
-                />
-              ))}
-            </>
-          )}
-        </div>
-        <AllShelves shelves={stocked} />
-        <HouseNewsletter />
-      </main>
-      <SiteFooter />
-    </>
-  );
-}
-
-/** /store/<shelf> (Figma 636:1362 desktop, 637:1683 mobile): one slider per brand. */
-export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; products: StoreProduct[] }) {
-  const navigate = useNavigate();
-  const onShelf = useMemo(() => products.filter((product) => product.shelf === shelf.slug), [products, shelf.slug]);
-  const [filter, setFilter] = useState<StoreFilterState>(NO_FILTER);
-  const brands = useMemo(() => storeBrands(onShelf), [onShelf]);
-  const results = useMemo(() => filterStoreProducts(onShelf, filter), [onShelf, filter]);
-  const byBrand = useMemo(() => groupByBrand(results), [results]);
-  const filtered = activeFilterCount(filter, "") > 0;
-  const fresh = useMemo(() => (filtered ? [] : newInLast30Days(results)), [filtered, results]);
-  const stocked = useMemo(() => stockedShelves(products), [products]);
-  const shelves = useMemo(() => stocked.map((item) => item.slug), [stocked]);
-  const featured = useMemo(() => (filtered ? [] : featuredProducts(onShelf)), [filtered, onShelf]);
-  const noun = shelf.label.toLowerCase();
-  return (
-    <>
-      <SiteHeader />
-      <main id="main" className="hb-page st-page">
-        <section className="st-shelfband" aria-labelledby="st-shelf-heading">
-          <div className="st-crumbrow">
-            <StoreCrumbs tone="dark" crumbs={[{ name: "Store", href: "/store" }, { name: shelf.label }]} />
-            <CartOnPage />
           </div>
-          <StoreHeading as="h1" id="st-shelf-heading">
-            {shelf.label}
-          </StoreHeading>
-          <p>{shelfIntro(shelf)}</p>
-        </section>
-        <div className="st-sticky">
-          <StoreFilterBar
-            state={filter}
-            onChange={setFilter}
-            brands={brands}
-            resultCount={results.length}
-            countNoun={noun}
-            placeholder={`Search ${noun} — brand, model or part`}
-            shelfLocked={shelf.slug}
-            onShelfChange={(slug) => void navigate({ to: slug ? `/store/${slug}` : "/store" })}
-            shelves={stocked}
-          />
-        </div>
-        <div id="st-results" className="st-results" tabIndex={-1}>
-          {!results.length ? (
-            <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={shelves} />
-          ) : (
-            <>
-              <FeaturedSection id={`featured-${shelf.slug}`} products={featured} eager />
-              {byBrand.map((group, index) => (
-                <ProductSlider
-                  key={group.brand}
-                  id={`brand-${index}`}
-                  title={group.brand}
-                  note={`${group.products.length} item${group.products.length === 1 ? "" : "s"} · grouped by brand`}
-                  products={group.products}
-                  eagerFirst={index === 0 && !featured.length}
-                />
-              ))}
-              {fresh.length ? <ProductSlider id="new-in" title={`New in ${noun}`} note="Added in the last 30 days" products={fresh} /> : null}
-            </>
-          )}
-        </div>
+        )}
+        <StoreJourney />
         <NotOnShelf />
         <HouseNewsletter />
       </main>
@@ -273,88 +170,67 @@ export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; product
   );
 }
 
-/** Gallery slider (Figma 637:1968): full white panels, arrows, "1 / 5" and position dashes. */
+/** /store/<shelf>: one shelf, with search and a brand filter. */
+export function StoreShelfView({ shelf, products }: { shelf: StoreShelf; products: StoreProduct[] }) {
+  const navigate = useNavigate();
+  const onShelf = useMemo(() => products.filter((product) => product.shelf === shelf.slug), [products, shelf.slug]);
+  const [filter, setFilter] = useState<StoreFilterState>(NO_FILTER);
+  const brands = useMemo(() => storeBrands(onShelf), [onShelf]);
+  const results = useMemo(() => filterStoreProducts(onShelf, filter), [onShelf, filter]);
+  const stocked = useMemo(() => stockedShelves(products), [products]);
+  const noun = shelf.label.toLowerCase();
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="hb-page st-page">
+        <StoreBar shelves={stocked} current={shelf.slug} cart={<CartOnPage />} />
+        <section id="st-results" className="st-section st-shelf" tabIndex={-1} aria-labelledby="st-shelf-heading">
+          <StoreCrumbs crumbs={[{ name: "Store", href: "/store" }, { name: shelf.label }]} />
+          <StoreHeading as="h1" id="st-shelf-heading">
+            {shelf.label}
+          </StoreHeading>
+          <p className="st-lede">{shelfIntro(shelf)}</p>
+          <StoreFilterBar
+            state={filter}
+            onChange={setFilter}
+            brands={brands}
+            resultCount={results.length}
+            countNoun={noun}
+            placeholder={`Search ${noun}`}
+            shelfLocked={shelf.slug}
+            onShelfChange={(slug) => void navigate({ to: slug ? `/store/${slug}` : "/store" })}
+            shelves={stocked}
+          />
+          {results.length ? (
+            <ProductGrid key={JSON.stringify(filter)} products={results} eager />
+          ) : (
+            <NoResults query={filter.query} activeFilters={activeFilterCount(filter)} onClear={() => setFilter(NO_FILTER)} shelves={stocked.map((item) => item.slug)} />
+          )}
+        </section>
+        <NotOnShelf />
+        <HouseNewsletter />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+/** The product's photos: one large, the others as small ones under it. */
 function Gallery({ product }: { product: StoreProduct }) {
-  const track = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(0);
-  const count = Math.max(1, product.images.length);
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const onScroll = () => setIndex(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))));
-    el.addEventListener("scroll", onScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onScroll);
-  }, [count]);
-  const go = (next: number) => {
-    const el = track.current;
-    if (!el) return;
-    const target = (next + count) % count;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ left: target * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
-    setIndex(target);
-  };
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (count < 2) return;
-    if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      go(event.key === "Home" ? 0 : count - 1);
-      return;
-    }
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      go(index + 1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      go(index - 1);
-    }
-  }
+  const [at, setAt] = useState(0);
+  const count = product.images.length;
   return (
     <div className="st-gallery">
-      <div className="st-gallery-frame">
-        <div
-          className="st-gallery-track"
-          ref={track}
-          tabIndex={count > 1 ? 0 : -1}
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={`${product.title} photos`}
-          onKeyDown={onKeyDown}
-        >
-          {product.images.length ? (
-            product.images.map((image, i) => (
-              <div className="st-gallery-slide" key={`${image.src}-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
-                <ProductPhoto product={product} index={i} eager={i === 0} sizes="(max-width: 900px) 100vw, 720px" />
-              </div>
-            ))
-          ) : (
-            <div className="st-gallery-slide">
-              <ProductPhoto product={product} sizes="(max-width: 900px) 100vw, 720px" />
-            </div>
-          )}
+      <ProductPhoto key={at} product={product} index={at} eager sizes="(max-width: 960px) 100vw, 55vw" className="st-stage" />
+      {count > 1 ? (
+        <div className="st-thumbs" role="group" aria-label={`${product.title} photos`}>
+          {product.images.map((image, index) => (
+            <button key={`${image.src}-${index}`} type="button" aria-pressed={index === at} aria-label={`Photo ${index + 1} of ${count}`} onClick={() => setAt(index)}>
+              <ResponsiveImg src={image.src} alt="" decorative sizes="80px" />
+            </button>
+          ))}
         </div>
-        {count > 1 ? (
-          <>
-            <button type="button" className="st-arrow st-gallery-prev" aria-label="Previous photo" onClick={() => go(index - 1)}>
-              <img src="/images/store/icons/slider-prev.svg" alt="" width={16} height={16} />
-            </button>
-            <button type="button" className="st-arrow st-gallery-next" aria-label="Next photo" onClick={() => go(index + 1)}>
-              <img src="/images/store/icons/slider-next.svg" alt="" width={16} height={16} />
-            </button>
-          </>
-        ) : null}
-      </div>
-      <div className="st-gallery-count">
-        <span aria-live="polite">
-          {index + 1} / {count}
-        </span>
-        {count > 1 ? (
-          <span className="st-dashes" aria-hidden="true">
-            {Array.from({ length: count }, (_, i) => (
-              <i key={i} className={i === index ? "is-on" : ""} />
-            ))}
-          </span>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   );
 }
@@ -380,18 +256,15 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-/** /store/<shelf>/<slug> (Figma 637:1940 standard, 643:3082 Get Quote; mobile 638:2038 / 643:3293). */
+/** /store/<shelf>/<slug>, with a price or with Get Quote. */
 export function StoreProductView({ product, products }: { product: StoreProduct; products: StoreProduct[] }) {
   const cartEnabled = useStoreCartEnabled();
   const price = storePriceView(product);
   const [qty, setQty] = useState(1);
   const [quoteOpen, setQuoteOpen] = useState(false);
-  const about = useRef<HTMLDetailsElement>(null);
-  // Phones start with "About this item" folded (Figma 638:2038); desktop shows it open.
-  useEffect(() => {
-    if (about.current && window.matchMedia?.("(max-width: 700px)").matches) about.current.open = false;
-  }, [product.id]);
-  const related = useMemo(() => relatedStoreProducts(product, products), [product, products]);
+  const related = useMemo(() => relatedStoreProducts(product, products, 4), [product, products]);
+  // Too few of the same kind: the rest of the row comes from the other shelves.
+  const more = useMemo(() => [...related, ...products.filter((item) => item.id !== product.id && !related.includes(item))].slice(0, 4), [product.id, products, related]);
   useEffect(() => {
     if (price.kind === "quote" && window.location.hash === "#quote") setQuoteOpen(true);
   }, [price.kind, product.id]);
@@ -399,27 +272,24 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
     <>
       <SiteHeader />
       <main id="main" className="hb-page st-page">
+        <StoreBar shelves={stockedShelves(products)} current={product.shelf} cart={<CartOnPage />} />
         <div className="st-crumbbar">
-          <StoreCrumbs
-            crumbs={[{ name: "Store", href: "/store" }, { name: shelfLabel(product.shelf), href: storeShelfPath(product.shelf) }, { name: product.title }]}
-          />
-          <CartOnPage />
+          <StoreCrumbs crumbs={[{ name: "Store", href: "/store" }, { name: shelfLabel(product.shelf), href: storeShelfPath(product.shelf) }, { name: product.title }]} />
         </div>
         {!product.active ? (
           <p className="st-draft-note" role="note">
-            Draft preview — only signed-in staff can see this. Publish it in Operations → Store.
+            Draft: only signed-in staff can see this. Publish it in Operations → Store.
           </p>
         ) : null}
         <section className="st-product" aria-labelledby="st-product-heading">
           <Gallery product={product} />
           <div className="st-buybox">
-            <p className="st-buy-meta">{brandShelfLine(product)}</p>
+            <p className="st-buy-meta">{product.brand}</p>
             <h1 id="st-product-heading">{product.title}</h1>
             {price.kind === "price" ? (
               <>
                 <p className="st-buy-price">{price.text}</p>
                 {product.summary ? <p className="st-buy-summary">{product.summary}</p> : null}
-                <hr className="st-rule" />
                 {cartEnabled ? (
                   <div className="st-buy-row">
                     <Quantity value={qty} onChange={setQty} />
@@ -435,7 +305,7 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
                 <button
                   id="quote"
                   type="button"
-                  className="st-btn st-btn-red st-btn-block"
+                  className="st-btn st-btn-ink st-btn-block"
                   aria-expanded={quoteOpen}
                   aria-controls="quote-panel"
                   onClick={() => setQuoteOpen((open) => !open)}
@@ -447,7 +317,7 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
               </>
             )}
             <section className="st-specs" aria-labelledby="st-specs-heading">
-              <StoreHeading id="st-specs-heading">Key specs</StoreHeading>
+              <StoreHeading as="h2" id="st-specs-heading">Key specs</StoreHeading>
               <dl>
                 <div>
                   <dt>Brand</dt>
@@ -468,19 +338,16 @@ export function StoreProductView({ product, products }: { product: StoreProduct;
           </div>
         </section>
         {product.description ? (
-          <details className="st-about" open ref={about}>
-            <summary>
-              <StoreHeading>About this item</StoreHeading>
-            </summary>
-            <div className="st-about-body">
-              <Paragraphs text={product.description} />
-            </div>
-          </details>
+          <section className="st-section st-about" aria-labelledby="st-about-heading">
+            <StoreHeading id="st-about-heading">About this item</StoreHeading>
+            <Paragraphs text={product.description} />
+          </section>
         ) : null}
-        {related.length ? (
-          <div className="st-related">
-            <ProductSlider id="related" title="Related items" note="" products={related} />
-          </div>
+        {more.length ? (
+          <section className="st-section st-related" aria-labelledby="st-related-heading">
+            <StoreHeading id="st-related-heading">{related.length === more.length ? "Related items" : "More from the store"}</StoreHeading>
+            <ProductGrid products={more} />
+          </section>
         ) : null}
         <HouseNewsletter />
       </main>

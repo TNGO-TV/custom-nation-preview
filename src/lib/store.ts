@@ -266,37 +266,12 @@ export function featuredProducts(products: readonly StoreProduct[]): StoreProduc
   return groupByShelf(products).flatMap((group) => group.products.filter((product) => product.featured));
 }
 
-/** The shelf view: one slider per brand (Figma 636:1362). Keeps the incoming order inside each brand. */
-export function groupByBrand(products: readonly StoreProduct[]) {
-  const groups = new Map<string, StoreProduct[]>();
-  for (const product of products) {
-    const key = product.brand || "Other";
-    groups.set(key, [...(groups.get(key) ?? []), product]);
-  }
-  return [...groups.entries()].map(([brand, items]) => ({ brand, products: items }));
-}
-
-const DAY = 24 * 60 * 60 * 1000;
-
-/** "New in <shelf>" row: added in the last 30 days. */
-export function newInLast30Days(products: readonly StoreProduct[], now = Date.now()): StoreProduct[] {
-  return products.filter((product) => {
-    const at = Date.parse(product.createdAt);
-    return Number.isFinite(at) && now - at <= 30 * DAY;
-  });
-}
-
 /** Same shelf first, then the same brand on other shelves. Never the product itself. */
 export function relatedStoreProducts(product: StoreProduct, products: readonly StoreProduct[], limit = 12): StoreProduct[] {
   const others = products.filter((item) => item.id !== product.id);
   const sameShelf = sortStoreProducts(others.filter((item) => item.shelf === product.shelf));
   const sameBrand = sortStoreProducts(others.filter((item) => item.shelf !== product.shelf && item.brand === product.brand));
   return [...sameShelf, ...sameBrand].slice(0, limit);
-}
-
-/** "BRAND · SHELF" line on cards and the buy box. */
-export function brandShelfLine(product: Pick<StoreProduct, "brand" | "shelf">): string {
-  return [product.brand, shelfLabel(product.shelf)].filter(Boolean).join(" · ");
 }
 
 /** Copy that must never appear on a store page (owner rules + banned words). */

@@ -1,12 +1,11 @@
 import "../styles/store.css";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { ResponsiveImg } from "@/components/house-blocks";
 import { QuoteGateLink, useClientSession } from "@/components/client-auth";
 import { Link, WHATSAPP_SA_HREF } from "@/components/site-chrome";
 import { isStaffPreviewOnlyPath } from "@/lib/coming-soon-gate";
 import {
-  brandShelfLine,
   shelfLabel,
   STORE_SORTS,
   storePriceView,
@@ -17,8 +16,8 @@ import {
 } from "@/lib/store";
 
 /**
- * Store building blocks, built to Figma "Store — DESIGN v1" (25 Nov 2026):
- * product card 633:409 (Standard 633:364 / Get Quote 633:395) and slider controls 633:356.
+ * Store building blocks. Layout and parts follow the group's store standard, the TNGO store (tngo.tv/shop;
+ * Jonathan, 23 Dec 2026), in Custom Nation's own type, red and photos.
  */
 
 const ICON = "/images/store/icons";
@@ -108,9 +107,12 @@ export function CartSoonButton({
   label = "Add to cart",
   productId,
   quantity = 1,
+  name,
 }: {
   className?: string;
   label?: string;
+  /** Said to screen readers, so one button in a grid can be told from the next. */
+  name?: string;
   productId?: string;
   quantity?: number;
 }) {
@@ -139,11 +141,12 @@ export function CartSoonButton({
     <span className={`st-soon ${className}`}>
       <button
         type="button"
-        className="st-btn st-btn-red"
+        className="st-btn st-btn-ink"
         disabled={busy || !productId}
         onClick={() => void onAdd()}
       >
-        {busy ? "Adding…" : added ? "Added ✓" : label}
+        {busy ? "Adding…" : added ? "Added" : label}
+        {name ? <span className="sr-only">: {name}</span> : null}
       </button>
       {failed ? (
         <span className="st-soon-err" role="alert">
@@ -154,31 +157,33 @@ export function CartSoonButton({
   );
 }
 
-/** Figma 633:409. Every card is the same size; the photo panel has a fixed ratio (no layout shift). */
+/** A product in the grid. The photo panel has a fixed ratio, so nothing moves while photos load. */
 export function ProductCard({ product, eager = false }: { product: StoreProduct; eager?: boolean }) {
   const cartEnabled = useStoreCartEnabled();
   const price = storePriceView(product);
   const href = storeProductPath(product);
   return (
-    <article className={`st-card${price.kind === "quote" ? " is-quote" : ""}`}>
-      <ProductPhoto product={product} eager={eager} sizes="(max-width: 700px) 240px, 296px" className="st-card-photo" />
+    <article className="st-card">
+      <ProductPhoto product={product} eager={eager} sizes="(max-width: 700px) 50vw, (max-width: 1100px) 33vw, 25vw" className="st-card-photo" />
       <div className="st-card-body">
-        <p className="st-card-meta">{brandShelfLine(product)}</p>
-        <h3 className="st-card-name">
-          <Link href={href} className="st-card-link">
-            {product.title}
-          </Link>
-        </h3>
-        {price.kind === "price" ? <p className="st-card-price">{price.text}</p> : <p className="st-card-price is-blank" aria-hidden="true" />}
+        <div>
+          <p className="st-card-meta">{product.brand}</p>
+          <h3 className="st-card-name">
+            <Link href={href} className="st-card-link">
+              {product.title}
+            </Link>
+          </h3>
+        </div>
         <div className="st-card-action">
+          <p className="st-card-price">{price.kind === "price" ? price.text : null}</p>
           {price.kind === "quote" ? (
-            <Link href={`${href}#quote`} className="st-btn st-btn-red">
+            <Link href={`${href}#quote`} className="st-btn st-btn-outline">
               Get Quote<span className="sr-only">: {product.title}</span>
             </Link>
           ) : cartEnabled ? (
-            <CartSoonButton productId={product.id} />
+            <CartSoonButton productId={product.id} name={product.title} />
           ) : (
-            <Link href={href} className="st-btn st-btn-red">
+            <Link href={href} className="st-btn st-btn-ink">
               View item<span className="sr-only">: {product.title}</span>
             </Link>
           )}
@@ -188,174 +193,55 @@ export function ProductCard({ product, eager = false }: { product: StoreProduct;
   );
 }
 
+const PAGE = 24;
+
+/** Products four across. A long list opens a page at a time, so the rest of the page stays within reach. */
+export function ProductGrid({ products, eager = false }: { products: readonly StoreProduct[]; eager?: boolean }) {
+  const [shown, setShown] = useState(PAGE);
+  return (
+    <>
+      <ul className="st-grid">
+        {products.slice(0, shown).map((product, index) => (
+          <li key={product.id}>
+            <ProductCard product={product} eager={eager && index < 4} />
+          </li>
+        ))}
+      </ul>
+      {products.length > shown ? (
+        <p className="st-more">
+          <button type="button" className="st-btn st-btn-outline" onClick={() => setShown(shown + PAGE)}>
+            Show {Math.min(PAGE, products.length - shown)} more
+          </button>
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Page count from the rendered track; before hydration assume four cards a page (desktop). */
-function useSliderPages(track: RefObject<HTMLElement | null>, count: number) {
-  const [state, setState] = useState({ page: 1, pages: Math.max(1, Math.ceil(count / 4)), atStart: true, atEnd: count <= 4 });
-  const measure = useCallback(() => {
-    const el = track.current;
-    if (!el) return;
-    const first = el.firstElementChild as HTMLElement | null;
-    const gap = parseFloat(getComputedStyle(el).columnGap || "0") || 0;
-    const step = first ? first.getBoundingClientRect().width + gap : el.clientWidth;
-    const perPage = Math.max(1, Math.floor((el.clientWidth + gap + 1) / step));
-    const pages = Math.max(1, Math.ceil(count / perPage));
-    const max = el.scrollWidth - el.clientWidth;
-    const atStart = el.scrollLeft <= 2;
-    const atEnd = el.scrollLeft >= max - 2;
-    const page = atEnd ? pages : Math.min(pages, Math.floor((el.scrollLeft + 2) / (step * perPage)) + 1);
-    setState((old) =>
-      old.page === page && old.pages === pages && old.atStart === atStart && old.atEnd === atEnd ? old : { page, pages, atStart, atEnd },
-    );
-  }, [track, count]);
-  useEffect(() => {
-    measure();
-    const el = track.current;
-    if (!el) return;
-    el.addEventListener("scroll", measure, { passive: true });
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(measure) : null;
-    observer?.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      el.removeEventListener("scroll", measure);
-      observer?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure, track]);
-  return state;
-}
-
-/** Figma 633:356: "1 / 3", previous, next. Real buttons with labels and 44px targets. */
-export function SliderControls({
-  label,
-  page,
-  pages,
-  atStart,
-  atEnd,
-  controls,
-  onMove,
-  className = "",
-}: {
-  label: string;
-  page: number;
-  pages: number;
-  atStart: boolean;
-  atEnd: boolean;
-  controls: string;
-  onMove: (direction: -1 | 1) => void;
-  className?: string;
-}) {
+/** The strip and the store's own bar, under the site header on every store page. */
+export function StoreBar({ shelves, current, cart }: { shelves: readonly { slug: string; label: string }[]; current?: string; cart?: ReactNode }) {
   return (
-    <div className={`st-controls ${className}`}>
-      <p className="st-count" aria-live="polite">
-        <span className="sr-only">{label}: page </span>
-        {page} / {pages}
-      </p>
-      <button type="button" className="st-arrow" aria-controls={controls} aria-label={`Previous ${label}`} disabled={atStart} onClick={() => onMove(-1)}>
-        <img src={`${ICON}/slider-prev.svg`} alt="" width={16} height={16} />
-      </button>
-      <button type="button" className="st-arrow" aria-controls={controls} aria-label={`Next ${label}`} disabled={atEnd} onClick={() => onMove(1)}>
-        <img src={`${ICON}/slider-next.svg`} alt="" width={16} height={16} />
-      </button>
-    </div>
-  );
-}
-
-function Dashes({ page, pages }: { page: number; pages: number }) {
-  if (pages < 2) return null;
-  return (
-    <span className="st-dashes" aria-hidden="true">
-      {Array.from({ length: Math.min(pages, 8) }, (_, index) => (
-        <i key={index} className={index + 1 === page ? "is-on" : ""} />
-      ))}
-    </span>
-  );
-}
-
-/**
- * One horizontal shelf slider (Figma 634:232): heading row, scroll-snap track (swipe on touch,
- * arrow keys when focused), the 5th card peeks. Count + dashes under the track on mobile.
- */
-export function ProductSlider({
-  id,
-  title,
-  note,
-  products,
-  viewAll,
-  eagerFirst = false,
-  headingLevel = "h2",
-}: {
-  id: string;
-  title: string;
-  note?: string;
-  products: readonly StoreProduct[];
-  viewAll?: { href: string; label: string };
-  eagerFirst?: boolean;
-  headingLevel?: "h2" | "h3";
-}) {
-  const track = useRef<HTMLUListElement>(null);
-  const trackId = `${id}-track`;
-  const { page, pages, atStart, atEnd } = useSliderPages(track, products.length);
-  const headingId = `${id}-heading`;
-  const move = (direction: -1 | 1) => {
-    const el = track.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * el.clientWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  };
-  function onKeyDown(event: KeyboardEvent<HTMLUListElement>) {
-    if (event.target !== event.currentTarget) return;
-    const el = track.current;
-    if (el && (event.key === "Home" || event.key === "End")) {
-      event.preventDefault();
-      el.scrollTo({ left: event.key === "Home" ? 0 : el.scrollWidth, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-      return;
-    }
-    if (event.key === "ArrowRight") {
-      event.preventDefault();
-      move(1);
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      move(-1);
-    }
-  }
-  const count = `${products.length} item${products.length === 1 ? "" : "s"}`;
-  return (
-    <section className="st-slider" id={id} aria-labelledby={headingId}>
-      <div className="st-slider-head">
-        <div className="st-slider-title">
-          <StoreHeading as={headingLevel} id={headingId}>
-            {title}
-          </StoreHeading>
-          {(note ?? count) ? <p className="st-slider-note">{note ?? count}</p> : null}
-        </div>
-        <div className="st-slider-right">
-          {viewAll ? (
-            <Link href={viewAll.href} className="st-viewall">
-              <span className="st-viewall-long">{viewAll.label}</span>
-              <span className="st-viewall-short" aria-hidden="true">
-                View all
-              </span>
-              <span aria-hidden="true">→</span>
+    <>
+      <p className="st-strip">Order online and pay by EFT from your invoice</p>
+      <div className="st-storebar">
+        <Link href="/store" className="st-storebar-name">
+          Store
+        </Link>
+        <nav aria-label="Store shelves">
+          {shelves.map((shelf) => (
+            <Link key={shelf.slug} href={storeShelfPath(shelf.slug)} data-current={shelf.slug === current || undefined}>
+              {shelf.label}
             </Link>
-          ) : null}
-          <SliderControls label={title.toLowerCase()} page={page} pages={pages} atStart={atStart} atEnd={atEnd} controls={trackId} onMove={move} className="st-controls-desk" />
-        </div>
+          ))}
+          <Link href="/store#how-buying-works">How buying works</Link>
+        </nav>
+        {cart}
       </div>
-      <ul className="st-track" id={trackId} ref={track} tabIndex={0} aria-label={`${title}: ${count}. Use the arrow keys, Home and End to scroll.`} onKeyDown={onKeyDown}>
-        {products.map((product, index) => (
-          <li key={product.id} className="st-track-item">
-            <ProductCard product={product} eager={eagerFirst && index < 4} />
-          </li>
-        ))}
-      </ul>
-      <div className="st-slider-foot">
-        <span className="st-slider-foot-count">{note === undefined ? count : `${page} / ${pages}`}</span>
-        <Dashes page={page} pages={pages} />
-      </div>
-    </section>
+    </>
   );
 }
 
@@ -399,7 +285,7 @@ function FilterSelect({
 }
 
 /**
- * Sticky search + filter bar (Figma 634:201 / 636:1391): instant search, brand, shelf, sort.
+ * Search and filters: the results change as you type. Brand, shelf, sort.
  * Brand, shelf and sort only (owner rule: no availability or licensing filters).
  */
 export function StoreFilterBar({
@@ -408,7 +294,7 @@ export function StoreFilterBar({
   brands,
   resultCount,
   countNoun = "items",
-  placeholder = "Search the store — brand, product or part",
+  placeholder = "Search by brand, product or part",
   shelfLocked,
   onShelfChange,
   shelves,
@@ -427,16 +313,6 @@ export function StoreFilterBar({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const searchId = useId();
-  const [narrow, setNarrow] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia?.("(max-width: 700px)");
-    if (!query) return;
-    const update = () => setNarrow(query.matches);
-    update();
-    query.addEventListener?.("change", update);
-    return () => query.removeEventListener?.("change", update);
-  }, []);
-  const shownPlaceholder = narrow ? placeholder.split(" — ")[0] : placeholder;
   const shelfValue = shelfLocked ?? state.shelf;
   const active: Array<{ key: "brand" | "shelf" | "query"; label: string }> = [];
   if (state.query.trim()) active.push({ key: "query", label: `Search: ${state.query.trim()}` });
@@ -472,7 +348,7 @@ export function StoreFilterBar({
           type="search"
           name="q"
           value={state.query}
-          placeholder={shownPlaceholder}
+          placeholder={placeholder}
           autoComplete="off"
           enterKeyHint="search"
           maxLength={120}
@@ -483,9 +359,6 @@ export function StoreFilterBar({
             <img src={`${ICON}/close.svg`} alt="" width={18} height={18} />
           </button>
         ) : null}
-        <button type="submit" className="st-btn st-btn-red st-search-go">
-          Search
-        </button>
       </form>
       <div className="st-filters">
         <FilterSelect
@@ -572,18 +445,18 @@ export function NoResults({
           <li>Check the spelling, or search by brand name</li>
           {activeFilters ? (
             <li>
-              Clear filters — {activeFilters} {activeFilters === 1 ? "is" : "are"} active
+              Clear the filters: {activeFilters} {activeFilters === 1 ? "is" : "are"} on
             </li>
           ) : null}
-          <li>Search the live US catalogue on SA–USA: we can bring it in</li>
-          <li>Ask us on WhatsApp — we may have it on order</li>
+          <li>Search the live US catalogue on SA–USA, and we can bring it in</li>
+          <li>Ask us on WhatsApp: we may have it on order</li>
         </ul>
         <div className="st-actions">
-          <button type="button" className="st-btn st-btn-red" onClick={onClear}>
+          <button type="button" className="st-btn st-btn-ink" onClick={onClear}>
             Clear filters
           </button>
           <Link href={term ? `/usa?q=${encodeURIComponent(term)}#search` : "/usa"} className="st-btn st-btn-outline">
-            Search SA–USA <span aria-hidden="true">→</span>
+            Search SA–USA
           </Link>
           <WhatsAppButton />
         </div>
@@ -607,8 +480,8 @@ export function NotOnShelf() {
         <p>Search the live US catalogue on SA–USA, or ask us on WhatsApp.</p>
       </div>
       <div className="st-actions">
-        <Link href="/usa" className="st-btn st-btn-red">
-          Search SA–USA <span aria-hidden="true">→</span>
+        <Link href="/usa" className="st-btn st-btn-ink">
+          Search SA–USA
         </Link>
         <WhatsAppButton />
       </div>
@@ -721,7 +594,7 @@ export function StoreQuote({ product, open, onClose }: { product: StoreProduct; 
               {error}
             </p>
           ) : null}
-          <button type="submit" className="st-btn st-btn-red st-btn-block" disabled={!ready || loading || busy}>
+          <button type="submit" className="st-btn st-btn-ink st-btn-block" disabled={!ready || loading || busy}>
             {busy ? "Sending…" : "Send quote request"}
           </button>
         </form>

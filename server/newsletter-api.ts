@@ -1,9 +1,11 @@
 /**
- * Public newsletter signup for Custom Nation. Saves the address in D1 (cn_newsletter_signups)
- * and tells staff about new sign-ups by email. No outside CRM.
+ * Public newsletter signup for Custom Nation. Saves the address in D1 (cn_newsletter_signups),
+ * tells staff about new sign-ups by email, and forwards validated sign-ups fail-open to
+ * Trigger CRM newsletter intake when configured.
  */
 import { notifyStaff } from "./mailer";
 import { clientIp, hit, RateLimitError } from "./rate-limit";
+import { forwardNewsletterToTriggerCrm } from "./trigger-crm-intake";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -57,7 +59,12 @@ export async function saveNewsletterSignup(db: D1Database, email: string, name: 
   return true;
 }
 
-export async function handleNewsletterApi(request: Request, db?: D1Database): Promise<Response | null> {
+export async function handleNewsletterApi(
+  request: Request,
+  db?: D1Database,
+  env?: Record<string, unknown>,
+  options?: { fetcher?: typeof fetch; timeoutMs?: number },
+): Promise<Response | null> {
   const path =
     decodeURIComponent(new URL(request.url).pathname).replace(/\/+$/, "") || "/";
   if (path !== "/api/newsletter") return null;
@@ -98,13 +105,19 @@ export async function handleNewsletterApi(request: Request, db?: D1Database): Pr
     return json(503, { error: "Newsletter signup is temporarily unavailable. Please try again later." });
   }
   if (isNew) {
-    // Best effort: a failed alert never fails the sign-up.
-    await notifyStaff(`Newsletter sign-up: ${email}`, [
-      `${name || email} joined the Custom Nation newsletter from the website.`,
-      "",
-      `Email: ${email}`,
-      name ? `Name: ${name}` : "",
-    ]).catch(() => null);
+    // Best effort: failed alerts or CRM forwarding never fail the sign-up.
+    await Promise.allSettled([
+      notifyStaff(`Newsletter sign-up: ${email}`, [
+        `${name || email} joined the Custom Nation newsletter from the website.`,
+        "",
+        `Email: ${email}`,
+        name ? `Name: ${name}` : "",
+      ]).catch(() => null),
+      forwardNewsletterToTriggerCrm(
+        { email, name, ref: "custom-nation" },
+        { env, fetcher: options?.fetcher, timeoutMs: options?.timeoutMs },
+      ),
+    ]);
   }
   return json(200, { ok: true, existing: !isNew });
 }

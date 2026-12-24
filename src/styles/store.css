@@ -382,7 +382,7 @@ dialog.st-cart-dialog::backdrop { background: rgba(17, 24, 20, 0.6); }
   .st-page .st-card-name { font-size: 15px; }
   .st-filters { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .st-page .st-result-count { align-self: center; }
-  .st-notonshelf .st-btn { flex: 1; }
+  .st-notonshelf .st-btn { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; }
   .st-eft-box dl > div { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {

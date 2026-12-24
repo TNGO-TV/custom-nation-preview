@@ -1,6 +1,6 @@
 /* Every product photo in the store stands in a 16:9 frame. The whole product is always kept: a photo is given room, never cut. */
 type Picture = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
-const WIDE = 16 / 9;
+const WIDE = 16 / 9, WHITE = "rgb(255 255 255)";
 const size = (picture: Picture) => "naturalWidth" in picture ? [picture.naturalWidth, picture.naturalHeight] : [picture.width, picture.height];
 function sheet(width: number, height: number, fill = "#fff") {
   const canvas = document.createElement("canvas");
@@ -48,7 +48,7 @@ export function backdrop({ data, width, height }: Pick<ImageData, "data" | "widt
   const curve = (x: number, y: number) => terms(x, y).reduce((sum, term, i) => sum + term * rows[i][6] / rows[i][i], 0);
   return edge.every(([x, y, light]) => Math.abs(curve(x, y) - light) < 14) ? curve : null;
 }
-/** A product on a shaded pale backdrop, moved to plain white, so it matches the photos beside it. */
+/** A product on a pale or shaded backdrop, moved to plain white, so it stands on the store's white page without an edge. */
 function whitened(picture: Picture, curve: (x: number, y: number) => number): HTMLCanvasElement {
   const [width, height] = size(picture), scale = Math.min(1, 1600 / Math.max(width, height)), made = sheet(width * scale, height * scale), { width: across, height: down } = made.canvas;
   made.draw.drawImage(picture, 0, 0, across, down);
@@ -68,8 +68,8 @@ function sample(picture: HTMLCanvasElement): ImageData {
 export function framed(picture: Picture): HTMLCanvasElement {
   const [width, height] = size(picture), scale = Math.min(1, 480 / Math.max(width, height)), look = sheet(width * scale, height * scale);
   look.draw.drawImage(picture, 0, 0, look.canvas.width, look.canvas.height);
-  const seen = look.draw.getImageData(0, 0, look.canvas.width, look.canvas.height), found = plain(seen), curve = found ? null : backdrop(seen);
-  if (curve) { const white = whitened(picture, curve); if (plain(sample(white))) return framed(white); }
+  const seen = look.draw.getImageData(0, 0, look.canvas.width, look.canvas.height), found = plain(seen), curve = found?.colour === WHITE ? null : backdrop(seen);
+  if (curve) { const white = whitened(picture, curve); if (plain(sample(white))?.colour === WHITE) return framed(white); }
   if (found) {
     const by = width / look.canvas.width, wide = (found.right - found.left) * by, tall = (found.bottom - found.top) * by;
     const across = Math.max(wide * 1.14, tall * 1.18 * WIDE), out = Math.min(1600, Math.max(across, 800)), grow = out / across, made = sheet(out, out / WIDE, found.colour);

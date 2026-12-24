@@ -10,7 +10,7 @@
  * Bump `SCHEMA_VERSION` whenever STATEMENTS or the column lists below change.
  */
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 const bootstrapped = new WeakSet<D1Database>();
 
@@ -341,6 +341,8 @@ export async function ensureRelationalSchema(db: D1Database): Promise<void> {
     // Choices, versions and extras (src/lib/store-choices.ts StoreOptions). NULL = none.
     ["options_json", "TEXT"],
   ]);
+  // 1 = the words on the hero stand on the right side of the photo.
+  await ensureColumns(db, "store_settings", [["hero_right", "INTEGER NOT NULL DEFAULT 0"]]);
   await ensureColumns(db, "cn_orders", [
     ["cancelled_at", "TEXT"],
     ["cancel_reason", "TEXT NOT NULL DEFAULT ''"],

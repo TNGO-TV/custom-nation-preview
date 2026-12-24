@@ -106,7 +106,7 @@ function move<T>(list: readonly T[], from: number, to: number): T[] {
  */
 export function StoreTab({ setNotice, setError }: { setNotice: (value: string) => void; setError: (value: string) => void }) {
   const [products, setProducts] = useState<StoreProduct[]>([]);
-  const [settings, setSettings] = useState<StoreSettings>({ heroImage: "", heroAlt: "", intro: STORE_DEFAULT_INTRO });
+  const [settings, setSettings] = useState<StoreSettings>({ heroImage: "", heroAlt: "", heroRight: false, intro: STORE_DEFAULT_INTRO });
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shelf, setShelf] = useState<string>("");
@@ -574,13 +574,14 @@ function ProductEditor({
           ))}
           {draft.images.length < STORE_LIMITS.images ? (
             <PhotoUploadButton
+              fit
               label="Upload a photo"
               onUploaded={(url) => {
                 if (isSafeStoreImage(url)) set({ images: [...draft.images, { src: url, alt: "" }] });
               }}
             />
           ) : null}
-          <span className="field-help">Product shots on a white background. They sit on full white panels in the store.</span>
+          <span className="field-help">Use a photo that shows the whole product, best on a plain background. We place it in a 16:9 frame without cutting anything off.</span>
         </fieldset>
 
         {error ? (
@@ -612,8 +613,8 @@ function ProductEditor({
 }
 
 function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSettings; busy: boolean; onSave: (next: Omit<StoreSettings, "updatedAt" | "updatedBy">) => void }) {
-  const [form, setForm] = useState({ heroImage: settings.heroImage, heroAlt: settings.heroAlt, intro: settings.intro });
-  useEffect(() => setForm({ heroImage: settings.heroImage, heroAlt: settings.heroAlt, intro: settings.intro }), [settings]);
+  const [form, setForm] = useState({ heroImage: settings.heroImage, heroAlt: settings.heroAlt, heroRight: settings.heroRight, intro: settings.intro });
+  useEffect(() => setForm({ heroImage: settings.heroImage, heroAlt: settings.heroAlt, heroRight: settings.heroRight, intro: settings.intro }), [settings]);
   return (
     <section className="settings-panel" aria-labelledby="store-ops-settings">
       <div className="eyebrow">STORE LANDING</div>
@@ -642,14 +643,24 @@ function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSetting
             </span>
           )}
           <span className="form-actions" style={{ marginTop: 8 }}>
-            <PhotoUploadButton wide label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url) => setForm({ ...form, heroImage: url })} />
+            <PhotoUploadButton wide label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url, right) => setForm({ ...form, heroImage: url, heroRight: right })} />
             {form.heroImage ? (
-              <button className="text-link" type="button" onClick={() => setForm({ ...form, heroImage: "", heroAlt: "" })}>
+              <button className="text-link" type="button" onClick={() => setForm({ ...form, heroImage: "", heroAlt: "", heroRight: false })}>
                 Remove
               </button>
             ) : null}
           </span>
         </div>
+        {form.heroImage ? (
+          <label className="field full">
+            Where the words stand
+            <select value={form.heroRight ? "right" : "left"} onChange={(event) => setForm({ ...form, heroRight: event.target.value === "right" })}>
+              <option value="left">On the left of the photo</option>
+              <option value="right">On the right of the photo</option>
+            </select>
+            <span className="field-help">We pick the calmer side when you upload a photo. Choose the side where the words cover nothing.</span>
+          </label>
+        ) : null}
         <label className="field full">
           Hero alt text
           <input value={form.heroAlt} maxLength={STORE_LIMITS.alt} onChange={(event) => setForm({ ...form, heroAlt: event.target.value })} placeholder="What the photo shows" />

@@ -207,10 +207,10 @@ describe("staff CRUD", () => {
   it("saves the store hero (same-site, with alt text) and intro", async () => {
     assert.equal((await admin({ action: "settings", heroImage: "https://evil.example/h.jpg", heroAlt: "x", intro: "" })).status, 400);
     assert.equal((await admin({ action: "settings", heroImage: PHOTO, heroAlt: "", intro: "" })).body.field, "heroAlt");
-    const saved = await admin({ action: "settings", heroImage: PHOTO, heroAlt: "Shooter on a ridge", intro: "Our shelves." });
+    const saved = await admin({ action: "settings", heroImage: PHOTO, heroAlt: "Shooter on a ridge", heroRight: true, intro: "Our shelves." });
     assert.equal(saved.status, 200);
     const read = await call("/api/store/products", get("/api/store/products"), { staff: STAFF });
-    assert.deepEqual([read.body.settings.heroImage, read.body.settings.heroAlt, read.body.settings.intro], [PHOTO, "Shooter on a ridge", "Our shelves."]);
+    assert.deepEqual([read.body.settings.heroImage, read.body.settings.heroAlt, read.body.settings.heroRight, read.body.settings.intro], [PHOTO, "Shooter on a ridge", true, "Our shelves."]);
   });
   it("drops stored photos that no longer pass the same-site rule", async () => {
     const created = (await admin({ action: "create", product: valid({ active: true }) })).body.product;

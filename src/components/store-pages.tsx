@@ -42,7 +42,7 @@ function activeFilterCount(state: StoreFilterState, lockedShelf?: string) {
 function StoreHero({ settings }: { settings: StoreSettings }) {
   const preview = useStorePreview();
   return (
-    <section className="st-hero" data-photo={Boolean(settings.heroImage)} aria-labelledby="st-hero-heading">
+    <section className="st-hero" data-photo={Boolean(settings.heroImage)} data-side={settings.heroRight ? "right" : "left"} aria-labelledby="st-hero-heading">
       {settings.heroImage ? <ResponsiveImg className="st-hero-photo" src={settings.heroImage} alt={settings.heroAlt} eager sizes="100vw" /> : null}
       <div className="st-hero-copy">
         <h1 id="st-hero-heading">Rifles, parts and optics</h1>

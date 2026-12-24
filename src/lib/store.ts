@@ -91,6 +91,8 @@ export function storeNeedsApproval(product: { shelf: string; needsApproval?: boo
 export type StoreSettings = {
   heroImage: string;
   heroAlt: string;
+  /** The words stand on the right side of the hero photo, where they cover nothing. */
+  heroRight: boolean;
   intro: string;
   updatedAt?: string;
   updatedBy?: string;
@@ -99,7 +101,7 @@ export type StoreSettings = {
 export const STORE_DEFAULT_INTRO =
   "Chassis, actions, barrels, rifles, optics and parts from the brands we carry. Add to cart, submit your order and pay by EFT from your invoice.";
 
-export const STORE_DEFAULT_SETTINGS: StoreSettings = { heroImage: "", heroAlt: "", intro: STORE_DEFAULT_INTRO };
+export const STORE_DEFAULT_SETTINGS: StoreSettings = { heroImage: "", heroAlt: "", heroRight: false, intro: STORE_DEFAULT_INTRO };
 
 export const STORE_LIMITS = {
   slug: 80,

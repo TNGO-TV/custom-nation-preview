@@ -411,7 +411,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
       if (landed) return landed;
     }
     {
-      const newsletter = await handleNewsletterApi(request, env.DB);
+      const newsletter = await handleNewsletterApi(request, env.DB, env as unknown as Record<string, unknown>);
       if (newsletter) return newsletter;
     }
   } catch (error) {

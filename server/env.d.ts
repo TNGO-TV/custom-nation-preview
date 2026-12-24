@@ -23,6 +23,14 @@ declare namespace Cloudflare {
     RIG_URL?: string;
     /** RIG public shop key for Custom Nation (a shop identifier, not a secret). */
     RIG_PUBLIC_KEY?: string;
+    /** Tank base URL for server-to-server Trigger CRM intake (e.g. https://tank.tervory.com). */
+    TANK_URL?: string;
+    /** Server-only bearer token for Custom Nation newsletter intake in Tank. Never log or commit. */
+    TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL?: string;
+    /** Optional generic fallback intake token env var. Never log or commit. */
+    TRIGGER_CRM_INTAKE_TOKEN?: string;
+    /** Optional Tank intake form_id override (defaults to customnation-newsletter). */
+    TRIGGER_CRM_INTAKE_FORM_ID?: string;
     // QBO_* secrets may still exist on the Worker until deleted in the dashboard.
   }
 }

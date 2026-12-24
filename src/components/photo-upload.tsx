@@ -57,7 +57,17 @@ export async function uploadPhoto(file: File): Promise<string> {
 }
 
 /** "Upload photo" button for staff forms. Calls onUploaded with the public /images/uploads/… address. */
-export function PhotoUploadButton({ label = "Upload photo", onUploaded }: { label?: string; onUploaded: (url: string) => void }) {
+/** A photo shown whole across a page has to be 16:9 already, because photos are never cropped. */
+async function requireWide(file: File) {
+  const picture = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
+  if (!picture) throw new Error("This photo could not be opened. Use a JPG, PNG or WebP picture.");
+  const { width, height } = picture;
+  picture.close();
+  if (Math.abs(width / height / (16 / 9) - 1) >= 0.02) throw new Error(`This photo is ${width} x ${height} pixels. The page shows the whole photo in 16:9, so save it as 2560 x 1440 or 1920 x 1080 first.`);
+  if (width < 1600) throw new Error(`This photo is ${width} x ${height} pixels, too small for a computer screen. Use one that is at least 1920 x 1080.`);
+}
+
+export function PhotoUploadButton({ label = "Upload photo", wide = false, onUploaded }: { label?: string; wide?: boolean; onUploaded: (url: string) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -75,6 +85,7 @@ export function PhotoUploadButton({ label = "Upload photo", onUploaded }: { labe
           setBusy(true);
           setError("");
           try {
+            if (wide) await requireWide(file);
             onUploaded(await uploadPhoto(file));
           } catch (err) {
             setError(err instanceof Error ? err.message : "Upload failed.");

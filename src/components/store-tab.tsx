@@ -621,8 +621,8 @@ function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSetting
         Hero and intro
       </h3>
       <p className="field-help">
-        The hero is a field or lifestyle shot, never a product photo, and not a photo used on any other page. Until one is set, the store shows
-        a plain dark panel.
+        The hero is a field or lifestyle shot, never a product photo, and not a photo used on any other page. Use a 16:9 photo, best at
+        2560 x 1440 pixels: the store shows all of it across the page, with the heading on top.
       </p>
       <form
         className="form-grid"
@@ -635,14 +635,14 @@ function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSetting
         <div className="field full">
           Hero photo
           {form.heroImage ? (
-            <img src={form.heroImage} alt="" style={{ width: "100%", maxHeight: 180, objectFit: "cover" }} />
+            <img src={form.heroImage} alt="" style={{ display: "block", width: "100%", height: "auto" }} />
           ) : (
             <span className="store-ops-noimage">
               <ImageIcon size={18} /> No hero photo yet
             </span>
           )}
           <span className="form-actions" style={{ marginTop: 8 }}>
-            <PhotoUploadButton label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url) => setForm({ ...form, heroImage: url })} />
+            <PhotoUploadButton wide label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url) => setForm({ ...form, heroImage: url })} />
             {form.heroImage ? (
               <button className="text-link" type="button" onClick={() => setForm({ ...form, heroImage: "", heroAlt: "" })}>
                 Remove

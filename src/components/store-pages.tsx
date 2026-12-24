@@ -43,8 +43,9 @@ function StoreHero({ settings }: { settings: StoreSettings }) {
   const preview = useStorePreview();
   return (
     <section className="st-hero" data-photo={Boolean(settings.heroImage)} aria-labelledby="st-hero-heading">
+      {settings.heroImage ? <ResponsiveImg className="st-hero-photo" src={settings.heroImage} alt={settings.heroAlt} eager sizes="100vw" /> : null}
       <div className="st-hero-copy">
-        <h1 id="st-hero-heading">Everything we carry.</h1>
+        <h1 id="st-hero-heading">Rifles, parts and optics</h1>
         <div>
           <p>{settings.intro}</p>
           <div className="st-actions">
@@ -55,10 +56,9 @@ function StoreHero({ settings }: { settings: StoreSettings }) {
               How buying works
             </a>
           </div>
-          {!settings.heroImage && preview ? <p className="st-staff-note">Only staff see this: add a field or lifestyle photo for this space in Operations → Store.</p> : null}
+          {!settings.heroImage && preview ? <p className="st-staff-note">Only staff see this: add a 16:9 field or lifestyle photo for this space in Operations → Store.</p> : null}
         </div>
       </div>
-      {settings.heroImage ? <ResponsiveImg className="st-hero-photo" src={settings.heroImage} alt={settings.heroAlt} eager sizes="(max-width: 960px) 100vw, 45vw" /> : null}
     </section>
   );
 }
@@ -103,10 +103,9 @@ function EmptyStore() {
   return (
     <section className="st-empty" aria-labelledby="st-empty-heading">
       <div className="st-empty-copy">
-        <StoreHeading id="st-empty-heading">The shelves are being filled</StoreHeading>
+        <StoreHeading id="st-empty-heading">Ask us for any part</StoreHeading>
         <p>
-          We are putting the first products on the shelves. In the meantime, search the live US catalogue on SA–USA, or ask us on WhatsApp for
-          anything you need.
+          Search the live US catalogue on SA–USA, or send us a WhatsApp with the part, brand and caliber you need.
         </p>
         <div className="st-actions">
           <Link href="/usa" className="st-btn st-btn-red">

@@ -654,7 +654,9 @@ async function routeQuoteApi(db: D1Database, request: Request, staff: StaffActor
     const relClient = await upsertClient(db, { name: quote.full_name, email: quote.email, phone: quote.phone });
     const src = String(body.source || "").includes("usa") ? "usa" : String(body.source || "").includes("hotspot") ? "hotspot" : brandTile ? "brand" : "quote";
     const lines = quoteLines(quote);
-    const title = lines[0]?.name || quote.spec_family || "Custom quote request";
+    // A store product's chosen options follow its name on the line; the list shows the name alone.
+    const named = lines[0]?.name || "";
+    const title = (quote.spec_family.startsWith("store:") ? named.split(" · ")[0] : named) || quote.spec_family || "Custom quote request";
     await db
       .prepare(
         `INSERT OR IGNORE INTO cn_orders (

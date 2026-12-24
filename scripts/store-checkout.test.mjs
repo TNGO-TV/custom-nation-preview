@@ -313,4 +313,123 @@ describe("store cart & EFT checkout (individual components)", () => {
     assert.equal(next.order.total_cents, 2000000);
     assert.equal(db.raw.prepare("SELECT status FROM cn_documents WHERE id = ?").get(invoice.id).status, "void");
   });
+
+  // ---------- options and extras (Jonathan, 23 Dec 2026) ----------
+
+  const menu = (id, name, choices, more = {}) => ({ id, group: "", name, kind: "menu", required: true, hint: "", only: {}, choices: choices.map(([choice, add_cents = 0, only = {}]) => ({ name: choice, add_cents, only })), ...more });
+  /** A chassis in two colours, each its own product, with a rail that adds R 500 and only fits the short action. */
+  async function chassis() {
+    const { db, priced } = await setup();
+    const make = async (title, priceCents, more = {}) => {
+      const product = await admin(db, { action: "create", title, slug: title.toLowerCase().replaceAll(" ", "-"), brand: "MDT", shelf: "chassis-stocks", priceCents, needsApproval: false });
+      await admin(db, { action: "update", id: product.id, product: more });
+      return product;
+    };
+    const black = await make("ACC Black", 3000000, { stockQty: 4 });
+    const blue = await make("ACC Blue", 3200000, { stockQty: 2 });
+    const main = await make("ACC Elite", 2900000);
+    const options = {
+      menus: [menu("colour", "Color", [["Black"], ["Blue"]]), menu("inlet", "Action", [["Short"], ["Long"]]), menu("rail", "Rail", [["None"], ["Full length", 50000, { inlet: ["Short"] }]])],
+      versions: [{ picks: { colour: "Black" }, productId: black.id }, { picks: { colour: "Blue" }, productId: blue.id }],
+      heading: "Complete your build",
+      extras: [priced.id],
+    };
+    await admin(db, { action: "update", id: main.id, product: { options } });
+    await admin(db, { action: "publish", id: main.id });
+    return { db, priced, black, blue, main, options };
+  }
+  const open = (db, path) => handleStoreApi(path, new Request(`https://customnation.co.za${path}`), { db, staff: null, client, hidden: false }).then((res) => res.json());
+  const choose = (db, productId, picks, more = {}) => call(db, "/api/store/cart", { action: "add", productId, picks, quantity: 1, ...more });
+
+  it("shows a product with its options and extras, and keeps its versions off the shelf", async () => {
+    const { db, blue, main, priced } = await chassis();
+    await admin(db, { action: "publish", id: blue.id });
+    const { products } = await open(db, "/api/store/products");
+    assert.ok(!products.some((product) => product.id === blue.id));
+    const listed = products.find((product) => product.id === main.id);
+    assert.deepEqual([listed.choose, listed.from, listed.priceCents], [true, true, 3000000]);
+    const { product } = await open(db, "/api/store/products/acc-elite");
+    assert.deepEqual(product.options.versions.map((version) => [version.priceCents, version.available]), [[3000000, true], [3200000, true]]);
+    assert.equal(product.options.heading, "Complete your build");
+    assert.deepEqual(product.extraProducts.map((extra) => extra.id), [priced.id]);
+    assert.doesNotMatch(JSON.stringify(product), /stockQty/);
+    assert.equal((await open(db, "/api/store/products/acc-blue")).error, "Not found.");
+  });
+
+  it("refuses a product whose options are missing, unknown or do not go together", async () => {
+    const { db, main } = await chassis();
+    for (const picks of [undefined, {}, { colour: "Blue" }, { colour: "Red", inlet: "Short", rail: "None" }, { colour: "Blue", inlet: "Long", rail: "Full length" }, { colour: "Blue", inlet: "Short", rail: "None", extra: "x" }, "Blue", { colour: 1 }]) {
+      assert.equal((await choose(db, main.id, picks)).status, 400, JSON.stringify(picks));
+    }
+    assert.equal((await open(db, "/api/store/cart")).items.length, 0);
+  });
+
+  it("carries the options through the cart, the order and the stock of the right version", async () => {
+    const { db, main, black, blue, priced } = await chassis();
+    const picks = { colour: "Blue", inlet: "Short", rail: "Full length" };
+    assert.equal((await choose(db, main.id, picks)).status, 200);
+    await choose(db, priced.id);
+    let cart = await (await choose(db, main.id, { colour: "Black", inlet: "Long", rail: "None" })).json();
+    assert.deepEqual(cart.items.map((item) => item.unitPriceCents), [3250000, 2450000, 3000000]);
+    // Changing the options of a line replaces it.
+    const [line] = cart.items;
+    cart = await (await choose(db, main.id, { ...picks, rail: "None" }, { instead: line.line })).json();
+    assert.equal(cart.items.length, 3);
+    assert.ok(!cart.items.some((item) => item.line === line.line));
+    assert.equal(cart.totalCents, 3200000 + 2450000 + 3000000);
+    assert.equal((await choose(db, main.id, picks, { quantity: 2 })).status, 400, "two lines can't sell more of one version than there is");
+    const placed = await (await checkout(db)).json();
+    assert.equal(placed.order.total_cents, 8650000);
+    assert.deepEqual([stockOf(db, blue.id), stockOf(db, black.id)], [1, 3]);
+    const titles = db.raw.prepare("SELECT title FROM cn_order_items WHERE order_id = ?").all(placed.order.id).map((row) => row.title);
+    assert.ok(titles.includes("ACC Elite (Color: Blue; Action: Short; Rail: None)"), titles.join());
+    assert.equal((await ops(db, { action: "cancel-order", orderId: placed.order.id })).status, 200);
+    assert.deepEqual([stockOf(db, blue.id), stockOf(db, black.id)], [2, 4]);
+  });
+
+  it("does not order what staff changed after it was put in the cart", async () => {
+    const { db, main, options } = await chassis();
+    await choose(db, main.id, { colour: "Blue", inlet: "Short", rail: "None" });
+    await admin(db, { action: "update", id: main.id, product: { options: { ...options, versions: [], menus: [options.menus[1]] } } });
+    assert.equal((await checkout(db)).status, 409);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM cn_orders").get().n, 0);
+  });
+
+  it("refuses options no client could work through, and keeps the options when something else is saved", async () => {
+    const { db, main, options, black } = await chassis();
+    const save = (change) => call(db, "/api/store/admin", { action: "update", id: main.id, product: { options: { ...options, ...change } } }, { staff });
+    for (const change of [
+      { menus: [menu("a", "", [["x"]])], versions: [] },
+      { menus: [menu("a", "Size", [])], versions: [] },
+      { menus: [menu("a", "Size", [["x"], ["X"]])], versions: [] },
+      { menus: [menu("a", "Size", [["x", -1]])], versions: [] },
+      { menus: [menu("a", "Size", [["x", 0, { later: ["y"] }]])], versions: [] },
+      { versions: [{ picks: { colour: "Green" }, productId: black.id }] },
+      { versions: [options.versions[0], options.versions[0]] },
+      { versions: [{ picks: { colour: "Black" }, productId: "gone" }] },
+      { extras: [main.id] },
+      { extras: ["gone"] },
+    ]) assert.equal((await save(change)).status, 400, JSON.stringify(change));
+    assert.equal((await call(db, "/api/store/admin", { action: "update", id: main.id, product: { options } })).status, 401);
+    const saved = await admin(db, { action: "update", id: main.id, product: { summary: "New text." } });
+    assert.equal(saved.options.menus.length, 3);
+    assert.equal(saved.options.versions.length, 2);
+  });
+
+  it("copies options and extras to a shelf without touching what is there, unless asked", async () => {
+    const { db, main, priced } = await chassis();
+    const other = await admin(db, { action: "create", title: "Other chassis", slug: "other-chassis", brand: "MDT", shelf: "chassis-stocks", priceCents: 1000000 });
+    const own = [menu("size", "Size", [["One"]])];
+    const kept = await admin(db, { action: "create", title: "Third chassis", slug: "third-chassis", brand: "MDT", shelf: "chassis-stocks", priceCents: 1000000, options: { menus: own } });
+    const copy = async (what, replace = false) => (await (await call(db, "/api/store/admin", { action: "copy-options", id: main.id, shelf: "chassis-stocks", what, replace }, { staff })).json()).count;
+    const options = (id) => JSON.parse(db.raw.prepare("SELECT options_json FROM store_products WHERE id = ?").get(id).options_json);
+    assert.equal(await copy("menus"), 1);
+    assert.equal(options(other.id).menus.length, 3);
+    assert.equal(options(other.id).versions.length, 0);
+    assert.equal(options(kept.id).menus[0].name, "Size");
+    assert.equal(await copy("extras"), 2);
+    assert.deepEqual(options(kept.id).extras, [priced.id]);
+    assert.equal(await copy("menus", true), 2);
+    assert.equal(options(kept.id).menus.length, 3);
+  });
 });

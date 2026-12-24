@@ -73,3 +73,17 @@ export const loadStoreDraft = createIsomorphicFn()
     const body = await viaApi(`/api/store/products/${encodeURIComponent(slug)}?preview=1`);
     return (body?.product as StoreProduct) ?? null;
   });
+
+/** One live product with its options and the products offered with it. The list of products leaves those out. */
+export const loadStoreProduct = createIsomorphicFn()
+  .server(async (slug: string): Promise<StoreProduct | null> => {
+    try {
+      const { storeProductBySlug } = await import("../../server/store-data");
+      return await storeProductBySlug(slug);
+    } catch (error) {
+      if (import.meta.env.DEV) return ((await devServerFetch(`/api/store/products/${encodeURIComponent(slug)}`))?.product as StoreProduct) ?? null;
+      console.error("[store] product unavailable", error instanceof Error ? error.message : "unknown");
+      return null;
+    }
+  })
+  .client(async (slug: string): Promise<StoreProduct | null> => ((await viaApi(`/api/store/products/${encodeURIComponent(slug)}`))?.product as StoreProduct) ?? null);

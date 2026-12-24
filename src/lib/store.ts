@@ -8,6 +8,7 @@
  */
 
 import { checkBannedCopy } from "./banned-copy.ts";
+import { lineKey, type StoreOptions, type StorePicks } from "./store-choices.ts";
 
 /** The shelves, in Jonathan's order. The ONE list every part of the store reads. */
 export const STORE_SHELVES = [
@@ -70,6 +71,14 @@ export type StoreProduct = {
   stockQty?: number | null;
   /** Staff only: true/false set on the product, null = decided by the shelf. */
   needsApproval?: boolean | null;
+  /** What the client chooses and what is offered with it. Left out of lists: there `choose` and `from` say enough. */
+  options?: StoreOptions;
+  /** In a list: it has options to choose, so it is added from its own page. */
+  choose?: boolean;
+  /** In a list: `priceCents` is the lowest price of several. */
+  from?: boolean;
+  /** On its own page: the products offered with it. */
+  extraProducts?: StoreProduct[];
 };
 
 /** Shelves whose orders the team checks (licence papers) before an invoice is raised. */
@@ -157,6 +166,11 @@ export function storePriceView(product: Pick<StoreProduct, "priceCents">): Store
 
 export function storeProductPath(product: { shelf: string; slug: string }): string {
   return `/store/${product.shelf}/${product.slug}`;
+}
+
+/** Where a client changes the options of a line in the cart. */
+export function storeChangePath(product: { id: string; shelf: string; slug: string }, picks: StorePicks): string {
+  return `${storeProductPath(product)}?${new URLSearchParams({ change: lineKey(product.id, picks) })}`;
 }
 
 export function storeShelfPath(shelf: string): string {
@@ -266,37 +280,12 @@ export function featuredProducts(products: readonly StoreProduct[]): StoreProduc
   return groupByShelf(products).flatMap((group) => group.products.filter((product) => product.featured));
 }
 
-/** The shelf view: one slider per brand (Figma 636:1362). Keeps the incoming order inside each brand. */
-export function groupByBrand(products: readonly StoreProduct[]) {
-  const groups = new Map<string, StoreProduct[]>();
-  for (const product of products) {
-    const key = product.brand || "Other";
-    groups.set(key, [...(groups.get(key) ?? []), product]);
-  }
-  return [...groups.entries()].map(([brand, items]) => ({ brand, products: items }));
-}
-
-const DAY = 24 * 60 * 60 * 1000;
-
-/** "New in <shelf>" row: added in the last 30 days. */
-export function newInLast30Days(products: readonly StoreProduct[], now = Date.now()): StoreProduct[] {
-  return products.filter((product) => {
-    const at = Date.parse(product.createdAt);
-    return Number.isFinite(at) && now - at <= 30 * DAY;
-  });
-}
-
 /** Same shelf first, then the same brand on other shelves. Never the product itself. */
 export function relatedStoreProducts(product: StoreProduct, products: readonly StoreProduct[], limit = 12): StoreProduct[] {
   const others = products.filter((item) => item.id !== product.id);
   const sameShelf = sortStoreProducts(others.filter((item) => item.shelf === product.shelf));
   const sameBrand = sortStoreProducts(others.filter((item) => item.shelf !== product.shelf && item.brand === product.brand));
   return [...sameShelf, ...sameBrand].slice(0, limit);
-}
-
-/** "BRAND · SHELF" line on cards and the buy box. */
-export function brandShelfLine(product: Pick<StoreProduct, "brand" | "shelf">): string {
-  return [product.brand, shelfLabel(product.shelf)].filter(Boolean).join(" · ");
 }
 
 /** Copy that must never appear on a store page (owner rules + banned words). */

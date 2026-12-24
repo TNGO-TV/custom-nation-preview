@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ShoppingBag, Trash2, X, CheckCircle2, ArrowRight } from "lucide-react";
+import { X } from "lucide-react";
 import { SiteFooter, SiteHeader, Link } from "@/components/site-chrome";
-import { formatStorePrice, storeProductPath, type StoreProduct } from "@/lib/store";
+import { formatStorePrice, storeChangePath, storeProductPath, type StoreProduct } from "@/lib/store";
 import { ORDER_TERMS_HEADING, ORDER_TERMS_ITEMS, ORDER_TERMS_VERSION } from "@/lib/order-terms";
 import { useClientAuth } from "@/components/client-auth";
+import type { StorePicks } from "@/lib/store-choices";
+import { ProductPhoto, StoreBar, StoreHeading } from "@/components/store-blocks";
 import "@/styles/deferred.css";
 import "@/styles/store.css";
 
-export type CartLine = { product: StoreProduct; quantity: number; lineTotalCents: number };
+export type CartLine = { /** Names the line: the same product with other options is another line. */ line: string; product: StoreProduct; picks: StorePicks; choices: [string, string][]; quantity: number; lineTotalCents: number };
 export type CartSnapshot = {
   items: CartLine[];
   totalCents: number;
@@ -107,12 +109,78 @@ export function useStoreCart() {
   return { cart, loading, reload };
 }
 
-/** Native modal Cart Drawer (accessible <dialog>, Esc + backdrop dismiss, overscroll contained). */
-export function StoreCartDrawer() {
-  const { cart } = useStoreCart();
-  const [open, setOpen] = useState(false);
+/** Changes one line of the cart; `busyId` is the line being changed. */
+function useCartEdit() {
   const [busyId, setBusyId] = useState("");
   const [err, setErr] = useState("");
+  async function updateQty(line: CartLine, quantity: number) {
+    setBusyId(line.line);
+    setErr("");
+    try {
+      await mutateStoreCart({ action: quantity <= 0 ? "remove" : "set", productId: line.product.id, picks: line.picks, quantity });
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusyId("");
+    }
+  }
+  return { busyId, err, updateQty };
+}
+
+/** What the client chose on a product. */
+function Chosen({ choices }: { choices: [string, string][] }) {
+  return choices.length ? (
+    <dl className="st-chosen">
+      {choices.map(([name, answer]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{answer}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : null;
+}
+
+/** One product in the cart, the same in the drawer and on the cart page. */
+function CartLineRow({ line, busy, onChange, onOpen }: { line: CartLine; busy: boolean; onChange: (line: CartLine, quantity: number) => Promise<void>; onOpen?: () => void }) {
+  const { product, picks, choices, quantity, lineTotalCents } = line;
+  return (
+    <li className="st-line">
+      <ProductPhoto product={product} sizes="120px" className="st-line-photo" />
+      <div>
+        <p className="st-card-meta">{product.brand}</p>
+        <Link className="st-line-name" href={storeProductPath(product)} onClick={onOpen}>
+          {product.title}
+        </Link>
+        <Chosen choices={choices} />
+        {choices.length ? (
+          <a className="st-change" href={storeChangePath(product, picks)}>
+            Change options<span className="sr-only"> of {product.title}</span>
+          </a>
+        ) : null}
+        <div className="st-line-qty">
+          <button type="button" disabled={busy || quantity <= 1} onClick={() => void onChange(line, quantity - 1)} aria-label={`One less ${product.title}`}>
+            −
+          </button>
+          <span aria-live="polite">{quantity}</span>
+          <button type="button" disabled={busy} onClick={() => void onChange(line, quantity + 1)} aria-label={`One more ${product.title}`}>
+            +
+          </button>
+          <button type="button" className="st-line-remove" disabled={busy} onClick={() => void onChange(line, 0)} aria-label={`Remove ${product.title}`}>
+            Remove
+          </button>
+        </div>
+      </div>
+      <span className="st-line-total">{formatStorePrice(lineTotalCents)}</span>
+    </li>
+  );
+}
+
+/** Native modal cart drawer (accessible <dialog>, Esc + backdrop dismiss, overscroll contained). */
+export function StoreCartDrawer() {
+  const { cart } = useStoreCart();
+  const { busyId, err, updateQty } = useCartEdit();
+  const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -128,18 +196,6 @@ export function StoreCartDrawer() {
     if (!open && el.open) el.close();
   }, [open]);
 
-  async function updateQty(productId: string, quantity: number) {
-    setBusyId(productId);
-    setErr("");
-    try {
-      await mutateStoreCart({ action: quantity <= 0 ? "remove" : "set", productId, quantity });
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusyId("");
-    }
-  }
-
   return (
     <>
       <button
@@ -148,8 +204,7 @@ export function StoreCartDrawer() {
         onClick={() => setOpen(true)}
         aria-label={`Open cart (${cart.itemCount} items)`}
       >
-        <ShoppingBag size={16} aria-hidden="true" />
-        <span>Cart</span>
+        Cart
         {cart.itemCount > 0 ? <span className="st-cart-badge">{cart.itemCount}</span> : null}
       </button>
 
@@ -161,9 +216,7 @@ export function StoreCartDrawer() {
       >
         <div className="st-cart-panel">
           <div className="st-cart-head">
-            <h1 id="st-cart-title">
-              <span className="st-pipe" aria-hidden="true">|</span> Your Cart ({cart.itemCount})
-            </h1>
+            <StoreHeading id="st-cart-title">Your cart</StoreHeading>
             <button type="button" className="st-icon-btn" onClick={() => setOpen(false)} aria-label="Close cart">
               <X size={18} />
             </button>
@@ -172,28 +225,12 @@ export function StoreCartDrawer() {
           {cart.items.length === 0 ? (
             <div className="st-cart-empty">
               <p>Your cart is empty.</p>
-              <p className="st-cart-sub">Add individual components from any shelf, then submit your order for an EFT invoice.</p>
+              <p className="st-cart-sub">Add what you want from any shelf, then submit your order.</p>
             </div>
           ) : (
             <ul className="st-cart-list">
-              {cart.items.map(({ product, quantity, lineTotalCents }) => (
-                <li key={product.id} className="st-cart-row">
-                  <div className="st-cart-row-info">
-                    <Link href={storeProductPath(product)} onClick={() => setOpen(false)}>
-                      <strong>{product.title}</strong>
-                    </Link>
-                    <span className="st-cart-meta">{product.brand}</span>
-                    <span className="st-cart-price">{formatStorePrice(lineTotalCents)}</span>
-                  </div>
-                  <div className="st-cart-row-qty">
-                    <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity - 1)} aria-label={`Decrease quantity for ${product.title}`}>−</button>
-                    <span>{quantity}</span>
-                    <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity + 1)} aria-label={`Increase quantity for ${product.title}`}>+</button>
-                    <button type="button" className="st-cart-remove" disabled={busyId === product.id} onClick={() => void updateQty(product.id, 0)} aria-label={`Remove ${product.title}`}>
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </li>
+              {cart.items.map((line) => (
+                <CartLineRow key={line.line} line={line} busy={busyId === line.line} onChange={updateQty} onOpen={() => setOpen(false)} />
               ))}
             </ul>
           )}
@@ -202,14 +239,14 @@ export function StoreCartDrawer() {
               <span>Order total</span>
               <strong>{formatStorePrice(cart.totalCents)}</strong>
             </div>
-            <p className="st-cart-note">Pay by EFT from your invoice once confirmed.</p>
+            <p className="st-cart-note">You pay by EFT from your invoice, after you confirm the order.</p>
             <div className="st-cart-actions">
               <Link href="/store/cart" className="st-btn st-btn-outline" onClick={() => setOpen(false)}>
                 View cart
               </Link>
               {cart.items.length > 0 ? (
                 <Link href="/store/checkout" className="st-btn st-btn-red" onClick={() => setOpen(false)}>
-                  Confirm order <ArrowRight size={15} />
+                  Order
                 </Link>
               ) : null}
             </div>
@@ -259,28 +296,15 @@ export function OrderTermsBox({
 
 export function StoreCartPageView() {
   const { cart, loading } = useStoreCart();
-  const [busyId, setBusyId] = useState("");
-  const [err, setErr] = useState("");
-
-  async function updateQty(productId: string, quantity: number) {
-    setBusyId(productId);
-    setErr("");
-    try {
-      await mutateStoreCart({ action: quantity <= 0 ? "remove" : "set", productId, quantity });
-    } catch (e) {
-      setErr((e as Error).message);
-    } finally {
-      setBusyId("");
-    }
-  }
+  const { busyId, err, updateQty } = useCartEdit();
 
   return (
     <>
       <SiteHeader />
-      <main id="main" className="hb-page st-page st-checkout-page">
+      <main id="main" className="hb-page st-page">
+        <StoreBar shelves={[]} cart={<Link href="/store" className="st-btn st-btn-outline">Back to the store</Link>} />
         <div className="st-wrap">
-          <p className="st-eyebrow"><span className="st-pipe">|</span> CUSTOM NATION STORE</p>
-          <h1 className="st-page-h1">Your Cart</h1>
+          <StoreHeading as="h1">Your cart</StoreHeading>
           {err ? <div className="st-cart-err" role="alert">{err}</div> : null}
           {cart.unavailable?.length ? (
             <div className="st-cart-err" role="alert">{cart.unavailable.join(", ")} can no longer be ordered, so it isn’t in your cart.</div>
@@ -290,31 +314,17 @@ export function StoreCartPageView() {
           ) : cart.items.length === 0 ? (
             <div className="st-empty-card">
               <p>Your cart is empty.</p>
-              <Link href="/store" className="st-btn st-btn-red">Browse components</Link>
+              <Link href="/store" className="st-btn st-btn-red">Browse the shelves</Link>
             </div>
           ) : (
             <div className="st-checkout-grid">
-              <div className="st-checkout-items">
-                {cart.items.map(({ product, quantity, lineTotalCents }) => (
-                  <article key={product.id} className="st-cart-page-row">
-                    <div>
-                      <p className="st-cart-meta">{product.brand}</p>
-                      <h2><Link href={storeProductPath(product)}>{product.title}</Link></h2>
-                      <p className="st-cart-price">{formatStorePrice(lineTotalCents)}</p>
-                    </div>
-                    <div className="st-cart-row-qty">
-                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity - 1)} aria-label={`Decrease quantity for ${product.title}`}>−</button>
-                      <span>{quantity}</span>
-                      <button type="button" disabled={busyId === product.id} onClick={() => void updateQty(product.id, quantity + 1)} aria-label={`Increase quantity for ${product.title}`}>+</button>
-                      <button type="button" className="st-cart-remove" disabled={busyId === product.id} onClick={() => void updateQty(product.id, 0)} aria-label="Remove">
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  </article>
+              <ul className="st-checkout-items">
+                {cart.items.map((line) => (
+                  <CartLineRow key={line.line} line={line} busy={busyId === line.line} onChange={updateQty} />
                 ))}
-              </div>
+              </ul>
               <aside className="st-checkout-summary">
-                <h2>Order summary</h2>
+                <h2>Your order</h2>
                 <div className="st-cart-total">
                   <span>Total</span>
                   <strong>{formatStorePrice(cart.totalCents)}</strong>
@@ -322,8 +332,8 @@ export function StoreCartPageView() {
                 <p className="st-cart-note">
                   {cart.needsApproval ? "We check this order first, then email your EFT invoice." : "You get your EFT invoice as soon as you confirm the order."}
                 </p>
-                <Link href="/store/checkout" className="st-btn st-btn-red" style={{ width: "100%", justifyContent: "center" }}>
-                  Proceed to confirmation <ArrowRight size={15} />
+                <Link href="/store/checkout" className="st-btn st-btn-red">
+                  Order
                 </Link>
               </aside>
             </div>
@@ -397,41 +407,40 @@ export function StoreCheckoutPageView() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="hb-page st-page st-checkout-page">
+      <main id="main" className="hb-page st-page">
+        <StoreBar shelves={[]} cart={<Link href="/store" className="st-btn st-btn-outline">Back to the store</Link>} />
         <div className="st-wrap">
           {confirmed ? (
             <section className="st-confirm-card">
-              <div className="st-confirm-head">
-                <CheckCircle2 size={28} color="#ad322c" />
-                <div>
-                  <p className="st-eyebrow"><span className="st-pipe">|</span> ORDER CONFIRMED</p>
-                  <h1 className="st-page-h1" ref={confirmHeading} tabIndex={-1}>
-                    {confirmed.invoice ? `EFT Invoice ${String(confirmed.invoice.number)}` : `Order ${String(confirmed.order.reference)}`}
-                  </h1>
-                </div>
-              </div>
+              <h1 className="st-heading" ref={confirmHeading} tabIndex={-1}>
+                <span className="st-pipe" aria-hidden="true">
+                  |
+                </span>{" "}
+                {confirmed.invoice ? "Order confirmed" : "We have your order"}
+              </h1>
               {confirmed.invoice ? (
                 <p>
-                  Your order <strong>{String(confirmed.order.reference)}</strong> has been logged. Your EFT invoice is in your client portal, and we’ve
-                  emailed you a copy from <strong>sales@customnation.co.za</strong>.
+                  Your EFT invoice <strong>{String(confirmed.invoice.number)}</strong> is in your client space, and we’ve emailed you a copy from{" "}
+                  <strong>sales@customnation.co.za</strong>.
                 </p>
               ) : (
                 <p>
-                  We check this order first, then email your EFT invoice from <strong>sales@customnation.co.za</strong>. Please don’t pay anything yet.
+                  We check order <strong>{String(confirmed.order.reference)}</strong> first, then email your EFT invoice from <strong>sales@customnation.co.za</strong>. Please don’t pay
+                  anything yet.
                 </p>
               )}
-              <div className="st-cart-total" style={{ marginBlock: 20 }}>
-                <span>{confirmed.invoice ? "Invoice Total" : "Order Total"}</span>
+              <div className="st-cart-total">
+                <span>Total</span>
                 <strong>{formatStorePrice(Number(confirmed.order.total_cents || 0))}</strong>
               </div>
               {!confirmed.invoice ? null : confirmed.eft && confirmed.eft.accountNumber ? (
                 <div className="st-eft-box">
-                  <h2>EFT Banking Details</h2>
+                  <h2>Pay by EFT</h2>
                   <dl>
                     <div><dt>Bank</dt><dd>{String(confirmed.eft.bankName || "")}</dd></div>
-                    <div><dt>Account Name</dt><dd>{String(confirmed.eft.accountName || "")}</dd></div>
-                    <div><dt>Account Number</dt><dd>{String(confirmed.eft.accountNumber || "")}</dd></div>
-                    <div><dt>Branch Code</dt><dd>{String(confirmed.eft.branchCode || "")}</dd></div>
+                    <div><dt>Account name</dt><dd>{String(confirmed.eft.accountName || "")}</dd></div>
+                    <div><dt>Account number</dt><dd>{String(confirmed.eft.accountNumber || "")}</dd></div>
+                    <div><dt>Branch code</dt><dd>{String(confirmed.eft.branchCode || "")}</dd></div>
                     <div><dt>Reference</dt><dd><strong>{String(confirmed.invoice?.number || confirmed.order.reference)}</strong></dd></div>
                   </dl>
                 </div>
@@ -441,8 +450,8 @@ export function StoreCheckoutPageView() {
                   <strong>{String(confirmed.invoice.number)}</strong> as your reference.
                 </p>
               )}
-              <div className="st-cart-actions" style={{ marginTop: 24 }}>
-                <Link href="/account" className="st-btn st-btn-red">Open client portal</Link>
+              <div className="st-cart-actions">
+                <Link href="/account" className="st-btn st-btn-red">Open your client space</Link>
                 <Link href="/store" className="st-btn st-btn-outline">Back to store</Link>
               </div>
             </section>
@@ -451,13 +460,12 @@ export function StoreCheckoutPageView() {
           ) : cart.items.length === 0 ? (
             <div className="st-empty-card">
               <p>Your cart is empty.</p>
-              <Link href="/store" className="st-btn st-btn-red">Browse components</Link>
+              <Link href="/store" className="st-btn st-btn-red">Browse the shelves</Link>
             </div>
           ) : (
             <form onSubmit={submitOrder} className="st-checkout-grid">
               <div>
-                <p className="st-eyebrow"><span className="st-pipe">|</span> ORDER CONFIRMATION</p>
-                <h1 className="st-page-h1">Confirm your order</h1>
+                <StoreHeading as="h1">Confirm your order</StoreHeading>
                 {cart.unavailable?.length ? (
                   <div className="st-cart-err" role="alert">{cart.unavailable.join(", ")} can no longer be ordered, so it isn’t in this order.</div>
                 ) : null}
@@ -465,7 +473,7 @@ export function StoreCheckoutPageView() {
 
                 {!auth.user ? (
                   <div className="st-signin-prompt">
-                    <p>Sign in with your email &amp; WhatsApp code to confirm your order and receive your EFT invoice in your client portal.</p>
+                    <p>Sign in with your email &amp; WhatsApp code to confirm your order and receive your EFT invoice in your client space.</p>
                     <button type="button" className="st-btn st-btn-red" onClick={() => auth.openAuth({ returnTo: "/store/checkout" })}>
                       Sign in to continue
                     </button>
@@ -475,7 +483,7 @@ export function StoreCheckoutPageView() {
                 )}
 
                 <label className="st-field">
-                  <span>Order notes (optional — calibre, action footprint, preferred partner dealer)</span>
+                  <span>Order notes, such as calibre, action footprint or your dealer (optional)</span>
                   <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={2000} />
                 </label>
 
@@ -483,11 +491,14 @@ export function StoreCheckoutPageView() {
               </div>
 
               <aside className="st-checkout-summary">
-                <h2>Components ({cart.itemCount})</h2>
+                <h2>Your order</h2>
                 <ul className="st-summary-list">
-                  {cart.items.map(({ product, quantity, lineTotalCents }) => (
-                    <li key={product.id}>
-                      <span>{quantity} × {product.title}</span>
+                  {cart.items.map(({ line, product, choices, quantity, lineTotalCents }) => (
+                    <li key={line}>
+                      <span>
+                        {quantity} × {product.title}
+                        <Chosen choices={choices} />
+                      </span>
                       <strong>{formatStorePrice(lineTotalCents)}</strong>
                     </li>
                   ))}
@@ -502,7 +513,6 @@ export function StoreCheckoutPageView() {
                 <button
                   type="submit"
                   className="st-btn st-btn-red"
-                  style={{ width: "100%", justifyContent: "center", marginTop: 16 }}
                   disabled={busy || !termsAccepted}
                 >
                   {busy ? "Placing your order…" : cart.needsApproval ? "Place order" : "Confirm order & get EFT invoice"}

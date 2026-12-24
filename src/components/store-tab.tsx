@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Image as ImageIcon, ShoppingBag } from "lucide-react";
 import { PhotoUploadButton } from "@/components/photo-upload";
+import { StoreOptionsEditor } from "@/components/store-options-editor";
+import { NO_OPTIONS, type StoreOptions } from "@/lib/store-choices";
 import {
   formatStorePrice,
   isSafeStoreImage,
@@ -36,6 +38,7 @@ type Draft = {
   featured: boolean;
   stock: string;
   approval: "" | "yes" | "no";
+  options: StoreOptions;
 };
 
 const EMPTY_DRAFT: Draft = {
@@ -53,6 +56,7 @@ const EMPTY_DRAFT: Draft = {
   featured: false,
   stock: "",
   approval: "",
+  options: NO_OPTIONS,
 };
 
 async function storeRequest(body?: Record<string, unknown>) {
@@ -83,6 +87,7 @@ function draftOf(product: StoreProduct): Draft {
     featured: product.featured,
     stock: product.stockQty === null || product.stockQty === undefined ? "" : String(product.stockQty),
     approval: typeof product.needsApproval === "boolean" ? (product.needsApproval ? "yes" : "no") : "",
+    options: product.options ?? NO_OPTIONS,
   };
 }
 
@@ -181,6 +186,7 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
       featured: draft.featured,
       stockQty: draft.stock.trim(),
       needsApproval: draft.approval === "" ? null : draft.approval === "yes",
+      options: draft.options,
       ...(publish === undefined ? {} : { active: publish }),
     };
     const result = draft.id
@@ -201,6 +207,9 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
   }, [products]);
 
   const editing = draft ? products.find((product) => product.id === draft.id) : undefined;
+  /** Where each version is sold from: it has no place of its own on a shelf. */
+  const versionOf = useMemo(() => new Map(products.flatMap((product) => (product.options?.versions ?? []).filter((version) => version.productId !== product.id).map((version) => [version.productId, product.title] as const))), [products]);
+  const saved = editing && draft ? JSON.stringify(editing.options ?? NO_OPTIONS) === JSON.stringify(draft.options) : false;
   const canReorder = Boolean(shelf) && !query.trim();
 
   return (
@@ -277,6 +286,9 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
                     <small>
                       {product.brand} · {shelfLabel(product.shelf)} · {price.kind === "price" ? price.text : "Get Quote"}
                       {typeof product.stockQty === "number" ? ` · ${product.stockQty} to sell` : ""}
+                      {product.options?.menus.length ? ` · ${product.options.menus.length} to choose` : ""}
+                      {product.options?.extras.length ? ` · ${product.options.extras.length} offered with it` : ""}
+                      {versionOf.has(product.id) ? ` · sold as a version of ${versionOf.get(product.id)}` : ""}
                     </small>
                   </span>
                   {product.featured ? <span className="badge">Featured</span> : null}
@@ -343,6 +355,8 @@ export function StoreTab({ setNotice, setError }: { setNotice: (value: string) =
               busy={busy}
               error={fieldError}
               live={Boolean(editing?.active)}
+              products={products}
+              onCopy={saved ? (what, target, replace) => void run({ action: "copy-options", id: draft.id, what, shelf: target, replace }, "Copied to the other products on that shelf.") : undefined}
               onSave={(publish) => void save(publish)}
               onDelete={async () => {
                 if (!draft.id) {
@@ -369,6 +383,8 @@ function ProductEditor({
   busy,
   error,
   live,
+  products,
+  onCopy,
   onSave,
   onDelete,
   onClose,
@@ -378,6 +394,8 @@ function ProductEditor({
   busy: boolean;
   error: string;
   live: boolean;
+  products: StoreProduct[];
+  onCopy?: (what: "menus" | "extras", shelf: string, replace: boolean) => void;
   onSave: (publish?: boolean) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -523,6 +541,8 @@ function ProductEditor({
           <span className="field-help">Brand and shelf are shown automatically. Only enter specs you have from the maker’s sheet.</span>
         </fieldset>
 
+        <StoreOptionsEditor options={draft.options} onChange={(options) => set({ options })} products={products} ownId={draft.id} busy={busy} onCopy={onCopy} />
+
         <fieldset className="field full store-ops-fieldset">
           <legend>Photos (first one is the card photo)</legend>
           {draft.images.map((image, index) => (
@@ -601,8 +621,8 @@ function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSetting
         Hero and intro
       </h3>
       <p className="field-help">
-        The hero is a field or lifestyle shot, never a product photo, and not a photo used on any other page. Until one is set, the store shows
-        a plain dark panel.
+        The hero is a field or lifestyle shot, never a product photo, and not a photo used on any other page. Use a 16:9 photo, best at
+        2560 x 1440 pixels: the store shows all of it across the page, with the heading on top.
       </p>
       <form
         className="form-grid"
@@ -615,14 +635,14 @@ function StoreSettingsPanel({ settings, busy, onSave }: { settings: StoreSetting
         <div className="field full">
           Hero photo
           {form.heroImage ? (
-            <img src={form.heroImage} alt="" style={{ width: "100%", maxHeight: 180, objectFit: "cover" }} />
+            <img src={form.heroImage} alt="" style={{ display: "block", width: "100%", height: "auto" }} />
           ) : (
             <span className="store-ops-noimage">
               <ImageIcon size={18} /> No hero photo yet
             </span>
           )}
           <span className="form-actions" style={{ marginTop: 8 }}>
-            <PhotoUploadButton label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url) => setForm({ ...form, heroImage: url })} />
+            <PhotoUploadButton wide label={form.heroImage ? "Replace hero photo" : "Upload hero photo"} onUploaded={(url) => setForm({ ...form, heroImage: url })} />
             {form.heroImage ? (
               <button className="text-link" type="button" onClick={() => setForm({ ...form, heroImage: "", heroAlt: "" })}>
                 Remove

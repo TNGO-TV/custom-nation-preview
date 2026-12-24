@@ -5,7 +5,7 @@
  *   GET  /api/store/products/<slug>   one active product (?preview=1 lets staff open a draft)
  *   GET  /api/store/admin             staff: every product, drafts included, + settings
  *   POST /api/store/admin             staff: { action: create | update | publish | unpublish | delete
- *                                             | reorder | attach-image | settings, ... }
+ *                                             | reorder | attach-image | copy-options | settings, ... }
  *
  * While /store is in STAFF_PREVIEW_ONLY the public reads answer 404 to anyone without a staff
  * session, exactly like the pages. Staff writes are also origin-checked by scripts/staff-access.mjs.
@@ -14,6 +14,23 @@
  */
 import { isStaffPreviewOnlyPath } from "../src/lib/coming-soon-gate";
 import { ORDER_TERMS_VERSION } from "../src/lib/order-terms";
+import {
+  answerFor,
+  cleanPicks,
+  decidingMenus,
+  described,
+  leastAdd,
+  lineKey,
+  menusProblem,
+  NO_OPTIONS,
+  OPTION_LIMITS,
+  picksKey,
+  versionFor,
+  type StoreMenu,
+  type StoreOnly,
+  type StoreOptions,
+  type StorePicks,
+} from "../src/lib/store-choices";
 import { createOrderRecord, readOperationsSettings } from "./operations-store";
 import {
   bannedStoreCopy,
@@ -49,7 +66,7 @@ export type StoreApiContext = {
   onOrderCreated?: (payload: { order: Record<string, unknown>; invoice: Record<string, unknown> | null; eft: Record<string, unknown> | null }) => Promise<void>;
 };
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 256 * 1024;
 
 const json = (status: number, body: unknown) =>
   Response.json(body, {
@@ -91,6 +108,7 @@ type ProductRow = {
   archived_at?: string | null;
   stock_qty?: number | null;
   needs_approval?: number | null;
+  options_json?: string | null;
 };
 
 type SettingsRow = { hero_image: string; hero_alt: string; intro: string; updated_at: string; updated_by: string };
@@ -134,9 +152,80 @@ export function productFromRow(row: ProductRow, withAudit = false): StoreProduct
           updatedBy: row.updated_by,
           stockQty: row.stock_qty ?? null,
           needsApproval: row.needs_approval === null || row.needs_approval === undefined ? null : Number(row.needs_approval) === 1,
+          options: storedOptions(row),
         }
       : {}),
   };
+}
+
+function storedOptions(row: ProductRow): StoreOptions {
+  if (!row.options_json) return NO_OPTIONS;
+  try {
+    return { ...NO_OPTIONS, ...(JSON.parse(row.options_json) as Partial<StoreOptions>) };
+  } catch {
+    return NO_OPTIONS;
+  }
+}
+
+const hasStock = (row: ProductRow) => row.stock_qty === null || row.stock_qty === undefined || Number(row.stock_qty) > 0;
+
+/** The options as a shopper gets them: each version with its own price and photos, never a stock figure. */
+function shopperOptions(row: ProductRow, find: (id: string) => ProductRow | null | undefined): StoreOptions {
+  const options = storedOptions(row);
+  const priced = row.price_cents !== null && row.price_cents !== undefined;
+  return {
+    ...options,
+    versions: options.versions.map(({ picks, productId }) => {
+      const version = find(productId);
+      const usable = Boolean(version && !version.archived_at && (!priced || typeof version.price_cents === "number"));
+      const shown = version && usable ? productFromRow(version) : null;
+      return { picks, productId, sku: shown?.slug ?? "", priceCents: shown?.priceCents ?? null, images: shown?.images ?? [], available: Boolean(version && usable && hasStock(version)) };
+    }),
+  };
+}
+
+/** Products sold as a version of another product have no place of their own on a shelf. */
+function versionIds(rows: readonly ProductRow[]): Set<string> {
+  return new Set(rows.filter((row) => Number(row.active) === 1 && !row.archived_at).flatMap((row) => storedOptions(row).versions.map((version) => version.productId).filter((id) => id !== row.id)));
+}
+
+/** A product in a list: its lowest price, and whether there is something to choose first. */
+function listedProduct(row: ProductRow, find: (id: string) => ProductRow | null | undefined): StoreProduct {
+  const product = productFromRow(row);
+  const options = shopperOptions(row, find);
+  if (!options.menus.length) return product;
+  const base = product.priceCents;
+  const prices = base === null ? [] : decidingMenus(options).length
+    ? options.versions.flatMap((version) => (typeof version.priceCents === "number" ? [version.priceCents + (leastAdd(options.menus, version.picks) ?? 0)] : []))
+    : [base + (leastAdd(options.menus) ?? 0)];
+  return {
+    ...product,
+    choose: true,
+    priceCents: prices.length ? Math.min(...prices) : base,
+    from: base !== null && (new Set(prices).size > 1 || options.menus.some((menu) => menu.choices.some((choice) => choice.add_cents > 0))),
+  };
+}
+
+/** One product as its page shows it, with the products offered beside it. */
+export async function storeProductPage(db: D1Database, slug: string, preview = false): Promise<StoreProduct | null> {
+  let rows: ProductRow[];
+  try {
+    rows = ((await db.prepare("SELECT * FROM store_products").all<ProductRow>()).results || []).filter((row) => !row.archived_at);
+  } catch (error) {
+    if (missingTable(error)) return null;
+    throw error;
+  }
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const find = (id: string) => byId.get(id);
+  const versions = versionIds(rows);
+  const row = rows.find((item) => item.slug === slug);
+  if (!row || (!preview && (!sellable(row) || versions.has(row.id)))) return null;
+  const full = (item: ProductRow): StoreProduct => ({ ...productFromRow(item), options: shopperOptions(item, find) });
+  const extraProducts = storedOptions(row).extras.flatMap((id) => {
+    const extra = find(id);
+    return extra && sellable(extra) && !versions.has(id) ? [full(extra)] : [];
+  });
+  return { ...full(row), extraProducts };
 }
 
 function missingTable(error: unknown) {
@@ -145,14 +234,14 @@ function missingTable(error: unknown) {
 
 export async function listStoreProducts(db: D1Database, { includeDrafts = false, includeArchived = false } = {}): Promise<StoreProduct[]> {
   try {
-    const sql = includeDrafts
-      ? "SELECT * FROM store_products ORDER BY shelf, sort, created_at DESC"
-      : "SELECT * FROM store_products WHERE active = 1 ORDER BY shelf, sort, created_at DESC";
-    const rows = await db.prepare(sql).all<ProductRow>();
+    // Drafts are read for the public list too: a version can be a draft that is only sold through its own product.
+    const all = (await db.prepare("SELECT * FROM store_products ORDER BY shelf, sort, created_at DESC").all<ProductRow>()).results || [];
+    const byId = new Map(all.map((row) => [row.id, row]));
+    const versions = includeDrafts ? new Set<string>() : versionIds(all);
     // A row left on a shelf that no longer exists stays in D1 (staff see it) but never reaches the public pages.
-    return (rows.results || [])
-      .filter((row) => (includeArchived || !row.archived_at) && (includeDrafts || isStoreShelf(row.shelf)))
-      .map((row) => productFromRow(row, includeDrafts))
+    return all
+      .filter((row) => (includeArchived || !row.archived_at) && (includeDrafts || (Number(row.active) === 1 && isStoreShelf(row.shelf) && !versions.has(row.id))))
+      .map((row) => (includeDrafts ? productFromRow(row, true) : listedProduct(row, (id) => byId.get(id))))
       .sort(byFeatured);
   } catch (error) {
     if (missingTable(error)) return [];
@@ -267,6 +356,101 @@ function image(item: unknown, index = 0): StoreImage {
   return { src: row.src, alt: text(row.alt, "images", `Photo ${index + 1} alt text`, STORE_LIMITS.alt) };
 }
 
+const MENU_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+function optionRule(value: unknown): StoreOnly {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .slice(0, OPTION_LIMITS.menus)
+      .map(([menu, names]) => [menu, Array.isArray(names) ? names.slice(0, OPTION_LIMITS.choices).map((name) => text(name, "options", "An option", OPTION_LIMITS.answer)) : []]),
+  );
+}
+
+/** What the client chooses, the products behind it, and the extras. The products themselves are looked up in checkedOptions. */
+function productOptions(value: unknown): StoreOptions {
+  if (value === undefined || value === null) return NO_OPTIONS;
+  const list = (item: unknown, max: number, what: string): Record<string, unknown>[] => {
+    if (item === undefined || item === null) return [];
+    if (!Array.isArray(item)) throw new StoreInputError(`${what} must be a list.`, "options");
+    if (item.length > max) throw new StoreInputError(`Up to ${max} ${what.toLowerCase()}.`, "options");
+    return item.map((row) => (row && typeof row === "object" ? (row as Record<string, unknown>) : {}));
+  };
+  const body = value as Record<string, unknown>;
+  const words = (raw: unknown, label: string, max: number, required = false) => {
+    const clean = text(raw, "options", label, max, { required });
+    checkCopy(clean, "options", label);
+    return clean;
+  };
+  const menus = list(body.menus, OPTION_LIMITS.menus, "Choices").map((row): StoreMenu => {
+    if (typeof row.id !== "string" || !MENU_ID.test(row.id)) throw new StoreInputError("Reload the page and add that choice again.", "options");
+    const name = words(row.name, "Choice name", OPTION_LIMITS.name, true);
+    return {
+      id: row.id,
+      group: words(row.group, "Heading", OPTION_LIMITS.name),
+      name,
+      kind: row.kind === "text" ? "text" : "menu",
+      required: row.required !== false,
+      hint: words(row.hint, "Help text", OPTION_LIMITS.hint),
+      only: optionRule(row.only),
+      choices: list(row.choices, OPTION_LIMITS.choices, "Options").map((choice) => {
+        const add = choice.add_cents ?? 0;
+        if (typeof add !== "number" || !Number.isInteger(add) || add < 0 || add > STORE_LIMITS.maxPriceCents) throw new StoreInputError(`Enter what each option of ${name} adds as an amount in rand.`, "options");
+        return { name: words(choice.name, `An option of ${name}`, OPTION_LIMITS.answer, true), add_cents: add, only: optionRule(choice.only) };
+      }),
+    };
+  });
+  const problem = menusProblem(menus);
+  if (problem) throw new StoreInputError(problem, "options");
+  const versions = list(body.versions, OPTION_LIMITS.versions, "Versions").map((row) => {
+    const picks = Object.fromEntries(Object.entries((row.picks ?? {}) as Record<string, unknown>).map(([menu, answer]) => [menu, String(answer)]));
+    if (!Object.keys(picks).length || typeof row.productId !== "string") throw new StoreInputError("Choose the options and the product for every version.", "options");
+    return { picks, productId: row.productId };
+  });
+  const extras = body.extras === undefined || body.extras === null ? [] : body.extras;
+  if (!Array.isArray(extras) || extras.length > OPTION_LIMITS.extras || !extras.every((id) => typeof id === "string")) throw new StoreInputError(`Up to ${OPTION_LIMITS.extras} products can be offered with one product.`, "options");
+  return { menus, versions, heading: words(body.heading, "Heading above the extras", OPTION_LIMITS.heading), extras };
+}
+
+/** Refuses options that no client could use, or that point at products that aren't there. */
+async function checkedOptions(db: D1Database, options: StoreOptions, ownId: string): Promise<string | null> {
+  const seen = new Set<string>();
+  for (const { picks, productId } of options.versions) {
+    const said = Object.values(picks).join(", ");
+    if (seen.has(picksKey(picks))) throw new StoreInputError(`${said} is linked to two products. Keep one.`, "options");
+    seen.add(picksKey(picks));
+    if (Object.keys(picks).some((menu) => options.menus.find((item) => item.id === menu)?.kind !== "menu") || leastAdd(options.menus, picks) === null) {
+      throw new StoreInputError(`Nobody can choose ${said} with these choices. Remove that version or change the choices.`, "options");
+    }
+    if (productId !== ownId && !(await productById(db, productId))) throw new StoreInputError(`The product for ${said} is gone. Choose another.`, "options");
+  }
+  if (new Set(options.extras).size < options.extras.length || options.extras.includes(ownId)) throw new StoreInputError("Offer each product once, and not the product itself.", "options");
+  for (const id of options.extras) if (!(await productById(db, id))) throw new StoreInputError("One of the products you offer with this one is gone. Remove it.", "options");
+  return options.menus.length || options.versions.length || options.extras.length || options.heading ? JSON.stringify(options) : null;
+}
+
+/** Gives every other product on a shelf the same choices, or the same extras. The products behind the choices stay with their own product. */
+async function copyOptions(db: D1Database, body: Record<string, unknown>, actor: string) {
+  const row = await existing(db, body.id);
+  const source = storedOptions(row);
+  if (!isStoreShelf(body.shelf)) throw new StoreInputError("Choose one of the store shelves.", "shelf");
+  const menus = body.what === "menus";
+  if (!menus && body.what !== "extras") throw new StoreInputError("Choose what to copy.");
+  if (menus ? !source.menus.length : !source.extras.length) throw new StoreInputError("Save this product first, then copy.");
+  const all = ((await db.prepare("SELECT * FROM store_products").all<ProductRow>()).results || []).filter((other) => !other.archived_at);
+  const rows = all.filter((other) => other.shelf === body.shelf);
+  const versions = versionIds(all);
+  const now = new Date().toISOString();
+  const writes = rows.flatMap((other) => {
+    const own = storedOptions(other);
+    if (other.id === row.id || versions.has(other.id) || (body.replace !== true && (menus ? own.menus.length : own.extras.length))) return [];
+    const next: StoreOptions = menus ? { ...own, menus: source.menus, versions: [] } : { ...own, heading: source.heading, extras: source.extras.filter((id) => id !== other.id) };
+    return [db.prepare("UPDATE store_products SET options_json = ?, updated_at = ?, updated_by = ? WHERE id = ?").bind(JSON.stringify(next), now, actor, other.id)];
+  });
+  if (writes.length) await db.batch(writes);
+  return writes.length;
+}
+
 type ProductInput = Omit<StoreProduct, "id" | "createdAt" | "updatedAt" | "updatedBy" | "active" | "featured" | "sort"> & {
   active?: boolean;
   featured?: boolean;
@@ -303,6 +487,7 @@ export function parseProductInput(body: Record<string, unknown>, base?: StorePro
     images: has("images") || !base ? images(body.images) : base.images,
     stockQty: has("stockQty") ? stockQty(body.stockQty) : base?.stockQty ?? null,
     needsApproval: has("needsApproval") ? (typeof body.needsApproval === "boolean" ? body.needsApproval : null) : base?.needsApproval ?? null,
+    options: has("options") ? productOptions(body.options) : base?.options ?? NO_OPTIONS,
     ...(has("active") ? { active: body.active === true } : {}),
     ...(has("featured") ? { featured: body.featured === true } : {}),
   };
@@ -343,8 +528,8 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
   const id = crypto.randomUUID();
   await db
     .prepare(
-      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, featured, sort, stock_qty, needs_approval, created_at, updated_at, updated_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO store_products (id, slug, title, brand, shelf, price_cents, summary, description, specs_json, images_json, active, featured, sort, stock_qty, needs_approval, options_json, created_at, updated_at, updated_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       id,
@@ -363,6 +548,7 @@ async function createProduct(db: D1Database, body: Record<string, unknown>, acto
       (Number(last?.top) || 0) + 10,
       input.stockQty ?? null,
       approvalFlag(input.needsApproval),
+      await checkedOptions(db, input.options ?? NO_OPTIONS, id),
       now,
       now,
       actor,
@@ -390,7 +576,7 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
   await db
     .prepare(
       `UPDATE store_products SET slug = ?, title = ?, brand = ?, shelf = ?, price_cents = ?, summary = ?, description = ?,
-       specs_json = ?, images_json = ?, active = ?, featured = ?, stock_qty = ?, needs_approval = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
+       specs_json = ?, images_json = ?, active = ?, featured = ?, stock_qty = ?, needs_approval = ?, options_json = ?, updated_at = ?, updated_by = ? WHERE id = ?`,
     )
     .bind(
       input.slug,
@@ -406,6 +592,7 @@ async function updateProduct(db: D1Database, body: Record<string, unknown>, acto
       featured ? 1 : 0,
       input.stockQty ?? null,
       approvalFlag(input.needsApproval),
+      await checkedOptions(db, input.options ?? NO_OPTIONS, base.id),
       new Date().toISOString(),
       actor,
       base.id,
@@ -418,7 +605,7 @@ async function setActive(db: D1Database, body: Record<string, unknown>, active: 
   const row = await existing(db, body.id);
   if (active) {
     // Re-validate before going live, so nothing older than today's rules is published.
-    parseProductInput({ ...productFromRow(row) } as unknown as Record<string, unknown>);
+    parseProductInput({ ...productFromRow(row, true) } as unknown as Record<string, unknown>);
   }
   await db
     .prepare("UPDATE store_products SET active = ?, updated_at = ?, updated_by = ? WHERE id = ?")
@@ -540,12 +727,8 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
       }
       if (!isStoreSlug(slug)) return json(404, { error: "Not found." });
       const preview = Boolean(staff) && new URL(request.url).searchParams.get("preview") === "1";
-      const row = await productBySlug(db, slug).catch((error) => {
-        if (missingTable(error)) return null;
-        throw error;
-      });
-      if (!row || (!preview && (!Number(row.active) || !isStoreShelf(row.shelf)))) return json(404, { error: "Not found." });
-      return json(200, { ok: true, currency: "ZAR", product: productFromRow(row) });
+      const product = await storeProductPage(db, slug, preview);
+      return product ? json(200, { ok: true, currency: "ZAR", product }) : json(404, { error: "Not found." });
     }
 
     if (path === "/api/store/admin") {
@@ -578,6 +761,8 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
             return json(200, { ok: true, count: await reorder(db, body, actor) });
           case "attach-image":
             return json(200, { ok: true, product: await attachImage(db, body, actor) });
+          case "copy-options":
+            return json(200, { ok: true, count: await copyOptions(db, body, actor) });
           case "settings":
             return json(200, { ok: true, settings: await saveSettings(db, body, actor) });
           default:
@@ -617,22 +802,25 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         }
         const productId = String(body.productId || "").trim();
         if (!productId) throw new StoreInputError("Choose a product first.", "productId");
+        const picks = picksFrom(body.picks);
+        const key = lineKey(productId, picks);
         const qty = Math.max(0, Math.min(99, Math.round(Number(body.quantity ?? 1))));
-        const next = existing.filter((row) => row.productId !== productId);
+        const lineOf = (row: RawCartItem) => lineKey(row.productId, row.picks);
+        // `instead`: the line whose options are being changed.
+        const kept = typeof body.instead === "string" ? existing.filter((row) => lineOf(row) !== body.instead) : existing;
+        const next = kept.filter((row) => lineOf(row) !== key);
         if (action !== "remove" && qty > 0) {
-          const prodRow = await productById(db, productId);
-          if (!prodRow || !sellable(prodRow)) {
-            throw new StoreNotFound("That product is not available.");
-          }
-          if (prodRow.price_cents === null || prodRow.price_cents === undefined) {
-            throw new StoreInputError("Use Get Quote for items without a listed price.", "productId");
-          }
-          const added = action === "add" ? (existing.find((r) => r.productId === productId)?.quantity || 0) + qty : qty;
-          const quantity = Math.min(99, added);
-          const before = existing.find((r) => r.productId === productId)?.quantity || 0;
-          // Lowering a quantity is always allowed; the checkout checks stock again.
-          if (quantity > before && overStock(prodRow, quantity)) throw new StoreInputError(OVER_STOCK(prodRow.title), "quantity");
-          next.push({ productId, quantity });
+          const line = await priceLine(db, { productId, picks, quantity: qty });
+          if (!line) throw new StoreNotFound("That product is not available.");
+          if (line.priceCents === null) throw new StoreInputError("Use Get Quote for items without a listed price.", "productId");
+          if (line.problem) throw new StoreInputError(line.problem, "picks");
+          const before = kept.find((row) => lineOf(row) === key)?.quantity || 0;
+          const quantity = Math.min(99, action === "add" ? before + qty : qty);
+          // Two lines can sell the same product. Lowering a quantity is always allowed; the checkout checks stock again.
+          let sameStock = 0;
+          for (const row of next) sameStock += (await priceLine(db, row))?.stock.id === line.stock.id ? row.quantity : 0;
+          if (quantity > before && overStock(line.stock, quantity + sameStock)) throw new StoreInputError(OVER_STOCK(line.row.title), "quantity");
+          next.push({ productId, quantity, ...(Object.keys(picks).length ? { picks } : {}) });
         }
         await saveCartItems(db, cartKey, ctx.client?.id ?? null, next);
         const cart = await loadHydratedCart(db, cartKey);
@@ -667,7 +855,7 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
       const expected = body.expectedTotalCents;
       if (cart.unavailable.length || (expected !== undefined && Number(expected) !== cart.totalCents)) {
         // Never charge a price or a list of items the client hasn't seen.
-        await saveCartItems(db, cartKey, ctx.client?.id ?? null, cart.items.map((i) => ({ productId: i.product.id, quantity: i.quantity })));
+        await saveCartItems(db, cartKey, ctx.client?.id ?? null, cart.items.map((i) => ({ productId: i.product.id, quantity: i.quantity, ...(Object.keys(i.picks).length ? { picks: i.picks } : {}) })));
         return json(409, {
           error: cart.unavailable.length
             ? `${cart.unavailable.join(", ")} can no longer be ordered, so we took it out of your cart. Check the new total, then confirm again.`
@@ -696,15 +884,15 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
         termsAccepted: true,
         termsVersion,
         awaitApproval: cart.needsApproval,
-        payload: { stockTaken, awaitApproval: cart.needsApproval, cartItems: cart.items.map((i) => ({ id: i.product.id, slug: i.product.slug, title: i.product.title, qty: i.quantity, unitPriceCents: i.product.priceCents })) },
+        payload: { stockTaken, awaitApproval: cart.needsApproval, cartItems: cart.items.map((i) => ({ id: i.product.id, slug: i.sku, title: described(i.product.title, i.choices), qty: i.quantity, unitPriceCents: i.unitPriceCents })) },
         items: cart.items.map((i) => ({
           productId: i.product.id,
           kind: "component" as const,
-          title: i.product.title,
-          sku: i.product.slug,
-          spec: { brand: i.product.brand, shelf: i.product.shelf },
+          title: described(i.product.title, i.choices),
+          sku: i.sku,
+          spec: { brand: i.product.brand, shelf: i.product.shelf, ...(i.choices.length ? { options: i.choices } : {}) },
           quantity: i.quantity,
-          unitPriceCents: i.product.priceCents,
+          unitPriceCents: i.unitPriceCents,
         })),
       });
       // Two clicks at the same moment collide on a UNIQUE key; trying again finds the order the other one made.
@@ -747,7 +935,33 @@ export async function handleStoreApi(path: string, request: Request, ctx: StoreA
   }
 }
 
-type RawCartItem = { productId: string; quantity: number };
+type RawCartItem = { productId: string; quantity: number; picks?: StorePicks };
+
+function picksFrom(value: unknown): StorePicks {
+  if (value === undefined || value === null) return {};
+  const entries = typeof value === "object" && !Array.isArray(value) ? Object.entries(value as Record<string, unknown>) : null;
+  if (!entries || entries.length > OPTION_LIMITS.menus || !entries.every(([, answer]) => typeof answer === "string" && answer.length <= 200)) throw new StoreInputError("Choose the options again.", "picks");
+  return cleanPicks(Object.fromEntries(entries.map(([menu, answer]) => [menu, text(answer, "picks", "That option", OPTION_LIMITS.answer)])));
+}
+
+/** A cart line against the product as it is now: what it costs, which product leaves the shelf, and what is wrong with it. */
+async function priceLine(db: D1Database, entry: RawCartItem) {
+  const row = await productById(db, entry.productId);
+  if (!row || !sellable(row)) return null;
+  const options = storedOptions(row);
+  const picks = entry.picks ?? {};
+  const { choices, addCents, problem } = answerFor(options.menus, picks);
+  let stock = row;
+  let wrong = problem;
+  if (!wrong && decidingMenus(options).length) {
+    const version = versionFor(options, picks);
+    const found = version ? await productById(db, version.productId) : null;
+    if (found && typeof found.price_cents === "number") stock = found;
+    else wrong = "That combination is not available. Choose another.";
+  }
+  const base = row.price_cents === null || row.price_cents === undefined ? null : Number(stock.price_cents);
+  return { row, stock, picks, choices, problem: wrong, priceCents: base === null ? null : base + addCents };
+}
 
 function guestKeyFromHeader(request: Request): string | null {
   const headerKey = request.headers.get("x-cn-cart-key")?.trim();
@@ -771,10 +985,12 @@ async function mergeGuestCartIfPresent(db: D1Database, request: Request, ctx: St
   const guestItems = await readRawCartItems(db, guestKey);
   if (!guestItems.length) return;
   const clientItems = await readRawCartItems(db, targetKey);
-  const byId = new Map<string, number>();
-  for (const item of clientItems) byId.set(item.productId, item.quantity);
-  for (const item of guestItems) byId.set(item.productId, Math.min(99, (byId.get(item.productId) || 0) + item.quantity));
-  const merged: RawCartItem[] = [...byId.entries()].map(([productId, quantity]) => ({ productId, quantity }));
+  const byLine = new Map<string, RawCartItem>();
+  for (const item of [...clientItems, ...guestItems]) {
+    const key = lineKey(item.productId, item.picks);
+    byLine.set(key, { ...item, quantity: Math.min(99, (byLine.get(key)?.quantity || 0) + item.quantity) });
+  }
+  const merged = [...byLine.values()];
   await saveCartItems(db, targetKey, ctx.client.id, merged);
   await saveCartItems(db, guestKey, null, []);
 }
@@ -787,7 +1003,7 @@ async function readRawCartItems(db: D1Database, sessionKey: string): Promise<Raw
     if (!Array.isArray(parsed)) return [];
     return parsed
       .filter((r) => r && typeof r.productId === "string" && Number(r.quantity) > 0)
-      .map((r) => ({ productId: String(r.productId), quantity: Math.min(99, Math.round(Number(r.quantity))) }));
+      .map((r) => ({ productId: String(r.productId), quantity: Math.min(99, Math.round(Number(r.quantity))), ...(r.picks && typeof r.picks === "object" ? { picks: r.picks as StorePicks } : {}) }));
   } catch {
     return [];
   }
@@ -821,20 +1037,20 @@ const OVER_STOCK = (title: string) => `We can’t supply that many of ${title} r
 type StockLine = { productId: string; quantity: number };
 
 /** Take counted stock in one conditional write per product, so two buyers can't both get the last one. */
-async function takeStock(db: D1Database, items: Array<{ product: StoreProduct; quantity: number }>): Promise<StockLine[]> {
+async function takeStock(db: D1Database, items: Array<{ product: StoreProduct; stockId: string; quantity: number }>): Promise<StockLine[]> {
   const taken: StockLine[] = [];
-  for (const { product, quantity } of items) {
-    const row = await productById(db, product.id);
+  for (const { product, stockId, quantity } of items) {
+    const row = await productById(db, stockId);
     if (!row || row.stock_qty === null || row.stock_qty === undefined) continue;
     const result = await db
       .prepare("UPDATE store_products SET stock_qty = stock_qty - ? WHERE id = ? AND stock_qty >= ?")
-      .bind(quantity, product.id, quantity)
+      .bind(quantity, stockId, quantity)
       .run();
     if (!Number(result.meta?.changes)) {
       await returnStock(db, taken);
       throw new StoreInputError(OVER_STOCK(product.title), "quantity");
     }
-    taken.push({ productId: product.id, quantity });
+    taken.push({ productId: stockId, quantity });
   }
   return taken;
 }
@@ -847,23 +1063,33 @@ async function returnStock(db: D1Database, taken: StockLine[]) {
 
 async function loadHydratedCart(db: D1Database, sessionKey: string) {
   const raw = await readRawCartItems(db, sessionKey);
-  const items: Array<{ product: StoreProduct; quantity: number; lineTotalCents: number }> = [];
+  const items: Array<{ line: string; product: StoreProduct; picks: StorePicks; choices: [string, string][]; sku: string; stockId: string; quantity: number; unitPriceCents: number; lineTotalCents: number }> = [];
   let totalCents = 0;
   let itemCount = 0;
   let needsApproval = false;
   const unavailable: string[] = [];
+  const checkFirst = (row: ProductRow) => storeNeedsApproval({ shelf: row.shelf, needsApproval: row.needs_approval === null || row.needs_approval === undefined ? null : Number(row.needs_approval) === 1 });
   for (const entry of raw) {
-    const row = await productById(db, entry.productId);
-    if (!row || !sellable(row) || row.price_cents === null || row.price_cents === undefined) {
-      unavailable.push(row?.title || "An item");
+    const line = await priceLine(db, entry);
+    if (!line || line.priceCents === null || line.problem) {
+      unavailable.push(line?.row.title || (await productById(db, entry.productId))?.title || "An item");
       continue;
     }
-    if (storeNeedsApproval({ shelf: row.shelf, needsApproval: row.needs_approval === null || row.needs_approval === undefined ? null : Number(row.needs_approval) === 1 })) {
-      needsApproval = true;
-    }
-    const product = productFromRow(row);
-    const lineTotalCents = (product.priceCents ?? 0) * entry.quantity;
-    items.push({ product, quantity: entry.quantity, lineTotalCents });
+    if (checkFirst(line.row) || checkFirst(line.stock)) needsApproval = true;
+    const product = productFromRow(line.row);
+    const photos = productFromRow(line.stock).images;
+    const lineTotalCents = line.priceCents * entry.quantity;
+    items.push({
+      line: lineKey(entry.productId, entry.picks),
+      product: photos.length ? { ...product, images: photos } : product,
+      picks: line.picks,
+      choices: line.choices,
+      sku: line.stock.slug,
+      stockId: line.stock.id,
+      quantity: entry.quantity,
+      unitPriceCents: line.priceCents,
+      lineTotalCents,
+    });
     totalCents += lineTotalCents;
     itemCount += entry.quantity;
   }

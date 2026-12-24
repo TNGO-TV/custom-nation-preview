@@ -37,4 +37,22 @@
 .store-ops-spec input,.store-ops-image input{min-height:44px;border:1px solid #d4dccb;border-radius:2px;padding:10px 12px;background:#fff;width:100%;min-width:0}
 .store-ops-noimage{display:flex;gap:8px;align-items:center;min-height:80px;justify-content:center;border:1px dashed #d3dace;background:#f8f9f5;color:#7e8a73}
 @media(max-width:520px){.store-ops-spec{grid-template-columns:1fr 1fr}.store-ops-spec button{width:100%}.store-ops-image{grid-template-columns:72px 1fr}}
+@media(min-width:1100px){.store-ops .settings-grid:has(.store-ops-editor){grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}}
+:is(.store-ops-choice,.store-ops-found,.store-ops-option) .button.small{min-width:44px;padding-inline:12px}
+.store-ops-ready{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.store-ops-choice{display:grid;gap:12px;padding:10px 0;border-top:1px solid #dfe6d6}
+.store-ops-choice>div:first-child,.store-ops-found{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.store-ops-found{padding:8px 0;border-top:1px solid #dfe6d6}
+:is(.store-ops-choice,.store-ops-found) .row-primary{flex:1 1 180px;min-width:0}
+.store-ops-found>strong{flex:0 1 130px}
+.store-ops-one{padding:16px;background:#f8f9f5}
+.store-ops-optionlist{display:grid;gap:10px}
+.store-ops-option{display:grid;grid-template-columns:minmax(0,1fr) 110px auto auto;gap:8px;align-items:start}
+.store-ops-option input,.store-ops-ready select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #d4dccb;border-radius:2px;background:#fff}
+.store-ops-rule summary{cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.store-ops-rule fieldset,.store-ops-ticks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;border:0}
+.store-ops-rule legend{padding:0;font-weight:600}
+:is(.store-ops-rule,.store-ops-ticks) label{display:inline-flex;align-items:center;gap:8px;min-height:28px}
+.store-ops-fieldset [aria-pressed="true"]{background:#ad322c;border-color:#ad322c;color:#fff}
+@media(max-width:520px){.store-ops-ready{grid-template-columns:1fr}.store-ops-option{grid-template-columns:minmax(0,1fr) 100px}}
 .store-ops-check{display:flex;flex-direction:row;align-items:center;gap:10px}

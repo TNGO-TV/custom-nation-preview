@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
+import { calmRight, framed } from "@/lib/photo-frame";
 
 const MAX_EDGE = 2000;
+/** A photo across the whole page is kept at the set banner size. */
+const WIDE_EDGE = 2560;
 const MAX_BYTES = 1_400_000;
 
 function loadImage(file: File): Promise<HTMLImageElement> {
@@ -18,23 +21,25 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Prom
 }
 
 /** Resize in the browser (long edge ≤ 2000px) so uploads stay small and fast. */
-async function preparePhoto(file: File) {
+async function preparePhoto(file: File, fit: boolean, edge: number) {
   const image = await loadImage(file);
-  const scale = Math.min(1, MAX_EDGE / Math.max(image.naturalWidth, image.naturalHeight));
-  const width = Math.round(image.naturalWidth * scale);
-  const height = Math.round(image.naturalHeight * scale);
+  const source = fit ? framed(image) : image;
+  const [fullWidth, fullHeight] = source instanceof HTMLImageElement ? [source.naturalWidth, source.naturalHeight] : [source.width, source.height];
+  const scale = Math.min(1, edge / Math.max(fullWidth, fullHeight));
+  const width = Math.round(fullWidth * scale);
+  const height = Math.round(fullHeight * scale);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser can’t prepare photos. Try Chrome or Safari.");
   // Keep PNG cut-outs transparent; everything else becomes a JPEG.
-  const keepPng = file.type === "image/png";
+  const keepPng = file.type === "image/png" && !fit && edge === MAX_EDGE;
   if (!keepPng) {
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, width, height);
   }
-  context.drawImage(image, 0, 0, width, height);
+  context.drawImage(source, 0, 0, width, height);
   URL.revokeObjectURL(image.src);
   let blob = keepPng ? await toBlob(canvas, "image/png") : await toBlob(canvas, "image/jpeg", 0.86);
   if (blob && blob.size > MAX_BYTES && keepPng) blob = await toBlob(canvas, "image/webp", 0.9);
@@ -47,8 +52,8 @@ async function preparePhoto(file: File) {
   return { blob, width, height };
 }
 
-export async function uploadPhoto(file: File): Promise<string> {
-  const { blob, width, height } = await preparePhoto(file);
+export async function uploadPhoto(file: File, { fit = false, wide = false } = {}): Promise<string> {
+  const { blob, width, height } = await preparePhoto(file, fit, wide ? WIDE_EDGE : MAX_EDGE);
   const query = new URLSearchParams({ w: String(width), h: String(height), name: file.name.slice(0, 160) });
   const response = await fetch(`/api/media?${query}`, { method: "POST", headers: { "content-type": blob.type }, body: blob });
   const json = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
@@ -56,18 +61,20 @@ export async function uploadPhoto(file: File): Promise<string> {
   return json.url;
 }
 
-/** "Upload photo" button for staff forms. Calls onUploaded with the public /images/uploads/… address. */
-/** A photo shown whole across a page has to be 16:9 already, because photos are never cropped. */
-async function requireWide(file: File) {
+/** A photo shown whole across a page has to be 16:9 already, because photos are never cropped. Answers whether its right side is the calmer one. */
+async function requireWide(file: File): Promise<boolean> {
   const picture = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
   if (!picture) throw new Error("This photo could not be opened. Use a JPG, PNG or WebP picture.");
   const { width, height } = picture;
+  const right = calmRight(picture);
   picture.close();
   if (Math.abs(width / height / (16 / 9) - 1) >= 0.02) throw new Error(`This photo is ${width} x ${height} pixels. The page shows the whole photo in 16:9, so save it as 2560 x 1440 or 1920 x 1080 first.`);
   if (width < 1600) throw new Error(`This photo is ${width} x ${height} pixels, too small for a computer screen. Use one that is at least 1920 x 1080.`);
+  return right;
 }
 
-export function PhotoUploadButton({ label = "Upload photo", wide = false, onUploaded }: { label?: string; wide?: boolean; onUploaded: (url: string) => void }) {
+/** "Upload photo" button for staff forms. Calls onUploaded with the public /images/uploads/… address. `fit` puts a product photo in a 16:9 frame without cutting it; `wide` is for a photo across the page. */
+export function PhotoUploadButton({ label = "Upload photo", wide = false, fit = false, onUploaded }: { label?: string; wide?: boolean; fit?: boolean; onUploaded: (url: string, right: boolean) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -85,8 +92,8 @@ export function PhotoUploadButton({ label = "Upload photo", wide = false, onUplo
           setBusy(true);
           setError("");
           try {
-            if (wide) await requireWide(file);
-            onUploaded(await uploadPhoto(file));
+            const right = wide && (await requireWide(file));
+            onUploaded(await uploadPhoto(file, { fit, wide }), right);
           } catch (err) {
             setError(err instanceof Error ? err.message : "Upload failed.");
           } finally {

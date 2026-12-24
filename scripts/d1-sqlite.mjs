@@ -80,5 +80,6 @@ export async function storeD1(filename = ":memory:") {
     if (!cols.some((col) => col.name === name)) d1.raw.exec(`ALTER TABLE store_products ADD COLUMN ${name} INTEGER`);
   }
   if (!cols.some((col) => col.name === "options_json")) d1.raw.exec("ALTER TABLE store_products ADD COLUMN options_json TEXT");
+  if (!d1.raw.prepare("PRAGMA table_info(store_settings)").all().some((col) => col.name === "hero_right")) d1.raw.exec("ALTER TABLE store_settings ADD COLUMN hero_right INTEGER NOT NULL DEFAULT 0");
   return d1;
 }

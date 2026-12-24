@@ -111,7 +111,7 @@ type ProductRow = {
   options_json?: string | null;
 };
 
-type SettingsRow = { hero_image: string; hero_alt: string; intro: string; updated_at: string; updated_by: string };
+type SettingsRow = { hero_image: string; hero_alt: string; hero_right: number; intro: string; updated_at: string; updated_by: string };
 
 function parseList<T>(text: string, pick: (item: Record<string, unknown>) => T | null): T[] {
   try {
@@ -251,11 +251,12 @@ export async function listStoreProducts(db: D1Database, { includeDrafts = false,
 
 export async function readStoreSettings(db: D1Database): Promise<StoreSettings> {
   try {
-    const row = await db.prepare("SELECT hero_image, hero_alt, intro, updated_at, updated_by FROM store_settings WHERE id = 1").first<SettingsRow>();
+    const row = await db.prepare("SELECT hero_image, hero_alt, hero_right, intro, updated_at, updated_by FROM store_settings WHERE id = 1").first<SettingsRow>();
     if (!row) return { ...STORE_DEFAULT_SETTINGS };
     return {
       heroImage: isSafeStoreImage(row.hero_image) ? row.hero_image : "",
       heroAlt: row.hero_alt || "",
+      heroRight: row.hero_right === 1,
       intro: row.intro || STORE_DEFAULT_SETTINGS.intro,
       updatedAt: row.updated_at,
     };
@@ -687,11 +688,11 @@ async function saveSettings(db: D1Database, body: Record<string, unknown>, actor
   const now = new Date().toISOString();
   await db
     .prepare(
-      `INSERT INTO store_settings (id, hero_image, hero_alt, intro, updated_at, updated_by) VALUES (1, ?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET hero_image = excluded.hero_image, hero_alt = excluded.hero_alt, intro = excluded.intro,
+      `INSERT INTO store_settings (id, hero_image, hero_alt, hero_right, intro, updated_at, updated_by) VALUES (1, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET hero_image = excluded.hero_image, hero_alt = excluded.hero_alt, hero_right = excluded.hero_right, intro = excluded.intro,
        updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
     )
-    .bind(heroImage as string, heroAlt, intro, now, actor)
+    .bind(heroImage as string, heroAlt, heroImage && body.heroRight === true ? 1 : 0, intro, now, actor)
     .run();
   return { ...(await readStoreSettings(db)), updatedBy: actor };
 }

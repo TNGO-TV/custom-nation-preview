@@ -90,7 +90,7 @@ export function ProductPhoto({
   if (!photo) {
     return (
       <span className={`st-photo is-empty ${className}`} role="img" aria-label={`${product.title}: photo to follow`}>
-        <span aria-hidden="true">{product.brand}</span>
+        <span aria-hidden="true">{shelfLabel(product.shelf)}</span>
       </span>
     );
   }
@@ -239,8 +239,11 @@ export function StoreBar({ shelves, current, cart }: { shelves: readonly { slug:
           Store
         </Link>
         <nav aria-label="Store shelves">
+          <Link href="/store#st-shelves-heading" data-phone>
+            Shelves
+          </Link>
           {shelves.map((shelf) => (
-            <Link key={shelf.slug} href={storeShelfPath(shelf.slug)} data-current={shelf.slug === current || undefined}>
+            <Link key={shelf.slug} href={storeShelfPath(shelf.slug)} data-shelf data-current={shelf.slug === current || undefined}>
               {shelf.label}
             </Link>
           ))}

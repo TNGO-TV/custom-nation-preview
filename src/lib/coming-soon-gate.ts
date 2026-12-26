@@ -1,12 +1,11 @@
-/** Coming Soon is on. Logged-out visitors see the wall on every public page, including the homepage. */
+/** Public site is live (COMING_SOON_ONLY = false since Oct 2026). Keeps route allowlists and staff-only preview gating intact. */
 export const COMING_SOON_ONLY = false;
 /**
- * Workers.dev preview builds set VITE_CN_PREVIEW=1. Production builds leave it unset,
- * so this stays false and the wall stays up. Preview pages stay noindex.
+ * Workers.dev preview builds set VITE_CN_PREVIEW=1. Preview pages stay noindex.
  */
 export const PREVIEW_SITE =
   typeof import.meta.env !== "undefined" && import.meta.env.VITE_CN_PREVIEW === "1";
-/** Local screenshots only. Production builds have DEV false, so the wall stays up. */
+/** Local development flag. */
 export const DEV_SHOW_SITE =
   typeof import.meta.env !== "undefined" &&
   import.meta.env.DEV === true &&

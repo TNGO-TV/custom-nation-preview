@@ -4,7 +4,7 @@ Locked rules for every future agent. Do not weaken these without Jonathan saying
 
 ## 1. LIVE site = this tree only
 
-- **Repo:** `zenascapetown-code/custom-nation-preview` (this checkout)
+- **Repo:** `TNGO-TV/custom-nation-preview` (this checkout)
 - **Live branch:** `grok/launch-20261007`
 - **Deploys go through GitHub Actions** (`.github/workflows/deploy-live.yml`), as Jonathan decided on 9 October 2026. Merging into the live branch builds, deploys, smoke-tests key pages on desktop and mobile, and auto-rolls back if the deploy broke pages that worked before. Pull requests into the live branch are build-checked. Do not deploy by hand from the VPS unless Jonathan asks.
 - Rollback: Actions → "Build and deploy live site" → Run workflow → `rollback`.
@@ -17,10 +17,10 @@ Locked rules for every future agent. Do not weaken these without Jonathan saying
 - Do **not** merge, cherry-pick path-for-path, or deploy that repo over this TanStack/src tree.
 - Reference intent from vinext PRs is fine; port by hand into `src/routes`, `src/components`, `src/styles`.
 
-## 3. Coming Soon stays ON
+## 3. Site is LIVE (Coming Soon gate is OFF)
 
-- `COMING_SOON_ONLY` in `src/lib/coming-soon-gate.ts` stays `true` until Jonathan explicitly says release / turn the gate off.
-- Do not set Coming Soon off for demos, previews, or “just this deploy”.
+- Custom Nation has been live since October 2026.
+- `COMING_SOON_ONLY` in `src/lib/coming-soon-gate.ts` MUST stay `false`. Never re-enable the Coming Soon wall.
 
 ## 4. No public formula strip
 
@@ -51,4 +51,4 @@ This is TanStack Router + `src/` (`src/routes/usa.tsx`, `src/components/usa-page
 
 ## Historical
 
-Earlier handoff notes and the cream/ink/red design brief still apply. Original platform-specific docs may live under `docs/imported-handoff/`; their sandbox assumptions do not override the locked rules above.
+Earlier handoff notes and the cream/ink/red design brief still apply.

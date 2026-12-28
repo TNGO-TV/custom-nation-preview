@@ -39,7 +39,17 @@ async function siteUp(url) {
   }
 }
 
-function installQuoteRoutes(page, posts, { signedIn }) {
+// Shipping PR #143 removed both the price row and the Go Custom price fetch.
+async function assertNoPrice(band, requests) {
+  await band.getByRole("button", { name: "Request a quote", exact: true }).waitFor();
+  assert.equal(await band.locator(".gc-price").count(), 0);
+  const text = await band.innerText();
+  assert.doesNotMatch(text, /\b(?:R|ZAR)\s*\d|price on request/i);
+  assert.equal(text.includes("list_price"), false);
+  assert.equal(requests.length, 0, "no Go Custom price request");
+}
+
+function installQuoteRoutes(page, posts, { signedIn, priceRequests }) {
   const user = signedIn
     ? {
         id: "test-quote",
@@ -54,9 +64,10 @@ function installQuoteRoutes(page, posts, { signedIn }) {
   return Promise.all([
     page.route("**/api/auth/me", (route) => route.fulfill({ json: { user } })),
     page.route("**/api/auth/config", (route) => route.fulfill({ json: { turnstileSiteKey: null } })),
-    page.route("**/api/go-custom/prices", (route) =>
-      route.fulfill({ json: { prices: { "ibi-deuce": 15000 } } }),
-    ),
+    page.route(url => /^\/api\/go-custom\/prices\/?$/.test(url.pathname), route => {
+      priceRequests.push(route.request().method());
+      return route.abort();
+    }),
     page.route("**/api/quote", async (route) => {
       if (route.request().method() === "GET") {
         await route.fulfill({ json: { terms: "", user, configuratorGroups: [], configuratorOptions: [] } });
@@ -106,12 +117,13 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-test("quote entry points validate, show one total, and submit marked test data", { timeout: 180000 }, async (t) => {
+test("quote entry points validate, keep prices private, and submit marked test data", { timeout: 180000 }, async (t) => {
   if (!browser) return t.skip(`No site at ${SITE}`);
   const posts = [];
+  const priceRequests = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await installQuoteRoutes(page, posts, { signedIn: false });
+  await installQuoteRoutes(page, posts, { signedIn: false, priceRequests });
 
   for (const [path, heading, button] of BRANDS) {
     await page.goto(`${SITE}${path}`, { waitUntil: "domcontentloaded" });
@@ -133,18 +145,17 @@ test("quote entry points validate, show one total, and submit marked test data",
   await page.getByRole("link", { name: "Sign in to submit" }).scrollIntoViewIfNeeded();
   await page.goto(`${SITE}/specials`, { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#quote").getByRole("button", { name: "Request a quote" }).isDisabled(), true);
+  assert.equal(priceRequests.length, 0, "signed-out pages do not request prices");
   await context.close();
 
   const signed = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const shopper = await signed.newPage();
-  await installQuoteRoutes(shopper, posts, { signedIn: true });
+  await installQuoteRoutes(shopper, posts, { signedIn: true, priceRequests });
 
   await shopper.goto(`${SITE}/go-custom/actions`, { waitUntil: "networkidle" });
   const deuce = shopper.locator("#ibi-deuce");
   await deuce.scrollIntoViewIfNeeded();
-  await deuce.getByText("R 15 000").waitFor();
-  assert.match(await deuce.locator(".gc-price").innerText(), /from\s+r\s*15\s*000/i);
-  assert.equal((await deuce.locator(".gc-price").innerText()).includes("list_price"), false);
+  await assertNoPrice(deuce, priceRequests);
   await deuce.getByRole("button", { name: "Request a quote" }).click();
   await deuce.getByRole("alert").waitFor();
   assert.match(await deuce.getByRole("alert").innerText(), /Still to choose/);
@@ -162,7 +173,7 @@ test("quote entry points validate, show one total, and submit marked test data",
   const barrel = shopper.locator(".gc-band").first();
   await barrel.getByRole("button", { name: "Request a quote" }).click();
   assert.match(await barrel.getByRole("alert").innerText(), /Still to choose/);
-  assert.match(await barrel.locator(".gc-price").innerText(), /price on request/i);
+  await assertNoPrice(barrel, priceRequests);
 
   await shopper.goto(`${SITE}/go-custom/barreled-actions`, { waitUntil: "domcontentloaded" });
   const combo = shopper.locator(".gc-band").first();
@@ -290,6 +301,7 @@ test("quote entry points validate, show one total, and submit marked test data",
   await submitHouse("/brands/grayboe", "grayboe-house");
   await submitHouse("/brands/american-rifle-company", "arc-house");
 
+  assert.equal(priceRequests.length, 0, "signed-in pages do not request prices");
   await signed.close();
 });
 

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { Miniflare } from "miniflare";
+import { createRequire } from "node:module";
 import { env } from "./cloudflare-workers-stub.mjs";
 import { handleNewsletterApi } from "../server/newsletter-api.ts";
 
+// Resolve Wrangler's locked runtime, not the optional top-level peer.
+const { Miniflare } = createRequire(import.meta.resolve("wrangler"))("miniflare");
 const mf = new Miniflare({
   modules: true,
   script: "export default { fetch() { return new Response(null, { status: 404 }); } }",

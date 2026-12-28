@@ -20,14 +20,15 @@ try {
   });
   page.on("load", () => loads++);
   await page.goto("http://127.0.0.1:8080/account", { waitUntil: "networkidle" });
-  const button = page.getByRole("button", { name: /sign out/i }).first();
+  const button = page.locator("main .portal-topbar .portal-signout");
+  console.log("Account route", new URL(page.url()).pathname, await page.locator("main h1").allTextContents());
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const completed = page.waitForEvent(attempt === 2 ? "requestfailed" : "requestfinished", request => request.url().endsWith("/api/auth/sign-out"));
+    await page.locator("main [role=alert]").filter({ hasText: "Unavailable" }).waitFor();
     await button.click();
-    await completed;
     await page.getByText(/you may still be signed in/i).first().waitFor();
     assert.equal(attempts, attempt);
     assert.equal(loads, 1);
+    if (attempt < 3) await page.locator("main").getByRole("button", { name: /try again/i }).click();
   }
   await Promise.all([page.waitForEvent("load"), button.click()]);
   assert.equal(attempts, 4);

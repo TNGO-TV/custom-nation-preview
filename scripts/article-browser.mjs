@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+import { seal, staffUser } from "./staff-access.mjs";
+import { handleCmsV2Api } from "../server/cms-v2.ts";
+import { getPlatformProxy } from "wrangler";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const configPath = join(await mkdtemp(join(tmpdir(), "article-offline-")), "wrangler.json");
+await writeFile(configPath, JSON.stringify({
+  name: "article-offline",
+  compatibility_date: "2026-01-01",
+  d1_databases: [{ binding: "DB", database_name: "article-offline", database_id: crypto.randomUUID() }],
+}));
+const platform = await getPlatformProxy({ configPath, persist: false, remoteBindings: false });
+try {
+  const db = platform.env.DB;
+  const schema = await readFile(new URL("../migrations/cms/0015_cms_v2_and_tngo.sql", import.meta.url), "utf8");
+  for (const sql of schema.replace(/^--.*$/gm, "").split(";")) {
+    if (sql.trim()) await db.prepare(sql).run();
+  }
+  const origin = process.env.STORE_E2E_ORIGIN;
+  assert.equal(origin, "http://127.0.0.1:8080");
+  const email = process.env.STORE_E2E_STAFF;
+  const secret = process.env.STORE_E2E_SECRET;
+  const auth = { AUTH_SECRET: secret, CUSTOM_NATION_ADMIN_EMAILS: email, CUSTOM_NATION_PUBLIC_ORIGIN: origin };
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  try {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const token = seal({ sub: "fixture", email, name: "Editor", exp: Math.floor(Date.now() / 1000) + 3600 }, "staff", secret);
+    await context.addCookies([{ name: "cn_staff_session", value: token, url: origin }]);
+    await context.route(origin + "/api/cms/v2/**", async route => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      if (!["/api/cms/v2/save", "/api/cms/v2/list"].includes(path)) return route.abort();
+      const request = new Request(req.url(), { method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer() ?? undefined });
+      const response = await handleCmsV2Api(path, request, staffUser(request, auth), db);
+      await route.fulfill({ status: response.status, json: await response.json() });
+    });
+    async function editor() {
+      const page = await context.newPage();
+      await page.goto(origin + "/operations", { waitUntil: "networkidle" });
+      const homepage = page.waitForResponse(r => r.url().includes("kind=homepage"));
+      await page.locator("aside[aria-label='Operations navigation']").getByRole("button", { name: "Website", exact: true }).click();
+      assert.equal((await homepage).status(), 200);
+      const news = page.waitForResponse(r => r.url().includes("kind=news"));
+      await page.getByRole("tab", { name: "News", exact: true }).click();
+      assert.equal((await news).status(), 200);
+      await page.getByLabel("Headline", { exact: true }).waitFor();
+      return page;
+    }
+    async function save(page, title, status) {
+      await page.getByLabel("Headline", { exact: true }).fill(title);
+      const response = page.waitForResponse(r => r.url().endsWith("/api/cms/v2/save"));
+      await page.getByRole("button", { name: "Save draft", exact: true }).click();
+      const result = await response;
+      assert.equal(result.status(), status, await result.text());
+      if (status === 200) await page.getByText("Draft saved.", { exact: true }).waitFor();
+    }
+    const first = await editor();
+    await first.getByPlaceholder(/Title \(e.g./).fill("Fixture");
+    await first.getByRole("button", { name: "New draft", exact: true }).click();
+    await save(first, "Initial", 200);
+    const second = await editor();
+    await save(first, "First edit", 200);
+    await save(second, "Second edit", 409);
+    const review = second.getByRole("region", { name: "Article review" });
+    await review.waitFor();
+    assert.match(await review.innerText(), /First edit/);
+    assert.equal(await second.getByLabel("Headline", { exact: true }).inputValue(), "Second edit");
+    await review.getByRole("button").click();
+    await save(second, "Merged edits", 200);
+    const history = (await db.prepare("SELECT snapshot_json FROM cms_revisions ORDER BY revision").all()).results;
+    assert.deepEqual(history.map(row => JSON.parse(row.snapshot_json).name), ["Initial", "First edit", "Merged edits"]);
+    assert.equal((await db.prepare("SELECT status FROM cms_documents").first()).status, "draft");
+    console.log("PASS isolated Chromium article draft conflict and recovery on local D1");
+  } finally {
+    await browser.close();
+  }
+} finally {
+  await platform.dispose();
+}

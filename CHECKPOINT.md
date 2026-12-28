@@ -6,6 +6,10 @@ No staff mail, CRM calls, retries, renewal, delivery tables, replay, or new cred
 
 Includes the same offline CI, editor and browser regression corrections as #183, including the price-free contract from #143. Test data stays local to the runner. Release still requires independent approval.
 
+## CN-05 article draft editing
+
+Existing news drafts require the loaded revision on save. Revision zero is create-only. A single D1 batch writes the draft, history event and media index. On a conflict the editor retains local edits and offers the latest draft for manual comparison before resubmission. No publication, scheduling, import or rollback changes. Existing editor tabs should reload after copying unsaved work.
+
 # Checkpoint — Staff alerts that can't go missing — 23 December 2026
 
 - **Branch:** `fix/staff-alerts` (#173) and `fix/staff-alert-backoff`. Asked for by Jonathan, 22 Dec 2026, after sales@ refused the alert about a new quote on 19 December.

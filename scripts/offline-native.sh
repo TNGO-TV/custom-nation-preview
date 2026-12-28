@@ -16,6 +16,7 @@ trap 'kill "$site" 2>/dev/null || true' EXIT
 for attempt in {1..60}; do
   kill -0 "$site" || { tail -30 "$CUSTOM_NATION_DATA_DIR/server.log"; exit 1; }
   if curl --max-time 15 -fsS "$STORE_E2E_ORIGIN/" >/dev/null 2>&1; then
+    node --experimental-strip-types --import ./scripts/node-test-hooks.mjs scripts/article-browser.mjs
     node --experimental-strip-types --import ./scripts/node-test-hooks.mjs scripts/newsletter-local-d1.mjs
     node scripts/newsletter-browser.mjs
     # npm test chains three native commands with &&. Preserve its failure,

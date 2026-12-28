@@ -1,4 +1,5 @@
 /** Local newsletter requests only. No delivery, retry or renewal authority. */
+import { readBoundedText } from "./bounded-text";
 import { clientIp, hit, RateLimitError } from "./rate-limit";
 
 const json = (status: number, body: unknown) =>
@@ -50,47 +51,6 @@ export async function saveNewsletterSignup(db: D1Database, email: string, name: 
 }
 
 const MAX_NEWSLETTER_BYTES = 4096;
-const NEWSLETTER_READ_MS = 10_000;
-
-/** A Content-Length hint can reject early but never bypass the stream budget. */
-async function readNewsletterInput(request: Request): Promise<string | Response> {
-  const reader = request.body?.getReader();
-  if (!reader) return "";
-  const tooLarge = () => json(413, { error: "Enter a valid email address." });
-  const cancel = () => { void reader.cancel().catch(() => {}); };
-  let interrupted = false;
-  const interrupt = () => {
-    interrupted = true;
-    cancel();
-  };
-  const deadline = setTimeout(interrupt, NEWSLETTER_READ_MS);
-  try {
-    if (Number(request.headers.get("content-length")) > MAX_NEWSLETTER_BYTES) {
-      cancel();
-      return tooLarge();
-    }
-    request.signal?.addEventListener("abort", interrupt, { once: true });
-    if (request.signal?.aborted) interrupt();
-    const bytes = new Uint8Array(MAX_NEWSLETTER_BYTES);
-    let size = 0;
-    while (!interrupted) {
-      const { done, value } = await reader.read();
-      if (interrupted) break;
-      if (done) return new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, size));
-      if (value.byteLength > bytes.length - size) {
-        cancel();
-        return tooLarge();
-      }
-      bytes.set(value, size);
-      size += value.byteLength;
-    }
-    return json(408, { error: "Request interrupted. Please try again." });
-  } finally {
-    clearTimeout(deadline);
-    request.signal?.removeEventListener("abort", interrupt);
-    reader.releaseLock();
-  }
-}
 
 export async function handleNewsletterApi(
   request: Request,
@@ -105,8 +65,9 @@ export async function handleNewsletterApi(
 
   let body: Record<string, unknown>;
   try {
-    const text = await readNewsletterInput(request);
-    if (typeof text !== "string") return text;
+    const text = await readBoundedText(request, MAX_NEWSLETTER_BYTES);
+    if (text === 413) return json(413, { error: "Enter a valid email address." });
+    if (text === 408) return json(408, { error: "Request interrupted. Please try again." });
     body = JSON.parse(text) as Record<string, unknown>;
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
   } catch {

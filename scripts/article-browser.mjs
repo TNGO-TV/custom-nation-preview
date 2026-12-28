@@ -74,6 +74,44 @@ try {
     const history = (await db.prepare("SELECT snapshot_json FROM cms_revisions ORDER BY revision").all()).results;
     assert.deepEqual(history.map(row => JSON.parse(row.snapshot_json).name), ["Initial", "First edit", "Merged edits"]);
     assert.equal((await db.prepare("SELECT status FROM cms_documents").first()).status, "draft");
+    async function delayedSave(title, whileWaiting) {
+      const path = origin + "/api/cms/v2/save";
+      let resume, notify;
+      const hold = new Promise(resolve => { resume = resolve; });
+      const arrived = new Promise(resolve => { notify = resolve; });
+      await second.route(path, async route => {
+        notify();
+        await hold;
+        await route.fallback();
+      }, { times: 1 });
+      await second.getByLabel("Headline", { exact: true }).fill(title);
+      const response = second.waitForResponse(r => r.url() === path);
+      const saveButton = second.getByRole("button", { name: "Save draft", exact: true });
+      await saveButton.click();
+      await arrived;
+      try { await whileWaiting(); } finally { resume(); }
+      assert.equal((await response).status(), 200);
+      await second.waitForFunction(() => [...document.querySelectorAll("button")].some(
+        button => button.textContent.trim() === "Save draft" && !button.disabled));
+    }
+
+    const headline = second.getByLabel("Headline", { exact: true });
+    await delayedSave("Submitted draft", () => headline.fill("Typed while waiting"));
+    assert.equal(await headline.inputValue(), "Typed while waiting");
+    await second.getByText("Earlier changes saved. Your newer edits are still unsaved.", { exact: true }).waitFor();
+    await save(second, "Typed while waiting", 200);
+    await delayedSave("Another submitted draft", async () => {
+      await second.getByPlaceholder(/Title \(e.g./).fill("Next fixture");
+      await second.getByRole("button", { name: "New draft", exact: true }).click();
+      await headline.fill("Unrelated local work");
+    });
+    assert.equal(await headline.inputValue(), "Unrelated local work");
+    await save(second, "Unrelated local work", 200);
+    const drafts = (await db.prepare("SELECT draft_json, status FROM cms_documents ORDER BY slug").all()).results;
+    assert.deepEqual(drafts.map(row => [JSON.parse(row.draft_json).name, row.status]), [
+      ["Another submitted draft", "draft"], ["Unrelated local work", "draft"],
+    ]);
+    console.log("PASS isolated delayed article save and draft selection");
     console.log("PASS isolated Chromium article draft conflict and recovery on local D1");
   } finally {
     await browser.close();

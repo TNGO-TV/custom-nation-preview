@@ -30,16 +30,21 @@ try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const token = seal({ sub: "fixture", email, name: "Editor", exp: Math.floor(Date.now() / 1000) + 3600 }, "staff", secret);
     await context.addCookies([{ name: "cn_staff_session", value: token, url: origin }]);
-    let holdNextReply;
+    let holdNextReply, holdHistory;
     await context.route(origin + "/api/cms/v2/**", async route => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
-      if (!["/api/cms/v2/save", "/api/cms/v2/list"].includes(path)) return route.abort();
+      if (!["/api/cms/v2/save", "/api/cms/v2/list", "/api/cms/v2/revisions"].includes(path)) return route.abort();
       const request = new Request(req.url(), { method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer() ?? undefined });
       const response = await handleCmsV2Api(path, request, staffUser(request, auth), db);
       if (path === "/api/cms/v2/save" && holdNextReply) {
         const pause = holdNextReply;
         holdNextReply = undefined;
+        await pause();
+      }
+      if (path === "/api/cms/v2/revisions" && holdHistory) {
+        const pause = holdHistory;
+        holdHistory = undefined;
         await pause();
       }
       await route.fulfill({ status: response.status, json: await response.json() });
@@ -114,6 +119,30 @@ try {
     assert.deepEqual(drafts.map(row => [JSON.parse(row.draft_json).name, row.status]), [
       ["Another submitted draft", "draft"], ["Unrelated local work", "draft"],
     ]);
+    const historyButton = second.getByRole("button", { name: "History", exact: true });
+    const historyTitle = second.getByText("Revision History", { exact: true });
+    const beginHistory = () => second.waitForResponse(r => r.url().includes("/api/cms/v2/revisions?"));
+    let releaseHistory, reportHistory;
+    const historyGate = new Promise(resolve => { releaseHistory = resolve; });
+    const captured = new Promise(resolve => { reportHistory = resolve; });
+    holdHistory = () => { reportHistory(); return historyGate; };
+    const delayed = beginHistory();
+    await historyButton.click();
+    await captured;
+    try {
+      await second.getByPlaceholder(/Title \(e.g./).fill("Unsaved third draft");
+      await second.getByRole("button", { name: "New draft", exact: true }).click();
+    } finally { releaseHistory(); }
+    const earlier = await delayed;
+    assert.equal(earlier.status(), 200);
+    assert.equal((await earlier.json()).revisions.length, 1);
+    assert.equal(await historyTitle.count(), 0, "previous draft history remains closed after selection");
+    const newHistory = beginHistory();
+    await historyButton.click();
+    assert.equal((await newHistory).status(), 200);
+    await second.getByText("No saved revisions yet.", { exact: true }).waitFor();
+    assert.equal(await second.getByText("Rev 1", { exact: true }).count(), 0);
+    console.log("PASS isolated delayed history after draft selection");
     console.log("PASS isolated delayed article save and draft selection");
     console.log("PASS isolated Chromium article draft conflict and recovery on local D1");
   } finally {

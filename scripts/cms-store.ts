@@ -1,3 +1,4 @@
+import { readBoundedText } from "../server/bounded-text.ts";
 import {
   actionSchema,
   parseContent,
@@ -32,17 +33,23 @@ export const MAX_BODY_BYTES = 128 * 1024;
 export async function discardRequestBody(request: Request) {
   if (!request.body || request.bodyUsed || request.body.locked) return;
   const reader = request.body.getReader();
+  const cancel = () => { void reader.cancel().catch(() => {}); };
+  const timer = setTimeout(cancel, 10_000);
+  request.signal?.addEventListener("abort", cancel, { once: true });
   let received = 0;
   try {
+    if (request.signal?.aborted) return cancel();
     while (received <= MAX_BODY_BYTES) {
       const chunk = await reader.read();
       if (chunk.done) return;
       received += chunk.value.byteLength;
     }
-    await reader.cancel();
+    cancel();
   } catch {
     /* Client already disconnected. */
   } finally {
+    clearTimeout(timer);
+    request.signal?.removeEventListener("abort", cancel);
     reader.releaseLock();
   }
 }
@@ -53,34 +60,13 @@ export async function boundedJson(request: Request): Promise<unknown> {
     )
   )
     throw new CmsError(415, "Send application/json.");
-  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES)
-    throw new CmsError(413, "Content is too large (128 KiB maximum).");
-  const reader = request.body?.getReader();
-  if (!reader) throw new CmsError(400, "A JSON body is required.");
-  const chunks: Uint8Array[] = [];
-  let length = 0;
+  const raw = await readBoundedText(request, MAX_BODY_BYTES).catch(() => null);
+  if (raw === 413) throw new CmsError(413, "Content is too large (128 KiB maximum).");
+  if (raw === 408) throw new CmsError(408, "Content request interrupted.");
+  if (raw === null) throw new CmsError(400, "Invalid JSON.");
+  if (!raw) throw new CmsError(400, "A JSON body is required.");
   try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      length += chunk.value.byteLength;
-      if (length > MAX_BODY_BYTES) {
-        await reader.cancel();
-        throw new CmsError(413, "Content is too large (128 KiB maximum).");
-      }
-      chunks.push(chunk.value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(length);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.length;
-  }
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    return JSON.parse(raw);
   } catch {
     throw new CmsError(400, "Invalid JSON.");
   }

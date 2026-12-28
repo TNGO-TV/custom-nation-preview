@@ -93,7 +93,6 @@ export function CmsMediaLibrary({ onPick }: { onPick?: (url: string) => void }) 
     try {
       const prepared = await prepareImageFile(file);
       const qs = new URLSearchParams({
-        name: file.name,
         w: String(prepared.width),
         h: String(prepared.height),
         alt: uploadAlt,
@@ -103,7 +102,7 @@ export function CmsMediaLibrary({ onPick }: { onPick?: (url: string) => void }) 
       const res = await fetch(`/api/media?${qs}`, {
         method: "POST",
         credentials: "same-origin",
-        headers: { "content-type": prepared.blob.type || "image/jpeg" },
+        headers: { "content-type": prepared.blob.type || "image/jpeg", "x-upload-name": encodeURIComponent(file.name) },
         body: prepared.blob,
       });
       const data = await res.json().catch(() => ({}));

@@ -27,6 +27,7 @@ for attempt in {1..60}; do
     if npm test 2>&1 | tee "$CUSTOM_NATION_DATA_DIR/native.log"; then
       node scripts/private-page-browser.mjs
       node scripts/role-browser.mjs
+      node scripts/media-input-browser.mjs
       node scripts/privacy-browser.mjs
       exit 0
     fi

@@ -55,3 +55,7 @@ The news health card now reads existing typed sync history. It distinguishes emp
 ## CN-17 private response policy
 
 Account and staff GET and HEAD responses, including redirects, use private no-store, same-origin referrers or stricter, no MIME sniffing and a same-origin document base. Preserve stricter policies and keep case variants out of shared edge caching. Public document behavior and access decisions remain unchanged.
+
+## CN-19 staff media input
+
+The existing 1,400,000-byte staff media limit applies during reads, including imported image responses. Each binary transfer has a 30-second deadline. Metadata JSON uses 16,384 bytes and ten seconds. Both staff upload controls encode the filename in a request header instead of the URL. Older tabs retain compatibility. No new storage, publication or access permissions.

@@ -1,3 +1,4 @@
+import { readBoundedText } from "./bounded-text.ts";
 /**
  * Custom Nation CMS v2 Engine (D1-backed).
  *
@@ -471,9 +472,18 @@ export async function handleCmsV2Api(
     }
 
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-    const raw = await request.text();
-    if (raw.length > 500_000) throw new CmsV2Error(413, "Content payload is too large.");
-    const body = JSON.parse(raw || "{}") as Record<string, unknown>;
+    // A UTF-16 code unit needs at most three UTF-8 bytes. Preserve the
+    // historical character cap even for drafts with non-ASCII text.
+    const raw = await readBoundedText(request, 3 * 500_000).catch(() => null);
+    if (raw === 408) return json(408, { error: "Content request interrupted." });
+    if (raw === 413 || (raw && raw.length > 500_000)) return json(413, { error: "Content payload is too large." });
+    let body: Record<string, unknown>;
+    try {
+      body = JSON.parse(raw || "{}");
+    } catch {
+      return json(400, { error: "Invalid JSON." });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { error: "Invalid JSON." });
     const kind = String(body.kind || "") as CmsDocumentKind;
     const slug = String(body.slug || "").trim().toLowerCase();
     if (!CMS_KINDS.includes(kind)) throw new CmsV2Error(400, "Choose a valid content type.");

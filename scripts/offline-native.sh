@@ -23,6 +23,7 @@ for attempt in {1..60}; do
     # npm test chains three native commands with &&. Preserve its failure,
     # and run any groups the shell could not reach for a complete inventory.
     if npm test 2>&1 | tee "$CUSTOM_NATION_DATA_DIR/native.log"; then
+      node scripts/private-page-browser.mjs
       node scripts/role-browser.mjs
       node scripts/privacy-browser.mjs
       exit 0

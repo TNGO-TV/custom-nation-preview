@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { stripVTControlCharacters } from "node:util";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { mkdtempSync } from "node:fs";
@@ -16,7 +17,7 @@ const SEED_FILE = new URL("../src/lib/hotspot-banner-data.json", import.meta.url
 
 const BRANDS = [
   ["/brands/hardy", "GET YOUR QUOTE", "SUBMIT NOW"],
-  ["/brands/kroseg", "Quote builder", "Submit"],
+  ["/brands/kroseg", "Quote builder", "Request a quote"],
   ["/brands/mdt", "Quote", "Submit"],
   ["/brands/voere", "Request a quote", "Request a quote"],
   ["/brands/falcon-optics", "Request a quote", "Request a quote"],
@@ -38,7 +39,17 @@ async function siteUp(url) {
   }
 }
 
-function installQuoteRoutes(page, posts, { signedIn }) {
+// Shipping PR #143 removed both the price row and the Go Custom price fetch.
+async function assertNoPrice(band, requests) {
+  await band.getByRole("button", { name: "Request a quote", exact: true }).waitFor();
+  assert.equal(await band.locator(".gc-price").count(), 0);
+  const text = await band.innerText();
+  assert.doesNotMatch(text, /\b(?:R|ZAR)\s*\d|price on request/i);
+  assert.equal(text.includes("list_price"), false);
+  assert.equal(requests.length, 0, "no Go Custom price request");
+}
+
+function installQuoteRoutes(page, posts, { signedIn, priceRequests }) {
   const user = signedIn
     ? {
         id: "test-quote",
@@ -53,9 +64,10 @@ function installQuoteRoutes(page, posts, { signedIn }) {
   return Promise.all([
     page.route("**/api/auth/me", (route) => route.fulfill({ json: { user } })),
     page.route("**/api/auth/config", (route) => route.fulfill({ json: { turnstileSiteKey: null } })),
-    page.route("**/api/go-custom/prices", (route) =>
-      route.fulfill({ json: { prices: { "ibi-deuce": 15000 } } }),
-    ),
+    page.route(url => /^\/api\/go-custom\/prices\/?$/.test(url.pathname), route => {
+      priceRequests.push(route.request().method());
+      return route.abort();
+    }),
     page.route("**/api/quote", async (route) => {
       if (route.request().method() === "GET") {
         await route.fulfill({ json: { terms: "", user, configuratorGroups: [], configuratorOptions: [] } });
@@ -105,17 +117,18 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-test("quote entry points validate, show one total, and submit marked test data", { timeout: 180000 }, async (t) => {
+test("quote entry points validate, keep prices private, and submit marked test data", { timeout: 180000 }, async (t) => {
   if (!browser) return t.skip(`No site at ${SITE}`);
   const posts = [];
+  const priceRequests = [];
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await installQuoteRoutes(page, posts, { signedIn: false });
+  await installQuoteRoutes(page, posts, { signedIn: false, priceRequests });
 
   for (const [path, heading, button] of BRANDS) {
     await page.goto(`${SITE}${path}`, { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: heading, exact: true }).scrollIntoViewIfNeeded();
-    const submit = page.getByRole("button", { name: button, exact: true });
+    const submit = page.locator("#quote").getByRole("button", { name: button, exact: true });
     assert.equal(await submit.isDisabled(), true, `${path} stays closed until sign-in`);
   }
 
@@ -132,18 +145,17 @@ test("quote entry points validate, show one total, and submit marked test data",
   await page.getByRole("link", { name: "Sign in to submit" }).scrollIntoViewIfNeeded();
   await page.goto(`${SITE}/specials`, { waitUntil: "domcontentloaded" });
   assert.equal(await page.locator("#quote").getByRole("button", { name: "Request a quote" }).isDisabled(), true);
+  assert.equal(priceRequests.length, 0, "signed-out pages do not request prices");
   await context.close();
 
   const signed = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const shopper = await signed.newPage();
-  await installQuoteRoutes(shopper, posts, { signedIn: true });
+  await installQuoteRoutes(shopper, posts, { signedIn: true, priceRequests });
 
   await shopper.goto(`${SITE}/go-custom/actions`, { waitUntil: "networkidle" });
   const deuce = shopper.locator("#ibi-deuce");
   await deuce.scrollIntoViewIfNeeded();
-  await deuce.getByText("R 15 000").waitFor();
-  assert.match(await deuce.locator(".gc-price").innerText(), /from\s+r\s*15\s*000/i);
-  assert.equal((await deuce.locator(".gc-price").innerText()).includes("list_price"), false);
+  await assertNoPrice(deuce, priceRequests);
   await deuce.getByRole("button", { name: "Request a quote" }).click();
   await deuce.getByRole("alert").waitFor();
   assert.match(await deuce.getByRole("alert").innerText(), /Still to choose/);
@@ -161,7 +173,7 @@ test("quote entry points validate, show one total, and submit marked test data",
   const barrel = shopper.locator(".gc-band").first();
   await barrel.getByRole("button", { name: "Request a quote" }).click();
   assert.match(await barrel.getByRole("alert").innerText(), /Still to choose/);
-  assert.match(await barrel.locator(".gc-price").innerText(), /price on request/i);
+  await assertNoPrice(barrel, priceRequests);
 
   await shopper.goto(`${SITE}/go-custom/barreled-actions`, { waitUntil: "domcontentloaded" });
   const combo = shopper.locator(".gc-band").first();
@@ -254,7 +266,7 @@ test("quote entry points validate, show one total, and submit marked test data",
 
   await shopper.goto(`${SITE}/brands/kroseg`, { waitUntil: "domcontentloaded" });
   const kroseg = shopper.locator("#quote");
-  const krosegSubmit = kroseg.getByRole("button", { name: "Submit" });
+  const krosegSubmit = kroseg.getByRole("button", { name: "Request a quote", exact: true });
   await krosegSubmit.waitFor();
   await shopper.waitForFunction(() => {
     const node = document.querySelector("#quote button[type=submit]");
@@ -289,6 +301,7 @@ test("quote entry points validate, show one total, and submit marked test data",
   await submitHouse("/brands/grayboe", "grayboe-house");
   await submitHouse("/brands/american-rifle-company", "arc-house");
 
+  assert.equal(priceRequests.length, 0, "signed-in pages do not request prices");
   await signed.close();
 });
 
@@ -296,9 +309,9 @@ test("hotspot canvases stay inside the gutter and a pin opens", { timeout: 12000
   if (!browser) return t.skip(`No site at ${SITE}`);
   const pages = [
     ["/", ".home-feature-hotspot .hotspot-canvas"],
-    ["/brands/american-rifle-company", ".hb-hotspots .hotspot-canvas"],
-    ["/brands/mdt", ".hb-hotspots .hotspot-canvas"],
-    ["/brands/grayboe", ".hb-hotspots .hotspot-canvas"],
+    ["/brands/american-rifle-company", ".home-feature-hotspot .hotspot-canvas"],
+    ["/brands/mdt", ".home-feature-hotspot .hotspot-canvas"],
+    ["/brands/grayboe", ".home-feature-hotspot .hotspot-canvas"],
     ["/specials", ".sp-hotspots .hotspot-canvas"],
   ];
   for (const width of [1440, 390]) {
@@ -319,7 +332,7 @@ test("hotspot canvases stay inside the gutter and a pin opens", { timeout: 12000
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto(`${SITE}/brands/grayboe`, { waitUntil: "networkidle" });
-  const pin = page.locator(".hb-hotspots .hotspot-pin").first();
+  const pin = page.locator(".home-feature-hotspot .hotspot-pin").first();
   await pin.scrollIntoViewIfNeeded();
   const label = (await pin.getAttribute("aria-label")) || "";
   await pin.click();
@@ -334,7 +347,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   editorData = mkdtempSync(join(tmpdir(), "cn-hotspot-e2e-"));
   await new Promise((resolve, reject) => {
     const setup = spawn("node", ["scripts/setup-data.mjs"], {
-      cwd: "/workspace",
+      cwd: new URL("../", import.meta.url),
       env: { ...process.env, CUSTOM_NATION_DATA_DIR: editorData },
     });
     setup.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`setup-data exited ${code}`))));
@@ -343,7 +356,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
     "node",
     ["node_modules/vite/bin/vite.js", "dev", "--host", "127.0.0.1", "--port", "8095", "--strictPort"],
     {
-      cwd: "/workspace",
+      cwd: new URL("../", import.meta.url),
       env: {
         ...process.env,
         AUTH_SECRET: SECRET,
@@ -359,7 +372,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   const log = [];
   const watch = (chunk) => {
     log.push(String(chunk));
-    if (/Local:/.test(String(chunk))) ready = true;
+    if (/Local:/.test(stripVTControlCharacters(String(chunk)))) ready = true;
   };
   editor.stdout.on("data", watch);
   editor.stderr.on("data", watch);
@@ -382,44 +395,71 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
+  page.on("response", response => {
+    const path = new URL(response.url()).pathname;
+    if (response.status() >= 400 && path.startsWith("/src/")) console.log("Module", path, response.status());
+    if (path.startsWith("/api/cms/v2/") || path === "/api/staff/session") console.log("Editor response", path, response.status());
+  });
   await page.goto(`${EDITOR}/operations`, { waitUntil: "networkidle" });
-  assert.match(page.url(), /\/operations$/);
-  await page.getByRole("tab", { name: "Hotspot banner" }).click();
-  await page.getByRole("button", { name: /Grayboe/ }).click();
-  const editorCanvas = page.locator(".cms-editor .hotspot-canvas-editor").first();
+  assert.match(new URL(page.url()).pathname, /\/operations$/);
+  const tab = page.getByRole("tab", { name: "Hotspots", exact: true });
+  const website = page.locator("aside[aria-label='Operations navigation']").getByRole("button", { name: "Website", exact: true });
+  await website.waitFor().catch(async error => {
+    console.log("Session", new URL(page.url()).pathname, await page.locator("h1").allTextContents());
+    throw error;
+  });
+  const { bindEditor } = await import("./editor-d1.mjs");
+  const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
+  await website.click();
+  await tab.waitFor().catch(async error => {
+    console.log("Website shell", new URL(page.url()).pathname, await website.getAttribute("aria-current"),
+      await page.getByRole("tab").allTextContents(), await page.locator(".ops-title").allTextContents());
+    throw error;
+  });
+  await tab.click();
+  await page.locator(".ops-list-card").filter({ hasText: "/grayboe-hotspot" }).click();
+  await page.getByLabel("Banner name", { exact: true }).waitFor();
+  const editorCanvas = page.getByTestId("banner-editor");
   await editorCanvas.scrollIntoViewIfNeeded();
-  const pins = page.locator(".cms-editor .hotspot-canvas-editor").first().locator(".hotspot-pin");
+  const pins = editorCanvas.getByTestId("banner-pin");
   const beforePins = await pins.count();
   const box = await editorCanvas.boundingBox();
   await editorCanvas.click({ position: { x: Math.round(box.width * 0.22), y: Math.round(box.height * 0.3) } });
   assert.equal(await pins.count(), beforePins + 1);
-  await page.getByLabel("Product name").fill("TEST PIN REMOVE");
+  await page.getByLabel(/^Pin #\d+ label/).last().fill("TEST PIN REMOVE");
   const addedBox = await pins.last().boundingBox();
   await page.mouse.move(addedBox.x + addedBox.width / 2, addedBox.y + addedBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(addedBox.x + 70, addedBox.y + 24);
   await page.mouse.up();
-  await page.getByRole("button", { name: "Remove pin" }).click();
+  await page.getByRole("button", { name: "Remove pin" }).last().click();
   assert.equal(await pins.count(), beforePins);
 
   await pins.first().click();
+  const position = await pins.first().getAttribute("title");
   const moved = await pins.first().boundingBox();
   await page.mouse.move(moved.x + moved.width / 2, moved.y + moved.height / 2);
   await page.mouse.down();
   await page.mouse.move(moved.x + 60, moved.y + 20);
   await page.mouse.up();
-  await page.getByLabel("Product name").fill("TEST HOTSPOT DO NOT KEEP");
+  assert.notEqual(await pins.first().getAttribute("title"), position);
+  await page.getByLabel(/^Pin #\d+ label/).first().fill("TEST HOTSPOT DO NOT KEEP");
   await page.getByRole("button", { name: "Save draft" }).click();
-  await page.getByText("Draft saved. The published page has not changed.").first().waitFor();
-  const drafted = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Draft saved.", { exact: true }).first().waitFor();
+  // The current public API only returns overrides. The brand page fills
+  // unpublished slots from the built-in banner using this same selector.
+  const { hotspotBannersFor } = await import("../src/lib/hotspot-banner.ts");
+  const visibleBanners = (content) => hotspotBannersFor(["grayboe-hotspot"], content.hotspotBanners);
+  const drafted = await publicState();
+  assert.equal(savedDraft("grayboe-hotspot").pins[0].label, "TEST HOTSPOT DO NOT KEEP");
   assert.equal(
-    drafted.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
+    visibleBanners(drafted).find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,
   );
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await page.getByText("Published. The website now uses this content.").first().waitFor();
-  const live = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Published live to customnation.co.za.", { exact: true }).first().waitFor();
+  const live = await publicState();
   const livePin = live.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.find((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP");
   assert.ok(livePin);
 
@@ -428,10 +468,11 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await seen.getByRole("button", { name: "TEST HOTSPOT DO NOT KEEP" }).waitFor();
 
   await page.getByRole("button", { name: "Unpublish" }).click();
-  await page.getByText("Unpublished. The draft is retained for later use.").first().waitFor();
-  const restored = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Updated (unpublish).", { exact: true }).first().waitFor();
+  assert.equal(savedDraft("grayboe-hotspot").pins[0].label, "TEST HOTSPOT DO NOT KEEP");
+  const restored = await publicState();
   assert.equal(
-    restored.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
+    visibleBanners(restored).find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,
   );
   await seen.reload({ waitUntil: "networkidle" });

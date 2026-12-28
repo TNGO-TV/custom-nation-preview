@@ -1,3 +1,11 @@
+# Local newsletter privacy checkpoint
+
+Independent of #183. Shipping base 3968c82a. Public requests only create a local identity when absent. No existing row can be edited by a public request. A receipt is identical for first and repeat submissions. The public response omits the old membership hint. The site's client uses only ok.
+
+No staff mail, CRM calls, retries, renewal, delivery tables, replay, or new credentials. No migration or historical changes. Keep downstream work held until tenant and destination binding, durable idempotency, withdrawal ordering and trusted confirmation are independently verified. Do not merge the older #183 branch over this change.
+
+Includes the same offline CI, editor and browser regression corrections as #183, including the price-free contract from #143. Test data stays local to the runner. Release still requires independent approval.
+
 # Checkpoint — Staff alerts that can't go missing — 23 December 2026
 
 - **Branch:** `fix/staff-alerts` (#173) and `fix/staff-alert-backoff`. Asked for by Jonathan, 22 Dec 2026, after sales@ refused the alert about a new quote on 19 December.

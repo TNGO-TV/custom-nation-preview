@@ -2,7 +2,7 @@ import { describe, test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { env as workerEnv } from "./cloudflare-workers-stub.mjs";
 import { workspaceD1 } from "./d1-sqlite.mjs";
-import { handleNewsletterApi } from "../server/newsletter-api.ts";
+import { ensureNewsletterTable, handleNewsletterApi } from "../server/newsletter-api.ts";
 import {
   buildTriggerNewsletterSubmission,
   forwardNewsletterToTriggerCrm,
@@ -84,11 +84,11 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
       { fetcher },
     );
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { ok: true, existing: false });
+    assert.deepEqual(await res.json(), { ok: true });
     assert.equal(fetchCalls, 0);
   });
 
-  test("forwards validated new signup to Tank Trigger CRM newsletter intake with strict Submission payload", async () => {
+  test("public requests never forward, while the isolated adapter keeps its strict Submission payload", async () => {
     const db = await workspaceD1();
     const calls = [];
     const fetcher = async (url, init) => {
@@ -111,7 +111,9 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
       { fetcher },
     );
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { ok: true, existing: false });
+    assert.deepEqual(await res.json(), { ok: true });
+    assert.equal(calls.length, 0);
+    await forwardNewsletterToTriggerCrm({ email: USER_EMAIL, name: "Alex Van Der Merwe", ref: "custom-nation" }, { env, fetcher });
     assert.equal(calls.length, 1);
     assert.equal(calls[0].url, "https://tank.tervory.com/v1/trigger/crm/intake/customnation-newsletter");
     assert.equal(calls[0].init.method, "POST");
@@ -135,7 +137,7 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
       { fetcher },
     );
     assert.equal(dup.status, 200);
-    assert.deepEqual(await dup.json(), { ok: true, existing: true });
+    assert.deepEqual(await dup.json(), { ok: true });
     assert.equal(calls.length, 1);
   });
 
@@ -169,19 +171,21 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
     const cap = captureConsole();
     try {
       const res = await handleNewsletterApi(
-        newsletterReq({ email: USER_EMAIL, name: "Secret Person" }, "203.0.113.43"),
-        db,
-        {
+        newsletterReq({ email: USER_EMAIL, name: "Secret Person" }, "203.0.113.43"), db, {},
+      );
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { ok: true });
+      const direct = await forwardNewsletterToTriggerCrm(
+        { email: USER_EMAIL, name: "Secret Person" },
+        { env: {
           TANK_URL: "https://tank.tervory.com",
           TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN,
         },
-        {
           fetcher: async () =>
             new Response(`upstream failed for ${USER_EMAIL} token ${SECRET_TOKEN}`, { status: 503 }),
         },
       );
-      assert.equal(res.status, 200);
-      assert.deepEqual(await res.json(), { ok: true, existing: false });
+      assert.equal(direct.forwarded, false);
       const combined = cap.logs.join("\n").toLowerCase();
       assert.ok(combined.includes("http 503"));
       assert.equal(combined.includes("shooter.private@example.com"), false);
@@ -197,13 +201,16 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
     const cap = captureConsole();
     try {
       const res = await handleNewsletterApi(
-        newsletterReq({ email: USER_EMAIL, name: "Timeout User" }, "203.0.113.44"),
-        db,
-        {
+        newsletterReq({ email: USER_EMAIL, name: "Timeout User" }, "203.0.113.44"), db, {},
+      );
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { ok: true });
+      const direct = await forwardNewsletterToTriggerCrm(
+        { email: USER_EMAIL, name: "Timeout User" },
+        { env: {
           TANK_URL: "https://tank.tervory.com",
           TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN,
         },
-        {
           timeoutMs: 25,
           fetcher: (_url, init) =>
             new Promise((_resolve, reject) => {
@@ -215,8 +222,7 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
             }),
         },
       );
-      assert.equal(res.status, 200);
-      assert.deepEqual(await res.json(), { ok: true, existing: false });
+      assert.equal(direct.forwarded, false);
       const combined = cap.logs.join("\n").toLowerCase();
       assert.ok(combined.includes("timed out"));
       assert.equal(combined.includes("shooter.private@example.com"), false);
@@ -226,4 +232,76 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
       cap.restore();
     }
   });
+});
+
+const LOCAL_EMAIL = "reader@example.invalid";
+const configured = {
+  TANK_URL: "https://intake.invalid",
+  TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN,
+  TRIGGER_CRM_INTAKE_TOKEN: SECRET_TOKEN,
+};
+
+for (const [label, stored, withdrawn] of [
+  ["normalized", LOCAL_EMAIL, "2025-02-01"],
+  ["mixed case", "Reader@Example.invalid", "2025-02-01"],
+  ["legacy padding", " \tReader@Example.invalid ", "2025-02-01"],
+  ["unknown withdrawal time", LOCAL_EMAIL, ""],
+  ["existing request", LOCAL_EMAIL, null],
+]) {
+  test("public repeats preserve every field: " + label, async () => {
+    const db = await workspaceD1();
+    await ensureNewsletterTable(db);
+    await db.prepare("INSERT INTO cn_newsletter_signups VALUES (?, 'original', 'legacy', 't1', 't2', ?)")
+      .bind(stored, withdrawn).run();
+    const rows = () => db.raw.prepare("SELECT * FROM cn_newsletter_signups").all();
+    const original = rows();
+    const calls = [];
+    const submit = email => handleNewsletterApi(
+      newsletterReq({ email, name: "new", confirmed: true, unsubscribed_at: null, source: "other" }),
+      db, configured, { fetcher: async () => { calls.push("crm"); return Response.json({}); } },
+    );
+    const responses = await Promise.all([submit(LOCAL_EMAIL), submit(" Reader@Example.INVALID ")]);
+    responses.push(await submit(LOCAL_EMAIL));
+    for (const response of responses) {
+      assert.equal(response.status, 200);
+      assert.deepEqual(await response.json(), { ok: true });
+    }
+    assert.deepEqual(rows(), original);
+    assert.deepEqual(calls, []);
+  });
+}
+
+test("concurrent new intake, withdrawal and stale request remain local with configured adapters", async () => {
+  const db = await workspaceD1();
+  let attempts = 0;
+  const prior = workerEnv.EMAIL;
+  workerEnv.EMAIL = { send: async () => { attempts++; } };
+  try {
+    const submit = () => handleNewsletterApi(newsletterReq({ email: LOCAL_EMAIL }), db, configured, {
+      fetcher: async () => { attempts++; return new Response("", { status: 503 }); },
+    });
+    for (const response of await Promise.all([submit(), submit(), submit()])) {
+      assert.deepEqual(await response.json(), { ok: true });
+    }
+    assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_newsletter_signups").get().n, 1);
+    db.raw.exec("UPDATE cn_newsletter_signups SET unsubscribed_at='withdrawn'");
+    assert.deepEqual(await (await submit()).json(), { ok: true });
+    assert.equal(db.raw.prepare("SELECT unsubscribed_at FROM cn_newsletter_signups").get().unsubscribed_at, "withdrawn");
+    assert.equal(attempts, 0);
+    assert.deepEqual(db.raw.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name LIKE 'cn_newsletter_%'").all().map(row => row.name), ["cn_newsletter_signups"]);
+  } finally {
+    workerEnv.EMAIL = prior;
+  }
+});
+
+test("missing database cannot claim receipt", async () => {
+  const response = await handleNewsletterApi(newsletterReq({ email: LOCAL_EMAIL }), undefined, configured);
+  assert.equal(response.status, 503);
+  assert.notEqual((await response.json()).ok, true);
+});
+
+test("only string identities can be submitted", async () => {
+  const db = await workspaceD1();
+  const response = await handleNewsletterApi(newsletterReq({ email: [LOCAL_EMAIL] }), db, configured);
+  assert.equal(response.status, 400);
 });

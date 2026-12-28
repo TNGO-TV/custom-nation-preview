@@ -80,6 +80,7 @@ export function CmsHotspotEditor({
             <MapPin size={13} /> Click anywhere on the banner image below to drop a hotspot pin.
           </p>
           <div
+            data-testid="banner-editor"
             onClick={handleImageClick}
             style={{ position: "relative", width: "100%", maxWidth: 820, cursor: "crosshair", borderRadius: 6, overflow: "hidden", border: "1px solid var(--ops-line)" }}
           >
@@ -87,9 +88,29 @@ export function CmsHotspotEditor({
             {pins.map((pin, idx) => (
               <span
                 key={pin.id}
+                data-testid="banner-pin"
+                onClick={(event) => event.stopPropagation()}
+                onPointerDown={(event) => {
+                  event.preventDefault();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={(event) => {
+                  if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                  const rect = event.currentTarget.parentElement!.getBoundingClientRect();
+                  const percent = (n: number) => Math.max(2, Math.min(98, Math.round(n * 100)));
+                  const next = [...pins];
+                  next[idx] = {
+                    ...pin,
+                    x: percent((event.clientX - rect.left) / rect.width),
+                    y: percent((event.clientY - rect.top) / rect.height),
+                  };
+                  onChange({ ...value, pins: next });
+                }}
                 title={`${pin.label} (${pin.x}%, ${pin.y}%)`}
                 style={{
                   position: "absolute",
+                  touchAction: "none",
+                  cursor: "move",
                   left: `${pin.x}%`,
                   top: `${pin.y}%`,
                   transform: "translate(-50%, -50%)",

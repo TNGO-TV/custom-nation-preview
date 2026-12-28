@@ -434,17 +434,17 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(after.journeys[0].checks.includes("usa-order"), true);
   });
 
-  test("newsletter saves to D1, emails staff once, and is rate limited", async () => {
+  test("newsletter saves locally, conceals membership, and is rate limited", async () => {
     const db = await workspaceD1();
     const first = await handleNewsletterApi(
       req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "Reader@Example.com", name: "Reader" }, ip: "203.0.113.9" }),
       db,
     );
     assert.equal(first.status, 200);
-    assert.deepEqual(await first.json(), { ok: true, existing: false });
+    assert.deepEqual(await first.json(), { ok: true });
     const again = await handleNewsletterApi(req("/api/newsletter", { method: "POST", origin: ORIGIN, body: { email: "reader@example.com" }, ip: "203.0.113.9" }), db);
     assert.equal(again.status, 200);
-    assert.equal((await again.json()).existing, true);
+    assert.deepEqual(await again.json(), { ok: true });
     const rows = await db.prepare("SELECT email, name FROM cn_newsletter_signups").all();
     assert.deepEqual(rows.results, [{ email: "reader@example.com", name: "Reader" }]);
     for (let i = 0; i < 6; i += 1) {

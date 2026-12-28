@@ -42,12 +42,40 @@ const json = (status: number, body: unknown) =>
       "x-content-type-options": "nosniff",
     },
   });
+// Keep case variants of account and staff paths outside the public edge cache.
+function privateDocument(path: string) {
+  return /^\/(?:account|operations)(?:\/|$)/i.test(path);
+}
+
+function protectDocument(request: Request, result: Response) {
+  let path: string;
+  try {
+    path = decodeURIComponent(new URL(request.url).pathname);
+  } catch {
+    return result; // Preserve the access gate's malformed-path response.
+  }
+  if (!privateDocument(path)) return result;
+  // Redirects can have immutable headers. Keep the status, location and body.
+  const response = new Response(result.body, result);
+  response.headers.set("cache-control", "private, no-store");
+  response.headers.set("x-content-type-options", "nosniff");
+  if (response.headers.get("referrer-policy")?.trim().toLowerCase() !== "no-referrer") {
+    response.headers.set("referrer-policy", "same-origin");
+  }
+  // Additional policies are cumulative. Do not replace a stricter application policy.
+  response.headers.append("content-security-policy", "base-uri 'self'");
+  return response;
+}
+
 export default async function customNationAccess(
   event: { req: Request },
   next: () => unknown,
 ) {
   try {
-    return await handleRequest(event, next);
+    const result = await handleRequest(event, next);
+    return result instanceof Response && (event.req.method === "GET" || event.req.method === "HEAD")
+      ? protectDocument(event.req, result)
+      : result;
   } finally {
     await discardRequestBody(event.req);
   }
@@ -485,7 +513,7 @@ async function handleRequest(event: { req: Request }, next: () => unknown) {
 /** Logged-out shoppers all receive the same public HTML. Signed-in pages stay private. */
 function anonymousPublicDocument(request: Request, path: string) {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (isStaffPreviewOnlyPath(path)) return false;
+  if (privateDocument(path) || isStaffPreviewOnlyPath(path)) return false;
   if (
     path.startsWith("/api/") ||
     path.startsWith("/auth/") ||

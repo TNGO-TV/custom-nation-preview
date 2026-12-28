@@ -1,0 +1,38 @@
+name: Offline consent checks
+on:
+  pull_request:
+    branches: [grok/launch-20261007]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the complete native suite with loopback only
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo unshare --net -- bash -ec '
+            ip link set lo up
+            exec runuser -u "$1" -- env PATH="$2" CI=true NODE_TEST_REPORTER=tap npm test
+          ' -- "$(id -un)" "$PATH" 2>&1 | tee "$RUNNER_TEMP/native.log"
+          node --input-type=module - "$RUNNER_TEMP/native.log" <<'NODE'
+          import { readFileSync } from "node:fs";
+          const log = readFileSync(process.argv[2], "utf8");
+          const summaries = [...log.matchAll(/(?:ℹ|#) skipped (\d+)/g)];
+          if (!summaries.length || summaries.some(match => Number(match[1])) ||
+              /(?:ℹ|#) (?:cancelled|todo|fail) [1-9]/i.test(log)) {
+            throw new Error("Incomplete test inventory. Check native test output.");
+          }
+          NODE

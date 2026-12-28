@@ -6,6 +6,12 @@ Claim each valid verification generation before changing the account. Fail close
 
 Independent of #183. Shipping base 3968c82a. Public requests only create a local identity when absent. No existing row can be edited by a public request. A receipt is identical for first and repeat submissions. The public response omits the old membership hint. The site's client uses only ok.
 
+## CN-02 role evidence
+
+Only list staff returned by the existing settings endpoint. A missing role label is unassigned. Stored labels do not control access. The current server allowlist and the separate custodian rule remain in force. No role matrix or privilege change has been inferred.
+
+## Newsletter release limits
+
 No staff mail, CRM calls, retries, renewal, delivery tables, replay, or new credentials. No migration or historical changes. Keep downstream work held until tenant and destination binding, durable idempotency, withdrawal ordering and trusted confirmation are independently verified. Do not merge the older #183 branch over this change.
 
 Includes the same offline CI, editor and browser regression corrections as #183, including the price-free contract from #143. Test data stays local to the runner. Release still requires independent approval.

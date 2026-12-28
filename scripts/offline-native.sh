@@ -23,6 +23,7 @@ for attempt in {1..60}; do
     # npm test chains three native commands with &&. Preserve its failure,
     # and run any groups the shell could not reach for a complete inventory.
     if npm test 2>&1 | tee "$CUSTOM_NATION_DATA_DIR/native.log"; then
+      node scripts/role-browser.mjs
       exit 0
     fi
     completed=$(grep -Ec '^(ℹ|#) skipped [0-9]+' "$CUSTOM_NATION_DATA_DIR/native.log" || true)

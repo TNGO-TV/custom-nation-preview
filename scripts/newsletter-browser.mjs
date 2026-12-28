@@ -21,6 +21,8 @@ try {
   await form.getByRole("button").click();
   const notice = await form.locator(".notice.success").innerText();
   assert.equal(notice, "Thanks. Your request was received.");
+  assert.equal(await form.getByRole("status").count(), 1);
+  assert.equal(await form.getByRole("status").innerText(), notice);
   assert.deepEqual(calls, [["POST", email], ["POST", email]]);
   assert.ok(!decodeURIComponent(page.url()).includes(email));
   console.log("PASS isolated newsletter error and receipt through the homepage");

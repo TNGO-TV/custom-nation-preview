@@ -14,6 +14,8 @@ Only list staff returned by the existing settings endpoint. A missing role label
 
 No staff mail, CRM calls, retries, renewal, delivery tables, replay, or new credentials. No migration or historical changes. Keep downstream work held until tenant and destination binding, durable idempotency, withdrawal ordering and trusted confirmation are independently verified. Do not merge the older #183 branch over this change.
 
+The CN-19 follow-up bounds the public newsletter body at 4,096 UTF-8 bytes before parsing and cancels unfinished reads at ten seconds or disconnect. A declared length can reject early. Failed reads never reach rate-limit or identity storage. This is independent of delivery, consent state and file uploads.
+
 Includes the same offline CI, editor and browser regression corrections as #183, including the price-free contract from #143. Test data stays local to the runner. Release still requires independent approval.
 
 ## CN-05 article draft editing
@@ -33,3 +35,7 @@ Existing news drafts require the loaded revision on save. Revision zero is creat
 ## CN-20 portal profile lookup
 
 The session is checked before loading workspace data. Portal reads never provision or refresh profiles. Missing or conflicting identity bindings return the existing unavailable state. Existing profile sync remains responsible for provisioning. Paging and synchronization redesign remain separate.
+
+## CN-17 legal notice rendering
+
+The legal notice renderer permits Markdown formatting, root paths, fragments, HTTPS, mail and phone links. Embedded HTML and images are excluded. Unsupported link labels remain text. The browser test uses a synthetic privacy notice on loopback. No legal copy or published records changed. Separate third-party script and response policy work remains.

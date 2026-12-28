@@ -130,6 +130,7 @@ try {
     await historyButton.click();
     await captured;
     try {
+      await second.getByText("Loading article history…", { exact: true }).waitFor({ timeout: 3000 });
       await second.getByPlaceholder(/Title \(e.g./).fill("Unsaved third draft");
       await second.getByRole("button", { name: "New draft", exact: true }).click();
     } finally { releaseHistory(); }

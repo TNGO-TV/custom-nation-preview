@@ -299,8 +299,17 @@ export function CmsStudio() {
 
   // A late acknowledgement belongs to the selection and edits that sent it.
   const selection = useRef(0);
+  const historyRequest = useRef(0);
+  const [articleHistoryLoading, setArticleHistoryLoading] = useState(false);
   const renderedDraft = useRef(draftObj);
-  useLayoutEffect(() => { selection.current += 1; }, [area, selectedSlug]);
+  useLayoutEffect(() => {
+    selection.current += 1;
+    if (area === "news") {
+      setShowHistory(false);
+      setRevisions([]);
+      setArticleHistoryLoading(false);
+    }
+  }, [area, selectedSlug]);
   useLayoutEffect(() => { renderedDraft.current = draftObj; }, [draftObj]);
 
   function rememberArticle(document: CmsDocumentRecord) {
@@ -411,12 +420,24 @@ export function CmsStudio() {
 
   async function openHistory() {
     if (area === "media" || !selectedSlug) return;
+    const requestId = ++historyRequest.current;
+    const selected = selection.current;
+    const relevant = () => requestId === historyRequest.current && selected === selection.current;
     setShowHistory((v) => !v);
+    if (showHistory) return;
+    if (area === "news") {
+      setArticleHistoryLoading(true);
+      setRevisions([]);
+    }
     try {
       const res = await opsFetch<{ revisions: any[] }>(`/api/cms/v2/revisions?kind=${encodeURIComponent(area)}&slug=${encodeURIComponent(selectedSlug)}`);
-      setRevisions(res.revisions || []);
+      if (relevant()) setRevisions(res.revisions || []);
     } catch (e) {
+      if (!relevant()) return;
+      setShowHistory(false);
       setError(formatStaffError(e));
+    } finally {
+      if (area === "news" && relevant()) setArticleHistoryLoading(false);
     }
   }
 
@@ -635,7 +656,9 @@ export function CmsStudio() {
                 {showHistory ? (
                   <div style={{ padding: 14, background: "var(--ops-cream)", borderRadius: 6 }}>
                     <strong style={{ display: "block", marginBottom: 8 }}>Revision History</strong>
-                    {revisions.length === 0 ? (
+                    {area === "news" && articleHistoryLoading ? (
+                      <p className="ops-muted" role="status">Loading article history…</p>
+                    ) : revisions.length === 0 ? (
                       <p className="ops-muted">No saved revisions yet.</p>
                     ) : (
                       <ul className="ops-simple-list">

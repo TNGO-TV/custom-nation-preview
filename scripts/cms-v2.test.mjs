@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { boundedJson, discardRequestBody } from "./cms-store.ts";
 import { sqliteD1 } from "./d1-sqlite.mjs";
 import { ensureRelationalSchema } from "../server/db-bootstrap.ts";
 import {
@@ -242,4 +243,52 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
     assert.match(bareExecuted[0], /^SELECT\b/i);
     assert.deepEqual(emptyBundle.news, []);
   });
+});
+
+describe("CMS body limits before persistence", () => {
+  const save = request => handleCmsV2Api("/api/cms/v2/save", request,
+    { name: "Fixture", email: "fixture@example.invalid" }, null);
+  const post = body => new Request("https://example.invalid/api/cms/v2/save", {
+    method: "POST", duplex: "half", headers: { "content-type": "application/json" }, body,
+  });
+
+  it("cancels an unknown-length oversized stream before the next chunk", async () => {
+    let pulls = 0, cancelled = false;
+    const request = post(new ReadableStream({
+      pull(controller) {
+        if (++pulls === 1) controller.enqueue(new Uint8Array(1_500_001));
+        else controller.close();
+      },
+      cancel() { cancelled = true; },
+    }, { highWaterMark: 0 }));
+    assert.equal((await save(request)).status, 413);
+    assert.equal(pulls, 1);
+    assert.equal(cancelled, true);
+    assert.equal(request.body.locked, false);
+  });
+
+  it("preserves the editor character cap and rejects malformed JSON before storage", async () => {
+    const exact = JSON.stringify({ text: "界".repeat(500_000 - JSON.stringify({ text: "" }).length) });
+    assert.equal((await save(post(exact))).status, 400); // Missing kind, within budget.
+    assert.equal((await save(post(exact + " "))).status, 413);
+    assert.equal((await save(post("{"))).status, 400);
+    assert.equal((await save(post(new Uint8Array([255])))).status, 400);
+  });
+
+  for (const [name, read] of Object.entries({
+    editor: async request => assert.equal((await save(request)).status, 408),
+    legacy: request => assert.rejects(boundedJson(request), { status: 408 }),
+    discard: discardRequestBody,
+  })) {
+    it(name + " releases stalled input at the deadline", async t => {
+      t.mock.timers.enable({ apis: ["setTimeout"] });
+      let cancelled = false;
+      const request = post(new ReadableStream({ cancel() { cancelled = true; } }));
+      const done = read(request);
+      t.mock.timers.tick(10_000);
+      assert.equal(cancelled, true);
+      await done;
+      assert.equal(request.body.locked, false);
+    });
+  }
 });

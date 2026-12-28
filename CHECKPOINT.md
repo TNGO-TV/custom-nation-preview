@@ -35,3 +35,7 @@ Existing news drafts require the loaded revision on save. Revision zero is creat
 ## CN-20 portal profile lookup
 
 The session is checked before loading workspace data. Portal reads never provision or refresh profiles. Missing or conflicting identity bindings return the existing unavailable state. Existing profile sync remains responsible for provisioning. Paging and synchronization redesign remain separate.
+
+## CN-17 legal notice rendering
+
+The legal notice renderer permits Markdown formatting, root paths, fragments, HTTPS, mail and phone links. Embedded HTML and images are excluded. Unsupported link labels remain text. The browser test uses a synthetic privacy notice on loopback. No legal copy or published records changed. Separate third-party script and response policy work remains.

@@ -392,8 +392,11 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await page.goto(`${EDITOR}/operations`, { waitUntil: "networkidle" });
   assert.match(new URL(page.url()).pathname, /\/operations$/);
   const tab = page.getByRole("tab", { name: "Hotspots", exact: true });
-  const website = page.getByRole("navigation", { name: "Operations navigation" }).getByRole("button", { name: "Website", exact: true });
-  await website.waitFor();
+  const website = page.locator("aside[aria-label='Operations navigation']").getByRole("button", { name: "Website", exact: true });
+  await website.waitFor().catch(async error => {
+    console.log("Session", new URL(page.url()).pathname, await page.locator("h1").allTextContents());
+    throw error;
+  });
   const { bindEditor } = await import("./editor-d1.mjs");
   const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
   await website.click();
@@ -404,6 +407,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   });
   await tab.click();
   await page.locator(".ops-list-card").filter({ hasText: "/grayboe-hotspot" }).click();
+  await page.getByLabel("Banner name", { exact: true }).waitFor();
   const editorCanvas = page.getByTestId("banner-editor");
   await editorCanvas.scrollIntoViewIfNeeded();
   const pins = editorCanvas.getByTestId("banner-pin");

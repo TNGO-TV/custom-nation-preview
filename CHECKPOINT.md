@@ -1,3 +1,7 @@
+## CN-17 account and staff page isolation
+
+Private routes omit the public chat script. Navigation from a document with the widget starts a fresh document before private views mount. The browser fixture intercepts external requests locally and checks both cold loads and navigation. No changes to credentials or authorization.
+
 # CN-11 account lifecycle
 
 Claim each valid verification generation before changing the account. Fail closed if the email binding changed or a later write fails. Request a new code after an interrupted claim. Existing maintenance expires abandoned challenges. Sign-out requires a same-origin POST and a confirmed response before the UI redirects. Synthetic tests only. No new transport, schema, credentials or deployment.

@@ -380,47 +380,51 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
     SECRET,
   );
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const { bindEditor } = await import("./editor-d1.mjs");
+  const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto(`${EDITOR}/operations?tab=website`, { waitUntil: "networkidle" });
   assert.match(new URL(page.url()).pathname, /\/operations$/);
   await page.getByRole("tab", { name: "Hotspots", exact: true }).click();
-  await page.getByRole("button", { name: /Grayboe/ }).click();
-  const editorCanvas = page.locator(".cms-editor .hotspot-canvas-editor").first();
+  await page.locator(".ops-list-card").filter({ hasText: "/grayboe-hotspot" }).click();
+  const editorCanvas = page.getByTestId("banner-editor");
   await editorCanvas.scrollIntoViewIfNeeded();
-  const pins = page.locator(".cms-editor .hotspot-canvas-editor").first().locator(".hotspot-pin");
+  const pins = editorCanvas.getByTestId("banner-pin");
   const beforePins = await pins.count();
   const box = await editorCanvas.boundingBox();
   await editorCanvas.click({ position: { x: Math.round(box.width * 0.22), y: Math.round(box.height * 0.3) } });
   assert.equal(await pins.count(), beforePins + 1);
-  await page.getByLabel("Product name").fill("TEST PIN REMOVE");
+  await page.getByLabel(/^Pin #\d+ label/).last().fill("TEST PIN REMOVE");
   const addedBox = await pins.last().boundingBox();
   await page.mouse.move(addedBox.x + addedBox.width / 2, addedBox.y + addedBox.height / 2);
   await page.mouse.down();
   await page.mouse.move(addedBox.x + 70, addedBox.y + 24);
   await page.mouse.up();
-  await page.getByRole("button", { name: "Remove pin" }).click();
+  await page.getByRole("button", { name: "Remove pin" }).last().click();
   assert.equal(await pins.count(), beforePins);
 
   await pins.first().click();
+  const position = await pins.first().getAttribute("title");
   const moved = await pins.first().boundingBox();
   await page.mouse.move(moved.x + moved.width / 2, moved.y + moved.height / 2);
   await page.mouse.down();
   await page.mouse.move(moved.x + 60, moved.y + 20);
   await page.mouse.up();
-  await page.getByLabel("Product name").fill("TEST HOTSPOT DO NOT KEEP");
+  assert.notEqual(await pins.first().getAttribute("title"), position);
+  await page.getByLabel(/^Pin #\d+ label/).first().fill("TEST HOTSPOT DO NOT KEEP");
   await page.getByRole("button", { name: "Save draft" }).click();
-  await page.getByText("Draft saved. The published page has not changed.").first().waitFor();
-  const drafted = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Draft saved.", { exact: true }).first().waitFor();
+  const drafted = await publicState();
   assert.equal(
     drafted.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,
   );
 
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await page.getByText("Published. The website now uses this content.").first().waitFor();
-  const live = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Published live to customnation.co.za.", { exact: true }).first().waitFor();
+  const live = await publicState();
   const livePin = live.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.find((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP");
   assert.ok(livePin);
 
@@ -429,8 +433,9 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await seen.getByRole("button", { name: "TEST HOTSPOT DO NOT KEEP" }).waitFor();
 
   await page.getByRole("button", { name: "Unpublish" }).click();
-  await page.getByText("Unpublished. The draft is retained for later use.").first().waitFor();
-  const restored = await (await fetch(`${EDITOR}/api/public/content`)).json();
+  await page.getByText("Updated (unpublish).", { exact: true }).first().waitFor();
+  assert.equal(savedDraft("grayboe-hotspot").pins[0].label, "TEST HOTSPOT DO NOT KEEP");
+  const restored = await publicState();
   assert.equal(
     restored.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,

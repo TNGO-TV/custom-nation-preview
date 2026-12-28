@@ -10,7 +10,7 @@ export CUSTOM_NATION_DATA_DIR="$(mktemp -d)"
 node scripts/setup-data.mjs
 AUTH_SECRET="$STORE_E2E_SECRET" CUSTOM_NATION_ADMIN_EMAILS="$STORE_E2E_STAFF" \
   CUSTOM_NATION_PUBLIC_ORIGIN="$STORE_E2E_ORIGIN" VITE_CN_SHOW_SITE=1 \
-  node scripts/with-app-env.mjs vite dev --host 127.0.0.1 --port 8080 --strictPort > "$CUSTOM_NATION_DATA_DIR/server.log" 2>&1 &
+  node scripts/with-app-env.mjs node_modules/.bin/vite dev --host 127.0.0.1 --port 8080 --strictPort > "$CUSTOM_NATION_DATA_DIR/server.log" 2>&1 &
 site=$!
 trap 'kill "$site" 2>/dev/null || true' EXIT
 for attempt in {1..60}; do

@@ -1,6 +1,6 @@
 import "../styles/sign-in-dialog.css";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import { safeNext } from "@/lib/safe-next";
 
@@ -74,27 +74,35 @@ export function useClientSession() {
   const [user, setUser] = useState<ClientSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // An earlier read must never restore a superseded account or error.
+  const sessionRead = useRef(0);
   async function refresh() {
+    const read = ++sessionRead.current;
     setError("");
     try {
       const response = await fetch("/api/auth/me", { headers: { accept: "application/json" } });
       const json = (await response.json().catch(() => ({}))) as { user?: ClientSession | null };
+      if (read !== sessionRead.current) return null;
       if (!response.ok) throw new Error("We couldn’t check your sign-in. Please try again.");
       setUser(json.user || null);
       return json.user || null;
     } catch (err) {
+      if (read !== sessionRead.current) return null;
       setUser(null);
       setError(err instanceof Error ? err.message : "We couldn’t check your sign-in. Please try again.");
       return null;
     } finally {
-      setLoading(false);
+      if (read === sessionRead.current) setLoading(false);
     }
   }
   useEffect(() => {
     void refresh();
     const again = () => void refresh();
     window.addEventListener(AUTH_CHANGED, again);
-    return () => window.removeEventListener(AUTH_CHANGED, again);
+    return () => {
+      sessionRead.current += 1;
+      window.removeEventListener(AUTH_CHANGED, again);
+    };
   }, []);
   return { user, loading, error, refresh, setUser };
 }
@@ -145,7 +153,7 @@ export function ClientAuthGate({ children, onReady }: { children: ReactNode; onR
   if (user?.verified && user.whatsappRequired && !user.whatsappVerified) {
     return <WhatsAppVerify user={user} onDone={() => void refresh()} />;
   }
-  if (user?.verified) return <>{children}</>;
+  if (user?.verified) return <Fragment key={user.id || user.email}>{children}</Fragment>;
   return (
     <>
       {error ? (

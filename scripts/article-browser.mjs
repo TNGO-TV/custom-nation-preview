@@ -30,12 +30,23 @@ try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const token = seal({ sub: "fixture", email, name: "Editor", exp: Math.floor(Date.now() / 1000) + 3600 }, "staff", secret);
     await context.addCookies([{ name: "cn_staff_session", value: token, url: origin }]);
+    let holdNextReply, holdHistory;
     await context.route(origin + "/api/cms/v2/**", async route => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
-      if (!["/api/cms/v2/save", "/api/cms/v2/list"].includes(path)) return route.abort();
+      if (!["/api/cms/v2/save", "/api/cms/v2/list", "/api/cms/v2/revisions"].includes(path)) return route.abort();
       const request = new Request(req.url(), { method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer() ?? undefined });
       const response = await handleCmsV2Api(path, request, staffUser(request, auth), db);
+      if (path === "/api/cms/v2/save" && holdNextReply) {
+        const pause = holdNextReply;
+        holdNextReply = undefined;
+        await pause();
+      }
+      if (path === "/api/cms/v2/revisions" && holdHistory) {
+        const pause = holdHistory;
+        holdHistory = undefined;
+        await pause();
+      }
       await route.fulfill({ status: response.status, json: await response.json() });
     });
     async function editor() {
@@ -74,6 +85,66 @@ try {
     const history = (await db.prepare("SELECT snapshot_json FROM cms_revisions ORDER BY revision").all()).results;
     assert.deepEqual(history.map(row => JSON.parse(row.snapshot_json).name), ["Initial", "First edit", "Merged edits"]);
     assert.equal((await db.prepare("SELECT status FROM cms_documents").first()).status, "draft");
+    async function delayedSave(title, whileWaiting) {
+      const path = origin + "/api/cms/v2/save";
+      let resume, notify;
+      const hold = new Promise(resolve => { resume = resolve; });
+      const arrived = new Promise(resolve => { notify = resolve; });
+      holdNextReply = () => { notify(); return hold; };
+      await second.getByLabel("Headline", { exact: true }).fill(title);
+      const response = second.waitForResponse(r => r.url() === path);
+      const saveButton = second.getByRole("button", { name: "Save draft", exact: true });
+      await saveButton.click();
+      await arrived;
+      try { await whileWaiting(); } finally { resume(); }
+      const ack = await response;
+      assert.equal(ack.status(), 200, await ack.text());
+      await second.waitForFunction(() => [...document.querySelectorAll("button")].some(
+        button => button.textContent.trim() === "Save draft" && !button.disabled));
+    }
+
+    const headline = second.getByLabel("Headline", { exact: true });
+    await delayedSave("Submitted draft", () => headline.fill("Typed while waiting"));
+    assert.equal(await headline.inputValue(), "Typed while waiting");
+    await second.getByText("Earlier changes saved. Your newer edits are still unsaved.", { exact: true }).waitFor();
+    await save(second, "Typed while waiting", 200);
+    await delayedSave("Another submitted draft", async () => {
+      await second.getByPlaceholder(/Title \(e.g./).fill("Next fixture");
+      await second.getByRole("button", { name: "New draft", exact: true }).click();
+      await headline.fill("Unrelated local work");
+    });
+    assert.equal(await headline.inputValue(), "Unrelated local work");
+    await save(second, "Unrelated local work", 200);
+    const drafts = (await db.prepare("SELECT draft_json, status FROM cms_documents ORDER BY slug").all()).results;
+    assert.deepEqual(drafts.map(row => [JSON.parse(row.draft_json).name, row.status]), [
+      ["Another submitted draft", "draft"], ["Unrelated local work", "draft"],
+    ]);
+    const historyButton = second.getByRole("button", { name: "History", exact: true });
+    const historyTitle = second.getByText("Revision History", { exact: true });
+    const beginHistory = () => second.waitForResponse(r => r.url().includes("/api/cms/v2/revisions?"));
+    let releaseHistory, reportHistory;
+    const historyGate = new Promise(resolve => { releaseHistory = resolve; });
+    const captured = new Promise(resolve => { reportHistory = resolve; });
+    holdHistory = () => { reportHistory(); return historyGate; };
+    const delayed = beginHistory();
+    await historyButton.click();
+    await captured;
+    try {
+      await second.getByText("Loading article history…", { exact: true }).waitFor({ timeout: 3000 });
+      await second.getByPlaceholder(/Title \(e.g./).fill("Unsaved third draft");
+      await second.getByRole("button", { name: "New draft", exact: true }).click();
+    } finally { releaseHistory(); }
+    const earlier = await delayed;
+    assert.equal(earlier.status(), 200);
+    assert.equal((await earlier.json()).revisions.length, 1);
+    assert.equal(await historyTitle.count(), 0, "previous draft history remains closed after selection");
+    const newHistory = beginHistory();
+    await historyButton.click();
+    assert.equal((await newHistory).status(), 200);
+    await second.getByText("No saved revisions yet.", { exact: true }).waitFor();
+    assert.equal(await second.getByText("Rev 1", { exact: true }).count(), 0);
+    console.log("PASS isolated delayed history after draft selection");
+    console.log("PASS isolated delayed article save and draft selection");
     console.log("PASS isolated Chromium article draft conflict and recovery on local D1");
   } finally {
     await browser.close();

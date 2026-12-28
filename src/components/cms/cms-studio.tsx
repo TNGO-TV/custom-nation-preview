@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Archive,
@@ -297,22 +297,40 @@ export function CmsStudio() {
   const currentDoc = docs.find((d) => d.slug === selectedSlug && d.kind === area) || null;
   const articleVersion = area === "news" ? { expectedRevision: currentDoc?.revision ?? 0 } : {};
 
+  // A late acknowledgement belongs to the selection and edits that sent it.
+  const selection = useRef(0);
+  const historyRequest = useRef(0);
+  const [articleHistoryLoading, setArticleHistoryLoading] = useState(false);
+  const renderedDraft = useRef(draftObj);
+  useLayoutEffect(() => {
+    selection.current += 1;
+    if (area === "news") {
+      setShowHistory(false);
+      setRevisions([]);
+      setArticleHistoryLoading(false);
+    }
+  }, [area, selectedSlug]);
+  useLayoutEffect(() => { renderedDraft.current = draftObj; }, [draftObj]);
+
   function rememberArticle(document: CmsDocumentRecord) {
     setDocs(previous => [document, ...previous.filter(item => item.id !== document.id)]);
     setLatestArticle(null);
   }
 
-  async function handleSaveError(error: unknown) {
+  async function handleSaveError(error: unknown, stillSelected = () => true) {
+    if (!stillSelected()) return;
     const message = formatStaffError(error);
     setError(message);
     if (area !== "news" || !message.startsWith("Article changed.")) return;
     setLatestArticle(null);
     try {
       const { documents } = await opsFetch<{ documents: CmsDocumentRecord[] }>("/api/cms/v2/list?kind=news");
+      if (!stillSelected()) return;
       const latest = documents.find(item => item.slug === selectedSlug);
       if (latest) setLatestArticle(latest);
       else setError("Article unavailable. Copy your edits before leaving this page.");
     } catch {
+      if (!stillSelected()) return;
       setError("Could not load the latest article. Your edits are still here. Try saving again.");
     }
   }
@@ -332,6 +350,8 @@ export function CmsStudio() {
 
   async function saveDraft() {
     if (area === "media" || !selectedSlug) return;
+    const submittedSelection = selection.current;
+    const stillSelected = () => area !== "news" || selection.current === submittedSelection;
     setBusy(true);
     setError("");
     setNotice("");
@@ -340,6 +360,13 @@ export function CmsStudio() {
         method: "POST",
         body: JSON.stringify({ kind: area, slug: selectedSlug, title: draftTitle || selectedSlug, content: draftObj, ...articleVersion }),
       });
+      if (!stillSelected()) return;
+      if (area === "news" && renderedDraft.current !== draftObj) {
+        rememberArticle(res.document);
+        setWarnings([]);
+        setNotice("Earlier changes saved. Your newer edits are still unsaved.");
+        return;
+      }
       setWarnings(res.warnings || []);
       setNotice("Draft saved.");
       if (area === "news") rememberArticle(res.document);
@@ -347,7 +374,7 @@ export function CmsStudio() {
       setSelectedSlug(res.document.slug);
       setDraftObj(res.document.draft);
     } catch (e) {
-      await handleSaveError(e);
+      await handleSaveError(e, stillSelected);
     } finally {
       setBusy(false);
     }
@@ -393,12 +420,24 @@ export function CmsStudio() {
 
   async function openHistory() {
     if (area === "media" || !selectedSlug) return;
+    const requestId = ++historyRequest.current;
+    const selected = selection.current;
+    const relevant = () => requestId === historyRequest.current && selected === selection.current;
     setShowHistory((v) => !v);
+    if (showHistory) return;
+    if (area === "news") {
+      setArticleHistoryLoading(true);
+      setRevisions([]);
+    }
     try {
       const res = await opsFetch<{ revisions: any[] }>(`/api/cms/v2/revisions?kind=${encodeURIComponent(area)}&slug=${encodeURIComponent(selectedSlug)}`);
-      setRevisions(res.revisions || []);
+      if (relevant()) setRevisions(res.revisions || []);
     } catch (e) {
+      if (!relevant()) return;
+      setShowHistory(false);
       setError(formatStaffError(e));
+    } finally {
+      if (area === "news" && relevant()) setArticleHistoryLoading(false);
     }
   }
 
@@ -617,7 +656,9 @@ export function CmsStudio() {
                 {showHistory ? (
                   <div style={{ padding: 14, background: "var(--ops-cream)", borderRadius: 6 }}>
                     <strong style={{ display: "block", marginBottom: 8 }}>Revision History</strong>
-                    {revisions.length === 0 ? (
+                    {area === "news" && articleHistoryLoading ? (
+                      <p className="ops-muted" role="status">Loading article history…</p>
+                    ) : revisions.length === 0 ? (
                       <p className="ops-muted">No saved revisions yet.</p>
                     ) : (
                       <ul className="ops-simple-list">

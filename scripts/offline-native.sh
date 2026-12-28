@@ -29,6 +29,7 @@ for attempt in {1..60}; do
       node scripts/role-browser.mjs
       node scripts/media-input-browser.mjs
       node scripts/privacy-browser.mjs
+      node scripts/modal-focus-browser.mjs
       exit 0
     fi
     completed=$(grep -Ec '^(ℹ|#) skipped [0-9]+' "$CUSTOM_NATION_DATA_DIR/native.log" || true)

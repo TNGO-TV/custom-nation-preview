@@ -163,6 +163,64 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.deepEqual(await gone.json(), { user: null });
   });
 
+  test("one verification grants exactly one session even for simultaneous submissions", async () => {
+    const db = await workspaceD1();
+    const post = (path, body) => handleClientAuthApi(db, req(path, { method: "POST", origin: ORIGIN, body }));
+    assert.equal((await post("/api/auth/register", client)).status, 200);
+    const verify = () => post("/api/auth/verify", { email: client.email, code: codeFor(client.email) });
+    const results = await Promise.all([verify(), verify()]);
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 400]);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_client_sessions").get().n, 1);
+    assert.equal(workspaceSnapshot(db).clients.length, 1);
+  });
+
+  test("a stale challenge cannot reclaim an account after an email change", async () => {
+    const db = await workspaceD1();
+    await signUp(db);
+    const post = (path, body) => handleClientAuthApi(db, req(path, { method: "POST", origin: ORIGIN, body }));
+    assert.equal((await post("/api/auth/code", { email: client.email })).status, 200);
+    await commitWorkspace(db, state => { state.clients[0].email = "changed@example.invalid"; });
+    const result = await post("/api/auth/verify", { email: client.email, code: codeFor(client.email) });
+    assert.equal(result.status, 400);
+    assert.equal(cookiePair(result), "");
+    assert.equal(workspaceSnapshot(db).clients[0].email, "changed@example.invalid");
+  });
+
+  test("expired verification cannot leave pending profile data behind", async () => {
+    const db = await workspaceD1();
+    const post = (path, body) => handleClientAuthApi(db, req(path, { method: "POST", origin: ORIGIN, body }));
+    assert.equal((await post("/api/auth/register", client)).status, 200);
+    db.raw.exec("UPDATE cn_client_codes SET expires_at = '2000-01-01T00:00:00.000Z'");
+    assert.equal((await post("/api/auth/verify", { email: client.email, code: codeFor(client.email) })).status, 400);
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_client_codes").get().n, 0);
+    assert.equal(workspaceSnapshot(db).clients.length, 0);
+  });
+
+  test("maintenance removes abandoned verification details without another visit", async () => {
+    const { expireAbandonedChallenges } = await import("../server/scheduled-jobs.ts");
+    const db = await workspaceD1();
+    const result = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: client }));
+    assert.equal(result.status, 200);
+    const { expires_at } = db.raw.prepare("SELECT expires_at FROM cn_client_codes").get();
+    assert.equal((await expireAbandonedChallenges(db, new Date(Date.parse(expires_at) - 1).toISOString())).meta.changes, 0);
+    assert.equal((await expireAbandonedChallenges(db, expires_at)).meta.changes, 1);
+    assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_client_codes").get().n, 0);
+  });
+
+  test("only same-origin browser requests can sign out and outages never confirm success", async () => {
+    const db = await workspaceD1();
+    const { cookie } = await signUp(db);
+    const logout = origin => handleClientAuthApi(db, req("/api/auth/sign-out", { method: "POST", origin, cookie }));
+    for (const origin of [undefined, "https://other.example.invalid"]) {
+      assert.equal((await logout(origin)).status, 403);
+    }
+    db.raw.exec("CREATE TRIGGER unavailable BEFORE DELETE ON cn_client_sessions BEGIN SELECT RAISE(ABORT, 'unavailable'); END");
+    const failed = await logout(ORIGIN);
+    assert.equal(failed.status, 503);
+    assert.equal(cookiePair(failed), "");
+    assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_client_sessions").get().n, 1);
+  });
+
   test("sign-in by email, attempt limits and cooldown", async () => {
     const db = await workspaceD1();
     await signUp(db);

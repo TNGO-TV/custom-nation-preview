@@ -18,6 +18,7 @@ for attempt in {1..60}; do
   if curl --max-time 15 -fsS "$STORE_E2E_ORIGIN/" >/dev/null 2>&1; then
     node --experimental-strip-types --import ./scripts/node-test-hooks.mjs scripts/newsletter-local-d1.mjs
     node scripts/newsletter-browser.mjs
+    node scripts/account-browser.mjs
     # npm test chains three native commands with &&. Preserve its failure,
     # and run any groups the shell could not reach for a complete inventory.
     if npm test 2>&1 | tee "$CUSTOM_NATION_DATA_DIR/native.log"; then

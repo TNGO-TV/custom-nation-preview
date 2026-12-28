@@ -116,9 +116,17 @@ export function QuoteGateLink({ user, children = "to submit." }: { user: ClientS
   );
 }
 
-export async function signOutClient() {
-  await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => undefined);
-  window.location.assign("/account");
+export async function signOutClient(onFailure: (message: string) => void = (message) => window.alert(message)) {
+  try {
+    const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    if (response.ok && (await response.json())?.ok === true) {
+      window.location.assign("/account");
+      return;
+    }
+  } catch {
+    // A missing response is not proof of session revocation.
+  }
+  onFailure("We couldn’t confirm sign-out. You may still be signed in. Please try again.");
 }
 
 export function ClientAuthGate({ children, onReady }: { children: ReactNode; onReady?: (user: ClientSession) => void }) {
@@ -618,7 +626,7 @@ function WhatsAppVerify({ user, onDone }: { user: ClientSession; onDone: () => v
         )}
         <p className="field-help" style={{ marginTop: 18 }}>
           Questions? <a href="mailto:sales@customnation.co.za">Contact the team</a> or call +27 68 637 3249.{" "}
-          <button className="text-link" type="button" onClick={() => void signOutClient()}>
+          <button className="text-link" type="button" onClick={() => void signOutClient(setError)}>
             Sign out
           </button>
         </p>

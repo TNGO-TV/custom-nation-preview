@@ -1,3 +1,7 @@
+# CN-11 account lifecycle
+
+Claim each valid verification generation before changing the account. Fail closed if the email binding changed or a later write fails. Request a new code after an interrupted claim. Existing maintenance expires abandoned challenges. Sign-out requires a same-origin POST and a confirmed response before the UI redirects. Synthetic tests only. No new transport, schema, credentials or deployment.
+
 # Local newsletter privacy checkpoint
 
 Independent of #183. Shipping base 3968c82a. Public requests only create a local identity when absent. No existing row can be edited by a public request. A receipt is identical for first and repeat submissions. The public response omits the old membership hint. The site's client uses only ok.

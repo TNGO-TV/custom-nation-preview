@@ -104,11 +104,13 @@ export type MigrationParityReport = {
   };
 };
 
-async function tableCount(db: D1Database, table: string): Promise<number> {
+async function tableCount(db: D1Database, table: string, strict = false): Promise<number> {
   try {
     const row = await db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).first<{ count: number }>();
+    if (strict && row?.count == null) throw new Error("Missing count result");
     return Number(row?.count ?? 0);
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     return 0;
   }
 }
@@ -357,9 +359,9 @@ export async function migrateWorkspaceToRelational(db: D1Database): Promise<Migr
   return parityReport(db, state, Boolean(row));
 }
 
-async function parityReport(db: D1Database, state: ReturnType<typeof normaliseWorkspace>, workspaceRowPresent: boolean): Promise<MigrationParityReport> {
+async function parityReport(db: D1Database, state: ReturnType<typeof normaliseWorkspace>, workspaceRowPresent: boolean, strict = false): Promise<MigrationParityReport> {
   const pair = async (before: number, table: string): Promise<CountPair> => {
-    const after = await tableCount(db, table);
+    const after = await tableCount(db, table, strict);
     return { before, after, match: after >= before };
   };
 
@@ -372,9 +374,9 @@ async function parityReport(db: D1Database, state: ReturnType<typeof normaliseWo
     messages: await pair(state.messages.length, "cn_messages"),
     licensing: await pair(state.paperwork.length, "cn_licensing_files"),
     outbox: await pair(state.outbox.length, "cn_outbox_jobs"),
-    enquiries: await tableCount(db, "cn_general_enquiries"),
-    newsletterSignups: await tableCount(db, "cn_newsletter_signups"),
-    editorialRecords: await tableCount(db, "cn_editorial_records"),
+    enquiries: await tableCount(db, "cn_general_enquiries", strict),
+    newsletterSignups: await tableCount(db, "cn_newsletter_signups", strict),
+    editorialRecords: await tableCount(db, "cn_editorial_records", strict),
   };
 
   const parityOk =
@@ -390,13 +392,61 @@ async function parityReport(db: D1Database, state: ReturnType<typeof normaliseWo
   return { parityOk, workspaceRowPresent, counts };
 }
 
-/** Read-only parity check (SELECTs only) for the Operations health check. Never writes. */
+// These tables are supplied separately from relational bootstrap. A version
+// stamp alone says nothing about their presence or the carry-over outcome.
+const prerequisites = [
+  "cn_workspace_state", "cn_client_codes", "cn_client_sessions", "cn_auth_limits",
+  "cn_editorial_records", "cn_general_enquiry_limits", "cn_general_enquiry_events",
+  "cn_sync_state", "cn_newsletter_signups",
+];
+
+/** Read-only Operations diagnostic. Never invoke bootstrap or retry an import here. */
 export async function readWorkspaceParity(db: D1Database): Promise<MigrationParityReport> {
-  let row: { payload: string } | null = null;
-  try {
-    row = await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>();
-  } catch {
-    row = null;
+  const tables = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all<{ name: string }>();
+  const names = new Set(tables.results.map(row => row.name));
+  const complete = prerequisites.every(name => names.has(name));
+  const row = names.has("cn_workspace_state")
+    ? await db.prepare("SELECT payload FROM cn_workspace_state WHERE id = 1").first<{ payload: string }>()
+    : null;
+  const raw = row ? JSON.parse(row.payload) : {};
+  const state = normaliseWorkspace(raw);
+  const report = await parityReport(db, state, Boolean(row), complete);
+  if (!complete || !row || !raw || typeof raw !== "object" || Array.isArray(raw)) {
+    report.parityOk = false;
+    return report;
   }
-  return parityReport(db, normaliseWorkspace(row ? JSON.parse(row.payload) : {}), Boolean(row));
+
+  // Fixed identifiers and deterministic fallback keys mirror the importer.
+  // Bind only keys, never payloads. Extra rows cannot replace missing keys.
+  const sources = [
+    ["clients", "clients", "cn_clients", "client"],
+    ["orders", "quoteRequests", "cn_orders", "qr"],
+    ["journeys", "journeys", "cn_order_journeys", "jr"],
+    ["documents", "documents", "cn_documents", "doc"],
+    ["receipts", "receipts", "cn_receipts", "rc"],
+    ["messages", "messages", "cn_messages", "msg"],
+    ["licensing", "paperwork", "cn_licensing_files", "pw"],
+    ["outbox", "outbox", "cn_outbox_jobs", "ob"],
+  ] as const;
+  for (const [key, source, table, prefix] of sources) {
+    const pair = report.counts[key];
+    if (source in raw && !Array.isArray(raw[source])) pair.match = false;
+    const ids = state[source].map((item, i) => String(item.id || `legacy-${prefix}-${i + 1}`));
+    if (new Set(ids).size !== ids.length) pair.match = false;
+    if (pair.match && ids.length) {
+      const found = await db.prepare(
+        `SELECT COUNT(*) AS n FROM ${table} WHERE id IN (SELECT value FROM json_each(?))`,
+      ).bind(JSON.stringify(ids)).first<{ n: number }>();
+      pair.match = found?.n === ids.length;
+    }
+    if (!pair.match) report.parityOk = false;
+  }
+  const carry = await db.prepare(`SELECT COUNT(*) AS remaining FROM cn_editorial_records AS old
+    WHERE old.kind IN ('article', 'hotspot-banner') AND NOT EXISTS (
+      SELECT 1 FROM cms_documents AS doc
+      WHERE doc.id = (CASE old.kind WHEN 'article' THEN 'news' ELSE old.kind END) || ':' || old.slug
+        AND doc.slug = old.slug AND doc.kind = CASE old.kind WHEN 'article' THEN 'news' ELSE old.kind END
+    )`).first<{ remaining: number }>();
+  if (carry?.remaining !== 0) report.parityOk = false;
+  return report;
 }

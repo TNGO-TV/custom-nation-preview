@@ -17,7 +17,7 @@ const SEED_FILE = new URL("../src/lib/hotspot-banner-data.json", import.meta.url
 
 const BRANDS = [
   ["/brands/hardy", "GET YOUR QUOTE", "SUBMIT NOW"],
-  ["/brands/kroseg", "Quote builder", "Submit"],
+  ["/brands/kroseg", "Quote builder", "Request a quote"],
   ["/brands/mdt", "Quote", "Submit"],
   ["/brands/voere", "Request a quote", "Request a quote"],
   ["/brands/falcon-optics", "Request a quote", "Request a quote"],
@@ -116,7 +116,7 @@ test("quote entry points validate, show one total, and submit marked test data",
   for (const [path, heading, button] of BRANDS) {
     await page.goto(`${SITE}${path}`, { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: heading, exact: true }).scrollIntoViewIfNeeded();
-    const submit = page.getByRole("button", { name: button, exact: true });
+    const submit = page.locator("#quote").getByRole("button", { name: button, exact: true });
     assert.equal(await submit.isDisabled(), true, `${path} stays closed until sign-in`);
   }
 
@@ -255,7 +255,7 @@ test("quote entry points validate, show one total, and submit marked test data",
 
   await shopper.goto(`${SITE}/brands/kroseg`, { waitUntil: "domcontentloaded" });
   const kroseg = shopper.locator("#quote");
-  const krosegSubmit = kroseg.getByRole("button", { name: "Submit" });
+  const krosegSubmit = kroseg.getByRole("button", { name: "Request a quote", exact: true });
   await krosegSubmit.waitFor();
   await shopper.waitForFunction(() => {
     const node = document.querySelector("#quote button[type=submit]");
@@ -297,9 +297,9 @@ test("hotspot canvases stay inside the gutter and a pin opens", { timeout: 12000
   if (!browser) return t.skip(`No site at ${SITE}`);
   const pages = [
     ["/", ".home-feature-hotspot .hotspot-canvas"],
-    ["/brands/american-rifle-company", ".hb-hotspots .hotspot-canvas"],
-    ["/brands/mdt", ".hb-hotspots .hotspot-canvas"],
-    ["/brands/grayboe", ".hb-hotspots .hotspot-canvas"],
+    ["/brands/american-rifle-company", ".home-feature-hotspot .hotspot-canvas"],
+    ["/brands/mdt", ".home-feature-hotspot .hotspot-canvas"],
+    ["/brands/grayboe", ".home-feature-hotspot .hotspot-canvas"],
     ["/specials", ".sp-hotspots .hotspot-canvas"],
   ];
   for (const width of [1440, 390]) {
@@ -320,7 +320,7 @@ test("hotspot canvases stay inside the gutter and a pin opens", { timeout: 12000
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto(`${SITE}/brands/grayboe`, { waitUntil: "networkidle" });
-  const pin = page.locator(".hb-hotspots .hotspot-pin").first();
+  const pin = page.locator(".home-feature-hotspot .hotspot-pin").first();
   await pin.scrollIntoViewIfNeeded();
   const label = (await pin.getAttribute("aria-label")) || "";
   await pin.click();
@@ -383,9 +383,9 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
-  await page.goto(`${EDITOR}/operations`, { waitUntil: "networkidle" });
-  assert.match(page.url(), /\/operations$/);
-  await page.getByRole("tab", { name: "Hotspot banner" }).click();
+  await page.goto(`${EDITOR}/operations?tab=website`, { waitUntil: "networkidle" });
+  assert.match(new URL(page.url()).pathname, /\/operations$/);
+  await page.getByRole("tab", { name: "Hotspots", exact: true }).click();
   await page.getByRole("button", { name: /Grayboe/ }).click();
   const editorCanvas = page.locator(".cms-editor .hotspot-canvas-editor").first();
   await editorCanvas.scrollIntoViewIfNeeded();

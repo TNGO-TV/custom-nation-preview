@@ -105,7 +105,7 @@ export function CmsHotspotEditor({
                     y: percent((event.clientY - rect.top) / rect.height),
                   };
                   onChange({ ...value, pins: next });
-                }
+                }}
                 title={`${pin.label} (${pin.x}%, ${pin.y}%)`}
                 style={{
                   position: "absolute",

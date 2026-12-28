@@ -1,20 +1,22 @@
 import assert from "node:assert/strict";
-import { createRequire } from "node:module";
+import { getPlatformProxy } from "wrangler";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { env } from "./cloudflare-workers-stub.mjs";
 import { handleNewsletterApi } from "../server/newsletter-api.ts";
 
-// Resolve Wrangler's locked runtime, not the optional top-level peer.
-const { Miniflare } = createRequire(import.meta.resolve("wrangler"))("miniflare");
-const mf = new Miniflare({
-  modules: true,
-  script: "export default { fetch() { return new Response(null, { status: 404 }); } }",
-  d1Databases: ["DB"],
-  d1Persist: false,
-  host: "127.0.0.1",
-});
+// Use the installed Wrangler public API with only an ephemeral D1 binding.
+const configPath = join(await mkdtemp(join(tmpdir(), "newsletter-offline-")), "wrangler.json");
+await writeFile(configPath, JSON.stringify({
+  name: "newsletter-offline",
+  compatibility_date: "2026-01-01",
+  d1_databases: [{ binding: "DB", database_name: "newsletter-offline", database_id: crypto.randomUUID() }],
+}));
+const platform = await getPlatformProxy({ configPath, persist: false, remoteBindings: false });
 try {
   env.AUTH_SECRET = crypto.randomUUID();
-  const db = await mf.getD1Database("DB");
+  const db = platform.env.DB;
   await db.prepare("CREATE TABLE cn_auth_limits(bucket TEXT PRIMARY KEY, count INTEGER NOT NULL, expires_at INTEGER NOT NULL)").run();
   const email = "reader@example.invalid";
   let attempts = 0;
@@ -40,5 +42,5 @@ try {
   assert.equal(attempts, 0);
   console.log("PASS local workerd D1: first, concurrent, normalized, withdrawn and zero forwarding");
 } finally {
-  await mf.dispose();
+  await platform.dispose();
 }

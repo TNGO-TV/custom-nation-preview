@@ -224,3 +224,45 @@ describe("relational Operations API (Inbox, Orders, Clients, Settings, Health)",
     assert.equal(clientDetail.messages[0].body, "Your SAPS 271 is ready for collection.");
   });
 });
+
+it("news health distinguishes absent, unreadable, running, stale, failed and empty runs without exposing source data", async () => {
+  const db = await workspaceD1();
+  await ensureRelationalSchema(db);
+  const path = "/api/operations/health-check";
+  const inspect = async (environment = { NOTION_TOKEN: "fixture-only-token" }) => {
+    const response = await handleOperationsApi(path, new Request("https://local.invalid" + path), { name: "Fixture", email: "staff@example.invalid" }, db, environment);
+    assert.equal(response.status, 200);
+    const check = (await response.json()).checks.find(row => row.id === "notion_news");
+    assert.doesNotMatch(JSON.stringify(check), /private fixture|fixture-only-token/i);
+    return check;
+  };
+  assert.equal((await inspect({})).status, "not_configured");
+  assert.equal((await inspect()).status, "error");
+  await db.prepare("CREATE TABLE IF NOT EXISTS cn_sync_state (name TEXT PRIMARY KEY, last_started_at TEXT, last_finished_at TEXT, last_result TEXT)").run();
+  assert.match((await inspect()).detail, /no recorded run/i);
+  const ago = minutes => new Date(Date.now() - minutes * 60_000).toISOString();
+  const run = async (start, finish, result) => {
+    await db.prepare("INSERT OR REPLACE INTO cn_sync_state VALUES ('notion-articles', ?, ?, ?)").bind(start, finish, result).run();
+    const before = db.raw.prepare("SELECT total_changes() n").get().n;
+    const check = await inspect();
+    assert.equal(db.raw.prepare("SELECT total_changes() n").get().n, before);
+    return check;
+  };
+  const finish = ago(1);
+  const oldFinish = ago(120);
+  const result = { ran: true, finishedAt: finish, imported: [], queued: [], waiting: [], errors: [], warnings: [] };
+  assert.match((await run(ago(0.5), finish, JSON.stringify(result))).detail, /in progress/i);
+  assert.match((await run(ago(4), null, null)).detail, /stale/i);
+  assert.match((await run(ago(1.5), finish, "{")).detail, /invalid/i);
+  assert.match((await run(ago(1.5), finish, JSON.stringify({ ...result, errors: ["private fixture"] }))).detail, /failed/i);
+  assert.match((await run(ago(1.5), finish, JSON.stringify({ ...result, warnings: ["private fixture"] }))).detail, /warning/i);
+  assert.match((await run(ago(1.5), finish, JSON.stringify({ ...result, queued: ["private fixture"] }))).detail, /queued/i);
+  const empty = await run(ago(1.5), finish, JSON.stringify(result));
+  assert.equal(empty.status, "working");
+  assert.match(empty.detail, /no approved/i);
+  assert.match((await run(ago(121), oldFinish, JSON.stringify({ ...result, finishedAt: oldFinish }))).detail, /stale/i);
+  db.raw.exec("ALTER TABLE cn_sync_state RENAME TO offline_state");
+  const unavailable = await inspect();
+  assert.equal(unavailable.status, "error");
+  assert.match(unavailable.detail, /could not read/i);
+});

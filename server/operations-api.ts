@@ -6,6 +6,7 @@
  * - Licensing file downloads & purges are strictly restricted to `secure@customnation.co.za`.
  * - Every error is mapped to calm, plain-English staff copy; technical details go to structured server logs only.
  */
+import { newsSyncHealth } from "./notion-import.ts";
 import {
   buildWhatsAppLink,
   cancelOrder,
@@ -977,11 +978,6 @@ export async function handleOperationsApi(
         .prepare("SELECT realm_id, updated_at FROM cn_qbo_tokens LIMIT 1")
         .first<{ realm_id?: string; updated_at?: string }>()
         .catch(() => null);
-      const notionSync = await db
-        .prepare("SELECT value FROM cn_sync_state WHERE key = 'notion_news_last_sync' LIMIT 1")
-        .first<{ value?: string }>()
-        .catch(() => null);
-      const notionConfigured = Boolean(String(envObj.NOTION_TOKEN || envObj.NOTION_API_KEY || "").trim());
       const [staffAlerts, backupMail] = await Promise.all([
         staffAlertHealth(db).catch(() => ({ status: "error", detail: "Could not read the staff alert record." })),
         backupMailHealth(),
@@ -1032,12 +1028,7 @@ export async function handleOperationsApi(
         {
           id: "notion_news",
           label: "Notion News Sync",
-          status: notionConfigured || notionSync ? "working" : "not_configured",
-          detail: notionSync?.value
-            ? `Last sync recorded (${notionSync.value}). Manual CMS edits are protected.`
-            : notionConfigured
-              ? "Notion API token configured."
-              : "Set NOTION_TOKEN to sync news articles from Notion.",
+          ...(await newsSyncHealth(db, { NOTION_TOKEN: typeof envObj.NOTION_TOKEN === "string" ? envObj.NOTION_TOKEN : undefined })),
         },
         {
           id: "turnstile",

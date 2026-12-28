@@ -17,8 +17,24 @@ for attempt in {1..60}; do
   kill -0 "$site" || { tail -30 "$CUSTOM_NATION_DATA_DIR/server.log"; exit 1; }
   if curl --max-time 15 -fsS "$STORE_E2E_ORIGIN/" >/dev/null 2>&1; then
     node scripts/newsletter-browser.mjs
-    npm test
-    exit 0
+    # npm test chains three native commands with &&. Preserve its failure,
+    # and run any groups the shell could not reach for a complete inventory.
+    if npm test 2>&1 | tee "$CUSTOM_NATION_DATA_DIR/native.log"; then
+      exit 0
+    fi
+    completed=$(grep -Ec '^(ℹ|#) skipped [0-9]+' "$CUSTOM_NATION_DATA_DIR/native.log" || true)
+    node --input-type=module - "$completed" <<'NODE'
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+const groups = JSON.parse(readFileSync("package.json", "utf8")).scripts.test.split(" && ");
+const count = Number(process.argv[2]);
+if (!count || groups.length !== 3) throw Error("Unexpected test inventory");
+for (const command of groups.slice(count)) {
+  const result = spawnSync(command, { shell: true, stdio: "inherit" });
+  if (result.error) throw result.error;
+}
+NODE
+    exit 1
   fi
   sleep 1
 done

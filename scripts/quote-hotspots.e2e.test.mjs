@@ -1,5 +1,6 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { stripVTControlCharacters } from "node:util";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { mkdtempSync } from "node:fs";
@@ -359,7 +360,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   const log = [];
   const watch = (chunk) => {
     log.push(String(chunk));
-    if (/Local:/.test(String(chunk))) ready = true;
+    if (/Local:/.test(stripVTControlCharacters(String(chunk)))) ready = true;
   };
   editor.stdout.on("data", watch);
   editor.stderr.on("data", watch);

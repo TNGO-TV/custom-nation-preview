@@ -222,6 +222,7 @@ export function CmsStudio() {
   const [selectedSlug, setSelectedSlug] = useState("home");
   const [draftTitle, setDraftTitle] = useState("Homepage");
   const [draftObj, setDraftObj] = useState<Record<string, unknown>>(defaultContentFor("homepage", "home", "Homepage"));
+  const [latestArticle, setLatestArticle] = useState<CmsDocumentRecord | null>(null);
   const [revisions, setRevisions] = useState<any[]>([]);
   const [showHistory, setShowHistory] = useState(false);
   const [scheduleInput, setScheduleInput] = useState("");
@@ -293,7 +294,30 @@ export function CmsStudio() {
     void loadArea(area);
   }, [area, loadArea]);
 
-  const currentDoc = docs.find((d) => d.slug === selectedSlug) || null;
+  const currentDoc = docs.find((d) => d.slug === selectedSlug && d.kind === area) || null;
+  const articleVersion = area === "news" ? { expectedRevision: currentDoc?.revision ?? 0 } : {};
+
+  function rememberArticle(document: CmsDocumentRecord) {
+    setDocs(previous => [document, ...previous.filter(item => item.id !== document.id)]);
+    setLatestArticle(null);
+  }
+
+  async function handleSaveError(error: unknown) {
+    const message = formatStaffError(error);
+    setError(message);
+    if (area !== "news" || !message.startsWith("Article changed.")) return;
+    setLatestArticle(null);
+    try {
+      const { documents } = await opsFetch<{ documents: CmsDocumentRecord[] }>("/api/cms/v2/list?kind=news");
+      const latest = documents.find(item => item.slug === selectedSlug);
+      if (latest) setLatestArticle(latest);
+      else setError("Article unavailable. Copy your edits before leaving this page.");
+    } catch {
+      setError("Could not load the latest article. Your edits are still here. Try saving again.");
+    }
+  }
+
+  useEffect(() => { setLatestArticle(null); }, [area, selectedSlug]);
 
   function pickEntry(slug: string, fallbackTitle: string) {
     if (area === "media") return;
@@ -314,15 +338,16 @@ export function CmsStudio() {
     try {
       const res = await opsFetch<{ document: CmsDocumentRecord; warnings?: string[] }>("/api/cms/v2/save", {
         method: "POST",
-        body: JSON.stringify({ kind: area, slug: selectedSlug, title: draftTitle || selectedSlug, content: draftObj }),
+        body: JSON.stringify({ kind: area, slug: selectedSlug, title: draftTitle || selectedSlug, content: draftObj, ...articleVersion }),
       });
       setWarnings(res.warnings || []);
       setNotice("Draft saved.");
-      await loadArea(area);
+      if (area === "news") rememberArticle(res.document);
+      else await loadArea(area);
       setSelectedSlug(res.document.slug);
       setDraftObj(res.document.draft);
     } catch (e) {
-      setError(formatStaffError(e));
+      await handleSaveError(e);
     } finally {
       setBusy(false);
     }
@@ -338,7 +363,7 @@ export function CmsStudio() {
       if (endpoint === "publish" || endpoint === "schedule") {
         await opsFetch("/api/cms/v2/save", {
           method: "POST",
-          body: JSON.stringify({ kind: area, slug: selectedSlug, title: draftTitle || selectedSlug, content: draftObj }),
+          body: JSON.stringify({ kind: area, slug: selectedSlug, title: draftTitle || selectedSlug, content: draftObj, ...articleVersion }),
         });
       }
       const res = await opsFetch<{ document: CmsDocumentRecord; warnings?: string[] }>(`/api/cms/v2/${endpoint}`, {
@@ -355,11 +380,12 @@ export function CmsStudio() {
               ? "Draft rolled back — click Publish when ready to push live."
               : `Updated (${endpoint}).`,
       );
-      await loadArea(area);
+      if (area === "news") rememberArticle(res.document);
+      else await loadArea(area);
       setSelectedSlug(res.document.slug);
       setDraftObj(res.document.draft);
     } catch (e) {
-      setError(formatStaffError(e));
+      await handleSaveError(e);
     } finally {
       setBusy(false);
     }
@@ -385,6 +411,10 @@ export function CmsStudio() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
     if (!slug) return;
+    if (area === "news" && docs.some(item => item.slug === slug)) {
+      setError("An article already uses this address. Select it to edit or choose another address.");
+      return;
+    }
     const title = newTitle.trim() || slug;
     setSelectedSlug(slug);
     setDraftTitle(title);
@@ -461,6 +491,18 @@ export function CmsStudio() {
       </div>
 
       {error ? <div className="ops-banner is-error" role="alert">{error}</div> : null}
+      {area === "news" && latestArticle?.slug === selectedSlug ? (
+        <section className="ops-card" aria-label="Article review">
+          <strong>Latest saved article · Revision {latestArticle.revision}</strong>
+          <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{JSON.stringify(latestArticle.draft, null, 2)}</pre>
+          <p>Compare these saved details with your edits below. Merge the changes you want to keep before saving.</p>
+          <button type="button" className="ops-btn ops-btn-outline" disabled={busy} onClick={() => {
+            rememberArticle(latestArticle);
+            setError("");
+            setNotice("Your edits are still in the form. Save draft to record your merged version.");
+          }}>I reviewed this revision</button>
+        </section>
+      ) : null}
       {notice ? <div className="ops-banner is-ok" role="status">{notice}</div> : null}
       {warnings.length ? (
         <div className="ops-banner is-error" role="status">

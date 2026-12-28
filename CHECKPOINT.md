@@ -47,3 +47,7 @@ The legal notice renderer permits Markdown formatting, root paths, fragments, HT
 ## CN-19 account request reading
 
 Use the newsletter parser’s bounded stream reader for client authentication JSON. Count 16,384 UTF-8 bytes on account routes and 4,096 on newsletter requests. Both cancel stalled input at ten seconds. Oversized account bodies return 413, interrupted reads return 408, and invalid input never reaches challenge storage. No schema, permission, delivery or verification mechanism changes.
+
+## CN-17 private response policy
+
+Account and staff GET and HEAD responses, including redirects, use private no-store, same-origin referrers or stricter, no MIME sniffing and a same-origin document base. Preserve stricter policies and keep case variants out of shared edge caching. Public document behavior and access decisions remain unchanged.

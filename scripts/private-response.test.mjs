@@ -36,6 +36,10 @@ test("private redirects keep their destination and never become public cache ent
   const response = await render("/account/");
   assert.equal(response.status, 301);
   assert.equal(response.headers.get("location"), "/account");
+  const staff = await render("/operations");
+  assert.equal(staff.headers.get("location"), "/auth/staff");
+  assert.equal(staff.headers.get("cache-control"), "private, no-store");
+  assert.equal(staff.headers.get("referrer-policy"), "same-origin");
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(response.headers.get("referrer-policy"), "same-origin");
 });

@@ -51,3 +51,7 @@ Use the newsletter parser’s bounded stream reader for client authentication JS
 ## CN-15, CN-21 and CN-22 operations evidence
 
 The news health card now reads existing typed sync history. It distinguishes empty, delayed, unreadable, partial and failed runs without returning article titles or raw errors. It treats results older than the documented 30-minute timer interval as stale. No import or wake-up is initiated. The newsletter receipt uses a persistent status region. Local development inherits the documented loopback setting. Only dev:sandbox explicitly requests all interfaces. Offline CI checks the actual listener.
+
+## CN-17 private response policy
+
+Account and staff GET and HEAD responses, including redirects, use private no-store, same-origin referrers or stricter, no MIME sniffing and a same-origin document base. Preserve stricter policies and keep case variants out of shared edge caching. Public document behavior and access decisions remain unchanged.

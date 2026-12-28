@@ -1,10 +1,24 @@
+# CN-11 account lifecycle
+
+Claim each valid verification generation before changing the account. Fail closed if the email binding changed or a later write fails. Request a new code after an interrupted claim. Existing maintenance expires abandoned challenges. Sign-out requires a same-origin POST and a confirmed response before the UI redirects. Synthetic tests only. No new transport, schema, credentials or deployment.
+
 # Local newsletter privacy checkpoint
 
 Independent of #183. Shipping base 3968c82a. Public requests only create a local identity when absent. No existing row can be edited by a public request. A receipt is identical for first and repeat submissions. The public response omits the old membership hint. The site's client uses only ok.
 
+## CN-02 role evidence
+
+Only list staff returned by the existing settings endpoint. A missing role label is unassigned. Stored labels do not control access. The current server allowlist and the separate custodian rule remain in force. No role matrix or privilege change has been inferred.
+
+## Newsletter release limits
+
 No staff mail, CRM calls, retries, renewal, delivery tables, replay, or new credentials. No migration or historical changes. Keep downstream work held until tenant and destination binding, durable idempotency, withdrawal ordering and trusted confirmation are independently verified. Do not merge the older #183 branch over this change.
 
 Includes the same offline CI, editor and browser regression corrections as #183, including the price-free contract from #143. Test data stays local to the runner. Release still requires independent approval.
+
+## CN-05 article draft editing
+
+Existing news drafts require the loaded revision on save. Revision zero is create-only. A single D1 batch writes the draft, history event and media index. On a conflict the editor retains local edits and offers the latest draft for manual comparison before resubmission. No publication, scheduling, import or rollback changes. Existing editor tabs should reload after copying unsaved work.
 
 # Checkpoint — Staff alerts that can't go missing — 23 December 2026
 
@@ -15,3 +29,7 @@ Includes the same offline CI, editor and browser regression corrections as #183,
 - **Cloudflare account setup (not in wrangler.jsonc):** queue `custom-nation-mail-events`, Email Sending subscription for bounced, failed and rejected mail, and the Worker `custom-nation` as consumer.
 - **Open:** on 22 December Hostinger refused the saved backup key (401), so there is no independent backup until a new key is saved on the Worker.
 - **Limits:** client emails are not sent again. A refusal of the Hostinger copy is not reported back to the site.
+
+## CN-20 portal profile lookup
+
+The session is checked before loading workspace data. Portal reads never provision or refresh profiles. Missing or conflicting identity bindings return the existing unavailable state. Existing profile sync remains responsible for provisioning. Paging and synchronization redesign remain separate.

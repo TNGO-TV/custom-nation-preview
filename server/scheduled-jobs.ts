@@ -17,9 +17,14 @@ import { sendOrdersToTrigger } from "./trigger-store.ts";
 
 export type ScheduledReport = { schemaUpgraded: boolean; promoted: number; clientsAdded: number; ordersSent: number; alertsResent: number };
 
+export async function expireAbandonedChallenges(db: D1Database, nowIso: string) {
+  return db.prepare("DELETE FROM cn_client_codes WHERE expires_at <= ?").bind(nowIso).run();
+}
+
 export async function runScheduledMaintenance(db: D1Database, nowIso = new Date().toISOString(), triggerKey?: string): Promise<ScheduledReport> {
   const schemaUpgraded = await ensureSchemaCurrent(db);
   if (schemaUpgraded) await carryOverLegacyEditorial(db);
+  await expireAbandonedChallenges(db, nowIso);
   const promoted = await promoteDueScheduledDocuments(db, nowIso);
   const clientsAdded = await syncLegacyClients(db);
   const ordersSent = await sendOrdersToTrigger(db, triggerKey, nowIso);

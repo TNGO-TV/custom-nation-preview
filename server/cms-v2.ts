@@ -94,6 +94,7 @@ async function validateAndIndexMedia(
   kind: CmsDocumentKind,
   slug: string,
   content: Record<string, unknown>,
+  index = true,
 ): Promise<string[]> {
   const scope = kind === "usa" ? "usa" : "cms";
   // Legal /terms & /privacy contain statutory wording (e.g. taxes, SAPS) — exempt legal markdown from product-copy bans except Grayboe Eagle.
@@ -139,6 +140,7 @@ async function validateAndIndexMedia(
     }
   }
 
+  if (!index) return [...new Set(warnings)];
   // Refresh cms_media_usage index for this document
   const now = new Date().toISOString();
   await db.prepare("DELETE FROM cms_media_usage WHERE entity_type = 'cms' AND entity_id = ?").bind(entityId).run();
@@ -371,6 +373,50 @@ export async function loadPublishedCmsBundle(
   return bundle;
 }
 
+/** A draft, its history and media references must commit together. A stale
+ * editor must not refresh media or receive a newer draft as their own save. */
+async function saveArticle(
+  db: D1Database, staff: StaffActor, slug: string, title: string,
+  content: Record<string, unknown>, body: Record<string, unknown>, now: string,
+) {
+  const expected = body.expectedRevision ?? 0;
+  const stale = () => new CmsV2Error(409, "Article changed. Your draft is still here. Review the latest version before saving again.");
+  if (typeof expected !== "number" || !Number.isSafeInteger(expected) || expected < 0) throw stale();
+  const id = docId("news", slug);
+  const snapshot = JSON.stringify({ ...content, slug });
+  const warnings = await validateAndIndexMedia(db, "news", slug, content, false);
+  const eventId = crypto.randomUUID();
+  const write = expected === 0
+    ? db.prepare(`INSERT INTO cms_documents
+        (id, kind, slug, title, status, draft_json, source, cms_edited, revision, updated_at, updated_by)
+        VALUES (?, 'news', ?, ?, 'draft', ?, 'cms', 1, 1, ?, ?) ON CONFLICT DO NOTHING`)
+      .bind(id, slug, title, snapshot, now, staff.email)
+    : db.prepare(`UPDATE cms_documents SET title = ?, draft_json = ?, cms_edited = 1,
+        revision = revision + 1, updated_at = ?, updated_by = ?
+        WHERE id = ? AND revision = ? AND archived_at IS NULL AND status != 'archived'`)
+      .bind(title, snapshot, now, staff.email, id, expected);
+  // D1 batches execute in order in a transaction. Only the writer of the
+  // preceding row may insert the event that authorizes the two index changes.
+  const [result, history] = await db.batch([
+    write,
+    db.prepare(`INSERT INTO cms_revisions
+      (id, document_id, revision, action, snapshot_json, actor_email, actor_name, note, created_at)
+      SELECT ?, ?, ?, 'save', ?, ?, ?, ?, ? WHERE changes() = 1`)
+      .bind(eventId, id, expected + 1, snapshot, staff.email, staff.name, String(body.note || "Saved draft").slice(0, 200), now),
+    db.prepare(`DELETE FROM cms_media_usage WHERE entity_type = 'cms' AND entity_id = ?
+      AND EXISTS (SELECT 1 FROM cms_revisions WHERE id = ?)`).bind(id, eventId),
+    db.prepare(`INSERT OR REPLACE INTO cms_media_usage (media_src, entity_type, entity_id, slot, updated_at)
+      SELECT json_extract(value, '$.src'), 'cms', ?, json_extract(value, '$.slot'), ?
+      FROM json_each(?) WHERE EXISTS (SELECT 1 FROM cms_revisions WHERE id = ?)`)
+      .bind(id, now, JSON.stringify(collectImages(content)), eventId),
+  ]);
+  if (result.meta.changes !== 1 || history.meta.changes !== 1) throw stale();
+  const updated = await db.prepare("SELECT * FROM cms_documents WHERE id = ? AND revision = ?")
+    .bind(id, expected + 1).first<Record<string, unknown>>();
+  if (!updated) throw stale();
+  return json(200, { ok: true, document: rowToDoc(updated), warnings });
+}
+
 export async function handleCmsV2Api(
   path: string,
   request: Request,
@@ -440,6 +486,7 @@ export async function handleCmsV2Api(
       const content = body.content && typeof body.content === "object" ? (body.content as Record<string, unknown>) : null;
       if (!content) throw new CmsV2Error(400, "Content body is required.");
       const title = String(body.title || content.title || content.name || slug).trim().slice(0, 180);
+      if (kind === "news") return await saveArticle(db, staff, slug, title, content, body, now);
       const warnings = await validateAndIndexMedia(db, kind, slug, content);
       const existing = await db.prepare("SELECT revision, status, published_json, published_revision, published_at FROM cms_documents WHERE id = ?").bind(id).first<{
         revision: number;

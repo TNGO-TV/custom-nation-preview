@@ -65,7 +65,7 @@ export function SettingsView() {
           <h1 id="ops-settings-title" className="ops-title">
             <span className="ops-pipe" aria-hidden="true">|</span> Settings
           </h1>
-          <p className="ops-sub">Connection checks, staff roles, EFT banking details for invoices, automation, and audit log.</p>
+          <p className="ops-sub">Connection checks, staff labels, EFT banking details for invoices, automation, and audit log.</p>
         </div>
         <button type="button" className="ops-btn ops-btn-outline" onClick={() => void loadAll()} disabled={loading}>
           <RefreshCw size={15} /> Run health checks
@@ -142,12 +142,14 @@ export function SettingsView() {
         {/* Staff Users & Roles */}
         {settings ? (
           <section className="ops-panel">
-            <h2 className="ops-panel-title"><Shield size={16} /> Staff Users &amp; Roles</h2>
+            <h2 className="ops-panel-title"><Shield size={16} /> Staff access and role labels</h2>
             <p className="ops-muted" style={{ marginBottom: 12 }}>
-              Authorized staff are controlled by <code>CUSTOM_NATION_ADMIN_EMAILS</code>. Licensing files open strictly for <strong>secure@customnation.co.za</strong>.
+              Role labels are informational only. Changing a label does not grant, restrict or revoke access.
+              Staff access is controlled by <code>CUSTOM_NATION_ADMIN_EMAILS</code>. Licensing files open strictly for <strong>secure@customnation.co.za</strong>.
             </p>
+            {!staffEmails.length ? <p className="ops-muted">No staff list was returned. Check the allowlist before relying on this view.</p> : null}
             <ul className="ops-simple-list">
-              {(staffEmails.length ? staffEmails : ["jonathan@customnation.co.za", "secure@customnation.co.za"]).map((email) => (
+              {staffEmails.map((email) => (
                 <li key={email}>
                   <span>
                     <strong>{email}</strong>
@@ -155,13 +157,15 @@ export function SettingsView() {
                   </span>
                   <select
                     className="ops-select"
-                    value={settings.staffRoles?.[email] || "Owner"}
+                    aria-label={`Informational role label for ${email}`}
+                    disabled={busy}
+                    value={["Owner", "Editor", "Sales"].includes(settings.staffRoles?.[email]) ? settings.staffRoles[email] : ""}
                     onChange={(e) => {
                       const next = { ...(settings.staffRoles || {}), [email]: e.target.value };
-                      setSettings({ ...settings, staffRoles: next });
-                      void save({ staffRoles: next }, `Updated role for ${email}.`);
+                      void save({ staffRoles: next }, `Saved label for ${email}. Access is unchanged.`);
                     }}
                   >
+                    <option value="" disabled>Unassigned</option>
                     <option value="Owner">Owner</option>
                     <option value="Sales">Sales</option>
                     <option value="Editor">Editor</option>

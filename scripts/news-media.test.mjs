@@ -78,3 +78,60 @@ describe("article body formatting", () => {
     assert.ok(!articleBlocks("![x](/images/../secret.jpg)").some((block) => block.type === "photo"));
   });
 });
+
+function photoStream(stall = false) {
+  let pulls = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls++;
+      if (stall) return;
+      if (pulls === 1) controller.enqueue(new Uint8Array(1_400_000));
+      else if (pulls < 4) controller.enqueue(new Uint8Array([1]));
+      else controller.close();
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  return { body, stats: () => [pulls, cancelled, body.locked] };
+}
+
+test("media stops over-budget direct and simulated Drive streams without a partial write", async t => {
+  const db = await mediaDb();
+  const direct = photoStream();
+  const request = new Request(ORIGIN + "/api/media", { method: "POST", body: direct.body, duplex: "half", headers: { "content-length": "1" } });
+  const result = await handleMediaApi("/api/media", request, staff, db);
+  const drive = photoStream();
+  t.mock.method(globalThis, "fetch", async () => new Response(drive.body));
+  const path = "/api/media/import-drive";
+  const imported = await handleMediaApi(path, new Request(ORIGIN + path, {
+    method: "POST", body: JSON.stringify({ fileId: "local-fixture-never-fetched" }),
+  }), staff, db);
+  assert.equal(result.status, 413);
+  assert.equal(imported.status, 413);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_media").get().n, 0);
+  for (const stream of [direct, drive]) assert.deepEqual(stream.stats(), [2, true, false]);
+});
+
+test("stalled media reads cancel at the deadline without storing data", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const db = await mediaDb();
+  const stream = photoStream(true);
+  const request = new Request(ORIGIN + "/api/media", { method: "POST", body: stream.body, duplex: "half" });
+  const pending = handleMediaApi("/api/media", request, staff, db);
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(30_000);
+  const result = await Promise.race([pending, new Promise(resolve => setImmediate(() => resolve(null)))]);
+  assert.equal(result?.status, 408);
+  assert.deepEqual(stream.stats(), [1, true, false]);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_media").get().n, 0);
+});
+
+test("staff media keeps filename metadata out of URLs", async () => {
+  const db = await mediaDb();
+  const request = post(JPEG);
+  request.headers.set("x-upload-name", encodeURIComponent("Café fixture.jpg"));
+  const result = await handleMediaApi("/api/media", request, staff, db);
+  assert.equal(result.status, 201);
+  assert.equal(db.raw.prepare("SELECT original_name FROM cn_media").get().original_name, "Café fixture.jpg");
+  assert.doesNotMatch(await result.text(), /fixture/);
+});

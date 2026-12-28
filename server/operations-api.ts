@@ -987,7 +987,7 @@ export async function handleOperationsApi(
           id: "d1",
           label: "Database & Migration Parity",
           status: parity?.parityOk ? "working" : "error",
-          detail: parity
+          detail: parity?.parityOk
             ? `Relational tables ready (${parity.counts.clients.after} clients, ${parity.counts.orders.after} orders, ${parity.counts.enquiries} enquiries).`
             : "Could not verify database parity.",
         },

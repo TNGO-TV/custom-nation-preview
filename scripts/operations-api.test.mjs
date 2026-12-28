@@ -131,6 +131,13 @@ describe("relational Operations API (Inbox, Orders, Clients, Settings, Health)",
     });
     assert.equal(saveRes.status, 200);
 
+    const incomplete = await (await req(db, "/api/operations/health-check", "POST", {})).json();
+    const diagnostic = incomplete.checks.find(c => c.id === "d1");
+    assert.equal(diagnostic.status, "error");
+    assert.doesNotMatch(diagnostic.detail, /tables ready/i);
+    for (const file of ["0001_editorial", "0007_sync_state", "0010_newsletter_signups"]) {
+      db.raw.exec(await readFile(new URL("../migrations/cms/" + file + ".sql", import.meta.url), "utf8"));
+    }
     const healthRes = await req(db, "/api/operations/health-check", "POST", {});
     assert.equal(healthRes.status, 200);
     const health = await healthRes.json();

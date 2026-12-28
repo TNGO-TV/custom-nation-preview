@@ -381,13 +381,20 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   );
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const { bindEditor } = await import("./editor-d1.mjs");
-  const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
+  page.on("pageerror", error => console.log("Editor browser error", error.name, error.message.slice(0, 110)));
+  page.on("response", response => {
+    const path = new URL(response.url()).pathname;
+    if (path.startsWith("/api/cms/v2/") || path === "/api/staff/session") console.log("Editor response", path, response.status());
+  });
   await page.goto(`${EDITOR}/operations?tab=website`, { waitUntil: "networkidle" });
   assert.match(new URL(page.url()).pathname, /\/operations$/);
-  await page.getByRole("tab", { name: "Hotspots", exact: true }).click();
+  const tab = page.getByRole("tab", { name: "Hotspots", exact: true });
+  await tab.waitFor();
+  const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
+  await tab.click();
   await page.locator(".ops-list-card").filter({ hasText: "/grayboe-hotspot" }).click();
   const editorCanvas = page.getByTestId("banner-editor");
   await editorCanvas.scrollIntoViewIfNeeded();

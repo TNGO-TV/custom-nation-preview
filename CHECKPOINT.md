@@ -1,3 +1,9 @@
+# Newsletter consent checkpoint
+
+Shipping base #182. CN-01 and CN-08 preserve suppression and store separate transport outcomes. Only the dedicated Custom Nation newsletter binding is accepted. A changed destination, withdrawal, ambiguous timeout or missing configuration holds delivery. A repeated local request permits one bounded retry after HTTP 503 with the same idempotency key. No historical backfill or scheduled replay.
+
+Before release, verify server-side idempotency and tenant binding in Tank, D1 batch semantics, and the independent confirmation authority. No public renewal route, deployment, activation or sends. All operating holds remain.
+
 # Checkpoint — Staff alerts that can't go missing — 23 December 2026
 
 - **Branch:** `fix/staff-alerts` (#173) and `fix/staff-alert-backoff`. Asked for by Jonathan, 22 Dec 2026, after sales@ refused the alert about a new quote on 19 December.

@@ -2,7 +2,7 @@ import { describe, test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { env as workerEnv } from "./cloudflare-workers-stub.mjs";
 import { workspaceD1 } from "./d1-sqlite.mjs";
-import { handleNewsletterApi } from "../server/newsletter-api.ts";
+import { handleNewsletterApi, applyVerifiedRenewal } from "../server/newsletter-api.ts";
 import {
   buildTriggerNewsletterSubmission,
   forwardNewsletterToTriggerCrm,
@@ -226,4 +226,84 @@ describe("Custom Nation newsletter -> Trigger CRM intake", () => {
       cap.restore();
     }
   });
+});
+
+test("withdrawal survives normalized concurrent and delayed public intake", async () => {
+  const db = await workspaceD1();
+  const email = "reader@example.invalid";
+  const env = { TANK_URL: "https://tank.invalid", TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN };
+  let calls = 0;
+  const fetcher = async () => { calls++; return Response.json({}); };
+  await handleNewsletterApi(newsletterReq({ email }), db, {}, { fetcher });
+  db.raw.exec("UPDATE cn_newsletter_signups SET unsubscribed_at='2025-01-02'");
+  const submit = () => handleNewsletterApi(newsletterReq({ email: " Reader@Example.invalid ", confirmed: true }), db, env, { fetcher });
+  await Promise.all([submit(), submit()]);
+  await submit();
+  assert.equal(db.raw.prepare("SELECT unsubscribed_at FROM cn_newsletter_signups").get().unsubscribed_at, "2025-01-02");
+  assert.equal(calls, 0);
+});
+
+test("only the current local confirmation can renew once", async () => {
+  const binding = await workspaceD1();
+  const db = binding.raw;
+  const email = "reader@example.invalid";
+  await handleNewsletterApi(newsletterReq({ email }), binding, {});
+
+  const withdrawal = "2025-01-02T00:00:00.000Z";
+  db.exec("UPDATE cn_newsletter_signups SET unsubscribed_at='2025-01-02T00:00:00.000Z'");
+  const proof = { email, origin: "custom-nation", purpose: "newsletter", withdrawal,
+    confirmed: "2025-01-03T00:00:00.000Z", receipt: "synthetic_receipt_01" };
+  for (const invalid of [{ origin: "other" }, { purpose: "other" }, { confirmed: withdrawal }, { withdrawal: "unknown" }]) {
+    assert.equal(await applyVerifiedRenewal(binding, { ...proof, ...invalid }), false);
+  }
+  assert.equal(await applyVerifiedRenewal(binding, proof), true);
+  assert.equal(await applyVerifiedRenewal(binding, proof), false);
+  assert.equal(db.prepare("SELECT count(*) n FROM cn_newsletter_signups_renewals").get().n, 1);
+  db.exec("UPDATE cn_newsletter_signups SET unsubscribed_at='2025-01-04T00:00:00.000Z'");
+  assert.equal(await applyVerifiedRenewal(binding, { ...proof, receipt: "later_receipt_02" }), false);
+  assert.equal(db.prepare("SELECT unsubscribed_at FROM cn_newsletter_signups").get().unsubscribed_at, "2025-01-04T00:00:00.000Z");
+});
+
+for (const scenario of ["retry", "withdraw", "timeout", "unconfigured", "late"]) {
+  test("durable isolated handoff: " + scenario, async () => {
+    const db = await workspaceD1();
+    const email = "reader@example.invalid";
+    const env = { TANK_URL: "https://tank.invalid", TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN };
+    const keys = [];
+    const fetcher = async (_, init) => {
+      keys.push(init.headers["idempotency-key"]);
+      if (scenario === "timeout" || scenario === "late") {
+        await new Promise(resolve => setTimeout(resolve, 15));
+        if (scenario === "timeout") throw init.signal.reason;
+        return Response.json({ subscribed: true });
+      }
+      return keys.length === 1 ? new Response("", { status: 503 }) : Response.json({ pending: true });
+    };
+    const submit = (bindings = env) => handleNewsletterApi(newsletterReq({ email }), db, bindings, { fetcher, timeoutMs: 3 });
+    assert.equal((await submit(scenario === "unconfigured" ? {} : env)).status, 200);
+    const receipt = () => db.raw.prepare("SELECT * FROM cn_newsletter_handoff").get();
+    assert.equal(receipt().state, ["retry", "withdraw"].includes(scenario) ? "retryable" :
+      scenario === "unconfigured" ? scenario : "timeout");
+    if (scenario === "withdraw") db.raw.exec("UPDATE cn_newsletter_signups SET unsubscribed_at='withdrawn'");
+    await submit({ ...env, TRIGGER_CRM_INTAKE_FORM_ID: "other-form" });
+    await Promise.all([submit(), submit()]);
+    assert.equal(keys.length, scenario === "unconfigured" ? 0 : scenario === "retry" ? 2 : 1);
+    for (const key of keys) assert.equal(key, receipt().id);
+    if (scenario === "retry") assert.equal(receipt().state, "accepted");
+    assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_newsletter_signups").get().n, 1);
+  });
+}
+
+test("missing dedicated binding and simultaneous first requests fail closed", async () => {
+  const db = await workspaceD1();
+  const env = { TANK_URL: "https://tank.invalid", TRIGGER_CRM_INTAKE_TOKEN: SECRET_TOKEN };
+  assert.equal(resolveTriggerCrmIntakeConfig(env), null);
+  let calls = 0;
+  const submit = () => handleNewsletterApi(newsletterReq({ email: "reader@example.invalid" }), db,
+    { ...env, TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL: SECRET_TOKEN },
+    { fetcher: async () => { calls++; return Response.json({ pending: true }); } });
+  const responses = await Promise.all([submit(), submit()]);
+  assert.deepEqual(responses.map(r => r.status), [200, 200]);
+  assert.equal(calls, 1);
+  assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_newsletter_handoff").get().n, 1);
 });

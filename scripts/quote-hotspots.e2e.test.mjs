@@ -334,7 +334,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   editorData = mkdtempSync(join(tmpdir(), "cn-hotspot-e2e-"));
   await new Promise((resolve, reject) => {
     const setup = spawn("node", ["scripts/setup-data.mjs"], {
-      cwd: "/workspace",
+      cwd: new URL("../", import.meta.url),
       env: { ...process.env, CUSTOM_NATION_DATA_DIR: editorData },
     });
     setup.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`setup-data exited ${code}`))));
@@ -343,7 +343,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
     "node",
     ["node_modules/vite/bin/vite.js", "dev", "--host", "127.0.0.1", "--port", "8095", "--strictPort"],
     {
-      cwd: "/workspace",
+      cwd: new URL("../", import.meta.url),
       env: {
         ...process.env,
         AUTH_SECRET: SECRET,

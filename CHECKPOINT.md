@@ -15,3 +15,7 @@ Includes the same offline CI, editor and browser regression corrections as #183,
 - **Cloudflare account setup (not in wrangler.jsonc):** queue `custom-nation-mail-events`, Email Sending subscription for bounced, failed and rejected mail, and the Worker `custom-nation` as consumer.
 - **Open:** on 22 December Hostinger refused the saved backup key (401), so there is no independent backup until a new key is saved on the Worker.
 - **Limits:** client emails are not sent again. A refusal of the Hostinger copy is not reported back to the site.
+
+## CN-20 portal profile lookup
+
+The session is checked before loading workspace data. Portal reads never provision or refresh profiles. Missing or conflicting identity bindings return the existing unavailable state. Existing profile sync remains responsible for provisioning. Paging and synchronization redesign remain separate.

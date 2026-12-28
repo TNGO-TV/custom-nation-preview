@@ -400,6 +400,12 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(bogus.status, 400);
   });
 
+  test("anonymous portal reads reject before opening workspace data", async () => {
+    const db = { prepare() { throw new Error("unexpected database access"); } };
+    const path = "/api/client/portal";
+    assert.equal((await handleClientPortalApi(db, req(path), path)).status, 401);
+  });
+
   test("portal GET preserves staff profile edits, isolates accounts and never provisions missing profiles", async () => {
     const db = await workspaceD1();
     const { ensureRelationalSchema } = await import("../server/db-bootstrap.ts");
@@ -425,6 +431,10 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.deepEqual(body.messages, []);
     assert.doesNotMatch(JSON.stringify(body), /other@example\.invalid|Staff correction/);
     assert.equal(changes(), changed);
+    db.raw.exec("INSERT INTO cn_clients (id, name, email, phone, notes, created_at, updated_at) VALUES ('different', 'Another', 'jane.client@example.com', '', '', '', '')");
+    const conflicting = changes();
+    assert.equal((await (await get()).json()).trackingUnavailable, true);
+    assert.equal(changes(), conflicting);
   });
 
   test("concurrent writers don't lose each other's changes", async () => {

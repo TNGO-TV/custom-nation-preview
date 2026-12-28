@@ -3,10 +3,14 @@ import { useRouterState } from "@tanstack/react-router";
 /** The website key from Trigger: Connections, Website chat. It is public by design and only works on this site. */
 const CHAT_KEY = "tb1.us-east.fd355fe26dc84c5fb17ae95c8a0e1093.rk_pub_56dafe8a21d17de1977a727ae8d4aea4db732ca0a1189451";
 
-/** Trigger's two-way chat behind the trigger button. Staff pages do not show it. */
+export function isPrivatePage(pathname: string) {
+  return /^\/(?:account|operations)(?:\/|$)/i.test(pathname);
+}
+
+/** Keep the public chat script out of account and staff documents. */
 export function SiteChat() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (pathname.startsWith("/operations")) return null;
+  if (isPrivatePage(pathname)) return null;
   return (
     <script
       src="https://app.tervory.com/trigger/widget.js"

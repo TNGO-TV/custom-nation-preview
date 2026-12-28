@@ -43,3 +43,7 @@ The session is checked before loading workspace data. Portal reads never provisi
 ## CN-17 legal notice rendering
 
 The legal notice renderer permits Markdown formatting, root paths, fragments, HTTPS, mail and phone links. Embedded HTML and images are excluded. Unsupported link labels remain text. The browser test uses a synthetic privacy notice on loopback. No legal copy or published records changed. Separate third-party script and response policy work remains.
+
+## CN-19 account request reading
+
+Use the newsletter parser’s bounded stream reader for client authentication JSON. Count 16,384 UTF-8 bytes on account routes and 4,096 on newsletter requests. Both cancel stalled input at ten seconds. Oversized account bodies return 413, interrupted reads return 408, and invalid input never reaches challenge storage. No schema, permission, delivery or verification mechanism changes.

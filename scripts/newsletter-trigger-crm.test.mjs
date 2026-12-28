@@ -305,3 +305,64 @@ test("only string identities can be submitted", async () => {
   const response = await handleNewsletterApi(newsletterReq({ email: [LOCAL_EMAIL] }), db, configured);
   assert.equal(response.status, 400);
 });
+
+function streamedRequest(chunks, { length, signal, stall } = {}) {
+  let pulls = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      const bytes = chunks[pulls++];
+      if (bytes) controller.enqueue(bytes);
+      else if (!stall) controller.close();
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const request = new Request(ORIGIN + "/api/newsletter", {
+    method: "POST", duplex: "half", body, signal,
+    headers: length === undefined ? {} : { "content-length": String(length) },
+  });
+  return { request, stats: () => ({ pulls, cancelled, locked: request.body.locked }) };
+}
+
+const utf8 = text => new TextEncoder().encode(text);
+
+test("oversized newsletter requests stop before the next chunk, audit or identity write", async () => {
+  const db = await workspaceD1();
+  const initial = db.raw.prepare("SELECT total_changes() n").get().n;
+  for (const length of [undefined, 1, 8192]) {
+    const stream = streamedRequest([utf8(" ".repeat(4096)), utf8(" "), utf8("{}")], { length });
+    const response = await handleNewsletterApi(stream.request, db, configured);
+    assert.equal(response.status, 413);
+    assert.deepEqual(stream.stats(), { pulls: length === 8192 ? 0 : 2, cancelled: true, locked: false });
+  }
+  assert.equal(db.raw.prepare("SELECT total_changes() n").get().n, initial);
+});
+
+test("newsletter input bounds count bytes and preserve split UTF-8 at the exact limit", async () => {
+  const db = await workspaceD1();
+  const value = JSON.stringify({ email: "reader@example.invalid", name: "Zoë" });
+  const bytes = utf8(value + " ".repeat(4096 - utf8(value).length));
+  const split = bytes.indexOf(0xc3) + 1;
+  const over = streamedRequest([bytes, utf8(" ")]);
+  assert.equal((await handleNewsletterApi(over.request, db, configured)).status, 413);
+  const exact = streamedRequest([bytes.slice(0, split), bytes.slice(split)]);
+  assert.equal((await handleNewsletterApi(exact.request, db, configured)).status, 200);
+  assert.equal(exact.stats().locked, false);
+  assert.equal(db.raw.prepare("SELECT name FROM cn_newsletter_signups").get().name, "Zoë");
+});
+
+test("newsletter disconnect and deadline release stalled streams without database access", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const db = { prepare() { assert.fail("unexpected database access"); } };
+  for (const abort of [true, false]) {
+    const controller = new AbortController();
+    const stream = streamedRequest([], { signal: controller.signal, stall: true });
+    const pending = handleNewsletterApi(stream.request, db, configured);
+    await new Promise(resolve => setImmediate(resolve));
+    if (abort) controller.abort();
+    else t.mock.timers.tick(10_000);
+    const result = await Promise.race([pending, new Promise(resolve => setImmediate(() => resolve(null)))]);
+    assert.equal(result?.status, 408);
+    assert.deepEqual(stream.stats(), { pulls: 1, cancelled: true, locked: false });
+  }
+});

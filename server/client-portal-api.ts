@@ -10,7 +10,7 @@
  * - Returns configured EFT banking details on GET /api/client/documents/:id ONLY to the signed-in owner.
  */
 import { env } from "cloudflare:workers";
-import { sessionClient, publicClient, type ClientRecord } from "./client-session";
+import { sessionClientId, isVerified, publicClient, type ClientRecord } from "./client-session";
 import { commitWorkspace, loadWorkspace, type WorkspacePayload } from "./workspace-row";
 import { hit, RateLimitError } from "./rate-limit";
 import { notifyStaff } from "./mailer";
@@ -101,7 +101,15 @@ class PortalError extends Error {
 
 async function relationalClientExtras(db: D1Database, client: ClientRecord) {
   try {
-    const relClient = await upsertClient(db, { name: client.name, email: client.email, phone: client.phone });
+    // Older imports may use a different id. Require exactly one email match and
+    // reject conflicting id bindings. Only the existing sync path provisions profiles.
+    const email = client.email.trim().toLowerCase();
+    const matches = (await db.prepare("SELECT id, email FROM cn_clients WHERE id = ? OR email = ? LIMIT 2")
+      .bind(client.id, email).all<{ id: string; email: string }>()).results;
+    if (!email || matches.length !== 1 || matches[0].email !== email) {
+      throw new Error("Profile binding unavailable");
+    }
+    const relClient = matches[0];
     const orders = ((
       await db
         .prepare("SELECT * FROM cn_orders WHERE (client_id = ? OR lower(client_email) = ?) AND archived_at IS NULL ORDER BY created_at DESC")
@@ -142,9 +150,12 @@ async function relationalClientExtras(db: D1Database, client: ClientRecord) {
 export async function handleClientPortalApi(db: D1Database, request: Request, path: string): Promise<Response | null> {
   if (path !== "/api/client" && !path.startsWith("/api/client/")) return null;
   try {
+    const unauthorized = () => json(401, { error: "Please sign in to your client space.", code: "CLIENT_SIGNIN_REQUIRED" });
+    const clientId = await sessionClientId(db, request);
+    if (!clientId) return unauthorized();
     const state = await loadWorkspace(db);
-    const client = await sessionClient(db, request, state);
-    if (!client) return json(401, { error: "Please sign in to your client space.", code: "CLIENT_SIGNIN_REQUIRED" });
+    const client = (state.clients as ClientRecord[]).find(row => row.id === clientId);
+    if (!client || !isVerified(client)) return unauthorized();
 
     if (path === "/api/client/portal") {
       if (request.method !== "GET") return json(405, { error: "Method not allowed." });

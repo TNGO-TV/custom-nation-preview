@@ -1,7 +1,7 @@
 import { createRootRoute, HeadContent, notFound, Outlet, redirect, Scripts } from "@tanstack/react-router";
 import { SignInDialog } from "@/components/client-auth";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
-import { SiteChat } from "@/components/site-chat";
+import { isPrivatePage, SiteChat } from "@/components/site-chat";
 import { COMING_SOON_ONLY, DEV_SHOW_SITE, PREVIEW_SITE, publicShouldNotFound, publicShouldRedirect } from "@/lib/coming-soon-gate";
 import { loadStaffPreview } from "@/lib/staff-preview";
 import appCss from "../styles.css?url";
@@ -9,7 +9,13 @@ import appCss from "../styles.css?url";
 const APP_NAME = "Custom Nation";
 
 export const Route = createRootRoute({
-  beforeLoad: async ({ location }) => {
+  beforeLoad: async ({ location, preload }) => {
+    // Removing a script tag cannot stop code already running in a public
+    // document. Navigate before mounting private views or loading their data.
+    if (!preload && isPrivatePage(location.pathname) && typeof document !== "undefined"
+      && document.querySelector("script[data-bot-key]")) {
+      throw redirect({ href: location.href, reloadDocument: true });
+    }
     const staffPreview = await loadStaffPreview();
     const showSite = PREVIEW_SITE || DEV_SHOW_SITE || Boolean(staffPreview);
     if (publicShouldNotFound(location.pathname, Boolean(staffPreview))) throw notFound();

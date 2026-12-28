@@ -30,12 +30,18 @@ try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const token = seal({ sub: "fixture", email, name: "Editor", exp: Math.floor(Date.now() / 1000) + 3600 }, "staff", secret);
     await context.addCookies([{ name: "cn_staff_session", value: token, url: origin }]);
+    let holdNextReply;
     await context.route(origin + "/api/cms/v2/**", async route => {
       const req = route.request();
       const path = new URL(req.url()).pathname;
       if (!["/api/cms/v2/save", "/api/cms/v2/list"].includes(path)) return route.abort();
       const request = new Request(req.url(), { method: req.method(), headers: await req.allHeaders(), body: req.postDataBuffer() ?? undefined });
       const response = await handleCmsV2Api(path, request, staffUser(request, auth), db);
+      if (path === "/api/cms/v2/save" && holdNextReply) {
+        const pause = holdNextReply;
+        holdNextReply = undefined;
+        await pause();
+      }
       await route.fulfill({ status: response.status, json: await response.json() });
     });
     async function editor() {
@@ -79,18 +85,15 @@ try {
       let resume, notify;
       const hold = new Promise(resolve => { resume = resolve; });
       const arrived = new Promise(resolve => { notify = resolve; });
-      await second.route(path, async route => {
-        notify();
-        await hold;
-        await route.fallback();
-      }, { times: 1 });
+      holdNextReply = () => { notify(); return hold; };
       await second.getByLabel("Headline", { exact: true }).fill(title);
       const response = second.waitForResponse(r => r.url() === path);
       const saveButton = second.getByRole("button", { name: "Save draft", exact: true });
       await saveButton.click();
       await arrived;
       try { await whileWaiting(); } finally { resume(); }
-      assert.equal((await response).status(), 200);
+      const ack = await response;
+      assert.equal(ack.status(), 200, await ack.text());
       await second.waitForFunction(() => [...document.querySelectorAll("button")].some(
         button => button.textContent.trim() === "Save draft" && !button.disabled));
     }

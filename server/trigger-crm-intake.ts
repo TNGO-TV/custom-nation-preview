@@ -39,8 +39,7 @@ export function resolveTriggerCrmIntakeConfig(
   const env = source ?? (typeof process !== "undefined" ? (process.env as Record<string, unknown>) : {});
   const rawUrl = readString(env, "TANK_URL");
   const token =
-    readString(env, "TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL") ||
-    readString(env, "TRIGGER_CRM_INTAKE_TOKEN");
+    readString(env, "TRIGGER_CRM_INTAKE_KEY_CUSTOMNATION_NL");
   const formId = readString(env, "TRIGGER_CRM_INTAKE_FORM_ID") || DEFAULT_FORM_ID;
 
   if (!rawUrl || !token || /[\r\n]/.test(token) || !FORM_ID_RE.test(formId)) {
@@ -105,6 +104,7 @@ export async function forwardNewsletterToTriggerCrm(
     env?: Record<string, unknown>;
     fetcher?: typeof fetch;
     timeoutMs?: number;
+    requestId?: string;
   },
 ): Promise<TriggerCrmIntakeResult> {
   const config = resolveTriggerCrmIntakeConfig(options?.env);
@@ -126,14 +126,17 @@ export async function forwardNewsletterToTriggerCrm(
       `${config.tankOrigin}/v1/trigger/crm/intake/${config.formId}`,
       {
         method: "POST",
+        redirect: "error",
         headers: {
           "content-type": "application/json",
+          ...(options?.requestId ? { "idempotency-key": options.requestId } : {}),
           authorization: `Bearer ${config.token}`,
         },
         body: JSON.stringify(buildTriggerNewsletterSubmission(input)),
         signal: controller.signal,
       },
     );
+    if (timedOut) return { forwarded: false, reason: "timeout" };
     if (!response.ok) {
       console.warn(`[newsletter] Trigger CRM intake returned HTTP ${response.status}`);
       return { forwarded: false, status: response.status, reason: "upstream_error" };

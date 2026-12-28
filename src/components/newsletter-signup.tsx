@@ -38,7 +38,7 @@ function ConnectedNewsletterSignup({
       });
       const json = await response.json();
       if (!response.ok) throw new Error(json.error || "Could not add that address.");
-      setMessage("You’re on the list. We will write when there is something worth sending.");
+      setMessage("Thanks. Your request was received.");
       setEmail("");
       setName("");
     } catch (err) {

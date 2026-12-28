@@ -380,20 +380,28 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
     SECRET,
   );
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  const { bindEditor } = await import("./editor-d1.mjs");
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
   page.on("pageerror", error => console.log("Editor browser error", error.name, error.message.slice(0, 110)));
   page.on("response", response => {
     const path = new URL(response.url()).pathname;
+    if (response.status() >= 400 && path.startsWith("/src/")) console.log("Module", path, response.status());
     if (path.startsWith("/api/cms/v2/") || path === "/api/staff/session") console.log("Editor response", path, response.status());
   });
-  await page.goto(`${EDITOR}/operations?tab=website`, { waitUntil: "networkidle" });
+  await page.goto(`${EDITOR}/operations`, { waitUntil: "networkidle" });
   assert.match(new URL(page.url()).pathname, /\/operations$/);
   const tab = page.getByRole("tab", { name: "Hotspots", exact: true });
-  await tab.waitFor();
+  const website = page.getByRole("navigation", { name: "Operations navigation" }).getByRole("button", { name: "Website", exact: true });
+  await website.waitFor();
+  const { bindEditor } = await import("./editor-d1.mjs");
   const { publicState, savedDraft } = await bindEditor(context, EDITOR, SECRET);
+  await website.click();
+  await tab.waitFor().catch(async error => {
+    console.log("Website shell", new URL(page.url()).pathname, await website.getAttribute("aria-current"),
+      await page.getByRole("tab").allTextContents(), await page.locator(".ops-title").allTextContents());
+    throw error;
+  });
   await tab.click();
   await page.locator(".ops-list-card").filter({ hasText: "/grayboe-hotspot" }).click();
   const editorCanvas = page.getByTestId("banner-editor");

@@ -196,7 +196,7 @@ describe("read-only release parity", () => {
     const db = sqliteD1();
     await baseline(db);
     await ensureRelationalSchema(db);
-    db.raw.prepare("INSERT INTO cn_workspace_state (id,payload,updated_at,revision) VALUES (1,?,'then',1)")
+    db.raw.prepare("UPDATE cn_workspace_state SET payload = ? WHERE id = 1")
       .run(JSON.stringify({ clients: [{ id: "expected", email: "fixture@example.invalid", name: "Fixture" }] }));
     db.raw.exec("INSERT INTO cn_clients (id,name,email,created_at,updated_at) VALUES ('extra','Other','other@example.invalid','then','then')");
     const result = await readWorkspaceParity(db);

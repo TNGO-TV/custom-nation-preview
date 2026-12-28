@@ -1,4 +1,5 @@
 import "../styles/sign-in-dialog.css";
+import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { EyebrowPipe } from "@/components/eyebrow-pipe";
 import { safeNext } from "@/lib/safe-next";
@@ -169,9 +170,11 @@ export function SignInDialog() {
   const [open, setOpen] = useState(false);
   const [firstMode, setFirstMode] = useState<Mode>("signup");
   const { user, loading, refresh } = useClientSession();
-  const panel = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const show = () => {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && !active.closest(".cn-signin-dialog")) opener.current = active;
       setFirstMode(knownClient() ? "login" : "signup");
       setOpen(true);
       void refresh();
@@ -181,12 +184,8 @@ export function SignInDialog() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", close);
     document.documentElement.classList.add("cn-dialog-open");
-    panel.current?.focus();
     return () => {
-      window.removeEventListener("keydown", close);
       document.documentElement.classList.remove("cn-dialog-open");
     };
   }, [open]);
@@ -197,20 +196,32 @@ export function SignInDialog() {
   if (!open) return null;
   const needsWhatsApp = Boolean(user?.verified && user.whatsappRequired && !user.whatsappVerified);
   return (
-    <div className="cn-signin-backdrop" onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}>
-      <div className="cn-signin-dialog" role="dialog" aria-modal="true" aria-label="Sign in to Custom Nation" tabIndex={-1} ref={panel}>
-        <button className="cn-signin-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
-          ×
-        </button>
-        {loading && !user ? (
-          <p className="cn-signin-loading">Checking your details…</p>
-        ) : needsWhatsApp && user ? (
-          <WhatsAppVerify user={user} onDone={() => announceSignIn()} />
-        ) : (
-          <SignupVerify initialMode={firstMode} onDone={() => announceSignIn()} />
-        )}
-      </div>
-    </div>
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="cn-signin-backdrop">
+          <Dialog.Content
+            className="cn-signin-dialog"
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+            }}
+          >
+            <Dialog.Title hidden>Sign in to Custom Nation</Dialog.Title>
+            <button className="cn-signin-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
+              ×
+            </button>
+            {loading && !user ? (
+              <p className="cn-signin-loading">Checking your details…</p>
+            ) : needsWhatsApp && user ? (
+              <WhatsAppVerify user={user} onDone={() => announceSignIn()} />
+            ) : (
+              <SignupVerify initialMode={firstMode} onDone={() => announceSignIn()} />
+            )}
+          </Dialog.Content>
+        </Dialog.Overlay>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

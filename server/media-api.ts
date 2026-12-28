@@ -7,9 +7,11 @@
  * - POST /api/media/import-drive        staff: import an image from a Google Drive share URL or file ID
  * - PATCH /api/media/<id>               staff: update alt_text, category, has_white_bg, or archive/restore
  */
+import { readBoundedBytes, readBoundedText } from "./bounded-text";
 import { extractGoogleDriveFileId } from "../src/lib/cms-v2-types.ts";
 
 const MAX_BYTES = 1_400_000;
+const MEDIA_READ_MS = 30_000;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const UPLOAD_PATH = /^\/images\/uploads\/([0-9a-f-]{36})\.(jpg|png|webp)$/;
 const MEDIA_ID_PATH = /^\/api\/media\/([0-9a-f-]{36})$/;
@@ -39,6 +41,39 @@ function sniff(bytes: Uint8Array): string | null {
   if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45) return "image/webp";
   return null;
+}
+
+async function readMetadata(request: Request): Promise<Record<string, unknown> | Response> {
+  try {
+    const text = await readBoundedText(request, 16_384);
+    if (typeof text === "number") return json(text, { error: "Please check the media details and try again." });
+    const value = JSON.parse(text);
+    if (value && typeof value === "object" && !Array.isArray(value)) return value;
+  } catch {
+    // Never echo malformed input.
+  }
+  return json(400, { error: "Could not read the media details." });
+}
+
+async function downloadImage(url: string, request: Request): Promise<Uint8Array | 408 | 413 | 502> {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const timeout = setTimeout(abort, MEDIA_READ_MS);
+  try {
+    request.signal?.addEventListener("abort", abort, { once: true });
+    if (request.signal?.aborted) return 408;
+    const upstream = await fetch(url, { redirect: "follow", signal: controller.signal });
+    if (!upstream.ok) {
+      void upstream.body?.cancel().catch(() => {});
+      return 502;
+    }
+    return await readBoundedBytes(upstream, MAX_BYTES, controller.signal, MEDIA_READ_MS);
+  } catch {
+    return controller.signal.aborted ? 408 : 502;
+  } finally {
+    clearTimeout(timeout);
+    request.signal?.removeEventListener("abort", abort);
+  }
 }
 
 export async function handleMediaApi(
@@ -74,7 +109,8 @@ export async function handleMediaApi(
   const idMatch = path.match(MEDIA_ID_PATH);
   if (idMatch) {
     if (request.method !== "PATCH") return json(405, { error: "Method not allowed." });
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = await readMetadata(request);
+    if (body instanceof Response) return body;
     const altText = body.altText !== undefined ? String(body.altText).trim().slice(0, 200) : undefined;
     const category = body.category !== undefined && VALID_CATEGORIES.has(String(body.category)) ? String(body.category) : undefined;
     const hasWhiteBg = body.hasWhiteBg !== undefined ? (body.hasWhiteBg ? 1 : 0) : undefined;
@@ -99,17 +135,18 @@ export async function handleMediaApi(
   // POST /api/media/import-drive
   if (path === "/api/media/import-drive") {
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-    const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+    const body = await readMetadata(request);
+    if (body instanceof Response) return body;
     const fileId = extractGoogleDriveFileId(String(body.driveUrl || body.fileId || ""));
     if (!fileId) return json(400, { error: "Paste a valid Google Drive share link or file ID." });
     const downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
-    const upstream = await fetch(downloadUrl, { redirect: "follow" }).catch(() => null);
-    if (!upstream || !upstream.ok) {
+    const bytes = await downloadImage(downloadUrl, request);
+    if (bytes === 408) return json(408, { error: "Image download interrupted. Please try again." });
+    if (bytes === 502) {
       return json(502, { error: "Could not download that Google Drive file. Make sure link sharing is enabled ('Anyone with the link can view'), or download and drop the file directly." });
     }
-    const bytes = new Uint8Array(await upstream.arrayBuffer());
+    if (bytes === 413) return json(413, { error: "That Drive photo is larger than 1.4 MB. Download and upload it through the uploader so the browser resizes it automatically." });
     if (!bytes.length) return json(400, { error: "The Google Drive file was empty." });
-    if (bytes.length > MAX_BYTES) return json(413, { error: "That Drive photo is larger than 1.4 MB. Download and upload it through the uploader so the browser resizes it automatically." });
     const type = sniff(bytes);
     if (!type) return json(415, { error: "That Drive link did not return a JPEG, PNG, or WebP image (check that the file is shared with link access)." });
     const id = crypto.randomUUID();
@@ -174,17 +211,25 @@ export async function handleMediaApi(
 
   // POST /api/media (direct binary upload)
   if (request.method !== "POST") return json(405, { error: "Method not allowed." });
-  const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_BYTES) return json(413, { error: "That photo is too large (max 1.4 MB after resizing)." });
-  const bytes = new Uint8Array(await request.arrayBuffer());
+  const bytes = await readBoundedBytes(request, MAX_BYTES, request.signal, MEDIA_READ_MS).catch(() => 408 as const);
+  if (bytes === 408) return json(408, { error: "Image upload interrupted. Please try again." });
+  if (bytes === 413) return json(413, { error: "That photo is too large (max 1.4 MB after resizing)." });
   if (!bytes.length) return json(400, { error: "Choose a photo to upload." });
-  if (bytes.length > MAX_BYTES) return json(413, { error: "That photo is too large (max 1.4 MB after resizing)." });
   const type = sniff(bytes);
   if (!type) return json(415, { error: "Upload a JPEG, PNG or WebP photo." });
   const url = new URL(request.url);
   const width = Number(url.searchParams.get("w") || 0) || null;
   const height = Number(url.searchParams.get("h") || 0) || null;
-  const name = String(url.searchParams.get("name") || "").slice(0, 160);
+  // Older editor tabs still use the query parameter.
+  let name = String(url.searchParams.get("name") || "").slice(0, 160);
+  const encoded = request.headers.get("x-upload-name");
+  if (encoded) {
+    try {
+      name = decodeURIComponent(encoded).slice(0, 160);
+    } catch {
+      return json(400, { error: "Invalid photo name." });
+    }
+  }
   const altText = String(url.searchParams.get("alt") || "").slice(0, 200);
   const category = VALID_CATEGORIES.has(String(url.searchParams.get("category"))) ? String(url.searchParams.get("category")) : "lifestyle";
   const hasWhiteBg = url.searchParams.get("whiteBg") === "1" ? 1 : 0;

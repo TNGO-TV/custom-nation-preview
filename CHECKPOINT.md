@@ -47,3 +47,7 @@ The legal notice renderer permits Markdown formatting, root paths, fragments, HT
 ## CN-19 account request reading
 
 Use the newsletter parser’s bounded stream reader for client authentication JSON. Count 16,384 UTF-8 bytes on account routes and 4,096 on newsletter requests. Both cancel stalled input at ten seconds. Oversized account bodies return 413, interrupted reads return 408, and invalid input never reaches challenge storage. No schema, permission, delivery or verification mechanism changes.
+
+## CN-19 staff media input
+
+The existing 1,400,000-byte staff media limit applies during reads, including imported image responses. Each binary transfer has a 30-second deadline. Metadata JSON uses 16,384 bytes and ten seconds. Both staff upload controls encode the filename in a request header instead of the URL. Older tabs retain compatibility. No new storage, publication or access permissions.

@@ -135,3 +135,19 @@ test("staff media keeps filename metadata out of URLs", async () => {
   assert.equal(db.raw.prepare("SELECT original_name FROM cn_media").get().original_name, "Café fixture.jpg");
   assert.doesNotMatch(await result.text(), /fixture/);
 });
+
+test("media rejects malformed metadata and pre-aborted reads without a partial insert", async () => {
+  const db = await mediaDb();
+  const path = "/api/media/import-drive";
+  for (const [body, expected] of [["{", 400], [" ".repeat(16_385), 413]]) {
+    const response = await handleMediaApi(path, new Request(ORIGIN + path, { method: "POST", body }), staff, db);
+    assert.equal(response.status, expected);
+  }
+  const controller = new AbortController();
+  controller.abort();
+  const stream = photoStream(true);
+  const request = new Request(ORIGIN + "/api/media", { method: "POST", body: stream.body, duplex: "half", signal: controller.signal });
+  assert.equal((await handleMediaApi("/api/media", request, staff, db)).status, 408);
+  assert.deepEqual(stream.stats(), [0, true, false]);
+  assert.equal(db.raw.prepare("SELECT COUNT(*) n FROM cn_media").get().n, 0);
+});

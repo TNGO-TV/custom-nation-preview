@@ -10,8 +10,11 @@ function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("That file isn’t a photo we can read. Use a JPEG, PNG or WebP."));
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("That file isn’t a photo we can read. Use a JPEG, PNG or WebP."));
+    };
     image.src = url;
   });
 }
@@ -40,7 +43,6 @@ async function preparePhoto(file: File, fit: boolean, edge: number) {
     context.fillRect(0, 0, width, height);
   }
   context.drawImage(source, 0, 0, width, height);
-  URL.revokeObjectURL(image.src);
   let blob = keepPng ? await toBlob(canvas, "image/png") : await toBlob(canvas, "image/jpeg", 0.86);
   if (blob && blob.size > MAX_BYTES && keepPng) blob = await toBlob(canvas, "image/webp", 0.9);
   for (const quality of [0.78, 0.68, 0.58]) {
@@ -54,8 +56,8 @@ async function preparePhoto(file: File, fit: boolean, edge: number) {
 
 export async function uploadPhoto(file: File, { fit = false, wide = false } = {}): Promise<string> {
   const { blob, width, height } = await preparePhoto(file, fit, wide ? WIDE_EDGE : MAX_EDGE);
-  const query = new URLSearchParams({ w: String(width), h: String(height), name: file.name.slice(0, 160) });
-  const response = await fetch(`/api/media?${query}`, { method: "POST", headers: { "content-type": blob.type }, body: blob });
+  const query = new URLSearchParams({ w: String(width), h: String(height) });
+  const response = await fetch(`/api/media?${query}`, { method: "POST", headers: { "content-type": blob.type, "x-upload-name": encodeURIComponent(file.name) }, body: blob });
   const json = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!response.ok || !json.url) throw new Error(json.error || "Upload failed. Please try again.");
   return json.url;
@@ -66,8 +68,12 @@ async function requireWide(file: File): Promise<boolean> {
   const picture = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => null);
   if (!picture) throw new Error("This photo could not be opened. Use a JPG, PNG or WebP picture.");
   const { width, height } = picture;
-  const right = calmRight(picture);
-  picture.close();
+  let right: boolean;
+  try {
+    right = calmRight(picture);
+  } finally {
+    picture.close();
+  }
   if (Math.abs(width / height / (16 / 9) - 1) >= 0.02) throw new Error(`This photo is ${width} x ${height} pixels. The page shows the whole photo in 16:9, so save it as 2560 x 1440 or 1920 x 1080 first.`);
   if (width < 1600) throw new Error(`This photo is ${width} x ${height} pixels, too small for a computer screen. Use one that is at least 1920 x 1080.`);
   return right;

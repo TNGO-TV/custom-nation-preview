@@ -18,6 +18,39 @@ describe("CMS v2 engine (draft/publish/schedule/rollback/guardrails/Notion safet
     return handleCmsV2Api(path, new Request(`https://customnation.co.za${path}`, init), actor, db);
   }
 
+  it("accepts one article writer per revision and preserves the winning media and history", async () => {
+    const db = sqliteD1();
+    await ensureRelationalSchema(db);
+    const save = (name, expectedRevision) => api(db, "/api/cms/v2/save", "POST", {
+      kind: "news", slug: "fixture", expectedRevision, title: name,
+      content: { name, body: [name], heroImage: "/images/" + name + ".jpg" },
+    });
+    assert.equal((await save("initial", 0)).status, 200);
+    const results = await Promise.all([save("first", 1), save("second", 1)]);
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+    const winner = (await results.find(r => r.ok).json()).document;
+    assert.equal(winner.revision, 2);
+    for (const revision of [undefined, 0, 1]) assert.equal((await save("stale", revision)).status, 409);
+    const history = db.raw.prepare("SELECT revision, snapshot_json FROM cms_revisions ORDER BY revision").all();
+    assert.deepEqual(history.map(r => r.revision), [1, 2]);
+    assert.deepEqual(JSON.parse(history[1].snapshot_json), winner.draft);
+    assert.deepEqual(db.raw.prepare("SELECT media_src FROM cms_media_usage").all().map(r => r.media_src), [winner.draft.heroImage]);
+    assert.equal((await save("reconciled", 2)).status, 200);
+  });
+
+  it("rolls back the article draft and media when its history write fails", async () => {
+    const db = sqliteD1();
+    await ensureRelationalSchema(db);
+    db.raw.exec("CREATE TRIGGER unavailable BEFORE INSERT ON cms_revisions BEGIN SELECT RAISE(ABORT, 'unavailable'); END");
+    const result = await api(db, "/api/cms/v2/save", "POST", {
+      kind: "news", slug: "fixture", expectedRevision: 0, content: { name: "Example", heroImage: "/images/example.jpg" },
+    });
+    assert.equal(result.status, 500);
+    for (const table of ["cms_documents", "cms_revisions", "cms_media_usage"]) {
+      assert.equal(db.raw.prepare("SELECT count(*) n FROM " + table).get().n, 0);
+    }
+  });
+
   it("keeps drafts private until published, publishes immediately, and rolls back cleanly to prior revision", async () => {
     const db = sqliteD1();
     await ensureRelationalSchema(db);

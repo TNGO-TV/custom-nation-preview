@@ -602,3 +602,58 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.doesNotMatch(calculator, /landed-cost-rates|@\/lib\/landed-cost/);
   });
 });
+
+function verificationStream(chunks, { stall = false, length, signal } = {}) {
+  const headers = { origin: ORIGIN, "content-type": "application/json" };
+  if (length !== undefined) headers["content-length"] = String(length);
+  let pulls = 0;
+  let cancelled = false;
+  const request = new Request(ORIGIN + "/api/auth/verify", {
+    method: "POST", headers, signal, duplex: "half",
+    body: new ReadableStream({
+      pull(controller) {
+        const chunk = chunks[pulls++];
+        if (chunk) controller.enqueue(chunk);
+        else if (!stall) controller.close();
+      },
+      cancel() { cancelled = true; },
+    }, { highWaterMark: 0 }),
+  });
+  return { request, stats: () => [pulls, cancelled, request.body.locked] };
+}
+
+test("account verification reads at most the permitted UTF-8 body before validation", async () => {
+  const db = { prepare() { assert.fail("unexpected database access"); } };
+  const payload = JSON.stringify({ email: "", note: "Zoë" });
+  const encode = value => new TextEncoder().encode(value);
+  const limit = encode(payload + " ".repeat(16384 - encode(payload).length));
+  for (const length of [undefined, 1, 16385]) {
+    const stream = verificationStream([limit, encode(" "), encode("unread")], { length });
+    const result = await handleClientAuthApi(db, stream.request);
+    assert.equal(result.status, 413);
+    assert.equal(result.headers.has("set-cookie"), false);
+    assert.deepEqual(stream.stats(), [length === 16385 ? 0 : 2, true, false]);
+  }
+  const split = limit.indexOf(0xc3) + 1;
+  const exact = verificationStream([limit.slice(0, split), limit.slice(split)]);
+  const result = await handleClientAuthApi(db, exact.request);
+  assert.equal(result.status, 400);
+  assert.match((await result.json()).error, /real email address/);
+  assert.equal(exact.request.body.locked, false);
+});
+
+test("account verification releases disconnected and stalled input before any challenge access", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const abort of [true, false]) {
+    const controller = new AbortController();
+    const stream = verificationStream([], { stall: true, signal: controller.signal });
+    const pending = handleClientAuthApi({ prepare() { assert.fail("unexpected database access"); } }, stream.request);
+    await new Promise(resolve => setImmediate(resolve));
+    if (abort) controller.abort();
+    else t.mock.timers.tick(10_000);
+    const result = await Promise.race([pending, new Promise(resolve => setImmediate(() => resolve(null)))]);
+    assert.equal(result?.status, 408);
+    assert.equal(result.headers.has("set-cookie"), false);
+    assert.deepEqual(stream.stats(), [1, true, false]);
+  }
+});

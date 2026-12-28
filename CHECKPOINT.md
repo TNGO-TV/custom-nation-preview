@@ -1,3 +1,7 @@
+## CN-17 account and staff page isolation
+
+Private routes omit the public chat script. Navigation from a document with the widget starts a fresh document before private views mount. The browser fixture intercepts external requests locally and checks both cold loads and navigation. No changes to credentials or authorization.
+
 # CN-11 account lifecycle
 
 Claim each valid verification generation before changing the account. Fail closed if the email binding changed or a later write fails. Request a new code after an interrupted claim. Existing maintenance expires abandoned challenges. Sign-out requires a same-origin POST and a confirmed response before the UI redirects. Synthetic tests only. No new transport, schema, credentials or deployment.
@@ -39,3 +43,7 @@ The session is checked before loading workspace data. Portal reads never provisi
 ## CN-17 legal notice rendering
 
 The legal notice renderer permits Markdown formatting, root paths, fragments, HTTPS, mail and phone links. Embedded HTML and images are excluded. Unsupported link labels remain text. The browser test uses a synthetic privacy notice on loopback. No legal copy or published records changed. Separate third-party script and response policy work remains.
+
+## CN-19 account request reading
+
+Use the newsletter parser’s bounded stream reader for client authentication JSON. Count 16,384 UTF-8 bytes on account routes and 4,096 on newsletter requests. Both cancel stalled input at ten seconds. Oversized account bodies return 413, interrupted reads return 408, and invalid input never reaches challenge storage. No schema, permission, delivery or verification mechanism changes.

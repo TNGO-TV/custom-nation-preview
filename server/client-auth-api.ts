@@ -6,6 +6,7 @@
  * once the owner of that email address enters the code, so nobody can claim or overwrite
  * someone else's record. Sessions and codes live in their own D1 tables (0005_client_auth).
  */
+import { readBoundedText } from "./bounded-text";
 import { escapeHtml, mailConfigured, notifyStaff, sendMail, signupNotifyAddresses } from "./mailer";
 import { clientIp, hit, hmacHex, RateLimitError } from "./rate-limit";
 import {
@@ -88,10 +89,14 @@ function hashEquals(left: string, right: string): boolean {
 const codeHash = (email: string, code: string) => hmacHex(`client-code:${email}:${code}`);
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (Number.isFinite(length) && length > MAX_AUTH_BODY) throw new AuthError("Request is too large.");
-  const text = await request.text();
-  if (text.length > MAX_AUTH_BODY) throw new AuthError("Request is too large.");
+  let text: string | 408 | 413;
+  try {
+    text = await readBoundedText(request, MAX_AUTH_BODY);
+  } catch {
+    throw new AuthError("We couldn’t read that request.");
+  }
+  if (text === 413) throw new AuthError("Request is too large.", 413);
+  if (text === 408) throw new AuthError("Request interrupted. Please try again.", 408);
   if (!text.trim()) return {};
   try {
     const value = JSON.parse(text) as unknown;

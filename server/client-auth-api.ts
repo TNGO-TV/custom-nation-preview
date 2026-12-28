@@ -150,7 +150,7 @@ async function issueCode(db: D1Database, request: Request, email: string, client
     html: `<div style="font-family:Arial,sans-serif;color:#242722"><p>Your Custom Nation sign-in code is</p><p style="font-size:32px;font-weight:bold;letter-spacing:6px;margin:8px 0 16px">${escapeHtml(code)}</p><p>It expires in ${CODE_MINUTES} minutes. If you didn’t ask for it, you can ignore this email.</p><p style="color:#686b60">Custom Nation · customnation.co.za</p></div>`,
   });
   if (!sent.ok) {
-    await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
+    await db.prepare("DELETE FROM cn_client_codes WHERE email = ? AND created_at = ?").bind(email, now.toISOString()).run();
     throw new AuthError("We couldn’t send your code just now. Please try again in a few minutes.", 503);
   }
   return json(200, { ok: true, sentTo: maskEmail(email) });
@@ -199,20 +199,39 @@ async function requestSignInCode(db: D1Database, request: Request, body: Record<
   return issueCode(db, request, email, client.id, null);
 }
 
+type Challenge = { code_hash: string; attempts: number; pending_json: string | null; expires_at: string };
+
+async function activeChallenge<T extends Challenge>(db: D1Database, key: string, row: T | null): Promise<T> {
+  if (!row || !(Date.parse(row.expires_at) > Date.now())) {
+    if (row) await db.prepare("DELETE FROM cn_client_codes WHERE email = ? AND code_hash = ? AND expires_at = ?")
+      .bind(key, row.code_hash, row.expires_at).run();
+    throw new AuthError("That code has expired. Request a new one.");
+  }
+  if (row.attempts >= MAX_ATTEMPTS) throw new AuthError("Too many attempts. Request a new code.");
+  return row;
+}
+
+// Only the request that claims this exact, still-valid generation may change an account.
+// On a subsequent outage the user must request a fresh code.
+async function finishChallenge(db: D1Database, key: string, row: Challenge, valid: boolean) {
+  const operation = valid ? "DELETE FROM cn_client_codes" : "UPDATE cn_client_codes SET attempts = attempts + 1";
+  const result = await db.prepare(
+    `${operation} WHERE email = ? AND code_hash = ? AND expires_at = ? AND expires_at > ? AND attempts < ?`,
+  ).bind(key, row.code_hash, row.expires_at, new Date().toISOString(), MAX_ATTEMPTS).run();
+  if (result.meta.changes !== 1) throw new AuthError("That code is no longer valid. Request a new one.");
+  if (!valid) throw new AuthError("That code is not correct.");
+}
+
 async function verify(db: D1Database, request: Request, body: Record<string, unknown>) {
   const email = cleanEmail(body.email);
   const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
   await hit(db, `verify-ip:${clientIp(request)}`, 60, 3600);
-  const row = await db
+  const stored = await db
     .prepare("SELECT client_id, code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
     .bind(email)
     .first<{ client_id: string; code_hash: string; attempts: number; pending_json: string | null; expires_at: string }>();
-  if (!row || Date.parse(row.expires_at) < Date.now()) throw new AuthError("That code has expired. Request a new one.");
-  if (row.attempts >= MAX_ATTEMPTS) throw new AuthError("Too many attempts. Request a new code.");
-  if (entered.length !== 6 || !hashEquals(await codeHash(email, entered), row.code_hash)) {
-    await db.prepare("UPDATE cn_client_codes SET attempts = attempts + 1 WHERE email = ?").bind(email).run();
-    throw new AuthError("That code is not correct.");
-  }
+  const row = await activeChallenge(db, email, stored);
+  await finishChallenge(db, email, row, entered.length === 6 && hashEquals(await codeHash(email, entered), row.code_hash));
   let pending: Pending | null = null;
   try {
     pending = row.pending_json ? (JSON.parse(row.pending_json) as Pending) : null;
@@ -222,13 +241,16 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
   const now = new Date().toISOString();
   const { client, created } = await commitWorkspace(db, (state) => {
     const clients = state.clients as ClientRecord[];
-    let record =
-      (row.client_id && clients.find((item) => item.id === row.client_id)) ||
-      clients.find((item) => String(item.email || "").toLowerCase() === email) ||
-      null;
+    let record = clients.find((item) => String(item.email || "").toLowerCase() === email);
+    if ((row.client_id && record?.id !== row.client_id) || (!row.client_id && record)) {
+      throw new AuthError("Account details changed. Request a new code.");
+    }
     let isNew = false;
     if (!record) {
       if (!pending) throw new AuthError("Please register first.");
+      if (clients.some((item) => item.phone === pending!.phone && item.email_verified)) {
+        throw new AuthError("That mobile number belongs to another account. Contact the team to merge them.");
+      }
       record = { id: crypto.randomUUID(), name: pending.name, email, phone: pending.phone, city: pending.city, created_at: now };
       clients.push(record);
       isNew = true;
@@ -244,7 +266,6 @@ async function verify(db: D1Database, request: Request, body: Record<string, unk
     record.verified_at = now;
     return { client: { ...record }, created: isNew };
   });
-  await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(email).run();
   await mirrorClientToOperations(db, client);
   const token = await createSession(db, client.id);
   if (created) {
@@ -314,7 +335,7 @@ async function sendWhatsAppVerification(db: D1Database, request: Request, body: 
     .run();
   const sent = await sendWhatsAppCode(phone, code);
   if (!sent.ok) {
-    await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
+    await db.prepare("DELETE FROM cn_client_codes WHERE email = ? AND created_at = ?").bind(waKey(client.id), now.toISOString()).run();
     console.error(`[auth] WhatsApp code not sent (${sent.error})`);
     throw new AuthError("We couldn’t send a WhatsApp message to that number. Check it’s the number you use on WhatsApp.", 502);
   }
@@ -325,22 +346,18 @@ async function verifyWhatsApp(db: D1Database, request: Request, body: Record<str
   const client = await signedInOrThrow(db, request);
   const entered = String(body.code || "").replace(/\D/g, "").slice(0, 6);
   await hit(db, `verify-ip:${clientIp(request)}`, 60, 3600);
-  const row = await db
+  const stored = await db
     .prepare("SELECT code_hash, attempts, pending_json, expires_at FROM cn_client_codes WHERE email = ?")
     .bind(waKey(client.id))
     .first<{ code_hash: string; attempts: number; pending_json: string | null; expires_at: string }>();
-  if (!row || Date.parse(row.expires_at) < Date.now()) throw new AuthError("That code has expired. Request a new one.");
-  if (row.attempts >= MAX_ATTEMPTS) throw new AuthError("Too many attempts. Request a new code.");
+  const row = await activeChallenge(db, waKey(client.id), stored);
   let phone = "";
   try {
     phone = String((JSON.parse(row.pending_json || "{}") as { phone?: string }).phone || "");
   } catch {
     phone = "";
   }
-  if (!phone || entered.length !== 6 || !hashEquals(await waHash(client.id, phone, entered), row.code_hash)) {
-    await db.prepare("UPDATE cn_client_codes SET attempts = attempts + 1 WHERE email = ?").bind(waKey(client.id)).run();
-    throw new AuthError("That code is not correct.");
-  }
+  await finishChallenge(db, waKey(client.id), row, Boolean(phone) && entered.length === 6 && hashEquals(await waHash(client.id, phone, entered), row.code_hash));
   const updated = await commitWorkspace(db, (state) => {
     const clients = state.clients as ClientRecord[];
     if (clients.some((item) => item.id !== client.id && item.phone === phone && item.whatsapp_verified)) {
@@ -353,7 +370,6 @@ async function verifyWhatsApp(db: D1Database, request: Request, body: Record<str
     record.whatsapp_verified_at = new Date().toISOString();
     return { ...record };
   });
-  await db.prepare("DELETE FROM cn_client_codes WHERE email = ?").bind(waKey(client.id)).run();
   await mirrorClientToOperations(db, updated);
   await notifyStaff(`WhatsApp confirmed: ${updated.name}`, [
     `${updated.name} (${updated.email}) confirmed WhatsApp number +${phone} and can now request quotes.`,
@@ -371,6 +387,9 @@ async function routeClientAuth(db: D1Database, request: Request): Promise<Respon
   if (path === "/api/auth/config") {
     if (request.method !== "GET") return json(405, { error: "Method not allowed." });
     return json(200, { turnstileSiteKey: turnstileSiteKey() });
+  }
+  if (request.method === "POST" && request.headers.get("origin") !== new URL(request.url).origin) {
+    throw new AuthError("Please try again from this site.", 403);
   }
   if (path === "/api/auth/sign-out") {
     if (request.method !== "POST") return json(405, { error: "Method not allowed." });

@@ -196,6 +196,17 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(workspaceSnapshot(db).clients.length, 0);
   });
 
+  test("maintenance removes abandoned verification details without another visit", async () => {
+    const { expireAbandonedChallenges } = await import("../server/scheduled-jobs.ts");
+    const db = await workspaceD1();
+    const result = await handleClientAuthApi(db, req("/api/auth/register", { method: "POST", origin: ORIGIN, body: client }));
+    assert.equal(result.status, 200);
+    const { expires_at } = db.raw.prepare("SELECT expires_at FROM cn_client_codes").get();
+    assert.equal((await expireAbandonedChallenges(db, new Date(Date.parse(expires_at) - 1).toISOString())).meta.changes, 0);
+    assert.equal((await expireAbandonedChallenges(db, expires_at)).meta.changes, 1);
+    assert.equal(db.raw.prepare("SELECT count(*) n FROM cn_client_codes").get().n, 0);
+  });
+
   test("only same-origin browser requests can sign out and outages never confirm success", async () => {
     const db = await workspaceD1();
     const { cookie } = await signUp(db);

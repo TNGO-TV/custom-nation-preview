@@ -104,7 +104,7 @@ export function ClientPortal() {
 
   if (!data) {
     return (
-      <PortalShell tab="overview" onTab={() => {}} onSignOut={() => void signOutClient()}>
+      <PortalShell tab="overview" onTab={() => {}} onSignOut={() => void signOutClient(setError)}>
         <div className="workspace-title">
           <div className="eyebrow">YOUR PRIVATE SPACE</div>
           <h1>WELCOME.</h1>
@@ -252,7 +252,7 @@ export function ClientPortal() {
   }
 
   return (
-    <PortalShell tab={tab} onTab={setTab} name={portal.user.name} email={portal.user.email} onSignOut={() => void signOutClient()}>
+    <PortalShell tab={tab} onTab={setTab} name={portal.user.name} email={portal.user.email} onSignOut={() => void signOutClient(setError)}>
       <div className="workspace-title">
         <div>
           <div className="eyebrow">

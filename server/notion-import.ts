@@ -299,6 +299,41 @@ export async function syncStatus(db: D1Database) {
   return { lastStartedAt: row?.last_started_at ?? null, lastFinishedAt: row?.last_finished_at ?? null, lastResult: result };
 }
 
+/** Read-only health evidence. Do not expose source titles or raw provider errors. */
+export async function newsSyncHealth(db: D1Database, env: NotionEnv, now = Date.now()) {
+  const error = (detail: string) => ({ status: "error", detail });
+  if (!notionConfigured(env)) return { status: "not_configured", detail: "News sync is not configured." };
+  const status = await syncStatus(db).catch(() => null);
+  if (!status) return error("Could not read news sync history.");
+  const { lastStartedAt, lastFinishedAt, lastResult } = status;
+  if (!lastStartedAt && !lastFinishedAt && !lastResult) return error("No recorded run yet.");
+  const started = Date.parse(lastStartedAt || "");
+  const finished = Date.parse(lastFinishedAt || "");
+  if (!Number.isFinite(started) || started > now || (lastFinishedAt && (!Number.isFinite(finished) || finished > now))) {
+    return error("Invalid news sync timestamps.");
+  }
+  const age = (time: number) => Math.floor((now - time) / 60_000) + " min ago";
+  if (!lastFinishedAt || started > finished) {
+    return error(now - started >= RUN_LOCK_MS
+      ? `Stale news sync lock. Started ${age(started)}.`
+      : `News sync in progress. Started ${age(started)}.`);
+  }
+  if (!lastResult || lastResult.ran !== true || lastResult.finishedAt !== lastFinishedAt ||
+      ![lastResult.imported, lastResult.errors, lastResult.warnings, lastResult.queued, lastResult.waiting].every(Array.isArray)) {
+    return error("Invalid news sync result.");
+  }
+  const when = " Finished " + age(finished) + ".";
+  if (lastResult.errors.length) return error("News sync failed with " + lastResult.errors.length + " errors." + when);
+  if (lastResult.warnings.length) return error("News sync completed with warnings." + when);
+  // The scheduled wake-up runs every 30 minutes, twice the on-read interval.
+  if (now - finished > 2 * SYNC_EVERY_MS) return error("Stale news sync result." + when);
+  if (lastResult.queued.length) return error("News sync has queued items." + when);
+  const summary = lastResult.imported.length || lastResult.waiting.length
+    ? `Imported ${lastResult.imported.length}. Waiting for a future date: ${lastResult.waiting.length}.`
+    : "No approved items.";
+  return { status: "working", detail: summary + when };
+}
+
 /** Is a background sync due? Cheap read so it can run on every /api/news request. */
 export async function syncDue(db: D1Database, now = new Date()) {
   const row = await db

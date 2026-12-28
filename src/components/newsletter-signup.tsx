@@ -65,7 +65,9 @@ function ConnectedNewsletterSignup({
           {busy ? "Saving…" : "Sign up"}
         </button>
       </div>
-      {message ? <p className="notice success">{message}</p> : null}
+      <div role="status" aria-atomic="true">
+        {message ? <p className="notice success">{message}</p> : null}
+      </div>
       {error ? (
         <p className="notice error" role="alert">
           {error}

@@ -383,7 +383,6 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await context.addCookies([{ name: "cn_staff_session", value: token, url: EDITOR }]);
   const page = await context.newPage();
   page.on("dialog", (dialog) => dialog.accept());
-  page.on("pageerror", error => console.log("Editor browser error", error.name, error.message.slice(0, 110)));
   page.on("response", response => {
     const path = new URL(response.url()).pathname;
     if (response.status() >= 400 && path.startsWith("/src/")) console.log("Module", path, response.status());
@@ -435,9 +434,14 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   await page.getByLabel(/^Pin #\d+ label/).first().fill("TEST HOTSPOT DO NOT KEEP");
   await page.getByRole("button", { name: "Save draft" }).click();
   await page.getByText("Draft saved.", { exact: true }).first().waitFor();
+  // The current public API only returns overrides. The brand page fills
+  // unpublished slots from the built-in banner using this same selector.
+  const { hotspotBannersFor } = await import("../src/lib/hotspot-banner.ts");
+  const visibleBanners = (content) => hotspotBannersFor(["grayboe-hotspot"], content.hotspotBanners);
   const drafted = await publicState();
+  assert.equal(savedDraft("grayboe-hotspot").pins[0].label, "TEST HOTSPOT DO NOT KEEP");
   assert.equal(
-    drafted.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
+    visibleBanners(drafted).find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,
   );
 
@@ -456,7 +460,7 @@ test("the hotspot editor adds, moves, edits, deletes, publishes, and unpublishes
   assert.equal(savedDraft("grayboe-hotspot").pins[0].label, "TEST HOTSPOT DO NOT KEEP");
   const restored = await publicState();
   assert.equal(
-    restored.hotspotBanners.find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
+    visibleBanners(restored).find((item) => item.slug === "grayboe-hotspot").pins.some((pin) => pin.name === "TEST HOTSPOT DO NOT KEEP"),
     false,
   );
   await seen.reload({ waitUntil: "networkidle" });

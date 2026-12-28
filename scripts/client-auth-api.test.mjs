@@ -458,6 +458,43 @@ describe("client sign-in, portal and workspace safety", { concurrency: false }, 
     assert.equal(bogus.status, 400);
   });
 
+  test("anonymous portal reads reject before opening workspace data", async () => {
+    const db = { prepare() { throw new Error("unexpected database access"); } };
+    const path = "/api/client/portal";
+    assert.equal((await handleClientPortalApi(db, req(path), path)).status, 401);
+  });
+
+  test("portal GET preserves staff profile edits, isolates accounts and never provisions missing profiles", async () => {
+    const db = await workspaceD1();
+    const { ensureRelationalSchema } = await import("../server/db-bootstrap.ts");
+    await ensureRelationalSchema(db);
+    const { cookie } = await signUp(db);
+    const get = () => handleClientPortalApi(db, req("/api/client/portal", { cookie }), "/api/client/portal");
+    const changes = () => db.raw.prepare("SELECT total_changes() n").get().n;
+    db.raw.exec("UPDATE cn_clients SET name = 'Staff correction', phone = 'private'");
+    const before = changes();
+    for (let i = 0; i < 2; i++) {
+      const result = await get();
+      assert.equal(result.status, 200);
+      assert.equal((await result.json()).trackingUnavailable, false);
+      assert.equal(changes(), before);
+    }
+    assert.equal(db.raw.prepare("SELECT name FROM cn_clients").get().name, "Staff correction");
+    db.raw.exec("UPDATE cn_clients SET email = 'other@example.invalid'");
+    const changed = changes();
+    const missing = await get();
+    assert.equal(missing.status, 200);
+    const body = await missing.json();
+    assert.equal(body.trackingUnavailable, true);
+    assert.deepEqual(body.messages, []);
+    assert.doesNotMatch(JSON.stringify(body), /other@example\.invalid|Staff correction/);
+    assert.equal(changes(), changed);
+    db.raw.exec("INSERT INTO cn_clients (id, name, email, phone, notes, created_at, updated_at) VALUES ('different', 'Another', 'jane.client@example.com', '', '', '', '')");
+    const conflicting = changes();
+    assert.equal((await (await get()).json()).trackingUnavailable, true);
+    assert.equal(changes(), conflicting);
+  });
+
   test("concurrent writers don't lose each other's changes", async () => {
     const db = await workspaceD1();
     await Promise.all(
